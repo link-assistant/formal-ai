@@ -27,6 +27,9 @@ import { STAGE_SOURCES } from "../../../js/server/debug-stage-sources.mjs";
 import { renderStageSources } from "../../../scripts/generate-debug-stage-sources.mjs";
 import { REPO_ROOT, parseLino, readRepoFile } from "../../../js/server/lino.mjs";
 import { parseArgs, startServer } from "../../../js/server/main.mjs";
+// Issue #1654 regressions live under ./issue-1654/ so the pinned issue-1580
+// web test inventory keeps its owners (imported here, not scheduled alone).
+import "./issue-1654/exchange-diagnostics.test.mjs";
 
 const TOKEN = "debug-session-test-token";
 const STAGES = [

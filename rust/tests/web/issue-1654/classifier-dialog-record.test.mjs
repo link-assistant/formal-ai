@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {writeDialogExchange} from '../../../js/server/dialog-log.mjs';
-import {isAutoModeClassifierBody} from '../../../js/server/auto-mode-classifier.mjs';
+import {writeDialogExchange} from '../../../../js/server/dialog-log.mjs';
+import {isAutoModeClassifierBody} from '../../../../js/server/auto-mode-classifier.mjs';
 
 const CLASSIFIER = JSON.stringify({
   model: 'formal-ai',

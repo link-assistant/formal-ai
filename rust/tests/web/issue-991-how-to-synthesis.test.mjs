@@ -16,6 +16,10 @@ import assert from "node:assert/strict";
 
 import { createWorkerContext, evaluate, plain } from "./support/browser-runtime.mjs";
 import { indexedProcedure, indexedProcedureBody, unrelatedProcedure } from "./support/indexed-procedure-capture.mjs";
+// Issue #1654 regressions live under ./issue-1654/ so the pinned issue-1580
+// web test inventory keeps its owners (imported here, not scheduled alone).
+import "./issue-1654/how-to-fallback.test.mjs";
+import "./issue-1654/what-is-citation.test.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../../..");
 const FIXTURE_DIR = path.join(REPO_ROOT, "rust/tests/fixtures/issue-991");

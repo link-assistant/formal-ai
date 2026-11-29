@@ -3,7 +3,7 @@
 // it drops a parenthetical ("кенгуру , —").
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
-import { WorkerHost } from '../../../js/server/worker-host.mjs';
+import { WorkerHost } from '../../../../js/server/worker-host.mjs';
 
 const SUMMARIES = {
   ru: { title: 'Квокка', extract: 'Квокка, или Короткохвостый кенгуру , — единственный представитель рода Setonix семейства кенгуровых.' },

@@ -7,8 +7,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import {boundedSourceCacheIo} from '../../../js/provenance/source-cache-budget.mjs';
-import {cacheKey, cachedSourceFetchResult} from '../../../js/agentic/crate/source_cache.mjs';
+import {boundedSourceCacheIo} from '../../../../js/provenance/source-cache-budget.mjs';
+import {cacheKey, cachedSourceFetchResult} from '../../../../js/agentic/crate/source_cache.mjs';
 
 function fixture(t) {
   const directory = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'formal-ai-1654-cache-'));

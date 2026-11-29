@@ -5,9 +5,9 @@
 // envelopes (Chunk ID, formal-ai-log-v1) leaked into the answer.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {installNodeHost} from '../../../js/agentic/node-host.mjs';
-import {WorkerHost} from '../../../js/server/worker-host.mjs';
-import {planReportFlow} from '../../../js/agentic/report_issue.mjs';
+import {installNodeHost} from '../../../../js/agentic/node-host.mjs';
+import {WorkerHost} from '../../../../js/server/worker-host.mjs';
+import {planReportFlow} from '../../../../js/agentic/report_issue.mjs';
 await installNodeHost(new WorkerHost({WebAssembly:{instantiate(){throw Error('LocalWasmExecutionForbidden');},compile(){throw Error('LocalWasmExecutionForbidden');}}}));
 
 const CODEX = ['request_user_input', 'exec_command'];

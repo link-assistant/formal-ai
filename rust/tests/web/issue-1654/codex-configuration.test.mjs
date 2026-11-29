@@ -5,8 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const SEED = new URL('../../../data/seed/client-integrations.lino', import.meta.url);
-const EMBEDDED = new URL('../../../rust/embedded/data/seed/client-integrations.lino', import.meta.url);
+const SEED = new URL('../../../../data/seed/client-integrations.lino', import.meta.url);
+const EMBEDDED = new URL('../../../../rust/embedded/data/seed/client-integrations.lino', import.meta.url);
 
 /** The lines of the `tool "codex"` block. */
 function codexBlock(text) {

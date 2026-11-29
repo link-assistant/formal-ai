@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {withDialogScope, writeDialogExchange} from '../../../js/server/dialog-log.mjs';
-import {loadConversationContext} from '../../../js/server/conversations.mjs';
-import {createLogger} from '../../../js/server/structured-log.mjs';
+import {withDialogScope, writeDialogExchange} from '../../../../js/server/dialog-log.mjs';
+import {loadConversationContext} from '../../../../js/server/conversations.mjs';
+import {createLogger} from '../../../../js/server/structured-log.mjs';
 
 const DIALOG = 'issue-1654-diagnostics';
 const HEADERS = [['x-formal-ai-dialog-id', DIALOG]];

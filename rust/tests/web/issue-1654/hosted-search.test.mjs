@@ -9,9 +9,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { temporaryHome } from './support/structured-log-fixture.mjs';
-import { startServer } from '../../../js/server/main.mjs';
-import { WorkerHost } from '../../../js/server/worker-host.mjs';
+import { temporaryHome } from '../support/structured-log-fixture.mjs';
+import { startServer } from '../../../../js/server/main.mjs';
+import { WorkerHost } from '../../../../js/server/worker-host.mjs';
 
 const ARTICLE = 'https://en.wikipedia.org/wiki/Open-source_license';
 const ANSWERS = {

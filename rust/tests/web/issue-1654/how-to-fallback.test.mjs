@@ -7,11 +7,11 @@
 process.env.FORMAL_AI_OFFLINE = '1';
 const {default: test} = await import('node:test');
 const {default: assert} = await import('node:assert/strict');
-const {WorkerHost} = await import('../../../js/server/worker-host.mjs');
-const {ensureNodeHost} = await import('../../../js/server/node-host-install.mjs');
-const {planUnverifiedProcedureResearch, researchingProcedure} = await import('../../../js/agentic/web_research.mjs');
-const {createChatCompletion} = await import('../../../js/server/openai.mjs');
-const {parseChatRequest} = await import('../../../js/server/chat-request.mjs');
+const {WorkerHost} = await import('../../../../js/server/worker-host.mjs');
+const {ensureNodeHost} = await import('../../../../js/server/node-host-install.mjs');
+const {planUnverifiedProcedureResearch, researchingProcedure} = await import('../../../../js/agentic/web_research.mjs');
+const {createChatCompletion} = await import('../../../../js/server/openai.mjs');
+const {parseChatRequest} = await import('../../../../js/server/chat-request.mjs');
 
 const ctx = {worker: new WorkerHost(), agentMode: true};
 await ensureNodeHost(ctx);

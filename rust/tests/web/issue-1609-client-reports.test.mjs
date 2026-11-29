@@ -9,6 +9,11 @@ import { startServer } from '../../../js/server/main.mjs';
 import { autoModeClassifierMessage, handleAnthropicMessages, parseAnthropicRequest } from '../../../js/server/anthropic.mjs';
 import { applyStopSequences, classify } from '../../../js/server/auto-mode-classifier.mjs';
 import { aiderReportTurns } from '../../../experiments/issue_1609_client_reports/aider-report-turns.mjs';
+// Issue #1654 regressions live under ./issue-1654/ so the pinned issue-1580
+// web test inventory keeps its owners (imported here, not scheduled alone).
+import './issue-1654/report-flow.test.mjs';
+import './issue-1654/classifier-dialog-record.test.mjs';
+import './issue-1654/codex-configuration.test.mjs';
 
 const CLAUDE_SYSTEM = [
   'Do not open downloaded files or write in a different directory before confirming the user trusts them.',
