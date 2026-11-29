@@ -5,7 +5,11 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 
 const ladderSourceFilters = [
+  'agentic_coding::work_item_evidence::tests::',
+  'calculation_word_problem::tests::',
+  'coding::composition::tests::',
   'entity_resolution::tests::',
+  'meta_reasoner::answer::tests::',
   'program_skill_gap::tests::',
   'protocol_memory::tests::',
   'seed::meanings::parse::tests::',
@@ -21,6 +25,7 @@ export const ladderSourceCommands = [
   '  cargo test --manifest-path rust/Cargo.toml --locked --lib "$filter" -- --test-threads=1 || regression_status=$?',
   'done',
 ];
+export const phpFollowupCommand = 'cargo test --manifest-path rust/Cargo.toml --locked --test integration issue_461_php_followup::russian_capabilities_follow_up_can_request_php_hello_world -- --exact --test-threads=1 || regression_status=$?';
 
 export function assertNativeSourceReplays(shell) {
   // Execute every regression after any sibling fails, retaining the final
@@ -40,12 +45,13 @@ export function assertNativeSourceReplays(shell) {
       '  *"links_format::tests::"*) exit "$REPLAY_NOTATION_STATUS";;',
       ...ladderSourceFilters.map((filter, index) => '  *"' + filter + '"*) exit "$REPLAY_LADDER_' + index + '_STATUS";;'),
       '  *"--test any_language "*) exit "$REPLAY_SPANISH_STATUS";;',
+      '  *"--test integration issue_461_php_followup::"*) exit "$REPLAY_PHP_STATUS";;',
       '  *) exit 99;;',
       'esac',
       '',
     ].join('\n'), {mode: 0o755});
     const statusNames = ['UNKNOWN', 'JAVASCRIPT', 'PARSER', 'SYNTHESIS', 'BACKUP', 'NOTATION',
-      ...ladderSourceFilters.map((_, index) => 'LADDER_' + index), 'SPANISH'];
+      ...ladderSourceFilters.map((_, index) => 'LADDER_' + index), 'SPANISH', 'PHP'];
     const allPass = statusNames.map(() => 0);
     const failures = statusNames.map((_, failed) => allPass.map((status, index) => index === failed ? index + 1 : status));
     const allFail = statusNames.map((_, index) => index + 1);
@@ -66,7 +72,8 @@ export function assertNativeSourceReplays(shell) {
       for (const [index, filter] of ladderSourceFilters.entries()) {
         assert(commands[index + 6].includes('--lib ' + filter), commands[index + 6]);
       }
-      assert.match(commands.at(-1), /--test any_language/u);
+      assert.match(commands.at(-2), /--test any_language/u);
+      assert.match(commands.at(-1), /--test integration issue_461_php_followup::/u);
     }
   } finally { rmSync(directory, {recursive:true, force:true}); }
 }

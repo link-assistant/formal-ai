@@ -17,7 +17,7 @@ import '../../../experiments/issue-1580/native-regression-groups.test.mjs';
 import '../../../experiments/issue-1580/native-checkout-retry.test.mjs';
 import '../../../experiments/issue-1580/workflow-checkout-retry.test.mjs';
 import '../../../experiments/issue-1580/template-cpp-policy-result.test.mjs';
-import {ladderSourceCommands, assertNativeSourceReplays} from './default-branch-build-policy/source-replays.mjs';
+import {ladderSourceCommands, phpFollowupCommand, assertNativeSourceReplays} from './default-branch-build-policy/source-replays.mjs';
 import {admission, changedPaths, checkVersions, readBaseManifest} from '../../../scripts/ci-pull-request-admission.mjs';
 const read = path => readFileSync(path, 'utf8');
 const workflow = name => YAML.parse(read('.github/workflows/' + name));
@@ -180,6 +180,7 @@ test('the focused PR native check limits execution to lint and isolated regressi
     'cargo test --manifest-path rust/Cargo.toml --locked --lib links_format::tests:: -- --test-threads=1 || regression_status=$?\n' +
     ladderSourceCommands.join('\n') + '\n' +
     'cargo test --manifest-path rust/Cargo.toml --locked --test any_language a_language_without_localized_openers_reports_a_gap_not_english -- --exact --test-threads=1 || regression_status=$?\n' +
+    phpFollowupCommand + '\n' +
     'exit "$regression_status"\n',
     'cargo test --manifest-path rust/Cargo.toml --locked --test issue_707_computer_use --test issue_707_generalization --test issue_707_learning --test issue_707_mcp -- --test-threads=1',
     'export PATH="$GITHUB_WORKSPACE/rust/target/debug:$PATH"\nbash scripts/verify-docker-slim-runtime.sh\n',
@@ -329,6 +330,7 @@ test('native unsupported-language regressions execute the captured-source units 
     'cargo test --manifest-path rust/Cargo.toml --locked --lib links_format::tests:: -- --test-threads=1 || regression_status=$?',
     ...ladderSourceCommands,
     'cargo test --manifest-path rust/Cargo.toml --locked --test any_language a_language_without_localized_openers_reports_a_gap_not_english -- --exact --test-threads=1 || regression_status=$?',
+    phpFollowupCommand,
     'exit "$regression_status"',
   ]);
   const target = read('rust/Cargo.toml').split('[[test]]').find(block => /^name = "any_language"$/mu.test(block));
@@ -1409,7 +1411,6 @@ test('native regressions from main run 46162543643 run before merge', () => {
       'agentic-coding/issue_1558_reference_resolution.rs',
       'agentic-coding/issue_1562_cited_programs.rs',
       'issue_918_handler_rules_batch.rs',
-      '../integration/issue_461_php_followup.rs',
     ],
     workflow_contracts: ['ci-cd/job_timeouts_as_failures.rs'],
   };
@@ -1418,11 +1419,14 @@ test('native regressions from main run 46162543643 run before merge', () => {
     const source = read(`rust/tests/unit/${target}.rs`);
     for (const module of modules) {
       assert.ok(source.includes(`#[path = "${module}"]`), module);
-      const path = module.startsWith('../') ? `rust/tests/${module.slice(3)}` : `rust/tests/unit/${module}`;
+      const path = `rust/tests/unit/${module}`;
       assert.equal(admission([path])['native-type-check'], true, path);
     }
   }
   const sourceBindings = job.steps.find(candidate => candidate.name === 'Verify native source binding and canonical operand readers');
   assert.match(sourceBindings.run, /telegram::reply_parts_tests::/u);
+  assert.ok(sourceBindings.run.includes(phpFollowupCommand));
+  assert.match(read('rust/tests/integration/mod.rs'), /^mod issue_461_php_followup;/mu);
+  assert.equal(admission(['rust/tests/integration/issue_461_php_followup.rs'])['native-type-check'], true);
   assert.equal(admission(['rust/tests/source/source_tests/telegram/reply_parts.rs'])['native-type-check'], true);
 });

@@ -19,8 +19,6 @@ mod issue_1558_reference_resolution;
 mod issue_1562_cited_programs;
 #[path = "issue_1582_permissions.rs"]
 mod issue_1582_permissions;
-#[path = "../integration/issue_461_php_followup.rs"]
-mod issue_461_php_followup;
 #[path = "agentic-coding/issue_716_agentic_execution.rs"]
 mod issue_716_agentic_execution;
 #[path = "agentic-coding/issue_716_execution_learning.rs"]

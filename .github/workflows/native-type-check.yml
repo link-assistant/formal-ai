@@ -177,7 +177,11 @@ jobs:
           cargo test --manifest-path rust/Cargo.toml --locked --lib client_integrations::tests:: -- --test-threads=1 || regression_status=$?
           cargo test --manifest-path rust/Cargo.toml --locked --lib links_format::tests:: -- --test-threads=1 || regression_status=$?
           for filter in \
+            agentic_coding::work_item_evidence::tests:: \
+            calculation_word_problem::tests:: \
+            coding::composition::tests:: \
             entity_resolution::tests:: \
+            meta_reasoner::answer::tests:: \
             program_skill_gap::tests:: \
             protocol_memory::tests:: \
             seed::meanings::parse::tests:: \
@@ -189,6 +193,7 @@ jobs:
             cargo test --manifest-path rust/Cargo.toml --locked --lib "$filter" -- --test-threads=1 || regression_status=$?
           done
           cargo test --manifest-path rust/Cargo.toml --locked --test any_language a_language_without_localized_openers_reports_a_gap_not_english -- --exact --test-threads=1 || regression_status=$?
+          cargo test --manifest-path rust/Cargo.toml --locked --test integration issue_461_php_followup::russian_capabilities_follow_up_can_request_php_hello_world -- --exact --test-threads=1 || regression_status=$?
           exit "$regression_status"
       - name: Verify explicit computer-use plans and HTTP receipts
         if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
@@ -294,6 +299,9 @@ jobs:
         run: bash scripts/check-sccache-write-health.sh
 
   # Run 44918895118 exhausted the coding clock after 58/62 passing tests.
+  # Run 46269586250 exhausted the lint job clock during operational contracts,
+  # before the native HTTP and client replays. Those contracts use the same
+  # build-once transport and have their own measured execution groups.
   # Partition the live listing while preserving the existing 20-minute clock.
   contract-build:
     name: Compile focused native contracts once
@@ -380,7 +388,7 @@ jobs:
           restore-only: 'true'
       - uses: actions/setup-node@v7
         with: {node-version: 22}
-      - name: Compile and bind the three focused test targets
+      - name: Compile and bind focused test targets
         env:
           TEST_WARN_RATIO_PERCENT: '75'
         run: bash scripts/run-with-budget-warning.sh 900 "Compile native contracts" node scripts/native-contract-artifact.mjs build "${{ runner.temp }}/native-contracts"
@@ -404,7 +412,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [coding-1, coding-2, reasoning-1, reasoning-2, benchmarks, interfaces, hive-1, hive-2, hive-3, hive-4]
+        group: [coding-1, coding-2, reasoning-1, reasoning-2, operational-1, operational-2, operational-3, benchmarks, interfaces, hive-1, hive-2, hive-3, hive-4]
     env:
       CARGO_BUILD_JOBS: '2'
       FORMAL_AI_OFFLINE: '1'

@@ -14,10 +14,12 @@ import {admission} from '../../scripts/ci-pull-request-admission.mjs';
 const groups = {
   core: ['calendar_currency', 'openai_forced_functions', 'meta_executor_parity', 'synthesis_contracts',
     'cnl_output', 'cnl_parity', 'unknown_reasoning', 'data_files', 'scheduling_contracts',
-    'operational_contracts', 'workflow_contracts'],
+    'workflow_contracts'],
   coding: ['coding_contracts'], reasoning: ['reasoning_contracts'], hive: ['reasoning_contracts'],
   'coding-1': ['coding_contracts'], 'coding-2': ['coding_contracts'],
   'reasoning-1': ['reasoning_contracts'], 'reasoning-2': ['reasoning_contracts'],
+  'operational-1': ['operational_contracts'], 'operational-2': ['operational_contracts'],
+  'operational-3': ['operational_contracts'],
   benchmarks: ['reasoning_contracts'], interfaces: ['interface_contracts'],
   'hive-1': ['reasoning_contracts'], 'hive-2': ['reasoning_contracts'], 'hive-3': ['reasoning_contracts'], 'hive-4': ['reasoning_contracts'],
 };
@@ -55,7 +57,7 @@ process.exit(Number(process.env.NATIVE_GROUP_STATUS));
     return {result, invocations};
   } finally { rmSync(directory, {recursive: true, force: true}); }
 }
-for (const [group, targets] of Object.entries(groups).filter(([name]) => !name.startsWith('hive-') && !name.startsWith('reasoning-') && !name.startsWith('coding-'))) {
+for (const [group, targets] of Object.entries(groups).filter(([name]) => !/-\d$/u.test(name))) {
   test('native group ' + group + ' selects only its complete contract family', {timeout: 15000}, () => {
     const {result, invocations} = observe([group]);
     assert.equal(result.status, 0, result.stderr);
@@ -134,9 +136,10 @@ test('native workflow gives every expensive family its own bounded independent j
     'artifact-id': '${{ steps.contract-upload.outputs.artifact-id }}',
     'build-attempt': '${{ github.run_attempt }}'
   }, 'producer outputs identify transport; executable receipts retain source and byte authority');
-  assert.equal(producer.steps.find(step => step.name === 'Compile and bind the three focused test targets').run,
+  assert.equal(producer.steps.find(step => step.name === 'Compile and bind focused test targets').run,
     'bash scripts/run-with-budget-warning.sh 900 "Compile native contracts" node scripts/native-contract-artifact.mjs build "${{ runner.temp }}/native-contracts"');
-  for (const path of ['scripts/native-contract-artifact.mjs', 'scripts/native-release-source.mjs', 'scripts/native-release-trust.mjs'])
+  for (const path of ['scripts/native-contract-artifact.mjs', 'scripts/native-release-source.mjs',
+    'scripts/native-release-trust.mjs', 'scripts/ci-native-operational-durations.lino'])
     assert.equal(admission([path])['native-type-check'], true, path);
   const core = workflow.jobs.clippy;
   assert.equal(core.name, 'Rust compile inputs changed');
@@ -566,17 +569,20 @@ process.exit(args.includes('solver_unknown_reasoning::tests::') ? 17 : 0);
     const libraryFilters = ['solver_unknown_reasoning::tests::',
       'solver_helpers::code::javascript_program_tests::', 'rule_interpreter::parser::reference_list_tests::',
       'solver_synthesis::parent_tests::', 'client_integrations::tests::', 'links_format::tests::',
-      'entity_resolution::tests::', 'program_skill_gap::tests::', 'protocol_memory::tests::',
+      'agentic_coding::work_item_evidence::tests::', 'calculation_word_problem::tests::',
+      'coding::composition::tests::', 'entity_resolution::tests::', 'meta_reasoner::answer::tests::',
+      'program_skill_gap::tests::', 'protocol_memory::tests::',
       'seed::meanings::parse::tests::', 'solver_dispatch::tests::',
       'solver_handler_how_synthesis::tests::', 'solver_handlers::shell_command_compose::tests::',
       'telegram::reply_parts_tests::'];
-    assert.equal(invocations.length, libraryFilters.length + 1);
+    assert.equal(invocations.length, libraryFilters.length + 2);
     for (const [index, filter] of libraryFilters.entries()) {
       assert(invocations[index].includes('--lib'));
       assert(invocations[index].includes(filter));
       assert(invocations[index].includes('--test-threads=1'));
     }
-    assert(invocations.at(-1).includes('a_language_without_localized_openers_reports_a_gap_not_english'));
+    assert(invocations.at(-2).includes('a_language_without_localized_openers_reports_a_gap_not_english'));
+    assert(invocations.at(-1).includes('issue_461_php_followup::russian_capabilities_follow_up_can_request_php_hello_world'));
   } finally { rmSync(directory, {recursive: true, force: true}); }
 });
 
