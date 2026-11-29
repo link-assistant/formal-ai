@@ -43,9 +43,9 @@ jobs:
       build_key: ${{ steps.build-identity.outputs.key }}
       build_mode: ${{ steps.shared-verify.outputs.reused == 'true' && 'reuse' || 'build' }}
       build_command_outcome: ${{ steps.build-command.outcome }}
-    # The default token suppresses automatic PR-event fanout, so even with
-    # optional app credentials configured elsewhere, evidence-only drafts
-    # cannot start the matrix before the complete-diff admission check.
+    # The default token can create PR-event runs that require approval.
+    # This workflow explicitly dispatches checks after serving identity and
+    # the complete candidate diff pass admission.
     env:
       FORMAL_AI_DRAFT_ISSUE: ${{ inputs.issue_number }}
     steps:
@@ -361,12 +361,12 @@ jobs:
         run: node scripts/hive-draft-attempt.mjs --verify-hive
       - id: exact-pr
         name: Verify this attempt's exact pull request
-        if: ${{ !cancelled() && steps.attempt.outputs.head_branch != '' && steps.serving.outputs.attempt_outcome != 'identity-mismatch' }}
+        if: ${{ !cancelled() && steps.attempt.outputs.head_branch != '' && steps.serving.outputs.current_source_credit == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           DRAFT_HEAD_BRANCH: ${{ steps.attempt.outputs.head_branch }}
         run: node scripts/hive-mind-draft-result.mjs --select
-      - name: Dispatch checks only after a useful draft is verified
+      - name: Dispatch checks for the admitted draft
         if: ${{ !cancelled() && steps.exact-pr.outputs.pull_request_number != '' }}
         uses: ./.github/actions/dispatch-checks
         with:
@@ -405,5 +405,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DRAFT_ISSUE_NUMBER: ${{ needs.build.outputs.issue_number }}
           DRAFT_ARTIFACT_URL: ${{ steps.logs.outputs.artifact-url || needs.build.outputs.evidence_url }}
-          DRAFT_ATTEMPT_OUTCOME: ${{ steps.custody.outputs.attempt_outcome || steps.attempt.outputs.attempt_outcome || steps.serving.outputs.attempt_outcome }}
+          DRAFT_ATTEMPT_OUTCOME: ${{ steps.custody.outputs.attempt_outcome || (steps.serving.outputs.attempt_outcome != 'verified' && steps.serving.outputs.attempt_outcome) || steps.exact-pr.outputs.selection_outcome || steps.attempt.outputs.attempt_outcome }}
         run: node scripts/hive-mind-draft-result.mjs --failure
+      - name: Fail a successful attempt without an admitted draft
+        if: ${{ success() && steps.attempt.outcome == 'success' && steps.exact-pr.outputs.pull_request_number == '' }}
+        run: |
+          echo "::error::The launcher exited successfully without an admitted draft. See the retained session evidence."
+          exit 1

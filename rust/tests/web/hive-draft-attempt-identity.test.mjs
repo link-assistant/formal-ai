@@ -1,6 +1,7 @@
 // Issue #1484: fast controls for source drift, stale/missing artifacts and attempt-mode credit.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -162,10 +163,31 @@ test('both issue-open jobs carry the identity and verify it around the shared Hi
   assert.match(draft.body, /FORMAL_AI_DRAFT_MODE: live-current/);
   const launcher = draft.body.slice(attempt, draft.body.indexOf('id: serving'));
   assert.match(launcher, /FORMAL_AI_ATTEMPT_IDENTITY: \$\{\{ needs.build.outputs.attempt_identity \}\}/);
-  assert.match(draft.body, /steps.serving.outputs.attempt_outcome != 'identity-mismatch'/);
+  assert.match(draft.body, /id: exact-pr\n[^\n]*\n\s+if:.*steps\.serving\.outputs\.current_source_credit == 'true'/u);
+  assert.match(draft.body, /steps\.attempt\.outcome == 'success' && steps\.exact-pr\.outputs\.pull_request_number == ''/u);
   assert.match(draft.body, /Download the exact-main binary once[\s\S]*?continue-on-error: true/);
   assert.match(draft.body, /DRAFT_ATTEMPT_OUTCOME: \$\{\{ steps.custody.outputs.attempt_outcome/);
   assert.doesNotMatch(workflow, /hive-mind:latest|FORMAL_AI_DRAFT_ATTEMPT_IDENTITY/);
+});
+
+test('a missing draft exposes its admission gap without publishing a dispatch target', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hive-draft-no-candidate-'));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  fs.writeFileSync(path.join(dir, 'gh'), '#!/bin/sh\nprintf "[]\\n"\n', {mode: 0o700});
+  fs.writeFileSync(path.join(dir, 'draft-started-at'), '2026-11-29T01:00:00Z\n');
+  const output = path.join(dir, 'outputs');
+  const result = spawnSync(process.execPath, [path.join(root, 'scripts/hive-mind-draft-result.mjs'), '--select'], {
+    encoding: 'utf8', env: {
+      ...process.env, PATH: `${dir}${path.delimiter}${process.env.PATH}`, RUNNER_TEMP: dir,
+      GITHUB_REPOSITORY: 'owner/repository', DRAFT_HEAD_BRANCH: 'issue-1656-test',
+      GITHUB_OUTPUT: output, FORMAL_AI_DRAFT_LOG_DIR: dir,
+    },
+  });
+  assert.equal(result.status, 1, result.stderr);
+  assert.equal(fs.readFileSync(output, 'utf8'), 'selection_outcome=gap-no-unique-candidate\n');
+  const receipt = JSON.parse(fs.readFileSync(path.join(dir, 'draft-selection.json'), 'utf8'));
+  assert.equal(receipt.disposition, 'gap-no-unique-candidate');
+  assert.equal(receipt.eligibleForChecks, false);
 });
 
 // Issue #1569: run 43691120627 ran solve for seven minutes, yet its receipt said `deferred-infrastructure`,
@@ -202,6 +224,7 @@ test('the capture record of the attempt phase is never read as a Hive Mind outco
   assert.equal(written.outcome, ATTEMPT_OUTCOMES.servingUnverified);
   assert.doesNotMatch(written.reason, /before solve/u);
   assert.match(fs.readFileSync(outputs, 'utf8'), /attempt_outcome=serving-identity-unverified/u);
+  assert.match(fs.readFileSync(outputs, 'utf8'), /current_source_credit=false/u);
   assert.equal(logged.filter(line => line.startsWith('::error')).length, 0);
 
   fs.writeFileSync(path.join(dir, FILES.hiveOutcome), JSON.stringify({outcome: ATTEMPT_OUTCOMES.deferred, message: 'exact image is not published'}));
