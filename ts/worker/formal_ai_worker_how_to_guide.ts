@@ -727,6 +727,6 @@ async function researchProceduralHowTo(task, preferences, sourceLanguage, respon
   return { evidence, answer: {
     intent: "procedural_how_to", content: howToGuideMarkdown(guide, responseLanguage, false),
     confidence: 0.9, evidence, solverEvents, diagnostics: "",
-    query: proceduralFallbackQuery(task.task), guide, formalizedObject: `HOWTO:${task.task}`,
+    query: proceduralFallbackQuery(task.task, sourceLanguage), guide, formalizedObject: `HOWTO:${task.task}`,
   }, guide };
 }
