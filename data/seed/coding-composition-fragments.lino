@@ -24,14 +24,35 @@ meanings
   group_nesting_depths
     defined-by mapping
     role coding_fragment
-    idiom "(lambda groups: [max(__import__('itertools').accumulate(1 if symbol == '(' else -1 for symbol in group), default=0) for group in groups])({runs}.split())"
+    idiom "[max(__import__('itertools').accumulate(1 if symbol == '(' else -1 for symbol in group), default=0) for group in {runs}.split()]"
     grounding "https://docs.python.org/3.12/library/itertools.html#itertools.accumulate"
     license "PSF-2.0"
+    precondition "text contains whitespace-separated balanced parenthesis groups"
+    effect "return the greatest depth in each group in the original order"
+    unit depth
+    example "'() (())' yields [1, 2]"
     bootstrap true
     rediscovery_query "deepest nesting of each whitespace separated delimiter group"
     fragment_signature "text"
     fragment_result "sequence<integer>"
     supports group_max_nesting
+    supports reduce_max
+    supports split_on_space
+    supports map_each
+  split_balanced_parentheses
+    defined-by sequence
+    role coding_fragment
+    supports balanced_delimiter_groups
+    idiom "(lambda symbols: (lambda ends: [symbols[start:end] for start, end in zip([0] + ends, ends)])([index + 1 for index, depth in enumerate(__import__('itertools').accumulate(1 if symbol == '(' else -1 for symbol in symbols)) if depth == 0]))(''.join({text}.split()))"
+    fragment_signature text
+    fragment_result "sequence<text>"
+    precondition "balanced parentheses with optional whitespace between or inside groups"
+    effect "remove whitespace and split after each return to zero depth"
+    unit "parenthesis group"
+    example "'( () ) ()' yields ['(())', '()']"
+    grounding "https://docs.python.org/3/library/itertools.html#itertools.accumulate"
+    bootstrap true
+    rediscovery_query "split balanced parentheses at zero depth while ignoring whitespace"
   zero_depth_end_offsets
     defined-by filter
     role coding_fragment
@@ -66,6 +87,22 @@ meanings
     supports prefix_negative
     supports balanced_delimiter_groups
     supports group_max_nesting
+  has_negative_prefix_sum
+    defined-by predicate
+    role coding_fragment
+    supports prefix_negative
+    supports running_prefix
+    supports quantifier_any
+    idiom "any(total < 0 for total in __import__('itertools').accumulate({items}))"
+    fragment_signature "sequence<integer>"
+    fragment_result boolean
+    precondition "a sequence of signed integer changes, applied from a zero starting total"
+    effect "return whether any cumulative total is negative, even if it later recovers"
+    unit boolean
+    example "[3, -4, 8] crosses below zero"
+    grounding "https://docs.python.org/3/library/itertools.html#itertools.accumulate"
+    bootstrap true
+    rediscovery_query "test whether any running total becomes negative"
   pair_destructuring_pattern
     defined-by pairwise
     role coding_fragment

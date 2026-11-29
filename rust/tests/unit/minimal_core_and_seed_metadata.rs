@@ -700,6 +700,8 @@ fn coding_path_has_complete_metadata_and_every_other_gap_is_data() {
     // file has ever carried the five reviewed fields for any record, so each
     // is a gap like its siblings, and `committed_gaps(root) == expected_gaps`
     // above already holds them.
+    // Issue #1656 adds five word-problem records with pending metadata and
+    // completes the reviewed fields for five existing coding records.
     assert_eq!(expected_gaps.len(), 1081);
 }
 

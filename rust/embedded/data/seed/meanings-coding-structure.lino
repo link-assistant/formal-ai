@@ -120,6 +120,26 @@ meanings
     lexeme es "para cada" "por cada" transformar
     bootstrap true
     rediscovery_query "build one transformed value for every element"
+  substring_filter
+    defined-by filter
+    role coding_structure
+    supports membership
+    supports filter_only
+    idiom "[item for item in {items} if {needle} in item]"
+    fragment_signature ("sequence<text>" text)
+    fragment_result "sequence<text>"
+    precondition "a sequence of texts and a text pattern"
+    effect "retain texts containing the pattern in source order and preserve duplicates"
+    unit sequence
+    example "filter ['pear', 'plum', 'plum'] by 'lu' gives ['plum', 'plum']"
+    grounding "https://docs.python.org/3/reference/expressions.html#membership-test-operations"
+    lexeme en "contain given substring" "contain a given substring" "containing the substring"
+    lexeme ru "содержат заданную подстроку" "содержащие подстроку"
+    lexeme hi "दी गई उपस्ट्रिंग शामिल है" "उपस्ट्रिंग वाली स्ट्रिंग"
+    lexeme zh 包含给定子字符串 包含子字符串
+    lexeme es "contienen la subcadena dada" "que contienen la subcadena"
+    bootstrap true
+    rediscovery_query "filter texts containing a substring"
   filter_only
     defined-by filter
     role coding_structure

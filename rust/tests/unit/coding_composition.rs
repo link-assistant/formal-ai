@@ -1,14 +1,26 @@
 use crate::external_benchmarks::cases::{BenchmarkCase, Expectation};
-use crate::external_benchmarks::grade::grade_case;
+use crate::external_benchmarks::grade::{CaseOutcome, grade_case};
 use crate::external_benchmarks::manifest::Grading;
 use crate::solver::{SolverConfig, UniversalSolver};
 
+fn grade_python(case: &BenchmarkCase, answer: &str) -> CaseOutcome {
+    let workspace = std::env::temp_dir().join(format!(
+        "formal-ai-coding-composition-{}-{}",
+        std::process::id(),
+        case.id
+    ));
+    std::fs::create_dir(&workspace).expect("create a fresh benchmark workspace");
+    let outcome = grade_case(case, Grading::PythonAsserts, answer, &workspace);
+    std::fs::remove_dir_all(workspace).expect("remove benchmark workspace");
+    outcome
+}
+
 #[test]
-fn typed_text_fragments_preserve_their_boundary_cases() {
+fn typed_fragments_preserve_their_boundary_cases() {
     use crate::coding::fragment_catalog::FragmentCatalog;
 
     let catalog = FragmentCatalog::bootstrap();
-    let examples: [(&str, &[&str], &[&str]); 4] = [
+    let examples: [(&str, &[&str], &[&str]); 8] = [
         (
             "aligned_binary_xor",
             &["left", "right"],
@@ -45,8 +57,43 @@ fn typed_text_fragments_preserve_their_boundary_cases() {
                 "assert exercise('') == 0",
             ],
         ),
+        (
+            "substring_filter",
+            &["items", "needle"],
+            &[
+                "assert exercise(['pear', 'plum', 'plum'], 'lu') == ['plum', 'plum']",
+                "assert exercise(['', 'a', 'a'], '') == ['', 'a', 'a']",
+                "assert exercise(['aa', 'A'], 'A') == ['A']",
+            ],
+        ),
+        (
+            "has_negative_prefix_sum",
+            &["items"],
+            &[
+                "assert exercise([3, -4, 8]) is True",
+                "assert exercise([4, -4, 1, -1]) is False",
+                "assert exercise([]) is False",
+            ],
+        ),
+        (
+            "split_balanced_parentheses",
+            &["items"],
+            &[
+                "assert exercise('( () ) ()()') == ['(())', '()', '()']",
+                "assert exercise('(()(()))') == ['(()(()))']",
+                "assert exercise('  \\n') == []",
+            ],
+        ),
+        (
+            "group_nesting_depths",
+            &["items"],
+            &[
+                "assert exercise('(()(()))\t(()) ()') == [3, 2, 1]",
+                "assert exercise('()(())') == [2]",
+                "assert exercise('') == []",
+            ],
+        ),
     ];
-    let workspace = tempfile::tempdir().expect("benchmark workspace");
     for (id, parameters, assertions) in examples {
         let arguments: Vec<_> = parameters.iter().map(|name| (*name).to_owned()).collect();
         let expression = catalog
@@ -66,7 +113,7 @@ fn typed_text_fragments_preserve_their_boundary_cases() {
             repository: None,
             tests: None,
         };
-        let outcome = grade_case(&case, Grading::PythonAsserts, &source, workspace.path());
+        let outcome = grade_python(&case, &source);
         assert!(outcome.passed, "{id}: {}\n{source}", outcome.detail);
     }
 }
@@ -100,12 +147,6 @@ For each value, compute its absolute difference from the mean and average the di
         repository: None,
         tests: None,
     };
-    let workspace = tempfile::tempdir().expect("benchmark workspace");
-    let outcome = grade_case(
-        &case,
-        Grading::PythonAsserts,
-        &answer.answer,
-        workspace.path(),
-    );
+    let outcome = grade_python(&case, &answer.answer);
     assert!(outcome.passed, "{}\n{}", outcome.detail, answer.answer);
 }
