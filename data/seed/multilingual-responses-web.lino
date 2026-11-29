@@ -866,3 +866,23 @@ multilingual_responses
     intent page_formalization_fetch_failed
     language es
     text "No pude obtener `{url}` para formalizarla: {error}."
+  response response-web-research-source-label-en
+    intent web-research-source-label
+    language en
+    text "Source"
+  response response-web-research-source-label-ru
+    intent web-research-source-label
+    language ru
+    text "Источник"
+  response response-web-research-source-label-hi
+    intent web-research-source-label
+    language hi
+    text "स्रोत"
+  response response-web-research-source-label-zh
+    intent web-research-source-label
+    language zh
+    text "来源"
+  response response-web-research-source-label-es
+    intent web-research-source-label
+    language es
+    text "Fuente"

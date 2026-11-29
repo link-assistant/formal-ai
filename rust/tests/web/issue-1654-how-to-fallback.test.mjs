@@ -146,3 +146,42 @@ test('Codex: a hosted web_search is never planned as a client call', {timeout: 1
   assert.deepEqual(trail, []);
   assert.match(answer, /какать/u);
 });
+
+// The same aggregation answers "what is X?": Wikipedia and Wikidata are read
+// before a higher-ranked page, and the citation label follows the dialog.
+async function definitionRounds(prompt, searchOutput, page) {
+  const messages = [{role: 'user', content: prompt}];
+  const tools = OPENCODE.map(fn);
+  const fetched = [];
+  for (let round = 0; round < 6; round += 1) {
+    const completion = await createChatCompletion(ctx, parseChatRequest(JSON.stringify({messages, tools})));
+    const message = completion.choices[0].message;
+    const calls = message.tool_calls ?? [];
+    if (!calls.length) return {fetched, answer: message.content};
+    messages.push({role: 'assistant', content: '', tool_calls: calls});
+    for (const planned of calls) {
+      const name = planned.function.name;
+      if (name === 'webfetch') fetched.push(JSON.parse(planned.function.arguments).url);
+      messages.push({role: 'tool', tool_call_id: planned.id, name, content: name === 'websearch' ? searchOutput : page});
+    }
+  }
+  return {fetched, answer: null};
+}
+
+test('"what is X?" reads Wikipedia first and cites it in the dialog language', {timeout: 120000}, async () => {
+  const {fetched, answer} = await definitionRounds('Что такое квокка?',
+    'https://example.com/kvokka https://www.wikidata.org/wiki/Q726199 https://ru.wikipedia.org/wiki/Квокка',
+    'Квокка — небольшое сумчатое млекопитающее семейства кенгуровых. Квокка ведёт ночной образ жизни.');
+  assert.equal(fetched[0], 'https://ru.wikipedia.org/wiki/Квокка');
+  assert.match(answer, /сумчатое/u);
+  assert.match(answer, /\n\nИсточник: https:\/\/ru\.wikipedia\.org\/wiki\/Квокка/u);
+  assert.doesNotMatch(answer, /Source:/u);
+});
+
+test('"what is X?" in English keeps the English label and falls back to Wikidata', {timeout: 120000}, async () => {
+  const {fetched, answer} = await definitionRounds('What is a quokka?',
+    'https://example.com/quokka https://www.wikidata.org/wiki/Q726199',
+    'The quokka is a small marsupial of the kangaroo family.');
+  assert.equal(fetched[0], 'https://www.wikidata.org/wiki/Q726199');
+  assert.match(answer, /\n\nSource: https:\/\/www\.wikidata\.org\/wiki\/Q726199/u);
+});

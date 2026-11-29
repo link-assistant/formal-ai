@@ -798,6 +798,14 @@ meanings
     unit "not applicable"
     example "Send the requested report: it needs network access and writes to the Formal AI log directory."
     grounding "data/seed/multilingual-responses.lino"
+  web-research-source-label
+    defined-by answer
+    role localized_response_template
+    precondition "a web research answer cites the page it was read from"
+    effect "label the cited page in the dialog language"
+    unit "not applicable"
+    example "Source"
+    grounding "data/seed/multilingual-responses-web.lino"
   agentic-report-failed
     defined-by answer
     role localized_response_template

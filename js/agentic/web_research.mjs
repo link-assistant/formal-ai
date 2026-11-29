@@ -529,7 +529,7 @@ const EXTRACT_SENTENCES = 3;
 function composeFinalAnswer(query, progress) {
   if (progress.fetched_pages.length) {
     return progress.fetched_pages
-      .map(([url, evidence]) => `${extractAnswer(query, trim(evidence))}\n\n${seedText('web_research_source_label')}: ${url}`)
+      .map(([url, evidence]) => `${extractAnswer(query, trim(evidence))}\n\n${sourceLabel(query)}: ${url}`)
       .join('\n\n');
   }
   if (progress.attempted_fetches.length) return renderSeedText('web_research_no_content', 'query', query);
@@ -538,8 +538,13 @@ function composeFinalAnswer(query, progress) {
   const url = progress.search_output === null || progress.search_output === undefined
     ? null
     : preferredUrl(progress.search_output);
-  const source = url === null ? '' : `\n\n${seedText('web_research_source_label')}: ${url}`;
+  const source = url === null ? '' : `\n\n${sourceLabel(query)}: ${url}`;
   return `${extractAnswer(query, evidence)}${source}`;
+}
+
+/** Mirrors `fn source_label`: the citation label in the question's language (issue #1654). */
+function sourceLabel(query) {
+  return localizedResponse('web-research-source-label', detect(query)) ?? seedText('web_research_source_label');
 }
 
 /** Mirrors `fn extract_answer`. */
@@ -624,7 +629,12 @@ function researchUrls(text) {
     seen.add(url);
     return true;
   });
-  const preferred = urls.findIndex(priorityHowToHost);
+  let preferred = -1;
+  let best = TRUSTED_REFERENCE_DOMAINS.length;
+  urls.forEach((url, position) => {
+    const rank = trustedReferenceRank(url);
+    if (rank !== null && rank < best) [best, preferred] = [rank, position];
+  });
   const position = preferred >= 0 ? preferred : urls.findIndex(authoritativeHost);
   if (position >= 0) [urls[0], urls[position]] = [urls[position], urls[0]];
   return urls.slice(0, MAX_RESEARCH_SOURCES);
@@ -648,13 +658,17 @@ function urlHost(url) {
   return toAsciiLowercase(rest.split('/')[0].split(':')[0]);
 }
 
-/** The priority how-to publisher's domain (`PRIORITY_HOW_TO_SOURCE`, issue #1632). */
-const PRIORITY_HOW_TO_DOMAIN = 'wikihow.com';
+/**
+ * Mirrors `TRUSTED_REFERENCE_DOMAINS`: wikiHow for procedures (issue #1632), then
+ * Wikipedia and Wikidata for "what is X?" questions (issue #1654).
+ */
+const TRUSTED_REFERENCE_DOMAINS = ['wikihow.com', 'wikipedia.org', 'wikidata.org'];
 
-/** Mirrors `fn priority_how_to_host`: wikiHow (any language edition) is read first. */
-function priorityHowToHost(url) {
+/** Mirrors `fn trusted_reference_rank`: any language edition counts. */
+function trustedReferenceRank(url) {
   const host = urlHost(url);
-  return host === PRIORITY_HOW_TO_DOMAIN || host.endsWith('.' + PRIORITY_HOW_TO_DOMAIN);
+  const rank = TRUSTED_REFERENCE_DOMAINS.findIndex((domain) => host === domain || host.endsWith('.' + domain));
+  return rank < 0 ? null : rank;
 }
 
 /** Mirrors `fn authoritative_host`. */
