@@ -548,7 +548,7 @@ test('native changelog classification is compiled and admitted for either reposi
 
 test('native library regressions preserve every invocation after an earlier failure', {timeout: 15000}, () => {
   const workflow = YAML.parse(readFileSync('.github/workflows/native-type-check.yml', 'utf8'));
-  const step = workflow.jobs.clippy.steps.find(row => row.name === 'Verify native source binding and canonical operand readers');
+  const step = workflow.jobs['source-binding'].steps.find(row => row.name === 'Verify native source binding and canonical operand readers');
   assert(step);
   const directory = mkdtempSync(join(tmpdir(), 'native-library-contracts-'));
   try {

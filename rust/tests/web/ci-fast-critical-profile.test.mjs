@@ -119,7 +119,7 @@ test('ordinary Linux test inventory and critical agent coding/reporting remain r
 
 test('upstream arithmetic and coding regressions replay in the focused native lane', () => {
   const workflow = read('.github/workflows/native-type-check.yml');
-  const step = workflow.jobs.clippy.steps.find(item => item.name === 'Verify native source binding and canonical operand readers');
+  const step = workflow.jobs['source-binding'].steps.find(item => item.name === 'Verify native source binding and canonical operand readers');
   assert.ok(step);
   assert.equal(step['continue-on-error'], undefined);
   for (const filter of ['calculation_word_problem::tests::', 'coding::composition::tests::', 'meta_reasoner::answer::tests::']) {
