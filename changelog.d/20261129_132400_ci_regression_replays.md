@@ -11,3 +11,4 @@ bump: patch
 - Keep a Python callable's examples and language instruction together and give directly bound typed operations a place in the executable candidate search.
 - Publish weekly benchmark ledger updates through a pull request that verifies the ratchet against its exact base revision.
 - Require proof of the serving identity before explicitly dispatching checks for a Hive draft, and retain failure evidence when admission is incomplete.
+- Forward opt-in compiler-cache diagnostics to the binary-tree ladder, corpus gate and full source census.
