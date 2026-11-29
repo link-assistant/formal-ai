@@ -17,7 +17,7 @@ import {
   workItemEvidencePaths, workItemReferences, workspaceRoots, MAXIMUM_CANDIDATE_READS
 } from './work_item_references.mjs';
 import {
-  MAXIMUM_DOCUMENTS, documentAction, documentAttemptFor, symbolActions, symbolAttemptFor, symbolMatches,
+  MAXIMUM_DOCUMENTS, MAXIMUM_RELATED_PAGES, documentAction, documentAttemptFor, symbolActions, symbolAttemptFor, symbolMatches,
   workItemLeads, workItemSymbols
 } from './work_item_leads.mjs';
 
@@ -30,9 +30,10 @@ function hostRoot() {
 
 /** The terminal reason of a work item that names no repository file, from what its leads left unresolved. */
 function leadReason(leads, symbols, unresolved, incomplete) {
-  if (!leads.attachments.length && !leads.documents.length && !symbols.length) return leads.related.length ? 'RelatedEvidenceUnread' : 'NoRepositoryReference';
+  if (!leads.attachments.length && !leads.documents.length && !leads.related.length && !symbols.length) return 'NoRepositoryReference';
+  if (unresolved.length && unresolved.every(row => row.reason === 'RelatedPageNotRead')) return 'RelatedEvidenceUnread';
   if (unresolved.length && unresolved.every(row => row.kind === 'attachment')) return 'AttachmentEvidenceUnavailable';
-  if (unresolved.some(row => row.kind === 'document')) return 'ExternalEvidenceUnavailable';
+  if (unresolved.some(row => row.kind === 'document' || row.kind === 'related')) return 'ExternalEvidenceUnavailable';
   if (unresolved.length) return 'UnresolvedReferences';
   return incomplete ? 'IncompleteSourceObservation' : 'EvidenceCollected';
 }
@@ -135,8 +136,8 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     unresolved,
     terms,
     ...(leads.related.length ? { related: leads.related } : {}),
-    coverage: 'explicit-references; exact path, then file-name search; at most eight files; '
-      + 'attachments unresolved; at most two linked documents and three identifiers when no file is named',
+    coverage: 'explicit references; exact path, then file-name search; at most eight files, two linked documents, and 64 related pages; '
+      + 'attachments unresolved; at most three identifiers when no file is named',
     candidateEdits: [],
     checks: [],
     effects: [],
@@ -247,37 +248,43 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     }
     if (!resolved) leaveUnresolved(reference, 'CandidatesUnreadable', { candidates: candidates.slice(0, MAXIMUM_CANDIDATE_READS) });
   }
-  if (references.length) {
-    if (unresolved.length) return finish('UnresolvedReferences');
-    return finish(incomplete ? 'IncompleteSourceObservation' : 'EvidenceCollected');
-  }
-  // A work item whose only leads are related pages (other work items, runs,
-  // repositories) keeps each as unresolved evidence this controller did not read.
-  if (!leads.attachments.length && !leads.documents.length && !symbols.length) {
-    for (const url of leads.related) unresolved.push({ reference: url, target: url, kind: 'related', reason: 'RelatedPageNotRead' });
-  }
-  // No file is named: linked documents are fetched as evidence, never followed as instructions.
-  for (const url of leads.documents.slice(0, MAXIMUM_DOCUMENTS)) {
+  // Fetch linked pages with the same evidence-only authority as documents.
+  const pages = [
+    ...leads.documents.map((url, index) => [index < MAXIMUM_DOCUMENTS, url, 'document']),
+    ...leads.related.map((url, index) => [index < MAXIMUM_RELATED_PAGES, url, 'related'])
+  ];
+  for (const [withinBudget, url, kind] of pages) {
+    const unresolvedPage = reason => unresolved.push({ reference: url, target: url, kind, reason });
+    if (!withinBudget) {
+      unresolvedPage('FetchBudgetExceeded');
+      continue;
+    }
     const action = documentAction(url, tools);
     if (action === null) {
-      unresolved.push({ reference: url, target: url, kind: 'document', reason: 'FetchUnavailable' });
+      unresolvedPage(kind === 'related' ? 'RelatedPageNotRead' : 'FetchUnavailable');
       continue;
     }
     const attempt = documentAttemptFor(progress, url);
     if (attempt === null) return planOne(action.tool, action.arguments);
     if (!attempt.succeeded || !String(attempt.detail ?? '').trim()) {
-      unresolved.push({ reference: url, target: url, kind: 'document', reason: 'FetchFailed' });
+      unresolvedPage('FetchFailed');
       continue;
     }
     const text = String(attempt.detail);
+    const complete = new TextEncoder().encode(text).length <= 262144;
+    incomplete ||= !complete;
     observations.push({
       url,
-      kind: 'document',
+      kind,
       authority: 'evidence-only',
-      complete: new TextEncoder().encode(text).length <= 262144,
+      complete,
       sourceIdentity: sha256Hex(text),
       excerpt: Array.from(text).slice(0, 1024).join('')
     });
+  }
+  if (references.length) {
+    if (unresolved.length) return finish('UnresolvedReferences');
+    return finish(incomplete ? 'IncompleteSourceObservation' : 'EvidenceCollected');
   }
   // Identifiers in backticks are searched; the best-ranked file naming one is read.
   if (symbols.length && read === null) return finish('MissingReadTool');

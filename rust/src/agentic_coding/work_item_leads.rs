@@ -18,6 +18,8 @@ use std::sync::OnceLock;
 
 /// At most this many fetched documents per work item.
 pub(super) const MAXIMUM_DOCUMENTS: usize = 2;
+/// Bound related-page observations, including a linked CI run inventory.
+pub(super) const MAXIMUM_RELATED_PAGES: usize = 64;
 /// At most this many identifiers per work item.
 pub(super) const MAXIMUM_SYMBOLS: usize = 3;
 const MAXIMUM_TASK_BYTES: usize = 32_768;
@@ -52,7 +54,7 @@ pub struct WorkItemLeads {
     pub attachments: Vec<String>,
     /// Documents a fetch can read.
     pub documents: Vec<String>,
-    /// Pages kept as related context (work items, runs, other repositories).
+    /// Related work items, runs, and repositories that can provide evidence.
     pub related: Vec<String>,
 }
 
@@ -90,7 +92,7 @@ fn attachment(task: &str, url: &str) -> bool {
 }
 
 /// The leads of `task`: attachments (never fetched), documents a fetch can
-/// read, and pages kept as related context. Blob links into a repository are
+/// read, and pages that can provide related context. Blob links into a repository are
 /// file references, not leads.
 #[must_use]
 pub fn work_item_leads(task: &str, work_item: &str) -> WorkItemLeads {

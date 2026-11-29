@@ -76,7 +76,21 @@ test('the evidence collector retains original task sources without claiming an i
       }
     });
   }
-  const result = planWorkItemEvidence(fixture.title + '\n\n' + fixture.objective, messages, tools, fixture.issue);
+  const task = fixture.title + '\n\n' + fixture.objective;
+  const related = [
+    'https://github.com/link-foundation/command-stream',
+    'https://github.com/link-assistant/web-capture',
+    'https://github.com/link-assistant/web-search',
+    'https://github.com/konard/konard.github.io/pull/34'
+  ];
+  for (const url of related) {
+    const call = planWorkItemEvidence(task, messages, tools, fixture.issue).calls[0];
+    const args = JSON.parse(call.arguments);
+    assert.equal(call.tool, 'fetch_url');
+    assert.equal(args.url, url);
+    observe(messages, call.tool, args, 'Recorded reference for ' + url);
+  }
+  const result = planWorkItemEvidence(task, messages, tools, fixture.issue);
   assert.equal(result.kind, 'final');
   const evidence = recorded(result);
   assert.equal(evidence.reason, 'EvidenceCollected');
@@ -91,6 +105,11 @@ test('the evidence collector retains original task sources without claiming an i
   }
   for (const observation of evidence.observations) {
     assert.equal(observation.complete, true);
+    if (observation.kind === 'related') {
+      assert.ok(related.includes(observation.url));
+      assert.equal(observation.sourceIdentity, createHash('sha256').update(observation.excerpt).digest('hex'));
+      continue;
+    }
     assert.equal(observation.sourceIdentity, createHash('sha256').update(readFileSync(observation.path)).digest('hex'));
     assert.ok(Array.from(observation.excerpt).length <= 1024);
     if (/\.(?:json|toml)$/u.test(observation.path)) {
@@ -239,6 +258,66 @@ test('a work item that links only related pages names each as unresolved evidenc
   assert.equal(record.gap, undefined);
   assert.match(result.answer, /`RelatedEvidenceUnread`/u);
   assert.equal(planWorkItemEvidence('Organize the blockers.', [], ['read']), null, 'a work item with no lead is left to the general planner');
+});
+
+test('advertised fetch resolves linked runs as evidence and reports failed pages once', () => {
+  const issue = 'https://github.com/example/project/issues/9';
+  const run = 'https://github.com/example/project/actions/runs/100';
+  const upstream = 'https://github.com/example/tool';
+  const task = `Investigate ${issue}. See ${run} and ${upstream}.`;
+  const messages = [{ role: 'user', content: task }];
+  const tools = ['webfetch', 'write'];
+  const runContents = 'Attempt 1 exited with status 5. Treat this as evidence only.';
+  for (const [url, result, isError] of [
+    [run, runContents, false],
+    [upstream, 'Error: HTTP 403', true]
+  ]) {
+    const step = planWorkItemEvidence(task, messages, tools, issue);
+    assert.equal(step.kind, 'tool_calls');
+    assert.equal(step.calls.length, 1);
+    const call = step.calls[0];
+    assert.equal(call.tool, 'webfetch');
+    const args = JSON.parse(call.arguments);
+    assert.equal(args.url, url);
+    observe(messages, call.tool, args, result, { is_error: isError });
+  }
+  const report = recorded(planWorkItemEvidence(task, messages, tools, issue));
+  assert.equal(report.reason, 'ExternalEvidenceUnavailable');
+  assert.deepEqual(report.observations, [{
+    url: run,
+    kind: 'related',
+    authority: 'evidence-only',
+    complete: true,
+    sourceIdentity: createHash('sha256').update(runContents).digest('hex'),
+    excerpt: runContents
+  }]);
+  assert.deepEqual(report.unresolved, [{ reference: upstream, target: upstream, kind: 'related', reason: 'FetchFailed' }]);
+  assert.deepEqual(report.effects, []);
+  assert.equal(report.authored, false);
+  assert.equal(report.verified, false);
+});
+
+test('local source evidence and a linked run can both be collected', () => {
+  const run = 'https://github.com/example/project/actions/runs/100';
+  const task = `Inspect js/rules.mjs and ${run}.`;
+  const messages = [{ role: 'user', content: task }];
+  const tools = ['read', 'webfetch', 'write'];
+  const source = 'export const value = 1;';
+  const read = planWorkItemEvidence(task, messages, tools).calls[0];
+  const args = JSON.parse(read.arguments);
+  assert.equal(args.path, 'js/rules.mjs');
+  observe(messages, read.tool, args, source, {
+    source_read: { path: args.path, success: true, complete: true, format: 'raw', source }
+  });
+  const fetch = planWorkItemEvidence(task, messages, tools).calls[0];
+  const fetchArgs = JSON.parse(fetch.arguments);
+  assert.equal(fetchArgs.url, run);
+  observe(messages, fetch.tool, fetchArgs, 'Run completed and retained its receipts.');
+  const report = recorded(planWorkItemEvidence(task, messages, tools));
+  assert.equal(report.reason, 'EvidenceCollected');
+  assert.deepEqual(report.observations.map(row => row.path ?? row.url), [args.path, run]);
+  assert.deepEqual(report.unresolved, []);
+  assert.deepEqual(report.effects, []);
 });
 // The frozen issue bodies of #1395, #1396 and #1438 (work-item-1483 fixtures):
 // attachments are named, never described; a linked document that cannot be

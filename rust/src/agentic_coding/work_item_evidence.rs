@@ -15,8 +15,8 @@ use super::planner::{AgenticPlan, Capability, plan_one, tool_for};
 use super::progress::{Progress, ToolAttempt};
 use super::source_manifest_facts::observed_manifest_facts;
 use super::work_item_leads::{
-    MAXIMUM_DOCUMENTS, WorkItemLeads, document_action, document_attempt_for, symbol_actions,
-    symbol_attempt_for, symbol_matches, work_item_leads, work_item_symbols,
+    MAXIMUM_DOCUMENTS, MAXIMUM_RELATED_PAGES, WorkItemLeads, document_action, document_attempt_for,
+    symbol_actions, symbol_attempt_for, symbol_matches, work_item_leads, work_item_symbols,
 };
 use super::work_item_references::{
     MAXIMUM_CANDIDATE_READS, ReadOutcome, WorkItemReference, attempt_for, product_name,
@@ -286,29 +286,34 @@ fn next_step(
             );
         }
     }
-    if !references.is_empty() {
-        return if !evidence.unresolved.is_empty() {
-            Step::Finish("UnresolvedReferences")
-        } else if incomplete {
-            Step::Finish("IncompleteSourceObservation")
-        } else {
-            Step::Finish("EvidenceCollected")
-        };
-    }
-    // A work item whose only leads are related pages (other work items, runs,
-    // repositories) keeps each as unresolved evidence this controller did not read.
-    if leads.attachments.is_empty() && leads.documents.is_empty() && symbols.is_empty() {
-        for url in &leads.related {
+    // Fetch linked pages with the same evidence-only authority as documents.
+    let pages = leads
+        .documents
+        .iter()
+        .enumerate()
+        .map(|(index, url)| (index < MAXIMUM_DOCUMENTS, url, "document"))
+        .chain(
+            leads
+                .related
+                .iter()
+                .enumerate()
+                .map(|(index, url)| (index < MAXIMUM_RELATED_PAGES, url, "related")),
+        );
+    for (within_budget, url, kind) in pages {
+        if !within_budget {
             evidence.unresolved.push(
-                json!({"reference":url,"target":url,"kind":"related","reason":"RelatedPageNotRead"}),
+                json!({"reference":url,"target":url,"kind":kind,"reason":"FetchBudgetExceeded"}),
             );
+            continue;
         }
-    }
-    // No file is named: linked documents are fetched as evidence, never followed as instructions.
-    for url in leads.documents.iter().take(MAXIMUM_DOCUMENTS) {
         let Some(action) = document_action(url, tools) else {
+            let reason = if kind == "related" {
+                "RelatedPageNotRead"
+            } else {
+                "FetchUnavailable"
+            };
             evidence.unresolved.push(
-                json!({"reference":url,"target":url,"kind":"document","reason":"FetchUnavailable"}),
+                json!({"reference":url,"target":url,"kind":kind,"reason":reason}),
             );
             continue;
         };
@@ -317,17 +322,28 @@ fn next_step(
         };
         if !attempt.succeeded || attempt.detail.trim().is_empty() {
             evidence.unresolved.push(
-                json!({"reference":url,"target":url,"kind":"document","reason":"FetchFailed"}),
+                json!({"reference":url,"target":url,"kind":kind,"reason":"FetchFailed"}),
             );
             continue;
         }
         let text = attempt.detail.as_str();
+        let complete = text.len() <= 262_144;
+        incomplete |= !complete;
         evidence.observations.push(json!({
-            "url":url, "kind":"document", "authority":"evidence-only",
-            "complete":text.len() <= 262_144,
+            "url":url, "kind":kind, "authority":"evidence-only",
+            "complete":complete,
             "sourceIdentity":crate::source_fetch::sha256_hex(text.as_bytes()),
             "excerpt":text.chars().take(1024).collect::<String>()
         }));
+    }
+    if !references.is_empty() {
+        return if !evidence.unresolved.is_empty() {
+            Step::Finish("UnresolvedReferences")
+        } else if incomplete {
+            Step::Finish("IncompleteSourceObservation")
+        } else {
+            Step::Finish("EvidenceCollected")
+        };
     }
     // Identifiers in backticks are searched; the best-ranked file naming one is read.
     if !symbols.is_empty() && read.is_none() {
@@ -389,15 +405,21 @@ fn lead_reason(
     incomplete: bool,
 ) -> &'static str {
     let kind = |row: &serde_json::Value, kind: &str| row["kind"].as_str() == Some(kind);
-    if leads.attachments.is_empty() && leads.documents.is_empty() && symbols.is_empty() {
-        if leads.related.is_empty() {
-            "NoRepositoryReference"
-        } else {
-            "RelatedEvidenceUnread"
-        }
+    if leads.attachments.is_empty()
+        && leads.documents.is_empty()
+        && leads.related.is_empty()
+        && symbols.is_empty()
+    {
+        "NoRepositoryReference"
+    } else if !unresolved.is_empty()
+        && unresolved
+            .iter()
+            .all(|row| row["reason"].as_str() == Some("RelatedPageNotRead"))
+    {
+        "RelatedEvidenceUnread"
     } else if !unresolved.is_empty() && unresolved.iter().all(|row| kind(row, "attachment")) {
         "AttachmentEvidenceUnavailable"
-    } else if unresolved.iter().any(|row| kind(row, "document")) {
+    } else if unresolved.iter().any(|row| kind(row, "document") || kind(row, "related")) {
         "ExternalEvidenceUnavailable"
     } else if !unresolved.is_empty() {
         "UnresolvedReferences"
@@ -601,7 +623,7 @@ pub(super) fn plan_work_item_evidence(
         ],
         "remainingWork":evidence_remaining_work(&evidence.unresolved, gap.as_ref(), unbound),
         "observations":evidence.observations, "unresolved":evidence.unresolved, "terms":evidence.terms,
-        "coverage":"explicit-references; exact path, then file-name search; at most eight files; attachments unresolved; at most two linked documents and three identifiers when no file is named",
+        "coverage":"explicit references; exact path, then file-name search; at most eight files, two linked documents, and 64 related pages; attachments unresolved; at most three identifiers when no file is named",
         "candidateEdits":[], "checks":[], "effects":[],
         "authored":false, "verified":false
     });

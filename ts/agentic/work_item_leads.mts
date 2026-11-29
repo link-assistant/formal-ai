@@ -17,6 +17,7 @@ import { commandArgument } from './tool_result.mjs';
 
 /** At most this many fetched documents, identifiers and identifier reads per work item. */
 export const MAXIMUM_DOCUMENTS = 2;
+export const MAXIMUM_RELATED_PAGES = 64;
 export const MAXIMUM_SYMBOLS = 3;
 
 const URL_PATTERN = /https?:\/\/[^\s<>"'`)\]]+/gu;
@@ -51,7 +52,7 @@ function attachment(task, url) {
 
 /**
  * The leads of `task`: attachments (never fetched), documents a fetch can
- * read, and pages kept as related context (work items, runs, other repositories).
+ * read, and pages that can provide related context (work items, runs, other repositories).
  * Blob links into a repository are file references, not leads.
  * @returns {{attachments: string[], documents: string[], related: string[]}}
  */
