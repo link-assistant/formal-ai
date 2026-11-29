@@ -76,6 +76,18 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            /.github/workflows/hive-original-delivery-finalize.yml
+            /package.json
+            /scripts/
+            /js/
+            /data/benchmarks/hive-original-delivery-inputs.json
+            /data/meta/
+            /data/seed/source-authoring-grammar.lino
+            /experiments/js_dogfood/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -111,8 +123,13 @@ jobs:
     outputs:
       owners: ${{ steps.prepare.outputs.owners }}
     steps:
-      - uses: actions/checkout@v7
-        timeout-minutes: 4
+      # A successful ref fetch can still stall while Git materializes unrelated blobs.
+      # Keep only the cleanup inputs and retry within the original checkout budget.
+      - name: Check out cleanup inputs
+        id: cleanup-checkout
+        continue-on-error: true
+        uses: actions/checkout@v7
+        timeout-minutes: 2
         env:
           GIT_HTTP_LOW_SPEED_LIMIT: '1024'
           GIT_HTTP_LOW_SPEED_TIME: '20'
@@ -122,10 +139,48 @@ jobs:
           fetch-depth: 1
           filter: blob:none
           sparse-checkout: |
-            /*
-            !/dev/log/
-            !/experiments/formal_ai_subagent/evidence/coordinator-1188/**/*.gz
+            /.github/workflows/hive-original-delivery-finalize.yml
+            /package.json
+            /scripts/
+            /js/
+            /data/benchmarks/hive-original-delivery-inputs.json
+            /data/meta/
+            /data/seed/source-authoring-grammar.lino
+            /experiments/js_dogfood/
           sparse-checkout-cone-mode: false
+      - name: Retry cleanup input checkout once
+        id: cleanup-checkout-retry
+        if: ${{ !cancelled() && steps.cleanup-checkout.outcome == 'failure' }}
+        continue-on-error: true
+        uses: actions/checkout@v7
+        timeout-minutes: 2
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+          GIT_HTTP_LOW_SPEED_TIME: '20'
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            /.github/workflows/hive-original-delivery-finalize.yml
+            /package.json
+            /scripts/
+            /js/
+            /data/benchmarks/hive-original-delivery-inputs.json
+            /data/meta/
+            /data/seed/source-authoring-grammar.lino
+            /experiments/js_dogfood/
+          sparse-checkout-cone-mode: false
+      - name: Require a successful cleanup checkout
+        env:
+          INITIAL_OUTCOME: ${{ steps.cleanup-checkout.outcome }}
+          RETRY_OUTCOME: ${{ steps.cleanup-checkout-retry.outcome }}
+        run: |
+          if [[ "$INITIAL_OUTCOME" != success && "$RETRY_OUTCOME" != success ]]; then
+            echo '::error::Cleanup source checkout failed on both attempts.'
+            exit 1
+          fi
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -172,6 +227,18 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            /.github/workflows/hive-original-delivery-finalize.yml
+            /package.json
+            /scripts/
+            /js/
+            /data/benchmarks/hive-original-delivery-inputs.json
+            /data/meta/
+            /data/seed/source-authoring-grammar.lino
+            /experiments/js_dogfood/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24

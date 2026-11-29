@@ -416,3 +416,11 @@ main-run 46162543599
       failed "The Gemini streaming request timed out while the constraints replay queried an external supplier"
       check rust/tests/web/agent-cli-ladder-failure-evidence.test.mjs
       marker "only the matrix constraints case denies live reads"
+main-run 46255434776
+  workflow-policy
+    regression hive-cleanup-wide-promisor-checkout
+      introduced-by "Observed on main 142013ae8, also in runs 46216969748 and 46192931965"
+      failed "Cleanup preparation fetched the pinned ref but aborted while materializing unrelated promisor blobs"
+      workflow .github/workflows/hive-original-delivery-finalize.yml
+      check rust/tests/web/owned-hive-finalization.test.mjs
+      marker "checkout materializes cleanup inputs and excludes unrelated promisor blobs"
