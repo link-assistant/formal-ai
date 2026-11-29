@@ -8,7 +8,58 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 
 export const WASM_TARGET='wasm32-unknown-unknown';
 const entry='js/wasm-worker/src/lib.rs';
-const output='js/formal_ai_worker.wasm';
+export const MANIFEST = 'data/meta/wasm-worker-inputs.lino';
+export const WORKER = 'js/formal_ai_worker.wasm';
+
+const unquoted = value => value.startsWith('"') ? value.slice(1, -1).replace(/\\(.)/gu, '$1') : value;
+
+/** The record `renderManifest` wrote. */
+export function parseManifest(text) {
+  const manifest = {worker: {}, compiler: {}, inputs: []};
+  let current = null;
+  for (const line of text.split('\n')) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    const nested = line.startsWith('  ');
+    const [key, ...rest] = line.trim().split(' ');
+    const value = unquoted(rest.join(' '));
+    if (!nested && key === 'wasm-worker-inputs') current = manifest.worker;
+    else if (!nested && key === 'input') manifest.inputs.push(current = {path: value});
+    else if (nested && current === manifest.worker && key === 'compiler') manifest.compiler.release = value;
+    else if (nested && current === manifest.worker && key === 'compiler-commit') manifest.compiler.commit = value;
+    else if (nested && current === manifest.worker && key === 'bytes') manifest.worker.bytes = Number(value);
+    else if (nested && current !== null && (key === 'sha256' || key === 'worker')) current[key === 'worker' ? 'path' : key] = value;
+    else throw Error(MANIFEST + ': unexpected line ' + JSON.stringify(line));
+  }
+  if (manifest.worker.path !== WORKER || !manifest.worker.sha256 || manifest.inputs.length === 0)
+    throw Error(MANIFEST + ': no worker record or no inputs');
+  return manifest;
+}
+
+/** The release line and commit of `rustc -vV`. */
+export function compilerIdentity(verbose) {
+  const release = /^rustc [^\n]+/mu.exec(verbose)?.[0];
+  const commit = /^commit-hash: ([a-f0-9]{40})$/mu.exec(verbose)?.[1];
+  if (!release || !commit) throw Error('rustc -vV did not report a release and a commit hash');
+  return {release, commit};
+}
+
+/** Install the exact release and verify its commit before compiling in CI. */
+export function recordedCompilerEnvironment(root, target, compiler, {
+  environment = process.env, run = execFileSync,
+} = {}) {
+  const version = /^rustc (\d+\.\d+\.\d+) \(/u.exec(compiler.release)?.[1];
+  if (!version || !/^[a-f0-9]{40}$/u.test(compiler.commit))
+    throw Error(MANIFEST + ': an exact released compiler and commit are required');
+  run('rustup', ['toolchain', 'install', version, '--profile', 'minimal', '--target', target],
+    {cwd: root, stdio: 'inherit', env: environment});
+  const env = {...environment, RUSTUP_TOOLCHAIN: version};
+  const actual = compilerIdentity(run('rustc', ['-vV'], {cwd: root, env}).toString('utf8'));
+  if (actual.commit !== compiler.commit || actual.release !== compiler.release)
+    throw Error(`${MANIFEST}: expected ${compiler.release} (${compiler.commit}), got ${actual.release} (${actual.commit})`);
+  return env;
+}
+
+const output=WORKER;
 const receiptName='formal_ai_worker.receipt.json';
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const execute=(command,args,options)=>execFileSync(command,args,{...options,timeout:240000,maxBuffer:32*1024*1024});
@@ -87,18 +138,25 @@ export function buildSelectedWasm(root,{run=execute,environment=process.env}={})
   assert.match(identity.repository,/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/u);
   assert.match(identity.run,/^\d+$/u);assert.match(identity.attempt,/^[1-9]\d*$/u);revision(identity.workflowCommit);
   assert.ok(identity.job&&identity.event);
-  const compiler=run('rustc',['-vV'],{cwd:root}).toString('utf8');
+  // Historical release sources can predate the worker manifest.
+  const hasManifest=git(root,['ls-tree',commit,'--',MANIFEST])!=='';
+  const manifestInput=hasManifest ? [sourceFile(root,commit,MANIFEST)] : [];
+  const compilerEnvironment=hasManifest
+    ? recordedCompilerEnvironment(root,WASM_TARGET,parseManifest(readFileSync(join(root,MANIFEST),'utf8')).compiler,{environment,run})
+    : environment;
+  const compiler=run('rustc',['-vV'],{cwd:root,env:compilerEnvironment}).toString('utf8');
   const compilerCommit=/^commit-hash: ([a-f0-9]{40})$/mu.exec(compiler)?.[1];revision(compilerCommit);
-  const libraryDirectory=run('rustc',['--print','target-libdir','--target',WASM_TARGET],{cwd:root}).toString('utf8').trim();
+  const libraryDirectory=run('rustc',['--print','target-libdir','--target',WASM_TARGET],{cwd:root,env:compilerEnvironment}).toString('utf8').trim();
   const libraries=targetLibraryIdentity(libraryDirectory);
   const dependencyFile='js/formal_ai_worker.d',args=wasmCompilerArguments(dependencyFile);
-  run('rustc',args,{cwd:root,stdio:'pipe'});
-  assert.equal(run('rustc',['-vV'],{cwd:root}).toString('utf8'),compiler,'compiler changed during build');
+  run('rustc',args,{cwd:root,stdio:'pipe',env:compilerEnvironment});
+  assert.equal(run('rustc',['-vV'],{cwd:root,env:compilerEnvironment}).toString('utf8'),compiler,'compiler changed during build');
   assert.deepEqual(targetLibraryIdentity(libraryDirectory),libraries,'target libraries changed during build');
   assert.equal(git(root,['rev-parse','HEAD']),commit,'selected source changed during build');
   const dependencies=dependencyPaths(readFileSync(join(root,dependencyFile),'utf8'));
-  const inputs=[...new Set([...dependencies,entry,'js/wasm-worker/build.sh','rust/Cargo.toml'])]
+  const inputs=[...new Set([...dependencies,entry,'js/wasm-worker/build.sh','rust/Cargo.toml',...manifestInput.map(file=>file.path)])]
     .map(path=>sourceFile(root,commit,path)).sort((a,b)=>a.path.localeCompare(b.path,'en'));
+  if(hasManifest)assert.deepEqual(inputs.find(file=>file.path===MANIFEST),manifestInput[0],'manifest changed during build');
   const wasm=readFileSync(join(root,output));assert.ok(wasm.subarray(0,8).equals(Buffer.from([0,97,115,109,1,0,0,0])),'not a WASM binary');
   const version=/^version\s*=\s*"([^"]+)"/mu.exec(readFileSync(join(root,'rust/Cargo.toml'),'utf8'))?.[1];assert.ok(version);
   const record={schema:'selected-source-wasm/v1',sourceCommit:commit,sourceTree:tree,packageVersion:version,

@@ -186,6 +186,7 @@ jobs:
           # Issue #1637: runners were killed mid-shard without naming a prompt.
           # Log each prompt and its duration, and memory and disk every 30s.
           FORMAL_AI_CORPUS_TRACE: '1'
+          FORMAL_AI_NETWORK: denied
         run: |
           set -euo pipefail
           chmod +x corpus-gate/integration

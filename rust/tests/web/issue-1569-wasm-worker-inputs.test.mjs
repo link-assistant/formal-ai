@@ -15,6 +15,7 @@ import {fileURLToPath} from 'node:url';
 
 import {compareInputs, compilerIdentity, explainDrift, main, MANIFEST, parseManifest, renderManifest, WORKER}
   from '../../../scripts/wasm-worker-inputs.mjs';
+import {recordedCompilerEnvironment, WASM_TARGET} from '../../../scripts/build-selected-wasm.mjs';
 import {createHash} from 'node:crypto';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -55,6 +56,25 @@ test('the manifest round-trips and refuses an input path it cannot quote', () =>
   } finally {
     rmSync(root, {recursive: true, force: true});
   }
+});
+
+test('selected builds use the recorded patch release and reject a mismatched compiler', () => {
+  const compiler = compilerIdentity(RUSTC(BUILT));
+  const environment = {RUSTUP_TOOLCHAIN: 'stable'};
+  const calls = [];
+  function run(command, args, options) {
+    calls.push([command, args, options.env.RUSTUP_TOOLCHAIN]);
+    return Buffer.from(RUSTC(BUILT));
+  }
+  assert.equal(recordedCompilerEnvironment(ROOT, WASM_TARGET, compiler, {environment, run}).RUSTUP_TOOLCHAIN, '1.100.0');
+  assert.deepEqual(calls, [
+    ['rustup', ['toolchain', 'install', '1.100.0', '--profile', 'minimal', '--target', WASM_TARGET], 'stable'],
+    ['rustc', ['-vV'], '1.100.0'],
+  ]);
+  assert.equal(environment.RUSTUP_TOOLCHAIN, 'stable');
+  assert.throws(() => recordedCompilerEnvironment(ROOT, WASM_TARGET, compiler, {
+    environment, run: () => Buffer.from(RUSTC(NEWER)),
+  }), /expected .* got /u);
 });
 
 test('a pull request that edits a worker input without rebuilding fails --check', () => {

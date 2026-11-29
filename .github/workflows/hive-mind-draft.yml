@@ -42,6 +42,7 @@ jobs:
       attempt_identity: ${{ steps.identity.outputs.attempt_identity }}
       build_key: ${{ steps.build-identity.outputs.key }}
       build_mode: ${{ steps.shared-verify.outputs.reused == 'true' && 'reuse' || 'build' }}
+      build_command_outcome: ${{ steps.build-command.outcome }}
     # The default token suppresses automatic PR-event fanout, so even with
     # optional app credentials configured elsewhere, evidence-only drafts
     # cannot start the matrix before the complete-diff admission check.
@@ -385,7 +386,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          DRAFT_BUILD_OUTCOME: ${{ needs.build.result }}
+          DRAFT_BUILD_OUTCOME: ${{ needs.build.outputs.build_command_outcome }}
           DRAFT_ATTEMPT_OUTCOME: ${{ steps.attempt.outcome }}
         run: node scripts/prepare-hive-draft-evidence.mjs "$FORMAL_AI_DRAFT_LOG_DIR" "$RUNNER_TEMP/formal-ai-session-artifact"
       - id: logs

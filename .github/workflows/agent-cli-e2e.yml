@@ -299,7 +299,11 @@ jobs:
           EXPECT_FILE: client-execution-learning-report.lino
           EXPECT_TEXT: "lesson:typed-execution-artifact"
           MIN_POSTS: 3
-        run: experiments/agent_cli_e2e/run_agent_cli.sh
+        run: |
+          memory=$(cat data/meta/issue-716-execution-learning.lino)
+          TASK=$(printf '%s\n\n```lino\n%s\n```' "$TASK" "$memory")
+          export TASK
+          experiments/agent_cli_e2e/run_agent_cli.sh
       - name: "Run agent CLI E2E — declarative new-file phrasing (issue #712)"
         if: ${{ matrix.part == 'scenarios' && (inputs.full-replay) && steps.ledger.outputs.already-green != 'true' }}
         env:
