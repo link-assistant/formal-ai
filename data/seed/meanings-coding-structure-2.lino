@@ -726,3 +726,11 @@ meanings
     license "repository-bootstrap"
     bootstrap true
     rediscovery_query "test membership in the Woodall integer sequence"
+  woodball
+    defined-by woodall
+    role lexical-identity
+    precondition "an integer membership question uses the spelling attested in MBPP item 20"
+    effect "resolve the spelling to the Woodall integer predicate"
+    unit "not applicable"
+    example "the spelling woodball refers to the predicate that accepts 383 and rejects 254"
+    grounding "https://github.com/google-research/google-research/blob/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp/sanitized-mbpp.json"
