@@ -11,6 +11,8 @@
     "rust/tests/web/issue-1654-report-flow.test.mjs",
     "rust/tests/web/issue-1654-source-cache-degradation.test.mjs",
     "rust/tests/web/issue-1654-how-to-fallback.test.mjs",
+    "rust/tests/web/issue-1654-classifier-dialog-record.test.mjs",
+    "rust/tests/web/issue-1654-exchange-diagnostics.test.mjs",
     "rust/tests/web/issue-1396-native.test.mjs",
     "rust/tests/web/documentation-method-sources.test.mjs",
     "rust/tests/web/issue-1580-native-seed-data.test.mjs",

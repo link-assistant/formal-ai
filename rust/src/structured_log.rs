@@ -462,6 +462,8 @@ pub fn event(
     record["metadata"] = bounded_diagnostic_metadata(&record["metadata"]);
     record["component"] = bounded_diagnostic_metadata(&record["component"]);
     record["dialog_id"] = bounded_diagnostic_metadata(&record["dialog_id"]);
+    // Issue #1654: the request being served keeps its own diagnostics.
+    crate::dialog_log::collect_diagnostic(&redact(&record));
     write_record(&record);
 }
 
