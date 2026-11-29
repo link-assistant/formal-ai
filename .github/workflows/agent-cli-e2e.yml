@@ -301,7 +301,7 @@ jobs:
           MIN_POSTS: 3
         run: |
           memory=$(cat data/meta/issue-716-execution-learning.lino)
-          TASK=$(printf '%s\n\n```lino\n%s\n```' "$TASK" "$memory")
+          TASK=$(printf "%s\n\n\`\`\`lino\n%s\n\`\`\`" "$TASK" "$memory")
           export TASK
           experiments/agent_cli_e2e/run_agent_cli.sh
       - name: "Run agent CLI E2E — declarative new-file phrasing (issue #712)"
