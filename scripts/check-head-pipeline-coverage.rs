@@ -17,20 +17,17 @@
 //! > This prevents you from accidentally creating recursive workflow runs.
 //! > -- <https://docs.github.com/en/actions/security-for-github-actions/security-guides/automatic-token-authentication>
 //!
-//! `.github/workflows/external-benchmarks.yml` pushes the refreshed benchmark
-//! ledger to the default branch on a weekly cron, authenticated with exactly
-//! that token. Measured on 2026-09-07: commit `6039c4d9` received the full
+//! `.github/workflows/external-benchmarks.yml` originally pushed the refreshed
+//! benchmark ledger directly to the default branch with that token. Measured
+//! on 2026-09-07: commit `6039c4d9` received the full
 //! push fan-out including `CI/CD Pipeline` (which concluded `failure`), and the
 //! ledger commit `dda02efb` pushed on top of it received **zero** push-triggered
 //! runs. So the tree at the tip of `main` had never been validated, and the
 //! branch page showed the previous commit's verdict.
 //!
-//! This is not a defect that can be fixed by changing the token: a personal
-//! access token would re-enable the runs and re-enable recursion with them, and
-//! `workflow_dispatch` on `release.yml` means "publish a release", not
-//! "validate this commit". What can be fixed is the invisibility. This audit
-//! says out loud, once a week, that the tip of the default branch has not been
-//! tested and how many commits back the last tested one is.
+//! Benchmark ledger updates now go through a pull request with an exact-base
+//! ratchet. Other direct writers can still leave uncovered tips. This audit
+//! reports gaps weekly and names how many commits back the last tested tip is.
 //!
 //! ## Why "unknown" is a distinct answer
 //!
@@ -61,11 +58,8 @@
 //! `--json` writes the collected evidence so a failing audit can be re-read
 //! without re-querying the API.
 //!
-//! Exit status is 0 whether or not a gap is found: this is a visibility audit,
-//! and the tip being untested is a property of how the ledger is written rather
-//! than a regression any pull request introduced. It emits a `::warning`, and
-//! `--fail-on-gap` turns that into an error for anyone who wants the stronger
-//! contract.
+//! The default visibility audit exits 0 and emits a `::warning` on a gap.
+//! `--fail-on-gap` turns the gap into an error for enforcing callers.
 
 use std::fmt::Write as _;
 use std::process::Command;

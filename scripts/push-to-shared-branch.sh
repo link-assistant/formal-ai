@@ -15,10 +15,9 @@
 # The serialisation converted "two writers collide" into "the second writer
 # reliably fails", which is better because it is deterministic and loud, but it
 # is still a lost write. `scripts/version-and-commit.rs` has pulled and retried
-# since it was written; the scheduled benchmark ledger push in
-# `.github/workflows/external-benchmarks.yml` did not, and it is the writer most
-# likely to lose, because it runs on a cron that has no relationship to when a
-# release lands. This is the shared implementation for both kinds of caller.
+# since it was written. The old weekly benchmark ledger push also used this
+# helper before ledger updates moved to a pull request. The shared helper is
+# still available to workflows that directly publish release source.
 #
 # The classification matters as much as the retry. A repository ruleset also
 # reports `[rejected]` (GH006, GH013, "Changes must be made through a pull

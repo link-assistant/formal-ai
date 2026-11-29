@@ -1,13 +1,23 @@
 // Replay the native specification's observed dispatch case without compiling Rust.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {dirname, join} from 'node:path';
 import {Script} from 'node:vm';
 import YAML from 'yaml';
-const jobs=YAML.parse(readFileSync('.github/workflows/external-benchmarks.yml','utf8')).jobs;
-function selected(id,event,ref,shard_size) {
-  const expression=jobs[id].if.trim().replace(/^\$\{\{\s*|\s*\}\}$/gu,'');
-  return Boolean(new Script(expression).runInNewContext({github:{event_name:event,ref},inputs:{shard_size}}, {timeout:100}));
+const jobs = YAML.parse(readFileSync('.github/workflows/external-benchmarks.yml', 'utf8')).jobs;
+const main = 'refs/heads/main';
+const automation = 'refs/heads/automation/external-benchmark-ledger';
+const ledger = 'data/benchmarks/external-results.lino';
+const frontier = 'data/meta/learning-frontier-upstream-benchmarks-part2.lino';
+function selected(id, event, ref, shard_size, options = {}, measurement = {}) {
+  const expression = jobs[id].if.trim().replace(/^\$\{\{\s*|\s*\}\}$/gu, '')
+    .replace(/\.(ledger-pull-request|external-benchmarks)\b/gu, (_, key) => `[${JSON.stringify(key)}]`);
+  return Boolean(new Script(expression).runInNewContext({
+    github: {event_name: event, ref}, inputs: {shard_size, ...options}, needs: {'external-benchmarks': measurement},
+  }, {timeout: 100}));
 }
 test('single and sharded benchmark dispatches are exclusive and main-only', () => {
   for (const size of [0,32]) {
@@ -20,4 +30,142 @@ test('single and sharded benchmark dispatches are exclusive and main-only', () =
   }
   assert.equal(selected('external-benchmarks','schedule','refs/heads/main',0),true);
   assert.equal(selected('shard-plan','schedule','refs/heads/main',0),false);
+});
+
+test('pull requests and explicit comparisons run only the read-only ledger check', () => {
+  assert.equal(selected('ratchet', 'pull_request', 'refs/pull/1/merge', 0), true);
+  assert.equal(selected('ratchet', 'workflow_dispatch', automation, 32, {'ledger-pull-request': '1'}), true);
+  assert.equal(selected('ratchet', 'workflow_dispatch', automation, 0), false);
+  for (const id of ['external-benchmarks', 'shard-plan']) {
+    for (const size of [0, 32]) {
+      assert.equal(selected(id, 'workflow_dispatch', main, size, {'ledger-pull-request': '1', commit: true}), false);
+    }
+  }
+  for (const id of ['ratchet', 'external-benchmarks']) {
+    assert.equal(jobs[id].permissions.contents, 'read');
+    assert.equal(jobs[id].steps[0].with['persist-credentials'], false);
+  }
+});
+
+test('only a successful proposal on main can open a scoped ledger pull request', () => {
+  const proposed = {result: 'success', outputs: {proposed: 'true'}};
+  assert.equal(selected('publish-ledger', 'schedule', main, 0, {}, proposed), true);
+  assert.equal(selected('publish-ledger', 'schedule', automation, 0, {}, proposed), false);
+  for (const result of ['failure', 'cancelled', 'skipped']) {
+    assert.equal(selected('publish-ledger', 'schedule', main, 0, {}, {...proposed, result}), false);
+  }
+  assert.equal(selected('publish-ledger', 'schedule', main, 0, {}, {result: 'success', outputs: {}}), false);
+  const {steps, permissions} = jobs['publish-ledger'];
+  assert.deepEqual(permissions, {contents: 'write', 'pull-requests': 'write', actions: 'write'});
+  assert.equal(steps[0].with['persist-credentials'], false);
+  const scope = steps.findIndex(step => step.name === 'Verify the exact proposal scope');
+  const credential = steps.findIndex(step => step.uses === './.github/actions/automation-token');
+  const create = steps.findIndex(step => step.uses?.startsWith('peter-evans/create-pull-request@'));
+  assert.ok(scope > 0 && scope < credential && credential < create);
+  assert.equal(steps[create].with.base, 'main');
+  assert.equal(steps[create].with.branch, 'automation/external-benchmark-ledger');
+  assert.equal(steps[create].with.token, '${{ steps.automation.outputs.token }}');
+  assert.match(steps[create + 1].if, /outputs.layer == 'default'/u);
+  assert.match(steps[create + 1].run, /ledger-pull-request=\$PULL_REQUEST/u);
+  assert.equal(steps[create + 2].uses, './.github/actions/dispatch-checks');
+  assert.ok(steps.every(step => !/\bgit push\b/u.test(step.run ?? '')));
+});
+
+function git(directory, ...args) {
+  const result = spawnSync('git', args, {cwd: directory, encoding: 'utf8'});
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout;
+}
+
+function repository(t) {
+  const directory = mkdtempSync(join(tmpdir(), 'external-ledger-'));
+  t.after(() => rmSync(directory, {recursive: true, force: true}));
+  git(directory, 'init', '--quiet', '--initial-branch=main');
+  git(directory, 'config', 'core.hooksPath', '/dev/null');
+  git(directory, 'config', 'user.name', 'External benchmark fixture');
+  git(directory, 'config', 'user.email', 'fixture@example.test');
+  const write = (path, data) => {
+    mkdirSync(dirname(join(directory, path)), {recursive: true});
+    writeFileSync(join(directory, path), data);
+  };
+  write(ledger, 'original ledger\n');
+  git(directory, 'add', '--', ledger);
+  git(directory, 'commit', '--quiet', '-m', 'Original ledger');
+  return {directory, write};
+}
+
+function runStep(job, name, directory, env) {
+  const step = jobs[job].steps.find(step => step.name === name);
+  assert.ok(step, name);
+  return spawnSync('bash', ['-c', step.run], {
+    cwd: directory, encoding: 'utf8', env: {...process.env, ...env},
+  });
+}
+
+test('the ledger check uses the exact base and refuses a dispatch for a different PR head', t => {
+  const {directory, write} = repository(t);
+  const base = git(directory, 'rev-parse', 'HEAD').trim();
+  const output = join(directory, 'output'), summary = join(directory, 'summary');
+  const run = env => runStep('ratchet', 'Select the ledger and its exact base', directory, {
+    BASE: base, PULL_REQUEST: '', GITHUB_EVENT_NAME: 'pull_request', GITHUB_OUTPUT: output,
+    GITHUB_STEP_SUMMARY: summary, ...env,
+  });
+  assert.equal(run().status, 0);
+  assert.match(readFileSync(summary, 'utf8'), /ledger unchanged/u);
+  assert.throws(() => readFileSync(output), {code: 'ENOENT'});
+  assert.notEqual(run({BASE: ''}).status, 0);
+  write(ledger, 'different ledger\n');
+  git(directory, 'commit', '--quiet', '-am', 'Ledger proposal');
+  const head = git(directory, 'rev-parse', 'HEAD').trim();
+  const changed = run();
+  assert.equal(changed.status, 0, changed.stderr);
+  assert.equal(readFileSync(output, 'utf8'), `verify=true\nbase=${base}\n`);
+
+  git(directory, 'remote', 'add', 'origin', directory);
+  write('bin/gh', '#!/bin/bash\nprintf "%s\\n" "$FIXTURE_PR"\n');
+  assert.equal(spawnSync('chmod', ['+x', join(directory, 'bin/gh')]).status, 0);
+  const dispatch = (headRefOid, isCrossRepository, state = 'OPEN') => run({
+    BASE: '', PULL_REQUEST: '1', GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_SHA: head,
+    GITHUB_REPOSITORY: 'fixture/repo', PATH: `${join(directory, 'bin')}:${process.env.PATH}`,
+    FIXTURE_PR: JSON.stringify({headRefOid, baseRefOid: base, isCrossRepository, state}),
+  });
+  assert.notEqual(dispatch(base, false).status, 0);
+  assert.notEqual(dispatch(head, true).status, 0);
+  assert.notEqual(dispatch(head, false, 'CLOSED').status, 0);
+  const exact = dispatch(head, false);
+  assert.equal(exact.status, 0, exact.stderr);
+  assert.equal(readFileSync(output, 'utf8'), `verify=true\nbase=${base}\n`.repeat(2));
+});
+
+test('the publisher accepts a ledger and new frontier shard, and rejects all other staged changes', t => {
+  const {directory, write} = repository(t);
+  const verify = (...paths) => {
+    if (paths.length) git(directory, 'add', '-A', '--', ...paths);
+    write('ledger-proposal/benchmark-ledger.patch', git(directory, 'diff', '--cached', '--binary'));
+    git(directory, 'reset', '--hard', 'HEAD');
+    return runStep('publish-ledger', 'Verify the exact proposal scope', directory, {RUNNER_TEMP: directory});
+  };
+  write(ledger, 'measured ledger\n');
+  write(frontier, 'a new frontier shard\n');
+  const allowed = verify(ledger, frontier);
+  assert.equal(allowed.status, 0, allowed.stderr);
+  assert.deepEqual(git(directory, 'diff', '--cached', '--name-only').trim().split('\n'), [ledger, frontier]);
+  git(directory, 'reset', '--hard', 'HEAD');
+  for (const path of ['.github/other.yml', 'data/meta/learning-frontier-upstream-benchmarks-extra.lino']) {
+    write(ledger, 'measured ledger\n');
+    write(path, 'unrelated change\n');
+    const rejected = verify(ledger, path);
+    assert.notEqual(rejected.status, 0);
+    assert.match(rejected.stdout, /Unexpected file or file mode/u);
+    git(directory, 'reset', '--hard', 'HEAD');
+  }
+  git(directory, 'update-index', '--chmod=+x', ledger);
+  const executable = verify();
+  assert.notEqual(executable.status, 0);
+  assert.match(executable.stdout, /Unexpected file or file mode/u);
+  git(directory, 'reset', '--hard', 'HEAD');
+  git(directory, 'rm', '--', ledger);
+  const deletion = verify();
+  assert.notEqual(deletion.status, 0);
+  assert.match(deletion.stdout, /Unexpected file or file mode/u);
 });
