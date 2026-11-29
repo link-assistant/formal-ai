@@ -247,12 +247,13 @@ fn every_planned_report_step_executes_its_selected_action() {
             r#"#!/bin/sh
 printf 'formal-ai %s\n' "$*" >> "$REPORT_CAPTURE"
 if [ "$1 $2" = "report create-issue" ]; then exec gh issue create; fi
-out=
+save=
 while [ "$#" -gt 0 ]; do
-  if [ "$1" = "--output" ]; then shift; out=$1; fi
+  if [ "$1" = "--save" ]; then save=1; fi
   shift
 done
-printf 'harness context\n' > "$out"
+[ -n "$save" ] || exit 2
+printf '/tmp/formal-ai-export.fake/formal-ai-harness-latest.lino\n'
 "#,
         ),
         (

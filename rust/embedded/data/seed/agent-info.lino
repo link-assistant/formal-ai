@@ -103,8 +103,6 @@ agent_info
     value "The complete context could not be uploaded as a gist: {error}"
   field issue_report_export_heading
     value "How this context was assembled:"
-  field issue_report_command_missing
-    value "The command {command} is not installed, so this report could not run."
   field issue_report_version_label
     value Version
   field issue_report_timestamp_label

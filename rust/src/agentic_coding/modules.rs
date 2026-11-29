@@ -93,7 +93,6 @@ pub mod repair_strategy;
 pub mod repetition_guard;
 mod replace_list;
 mod report_issue;
-mod report_script;
 mod repository_documentation;
 mod request_sequence;
 pub mod requirement_extraction;

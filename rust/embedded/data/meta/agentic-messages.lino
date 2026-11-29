@@ -146,8 +146,6 @@ agentic_messages
     text "formal-ai context learn"
   message report_issue_issue_create_command
     text "gh issue create --repo "
-  message report_script_preflight
-    text "command -v {command} >/dev/null 2>&1 || { printf '%s\\n' {message} >&2; exit 1; }"
   message file_read_cue_read_every_file
     text "read every file"
   message file_read_cue_read_all_files

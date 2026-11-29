@@ -190,6 +190,62 @@ fn server_export_carries_conversation_turns_not_only_proxy_frames() {
     fs::remove_dir_all(directory).unwrap();
 }
 
+/// Issue #1654: `--save` replaces the `mktemp`/`printf` report script. The
+/// export lands in a fresh directory under `TMPDIR` -- never the CWD (#945) --
+/// survives the command, and its path is the only thing printed.
+#[test]
+fn save_writes_a_surviving_export_outside_the_cwd_and_prints_its_path() {
+    let directory = temporary_directory("save");
+    let scratch = directory.join("tmp");
+    let working = directory.join("cwd");
+    fs::create_dir_all(&scratch).unwrap();
+    fs::create_dir_all(&working).unwrap();
+    let session = "ses_saved_export";
+    record_server_exchange(&directory, session, "Сохрани журнал", "Saved.");
+
+    let output = Command::new(env!("CARGO_BIN_EXE_formal-ai"))
+        .args(["--silent", "context", "export", "--session", session])
+        .args(["--source", "server", "--log-dir"])
+        .arg(&directory)
+        .arg("--save")
+        .current_dir(&working)
+        .env("TMPDIR", &scratch)
+        .env_remove("FORMAL_AI_DIALOG_ID")
+        .output()
+        .expect("run context export --save");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let printed = String::from_utf8_lossy(&output.stdout);
+    let saved = PathBuf::from(printed.trim());
+    assert_eq!(printed.lines().count(), 1, "{printed}");
+    assert!(saved.starts_with(&scratch), "{}", saved.display());
+    let parent = saved.parent().expect("export directory");
+    assert!(
+        parent
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.starts_with("formal-ai-export.")),
+        "{}",
+        saved.display()
+    );
+    assert_eq!(
+        saved.file_name().and_then(|name| name.to_str()),
+        Some("formal-ai-server-ses_saved_export.lino")
+    );
+    let text = fs::read_to_string(&saved).expect("saved export");
+    assert!(text.contains("Сохрани журнал"), "{text}");
+    assert_eq!(
+        fs::read_dir(&working).unwrap().count(),
+        0,
+        "nothing may be written into the working directory"
+    );
+
+    fs::remove_dir_all(directory).unwrap();
+}
+
 #[test]
 fn both_merges_harness_and_server_records_into_one_document() {
     let directory = temporary_directory("both");

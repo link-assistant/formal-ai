@@ -5,9 +5,9 @@ use std::fmt::Write as _;
 use serde_json::json;
 
 use super::planner::{AgenticPlan, Capability, Progress, plan_one, tool_for};
-use super::report_script::{ReportScript, shell_quote};
 use crate::engine::normalize_prompt;
 use crate::issue_report::{ReportTurn, TitleSettings, issue_title};
+use crate::portable_string_contracts::quote_shell_word as shell_quote;
 use crate::protocol::{ChatMessage, MessageContent, system_prompt_text};
 use crate::{language, seed};
 
@@ -17,15 +17,12 @@ const CONTEXT_LEARN_COMMAND: &str = "formal-ai context learn";
 const REPOSITORY_FLAG: &str = " --repo ";
 const CONTEXT_SESSION_FLAG: &str = " --session ";
 const SOURCE_FLAG: &str = " --source ";
-const OUTPUT_FLAG: &str = " --output ";
+/// Makes `context export` pick a surviving directory outside the CWD (#945)
+/// and print the saved path, so the export is one readable command (#1654).
+const SAVE_FLAG: &str = " --save";
 const SEPARATE_CONTEXT_LINKS_FLAG: &str = " --separate-context-links";
 const SURFACE_FLAG: &str = " --surface ";
 const TITLE_FLAG: &str = " --title ";
-/// Programs the generated script checks for before it does anything.
-const FORMAL_AI_PROGRAM: &str = "formal-ai";
-const PRINTF_PROGRAM: &str = "printf";
-/// One `%s` line, so the script's last output is the exported artifact's path.
-const PRINTF_LINE_FORMAT: &str = " '%s\\n' ";
 /// Surface recorded in the report body's User Context section.
 const AGENTIC_SURFACE: &str = "agentic-cli";
 /// Session argument that makes the CLI resolve the live harness session.
@@ -33,6 +30,31 @@ const LATEST_SESSION: &str = "latest";
 const LANGUAGES: [&str; 5] = ["en", "ru", "hi", "zh", "es"];
 const TARGET_QUESTION: &str = "agentic_report_target_question";
 const CONTENTS_QUESTION: &str = "agentic_report_contents_question";
+const TARGET_PRESETS: &str = "agentic_report_target_presets";
+const TARGET_PRESET_QUESTION: &str = "agentic_report_target_preset_question";
+/// Question tools that accept one answer from at most three options.
+const SINGLE_CHOICE_QUESTION_TOOLS: [&str; 1] = ["request_user_input"];
+/// Client receipt lines that describe the tool call rather than its result.
+const RECEIPT_NOISE_PREFIXES: [&str; 5] = [
+    "Chunk ID:",
+    "Wall time:",
+    "Original token count:",
+    "Process exited with code",
+    "(formal-ai-log-v1",
+];
+const SANDBOX_DENIAL_MARKERS: [&str; 3] = [
+    "Operation not permitted",
+    "PermissionDenied",
+    "Permission denied",
+];
+/// Shell diagnostics for a program that is not on `PATH` (bash, dash, zsh).
+const MISSING_COMMAND_MARKERS: [&str; 3] = [
+    "formal-ai: command not found",
+    "formal-ai: not found",
+    "command not found: formal-ai",
+];
+const FAILURE_DETAIL_LINES: usize = 3;
+const FAILURE_DETAIL_CHARS: usize = 240;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ReportTarget {
@@ -128,9 +150,22 @@ pub(super) fn plan_report_flow(
         (!targets.is_empty()).then_some((targets, index))
     });
 
+    // A question tool that already answered without a usable choice (Codex
+    // `exec` rejects `request_user_input`) must not be asked again: the
+    // numbered question ends the turn instead of looping (issue #1654).
+    let unusable_answer = |after: usize| {
+        choices
+            .clone()
+            .any(|(index, message)| index > after && message.role.eq_ignore_ascii_case("tool"))
+    };
     let Some((targets, target_index)) = targets else {
+        let question_tools: &[&str] = if unusable_answer(report_index) {
+            &[]
+        } else {
+            tool_names
+        };
         return Some(ask_or_render(
-            tool_names,
+            question_tools,
             language,
             "report_target",
             TARGET_QUESTION,
@@ -140,6 +175,7 @@ pub(super) fn plan_report_flow(
     };
 
     let explicit_contents = choices
+        .clone()
         .filter(|(index, _)| *index > target_index)
         .find_map(|(index, message)| parse_contents(message, &messages[index - 1], language));
     let selected_harness = targets.contains(&ReportTarget::HarnessLog);
@@ -152,8 +188,13 @@ pub(super) fn plan_report_flow(
     };
     let contents = explicit_contents.or(inferred_contents);
     if targets.contains(&ReportTarget::GithubIssue) && contents.is_none() {
+        let question_tools: &[&str] = if unusable_answer(target_index) {
+            &[]
+        } else {
+            tool_names
+        };
         return Some(ask_or_render(
-            tool_names,
+            question_tools,
             language,
             "report_contents",
             CONTENTS_QUESTION,
@@ -192,7 +233,21 @@ pub(super) fn plan_report_flow(
         )));
     };
     if let Some(tool) = tool_for(tool_names, Capability::Run) {
-        return Some(plan_one(tool, json!({"command": command}).to_string()));
+        // Reporting needs the network and the Formal AI log directory, which a
+        // read-only client sandbox denies (issue #1654: Codex `mktemp` and the
+        // log directory both failed with `Operation not permitted`). Clients
+        // whose run tool declares `sandbox_permissions` ask the user once with
+        // the localized reason; schema projection drops both members for
+        // clients that do not declare them.
+        return Some(plan_one(
+            tool,
+            json!({
+                "command": command,
+                "sandbox_permissions": "require_escalated",
+                "justification": localized("agentic_report_escalation_justification", language),
+            })
+            .to_string(),
+        ));
     }
     if dialog_id == LATEST_SESSION {
         return Some(AgenticPlan::Final(render(
@@ -219,9 +274,18 @@ fn ask_or_render(
     options_intent: &str,
     multiple: bool,
 ) -> AgenticPlan {
-    let question = localized(question_intent, language);
-    let options = localized_options(options_intent, language);
     if let Some(tool) = tool_for(tool_names, Capability::AskUser) {
+        // Codex `request_user_input` is single-choice with at most three
+        // options (issue #1654), so a multi-choice question offers presets
+        // whose labels still name the original options.
+        let single_choice = SINGLE_CHOICE_QUESTION_TOOLS.contains(&tool);
+        let (question_intent, options_intent, multiple) = if single_choice && multiple {
+            (TARGET_PRESET_QUESTION, TARGET_PRESETS, false)
+        } else {
+            (question_intent, options_intent, multiple)
+        };
+        let question = localized(question_intent, language);
+        let options = localized_options(options_intent, language);
         let options = options
             .iter()
             .map(|(label, description)| {
@@ -250,7 +314,8 @@ fn ask_or_render(
         );
     }
 
-    let mut text = question;
+    let options = localized_options(options_intent, language);
+    let mut text = localized(question_intent, language);
     // Preserve every choice and description within clients' concise output limits.
     text.push('\n');
     for (index, (label, description)) in options.iter().enumerate() {
@@ -491,50 +556,33 @@ fn command_for(
 ) -> String {
     match target {
         ReportTarget::GithubIssue => github_command(contents, messages, report_index, dialog_id),
-        ReportTarget::HarnessLog => export_command(
-            dialog_id,
-            ReportContents::Harness,
-            &format!("formal-ai-harness-{dialog_id}.lino"),
-        ),
-        ReportTarget::ServerLog => export_command(
-            dialog_id,
-            ReportContents::Server,
-            &format!("formal-ai-server-{dialog_id}.lino"),
-        ),
+        ReportTarget::HarnessLog => export_command(dialog_id, ReportContents::Harness),
+        ReportTarget::ServerLog => export_command(dialog_id, ReportContents::Server),
         ReportTarget::FormalAi => learning_command(dialog_id),
     }
 }
 
 /// Export a session log into a surviving directory outside the CWD (#945).
 ///
-/// A bare relative `--output` made runs from a repository checkout drop
-/// session dumps at the repo root. The export directory keeps the artifact
-/// usable, and the final `printf` tells the caller where it went.
-fn export_command(dialog_id: &str, contents: ReportContents, output: &str) -> String {
-    let mut script = ReportScript::new();
-    let output_path = script.export(output);
+/// Issue #1654: the harness shows this command to the user before it runs, and
+/// the old `set -eu` / `command -v` / `mktemp` / `printf` script was unreadable.
+/// `--save` makes the CLI create the export directory and print the saved
+/// path itself, so the whole destination is one `formal-ai` command.
+fn export_command(dialog_id: &str, contents: ReportContents) -> String {
     let mut command = CONTEXT_EXPORT_COMMAND.to_owned();
     command.push_str(CONTEXT_SESSION_FLAG);
     command.push_str(&shell_quote(dialog_id));
     command.push_str(SOURCE_FLAG);
     command.push_str(source_name(contents));
-    command.push_str(OUTPUT_FLAG);
-    command.push_str(&output_path);
-    script.step(FORMAL_AI_PROGRAM, command);
-    let mut echo = PRINTF_PROGRAM.to_owned();
-    echo.push_str(PRINTF_LINE_FORMAT);
-    echo.push_str(&output_path);
-    script.step(PRINTF_PROGRAM, echo);
-    script.render()
+    command.push_str(SAVE_FLAG);
+    command
 }
 
 fn learning_command(dialog_id: &str) -> String {
     let mut command = CONTEXT_LEARN_COMMAND.to_owned();
     command.push_str(CONTEXT_SESSION_FLAG);
     command.push_str(&shell_quote(dialog_id));
-    let mut script = ReportScript::new();
-    script.step(FORMAL_AI_PROGRAM, command);
-    script.render()
+    command
 }
 
 pub(super) fn report_command_intent(command: &str) -> Option<&'static str> {
@@ -555,7 +603,7 @@ pub(super) fn report_command_intent(command: &str) -> Option<&'static str> {
             .strip_prefix(CONTEXT_EXPORT_COMMAND)
             .and_then(|arguments| arguments.strip_prefix(CONTEXT_SESSION_FLAG))
             .and_then(|arguments| arguments.split_once(SOURCE_FLAG))
-            .and_then(|(_, source)| source.split_once(OUTPUT_FLAG))
+            .and_then(|(_, source)| source.split_once(SAVE_FLAG))
         {
             match source {
                 "harness" => return Some("agentic-action-report-harness"),
@@ -593,13 +641,17 @@ fn github_command(
 }
 
 /// The destination a failed command was reporting to, named in the answer.
-const fn target_label(target: ReportTarget) -> &'static str {
-    match target {
-        ReportTarget::HarnessLog => "harness log export",
-        ReportTarget::ServerLog => "server log export",
-        ReportTarget::GithubIssue => "GitHub issue",
-        ReportTarget::FormalAi => "Formal AI learning",
-    }
+fn target_label(target: ReportTarget, language: &str) -> String {
+    let index = match target {
+        ReportTarget::HarnessLog => 0,
+        ReportTarget::ServerLog => 1,
+        ReportTarget::GithubIssue => 2,
+        ReportTarget::FormalAi => 3,
+    };
+    seed::response_values_for("agentic_report_target_labels", language)
+        .or_else(|| seed::response_values_for("agentic_report_target_labels", "en"))
+        .and_then(|labels| labels.get(index).cloned())
+        .unwrap_or_default()
 }
 
 const fn source_name(contents: ReportContents) -> &'static str {
@@ -654,6 +706,8 @@ fn report_finished(targets: &[ReportTarget], run_outputs: &[String], language: &
     let mut failures = Vec::new();
     let mut created = None;
     let mut github_failed = false;
+    let mut sandbox_blocked = false;
+    let mut command_missing = false;
     let prefix = format!("https://github.com/{}/issues/", formal_ai_repo());
     for (target, raw) in execution_order(targets).into_iter().zip(run_outputs) {
         let payload = super::tool_result::observed_payload(raw).unwrap_or_default();
@@ -673,27 +727,53 @@ fn report_finished(targets: &[ReportTarget], run_outputs: &[String], language: &
                     })
                 })
                 .flatten();
-            created =
-                issue_link.map(|url| render("issue_report_created_with_url", &[("url", url)]));
+            created = issue_link.map(|url| {
+                localized_or_configured(
+                    "agentic_report_created_with_url",
+                    language,
+                    "issue_report_created_with_url",
+                )
+                .replace("{url}", url)
+            });
             github_failed = created.is_none();
         }
         if failed || (target == ReportTarget::GithubIssue && github_failed) {
-            let detail = if raw.trim().is_empty() {
-                config("issue-report-no-receipt")
-            } else {
-                raw.trim().to_owned()
-            };
-            failures.push(format!("{}: {detail}", target_label(target)));
+            sandbox_blocked |= SANDBOX_DENIAL_MARKERS
+                .iter()
+                .any(|marker| raw.contains(marker));
+            command_missing |= MISSING_COMMAND_MARKERS
+                .iter()
+                .any(|marker| raw.contains(marker));
+            let detail = readable_failure(raw).unwrap_or_else(|| {
+                localized_or_configured(
+                    "agentic_report_no_receipt",
+                    language,
+                    "issue-report-no-receipt",
+                )
+            });
+            failures.push(format!("{}: {detail}", target_label(target, language)));
         }
     }
     if !failures.is_empty() {
-        let heading = config(if github_failed {
-            "issue_report_failed"
+        let heading = if github_failed {
+            localized_or_configured("agentic_report_failed", language, "issue_report_failed")
         } else {
-            "issue-report-destinations-failed"
-        });
+            localized_or_configured(
+                "agentic_report_destinations_failed",
+                language,
+                "issue-report-destinations-failed",
+            )
+        };
         let detail = failures.join("\n");
-        let failure = format!("{heading}\n\n```text\n{detail}\n```");
+        let mut failure = format!("{heading}\n\n```text\n{detail}\n```");
+        if sandbox_blocked {
+            failure.push_str("\n\n");
+            failure.push_str(&localized("agentic_report_sandbox_blocked", language));
+        }
+        if command_missing {
+            failure.push_str("\n\n");
+            failure.push_str(&localized("agentic_report_command_missing", language));
+        }
         return created.map_or_else(
             || failure.clone(),
             |created| format!("{created}\n\n{failure}"),
@@ -714,6 +794,47 @@ fn report_finished(targets: &[ReportTarget], run_outputs: &[String], language: &
     } else {
         format!("{exported}\n\n```text\n{trimmed}\n```")
     }
+}
+
+/// The client's own words about why an action failed, without receipt
+/// metadata or structured log records (issue #1654: Codex showed raw
+/// `formal-ai-log-v1` Lino objects to the user). The complete receipt stays in
+/// the harness and server logs.
+fn readable_failure(raw: &str) -> Option<String> {
+    let lines = raw
+        .lines()
+        .map(str::trim)
+        .filter(|line| {
+            !line.is_empty()
+                && *line != "Output:"
+                && !RECEIPT_NOISE_PREFIXES
+                    .iter()
+                    .any(|prefix| line.starts_with(prefix))
+        })
+        .collect::<Vec<_>>();
+    if lines.is_empty() {
+        return None;
+    }
+    Some(
+        lines[lines.len().saturating_sub(FAILURE_DETAIL_LINES)..]
+            .iter()
+            .map(|line| {
+                if line.chars().count() > FAILURE_DETAIL_CHARS {
+                    let mut short = line.chars().take(FAILURE_DETAIL_CHARS).collect::<String>();
+                    short.push('…');
+                    short
+                } else {
+                    (*line).to_owned()
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n"),
+    )
+}
+
+/// The reply in the user's language, or the English agent-info field.
+fn localized_or_configured(intent: &str, language: &str, key: &str) -> String {
+    seed::localized_response(intent, language).unwrap_or_else(|| config(key))
 }
 
 fn formal_ai_repo() -> String {

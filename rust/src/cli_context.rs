@@ -65,8 +65,13 @@ enum ContextAction {
         #[arg(long, value_enum, default_value_t = ContextFormat::Lino)]
         format: ContextFormat,
         /// Output path, or `-` for stdout.
-        #[arg(short, long, default_value = "-")]
+        #[arg(short, long, default_value = "-", conflicts_with = "save")]
         output: PathBuf,
+        /// Save into a new directory under the system temporary directory and
+        /// print the saved file's path (issue #1654: one readable report
+        /// command instead of a `set -eu`/`mktemp`/`printf` script).
+        #[arg(long)]
+        save: bool,
     },
     /// Print the harness session identifier this shell is currently inside.
     ///
@@ -140,11 +145,17 @@ pub fn run_context(args: ContextArgs) -> Result<(), Box<dyn Error>> {
             log_dir,
             format,
             output,
+            save,
         } => {
             let (session, context) =
                 exported_context(&session, source, db.as_deref(), log_dir.as_deref())?;
             let text = render_context(&session, &context, format)?;
-            write_output(&output, &text)?;
+            if save {
+                let path = save_export(&session, source, format, &text)?;
+                write_output(Path::new("-"), &format!("{}\n", path.display()))?;
+            } else {
+                write_output(&output, &text)?;
+            }
         }
         ContextAction::Session { db } => {
             let session = resolve_session(LATEST_SESSION, db.as_deref())?;
@@ -489,6 +500,61 @@ fn read_input(path: &Path) -> Result<String, Box<dyn Error>> {
     } else {
         Ok(std::fs::read_to_string(path)?)
     }
+}
+
+/// Write one export into a fresh directory outside the caller's working
+/// directory (#945) that survives the command, and return the file's path.
+fn save_export(
+    session: &str,
+    source: ContextSource,
+    format: ContextFormat,
+    text: &str,
+) -> Result<PathBuf, Box<dyn Error>> {
+    let extension = match format {
+        ContextFormat::Lino => "lino",
+        ContextFormat::Json => "json",
+    };
+    let safe_session: String = session
+        .chars()
+        .map(|character| {
+            if character.is_ascii_alphanumeric() || matches!(character, '-' | '_' | '.') {
+                character
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let directory = fresh_export_directory()?;
+    let path = directory.join(format!(
+        "formal-ai-{}-{safe_session}.{extension}",
+        source.name()
+    ));
+    std::fs::write(&path, text)?;
+    Ok(path)
+}
+
+/// `mktemp -d` without a shell: a new, uniquely named directory under the
+/// system temporary directory (`TMPDIR` when set).
+fn fresh_export_directory() -> Result<PathBuf, Box<dyn Error>> {
+    let root = std::env::temp_dir();
+    let process = std::process::id();
+    let mut last_error = None;
+    for attempt in 0_u32..16 {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |elapsed| elapsed.subsec_nanos());
+        let candidate = root.join(format!("formal-ai-export.{process:x}{nanos:x}{attempt:x}"));
+        match std::fs::create_dir(&candidate) {
+            Ok(()) => return Ok(candidate),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                last_error = Some(error);
+            }
+            Err(error) => return Err(Box::new(error)),
+        }
+    }
+    Err(Box::new(last_error.unwrap_or_else(|| {
+        std::io::Error::other("no fresh export directory")
+    })))
 }
 
 pub fn write_output(path: &Path, text: &str) -> Result<(), Box<dyn Error>> {
