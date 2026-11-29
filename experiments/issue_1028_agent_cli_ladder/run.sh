@@ -45,7 +45,15 @@ mkdir -p "$OUT"
 # measurement, and a node that fails because its server never started is
 # indistinguishable in the log from a node that failed on its merits. Copy the
 # binary out once, and every node is measured against the same bytes.
-STAGE="$(mktemp -d)"
+# Hosted jobs have isolated runner-temp directories at the same absolute path.
+# Keep Cargo's source and target paths stable across those machines so their
+# shared compiler cache can reuse entries. Local runs still get private paths.
+if [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_TEMP:-}" == /* ]]; then
+  STAGE="$RUNNER_TEMP/formal-ai-agent-ladder"
+  mkdir -- "$STAGE"
+else
+  STAGE="$(mktemp -d)"
+fi
 WORK="$STAGE/work"
 cleanup_stage() {
   git -C "$ROOT" worktree remove --force "$WORK" >/dev/null 2>&1 || true
