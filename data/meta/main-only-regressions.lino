@@ -2,9 +2,9 @@
 # request (issue #1191). Each one names the narrowest pre-merge check that now
 # replays it, so the same change fails before merge.
 # rust/tests/web/main-only-regression-ledger.test.mjs checks that every check
-# file exists and runs in the fast pull-request inventory, that a named
-# workflow is the reusable native check release.yml calls on pull requests,
-# and that the check still carries the replay marker.
+# file exists and runs in the fast pull-request inventory and carries the
+# replay marker. A focused native workflow is called by release.yml on pull
+# requests. A workflow-policy replay can name the workflow it reads.
 #
 # Regressions are grouped by the main run that recorded them, then by the kind
 # of pre-merge check that now replays them:

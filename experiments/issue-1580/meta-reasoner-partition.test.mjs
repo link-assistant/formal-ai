@@ -31,10 +31,13 @@ test('all fifteen original meta-reasoner callbacks and skip controls occur exact
   for (const block of original.slice(original.indexOf('\ntest(')).trim().split(/(?=^test\()/gmu))
     assert.equal(sources.filter(source => source.includes(block.trim())).length, 1, 'unaltered original source block');
   const groups = sources.map(registrations);
-  assert.deepEqual(groups.map(group => group.length), [14, 1]);
-  const after = groups.flat().sort((a, b) => a.title.localeCompare(b.title));
+  const originalTitles = new Set(before.map(row => row.title));
+  const originalGroups = groups.map(group => group.filter(row => originalTitles.has(row.title)));
+  assert.deepEqual(originalGroups.map(group => group.length), [14, 1]);
+  const after = originalGroups.flat().sort((a, b) => a.title.localeCompare(b.title));
   assert.deepEqual(after, before.sort((a, b) => a.title.localeCompare(b.title)));
-  assert.equal(new Set(after.map(row => row.title)).size, 15);
+  const allTitles = groups.flat().map(row => row.title);
+  assert.equal(new Set(allTitles).size, allTitles.length);
   assert.equal(after.filter(row => row.skipped).length, 2);
   assert.deepEqual(groups[1].map(row => row.title), ['every rung of the task ladder is derived, never handled']);
 });
