@@ -1,4 +1,4 @@
-// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=076f469e97eb1cd8d5e80388eeca31348896bda2bc5c200d61048a33cddbfa8c bytes=7174
+// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=e4c1c124e9c1b123fb2b7f341f09d4d8b472a2d1ba0eeea0909d576da11c10f5 bytes=6863
 // formal-ai:projection translated blocks verbatim; carried items keep their marker and refused construct (scripts/translate-js-rust.mjs)
 
 // meta-language:carried JavaScript function_declaration (unsupported)

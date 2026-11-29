@@ -1,13 +1,7 @@
-// The meta reasoner's decomposition and memory (see
-// formal_ai_worker_meta_reasoner.js).
-//
-// Decomposition: a message holding several artifact requests ("Write a
-// function that ... . Write a function that ...") is split into sub-goals,
-// each solved by the same loop with shared knowledge, and the answer composes
-// their results. Memory: chunks learned by explanation-based learning leave
-// the worker as an `append` memory operation in links notation and come back
-// through the `memory` statements the app passes to solve, so a meaning
-// discovered once is reused in later sessions without a lookup.
+// Decomposition solves independent artifact requests as sub-goals with shared
+// knowledge, then composes the results. Learned meanings leave the worker as
+// Links Notation `append` operations and return through the app's `memory`
+// statements, allowing later sessions to reuse them without a lookup.
 
 /**
  * The separate artifact requests of a message: sentences that each ask for
