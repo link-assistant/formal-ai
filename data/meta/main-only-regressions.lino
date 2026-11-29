@@ -355,3 +355,42 @@ main-run 45659315559
       failed "Issue 1028 ladder / Join the legs into one run: the plan has 1 shard(s), 0 wrote a result"
       check rust/tests/web/native-test-artifact.test.mjs
       marker "issue #1639: a lone pattern match extracts under its artifact name, as two matches do"
+main-run 46162543643
+  focused-native
+    regression repeated-native-response-parsing
+      introduced-by "Bundled response lookups exercised by the complete work-item replay on main 90d02abc1"
+      failed "Full shard 3 did not finish the three cited-program reports before its job budget expired"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/default-branch-build-policy.test.mjs
+      marker "native regressions from main run 46162543643 run before merge"
+    regression native-default-branch-contracts
+      introduced-by "Native behaviors and assembled workflows observed on main 90d02abc1"
+      failed "Full and specification shards failed permission dispatch, workflow size, named rules, catalog metadata, PHP continuation, and Telegram assertions"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/default-branch-build-policy.test.mjs
+      marker "native regressions from main run 46162543643 run before merge"
+  workflow-policy
+    regression missing-learning-report-observations
+      introduced-by "Agent CLI workflow prompt on main 90d02abc1"
+      failed "Agent CLI learning report ended without formal-ai-execution-learning-report.lino"
+      check rust/tests/web/agent-cli-ladder-failure-evidence.test.mjs
+      marker "the hosted client-execution report receives its persisted observations"
+    regression selected-wasm-patch-toolchain
+      introduced-by "The stable compiler moved from Rust 1.100.0 to 1.100.1"
+      failed "Worker comparison rebuilt a recorded source tree with a different compiler"
+      check rust/tests/web/issue-1569-wasm-worker-inputs.test.mjs
+      marker "selected builds use the recorded patch release and reject a mismatched compiler"
+main-run 46162543538
+  workflow-policy
+    regression live-publisher-reads-in-corpus-replay
+      introduced-by "Corpus shard network policy observed on main 90d02abc1"
+      failed "Waiting for live publishers exhausted the 15-minute shard replay budget"
+      check rust/tests/web/ci-fast-critical-profile.test.mjs
+      marker "corpus replay denies live publisher reads in each shard"
+main-run 46162543599
+  workflow-policy
+    regression live-publisher-reads-in-client-constraints
+      introduced-by "Agentic CLI Matrix replay policy observed on main 90d02abc1"
+      failed "The Gemini streaming request timed out while the constraints replay queried an external supplier"
+      check rust/tests/web/agent-cli-ladder-failure-evidence.test.mjs
+      marker "only the matrix constraints case denies live reads"

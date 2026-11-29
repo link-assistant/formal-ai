@@ -1,0 +1,10 @@
+---
+bump: patch
+---
+
+### Fixed
+
+- Use committed observations in the Agent CLI learning report and bound deterministic corpus and client constraint tests to offline replay.
+- Check the browser worker using the Rust compiler recorded by the selected source, and distinguish skipped Hive builds from missing build logs.
+- Preserve permission-specific answers and fit Telegram multipart labels within the reply limit.
+- Reuse parsed localized responses across native lookups so recorded work-item sessions finish within the CI shard budget.
