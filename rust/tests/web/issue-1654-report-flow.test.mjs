@@ -119,3 +119,24 @@ test('a missing formal-ai executable is explained instead of echoed as a shell e
   assert.equal(final.kind, 'final');
   assert.match(final.answer, /The formal-ai command is not installed where the client runs commands\./u);
 });
+
+const LOCALIZED_DIALOGS = [
+  {language: 'hi', turns: ['कैसे सोएं?', 'मुझे नहीं पता।', 'समस्या की रिपोर्ट करें'],
+    preset: 'आप क्या रिपोर्ट करना चाहेंगे? एक विकल्प चुनें।', multi: /^आप क्या रिपोर्ट करना चाहेंगे\?/u},
+  {language: 'zh', turns: ['怎么睡觉？', '我不知道。', '报告这个错误'],
+    preset: '您想报告什么？请选择一个选项。', multi: /^您想报告什么？/u},
+  {language: 'es', turns: ['¿Cómo dormir?', 'No lo sé.', 'Reporta este error'],
+    preset: '¿Qué quieres informar? Elige una opción.', multi: /^¿Qué quieres informar\?/u},
+];
+for (const {language, turns, preset, multi} of LOCALIZED_DIALOGS) {
+  test(`the report question stays in ${language} for Codex and for the text fallback`, () => {
+    const messages = turns.map((content, index) => ({role: index % 2 ? 'assistant' : 'user', content}));
+    const ask = planReportFlow(messages, CODEX);
+    const [question] = JSON.parse(ask.calls[0].arguments).questions;
+    assert.equal(question.question, preset);
+    answer(messages, ask.calls[0], 'request_user_input is not supported in exec mode', true);
+    const rendered = planReportFlow(messages, CODEX);
+    assert.equal(rendered.kind, 'final');
+    assert.match(rendered.answer, multi);
+  });
+}

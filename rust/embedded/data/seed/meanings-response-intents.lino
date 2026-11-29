@@ -766,7 +766,7 @@ meanings
     unit "not applicable"
     example "opening dates retrieved from a publisher's claims"
     grounding "data/seed/multilingual-responses-entities.lino"
-  agentic_report_command_missing
+  agentic-report-command-missing
     defined-by answer
     role localized_response_template
     precondition "a report command failed because the formal-ai executable is absent where the client runs commands"
@@ -774,7 +774,7 @@ meanings
     unit "not applicable"
     example "The formal-ai command is not installed where the client runs commands."
     grounding "data/seed/multilingual-responses.lino"
-  agentic_report_created_with_url
+  agentic-report-created-with-url
     defined-by answer
     role localized_response_template
     precondition "the report flow created a GitHub issue and observed its URL"
@@ -782,7 +782,7 @@ meanings
     unit "not applicable"
     example "GitHub issue created: https://github.com/link-assistant/formal-ai/issues/1"
     grounding "data/seed/multilingual-responses.lino"
-  agentic_report_destinations_failed
+  agentic-report-destinations-failed
     defined-by answer
     role localized_response_template
     precondition "one or more report destinations other than the GitHub issue failed"
@@ -790,7 +790,7 @@ meanings
     unit "not applicable"
     example "Some report destinations failed."
     grounding "data/seed/multilingual-responses.lino"
-  agentic_report_escalation_justification
+  agentic-report-escalation-justification
     defined-by answer
     role localized_response_template
     precondition "a report command runs in a client sandbox that asks before network or log-directory writes"
@@ -798,7 +798,7 @@ meanings
     unit "not applicable"
     example "Send the requested report: it needs network access and writes to the Formal AI log directory."
     grounding "data/seed/multilingual-responses.lino"
-  agentic_report_failed
+  agentic-report-failed
     defined-by answer
     role localized_response_template
     precondition "the report flow could not create the GitHub issue"
@@ -806,7 +806,7 @@ meanings
     unit "not applicable"
     example "Could not create the GitHub issue."
     grounding "data/seed/multilingual-responses.lino"
-  agentic_report_no_receipt
+  agentic-report-no-receipt
     defined-by answer
     role localized_response_template
     precondition "a report command finished without printing a receipt or path"
@@ -814,7 +814,7 @@ meanings
     unit "not applicable"
     example "The report command finished without a receipt."
     grounding "data/seed/multilingual-responses.lino"
-  agentic_report_sandbox_blocked
+  agentic-report-sandbox-blocked
     defined-by answer
     role localized_response_template
     precondition "a report command failed with a sandbox permission error"
@@ -822,7 +822,7 @@ meanings
     unit "not applicable"
     example "The client sandbox blocked this action."
     grounding "data/seed/multilingual-responses.lino"
-  agentic_report_target_labels
+  agentic-report-target-labels
     defined-by answer
     role localized_response_template
     precondition "a report failure line names the destination it belongs to"
@@ -830,7 +830,7 @@ meanings
     unit "not applicable"
     example "harness log export"
     grounding "data/seed/multilingual-responses.lino"
-  agentic_report_target_preset_question
+  agentic-report-target-preset-question
     defined-by answer
     role localized_response_template
     precondition "the client question tool accepts only one choice of at most three options"
@@ -838,7 +838,7 @@ meanings
     unit "not applicable"
     example "What would you like to report? Choose one option."
     grounding "data/seed/multilingual-responses.lino"
-  agentic_report_target_presets
+  agentic-report-target-presets
     defined-by answer
     role localized_response_template
     precondition "the client question tool accepts only one choice of at most three options"

@@ -30,29 +30,15 @@ const LATEST_SESSION: &str = "latest";
 const LANGUAGES: [&str; 5] = ["en", "ru", "hi", "zh", "es"];
 const TARGET_QUESTION: &str = "agentic_report_target_question";
 const CONTENTS_QUESTION: &str = "agentic_report_contents_question";
-const TARGET_PRESETS: &str = "agentic_report_target_presets";
-const TARGET_PRESET_QUESTION: &str = "agentic_report_target_preset_question";
+const TARGET_PRESETS: &str = "agentic-report-target-presets";
+const TARGET_PRESET_QUESTION: &str = "agentic-report-target-preset-question";
 /// Question tools that accept one answer from at most three options.
 const SINGLE_CHOICE_QUESTION_TOOLS: [&str; 1] = ["request_user_input"];
 /// Client receipt lines that describe the tool call rather than its result.
-const RECEIPT_NOISE_PREFIXES: [&str; 5] = [
-    "Chunk ID:",
-    "Wall time:",
-    "Original token count:",
-    "Process exited with code",
-    "(formal-ai-log-v1",
-];
-const SANDBOX_DENIAL_MARKERS: [&str; 3] = [
-    "Operation not permitted",
-    "PermissionDenied",
-    "Permission denied",
-];
+const RECEIPT_NOISE_PREFIXES: &str = "report-issue-receipt-noise-prefixes";
+const SANDBOX_DENIAL_MARKERS: &str = "report-issue-sandbox-denial-markers";
 /// Shell diagnostics for a program that is not on `PATH` (bash, dash, zsh).
-const MISSING_COMMAND_MARKERS: [&str; 3] = [
-    "formal-ai: command not found",
-    "formal-ai: not found",
-    "command not found: formal-ai",
-];
+const MISSING_COMMAND_MARKERS: &str = "report-issue-missing-command-markers";
 const FAILURE_DETAIL_LINES: usize = 3;
 const FAILURE_DETAIL_CHARS: usize = 240;
 
@@ -244,7 +230,7 @@ pub(super) fn plan_report_flow(
             json!({
                 "command": command,
                 "sandbox_permissions": "require_escalated",
-                "justification": localized("agentic_report_escalation_justification", language),
+                "justification": localized("agentic-report-escalation-justification", language),
             })
             .to_string(),
         ));
@@ -648,8 +634,8 @@ fn target_label(target: ReportTarget, language: &str) -> String {
         ReportTarget::GithubIssue => 2,
         ReportTarget::FormalAi => 3,
     };
-    seed::response_values_for("agentic_report_target_labels", language)
-        .or_else(|| seed::response_values_for("agentic_report_target_labels", "en"))
+    seed::response_values_for("agentic-report-target-labels", language)
+        .or_else(|| seed::response_values_for("agentic-report-target-labels", "en"))
         .and_then(|labels| labels.get(index).cloned())
         .unwrap_or_default()
 }
@@ -729,7 +715,7 @@ fn report_finished(targets: &[ReportTarget], run_outputs: &[String], language: &
                 .flatten();
             created = issue_link.map(|url| {
                 localized_or_configured(
-                    "agentic_report_created_with_url",
+                    "agentic-report-created-with-url",
                     language,
                     "issue_report_created_with_url",
                 )
@@ -738,15 +724,15 @@ fn report_finished(targets: &[ReportTarget], run_outputs: &[String], language: &
             github_failed = created.is_none();
         }
         if failed || (target == ReportTarget::GithubIssue && github_failed) {
-            sandbox_blocked |= SANDBOX_DENIAL_MARKERS
+            sandbox_blocked |= markers(SANDBOX_DENIAL_MARKERS)
                 .iter()
-                .any(|marker| raw.contains(marker));
-            command_missing |= MISSING_COMMAND_MARKERS
+                .any(|marker| raw.contains(marker.as_str()));
+            command_missing |= markers(MISSING_COMMAND_MARKERS)
                 .iter()
-                .any(|marker| raw.contains(marker));
+                .any(|marker| raw.contains(marker.as_str()));
             let detail = readable_failure(raw).unwrap_or_else(|| {
                 localized_or_configured(
-                    "agentic_report_no_receipt",
+                    "agentic-report-no-receipt",
                     language,
                     "issue-report-no-receipt",
                 )
@@ -756,10 +742,10 @@ fn report_finished(targets: &[ReportTarget], run_outputs: &[String], language: &
     }
     if !failures.is_empty() {
         let heading = if github_failed {
-            localized_or_configured("agentic_report_failed", language, "issue_report_failed")
+            localized_or_configured("agentic-report-failed", language, "issue_report_failed")
         } else {
             localized_or_configured(
-                "agentic_report_destinations_failed",
+                "agentic-report-destinations-failed",
                 language,
                 "issue-report-destinations-failed",
             )
@@ -768,11 +754,11 @@ fn report_finished(targets: &[ReportTarget], run_outputs: &[String], language: &
         let mut failure = format!("{heading}\n\n```text\n{detail}\n```");
         if sandbox_blocked {
             failure.push_str("\n\n");
-            failure.push_str(&localized("agentic_report_sandbox_blocked", language));
+            failure.push_str(&localized("agentic-report-sandbox-blocked", language));
         }
         if command_missing {
             failure.push_str("\n\n");
-            failure.push_str(&localized("agentic_report_command_missing", language));
+            failure.push_str(&localized("agentic-report-command-missing", language));
         }
         return created.map_or_else(
             || failure.clone(),
@@ -796,20 +782,28 @@ fn report_finished(targets: &[ReportTarget], run_outputs: &[String], language: &
     }
 }
 
+/// The `|`-separated marker list stored under `key` in
+/// data/meta/agentic-messages.lino (the client diagnostics are seed data).
+fn markers(key: &str) -> Vec<String> {
+    crate::seed::agentic_message(key, &[])
+        .split('|')
+        .map(str::to_owned)
+        .collect()
+}
+
 /// The client's own words about why an action failed, without receipt
 /// metadata or structured log records (issue #1654: Codex showed raw
 /// `formal-ai-log-v1` Lino objects to the user). The complete receipt stays in
 /// the harness and server logs.
 fn readable_failure(raw: &str) -> Option<String> {
+    let noise = markers(RECEIPT_NOISE_PREFIXES);
     let lines = raw
         .lines()
         .map(str::trim)
         .filter(|line| {
             !line.is_empty()
                 && *line != "Output:"
-                && !RECEIPT_NOISE_PREFIXES
-                    .iter()
-                    .any(|prefix| line.starts_with(prefix))
+                && !noise.iter().any(|prefix| line.starts_with(prefix.as_str()))
         })
         .collect::<Vec<_>>();
     if lines.is_empty() {

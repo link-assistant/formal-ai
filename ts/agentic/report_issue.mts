@@ -34,17 +34,27 @@ const LATEST_SESSION = 'latest';
 const LANGUAGES = ['en', 'ru', 'hi', 'zh', 'es'];
 const TARGET_QUESTION = 'agentic_report_target_question';
 const CONTENTS_QUESTION = 'agentic_report_contents_question';
-const TARGET_PRESETS = 'agentic_report_target_presets';
-const TARGET_PRESET_QUESTION = 'agentic_report_target_preset_question';
+const TARGET_PRESETS = 'agentic-report-target-presets';
+const TARGET_PRESET_QUESTION = 'agentic-report-target-preset-question';
 /** Question tools that accept one answer from at most three options. */
 const SINGLE_CHOICE_QUESTION_TOOLS = ['request_user_input'];
 /** Client receipt lines that describe the tool call rather than its result. */
-const RECEIPT_NOISE_PREFIXES = ['Chunk ID:', 'Wall time:', 'Original token count:',
-  'Process exited with code', '(formal-ai-log-v1'];
-const SANDBOX_DENIAL_MARKERS = ['Operation not permitted', 'PermissionDenied', 'Permission denied'];
-const MISSING_COMMAND_MARKERS = ['formal-ai: command not found', 'formal-ai: not found', 'command not found: formal-ai'];
+const RECEIPT_NOISE_PREFIXES = 'report-issue-receipt-noise-prefixes';
+const SANDBOX_DENIAL_MARKERS = 'report-issue-sandbox-denial-markers';
+/** Shell diagnostics for a program that is not on `PATH` (bash, dash, zsh). */
+const MISSING_COMMAND_MARKERS = 'report-issue-missing-command-markers';
 const FAILURE_DETAIL_LINES = 3;
 const FAILURE_DETAIL_CHARS = 240;
+
+/**
+ * The `|`-separated marker list stored under `key` in data/meta/agentic-messages.lino.
+ * Mirrors `fn markers` in rust/src/agentic_coding/report_issue.rs.
+ * @param {string} key
+ * @returns {string[]}
+ */
+function markers(key) {
+  return agenticMessage(key).split('|');
+}
 
 const ROLE_AGENT_ACTION_REPORT_VERB = 'agent_action_report_verb';
 const ROLE_AGENT_ACTION_REPORT_SUBJECT = 'agent_action_report_subject';
@@ -160,7 +170,7 @@ export function planReportFlow(messages, toolNames) {
     return planOne(tool, jsonText({
       command,
       sandbox_permissions: 'require_escalated',
-      justification: localized('agentic_report_escalation_justification', language),
+      justification: localized('agentic-report-escalation-justification', language),
     }));
   }
   if (dialog === LATEST_SESSION) return finalAnswer(renderConfig('issue-report-session-missing', []));
@@ -369,8 +379,8 @@ function githubCommand(contents, messages, reportIndex, dialog) {
 /** Mirrors `fn target_label`. */
 function targetLabel(target, language) {
   const index = ['harness_log', 'server_log', 'github_issue', 'formal_ai'].indexOf(target);
-  const labels = responseValuesFor('agentic_report_target_labels', language)
-    ?? responseValuesFor('agentic_report_target_labels', 'en') ?? [];
+  const labels = responseValuesFor('agentic-report-target-labels', language)
+    ?? responseValuesFor('agentic-report-target-labels', 'en') ?? [];
   return labels[index] ?? '';
 }
 
@@ -421,23 +431,23 @@ function reportFinished(targets, runOutputs, language) {
       githubFailed = issueLink === undefined;
     }
     if (failed || (target === 'github_issue' && githubFailed)) {
-      sandboxBlocked ||= SANDBOX_DENIAL_MARKERS.some(marker => raw.includes(marker));
-      commandMissing ||= MISSING_COMMAND_MARKERS.some(marker => raw.includes(marker));
+      sandboxBlocked ||= markers(SANDBOX_DENIAL_MARKERS).some(marker => raw.includes(marker));
+      commandMissing ||= markers(MISSING_COMMAND_MARKERS).some(marker => raw.includes(marker));
       failures.push([target, readableFailure(raw)
-        ?? localizedOrConfigured('agentic_report_no_receipt', language, 'issue-report-no-receipt')]);
+        ?? localizedOrConfigured('agentic-report-no-receipt', language, 'issue-report-no-receipt')]);
     }
   });
   const created = issueLink === undefined ? undefined
-    : replaceAllLiteral(localizedOrConfigured('agentic_report_created_with_url', language,
+    : replaceAllLiteral(localizedOrConfigured('agentic-report-created-with-url', language,
       'issue_report_created_with_url'), '{url}', issueLink);
   if (failures.length) {
     const detail = failures.map(([target, output]) => `${targetLabel(target, language)}: ${output}`).join('\n');
     const heading = githubFailed
-      ? localizedOrConfigured('agentic_report_failed', language, 'issue_report_failed')
-      : localizedOrConfigured('agentic_report_destinations_failed', language, 'issue-report-destinations-failed');
+      ? localizedOrConfigured('agentic-report-failed', language, 'issue_report_failed')
+      : localizedOrConfigured('agentic-report-destinations-failed', language, 'issue-report-destinations-failed');
     let failure = `${heading}\n\n\`\`\`text\n${detail}\n\`\`\``;
-    if (sandboxBlocked) failure += '\n\n' + localized('agentic_report_sandbox_blocked', language);
-    if (commandMissing) failure += '\n\n' + localized('agentic_report_command_missing', language);
+    if (sandboxBlocked) failure += '\n\n' + localized('agentic-report-sandbox-blocked', language);
+    if (commandMissing) failure += '\n\n' + localized('agentic-report-command-missing', language);
     return [created, failure].filter(Boolean).join('\n\n');
   }
   if (created !== undefined) return created;
@@ -452,7 +462,7 @@ function reportFinished(targets, runOutputs, language) {
  */
 function readableFailure(raw) {
   const lines = raw.split('\n').map(trim).filter(line => line !== '' && line !== 'Output:'
-    && !RECEIPT_NOISE_PREFIXES.some(prefix => line.startsWith(prefix)));
+    && !markers(RECEIPT_NOISE_PREFIXES).some(prefix => line.startsWith(prefix)));
   if (!lines.length) return null;
   return lines.slice(Math.max(0, lines.length - FAILURE_DETAIL_LINES)).map((line) => {
     const chars = [...line];

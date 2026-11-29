@@ -3,32 +3,32 @@ multilingual_responses
     intent agentic_report_target_question
     language en
     text "What would you like to report? Select one or more."
-  response response_agentic_report_target_preset_question_en
-    intent agentic_report_target_preset_question
+  response response-agentic-report-target-preset-question-
+    intent agentic-report-target-preset-question
     language en
     text "What would you like to report? Choose one option."
   response response_agentic_report_target_question_ru
     intent agentic_report_target_question
     language ru
     text "Что вы хотите отправить? Выберите один или несколько вариантов."
-  response response_agentic_report_target_preset_question_ru
-    intent agentic_report_target_preset_question
+  response response-agentic-report-target-preset-question-
+    intent agentic-report-target-preset-question
     language ru
     text "Что вы хотите отправить? Выберите один вариант."
   response response_agentic_report_target_question_hi
     intent agentic_report_target_question
     language hi
     text "आप क्या रिपोर्ट करना चाहेंगे? एक या अधिक विकल्प चुनें।"
-  response response_agentic_report_target_preset_question_hi
-    intent agentic_report_target_preset_question
+  response response-agentic-report-target-preset-question-
+    intent agentic-report-target-preset-question
     language hi
     text "आप क्या रिपोर्ट करना चाहेंगे? एक विकल्प चुनें।"
   response response_agentic_report_target_question_zh
     intent agentic_report_target_question
     language zh
     text "您想报告什么？请选择一个或多个选项。"
-  response response_agentic_report_target_preset_question_zh
-    intent agentic_report_target_preset_question
+  response response-agentic-report-target-preset-question-
+    intent agentic-report-target-preset-question
     language zh
     text "您想报告什么？请选择一个选项。"
   response response_agentic_report_target_options_en
@@ -79,148 +79,148 @@ multilingual_responses
     intent agentic_report_contents_options
     language zh
     text ("两个日志" "包含代理和服务器日志;若内容过大则附上精简预览和完整上下文链接。" "代理日志" "仅包含完整代理对话。" "服务器日志" "仅包含完整的匹配服务器日志。")
-  response response_agentic_report_created_with_url_en
-    intent agentic_report_created_with_url
+  response response-agentic-report-created-with-url-
+    intent agentic-report-created-with-url
     language en
     text "Filed the issue on GitHub: {url}"
-  response response_agentic_report_created_with_url_ru
-    intent agentic_report_created_with_url
+  response response-agentic-report-created-with-url-
+    intent agentic-report-created-with-url
     language ru
     text "Задача создана на GitHub: {url}"
-  response response_agentic_report_created_with_url_hi
-    intent agentic_report_created_with_url
+  response response-agentic-report-created-with-url-
+    intent agentic-report-created-with-url
     language hi
     text "GitHub पर समस्या दर्ज की गई: {url}"
-  response response_agentic_report_created_with_url_zh
-    intent agentic_report_created_with_url
+  response response-agentic-report-created-with-url-
+    intent agentic-report-created-with-url
     language zh
     text "已在 GitHub 上创建问题: {url}"
-  response response_agentic_report_failed_en
-    intent agentic_report_failed
+  response response-agentic-report-failed-en
+    intent agentic-report-failed
     language en
     text "I couldn't file the issue on GitHub."
-  response response_agentic_report_failed_ru
-    intent agentic_report_failed
+  response response-agentic-report-failed-ru
+    intent agentic-report-failed
     language ru
     text "Не удалось создать задачу на GitHub."
-  response response_agentic_report_failed_hi
-    intent agentic_report_failed
+  response response-agentic-report-failed-hi
+    intent agentic-report-failed
     language hi
     text "GitHub पर समस्या दर्ज नहीं हो सकी।"
-  response response_agentic_report_failed_zh
-    intent agentic_report_failed
+  response response-agentic-report-failed-zh
+    intent agentic-report-failed
     language zh
     text "无法在 GitHub 上创建问题。"
-  response response_agentic_report_destinations_failed_en
-    intent agentic_report_destinations_failed
+  response response-agentic-report-destinations-failed-
+    intent agentic-report-destinations-failed
     language en
     text "Some report actions did not complete."
-  response response_agentic_report_destinations_failed_ru
-    intent agentic_report_destinations_failed
+  response response-agentic-report-destinations-failed-
+    intent agentic-report-destinations-failed
     language ru
     text "Некоторые действия отчёта не выполнены."
-  response response_agentic_report_destinations_failed_hi
-    intent agentic_report_destinations_failed
+  response response-agentic-report-destinations-failed-
+    intent agentic-report-destinations-failed
     language hi
     text "रिपोर्ट की कुछ क्रियाएँ पूरी नहीं हुईं।"
-  response response_agentic_report_destinations_failed_zh
-    intent agentic_report_destinations_failed
+  response response-agentic-report-destinations-failed-
+    intent agentic-report-destinations-failed
     language zh
     text "部分报告操作未完成。"
-  response response_agentic_report_no_receipt_en
-    intent agentic_report_no_receipt
+  response response-agentic-report-no-receipt-
+    intent agentic-report-no-receipt
     language en
     text "The client returned no output from this action."
-  response response_agentic_report_no_receipt_ru
-    intent agentic_report_no_receipt
+  response response-agentic-report-no-receipt-
+    intent agentic-report-no-receipt
     language ru
     text "Клиент не вернул результат этого действия."
-  response response_agentic_report_no_receipt_hi
-    intent agentic_report_no_receipt
+  response response-agentic-report-no-receipt-
+    intent agentic-report-no-receipt
     language hi
     text "क्लाइंट ने इस क्रिया का कोई आउटपुट नहीं लौटाया।"
-  response response_agentic_report_no_receipt_zh
-    intent agentic_report_no_receipt
+  response response-agentic-report-no-receipt-
+    intent agentic-report-no-receipt
     language zh
     text "客户端没有返回此操作的输出。"
-  response response_agentic_report_sandbox_blocked_en
-    intent agentic_report_sandbox_blocked
+  response response-agentic-report-sandbox-blocked-
+    intent agentic-report-sandbox-blocked
     language en
     text "The client's sandbox blocked this action. Allow it to run outside the sandbox when the client asks, then report again."
-  response response_agentic_report_sandbox_blocked_ru
-    intent agentic_report_sandbox_blocked
+  response response-agentic-report-sandbox-blocked-
+    intent agentic-report-sandbox-blocked
     language ru
     text "Песочница клиента заблокировала это действие. Разрешите выполнить его вне песочницы, когда клиент спросит, и повторите отчёт."
-  response response_agentic_report_sandbox_blocked_hi
-    intent agentic_report_sandbox_blocked
+  response response-agentic-report-sandbox-blocked-
+    intent agentic-report-sandbox-blocked
     language hi
     text "क्लाइंट के सैंडबॉक्स ने इस क्रिया को रोक दिया। क्लाइंट के पूछने पर इसे सैंडबॉक्स के बाहर चलने की अनुमति दें, फिर दोबारा रिपोर्ट करें।"
-  response response_agentic_report_sandbox_blocked_zh
-    intent agentic_report_sandbox_blocked
+  response response-agentic-report-sandbox-blocked-
+    intent agentic-report-sandbox-blocked
     language zh
     text "客户端沙箱阻止了此操作。在客户端询问时允许其在沙箱外运行,然后重新报告。"
-  response response_agentic_report_command_missing_en
-    intent agentic_report_command_missing
+  response response-agentic-report-command-missing-
+    intent agentic-report-command-missing
     language en
     text "The formal-ai command is not installed where the client runs commands. Install Formal AI there, then report again."
-  response response_agentic_report_command_missing_ru
-    intent agentic_report_command_missing
+  response response-agentic-report-command-missing-
+    intent agentic-report-command-missing
     language ru
     text "Команда formal-ai не установлена там, где клиент выполняет команды. Установите Formal AI и повторите отчёт."
-  response response_agentic_report_command_missing_hi
-    intent agentic_report_command_missing
+  response response-agentic-report-command-missing-
+    intent agentic-report-command-missing
     language hi
     text "जहाँ क्लाइंट कमांड चलाता है वहाँ formal-ai कमांड इंस्टॉल नहीं है। वहाँ Formal AI इंस्टॉल करें, फिर दोबारा रिपोर्ट करें।"
-  response response_agentic_report_command_missing_zh
-    intent agentic_report_command_missing
+  response response-agentic-report-command-missing-
+    intent agentic-report-command-missing
     language zh
     text "客户端运行命令的环境中未安装 formal-ai 命令。请在那里安装 Formal AI,然后重新报告。"
-  response response_agentic_report_escalation_justification_en
-    intent agentic_report_escalation_justification
+  response response-agentic-report-escalation-justification-
+    intent agentic-report-escalation-justification
     language en
     text "File the report you asked for: it needs network access and writes to the Formal AI log directory."
-  response response_agentic_report_escalation_justification_ru
-    intent agentic_report_escalation_justification
+  response response-agentic-report-escalation-justification-
+    intent agentic-report-escalation-justification
     language ru
     text "Отправить запрошенный отчёт: нужен доступ к сети и запись в каталог журналов Formal AI."
-  response response_agentic_report_escalation_justification_hi
-    intent agentic_report_escalation_justification
+  response response-agentic-report-escalation-justification-
+    intent agentic-report-escalation-justification
     language hi
     text "आपकी माँगी गई रिपोर्ट भेजें: इसके लिए नेटवर्क पहुँच और Formal AI लॉग निर्देशिका में लिखना आवश्यक है।"
-  response response_agentic_report_escalation_justification_zh
-    intent agentic_report_escalation_justification
+  response response-agentic-report-escalation-justification-
+    intent agentic-report-escalation-justification
     language zh
     text "提交您要求的报告: 这需要网络访问并写入 Formal AI 日志目录。"
-  response response_agentic_report_target_labels_en
-    intent agentic_report_target_labels
+  response response-agentic-report-target-labels-
+    intent agentic-report-target-labels
     language en
     text ("harness log export" "server log export" "GitHub issue" "Formal AI learning")
-  response response_agentic_report_target_labels_ru
-    intent agentic_report_target_labels
+  response response-agentic-report-target-labels-
+    intent agentic-report-target-labels
     language ru
     text ("экспорт журнала агента" "экспорт журнала сервера" "задача GitHub" "обучение Formal AI")
-  response response_agentic_report_target_labels_hi
-    intent agentic_report_target_labels
+  response response-agentic-report-target-labels-
+    intent agentic-report-target-labels
     language hi
     text ("एजेंट लॉग निर्यात" "सर्वर लॉग निर्यात" "GitHub समस्या" "Formal AI सीखना")
-  response response_agentic_report_target_labels_zh
-    intent agentic_report_target_labels
+  response response-agentic-report-target-labels-
+    intent agentic-report-target-labels
     language zh
     text ("代理日志导出" "服务器日志导出" "GitHub 问题" "Formal AI 学习")
-  response response_agentic_report_target_presets_en
-    intent agentic_report_target_presets
+  response response-agentic-report-target-presets-
+    intent agentic-report-target-presets
     language en
     text ("GitHub issue (Recommended)" "File an issue with complete context." "Harness log, Server log" "Export both logs without filing an issue." "Report to Formal AI" "Store the report so this instance can learn.")
-  response response_agentic_report_target_presets_ru
-    intent agentic_report_target_presets
+  response response-agentic-report-target-presets-
+    intent agentic-report-target-presets
     language ru
     text ("Задача GitHub (рекомендуется)" "Создать задачу с полным контекстом." "Журнал агента, Журнал сервера" "Экспортировать оба журнала без создания задачи." "Сообщить Formal AI" "Сохранить отчёт для обучения этого экземпляра.")
-  response response_agentic_report_target_presets_hi
-    intent agentic_report_target_presets
+  response response-agentic-report-target-presets-
+    intent agentic-report-target-presets
     language hi
     text ("GitHub समस्या (अनुशंसित)" "पूरे संदर्भ के साथ समस्या दर्ज करें।" "एजेंट लॉग, सर्वर लॉग" "समस्या दर्ज किए बिना दोनों लॉग निर्यात करें।" "Formal AI को रिपोर्ट" "इस इंस्टेंस के सीखने के लिए रिपोर्ट सहेजें।")
-  response response_agentic_report_target_presets_zh
-    intent agentic_report_target_presets
+  response response-agentic-report-target-presets-
+    intent agentic-report-target-presets
     language zh
     text ("GitHub 问题 (推荐)" "使用完整上下文创建问题。" "代理日志, 服务器日志" "导出两个日志而不创建问题。" "报告给 Formal AI" "保存报告供此实例学习。")
   response response_agentic_report_exported_en

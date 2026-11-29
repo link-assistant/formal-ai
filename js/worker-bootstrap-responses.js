@@ -11,7 +11,7 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "zh": {"text": "您想报告什么？请选择一个或多个选项。", "variants": ["您想报告什么？请选择一个或多个选项。"],
       "acknowledgements": [], "followUps": []}
   },
-  "agentic_report_target_preset_question": {
+  "agentic-report-target-preset-question": {
     "en": {"text": "What would you like to report? Choose one option.", "variants": ["What would you like to report? Choose one option."],
       "acknowledgements": [], "followUps": []},
     "ru": {"text": "Что вы хотите отправить? Выберите один вариант.", "variants": ["Что вы хотите отправить? Выберите один вариант."],
@@ -51,7 +51,7 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "zh": {"text": "(\"两个日志\" \"包含代理和服务器日志;若内容过大则附上精简预览和完整上下文链接。\" \"代理日志\" \"仅包含完整代理对话。\" \"服务器日志\" \"仅包含完整的匹配服务器日志。\")", "variants": ["(\"两个日志\" \"包含代理和服务器日志;若内容过大则附上精简预览和完整上下文链接。\" \"代理日志\" \"仅包含完整代理对话。\" \"服务器日志\" \"仅包含完整的匹配服务器日志。\")"],
       "acknowledgements": [], "followUps": []}
   },
-  "agentic_report_created_with_url": {
+  "agentic-report-created-with-url": {
     "en": {"text": "Filed the issue on GitHub: {url}", "variants": ["Filed the issue on GitHub: {url}"],
       "acknowledgements": [], "followUps": []},
     "ru": {"text": "Задача создана на GitHub: {url}", "variants": ["Задача создана на GitHub: {url}"],
@@ -61,7 +61,7 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "zh": {"text": "已在 GitHub 上创建问题: {url}", "variants": ["已在 GitHub 上创建问题: {url}"],
       "acknowledgements": [], "followUps": []}
   },
-  "agentic_report_failed": {
+  "agentic-report-failed": {
     "en": {"text": "I couldn't file the issue on GitHub.", "variants": ["I couldn't file the issue on GitHub."],
       "acknowledgements": [], "followUps": []},
     "ru": {"text": "Не удалось создать задачу на GitHub.", "variants": ["Не удалось создать задачу на GitHub."],
@@ -71,7 +71,7 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "zh": {"text": "无法在 GitHub 上创建问题。", "variants": ["无法在 GitHub 上创建问题。"],
       "acknowledgements": [], "followUps": []}
   },
-  "agentic_report_destinations_failed": {
+  "agentic-report-destinations-failed": {
     "en": {"text": "Some report actions did not complete.", "variants": ["Some report actions did not complete."],
       "acknowledgements": [], "followUps": []},
     "ru": {"text": "Некоторые действия отчёта не выполнены.", "variants": ["Некоторые действия отчёта не выполнены."],
@@ -81,7 +81,7 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "zh": {"text": "部分报告操作未完成。", "variants": ["部分报告操作未完成。"],
       "acknowledgements": [], "followUps": []}
   },
-  "agentic_report_no_receipt": {
+  "agentic-report-no-receipt": {
     "en": {"text": "The client returned no output from this action.", "variants": ["The client returned no output from this action."],
       "acknowledgements": [], "followUps": []},
     "ru": {"text": "Клиент не вернул результат этого действия.", "variants": ["Клиент не вернул результат этого действия."],
@@ -91,7 +91,7 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "zh": {"text": "客户端没有返回此操作的输出。", "variants": ["客户端没有返回此操作的输出。"],
       "acknowledgements": [], "followUps": []}
   },
-  "agentic_report_sandbox_blocked": {
+  "agentic-report-sandbox-blocked": {
     "en": {"text": "The client's sandbox blocked this action. Allow it to run outside the sandbox when the client asks, then report again.", "variants": ["The client's sandbox blocked this action. Allow it to run outside the sandbox when the client asks, then report again."],
       "acknowledgements": [], "followUps": []},
     "ru": {"text": "Песочница клиента заблокировала это действие. Разрешите выполнить его вне песочницы, когда клиент спросит, и повторите отчёт.", "variants": ["Песочница клиента заблокировала это действие. Разрешите выполнить его вне песочницы, когда клиент спросит, и повторите отчёт."],
@@ -101,7 +101,7 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "zh": {"text": "客户端沙箱阻止了此操作。在客户端询问时允许其在沙箱外运行,然后重新报告。", "variants": ["客户端沙箱阻止了此操作。在客户端询问时允许其在沙箱外运行,然后重新报告。"],
       "acknowledgements": [], "followUps": []}
   },
-  "agentic_report_command_missing": {
+  "agentic-report-command-missing": {
     "en": {"text": "The formal-ai command is not installed where the client runs commands. Install Formal AI there, then report again.", "variants": ["The formal-ai command is not installed where the client runs commands. Install Formal AI there, then report again."],
       "acknowledgements": [], "followUps": []},
     "ru": {"text": "Команда formal-ai не установлена там, где клиент выполняет команды. Установите Formal AI и повторите отчёт.", "variants": ["Команда formal-ai не установлена там, где клиент выполняет команды. Установите Formal AI и повторите отчёт."],
@@ -111,7 +111,7 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "zh": {"text": "客户端运行命令的环境中未安装 formal-ai 命令。请在那里安装 Formal AI,然后重新报告。", "variants": ["客户端运行命令的环境中未安装 formal-ai 命令。请在那里安装 Formal AI,然后重新报告。"],
       "acknowledgements": [], "followUps": []}
   },
-  "agentic_report_escalation_justification": {
+  "agentic-report-escalation-justification": {
     "en": {"text": "File the report you asked for: it needs network access and writes to the Formal AI log directory.", "variants": ["File the report you asked for: it needs network access and writes to the Formal AI log directory."],
       "acknowledgements": [], "followUps": []},
     "ru": {"text": "Отправить запрошенный отчёт: нужен доступ к сети и запись в каталог журналов Formal AI.", "variants": ["Отправить запрошенный отчёт: нужен доступ к сети и запись в каталог журналов Formal AI."],
@@ -121,7 +121,7 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "zh": {"text": "提交您要求的报告: 这需要网络访问并写入 Formal AI 日志目录。", "variants": ["提交您要求的报告: 这需要网络访问并写入 Formal AI 日志目录。"],
       "acknowledgements": [], "followUps": []}
   },
-  "agentic_report_target_labels": {
+  "agentic-report-target-labels": {
     "en": {"text": "(\"harness log export\" \"server log export\" \"GitHub issue\" \"Formal AI learning\")", "variants": ["(\"harness log export\" \"server log export\" \"GitHub issue\" \"Formal AI learning\")"],
       "acknowledgements": [], "followUps": []},
     "ru": {"text": "(\"экспорт журнала агента\" \"экспорт журнала сервера\" \"задача GitHub\" \"обучение Formal AI\")", "variants": ["(\"экспорт журнала агента\" \"экспорт журнала сервера\" \"задача GitHub\" \"обучение Formal AI\")"],
@@ -131,7 +131,7 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "zh": {"text": "(\"代理日志导出\" \"服务器日志导出\" \"GitHub 问题\" \"Formal AI 学习\")", "variants": ["(\"代理日志导出\" \"服务器日志导出\" \"GitHub 问题\" \"Formal AI 学习\")"],
       "acknowledgements": [], "followUps": []}
   },
-  "agentic_report_target_presets": {
+  "agentic-report-target-presets": {
     "en": {"text": "(\"GitHub issue (Recommended)\" \"File an issue with complete context.\" \"Harness log, Server log\" \"Export both logs without filing an issue.\" \"Report to Formal AI\" \"Store the report so this instance can learn.\")", "variants": ["(\"GitHub issue (Recommended)\" \"File an issue with complete context.\" \"Harness log, Server log\" \"Export both logs without filing an issue.\" \"Report to Formal AI\" \"Store the report so this instance can learn.\")"],
       "acknowledgements": [], "followUps": []},
     "ru": {"text": "(\"Задача GitHub (рекомендуется)\" \"Создать задачу с полным контекстом.\" \"Журнал агента, Журнал сервера\" \"Экспортировать оба журнала без создания задачи.\" \"Сообщить Formal AI\" \"Сохранить отчёт для обучения этого экземпляра.\")", "variants": ["(\"Задача GitHub (рекомендуется)\" \"Создать задачу с полным контекстом.\" \"Журнал агента, Журнал сервера\" \"Экспортировать оба журнала без создания задачи.\" \"Сообщить Formal AI\" \"Сохранить отчёт для обучения этого экземпляра.\")"],
