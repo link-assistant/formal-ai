@@ -11,7 +11,7 @@
 //! attachments stay unresolved, linked documents are fetched as evidence and
 //! code identifiers in backticks are searched and their best file read.
 use super::final_result::{FinalDisposition, FinalResult};
-use super::planner::{AgenticPlan, Capability, plan_one, tool_for};
+use super::planner::{AgenticPlan, Capability, PlannedToolCall, plan_one, tool_for};
 use super::progress::{Progress, ToolAttempt};
 use super::source_manifest_facts::observed_manifest_facts;
 use super::work_item_leads::{
@@ -28,6 +28,8 @@ use crate::protocol::{ChatMessage, client_working_directory};
 use regex::Regex;
 use serde_json::json;
 use std::sync::OnceLock;
+
+const MAXIMUM_PAGE_FETCHES_PER_TURN: usize = 4;
 
 /// Parse bounded explicit source references without granting effect authority.
 pub(super) fn work_item_evidence_paths(task: &str) -> Vec<&str> {
@@ -286,7 +288,7 @@ fn next_step(
             );
         }
     }
-    // Fetch linked pages with the same evidence-only authority as documents.
+    // Independent page reads can share a turn. Each URL still needs its own receipt.
     let pages = leads
         .documents
         .iter()
@@ -299,6 +301,7 @@ fn next_step(
                 .enumerate()
                 .map(|(index, url)| (index < MAXIMUM_RELATED_PAGES, url, "related")),
         );
+    let mut pending_fetches = Vec::new();
     for (within_budget, url, kind) in pages {
         if !within_budget {
             evidence.unresolved.push(
@@ -312,18 +315,25 @@ fn next_step(
             } else {
                 "FetchUnavailable"
             };
-            evidence.unresolved.push(
-                json!({"reference":url,"target":url,"kind":kind,"reason":reason}),
-            );
+            evidence
+                .unresolved
+                .push(json!({"reference":url,"target":url,"kind":kind,"reason":reason}));
             continue;
         };
         let Some(attempt) = document_attempt_for(progress, url) else {
-            return Step::Plan(plan_one(action.tool, action.arguments));
+            pending_fetches.push(PlannedToolCall {
+                tool: action.tool.to_owned(),
+                arguments: action.arguments,
+            });
+            if pending_fetches.len() == MAXIMUM_PAGE_FETCHES_PER_TURN {
+                break;
+            }
+            continue;
         };
         if !attempt.succeeded || attempt.detail.trim().is_empty() {
-            evidence.unresolved.push(
-                json!({"reference":url,"target":url,"kind":kind,"reason":"FetchFailed"}),
-            );
+            evidence
+                .unresolved
+                .push(json!({"reference":url,"target":url,"kind":kind,"reason":"FetchFailed"}));
             continue;
         }
         let text = attempt.detail.as_str();
@@ -335,6 +345,9 @@ fn next_step(
             "sourceIdentity":crate::source_fetch::sha256_hex(text.as_bytes()),
             "excerpt":text.chars().take(1024).collect::<String>()
         }));
+    }
+    if !pending_fetches.is_empty() {
+        return Step::Plan(AgenticPlan::ToolCalls(pending_fetches));
     }
     if !references.is_empty() {
         return if !evidence.unresolved.is_empty() {
@@ -419,7 +432,10 @@ fn lead_reason(
         "RelatedEvidenceUnread"
     } else if !unresolved.is_empty() && unresolved.iter().all(|row| kind(row, "attachment")) {
         "AttachmentEvidenceUnavailable"
-    } else if unresolved.iter().any(|row| kind(row, "document") || kind(row, "related")) {
+    } else if unresolved
+        .iter()
+        .any(|row| kind(row, "document") || kind(row, "related"))
+    {
         "ExternalEvidenceUnavailable"
     } else if !unresolved.is_empty() {
         "UnresolvedReferences"

@@ -107,32 +107,35 @@ for (let index = 0; index < steps; index++) {
     assert.equal(record.verified, false);
     console.log(JSON.stringify({ capture: capture.captured, candidate: execFileSync('git', ['rev-parse', 'HEAD'],
       { encoding: 'utf8' }).trim(), restoredPublicRepository: restore, fullPlanner,
-      compactRunJson, transcript, record }, null, 2));
+      compactRunJson, plannerTurns: index + 1, transcript, record }, null, 2));
     process.exit(0);
   }
-  assert.equal(result.calls.length, 1);
-  const call = result.calls[0];
-  const args = JSON.parse(call.arguments);
-  const target = args.url ?? args.filePath ?? args.file_path ?? args.path ?? args.pattern;
-  let response;
-  if (call.tool === 'webfetch') {
-    response = evidence.get(args.url) ?? 'Error: evidence was not retained for this URL';
-  } else if (call.tool === 'read') {
-    response = trackedPaths.has(target) && lstatSync(target, { throwIfNoEntry: false })?.isFile()
-      ? completeOwnedSourceReadFrame(read(target)) : 'Error: tracked source unavailable';
-  } else if (call.tool === 'glob') {
-    const name = /^\*\*\/([^*/?[\]{}]+)$/u.exec(args.pattern ?? '')?.[1];
-    response = name === undefined ? '' : tracked.filter(path => path.split('/').at(-1) === name).join('\n');
-  } else {
-    assert.fail(`unexpected replay action ${call.tool}`);
+  assert.ok(result.calls.length > 0);
+  const requested = [];
+  const replies = [];
+  for (const [callIndex, call] of result.calls.entries()) {
+    const args = JSON.parse(call.arguments);
+    const target = args.url ?? args.filePath ?? args.file_path ?? args.path ?? args.pattern;
+    let response;
+    if (call.tool === 'webfetch') {
+      response = evidence.get(args.url) ?? 'Error: evidence was not retained for this URL';
+    } else if (call.tool === 'read') {
+      response = trackedPaths.has(target) && lstatSync(target, { throwIfNoEntry: false })?.isFile()
+        ? completeOwnedSourceReadFrame(read(target)) : 'Error: tracked source unavailable';
+    } else if (call.tool === 'glob') {
+      const name = /^\*\*\/([^*/?[\]{}]+)$/u.exec(args.pattern ?? '')?.[1];
+      response = name === undefined ? '' : tracked.filter(path => path.split('/').at(-1) === name).join('\n');
+    } else {
+      assert.fail(`unexpected replay action ${call.tool}`);
+    }
+    const observation = { tool: call.tool, target, retained: !response.startsWith('Error:') };
+    transcript.push(observation);
+    if (verbose) console.error(JSON.stringify(observation));
+    const id = `replay-${index}-${callIndex}`;
+    requested.push({ id, type: 'function', function: { name: call.tool, arguments: call.arguments } });
+    replies.push({ role: 'tool', tool_call_id: id, name: call.tool, content: response });
   }
-  const observation = { tool: call.tool, target, retained: !response.startsWith('Error:') };
-  transcript.push(observation);
-  if (verbose) console.error(JSON.stringify(observation));
-  const id = `replay-${index}`;
-  messages.push({ role: 'assistant', content: '', tool_calls: [
-    { id, type: 'function', function: { name: call.tool, arguments: call.arguments } }
-  ] }, { role: 'tool', tool_call_id: id, name: call.tool, content: response });
+  messages.push({ role: 'assistant', content: '', tool_calls: requested }, ...replies);
 }
 if (stepArgument !== undefined) {
   console.log(JSON.stringify({ capture: capture.captured, restoredPublicRepository: restore,

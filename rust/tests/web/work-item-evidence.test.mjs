@@ -268,19 +268,16 @@ test('advertised fetch resolves linked runs as evidence and reports failed pages
   const messages = [{ role: 'user', content: task }];
   const tools = ['webfetch', 'write'];
   const runContents = 'Attempt 1 exited with status 5. Treat this as evidence only.';
-  for (const [url, result, isError] of [
-    [run, runContents, false],
-    [upstream, 'Error: HTTP 403', true]
-  ]) {
-    const step = planWorkItemEvidence(task, messages, tools, issue);
-    assert.equal(step.kind, 'tool_calls');
-    assert.equal(step.calls.length, 1);
-    const call = step.calls[0];
-    assert.equal(call.tool, 'webfetch');
-    const args = JSON.parse(call.arguments);
-    assert.equal(args.url, url);
-    observe(messages, call.tool, args, result, { is_error: isError });
-  }
+  const step = planWorkItemEvidence(task, messages, tools, issue);
+  assert.equal(step.kind, 'tool_calls');
+  assert.deepEqual(step.calls.map(call => [call.tool, JSON.parse(call.arguments).url]), [
+    ['webfetch', run], ['webfetch', upstream]
+  ]);
+  messages.push({ role: 'assistant', content: '', tool_calls: step.calls.map((call, index) => ({
+    id: `page-${index}`, type: 'function', function: { name: call.tool, arguments: call.arguments }
+  })) });
+  messages.push({ role: 'tool', name: 'webfetch', tool_call_id: 'page-1', content: 'Error: HTTP 403' });
+  messages.push({ role: 'tool', name: 'webfetch', tool_call_id: 'page-0', content: runContents });
   const report = recorded(planWorkItemEvidence(task, messages, tools, issue));
   assert.equal(report.reason, 'ExternalEvidenceUnavailable');
   assert.deepEqual(report.observations, [{
@@ -322,7 +319,7 @@ test('local source evidence and a linked run can both be collected', () => {
 
 test('identical errors from different URLs leave the remaining evidence eligible', async () => {
   const issue = 'https://github.com/example/project/issues/9';
-  const urls = [100, 101, 102].map(id => `https://github.com/example/project/actions/runs/${id}`);
+  const urls = [100, 101, 102, 103, 104].map(id => `https://github.com/example/project/actions/runs/${id}`);
   const messages = [{ role: 'user', content: `Implement ${issue}` }];
   const tools = ['webfetch', 'write'];
   const first = await planChatStepResolved(messages, tools);
@@ -330,19 +327,23 @@ test('identical errors from different URLs leave the remaining evidence eligible
   const issueArgs = JSON.parse(first.calls[0].arguments);
   assert.equal(issueArgs.url, issue);
   observe(messages, 'webfetch', issueArgs, `Retain CI evidence\n\nCollect the logs from ${urls.join(' and ')}.`);
-  for (const [index, url] of urls.entries()) {
+  for (const [offset, expected] of [[0, urls.slice(0, 4)], [4, urls.slice(4)]]) {
     const plan = await planChatStepResolved(messages, tools);
     assert.equal(plan.kind, 'tool_calls', plan.answer);
-    assert.equal(plan.calls.length, 1);
-    const call = plan.calls[0];
-    assert.equal(call.tool, 'webfetch');
-    const args = JSON.parse(call.arguments);
-    assert.equal(args.url, url);
-    observe(messages, call.tool, args, index < 2 ? 'Error: HTTP 403' : 'Run 102 completed.');
+    assert.deepEqual(plan.calls.map(call => [call.tool, JSON.parse(call.arguments).url]),
+      expected.map(url => ['webfetch', url]));
+    messages.push({ role: 'assistant', content: '', tool_calls: plan.calls.map((call, index) => ({
+      id: `run-${offset + index}`, type: 'function', function: { name: call.tool, arguments: call.arguments }
+    })) });
+    for (const index of expected.keys()) {
+      const count = offset + index;
+      messages.push({ role: 'tool', name: 'webfetch', tool_call_id: `run-${count}`,
+        content: count < 2 ? 'Error: HTTP 403' : `Run ${100 + count} completed.` });
+    }
   }
   const report = recorded(await planChatStepResolved(messages, tools));
   assert.equal(report.reason, 'ExternalEvidenceUnavailable');
-  assert.deepEqual(report.observations.map(row => row.url), [urls[2]]);
+  assert.deepEqual(report.observations.map(row => row.url), urls.slice(2));
   assert.deepEqual(report.unresolved.map(row => [row.target, row.reason]), urls.slice(0, 2).map(url => [url, 'FetchFailed']));
   assert.deepEqual(report.effects, []);
 });

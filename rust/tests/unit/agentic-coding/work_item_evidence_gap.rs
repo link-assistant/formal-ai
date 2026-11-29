@@ -124,30 +124,28 @@ fn an_advertised_fetch_collects_related_pages_without_authority_to_write() {
     let mut messages = vec![ChatMessage::user(&task)];
     let tools = ["webfetch", "write"];
     let mut result = None;
-    for (url, content, failed) in [(run, run_contents, false), (upstream, "Error: HTTP 403", true)] {
-        let Some(AgenticPlan::ToolCalls(calls)) =
-            plan_work_item_evidence(&task, &messages, &tools, issue, None, &mut result)
-        else {
-            panic!("the linked page is requested once through the advertised tool");
-        };
-        assert_eq!(calls.len(), 1);
-        let call = &calls[0];
+    let Some(AgenticPlan::ToolCalls(calls)) =
+        plan_work_item_evidence(&task, &messages, &tools, issue, None, &mut result)
+    else {
+        panic!("both linked pages are requested through the advertised tool");
+    };
+    assert_eq!(calls.len(), 2);
+    let mut requested = Vec::new();
+    for (url, call) in [run, upstream].into_iter().zip(&calls) {
         assert_eq!(call.tool, "webfetch");
         assert_eq!(
             serde_json::from_str::<Value>(&call.arguments).unwrap()["url"],
             json!(url)
         );
-        messages.push(ChatMessage::assistant_tool_calls(vec![ToolCall::function(
-            url,
-            &call.tool,
-            &call.arguments,
-        )]));
-        messages.push(if failed {
-            ChatMessage::tool_result_error(url, &call.tool, content)
-        } else {
-            ChatMessage::tool_result(url, &call.tool, content)
-        });
+        requested.push(ToolCall::function(url, &call.tool, &call.arguments));
     }
+    messages.push(ChatMessage::assistant_tool_calls(requested));
+    messages.push(ChatMessage::tool_result_error(
+        upstream,
+        "webfetch",
+        "Error: HTTP 403",
+    ));
+    messages.push(ChatMessage::tool_result(run, "webfetch", run_contents));
     let Some(AgenticPlan::Final(answer)) =
         plan_work_item_evidence(&task, &messages, &tools, issue, None, &mut result)
     else {

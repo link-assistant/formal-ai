@@ -299,45 +299,57 @@ fn final_answer(session: &Session) -> &str {
         .expect("the session ends with an answer")
 }
 
-#[test]
-fn the_three_reports_write_run_and_commit_nothing_and_name_the_defect() {
+fn report_writes_runs_and_commits_nothing_and_names_its_defect(issue: u32) {
     let workspace = Workspace::checkout();
-    for issue in ISSUES {
-        let text = fixture(issue);
-        let session = run_session(issue, REPOSITORY, &workspace, text, None);
-        assert_writes_runs_and_commits_nothing(issue, &session);
-        let answer = final_answer(&session);
-        assert!(
-            answer.contains(&prefix(title(text), 60)),
-            "hive-mind#{issue}: the summary names the reported defect: {answer}"
-        );
-        assert!(
-            !answer.contains("Created and verified"),
-            "hive-mind#{issue}: {answer}"
-        );
-        let record = settled(&session);
-        assert!(
-            record["requirements"]
-                .as_array()
-                .is_some_and(|rows| rows.iter().any(|row| row["status"] == "citation")),
-            "hive-mind#{issue}: the cited evidence is not an obligation: {record}"
-        );
-        // The program the whole text selected is named as not written.
-        let unbound = record["unboundWrite"]["path"].as_str().unwrap_or_else(|| {
-            panic!("hive-mind#{issue}: the unbound write is recorded: {record}")
-        });
-        assert!(
-            unbound.to_ascii_lowercase().starts_with("main."),
-            "hive-mind#{issue}: {unbound}"
-        );
-        assert_eq!(record["unboundWrite"]["reason"], "NamedByNoObligation");
-        assert!(
-            answer.contains(&format!(
-                "`{unbound}` was not written: no obligation of the work item names it"
-            )),
-            "hive-mind#{issue}: the summary says why no program was written: {answer}"
-        );
-    }
+    let text = fixture(issue);
+    let session = run_session(issue, REPOSITORY, &workspace, text, None);
+    assert_writes_runs_and_commits_nothing(issue, &session);
+    let answer = final_answer(&session);
+    assert!(
+        answer.contains(&prefix(title(text), 60)),
+        "hive-mind#{issue}: the summary names the reported defect: {answer}"
+    );
+    assert!(
+        !answer.contains("Created and verified"),
+        "hive-mind#{issue}: {answer}"
+    );
+    let record = settled(&session);
+    assert!(
+        record["requirements"]
+            .as_array()
+            .is_some_and(|rows| rows.iter().any(|row| row["status"] == "citation")),
+        "hive-mind#{issue}: the cited evidence is not an obligation: {record}"
+    );
+    // The program the whole text selected is named as not written.
+    let unbound = record["unboundWrite"]["path"]
+        .as_str()
+        .unwrap_or_else(|| panic!("hive-mind#{issue}: the unbound write is recorded: {record}"));
+    assert!(
+        unbound.to_ascii_lowercase().starts_with("main."),
+        "hive-mind#{issue}: {unbound}"
+    );
+    assert_eq!(record["unboundWrite"]["reason"], "NamedByNoObligation");
+    assert!(
+        answer.contains(&format!(
+            "`{unbound}` was not written: no obligation of the work item names it"
+        )),
+        "hive-mind#{issue}: the summary says why no program was written: {answer}"
+    );
+}
+
+#[test]
+fn report_4031_writes_runs_and_commits_nothing_and_names_its_defect() {
+    report_writes_runs_and_commits_nothing_and_names_its_defect(4031);
+}
+
+#[test]
+fn report_4034_writes_runs_and_commits_nothing_and_names_its_defect() {
+    report_writes_runs_and_commits_nothing_and_names_its_defect(4034);
+}
+
+#[test]
+fn report_4035_writes_runs_and_commits_nothing_and_names_its_defect() {
+    report_writes_runs_and_commits_nothing_and_names_its_defect(4035);
 }
 
 /// Production order: the program was already written and run when the session

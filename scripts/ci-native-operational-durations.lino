@@ -2,10 +2,17 @@ test_durations
   recorded 2026-11-29
   unit seconds
   default-seconds 12
-  purpose "Completed single-threaded operational contracts from the previous native PR lint job."
+  purpose "Single-threaded operational timings and provisional placement weights for the three cited-issue replays formerly grouped in job 141407500513."
   source_job 141369763263
+  lower-bound-job 141407500513
+  test "issue_1562_cited_programs::report_4035_writes_runs_and_commits_nothing_and_names_its_defect"
+    seconds 330
+  test "issue_1562_cited_programs::report_4031_writes_runs_and_commits_nothing_and_names_its_defect"
+    seconds 300
+  test "issue_1562_cited_programs::report_4034_writes_runs_and_commits_nothing_and_names_its_defect"
+    seconds 280
   test "issue_1562_cited_programs::a_session_whose_only_written_file_is_named_by_no_obligation_commits_nothing"
-    seconds 163.226
+    seconds 257.177
   test "issue_1558_reference_resolution::issue_1487_linked_name_is_read_under_js_agentic_crate"
     seconds 60.538
   test "issue_1562_cited_programs::the_solver_selects_a_program_only_from_the_cited_addresses"
