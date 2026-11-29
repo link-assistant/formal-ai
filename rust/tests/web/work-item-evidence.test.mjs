@@ -263,6 +263,7 @@ test('a work item that links only related pages names each as unresolved evidenc
 test('advertised fetch resolves linked runs as evidence and reports failed pages once', () => {
   const issue = 'https://github.com/example/project/issues/9';
   const run = 'https://github.com/example/project/actions/runs/100';
+  const api = 'https://api.github.com/repos/example/project/actions/runs/100';
   const upstream = 'https://github.com/example/tool/blob/main/docs/guide.md';
   const task = `Investigate ${issue}. See ${run} and ${upstream}.`;
   const messages = [{ role: 'user', content: task }];
@@ -271,13 +272,17 @@ test('advertised fetch resolves linked runs as evidence and reports failed pages
   const step = planWorkItemEvidence(task, messages, tools, issue);
   assert.equal(step.kind, 'tool_calls');
   assert.deepEqual(step.calls.map(call => [call.tool, JSON.parse(call.arguments).url]), [
-    ['webfetch', run], ['webfetch', upstream]
+    ['webfetch', api], ['webfetch', upstream]
   ]);
   messages.push({ role: 'assistant', content: '', tool_calls: step.calls.map((call, index) => ({
     id: `page-${index}`, type: 'function', function: { name: call.tool, arguments: call.arguments }
   })) });
   messages.push({ role: 'tool', name: 'webfetch', tool_call_id: 'page-1', content: 'Error: HTTP 403' });
-  messages.push({ role: 'tool', name: 'webfetch', tool_call_id: 'page-0', content: runContents });
+  messages.push({ role: 'tool', name: 'webfetch', tool_call_id: 'page-0', content: 'Error: GitHub REST requires authentication' });
+  const fallback = planWorkItemEvidence(task, messages, tools, issue).calls[0];
+  const args = JSON.parse(fallback.arguments);
+  assert.equal(args.url, run);
+  observe(messages, fallback.tool, args, runContents);
   const report = recorded(planWorkItemEvidence(task, messages, tools, issue));
   assert.equal(report.reason, 'ExternalEvidenceUnavailable');
   assert.deepEqual(report.observations, [{
@@ -317,9 +322,63 @@ test('local source evidence and a linked run can both be collected', () => {
   assert.deepEqual(report.effects, []);
 });
 
+test('a matching Actions run identity selects its repository workflow as read evidence', () => {
+  const issue = 'https://github.com/example/project/issues/200';
+  const run = 'https://github.com/example/project/actions/runs/300';
+  const api = 'https://api.github.com/repos/example/project/actions/runs/300';
+  const task = `Repair the failed workflow. See ${run}.`;
+  const tools = ['webfetch', 'read', 'write'];
+  const path = '.github/workflows/build.yml';
+  const sha = '3'.repeat(40);
+  const record = {
+    id: 300, html_url: run, status: 'completed', conclusion: 'failure', path, head_sha: sha,
+    repository: { full_name: 'Example/Project' }, head_repository: { full_name: 'example/project' }
+  };
+  const messages = [{ role: 'user', content: task }];
+  const next = () => planWorkItemEvidence(task, messages, tools, issue);
+  const fetched = JSON.parse(next().calls[0].arguments);
+  assert.equal(fetched.url, api);
+  observe(messages, 'webfetch', fetched, JSON.stringify(record));
+  const read = next().calls[0];
+  assert.equal(read.tool, 'read');
+  const args = JSON.parse(read.arguments);
+  assert.equal(args.path, path);
+  const source = 'name: Build\non: push\n';
+  observe(messages, read.tool, args, source, {
+    source_read: { path, success: true, complete: true, format: 'raw', source }
+  });
+  const evidence = recorded(next());
+  assert.equal(evidence.reason, 'EvidenceCollected');
+  assert.equal(evidence.gap, 'NoChangeRecipe');
+  assert.deepEqual(evidence.observations[0].workflowSource, { path, runHeadSha: sha });
+  assert.equal(evidence.observations[0].receiptUrl, api);
+  assert.equal(evidence.observations[1].resolvedBy, 'linked-workflow-run');
+  assert.equal(evidence.observations[1].sourceIdentity, createHash('sha256').update(source).digest('hex'));
+  assert.deepEqual(evidence.effects, []);
+  assert.equal(evidence.authored, false);
+  assert.equal(evidence.verified, false);
+
+  for (const change of [{ path: '.github/workflows/../private.yml' }, { id: 301 },
+    { repository: { full_name: 'example/foreign' } }, { head_repository: { full_name: 'example/fork' } },
+    { head_sha: 'main' }, { conclusion: 'success' }]) {
+    messages.length = 1;
+    observe(messages, 'webfetch', fetched, JSON.stringify({ ...record, ...change }));
+    const fallback = next();
+    if (fallback.kind === 'tool_calls') {
+      assert.equal(fallback.calls[0].tool, 'webfetch');
+      const fallbackArgs = JSON.parse(fallback.calls[0].arguments);
+      assert.equal(fallbackArgs.url, run);
+      observe(messages, 'webfetch', fallbackArgs, 'GitHub run summary.');
+    }
+    const final = recorded(next());
+    assert.equal(final.observations[0].workflowSource, undefined);
+    assert.deepEqual(final.effects, []);
+  }
+});
+
 test('identical errors from different URLs leave the remaining evidence eligible', async () => {
   const issue = 'https://github.com/example/project/issues/9';
-  const urls = [100, 101, 102, 103, 104].map(id => `https://github.com/example/project/actions/runs/${id}`);
+  const urls = [100, 101, 102, 103, 104].map(id => `https://github.com/example/related/actions/runs/${id}`);
   const messages = [{ role: 'user', content: `Implement ${issue}` }];
   const tools = ['webfetch', 'write'];
   const first = await planChatStepResolved(messages, tools);

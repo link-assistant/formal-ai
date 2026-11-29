@@ -14,7 +14,7 @@ import { clientWorkingDirectory } from './content.mjs';
 import { currentDirectory } from './host.mjs';
 import {
   attemptFor, productName, rankedCandidates, readAttemptFor, readOutcome, samePath, searchActions, searchMatches,
-  workItemEvidencePaths, workItemReferences, workspaceRoots, MAXIMUM_CANDIDATE_READS
+  workItemEvidencePaths, workItemReferences, workItemRepository, workspaceRoots, MAXIMUM_CANDIDATE_READS
 } from './work_item_references.mjs';
 import {
   MAXIMUM_DOCUMENTS, MAXIMUM_RELATED_PAGES, documentAction, documentAttemptFor, symbolActions, symbolAttemptFor, symbolMatches,
@@ -24,6 +24,37 @@ import {
 export { workItemEvidencePaths };
 
 const MAXIMUM_PAGE_FETCHES_PER_TURN = 4;
+const MAXIMUM_WORKFLOW_SOURCES = 8;
+const WORKFLOW_RUN = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\/actions\/runs\/([1-9][0-9]*)$/u;
+const WORKFLOW_PATH = /^\.github\/workflows\/[A-Za-z0-9][A-Za-z0-9_.-]*\.ya?ml$/u;
+
+/** An Actions citation can provide structured evidence about a workflow in this repository. */
+function repositoryWorkflowRun(url, repository) {
+  const matched = WORKFLOW_RUN.exec(url);
+  if (!matched || matched[0] !== url || matched[1].toLowerCase() !== repository) return null;
+  return { id: matched[2], url, repository, apiUrl: `https://api.github.com/repos/${repository}/actions/runs/${matched[2]}` };
+}
+
+/** Use complete machine data with the identity of the original cited run. */
+function workflowRunRecord(run, attempt) {
+  if (run === null || !attempt?.succeeded) return null;
+  const text = String(attempt.detail ?? '');
+  if (new TextEncoder().encode(text).length > 262144) return null;
+  let record;
+  try { record = JSON.parse(text); } catch { return null; }
+  if (!Number.isSafeInteger(record?.id) || String(record.id) !== run.id || record.html_url !== run.url
+    || typeof record.repository?.full_name !== 'string' || record.repository.full_name.toLowerCase() !== run.repository
+    || typeof record.head_sha !== 'string' || record.head_sha.length !== 40 || !/^[0-9a-f]{40}$/u.test(record.head_sha)) return null;
+  return record;
+}
+
+/** Keep the failing run's revision distinct from the current checkout's source digest. */
+function workflowSource(run, record) {
+  if (record?.status !== 'completed' || !['failure', 'timed_out', 'startup_failure'].includes(record.conclusion)
+    || typeof record.head_repository?.full_name !== 'string' || record.head_repository.full_name.toLowerCase() !== run.repository
+    || typeof record.path !== 'string' || WORKFLOW_PATH.exec(record.path)?.[0] !== record.path) return null;
+  return { path: record.path, runHeadSha: record.head_sha };
+}
 
 /** The host root a relative read falls back to when the client names no workspace. */
 function hostRoot() {
@@ -139,7 +170,7 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     terms,
     ...(leads.related.length ? { related: leads.related } : {}),
     coverage: 'explicit references; exact path, then file-name search; at most eight files, two linked documents, and 64 related pages; '
-      + 'attachments unresolved; at most three identifiers when no file is named',
+      + 'at most eight linked workflow sources; attachments unresolved; at most three identifiers when no file is named',
     candidateEdits: [],
     checks: [],
     effects: [],
@@ -255,19 +286,27 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     ...leads.documents.map((url, index) => [index < MAXIMUM_DOCUMENTS, url, 'document']),
     ...leads.related.map((url, index) => [index < MAXIMUM_RELATED_PAGES, url, 'related'])
   ];
+  const repository = workItemRepository(workItem);
   const pendingFetches = [];
+  const workflowSources = new Map();
   for (const [withinBudget, url, kind] of pages) {
     const unresolvedPage = reason => unresolved.push({ reference: url, target: url, kind, reason });
     if (!withinBudget) {
       unresolvedPage('FetchBudgetExceeded');
       continue;
     }
-    const action = documentAction(url, tools);
+    const run = repositoryWorkflowRun(url, repository);
+    const pageAttempt = documentAttemptFor(progress, url);
+    const apiAttempt = run === null || pageAttempt !== null ? null : documentAttemptFor(progress, run.apiUrl);
+    const apiRecord = workflowRunRecord(run, apiAttempt);
+    const useApi = run !== null && pageAttempt === null && (apiAttempt === null || apiRecord !== null);
+    const receiptUrl = useApi ? run.apiUrl : url;
+    const action = documentAction(receiptUrl, tools);
     if (action === null) {
       unresolvedPage(kind === 'related' ? 'RelatedPageNotRead' : 'FetchUnavailable');
       continue;
     }
-    const attempt = documentAttemptFor(progress, url);
+    const attempt = useApi ? apiAttempt : pageAttempt;
     if (attempt === null) {
       pendingFetches.push(plannedCall(action.tool, action.arguments));
       if (pendingFetches.length === MAXIMUM_PAGE_FETCHES_PER_TURN) break;
@@ -280,16 +319,41 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     const text = String(attempt.detail);
     const complete = new TextEncoder().encode(text).length <= 262144;
     incomplete ||= !complete;
+    const source = workflowSource(run, apiRecord ?? workflowRunRecord(run, pageAttempt));
+    if (source !== null && !workflowSources.has(source.path)) workflowSources.set(source.path, url);
     observations.push({
       url,
       kind,
       authority: 'evidence-only',
       complete,
       sourceIdentity: sha256Hex(text),
-      excerpt: Array.from(text).slice(0, 1024).join('')
+      excerpt: Array.from(text).slice(0, 1024).join(''),
+      ...(useApi ? { receiptUrl } : {}),
+      ...(source === null ? {} : { workflowSource: source })
     });
   }
   if (pendingFetches.length) return toolCalls(pendingFetches);
+  const pendingSourceReads = [];
+  for (const [index, [path, url]] of [...workflowSources].entries()) {
+    if (observations.some(row => row.path === path)) continue;
+    const unresolvedSource = reason => unresolved.push({ reference: url, target: path, kind: 'workflow-source', reason });
+    if (index >= MAXIMUM_WORKFLOW_SOURCES || read === null) {
+      unresolvedSource(index >= MAXIMUM_WORKFLOW_SOURCES ? 'WorkflowSourceBudgetExceeded' : 'MissingReadTool');
+      continue;
+    }
+    const attempt = readAttemptFor(progress, path, roots);
+    if (attempt === null) {
+      const step = planRead(path);
+      if (step.kind !== 'tool_calls') return step;
+      pendingSourceReads.push(...step.calls);
+      if (pendingSourceReads.length === MAXIMUM_PAGE_FETCHES_PER_TURN) break;
+      continue;
+    }
+    const outcome = observe({ name: url }, path, attempt, 'linked-workflow-run');
+    if (outcome === 'failed') unresolvedSource('CandidatesUnreadable');
+    else incomplete ||= outcome === 'incomplete';
+  }
+  if (pendingSourceReads.length) return toolCalls(pendingSourceReads);
   if (references.length) {
     if (unresolved.length) return finish('UnresolvedReferences');
     return finish(incomplete ? 'IncompleteSourceObservation' : 'EvidenceCollected');

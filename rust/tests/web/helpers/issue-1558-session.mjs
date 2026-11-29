@@ -47,7 +47,8 @@ function readAnswer(root, file) {
 
 /** Replay a cited fetch with an explicit offline failure, keeping writes and unrelated fetches unsupported. */
 export function citedFetchAnswer(name, args, text) {
-  if (name === 'webfetch' && /^https?:\/\//u.test(args.url ?? '') && text.includes(args.url)) {
+  const cited = String(args.url ?? '').replace(/^https:\/\/api\.github\.com\/repos\//u, 'https://github.com/');
+  if (name === 'webfetch' && /^https?:\/\//u.test(cited) && text.includes(cited)) {
     return { content: 'Error: cited page unavailable in offline replay', failed: true };
   }
   return null;

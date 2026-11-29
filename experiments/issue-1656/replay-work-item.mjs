@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { installNodeHost } from '../../js/agentic/node-host.mjs';
 import { planChatStepResolved } from '../../js/agentic/planner.mjs';
 import { Progress } from '../../js/agentic/progress.mjs';
+import { clientWorkingDirectory } from '../../js/agentic/content.mjs';
 import { planWorkItemEvidence } from '../../js/agentic/work_item_evidence.mjs';
 import { workItemRecordOf } from '../../js/agentic/work_item_report.mjs';
 import { completeOwnedSourceReadFrame } from '../../js/agentic/tool_result.mjs';
@@ -51,6 +52,16 @@ if (restore) {
 }
 
 const evidence = new Map();
+const runRecords = join(directory, 'runs', 'actions-run-records');
+if (lstatSync(runRecords, { throwIfNoEntry: false })?.isDirectory()) {
+  for (const name of readdirSync(runRecords).filter(name => /^\d+\.json$/u.test(name))) {
+    const record = json(join(runRecords, name));
+    if (record.html_url === `${origin}/actions/runs/${record.id}`
+      && record.url === `https://api.github.com/repos/link-assistant/formal-ai/actions/runs/${record.id}`) {
+      evidence.set(record.url, JSON.stringify(record));
+    }
+  }
+}
 for (const name of ['repository.json', 'commit-142013a.json']) {
   const path = join(directory, 'github', name);
   if (!lstatSync(path, { throwIfNoEntry: false })?.isFile()) continue;
@@ -84,6 +95,7 @@ evidence.set('https://github.com/link-assistant/hive-mind/blob/main/docs/CI-CD-B
 const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
   .split('\0').filter(Boolean);
 const trackedPaths = new Set(tracked);
+const workspace = clientWorkingDirectory(messages);
 const transcript = [];
 await installNodeHost(new WorkerHost({
   WebAssembly: {
@@ -120,8 +132,9 @@ for (let index = 0; index < steps; index++) {
     if (call.tool === 'webfetch') {
       response = evidence.get(args.url) ?? 'Error: evidence was not retained for this URL';
     } else if (call.tool === 'read') {
-      response = trackedPaths.has(target) && lstatSync(target, { throwIfNoEntry: false })?.isFile()
-        ? completeOwnedSourceReadFrame(read(target)) : 'Error: tracked source unavailable';
+      const path = workspace && target.startsWith(`${workspace}/`) ? target.slice(workspace.length + 1) : target;
+      response = trackedPaths.has(path) && lstatSync(path, { throwIfNoEntry: false })?.isFile()
+        ? completeOwnedSourceReadFrame(read(path)) : 'Error: tracked source unavailable';
     } else if (call.tool === 'glob') {
       const name = /^\*\*\/([^*/?[\]{}]+)$/u.exec(args.pattern ?? '')?.[1];
       response = name === undefined ? '' : tracked.filter(path => path.split('/').at(-1) === name).join('\n');

@@ -181,9 +181,15 @@ pub(super) fn answer_cited_fetch(
     text: &str,
 ) -> Option<(String, bool)> {
     let url = arguments["url"].as_str()?;
+    let cited = url
+        .strip_prefix("https://api.github.com/repos/")
+        .map_or_else(
+            || url.to_owned(),
+            |path| format!("https://github.com/{path}"),
+        );
     (tool == "webfetch"
         && (url.starts_with("https://") || url.starts_with("http://"))
-        && text.contains(url))
+        && text.contains(&cited))
     .then(|| {
         (
             "Error: cited page unavailable in offline replay".to_owned(),
