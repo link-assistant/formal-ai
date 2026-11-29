@@ -726,7 +726,3 @@ meanings
     license "repository-bootstrap"
     bootstrap true
     rediscovery_query "test membership in the Woodall integer sequence"
-  woodball
-    defined-by woodall
-    gloss "attested misspelling of Woodall"
-    grounding "https://github.com/google-research/google-research/blob/master/mbpp/mbpp.jsonl"

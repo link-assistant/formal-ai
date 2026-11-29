@@ -78,8 +78,5 @@ seed-metadata-gaps
     record "stable_longest"
   gap seed-metadata-gap-9b8a99e18b1c3b56
     record "stringify_each"
-  gap seed-metadata-gap-56e51f60043efd85
-    record "woodball"
-    missing "role,precondition,effect,unit,example"
   gap seed-metadata-gap-8fbf1ee045b6733d
     record "zero_based_range"
