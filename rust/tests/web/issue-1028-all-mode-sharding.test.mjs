@@ -215,14 +215,16 @@ function expressionValue(template, context) {
     Function('inputs', 'github', 'runner', 'steps', `return (${expression});`)(context.inputs, context.github, context.runner, context.steps));
 }
 
-test('an explicit benchmark dispatch measures its selected branch without opening automatic PR runs', () => {
+test('scheduled and explicitly dispatched ladder builds require the default branch', () => {
   const source = readFileSync(join(root, '.github/workflows/issue-1028-agent-ladder.yml'), 'utf8');
   const workflow = YAML.parse(source);
   const allowed = (event, ref, mode = 'checks') => expressionValue(workflow.jobs.plan.if, {
-    inputs: { mode }, github: { event_name: event, ref }
+    inputs: { mode }, github: { event_name: event, ref, event: {} }
   });
   const branch = 'refs/heads/benchmark-candidate';
-  assert.equal(allowed('workflow_dispatch', branch, 'benchmark'), 'true');
+  assert.equal(allowed('workflow_dispatch', branch, 'benchmark'), 'false');
+  assert.equal(allowed('workflow_dispatch', 'refs/heads/main', 'benchmark'), 'true');
+  assert.equal(allowed('workflow_dispatch', 'refs/heads/main'), 'false');
   assert.equal(allowed('workflow_dispatch', branch), 'false');
   assert.equal(allowed('schedule', 'refs/heads/main'), 'true');
   assert.equal(allowed('schedule', branch), 'false');

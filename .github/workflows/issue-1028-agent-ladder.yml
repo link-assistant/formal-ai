@@ -1,8 +1,9 @@
 name: Issue 1028 Agent CLI binary-tree ladder
 
-# Issue #1085 (D4): the ladder runs weekly over every level and on explicit
-# benchmark dispatch for the selected ref. The deepest level whose nodes all
-# pass is compared with data/meta/ladder-ratchet.lino and may only move deeper.
+# Issue #1085 (D4): the ladder runs on pull requests that touch it or the
+# agentic coding modules (leaf level), weekly over every level, and on
+# dispatch. The deepest level whose nodes all pass is compared with
+# data/meta/ladder-ratchet.lino and may only move deeper.
 #
 # PR #1188: the depth-five run measured its 32 leaves one after another in one
 # job, 72-82 minutes (runs 37652295748, 37663996930; ~250s per passing leaf).
@@ -27,7 +28,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Use benchmark to measure the binary tree on the selected ref'
+        description: 'checks: run the pull-request checks on the dispatched branch'
         required: false
         default: checks
         type: choice
@@ -86,8 +87,8 @@ concurrency:
 jobs:
   plan:
     # Temporary PR #1188 release debt: automatic/checks evaluations are deferred.
-    # The weekly run measures main. An explicit benchmark dispatch measures its selected ref.
-    if: ${{ (github.event_name == 'schedule' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark') }}
+    # Schedule and explicit workflow_dispatch mode=benchmark retain the entire evaluation DAG.
+    if: ${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'))) && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark')) }}
     name: Plan the Agent CLI ladder
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -138,7 +139,7 @@ jobs:
   ladder:
     name: Agent CLI ladder ${{ matrix.leg.id }}
     needs: [plan]
-    if: ${{ needs.plan.result == 'success' && needs.plan.outputs.already-green != 'true' }}
+    if: ${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'))) && (needs.plan.result == 'success' && needs.plan.outputs.already-green != 'true') }}
     runs-on: ubuntu-24.04
     # Both complete cold all-mode runs (37870805740 and 37870809771)
     # measured every full job and step below 30 minutes, including setup and
@@ -271,7 +272,7 @@ jobs:
     # composite legs after leaf-evidence had failed; each failed on the leaf
     # artifact that was never uploaded, burying the one real failure under 16
     # secondary ones. The compare job still reports skipped legs as missing.
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.leaf-evidence.result == 'success' && needs.plan.outputs.already-green != 'true' && needs.plan.outputs.composites != '[]' }}
+    if: ${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'))) && (!cancelled() && needs.plan.result == 'success' && needs.leaf-evidence.result == 'success' && needs.plan.outputs.already-green != 'true' && needs.plan.outputs.composites != '[]') }}
     runs-on: ubuntu-24.04
     # One composite per machine; verification consumes only the current
     # run's two validated child effects and diffs.
