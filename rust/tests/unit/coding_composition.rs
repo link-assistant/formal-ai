@@ -4,6 +4,74 @@ use crate::external_benchmarks::manifest::Grading;
 use crate::solver::{SolverConfig, UniversalSolver};
 
 #[test]
+fn typed_text_fragments_preserve_their_boundary_cases() {
+    use crate::coding::fragment_catalog::FragmentCatalog;
+
+    let catalog = FragmentCatalog::bootstrap();
+    let examples: [(&str, &[&str], &[&str]); 4] = [
+        (
+            "aligned_binary_xor",
+            &["left", "right"],
+            &[
+                "assert exercise('00101', '01100') == '01001'",
+                "assert exercise('101', '101') == '000'",
+                "assert exercise('', '') == ''",
+            ],
+        ),
+        (
+            "regex_minimum_word_length",
+            &["text", "bound"],
+            &[
+                "assert exercise('a cat, lion and whale!', 4) == ['lion', 'whale']",
+                "assert exercise('a cat, lion and whale!', 3) == ['cat', 'lion', 'and', 'whale']",
+                "assert exercise('', 1) == []",
+            ],
+        ),
+        (
+            "regex_lowercase_chunks",
+            &["text"],
+            &[
+                "assert exercise('ABCxDEyFz') == ['xDE', 'yF', 'z']",
+                "assert exercise('ABC') == []",
+                "assert exercise('abc') == ['a', 'b', 'c']",
+            ],
+        ),
+        (
+            "rotation_period",
+            &["text"],
+            &[
+                "assert exercise('pqpqpq') == 2",
+                "assert exercise('pqprpq') == 6",
+                "assert exercise('') == 0",
+            ],
+        ),
+    ];
+    let workspace = tempfile::tempdir().expect("benchmark workspace");
+    for (id, parameters, assertions) in examples {
+        let arguments: Vec<_> = parameters.iter().map(|name| (*name).to_owned()).collect();
+        let expression = catalog
+            .render(id, "python", &arguments)
+            .expect("typed fragment has a Python realization");
+        let source = format!(
+            "```python\ndef exercise({}):\n    return {expression}\n```",
+            parameters.join(", ")
+        );
+        let case = BenchmarkCase {
+            id: id.to_owned(),
+            prompt: String::new(),
+            expectation: Expectation::PythonAsserts {
+                setup: String::new(),
+                asserts: assertions.iter().map(|line| (*line).to_owned()).collect(),
+            },
+            repository: None,
+            tests: None,
+        };
+        let outcome = grade_case(&case, Grading::PythonAsserts, &source, workspace.path());
+        assert!(outcome.passed, "{id}: {}\n{source}", outcome.detail);
+    }
+}
+
+#[test]
 fn mean_absolute_deviation_depends_on_each_value_and_the_input_mean() {
     let prompt = r#"def dispersion(values: list[float]) -> float:
 """Compute the mean absolute deviation around the mean of these values.
