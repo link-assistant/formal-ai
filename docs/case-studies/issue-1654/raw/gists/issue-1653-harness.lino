@@ -1,0 +1,647 @@
+conversation ses_dd8f37d07ffeVxDV8W05ZiyHtD
+  message_count 10
+  messages
+    message
+      data
+        agent build
+        model
+          modelID formal-ai
+          providerID formalai
+        role user
+        summary
+          diffs ()
+        time
+          created 1795951461120
+      id msg_2270c8300001FlO3K6dWWb1Ui4
+      part_count 1
+      parts
+        part
+          data
+            text "Привет"
+            type text
+          id prt_2270c8301001sZU956MRfaSi8U
+          time_created 1795951461124
+      role user
+      time_created 1795951461120
+      time_updated 1795951467503
+    message
+      data
+        agent build
+        cost 0
+        finish stop
+        mode build
+        modelID formal-ai
+        parentID msg_2270c8300001FlO3K6dWWb1Ui4
+        path
+          cwd /Users/konard/Code/Archive/link-assistant/formal-ai
+          root /Users/konard/Code/Archive/link-assistant/formal-ai
+        providerID formalai
+        role assistant
+        time
+          completed 1795951467474
+          created 1795951461129
+        tokens
+          cache
+            read 0
+            write 0
+          input 21756
+          output 30
+          reasoning 0
+          total 21786
+      id msg_2270c8309001eJxob8ItcW2bv6
+      part_count 4
+      parts
+        part
+          data
+            snapshot ced49899a4d7aa3e8aee9a8bce30b711d9da780e
+            type step-start
+          id prt_2270c9a88001Og1gSIJedqluqD
+          time_created 1795951467144
+        part
+          data
+            text "Вы поздоровались — и я поздоровался в ответ.\nПрочитать запрос: «Привет».\nОпределить язык запроса: русский.\nФормализовать запрос как задачу «greeting».\nНаправить к обработчику «greeting».\nПроверить результат по правилам.\nСоставить ответ: «Здравствуйте! Чем могу помочь?».\nrequest constraint: system[0]:output:superseded:You MUST answer concisely with fewer than 4 lines (not including tool use or code generation), unless user asks for detail.\nrequest constraint: system[0]:output:applied:You MUST answer concisely with fewer than 4 lines of text (not including tool use or code generation), unless user asks for detail."
+            time
+              end 1795951467147
+              start 1795951467146
+            type reasoning
+          id prt_2270c9a8a0011mMxm54r2TkUHh
+          time_created 1795951467146
+        part
+          data
+            text "Здравствуйте! Чем могу помочь?"
+            time
+              end 1795951467149
+              start 1795951467148
+            type text
+          id prt_2270c9a8c001rjlbw2o53aF0Tl
+          time_created 1795951467148
+        part
+          data
+            cost 0
+            reason stop
+            snapshot ced49899a4d7aa3e8aee9a8bce30b711d9da780e
+            tokens
+              cache
+                read 0
+                write 0
+              input 21756
+              output 30
+              reasoning 0
+              total 21786
+            type step-finish
+          id prt_2270c9b40001CMWGveCxzSO28h
+          time_created 1795951467328
+      role assistant
+      time_created 1795951461129
+      time_updated 1795951467474
+    message
+      data
+        agent build
+        model
+          modelID formal-ai
+          providerID formalai
+        role user
+        summary
+          diffs ()
+        time
+          created 1795951470963
+      id msg_2270ca973001fqPpoD9PL9l32U
+      part_count 1
+      parts
+        part
+          data
+            text "Как какать?"
+            type text
+          id prt_2270ca9740011A9i5gFjWVSX6c
+          time_created 1795951470964
+      role user
+      time_created 1795951470963
+      time_updated 1795951482998
+    message
+      data
+        agent build
+        cost 0
+        finish stop
+        mode build
+        modelID formal-ai
+        parentID msg_2270ca973001fqPpoD9PL9l32U
+        path
+          cwd /Users/konard/Code/Archive/link-assistant/formal-ai
+          root /Users/konard/Code/Archive/link-assistant/formal-ai
+        providerID formalai
+        role assistant
+        time
+          completed 1795951482972
+          created 1795951470967
+        tokens
+          cache
+            read 0
+            write 0
+          input 21797
+          output 112
+          reasoning 0
+          total 21909
+      id msg_2270ca977001ZUV20HBevUy100
+      part_count 4
+      parts
+        part
+          data
+            snapshot ced49899a4d7aa3e8aee9a8bce30b711d9da780e
+            type step-start
+          id prt_2270cd750001mt47Ef3ESzdy8E
+          time_created 1795951482704
+        part
+          data
+            text "Я распознал запрос «procedural how to» и ответил.\nПрочитать запрос: «Как какать?».\nОпределить язык запроса: русский.\nОбменяться запросом с настроенной конечной точкой.\nИскать в памяти: какать.\nОбменяться запросом с настроенной конечной точкой.\nОбменяться запросом с настроенной конечной точкой.\nНаправить к обработчику «procedural how to».\nПроверить результат по правилам.\nСоставить ответ: «Не удалось найти проверенные инструкции по запросу «какать». Если у вас есть ссылка на руководство, пришлите её.».\nrequest constraint: system[0]:output:superseded:You MUST answer concisely with fewer than 4 lines (not including tool use or code generation), unless user asks for detail.\nrequest constraint: system[0]:output:applied:You MUST answer concisely with fewer than 4 lines of text (not including tool use or code generation), unless user asks for detail."
+            time
+              end 1795951482706
+              start 1795951482705
+            type reasoning
+          id prt_2270cd751001gmoUMrU70Jhvqx
+          time_created 1795951482705
+        part
+          data
+            text "Не удалось найти проверенные инструкции по запросу «какать». Если у вас есть ссылка на руководство, пришлите её."
+            time
+              end 1795951482708
+              start 1795951482707
+            type text
+          id prt_2270cd7530018sfJjfCmyBmbos
+          time_created 1795951482707
+        part
+          data
+            cost 0
+            reason stop
+            snapshot ced49899a4d7aa3e8aee9a8bce30b711d9da780e
+            tokens
+              cache
+                read 0
+                write 0
+              input 21797
+              output 112
+              reasoning 0
+              total 21909
+            type step-finish
+          id prt_2270cd7e2001tW2l16hVRpnrwt
+          time_created 1795951482850
+      role assistant
+      time_created 1795951470967
+      time_updated 1795951482972
+    message
+      data
+        agent build
+        model
+          modelID formal-ai
+          providerID formalai
+        role user
+        summary
+          diffs ()
+        time
+          created 1795951492145
+      id msg_2270cfc31001u4R7AoexBsOLSb
+      part_count 1
+      parts
+        part
+          data
+            text "Отправь отчёт об ошибке"
+            type text
+          id prt_2270cfc31002s6xcPD4A5iNM3y
+          time_created 1795951492146
+      role user
+      time_created 1795951492145
+      time_updated 1795951515918
+    message
+      data
+        agent build
+        cost 0
+        finish tool-calls
+        mode build
+        modelID formal-ai
+        parentID msg_2270cfc31001u4R7AoexBsOLSb
+        path
+          cwd /Users/konard/Code/Archive/link-assistant/formal-ai
+          root /Users/konard/Code/Archive/link-assistant/formal-ai
+        providerID formalai
+        role assistant
+        time
+          completed 1795951502090
+          created 1795951492149
+        tokens
+          cache
+            read 0
+            write 0
+          input 21932
+          output 568
+          reasoning 0
+          total 22500
+      id msg_2270cfc35001WMLh5fb353pGmq
+      part_count 4
+      parts
+        part
+          data
+            snapshot ced49899a4d7aa3e8aee9a8bce30b711d9da780e
+            type step-start
+          id prt_2270d0389001J9csev7GhBRDb8
+          time_created 1795951494025
+        part
+          data
+            text "Задам пару коротких вопросов, чтобы всё сделать правильно."
+            time
+              end 1795951494035
+              start 1795951494028
+            type text
+          id prt_2270d038c0016flBRsD5T5zLPL
+          time_created 1795951494028
+        part
+          data
+            callID call_f980c70750b5e164
+            state
+              input
+                questions
+                  question
+                    header Report
+                    multiple true
+                    options
+                      option
+                        description "Экспортировать полный журнал агентного клиента."
+                        label "Журнал агента"
+                      option
+                        description "Экспортировать соответствующий журнал сервера Formal AI."
+                        label "Журнал сервера"
+                      option
+                        description "Создать задачу с полным контекстом."
+                        label "Задача GitHub"
+                      option
+                        description "Сохранить отчёт для обучения этого экземпляра."
+                        label "Сообщить Formal AI"
+                    question "Что вы хотите отправить? Выберите один или несколько вариантов."
+              metadata
+                answers
+                  answer ("Журнал агента" "Журнал сервера" "Задача GitHub" "Сообщить Formal AI")
+                truncated false
+              output "b64:VXNlciBoYXMgYW5zd2VyZWQgeW91ciBxdWVzdGlvbnM6ICLQp9GC0L4g0LLRiyDRhdC+0YLQuNGC0LUg0L7RgtC/0YDQsNCy0LjRgtGMPyDQktGL0LHQtdGA0LjRgtC1INC+0LTQuNC9INC40LvQuCDQvdC10YHQutC+0LvRjNC60L4g0LLQsNGA0LjQsNC90YLQvtCyLiI9ItCW0YPRgNC90LDQuyDQsNCz0LXQvdGC0LAsINCW0YPRgNC90LDQuyDRgdC10YDQstC10YDQsCwg0JfQsNC00LDRh9CwIEdpdEh1Yiwg0KHQvtC+0LHRidC40YLRjCBGb3JtYWwgQUkiLiBZb3UgY2FuIG5vdyBjb250aW51ZSB3aXRoIHRoZSB1c2VyJ3MgYW5zd2VycyBpbiBtaW5kLg=="
+              status completed
+              time
+                end 1795951501811
+                start 1795951494034
+              title "Asked 1 question"
+            tool question
+            type tool
+          id prt_2270d038e001FgHc3dXiUHTmSk
+          time_created 1795951494030
+        part
+          data
+            cost 0
+            reason tool-calls
+            snapshot ced49899a4d7aa3e8aee9a8bce30b711d9da780e
+            tokens
+              cache
+                read 0
+                write 0
+              input 21932
+              output 568
+              reasoning 0
+              total 22500
+            type step-finish
+          id prt_2270d2296001I3nmhodbq8a1TK
+          time_created 1795951501974
+      role assistant
+      time_created 1795951492149
+      time_updated 1795951502090
+    message
+      data
+        agent build
+        cost 0
+        finish tool-calls
+        mode build
+        modelID formal-ai
+        parentID msg_2270cfc31001u4R7AoexBsOLSb
+        path
+          cwd /Users/konard/Code/Archive/link-assistant/formal-ai
+          root /Users/konard/Code/Archive/link-assistant/formal-ai
+        providerID formalai
+        role assistant
+        time
+          completed 1795951504871
+          created 1795951502092
+        tokens
+          cache
+            read 0
+            write 0
+          input 22211
+          output 663
+          reasoning 0
+          total 22874
+      id msg_2270d230c00107xNJTJ4AxyKj7
+      part_count 4
+      parts
+        part
+          data
+            snapshot ced49899a4d7aa3e8aee9a8bce30b711d9da780e
+            type step-start
+          id prt_2270d2b88001GX4iHWNTLCjSpv
+          time_created 1795951504264
+        part
+          data
+            text "Выгружу журнал диалога из клиента."
+            time
+              end 1795951504272
+              start 1795951504266
+            type text
+          id prt_2270d2b89001zIM9O6zD29BiRC
+          time_created 1795951504266
+        part
+          data
+            callID call_9bcb9072ef4fb833
+            state
+              input
+                command "b64:c2V0IC1ldQpjb21tYW5kIC12IGZvcm1hbC1haSA+L2Rldi9udWxsIDI+JjEgfHwgeyBwcmludGYgJyVzXG4nICdUaGUgY29tbWFuZCBmb3JtYWwtYWkgaXMgbm90IGluc3RhbGxlZCwgc28gdGhpcyByZXBvcnQgY291bGQgbm90IHJ1bi4nID4mMjsgZXhpdCAxOyB9CmNvbW1hbmQgLXYgcHJpbnRmID4vZGV2L251bGwgMj4mMSB8fCB7IHByaW50ZiAnJXNcbicgJ1RoZSBjb21tYW5kIHByaW50ZiBpcyBub3QgaW5zdGFsbGVkLCBzbyB0aGlzIHJlcG9ydCBjb3VsZCBub3QgcnVuLicgPiYyOyBleGl0IDE7IH0KZXhwb3J0X2Rpcj0kKG1rdGVtcCAtZCAiJHtUTVBESVI6LS90bXB9L2Zvcm1hbC1haS1leHBvcnQuWFhYWFhYIikKZm9ybWFsLWFpIGNvbnRleHQgZXhwb3J0IC0tc2Vzc2lvbiAnc2VzX2RkOGYzN2QwN2ZmZVZ4RFY4VzA1Wml5SHREJyAtLXNvdXJjZSBoYXJuZXNzIC0tb3V0cHV0ICIkZXhwb3J0X2Rpci9mb3JtYWwtYWktaGFybmVzcy1zZXNfZGQ4ZjM3ZDA3ZmZlVnhEVjhXMDVaaXlIdEQubGlubyIKcHJpbnRmICclc1xuJyAiJGV4cG9ydF9kaXIvZm9ybWFsLWFpLWhhcm5lc3Mtc2VzX2RkOGYzN2QwN2ZmZVZ4RFY4VzA1Wml5SHRELmxpbm8i"
+              metadata
+                exit 0
+                output "/var/folders/cl/831lqjgd58v5mb_m74cfdfcw0000gn/T//formal-ai-export.1Acgf1/formal-ai-harness-ses_dd8f37d07ffeVxDV8W05ZiyHtD.lino\n"
+                truncated false
+              output "/var/folders/cl/831lqjgd58v5mb_m74cfdfcw0000gn/T//formal-ai-export.1Acgf1/formal-ai-harness-ses_dd8f37d07ffeVxDV8W05ZiyHtD.lino\n"
+              status completed
+              time
+                end 1795951504606
+                start 1795951504269
+              title "b64:c2V0IC1ldQpjb21tYW5kIC12IGZvcm1hbC1haSA+L2Rldi9udWxsIDI+JjEgfHwgeyBwcmludGYgJyVzXG4nICdUaGUgY29tbWFuZCBmb3JtYWwtYWkgaXMgbm90IGluc3RhbGxlZCwgc28gdGhpcyByZXBvcnQgY291bGQgbm90IHJ1bi4nID4mMjsgZXhpdCAxOyB9CmNvbW1hbmQgLXYgcHJpbnRmID4vZGV2L251bGwgMj4mMSB8fCB7IHByaW50ZiAnJXNcbicgJ1RoZSBjb21tYW5kIHByaW50ZiBpcyBub3QgaW5zdGFsbGVkLCBzbyB0aGlzIHJlcG9ydCBjb3VsZCBub3QgcnVuLicgPiYyOyBleGl0IDE7IH0KZXhwb3J0X2Rpcj0kKG1rdGVtcCAtZCAiJHtUTVBESVI6LS90bXB9L2Zvcm1hbC1haS1leHBvcnQuWFhYWFhYIikKZm9ybWFsLWFpIGNvbnRleHQgZXhwb3J0IC0tc2Vzc2lvbiAnc2VzX2RkOGYzN2QwN2ZmZVZ4RFY4VzA1Wml5SHREJyAtLXNvdXJjZSBoYXJuZXNzIC0tb3V0cHV0ICIkZXhwb3J0X2Rpci9mb3JtYWwtYWktaGFybmVzcy1zZXNfZGQ4ZjM3ZDA3ZmZlVnhEVjhXMDVaaXlIdEQubGlubyIKcHJpbnRmICclc1xuJyAiJGV4cG9ydF9kaXIvZm9ybWFsLWFpLWhhcm5lc3Mtc2VzX2RkOGYzN2QwN2ZmZVZ4RFY4VzA1Wml5SHRELmxpbm8i"
+            tool bash
+            type tool
+          id prt_2270d2b8b001eMmI202Ga81a8j
+          time_created 1795951504267
+        part
+          data
+            cost 0
+            reason tool-calls
+            snapshot ced49899a4d7aa3e8aee9a8bce30b711d9da780e
+            tokens
+              cache
+                read 0
+                write 0
+              input 22211
+              output 663
+              reasoning 0
+              total 22874
+            type step-finish
+          id prt_2270d2d6e001JAIKXQ7iFJWOmq
+          time_created 1795951504750
+      role assistant
+      time_created 1795951502092
+      time_updated 1795951504872
+    message
+      data
+        agent build
+        cost 0
+        finish tool-calls
+        mode build
+        modelID formal-ai
+        parentID msg_2270cfc31001u4R7AoexBsOLSb
+        path
+          cwd /Users/konard/Code/Archive/link-assistant/formal-ai
+          root /Users/konard/Code/Archive/link-assistant/formal-ai
+        providerID formalai
+        role assistant
+        time
+          completed 1795951509149
+          created 1795951504873
+        tokens
+          cache
+            read 0
+            write 0
+          input 22373
+          output 679
+          reasoning 0
+          total 23052
+      id msg_2270d2de9001f5jKSe0rDzo51z
+      part_count 4
+      parts
+        part
+          data
+            snapshot ced49899a4d7aa3e8aee9a8bce30b711d9da780e
+            type step-start
+          id prt_2270d3d7d001N9tVJYKNrq0xXN
+          time_created 1795951508861
+        part
+          data
+            text "Выгружу серверный журнал Formal AI для этого диалога."
+            time
+              end 1795951508866
+              start 1795951508862
+            type text
+          id prt_2270d3d7e001rqD8vXYbfrwC9Q
+          time_created 1795951508862
+        part
+          data
+            callID call_0472fa3224d85aef
+            state
+              input
+                command "b64:c2V0IC1ldQpjb21tYW5kIC12IGZvcm1hbC1haSA+L2Rldi9udWxsIDI+JjEgfHwgeyBwcmludGYgJyVzXG4nICdUaGUgY29tbWFuZCBmb3JtYWwtYWkgaXMgbm90IGluc3RhbGxlZCwgc28gdGhpcyByZXBvcnQgY291bGQgbm90IHJ1bi4nID4mMjsgZXhpdCAxOyB9CmNvbW1hbmQgLXYgcHJpbnRmID4vZGV2L251bGwgMj4mMSB8fCB7IHByaW50ZiAnJXNcbicgJ1RoZSBjb21tYW5kIHByaW50ZiBpcyBub3QgaW5zdGFsbGVkLCBzbyB0aGlzIHJlcG9ydCBjb3VsZCBub3QgcnVuLicgPiYyOyBleGl0IDE7IH0KZXhwb3J0X2Rpcj0kKG1rdGVtcCAtZCAiJHtUTVBESVI6LS90bXB9L2Zvcm1hbC1haS1leHBvcnQuWFhYWFhYIikKZm9ybWFsLWFpIGNvbnRleHQgZXhwb3J0IC0tc2Vzc2lvbiAnc2VzX2RkOGYzN2QwN2ZmZVZ4RFY4VzA1Wml5SHREJyAtLXNvdXJjZSBzZXJ2ZXIgLS1vdXRwdXQgIiRleHBvcnRfZGlyL2Zvcm1hbC1haS1zZXJ2ZXItc2VzX2RkOGYzN2QwN2ZmZVZ4RFY4VzA1Wml5SHRELmxpbm8iCnByaW50ZiAnJXNcbicgIiRleHBvcnRfZGlyL2Zvcm1hbC1haS1zZXJ2ZXItc2VzX2RkOGYzN2QwN2ZmZVZ4RFY4VzA1Wml5SHRELmxpbm8i"
+              metadata
+                exit 0
+                output "/var/folders/cl/831lqjgd58v5mb_m74cfdfcw0000gn/T//formal-ai-export.QPWHwy/formal-ai-server-ses_dd8f37d07ffeVxDV8W05ZiyHtD.lino\n"
+                truncated false
+              output "/var/folders/cl/831lqjgd58v5mb_m74cfdfcw0000gn/T//formal-ai-export.QPWHwy/formal-ai-server-ses_dd8f37d07ffeVxDV8W05ZiyHtD.lino\n"
+              status completed
+              time
+                end 1795951508904
+                start 1795951508865
+              title "b64:c2V0IC1ldQpjb21tYW5kIC12IGZvcm1hbC1haSA+L2Rldi9udWxsIDI+JjEgfHwgeyBwcmludGYgJyVzXG4nICdUaGUgY29tbWFuZCBmb3JtYWwtYWkgaXMgbm90IGluc3RhbGxlZCwgc28gdGhpcyByZXBvcnQgY291bGQgbm90IHJ1bi4nID4mMjsgZXhpdCAxOyB9CmNvbW1hbmQgLXYgcHJpbnRmID4vZGV2L251bGwgMj4mMSB8fCB7IHByaW50ZiAnJXNcbicgJ1RoZSBjb21tYW5kIHByaW50ZiBpcyBub3QgaW5zdGFsbGVkLCBzbyB0aGlzIHJlcG9ydCBjb3VsZCBub3QgcnVuLicgPiYyOyBleGl0IDE7IH0KZXhwb3J0X2Rpcj0kKG1rdGVtcCAtZCAiJHtUTVBESVI6LS90bXB9L2Zvcm1hbC1haS1leHBvcnQuWFhYWFhYIikKZm9ybWFsLWFpIGNvbnRleHQgZXhwb3J0IC0tc2Vzc2lvbiAnc2VzX2RkOGYzN2QwN2ZmZVZ4RFY4VzA1Wml5SHREJyAtLXNvdXJjZSBzZXJ2ZXIgLS1vdXRwdXQgIiRleHBvcnRfZGlyL2Zvcm1hbC1haS1zZXJ2ZXItc2VzX2RkOGYzN2QwN2ZmZVZ4RFY4VzA1Wml5SHRELmxpbm8iCnByaW50ZiAnJXNcbicgIiRleHBvcnRfZGlyL2Zvcm1hbC1haS1zZXJ2ZXItc2VzX2RkOGYzN2QwN2ZmZVZ4RFY4VzA1Wml5SHRELmxpbm8i"
+            tool bash
+            type tool
+          id prt_2270d3d7f001BaFfQhj59cd575
+          time_created 1795951508863
+        part
+          data
+            cost 0
+            reason tool-calls
+            snapshot ced49899a4d7aa3e8aee9a8bce30b711d9da780e
+            tokens
+              cache
+                read 0
+                write 0
+              input 22373
+              output 679
+              reasoning 0
+              total 23052
+            type step-finish
+          id prt_2270d3e270011ci7nfG48fi6NK
+          time_created 1795951509031
+      role assistant
+      time_created 1795951504873
+      time_updated 1795951509149
+    message
+      data
+        agent build
+        cost 0
+        finish tool-calls
+        mode build
+        modelID formal-ai
+        parentID msg_2270cfc31001u4R7AoexBsOLSb
+        path
+          cwd /Users/konard/Code/Archive/link-assistant/formal-ai
+          root /Users/konard/Code/Archive/link-assistant/formal-ai
+        providerID formalai
+        role assistant
+        time
+          completed 1795951515748
+          created 1795951509150
+        tokens
+          cache
+            read 0
+            write 0
+          input 22553
+          output 281
+          reasoning 0
+          total 22834
+      id msg_2270d3e9e001rxtoQBrx4lE4Rw
+      part_count 4
+      parts
+        part
+          data
+            snapshot ced49899a4d7aa3e8aee9a8bce30b711d9da780e
+            type step-start
+          id prt_2270d4f86001HS72GusCCPmWZt
+          time_created 1795951513478
+        part
+          data
+            text "Передам этот диалог Formal AI для обучения."
+            time
+              end 1795951513484
+              start 1795951513479
+            type text
+          id prt_2270d4f87001Xibwdg1ueu97V7
+          time_created 1795951513479
+        part
+          data
+            callID call_9aec8d93f3b53574
+            state
+              input
+                command "set -eu\ncommand -v formal-ai >/dev/null 2>&1 || { printf '%s\n' 'The command formal-ai is not installed, so this report could not run.' >&2; exit 1; }\nformal-ai context learn --session 'ses_dd8f37d07ffeVxDV8W05ZiyHtD'"
+              metadata
+                exit 0
+                output '{\n  "dialog_id": "ses_dd8f37d07ffeVxDV8W05ZiyHtD",\n  "learned": true,\n  "events_recorded": 3,\n  "learning_trace_found": false,\n  "rule_proposals": 0,\n  "awaiting_human_review": false,\n  "promoted": false\n}\n'
+                truncated false
+              output '{\n  "dialog_id": "ses_dd8f37d07ffeVxDV8W05ZiyHtD",\n  "learned": true,\n  "events_recorded": 3,\n  "learning_trace_found": false,\n  "rule_proposals": 0,\n  "awaiting_human_review": false,\n  "promoted": false\n}\n'
+              status completed
+              time
+                end 1795951515473
+                start 1795951513482
+              title "set -eu\ncommand -v formal-ai >/dev/null 2>&1 || { printf '%s\n' 'The command formal-ai is not installed, so this report could not run.' >&2; exit 1; }\nformal-ai context learn --session 'ses_dd8f37d07ffeVxDV8W05ZiyHtD'"
+            tool bash
+            type tool
+          id prt_2270d4f8800181Dz7ifOSDfdrG
+          time_created 1795951513480
+        part
+          data
+            cost 0
+            reason tool-calls
+            snapshot ced49899a4d7aa3e8aee9a8bce30b711d9da780e
+            tokens
+              cache
+                read 0
+                write 0
+              input 22553
+              output 281
+              reasoning 0
+              total 22834
+            type step-finish
+          id prt_2270d57eb001GrmR1u2uYAJS26
+          time_created 1795951515627
+      role assistant
+      time_created 1795951509150
+      time_updated 1795951515748
+    message
+      data
+        agent build
+        cost 0
+        mode build
+        modelID formal-ai
+        parentID msg_2270cfc31001u4R7AoexBsOLSb
+        path
+          cwd /Users/konard/Code/Archive/link-assistant/formal-ai
+          root /Users/konard/Code/Archive/link-assistant/formal-ai
+        providerID formalai
+        role assistant
+        time
+          created 1795951515749
+        tokens
+          cache
+            read 0
+            write 0
+          input 0
+          output 0
+          reasoning 0
+      id msg_2270d58650017p4euAGaxh7BI5
+      part_count 3
+      parts
+        part
+          data
+            snapshot ced49899a4d7aa3e8aee9a8bce30b711d9da780e
+            type step-start
+          id prt_2270d6b150012CHbn2GzwKojia
+          time_created 1795951520533
+        part
+          data
+            text "Создам отчёт в репозитории Formal AI на GitHub."
+            time
+              end 1795951520538
+              start 1795951520534
+            type text
+          id prt_2270d6b16001VwJU47KXYzbYmH
+          time_created 1795951520534
+        part
+          data
+            callID call_b999794429bd9028
+            state
+              input
+                command "formal-ai report create-issue --session 'ses_dd8f37d07ffeVxDV8W05ZiyHtD' --source both --surface agentic-cli --repo 'link-assistant/formal-ai' --title 'Formal AI: `Привет` + `Как какать?`' --separate-context-links"
+              metadata
+                output ""
+              status running
+              time
+                start 1795951520537
+            tool bash
+            type tool
+          id prt_2270d6b170016ZOr4aP4Gc31lX
+          time_created 1795951520535
+      role assistant
+      time_created 1795951515749
+      time_updated 1795951515749
+  session
+    agent build
+    cost 0.0
+    directory /Users/konard/Code/Archive/link-assistant/formal-ai
+    id ses_dd8f37d07ffeVxDV8W05ZiyHtD
+    metadata null
+    model
+      id formal-ai
+      providerID formalai
+    parent_id null
+    path ""
+    permission null
+    project_id ac1b8f06b367ae6062361c4e95f17b0b434dfdb8
+    revert null
+    share_url null
+    slug sunny-knight
+    summary_additions 0
+    summary_deletions 0
+    summary_diffs null
+    summary_files 0
+    time_archived null
+    time_compacting null
+    time_created 1795951461112
+    time_updated 1795951515750
+    title "Привет"
+    tokens_cache_read 0
+    tokens_cache_write 0
+    tokens_input 132622
+    tokens_output 2333
+    tokens_reasoning 0
+    version 1.19.5
+    workspace_id null
+  source
+    extractor opencode-conversation-to-lino.py
+    notation json
+    storage sqlite
+    tool opencode
