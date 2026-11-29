@@ -43,6 +43,33 @@ test('quote parser extraction preserves public bindings and exact nested span be
   assert.deepEqual(leafSpans("don't open a quote"), []);
 });
 
+test('quote scanning does not revisit contractions for every JSON field', () => {
+  const repeatedFields = 128;
+  const receipt = `"field" can't repeat `.repeat(repeatedFields);
+  const original = String.prototype.indexOf;
+  let apostropheSearches = 0;
+  String.prototype.indexOf = function(needle, ...rest) {
+    if (needle === "'" && this.toString() === receipt) apostropheSearches += 1;
+    return Reflect.apply(original, this, [needle, ...rest]);
+  };
+  let actual;
+  try {
+    actual = leafSpans(receipt);
+  } finally {
+    String.prototype.indexOf = original;
+  }
+  assert.equal(actual.length, repeatedFields);
+  assert.ok(actual.every(span => span.text === 'field'));
+  assert.ok(apostropheSearches <= repeatedFields + 1, `${apostropheSearches} apostrophe searches`);
+});
+
+test('advancing past outer quotes retires only the enclosed candidates', () => {
+  const receipt = '"contains «hidden»" «outer «inner» end» ```` ` fenced ```` `visible` can\'t';
+  const expected = ['contains «hidden»', 'outer «inner» end', ' ` fenced ', 'visible'];
+  assert.deepEqual(leafSpans(receipt).map(span => span.text), expected);
+  assert.equal(JSON.stringify(workerModules()('crate/normal_markov.mjs').quotedSegmentSpans(receipt)), JSON.stringify(leafSpans(receipt)));
+});
+
 import { previousChar } from '../../../js/agentic/crate/quoted_segments.mjs';
 const previousCharReference = (text, index) => {
   const before = Array.from(text.slice(0, index));

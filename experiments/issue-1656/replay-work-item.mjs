@@ -38,7 +38,7 @@ if (restore) {
   const publicUrls = new Set([issue.html_url, ...issue.body.match(/https:\/\/[^\s<>"'`\)\]]+/gu)]);
   const prefix = 'https://github.com/link-assistant/[REDACTED]';
   function restorePublicUrl(content) {
-    return content.replace(/https:\/\/github\.com\/link-assistant\/\[REDACTED\][^\s<>"'`\)\]]+/gu, url => {
+    return content.replace(/https:\/\/github\.com\/link-assistant\/\[REDACTED\][^\s<>"'`\)\]]*/gu, url => {
       const restored = origin + url.slice(prefix.length);
       return publicUrls.has(restored) ? restored : url;
     });
@@ -50,6 +50,14 @@ if (restore) {
 }
 
 const evidence = new Map();
+for (const name of ['repository.json', 'commit-142013a.json']) {
+  const path = join(directory, 'github', name);
+  if (!lstatSync(path, { throwIfNoEntry: false })?.isFile()) continue;
+  const snapshot = json(path);
+  if (snapshot.html_url === origin || snapshot.html_url?.startsWith(origin + '/commit/')) {
+    evidence.set(snapshot.html_url, JSON.stringify(snapshot, null, 2));
+  }
+}
 for (const name of readdirSync(join(directory, 'runs')).filter(name => /^\d+\.json$/u.test(name))) {
   const runData = json(join(directory, 'runs', name));
   const url = runData.url ?? runData.html_url;
