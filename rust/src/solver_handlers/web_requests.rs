@@ -336,8 +336,7 @@ pub fn answer_web_search_query(
     log: &mut EventLog,
     runtime_offline: bool,
 ) -> SymbolicAnswer {
-    let cache_dir =
-        std::env::var("FORMAL_AI_SOURCE_CACHE_DIR").unwrap_or_else(|_| String::from("data"));
+    let cache_dir = crate::runtime_cache::source_cache_directory();
     let client = CachedSourceClient::new(cache_dir, CurlSourceTransport)
         .with_online(!runtime_offline && live_search::live_fetch_enabled());
     live_search::execute_web_search_answer(prompt, query, query_kind, log, &client)

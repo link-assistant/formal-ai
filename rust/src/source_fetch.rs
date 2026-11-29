@@ -353,7 +353,25 @@ impl<T: SourceTransport> CachedSourceClient<T> {
             cached: false,
             bytes,
         };
-        write_capture(&capture, &cache_root, &metadata_path)?;
+        // Issue #1654: a read-only or over-budget cache must not discard a page
+        // that was already fetched. The failure is logged and the live capture
+        // is still returned, so the answer keeps its evidence.
+        if let Err(error) = write_capture(&capture, &cache_root, &metadata_path) {
+            let message = error.to_string();
+            // The per-capture size bound protects the answer itself, not the
+            // disk, so an oversized body stays a refusal.
+            if message.contains("source_cache_capture_budget_exceeded")
+                || message.contains("source_cache_policy_invalid")
+            {
+                return Err(error);
+            }
+            crate::dialog_log::structured_log::event(
+                "warn",
+                "source_fetch",
+                || "source_fetch.cache_write_failed".to_owned(),
+                || serde_json::json!({"url": url, "cache_root": cache_root, "error": message}),
+            );
+        }
         Ok(capture)
     }
 

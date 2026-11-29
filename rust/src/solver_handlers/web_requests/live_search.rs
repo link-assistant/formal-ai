@@ -111,8 +111,7 @@ pub fn try_web_search_with_offline(
     log: &mut EventLog,
     offline: bool,
 ) -> Option<SymbolicAnswer> {
-    let cache_dir =
-        std::env::var("FORMAL_AI_SOURCE_CACHE_DIR").unwrap_or_else(|_| String::from("data"));
+    let cache_dir = crate::runtime_cache::source_cache_directory();
     let client = CachedSourceClient::new(cache_dir, CurlSourceTransport).with_online(!offline);
     try_web_search_with_client(prompt, normalized, log, &client)
 }
