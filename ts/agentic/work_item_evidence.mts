@@ -4,7 +4,7 @@ import { observedManifestFacts } from './source_manifest_facts.mjs';
 import { Progress } from './progress.mjs';
 import { Capability } from './capability.mjs';
 import { toolFor } from './capability_router.mjs';
-import { FinalDisposition, planOne, jsonText } from './plan.mjs';
+import { FinalDisposition, planOne, plannedCall, toolCalls, jsonText } from './plan.mjs';
 import { sha256Hex } from './crate/source_fetch.mjs';
 import { userReadPolicyBlocksPlan } from './file_read/ownership.mjs';
 import { workItemRequirements } from './work_item_requirements.mjs';
@@ -22,6 +22,8 @@ import {
 } from './work_item_leads.mjs';
 
 export { workItemEvidencePaths };
+
+const MAXIMUM_PAGE_FETCHES_PER_TURN = 4;
 
 /** The host root a relative read falls back to when the client names no workspace. */
 function hostRoot() {
@@ -248,11 +250,12 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     }
     if (!resolved) leaveUnresolved(reference, 'CandidatesUnreadable', { candidates: candidates.slice(0, MAXIMUM_CANDIDATE_READS) });
   }
-  // Fetch linked pages with the same evidence-only authority as documents.
+  // Independent page reads can share a turn. Each URL still needs its own receipt.
   const pages = [
     ...leads.documents.map((url, index) => [index < MAXIMUM_DOCUMENTS, url, 'document']),
     ...leads.related.map((url, index) => [index < MAXIMUM_RELATED_PAGES, url, 'related'])
   ];
+  const pendingFetches = [];
   for (const [withinBudget, url, kind] of pages) {
     const unresolvedPage = reason => unresolved.push({ reference: url, target: url, kind, reason });
     if (!withinBudget) {
@@ -265,7 +268,11 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
       continue;
     }
     const attempt = documentAttemptFor(progress, url);
-    if (attempt === null) return planOne(action.tool, action.arguments);
+    if (attempt === null) {
+      pendingFetches.push(plannedCall(action.tool, action.arguments));
+      if (pendingFetches.length === MAXIMUM_PAGE_FETCHES_PER_TURN) break;
+      continue;
+    }
     if (!attempt.succeeded || !String(attempt.detail ?? '').trim()) {
       unresolvedPage('FetchFailed');
       continue;
@@ -282,6 +289,7 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
       excerpt: Array.from(text).slice(0, 1024).join('')
     });
   }
+  if (pendingFetches.length) return toolCalls(pendingFetches);
   if (references.length) {
     if (unresolved.length) return finish('UnresolvedReferences');
     return finish(incomplete ? 'IncompleteSourceObservation' : 'EvidenceCollected');
