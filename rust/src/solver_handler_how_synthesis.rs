@@ -20,10 +20,17 @@ use crate::source_fetch::{CachedSourceClient, CurlSourceTransport, SourceTranspo
 /// HTTP server, and the test suites).
 pub const DISABLED_SERVICES_ENV: &str = "FORMAL_AI_DISABLED_SERVICES";
 
-/// Where the capture cache and the accessibility record live; the same
-/// directory the executed web search reads (`FORMAL_AI_SOURCE_CACHE_DIR`).
+/// Environment override for where the capture cache and the accessibility
+/// record live; the same variable the executed web search reads.
+const CACHE_DIR_ENV: &str = "FORMAL_AI_SOURCE_CACHE_DIR";
+
+/// Without the override, captures live under the per-user runtime root that
+/// every live retrieval path shares (issue #1654), not the working directory.
 fn source_cache_directory() -> String {
-    crate::runtime_cache::source_cache_directory()
+    std::env::var(CACHE_DIR_ENV)
+        .ok()
+        .filter(|directory| !directory.is_empty())
+        .unwrap_or_else(crate::runtime_cache::source_cache_directory)
 }
 
 /// Apply declared service opt-outs and report unknown keys.
