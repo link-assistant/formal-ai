@@ -56,14 +56,14 @@ test('the calculator derives the balance from a stated rate, group size and deli
   const worker = createWorkerContext();
   await evaluate(worker, 'loadSeed()');
   const question = 'The keeper gives each of the birds four bowls of seed. ' +
-    'In the morning she serves 8 bowls. At noon she gives 12 bowls. ' +
+    'In the morning she serves 8 bowls. At noon she hands out 12 bowls. ' +
     'How many bowls are left to serve if there are 9 birds?';
   const answer = await worker.solve(question, [], {}, {}, [], {});
   assert.equal(answer.intent, 'calculation');
   assert.match(answer.content, /= 16$/u);
   for (const changed of [
-    question.replace('At noon she gives 12 bowls', 'The shelf holds 12 bowls'),
-    question.replace('she gives 12 bowls', 'she never gives 12 bowls'),
+    question.replace('At noon she hands out 12 bowls', 'The shelf holds 12 bowls'),
+    question.replace('she hands out 12 bowls', 'she never hands out 12 bowls'),
     question.replace('9 birds', '9 birds or 10 birds'),
   ]) {
     assert.equal(await evaluate(worker, `allocationBalanceExpression(${JSON.stringify(changed)})`), null);
