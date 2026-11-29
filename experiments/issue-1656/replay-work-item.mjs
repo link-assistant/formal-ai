@@ -16,6 +16,7 @@ import { extractDraftReplay } from '../../scripts/lib/draft-replay.mjs';
 const directory = process.argv[2] ?? 'dev/log/issues/1656/pulls/1661';
 const restore = process.argv.includes('--restore-public-repository');
 const fullPlanner = process.argv.includes('--full-planner');
+const compactRunJson = process.argv.includes('--compact-run-json');
 const verbose = process.argv.includes('--verbose');
 const stepArgument = process.argv.find(arg => arg.startsWith('--steps='));
 const steps = stepArgument === undefined ? 96 : Number(stepArgument.slice('--steps='.length));
@@ -61,7 +62,9 @@ for (const name of ['repository.json', 'commit-142013a.json']) {
 for (const name of readdirSync(join(directory, 'runs')).filter(name => /^\d+\.json$/u.test(name))) {
   const runData = json(join(directory, 'runs', name));
   const url = runData.url ?? runData.html_url;
-  if (url?.startsWith(origin + '/actions/runs/')) evidence.set(url, JSON.stringify(runData, null, 2));
+  if (url?.startsWith(origin + '/actions/runs/')) {
+    evidence.set(url, JSON.stringify(runData, null, compactRunJson ? 0 : 2));
+  }
 }
 for (const line of read(join(directory, 'templates', 'current-refs.tsv')).trim().split('\n')) {
   const [repository, branch, commit] = line.split('\t');
@@ -103,7 +106,8 @@ for (let index = 0; index < steps; index++) {
     assert.equal(record.authored, false);
     assert.equal(record.verified, false);
     console.log(JSON.stringify({ capture: capture.captured, candidate: execFileSync('git', ['rev-parse', 'HEAD'],
-      { encoding: 'utf8' }).trim(), restoredPublicRepository: restore, fullPlanner, transcript, record }, null, 2));
+      { encoding: 'utf8' }).trim(), restoredPublicRepository: restore, fullPlanner,
+      compactRunJson, transcript, record }, null, 2));
     process.exit(0);
   }
   assert.equal(result.calls.length, 1);
@@ -131,7 +135,8 @@ for (let index = 0; index < steps; index++) {
   ] }, { role: 'tool', tool_call_id: id, name: call.tool, content: response });
 }
 if (stepArgument !== undefined) {
-  console.log(JSON.stringify({ capture: capture.captured, restoredPublicRepository: restore, fullPlanner, transcript }, null, 2));
+  console.log(JSON.stringify({ capture: capture.captured, restoredPublicRepository: restore,
+    fullPlanner, compactRunJson, transcript }, null, 2));
   process.exit(0);
 }
 assert.fail('the replay exceeded its 96-step bound');
