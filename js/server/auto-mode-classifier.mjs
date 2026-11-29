@@ -56,6 +56,26 @@ export function isClassifierPrompt(system) {
   return markers.length > 0 && markers.every((marker) => system.includes(marker));
 }
 
+/** Text of an Anthropic `system` value: a string or an array of text blocks. */
+function systemText(value) {
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value)) return value.map(systemText).filter((text) => text.trim() !== '').join('\n');
+  return value !== null && typeof value === 'object' && typeof value.text === 'string' ? value.text : '';
+}
+
+/**
+ * `is_auto_mode_classifier_body` (rust/src/anthropic.rs): whether a raw request
+ * body is Claude Code's auto-mode classifier envelope. Its verdict is not a turn
+ * of the user's dialog (issue #1654), so the dialog recorder keeps it in the
+ * transport trace only.
+ */
+export function isAutoModeClassifierBody(body) {
+  let request;
+  try { request = JSON.parse(String(body ?? '')); } catch { return false; }
+  return request !== null && typeof request === 'object' && request.system !== undefined
+    && isClassifierPrompt(systemText(request.system));
+}
+
 function actionText(line, userEntryKey) {
   let entry;
   try {

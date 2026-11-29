@@ -58,6 +58,8 @@ const ERROR_PLACEHOLDER: &str = "{error}";
 const SESSION_PLACEHOLDER: &str = "{session}";
 const SOURCE_PLACEHOLDER: &str = "{source}";
 const URL_PLACEHOLDER: &str = "{url}";
+/// Chat roles that configure the agent rather than speak in the dialog.
+const CONFIGURATION_ROLES: [&str; 2] = ["system", "developer"];
 
 #[derive(Debug, Args)]
 pub struct ReportArgs {
@@ -497,6 +499,15 @@ fn report_turn(message: &Value) -> Option<ReportTurn> {
         .get("role")
         .and_then(Value::as_str)
         .unwrap_or("assistant");
+    // Issue #1654: a client's system prompt (OpenCode's "You are opencode, …")
+    // configures the agent; it is not a turn of the dialog, yet it rendered as
+    // an `A:` line in the report's reproduction.
+    if CONFIGURATION_ROLES
+        .iter()
+        .any(|configuration| role.eq_ignore_ascii_case(configuration))
+    {
+        return None;
+    }
     let text = message_text(message);
     let text = text.trim();
     (!text.is_empty()).then(|| ReportTurn::new(role, text))

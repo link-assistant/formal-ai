@@ -446,6 +446,22 @@ fn anthropic_message_from_chat_completion(
     }
 }
 
+/// Whether a raw request body is Claude Code's auto-mode classifier envelope.
+///
+/// The security monitor's verdict is not a turn of the user's dialog: issue
+/// #1654 reports showed its `<transcript>` as a user turn and `<block>no` as
+/// the agent's answer. The dialog recorder keeps such an exchange in the
+/// transport trace and leaves it out of the conversation record.
+#[must_use]
+pub fn is_auto_mode_classifier_body(body: &str) -> bool {
+    serde_json::from_str::<Value>(body)
+        .ok()
+        .and_then(|request| request.get("system").map(anthropic_content_to_text))
+        .is_some_and(|system| {
+            auto_mode_classifier::classifier_policy().is_classifier_prompt(&system)
+        })
+}
+
 /// Answer a Claude Code auto-mode classifier request directly (issue #1632).
 ///
 /// `claude --permission-mode auto` sends a "security monitor" envelope before

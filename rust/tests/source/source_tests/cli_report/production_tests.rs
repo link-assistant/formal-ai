@@ -1,7 +1,7 @@
 use clap::Parser;
 use serde_json::json;
 
-use super::{DEFAULT_SURFACE, ReportAction, export_trace};
+use super::{DEFAULT_SURFACE, ReportAction, export_trace, report_turns};
 use crate::{Args, Command};
 
 #[test]
@@ -22,4 +22,18 @@ fn export_trace_formats_metadata_without_null_fields() {
     let mut trace = export_trace(&context);
     trace.sort();
     assert_eq!(trace, ["messages: 3", "source: server"]);
+}
+
+#[test]
+fn report_turns_leave_out_the_client_system_prompt() {
+    // Issue #1654: OpenCode's system prompt rendered as an agent turn.
+    let context = json!({"messages": [
+        {"role": "system", "content": "You are opencode, an interactive CLI tool."},
+        {"role": "developer", "content": "Follow the repository rules."},
+        {"role": "user", "content": "Привет"},
+        {"role": "assistant", "content": "Здравствуйте!"},
+    ]});
+    let turns = report_turns(&context);
+    let roles: Vec<&str> = turns.iter().map(|turn| turn.role.as_str()).collect();
+    assert_eq!(roles, ["user", "assistant"]);
 }
