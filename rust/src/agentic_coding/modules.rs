@@ -236,4 +236,5 @@ pub(crate) use shell_command_policy::{
 };
 pub use source_links::{SOURCE_LINKS_PATH, SOURCE_LINKS_TASK, is_source_links_task};
 pub use statement_audit::{STATEMENT_AUDIT_COMMAND, STATEMENT_AUDIT_PATH, is_statement_audit_task};
+pub(crate) use web_research::{plan_unverified_procedure_research, researching_procedure};
 pub(crate) use workspace_inspection::asks_about_the_workspace as repository_inspection;

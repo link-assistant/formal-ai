@@ -491,6 +491,10 @@ fn plan_fetches(tool_names: &[&str], progress: &Progress) -> Option<AgenticPlan>
 mod answer_selection;
 use answer_selection::plan_deeper_round;
 
+#[path = "web_research/procedure.rs"]
+mod procedure;
+pub(crate) use procedure::{plan_unverified_procedure_research, researching_procedure};
+
 /// The aspects of `query` that no fetched page supports.
 ///
 /// This is the loop's open-question signal, and it carries no vocabulary: an
@@ -701,7 +705,10 @@ fn research_urls(text: &str) -> Vec<String> {
     let mut urls = urls_in(text);
     let mut seen = std::collections::BTreeSet::new();
     urls.retain(|url| seen.insert(url.clone()));
-    if let Some(position) = urls.iter().position(|url| authoritative_host(url)) {
+    let preferred = urls.iter().position(|url| priority_how_to_host(url));
+    if let Some(position) =
+        preferred.or_else(|| urls.iter().position(|url| authoritative_host(url)))
+    {
         urls.swap(0, position);
     }
     urls.truncate(MAX_RESEARCH_SOURCES);
@@ -721,9 +728,8 @@ pub(super) fn urls_in(text: &str) -> Vec<String> {
         .collect()
 }
 
-fn authoritative_host(url: &str) -> bool {
-    let host = url
-        .split_once("://")
+fn url_host(url: &str) -> String {
+    url.split_once("://")
         .map_or(url, |(_, rest)| rest)
         .split('/')
         .next()
@@ -731,7 +737,24 @@ fn authoritative_host(url: &str) -> bool {
         .split(':')
         .next()
         .unwrap_or_default()
-        .to_ascii_lowercase();
+        .to_ascii_lowercase()
+}
+
+/// The priority how-to publisher's domain (`PRIORITY_HOW_TO_SOURCE`, issue #1632).
+const PRIORITY_HOW_TO_DOMAIN: &str = "wikihow.com";
+
+/// wikiHow (any language edition) is read first: its guides are the numbered
+/// procedures a how-to question asks for (issues #1632, #1654).
+fn priority_how_to_host(url: &str) -> bool {
+    let host = url_host(url);
+    host == PRIORITY_HOW_TO_DOMAIN
+        || host
+            .strip_suffix(PRIORITY_HOW_TO_DOMAIN)
+            .is_some_and(|prefix| prefix.ends_with('.'))
+}
+
+fn authoritative_host(url: &str) -> bool {
+    let host = url_host(url);
     let mut labels = host.rsplit('.');
     let terminal = labels.next().unwrap_or_default();
     terminal == "gov"

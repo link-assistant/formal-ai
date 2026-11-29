@@ -257,7 +257,44 @@ fn command_reroute_plan(
     }
     let owned_names = request.requested_tool_names();
     let tool_names: Vec<&str> = owned_names.iter().map(String::as_str).collect();
-    plan_symbolic_command_reroute(&request.messages, &tool_names, symbolic_answer)
+    if let Some(plan) =
+        plan_symbolic_command_reroute(&request.messages, &tool_names, symbolic_answer)
+    {
+        return Some(plan);
+    }
+    // Issue #1654: a procedure the solver could not verify is researched with
+    // the client's own web tools. A hosted tool (Codex `web_search`) is not
+    // executed by the client, so it cannot carry this research.
+    let executable: Vec<&str> = tool_names
+        .iter()
+        .copied()
+        .filter(|name| {
+            !request
+                .tools
+                .iter()
+                .any(|definition| is_hosted_tool_definition(definition, name))
+        })
+        .collect();
+    let research = crate::agentic_coding::plan_unverified_procedure_research(
+        &request.messages,
+        &executable,
+        symbolic_answer,
+    )?;
+    let (plan_kind, tools) = match &research {
+        AgenticPlan::ToolCalls(calls) => (
+            "tool_calls",
+            calls
+                .iter()
+                .map(|call| call.tool.as_str())
+                .collect::<Vec<_>>()
+                .join(" "),
+        ),
+        AgenticPlan::Final(_) => ("final", String::new()),
+    };
+    crate::diagnostic!("debug";
+        "[agent.plan] reason=unverified_procedure_research plan_kind={plan_kind} tools={tools}"
+    );
+    Some(research)
 }
 
 /// The deterministic agentic decision for a tool-bearing request. Shared by every

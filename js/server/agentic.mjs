@@ -24,6 +24,7 @@ import { toolActionNarration } from '../agentic/narration.mjs';
 import { ensureNodeHost } from './node-host-install.mjs';
 import { agenticMessage } from '../agentic/messages.mjs';
 import { planSymbolicCommandReroute } from '../agentic/command_reroute.mjs';
+import { planUnverifiedProcedureResearch, researchingProcedure } from '../agentic/web_research.mjs';
 import { planTextReportFlow } from '../agentic/report_issue.mjs';
 import { suppliedFileAnswer } from '../agentic/file_read/supplied.mjs';
 import { planChatStepResolved, toolCapability } from '../agentic/planner.mjs';
@@ -163,8 +164,12 @@ export async function agenticOutcome(ctx, request, refusal) {
   const { claimsProceduralRequest, handlerRulesTableValue } = await ctx.worker.seedReaders();
   const grounded = groundableToolNames(request, owned, handlerRulesTableValue);
   const plan = await planChatStepResolved(scoped, grounded);
-  if (plan?.kind === 'tool_calls' && plan.calls.length > 0
-      && plan.calls.every(call => toolCapability(call.tool) === Capability.Search)) {
+  // Issue #1654: once the turn is researching a procedure with the client's
+  // web tools, every later round goes back to the solver, whose reroute keeps
+  // the research and the answer in the dialog language.
+  if ((plan?.kind === 'tool_calls' && plan.calls.length > 0
+      && plan.calls.every(call => toolCapability(call.tool) === Capability.Search))
+      || (plan !== null && researchingProcedure(request.messages))) {
     const { prompt, history } = chatPromptAndHistory(request.messages);
     if (claimsProceduralRequest(prompt, history)) {
       ctx.logger?.log('debug', 'agent.plan', {
@@ -195,7 +200,22 @@ export async function agenticOutcome(ctx, request, refusal) {
 export async function commandReroutePlan(ctx, request, symbolic) {
   if (!ctx.agentMode || !requestsToolExecution(request)) return null;
   await ensureHost(ctx);
-  return planSymbolicCommandReroute(request.messages, requestedToolNames(request), symbolic);
+  const toolNames = requestedToolNames(request);
+  const rerouted = await planSymbolicCommandReroute(request.messages, toolNames, symbolic);
+  if (rerouted) return rerouted;
+  // Issue #1654: a procedure the solver could not verify is researched with the
+  // client's own web tools. A hosted tool (Codex `web_search`) is not executed
+  // by the client, so it cannot carry this research.
+  const executable = toolNames.filter(name => !(request.tools ?? []).some(definition => isHostedToolDefinition(definition, name)));
+  const research = planUnverifiedProcedureResearch(request.messages, executable, symbolic);
+  if (research) {
+    ctx.logger?.log('debug', 'agent.plan', {
+      component: 'agent', dialog_id: currentDialogId(),
+      reason: 'unverified_procedure_research', plan_kind: research.kind,
+      tools: research.kind === 'tool_calls' ? research.calls.map(call => call.tool).join(' ') : ''
+    });
+  }
+  return research;
 }
 function logPlanTerminal(ctx, plan) {
   const terminal = observedPlanTerminal(plan) ?? {

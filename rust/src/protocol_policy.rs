@@ -71,14 +71,15 @@ pub(crate) fn defers_procedural_search(
     messages: &[ChatMessage],
 ) -> bool {
     use crate::agentic_coding::planner::{AgenticPlan, Capability, tool_capability};
-    let AgenticPlan::ToolCalls(calls) = plan else {
-        return false;
-    };
-    if calls.is_empty()
-        || !calls
-            .iter()
-            .all(|call| tool_capability(&call.tool) == Some(Capability::Search))
-    {
+    let plans_search = matches!(plan, AgenticPlan::ToolCalls(calls)
+        if !calls.is_empty()
+            && calls
+                .iter()
+                .all(|call| tool_capability(&call.tool) == Some(Capability::Search)));
+    // Issue #1654: once the turn is researching a procedure with the client's
+    // web tools, every later round goes back to the solver, whose reroute
+    // keeps the research and the answer in the dialog language.
+    if !plans_search && !crate::agentic_coding::researching_procedure(messages) {
         return false;
     }
     let (prompt, history) = crate::protocol::chat_prompt_and_history(messages);
