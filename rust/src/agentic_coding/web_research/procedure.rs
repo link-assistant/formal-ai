@@ -217,12 +217,5 @@ fn numbered_items(text: &str) -> Vec<String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::numbered_items;
-
-    #[test]
-    fn numbered_items_reads_an_inline_list_in_order() {
-        let items = numbered_items("intro 1. first 2) second 13 steps 3. third");
-        assert_eq!(items, ["first", "second 13 steps", "third"]);
-    }
-}
+#[path = "../../../tests/source/source_tests/agentic_coding/web_research/procedure/production_tests.rs"]
+mod tests;
