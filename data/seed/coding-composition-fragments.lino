@@ -39,7 +39,7 @@ meanings
     supports reduce_max
     supports split_on_space
     supports map_each
-  split_balanced_parentheses
+  split-balanced-parentheses
     defined-by sequence
     role coding_fragment
     supports balanced_delimiter_groups
@@ -87,7 +87,7 @@ meanings
     supports prefix_negative
     supports balanced_delimiter_groups
     supports group_max_nesting
-  has_negative_prefix_sum
+  has-negative-prefix-sum
     defined-by predicate
     role coding_fragment
     supports prefix_negative

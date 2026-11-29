@@ -120,7 +120,7 @@ meanings
     lexeme es "para cada" "por cada" transformar
     bootstrap true
     rediscovery_query "build one transformed value for every element"
-  substring_filter
+  substring-filter
     defined-by filter
     role coding_structure
     supports membership

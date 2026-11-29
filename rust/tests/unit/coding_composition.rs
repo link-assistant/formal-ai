@@ -58,7 +58,7 @@ fn typed_fragments_preserve_their_boundary_cases() {
             ],
         ),
         (
-            "substring_filter",
+            "substring-filter",
             &["items", "needle"],
             &[
                 "assert exercise(['pear', 'plum', 'plum'], 'lu') == ['plum', 'plum']",
@@ -67,7 +67,7 @@ fn typed_fragments_preserve_their_boundary_cases() {
             ],
         ),
         (
-            "has_negative_prefix_sum",
+            "has-negative-prefix-sum",
             &["items"],
             &[
                 "assert exercise([3, -4, 8]) is True",
@@ -76,7 +76,7 @@ fn typed_fragments_preserve_their_boundary_cases() {
             ],
         ),
         (
-            "split_balanced_parentheses",
+            "split-balanced-parentheses",
             &["items"],
             &[
                 "assert exercise('( () ) ()()') == ['(())', '()', '()']",

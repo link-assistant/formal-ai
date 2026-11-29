@@ -43,7 +43,6 @@ pub fn try_how_to_procedure(
     if crate::legality_warning::assess(prompt, normalized).is_some() {
         return None;
     }
-    // Permission controls belong to capability guidance, before general how-to.
     if internet_access_help_requested(prompt) {
         return None;
     }
@@ -823,8 +822,6 @@ pub(crate) fn internet_access_help_requested(prompt: &str) -> bool {
     }) {
         return false;
     }
-    // Dispatch passes lowercase text with punctuation intact. Compare both
-    // sides in the same form so a question mark or inverted opener is harmless.
     let normalized = normalize_prompt(prompt);
     seed::lexicon()
         .words_for_role("internet-access-help")
