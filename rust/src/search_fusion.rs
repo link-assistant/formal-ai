@@ -331,7 +331,7 @@ where
             "warn",
             "web_search",
             || "web_search:failed".to_owned(),
-            || serde_json::json!({"detail": {"query": query, "error": error.to_string()}}),
+            || serde_json::json!({"detail": {"query": crate::dialog_log::structured_log::private_text(query), "error": error.to_string()}}),
         );
     })?;
     crate::dialog_log::structured_log::event(
@@ -340,7 +340,7 @@ where
         || "web_search:executed".to_owned(),
         || {
             let (results, pages) = (research.search.fused.len(), research.pages.len());
-            serde_json::json!({"detail": {"query": query, "results": results, "pages": pages}})
+            serde_json::json!({"detail": {"query": crate::dialog_log::structured_log::private_text(query), "results": results, "pages": pages}})
         },
     );
     let classifications = effective_classifications(&research, &classify);

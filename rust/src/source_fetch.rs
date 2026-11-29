@@ -367,7 +367,7 @@ impl<T: SourceTransport> CachedSourceClient<T> {
                 "warn",
                 "source_fetch",
                 || "source_fetch.cache_write_failed".to_owned(),
-                || serde_json::json!({"url": url, "cache_root": cache_root, "error": message}),
+                || serde_json::json!({"url": crate::dialog_log::structured_log::private_text(url), "cache_root": cache_root, "error": message}),
             );
         }
         Ok(capture)

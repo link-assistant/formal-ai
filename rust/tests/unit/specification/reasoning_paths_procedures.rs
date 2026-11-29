@@ -494,18 +494,22 @@ fn spec_driven_typo_how_to_prompts_cover_supported_languages() {
         // The web-search query keeps the verb the prompt's own words carried:
         // the English action-less surface splits "do" out of the task text,
         // while the ru/hi/zh action forms consume their verb into the form,
-        // so their task text — and query — starts at the object.
+        // so their task text — and query — starts at the object. Issue #1654:
+        // the query is worded in the dialog language.
         let expected_query = if case.language == "en" {
-            "web_search:request:how to do spec driven development"
+            String::from("web_search:request:how to do spec driven development")
         } else {
-            "web_search:request:how to spec driven development"
+            format!(
+                "web_search:request:{}",
+                localized_how_to_query(case.language, "spec driven development")
+            )
         };
         for expected in [
             "procedural_how_to:request:spec driven development",
             "procedural_how_to:action:do",
             "procedural_how_to:object:spec driven development",
             "spelling_correction:dirven->driven",
-            expected_query,
+            expected_query.as_str(),
         ] {
             assert!(
                 has_evidence(&response, expected),
