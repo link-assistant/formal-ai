@@ -219,6 +219,17 @@ test('reusable native checks receive the repository diagnostic switch with a qui
   assert(action.runs.steps.indexOf(diagnostic)<action.runs.steps.indexOf(step('Start the sccache server')));
 });
 
+test('budgeted compiler cache workflows pass the diagnostic switch to their jobs', () => {
+  for (const name of ['benchmark-corpus-gate', 'regenerate-self-ast-census']) {
+    const workflow=YAML.parse(fs.readFileSync(path.join(root,'.github/workflows',name+'.yml'),'utf8'));
+    assert.equal(workflow.env?.FORMAL_AI_CI_VERBOSE, "${{ vars.FORMAL_AI_CI_VERBOSE || 'false' }}", name);
+  }
+  const ladder=YAML.parse(fs.readFileSync(path.join(root,'.github/workflows/issue-1028-agent-ladder.yml'),'utf8'));
+  assert.equal(ladder.on.workflow_dispatch.inputs.verbose.type, 'boolean');
+  assert.equal(ladder.on.workflow_dispatch.inputs.verbose.default, false);
+  assert.equal(ladder.env?.FORMAL_AI_CI_VERBOSE, "${{ inputs.verbose || vars.FORMAL_AI_CI_VERBOSE || 'false' }}");
+});
+
 test('diagnostic startup selects the write-error message before compiler noise can displace it', t => {
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'sccache-diagnostic-filter-'));
   t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));

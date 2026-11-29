@@ -117,6 +117,16 @@ test('ordinary Linux test inventory and critical agent coding/reporting remain r
   assert.match(release.jobs['test-agent-cli-e2e'].with['full-replay'], /agentic-routing-changed/u);
 });
 
+test('upstream arithmetic and coding regressions replay in the focused native lane', () => {
+  const workflow = read('.github/workflows/native-type-check.yml');
+  const step = workflow.jobs['source-binding'].steps.find(item => item.name === 'Verify native source binding and canonical operand readers');
+  assert.ok(step);
+  assert.equal(step['continue-on-error'], undefined);
+  for (const filter of ['calculation_word_problem::tests::', 'coding::composition::tests::', 'meta_reasoner::answer::tests::']) {
+    assert.ok(step.run.includes(filter), filter);
+  }
+});
+
 test('dependency validation dispatch is read-only unless creation is explicit', () => {
   const workflow = read('.github/workflows/dependencies-latest.yml');
   assert.equal(workflow.on.workflow_dispatch.inputs['create-pull-request'].default, false);
@@ -180,10 +190,13 @@ test('corpus verdict preserves every shard obligation with bounded script-only a
   // Source pins preserve the original actual quorum/refusal validator and the full build/shard gates.
   assert.equal(digest(fs.readFileSync('scripts/check-shard-results.sh')),"80c490a21334417bc9e2835761b8cf37e89a2c422307ac2a4bf6da86a5ddb168");
   // Reviewed changes: #1571 pins the runner; #1580 replaces only the shard download transport and removes its warning suppression;
-  // #1637 adds the opt-in per-prompt trace and a memory/disk monitor to the shard step.
+  // #1637 adds the opt-in per-prompt trace and a memory/disk monitor to the shard step;
+  // issue #1656: corpus replay denies live publisher reads in each shard.
+  const replay = workflow.jobs['corpus-shard'].steps.find(step => step.env?.FORMAL_AI_CORPUS_TRACE);
+  assert.equal(replay.env.FORMAL_AI_NETWORK, 'denied');
   const reviewed=name=>{assert.equal(workflow.jobs[name]['runs-on'],'ubuntu-24.04');return JSON.stringify({...workflow.jobs[name],'runs-on':'ubuntu-latest'});};
   assert.equal(digest(reviewed('corpus-build')),"c9bfdd565b02f95162e23624c78baec6c1a567c2f4851047c27a86f0881adf5d");
-  assert.equal(digest(reviewed('corpus-shard')),"95744e8f46917ea96a0fb3b16215a797612348c6a78ccec614b4c4f072d7fe69");
+  assert.equal(digest(reviewed('corpus-shard')),"a4331f46114d70f6ca93983620ad73dca3dc31f585a5f589f1d58448bae82a92");
   const {execFileSync}=await import('node:child_process'),{tmpdir}=await import('node:os'),{join}=await import('node:path');
   const directory=fs.mkdtempSync(join(tmpdir(),'corpus-verdict-selection-'));
   try{

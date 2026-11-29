@@ -32,8 +32,9 @@ const withoutLineComments = (source) => source.replace(/^\s*\/\/.*$/gmu, '');
 export function rustEntryCensus(source) {
   const start = source.indexOf(RUST_FN);
   if (start < 0) throw new Error(`${RUST_ENTRY} lost ${RUST_FN}`);
-  const end = source.indexOf('\nimpl UniversalSolver {', start);
-  const body = withoutLineComments(source.slice(start, end < 0 ? undefined : end));
+  const end = source.indexOf('\n    }\n', start);
+  if (end < 0) throw new Error(`${RUST_ENTRY}: solve_inner has no method boundary`);
+  const body = withoutLineComments(source.slice(start, end));
   const open = body.indexOf(CLOSURE_OPEN);
   const close = body.lastIndexOf(CLOSURE_CLOSE);
   if (open < 0 || close < open) throw new Error(`${RUST_ENTRY}: the cascade closure is gone`);

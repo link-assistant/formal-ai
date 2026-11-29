@@ -8,7 +8,7 @@ import {join,resolve,relative,isAbsolute} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {nativeInputIdentity} from './native-release-source.mjs';
 
-export const CONTRACT_TARGETS=Object.freeze(['coding_contracts','reasoning_contracts','interface_contracts']);
+export const CONTRACT_TARGETS=Object.freeze(['coding_contracts','reasoning_contracts','interface_contracts','operational_contracts']);
 export const COMPANION_BINARIES=Object.freeze(['formal-ai','with-formal-ai']);
 const ARTIFACT_EXECUTABLES=Object.freeze([...CONTRACT_TARGETS,...COMPANION_BINARIES]);
 const RECEIPT='native-contract-receipt.json';

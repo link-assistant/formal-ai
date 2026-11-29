@@ -119,6 +119,7 @@ function tryVerifiableTask(prompt) {
   // (js/worker/formal_ai_worker_pattern_inference.js, issue #531).
   const pattern = tryPatternInference(prompt);
   if (pattern) return pattern;
+  if (allocationBalanceExpression(prompt)) return tryArithmeticExpression(prompt, {});
   const task = recogniseBrowserVerifiableTask(prompt);
   if (!task) return null;
   const program = browserVerifiableProgram(task);

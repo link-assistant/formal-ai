@@ -54,6 +54,10 @@ on:
         required: false
         default: false
         type: boolean
+      verbose:
+        description: Retain bounded compiler-cache backend diagnostics and step progress
+        default: false
+        type: boolean
       authored_rules:
         description: 'Per-leaf authored mappings visible to the agent'
         required: false
@@ -79,6 +83,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  FORMAL_AI_CI_VERBOSE: ${{ inputs.verbose || vars.FORMAL_AI_CI_VERBOSE || 'false' }}
 
 concurrency:
   group: issue-1028-agent-cli-binary-tree-${{ github.ref }}${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}

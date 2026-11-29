@@ -50,3 +50,38 @@ test('R125: the browser worker answers each calculator fixture as a calculation'
   }
   assert.deepEqual(Object.values(results).map((content) => /\b(64|4)\b/u.exec(content)?.[1]), ['64', '4', '4', '4'], JSON.stringify(results));
 });
+
+test('the calculator derives the balance from a stated rate, group size and delivered amounts', async () => {
+  const { createWorkerContext, evaluate } = await import('./support/browser-runtime.mjs');
+  const worker = createWorkerContext();
+  await evaluate(worker, 'loadSeed()');
+  const question = 'The keeper gives each of the birds four bowls of seed. ' +
+    'In the morning she serves 8 bowls. At noon she hands out 12 bowls. ' +
+    'How many bowls are left to serve if there are 9 birds?';
+  const answer = await worker.solve(question, [], {}, {}, [], {});
+  assert.equal(answer.intent, 'calculation');
+  assert.match(answer.content, /= 16$/u);
+  for (const changed of [
+    question.replace('At noon she hands out 12 bowls', 'The shelf holds 12 bowls'),
+    question.replace('she hands out 12 bowls', 'she never hands out 12 bowls'),
+    question.replace('9 birds', '9 birds or 10 birds'),
+  ]) {
+    assert.equal(await evaluate(worker, `allocationBalanceExpression(${JSON.stringify(changed)})`), null);
+  }
+});
+
+test('allocation vocabulary recognizes explicit outflows in the five registered languages', async () => {
+  const { createWorkerContext, evaluate } = await import('./support/browser-runtime.mjs');
+  const worker = createWorkerContext();
+  await evaluate(worker, 'loadSeed()');
+  for (const { language, cue } of [
+    { language: 'en', cue: 'feeds' },
+    { language: 'ru', cue: 'кормит' },
+    { language: 'hi', cue: 'खिलाया' },
+    { language: 'zh', cue: '喂给' },
+    { language: 'es', cue: 'alimentó' },
+  ]) {
+    const start = await evaluate(worker, `allocationCue([${JSON.stringify(cue)}], 'allocation-outflow')?.start`);
+    assert.equal(start, 0, language);
+  }
+});

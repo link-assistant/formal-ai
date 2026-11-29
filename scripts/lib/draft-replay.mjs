@@ -56,7 +56,7 @@ export function capturedReason(content) {
   } catch {
     // A localized report is not JSON; fall through to the literal marker.
   }
-  const match = /\b(ReadPolicyRefused|MissingReadTool|UnresolvedReferences|IncompleteSourceObservation|EvidenceCollected)\b/u.exec(text);
+  const match = /\b(ReadPolicyRefused|MissingReadTool|UnresolvedReferences|IncompleteSourceObservation|EvidenceCollected|RelatedEvidenceUnread|ExternalEvidenceUnavailable)\b/u.exec(text);
   return match ? match[1] : null;
 }
 

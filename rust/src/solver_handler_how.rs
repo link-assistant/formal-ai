@@ -43,12 +43,11 @@ pub fn try_how_to_procedure(
     if crate::legality_warning::assess(prompt, normalized).is_some() {
         return None;
     }
+    if internet_access_help_requested(prompt) {
+        return None;
+    }
     if let Some(answer) = practical_help::cached(prompt, normalized, log) {
         return Some(answer);
-    }
-    // Permission controls belong to capability guidance, before general how-to.
-    if internet_access_help_requested(prompt, normalized) {
-        return None;
     }
     let task = extract_procedural_how_to_task(normalized)?;
     for correction in &task.corrections {
@@ -817,12 +816,13 @@ fn extract_topic_from_prior_reply(reply: &str) -> Option<String> {
 }
 
 /// A permission phrase embedded in a translation or code task is not a grant.
-pub(crate) fn internet_access_help_requested(prompt: &str, normalized: &str) -> bool {
+pub(crate) fn internet_access_help_requested(prompt: &str) -> bool {
     if prompt.trim_start().chars().next().is_some_and(|character| {
         matches!(character, '"' | '\'' | '«' | '“' | '‘') || character == '\u{0060}'
     }) {
         return false;
     }
+    let normalized = normalize_prompt(prompt);
     seed::lexicon()
         .words_for_role("internet-access-help")
         .iter()

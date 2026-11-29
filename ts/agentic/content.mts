@@ -1,9 +1,5 @@
-// The chat-message readers the planner shares (rust/src/protocol/content.rs,
-// rust/src/protocol.rs `ChatMessage`).
-//
-// Messages are the parsed shape of js/server/chat-request.mjs
-// `parseChatMessage`: `{role, content, tool_calls, tool_call_id, name,
-// is_error}`, where `content` is a string or an array of `{type, text}` parts.
+// Chat-message readers shared by the planner and mirrored in rust/src/protocol/content.rs.
+// `parseChatMessage` supplies string content or an array of `{type, text}` parts.
 
 import { callbackText as canonicalUnaryText } from './callback_values.mjs';
 import { callbackTrim as canonicalUnaryTrim } from './callback_values.mjs';
@@ -19,10 +15,14 @@ export function plainText(content) {
 }
 
 function unquotedMarkerOffsets(text, marker) {
+  let start = text.indexOf(marker);
+  if (start < 0) return [];
   const quoted = quotedSegmentSpans(text);
   const offsets = [];
-  for (let start = text.indexOf(marker); start >= 0; start = text.indexOf(marker, start + marker.length)) {
-    if (!quoted.some(span => start >= span.start && start < span.end)) offsets.push(start);
+  let span = 0;
+  for (; start >= 0; start = text.indexOf(marker, start + marker.length)) {
+    while (quoted[span]?.end <= start) span += 1;
+    if (!quoted[span] || start < quoted[span].start) offsets.push(start);
   }
   return offsets;
 }

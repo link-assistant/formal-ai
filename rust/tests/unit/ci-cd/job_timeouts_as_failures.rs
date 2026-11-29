@@ -486,7 +486,9 @@ fn shared_release_logic_lives_in_scripts_not_duplicated_inline() {
 
     // `scripts/check-file-size.rs` hard-caps every maintained file, workflows
     // included, at 1500 lines.
-    let lines = workflow.lines().count();
+    let lines = repository_file(".github/workflows/release.yml")
+        .lines()
+        .count();
     assert!(
         lines <= 1_500,
         "release.yml is {lines} lines, over the 1500-line ceiling enforced by \

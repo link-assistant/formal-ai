@@ -231,20 +231,20 @@ export class Progress {
     return progressed ? null : this.attempts[index];
   }
 
-  /** Mirrors `Progress::latest_failure_of_tool`. */
-  latestFailureOfTool(tool) {
+  /** Mirrors `Progress::latest_failure_for_call`. */
+  latestFailureForCall(call) {
     for (let index = this.attempts.length - 1; index >= 0; index -= 1) {
       const attempt = this.attempts[index];
-      if (!attempt.succeeded && attempt.tool === tool) return attempt;
+      if (failureForCall(attempt, call)) return attempt;
     }
     return null;
   }
 
   /** Mirrors `Progress::identical_failures_of`. */
-  identicalFailuresOf(tool) {
-    const latest = this.latestFailureOfTool(tool);
+  identicalFailuresOf(call) {
+    const latest = this.latestFailureForCall(call);
     if (latest === null) return 0;
-    return this.attempts.filter(attempt => !attempt.succeeded && attempt.tool === tool && attempt.detail === latest.detail).length;
+    return this.attempts.filter(attempt => failureForCall(attempt, call) && attempt.detail === latest.detail).length;
   }
 
   /** Mirrors `Progress::done`. */
@@ -519,6 +519,12 @@ export class Progress {
 function sameAttempt(earlier, later) {
   const sameTool = earlier.tool !== null && later.tool !== null ? eqIgnoreAsciiCase(earlier.tool, later.tool) : earlier.capability === later.capability;
   return sameTool && earlier.arguments === later.arguments;
+}
+
+/** A failed fetch addresses one URL even when another URL gives the same error. */
+function failureForCall(attempt, call) {
+  return !attempt.succeeded && attempt.tool === call.tool
+    && (attempt.capability !== Capability.Fetch || attempt.arguments === call.arguments || sameRunOperand(attempt, call));
 }
 
 /** Mirrors `Progress::same_run_operand`. */

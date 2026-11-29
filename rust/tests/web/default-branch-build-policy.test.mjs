@@ -1,6 +1,7 @@
 import '../../../experiments/issue-1580/native-rerun-concurrency.test.mjs';
 import '../../../experiments/issue-1580/large-change-admission.test.mjs';
 import './default-branch-build-policy/push-range-admission.test.mjs';
+import './default-branch-build-policy/package-version.test.mjs';
 import '../../../experiments/issue-1580/stage-source-capture.test.mjs';
 // Replays the recorded release/PR topology without compiling or publishing products.
 import test from 'node:test';
@@ -17,7 +18,7 @@ import '../../../experiments/issue-1580/native-regression-groups.test.mjs';
 import '../../../experiments/issue-1580/native-checkout-retry.test.mjs';
 import '../../../experiments/issue-1580/workflow-checkout-retry.test.mjs';
 import '../../../experiments/issue-1580/template-cpp-policy-result.test.mjs';
-import {ladderSourceCommands, assertNativeSourceReplays} from './default-branch-build-policy/source-replays.mjs';
+import {nativeLibraryCommandLines, phpFollowupCommand, assertNativeSourceReplays} from './default-branch-build-policy/source-replays.mjs';
 import {admission, changedPaths, checkVersions, readBaseManifest} from '../../../scripts/ci-pull-request-admission.mjs';
 const read = path => readFileSync(path, 'utf8');
 const workflow = name => YAML.parse(read('.github/workflows/' + name));
@@ -146,7 +147,7 @@ test('the focused PR native check limits execution to lint and isolated regressi
   // called file's own top-level concurrency, before `jobs:`, not a job-level block.
   const head = read('.github/workflows/native-type-check.yml').split('\njobs:\n')[0];
   assert.deepEqual(YAML.parse(head).concurrency,{group:"${{ github.workflow }}-${{ github.ref }}-native-type-check${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}",'cancel-in-progress':"${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == 1 }}"});
-  assert.deepEqual(Object.keys(called.jobs), ['clippy', 'contract-build', 'contract-family', 'release-registry']);
+  assert.deepEqual(Object.keys(called.jobs), ['clippy', 'source-binding', 'contract-build', 'contract-family', 'release-registry']);
   const check = called.jobs.clippy;
   const registry = called.jobs['release-registry'];
   assert.equal(registry.if, '${{ inputs.compile-inputs-changed }}');
@@ -171,16 +172,6 @@ test('the focused PR native check limits execution to lint and isolated regressi
     'bash scripts/ci-clippy-profile.sh --library-and-binaries',
     'npm ci --ignore-scripts --no-audit --no-fund --prefix scripts/documentation-policy-dependencies\nmkdir -p node_modules\nln -s ../scripts/documentation-policy-dependencies/node_modules/yaml node_modules/yaml\n',
     'bash scripts/ci-native-regressions.sh core',
-    'regression_status=0\n' +
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib solver_unknown_reasoning::tests:: -- --test-threads=1 || regression_status=$?\n' +
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib solver_helpers::code::javascript_program_tests:: -- --test-threads=1 || regression_status=$?\n' +
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib rule_interpreter::parser::reference_list_tests:: -- --test-threads=1 || regression_status=$?\n' +
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib solver_synthesis::parent_tests:: -- --test-threads=1 || regression_status=$?\n' +
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib client_integrations::tests:: -- --test-threads=1 || regression_status=$?\n' +
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib links_format::tests:: -- --test-threads=1 || regression_status=$?\n' +
-    ladderSourceCommands.join('\n') + '\n' +
-    'cargo test --manifest-path rust/Cargo.toml --locked --test any_language a_language_without_localized_openers_reports_a_gap_not_english -- --exact --test-threads=1 || regression_status=$?\n' +
-    'exit "$regression_status"\n',
     'cargo test --manifest-path rust/Cargo.toml --locked --test issue_707_computer_use --test issue_707_generalization --test issue_707_learning --test issue_707_mcp -- --test-threads=1',
     'export PATH="$GITHUB_WORKSPACE/rust/target/debug:$PATH"\nbash scripts/verify-docker-slim-runtime.sh\n',
     'node --test --test-concurrency=1 rust/tests/web/issue-1590-forced-functions.test.mjs',
@@ -315,20 +306,20 @@ test('native CNL parity selects execution when a discovered language fixture cha
   assert.equal(admission(['data/parity/unrelated.json'])['native-type-check'], false);
 });
 test('native unsupported-language regressions execute the captured-source units and unchanged sibling contract', () => {
-  const step = Object.values(workflow('native-type-check.yml').jobs)[0].steps
-    .find(step => step.name === 'Verify native source binding and canonical operand readers');
-  assert.equal(step.if, "${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}");
+  const job = workflow('native-type-check.yml').jobs['source-binding'];
+  assert.equal(job.if, '${{ inputs.compile-inputs-changed }}');
+  assert.equal(job.needs, undefined, 'source binding has an independent clock');
+  assert.equal(job['timeout-minutes'], 20);
+  assert.deepEqual(job.permissions, {contents: 'read'});
+  const step = job.steps.find(step => step.name === 'Verify native source binding and canonical operand readers');
+  assert.equal(step.if, undefined, 'source binding requires successful setup');
+  assert.equal(step['continue-on-error'], undefined);
   assert.deepEqual(step.env, {CARGO_BUILD_JOBS: '2'});
   assert.deepEqual(step.run.trim().split('\n'), [
     'regression_status=0',
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib solver_unknown_reasoning::tests:: -- --test-threads=1 || regression_status=$?',
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib solver_helpers::code::javascript_program_tests:: -- --test-threads=1 || regression_status=$?',
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib rule_interpreter::parser::reference_list_tests:: -- --test-threads=1 || regression_status=$?',
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib solver_synthesis::parent_tests:: -- --test-threads=1 || regression_status=$?',
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib client_integrations::tests:: -- --test-threads=1 || regression_status=$?',
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib links_format::tests:: -- --test-threads=1 || regression_status=$?',
-    ...ladderSourceCommands,
+    ...nativeLibraryCommandLines,
     'cargo test --manifest-path rust/Cargo.toml --locked --test any_language a_language_without_localized_openers_reports_a_gap_not_english -- --exact --test-threads=1 || regression_status=$?',
+    phpFollowupCommand,
     'exit "$regression_status"',
   ]);
   const target = read('rust/Cargo.toml').split('[[test]]').find(block => /^name = "any_language"$/mu.test(block));
@@ -785,9 +776,8 @@ test('localized native replay selects both its test source and consumed fixture'
 
 test('independent native replays continue after a regression fails and preserve failure status', () => {
   const job = workflow('native-type-check.yml').jobs.clippy;
-  const later = job.steps.filter(step => step.name === 'Verify native source binding and canonical operand readers'
-    || ['actions/setup-node@v7', './.github/actions/setup-bun-verified'].includes(step.uses) || step.name?.startsWith('Replay '));
-  assert.equal(later.length, 12);
+  const later = job.steps.filter(step => ['actions/setup-node@v7', './.github/actions/setup-bun-verified'].includes(step.uses) || step.name?.startsWith('Replay '));
+  assert.equal(later.length, 11);
   const selected = (step, {earlierFailure = true, compile = true, lint = 'success', bun = 'success', cancelled = false} = {}) => {
     const expression = step.if.slice(3, -2).trim()
       .replaceAll('inputs.compile-inputs-changed', "inputs['compile-inputs-changed']")
@@ -815,7 +805,8 @@ test('independent native replays continue after a regression fails and preserve 
   assert.match(nativeRegressionSource(isolated), /--no-fail-fast/u);
   assert.equal(isolated['continue-on-error'], undefined);
   for (const step of later) assert.equal(step['continue-on-error'], undefined);
-  const binding = later.find(step => step.name === 'Verify native source binding and canonical operand readers');
+  const binding = workflow('native-type-check.yml').jobs['source-binding'].steps
+    .find(step => step.name === 'Verify native source binding and canonical operand readers');
   assertNativeSourceReplays(binding.run);
 });
 
@@ -1359,39 +1350,36 @@ test('published search component regressions and their runtime fixtures select t
   for (const fixture of inputs.filter(path => path.startsWith('docs/'))) assert(readFileSync(fixture).length > 0, fixture);
 });
 
-
-test('package version parser accepts valid table, string and key spellings', () => {
-  const base = '[package]\nversion = "1.2.3"\n';
-  for (const text of [
-    "[ 'package' ] # release\n  version = '1.2.3' # literal\n",
-    "[package]\n'" + "version' = '1.2.3'\n",
-    'package = { version = "1.2.3" }\n',
-    '[package]\nversion = "1.2.\\u0033"\n',
-    '[package]\r\nversion = "1.2.3"\r\n',
-  ]) checkVersions(text, base);
-});
-
-test('package version parser refuses malformed, duplicate and inherited identities', () => {
-  const base = '[package]\nversion = "1.2.3"\n';
-  for (const text of [
-    '[package]\nversion = "1.2.3"\nversion = "1.2.4"\n',
-    '[package]\nversion = "1.2.3" trailing\n',
-    '[package]\nversion = "1.2.3"\n[package]\nversion = "1.2.3"\n',
-    '[package]\nversion.workspace = true\n',
-    '[package]\nversion = { workspace = true }\n',
-    '[package]\nversion = true\n',
-    '[package]\nversion = ""\n',
-    '[dependencies.decoy]\nversion = "1.2.3"\n',
-  ]) {
-    assert.throws(() => checkVersions(text, base));
-    assert.throws(() => checkVersions(base, text));
+test('native regressions from main run 46162543643 run before merge', () => {
+  const job = Object.values(workflow('native-type-check.yml').jobs)[0];
+  const step = job.steps.find(candidate => candidate.name === 'Verify isolated native behavior regressions');
+  const lane = nativeRegressionSource(step);
+  const inputs = {
+    operational_contracts: [
+      'issue_1582_permissions.rs',
+      'seed/issue_1085_rule_interpreter.rs',
+      'agentic-coding/issue_716_execution_learning.rs',
+      'agentic-coding/issue_716_agentic_execution.rs',
+      'agentic-coding/issue_1558_reference_resolution.rs',
+      'agentic-coding/issue_1562_cited_programs.rs',
+      'issue_918_handler_rules_batch.rs',
+    ],
+    workflow_contracts: ['ci-cd/job_timeouts_as_failures.rs'],
+  };
+  for (const [target, modules] of Object.entries(inputs)) {
+    assert.match(lane, new RegExp(`--test ${target}(?:\\s|$)`, 'u'));
+    const source = read(`rust/tests/unit/${target}.rs`);
+    for (const module of modules) {
+      assert.ok(source.includes(`#[path = "${module}"]`), module);
+      const path = `rust/tests/unit/${module}`;
+      assert.equal(admission([path])['native-type-check'], true, path);
+    }
   }
-});
-
-test('package version parser cannot use a table header inside a multiline string', () => {
-  const decoy = 'description = \'\'\'\n[package]\nversion = "9.9.9"\n\'\'\'\n';
-  const base = decoy + '[package]\nversion = "1.2.3"\n';
-  const changed = decoy + '[package]\nversion = "1.2.4"\n';
-  assert.throws(() => checkVersions(changed, base));
-  checkVersions(base, '[package]\nversion = "1.2.3"\n');
+  const sourceBindings = workflow('native-type-check.yml').jobs['source-binding'].steps
+    .find(step => step.name === 'Verify native source binding and canonical operand readers');
+  assert.match(sourceBindings.run, /telegram::reply_parts_tests::/u);
+  assert.ok(sourceBindings.run.includes(phpFollowupCommand));
+  assert.match(read('rust/tests/integration/mod.rs'), /^mod issue_461_php_followup;/mu);
+  assert.equal(admission(['rust/tests/integration/issue_461_php_followup.rs'])['native-type-check'], true);
+  assert.equal(admission(['rust/tests/source/source_tests/telegram/reply_parts.rs'])['native-type-check'], true);
 });

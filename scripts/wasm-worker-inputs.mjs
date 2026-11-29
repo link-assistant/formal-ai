@@ -26,10 +26,9 @@ import {tmpdir} from 'node:os';
 import {join, posix, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-import {dependencyPaths, wasmCompilerArguments} from './build-selected-wasm.mjs';
+import {compilerIdentity, dependencyPaths, MANIFEST, parseManifest, wasmCompilerArguments, WORKER} from './build-selected-wasm.mjs';
+export {compilerIdentity, MANIFEST, parseManifest, WORKER};
 
-export const MANIFEST = 'data/meta/wasm-worker-inputs.lino';
-export const WORKER = 'js/formal_ai_worker.wasm';
 const REBUILD = 'node scripts/wasm-worker-inputs.mjs --write';
 
 const HEADER = `# The inputs js/formal_ai_worker.wasm was compiled from (issue #1569).
@@ -45,7 +44,6 @@ const HEADER = `# The inputs js/formal_ai_worker.wasm was compiled from (issue #
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const quoted = value => '"' + value.replace(/\\/gu, '\\\\').replace(/"/gu, '\\"') + '"';
-const unquoted = value => value.startsWith('"') ? value.slice(1, -1).replace(/\\(.)/gu, '$1') : value;
 
 /** The manifest text for a worker binary, its compiler and its inputs. */
 export function renderManifest({worker, compiler, inputs}) {
@@ -56,36 +54,6 @@ export function renderManifest({worker, compiler, inputs}) {
     lines.push('input ' + input.path, '  sha256 ' + input.sha256);
   }
   return lines.join('\n') + '\n';
-}
-
-/** The record `renderManifest` wrote. */
-export function parseManifest(text) {
-  const manifest = {worker: {}, compiler: {}, inputs: []};
-  let current = null;
-  for (const line of text.split('\n')) {
-    if (!line.trim() || line.startsWith('#')) continue;
-    const nested = line.startsWith('  ');
-    const [key, ...rest] = line.trim().split(' ');
-    const value = unquoted(rest.join(' '));
-    if (!nested && key === 'wasm-worker-inputs') current = manifest.worker;
-    else if (!nested && key === 'input') manifest.inputs.push(current = {path: value});
-    else if (nested && current === manifest.worker && key === 'compiler') manifest.compiler.release = value;
-    else if (nested && current === manifest.worker && key === 'compiler-commit') manifest.compiler.commit = value;
-    else if (nested && current === manifest.worker && key === 'bytes') manifest.worker.bytes = Number(value);
-    else if (nested && current !== null && (key === 'sha256' || key === 'worker')) current[key === 'worker' ? 'path' : key] = value;
-    else throw Error(MANIFEST + ': unexpected line ' + JSON.stringify(line));
-  }
-  if (manifest.worker.path !== WORKER || !manifest.worker.sha256 || manifest.inputs.length === 0)
-    throw Error(MANIFEST + ': no worker record or no inputs');
-  return manifest;
-}
-
-/** The release line and commit of `rustc -vV`. */
-export function compilerIdentity(verbose) {
-  const release = /^rustc [^\n]+/mu.exec(verbose)?.[0];
-  const commit = /^commit-hash: ([a-f0-9]{40})$/mu.exec(verbose)?.[1];
-  if (!release || !commit) throw Error('rustc -vV did not report a release and a commit hash');
-  return {release, commit};
 }
 
 /**
@@ -179,7 +147,11 @@ export function main(argv, log = console.log) {
     // The rebuilt binary is in the working tree; the manifest describes the committed one.
     const committedWorker = execFileSync('git', ['-C', root, 'show', 'HEAD:' + WORKER], {maxBuffer: 32 * 1024 * 1024});
     const read = path => path === WORKER ? committedWorker : readFileSync(join(root, path));
-    for (const line of explainDrift(root, manifest, execFileSync('rustc', ['-vV'], {cwd: root}).toString('utf8'), {read})) log(line);
+    const receipt = join(root, 'js/formal_ai_worker.receipt.json');
+    const compiler = existsSync(receipt)
+      ? JSON.parse(readFileSync(receipt, 'utf8')).compiler
+      : execFileSync('rustc', ['-vV'], {cwd: root}).toString('utf8');
+    for (const line of explainDrift(root, manifest, compiler, {read})) log(line);
     return 0;
   }
   const findings = compareInputs(root, manifest);

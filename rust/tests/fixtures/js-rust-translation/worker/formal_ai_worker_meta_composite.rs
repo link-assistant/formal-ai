@@ -1,9 +1,9 @@
-// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=b0e3689d58163ec19600045b4abdea9d817d839c052b500d32a332de746a63b2 bytes=6872
+// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=e4c1c124e9c1b123fb2b7f341f09d4d8b472a2d1ba0eeea0909d576da11c10f5 bytes=6863
 // formal-ai:projection translated blocks verbatim; carried items keep their marker and refused construct (scripts/translate-js-rust.mjs)
 
 // meta-language:carried JavaScript function_declaration (unsupported)
 // formal-ai:refusal method call .split()
-// formal-ai:blockers arrow callback of .filter() | arrow callback of .map() | arrow callback of .some() | global call String() | global value Boolean | method call .filter() | method call .map() | method call .some() | method call .split() | object without a $ tag | regular expression
+// formal-ai:blockers arrow callback of .filter() | arrow callback of .map() | arrow callback of .some() | global call String() | global value Boolean | method call .filter() | method call .map() | method call .some() | method call .split() | method call .test() | object without a $ tag | regular expression
 
 // meta-language:carried JavaScript function_declaration (unsupported)
 // formal-ai:refusal JSDoc type {…}

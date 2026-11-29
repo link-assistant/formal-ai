@@ -60,8 +60,21 @@ pub fn split_top_level_commas(text: &str) -> Vec<&str> {
     let mut parts = Vec::new();
     let mut depth = 0usize;
     let mut start = 0;
-    for (index, character) in text.char_indices() {
+    let mut quoted = None;
+    let mut characters = text.char_indices();
+    while let Some((index, character)) = characters.next() {
+        if let Some(delimiter) = quoted {
+            match character {
+                '\\' => {
+                    characters.next();
+                }
+                character if character == delimiter => quoted = None,
+                _ => {}
+            }
+            continue;
+        }
         match character {
+            '\'' | '"' => quoted = Some(character),
             '(' | '[' | '{' => depth += 1,
             ')' | ']' | '}' => depth = depth.saturating_sub(1),
             ',' if depth == 0 => {

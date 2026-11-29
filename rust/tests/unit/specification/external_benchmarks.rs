@@ -252,13 +252,15 @@ fn scheduled_workflow_publishes_to_the_committed_ledger() {
     );
     assert!(
         workflow.contains("pull_request:")
-            && workflow.contains("fetch-depth: 0")
+            && workflow.contains("github.event.pull_request.base.sha")
+            && workflow.contains("git fetch --no-tags --depth 1 origin \"$BASE\"")
             && workflow.contains("--base-ref"),
         "pull requests must compare the ledger with the fetched base revision"
     );
     assert!(
-        workflow.contains("cargo run --manifest-path rust/Cargo.toml --locked --bin formal-ai -- benchmark ratchet"),
-        "the ratchet job must select the formal-ai binary in this multi-binary crate"
+        workflow.contains("\"$directory/formal-ai\" benchmark ratchet --base-ref \"$BASE\"")
+            && workflow.contains("sha256sum --check"),
+        "the proposed ledger must use the pinned released CLI"
     );
     assert!(
         workflow.contains("timeout-minutes:") && workflow.contains("set -euo pipefail"),

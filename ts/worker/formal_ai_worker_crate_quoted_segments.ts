@@ -20,14 +20,13 @@ const quotePairs = [
  */
 function quotedSegmentSpans(text) {
   const result = [];
+  const candidates = quotePairs.map(([open, close]) => nextCompletePair(text, 0, open, close));
   let cursor = 0;
   while (cursor < text.length) {
-    const next = nextDelimiter(text, cursor);
+    const next = nextDelimiter(text, cursor, candidates);
     if (!next) break;
-    const [openAt, open, close] = next;
+    const [openAt, open, close, contentEnd] = next;
     const contentStart = openAt + open.length;
-    const contentEnd = closingDelimiter(text, contentStart, open, close);
-    if (contentEnd === null) break;
     const segmentEnd = contentEnd + close.length;
     result.push({ text: text.slice(contentStart, contentEnd), start: openAt, end: segmentEnd });
     cursor = segmentEnd;
@@ -35,26 +34,25 @@ function quotedSegmentSpans(text) {
   return result;
 }
 
-function nextDelimiter(text, cursor) {
+function nextDelimiter(text, cursor, candidates) {
   let best = null;
-  for (const [open, close] of quotePairs) {
-    const found = nextCompletePair(text, cursor, open, close);
+  for (const [index, [open, close]] of quotePairs.entries()) {
+    const previous = candidates[index];
+    // A later cursor cannot uncover a complete pair preceding this candidate.
+    const found = previous && previous[0] < cursor ? nextCompletePair(text, cursor, open, close) : previous;
+    candidates[index] = found;
     if (!found) continue;
     if (best === null || found[0] < best[0] || (found[0] === best[0] && found[1].length > best[1].length)) best = found;
   }
   if (best && best[1] === '```') {
     const fence = /^`{3,}/u.exec(text.slice(best[0]))[0];
-    if (closingDelimiter(text, best[0] + fence.length, fence, fence) === null) return null;
-    return [best[0], fence, fence];
+    const end = closingDelimiter(text, best[0] + fence.length, fence, fence);
+    return end === null ? null : [best[0], fence, fence, end];
   }
   return best;
 }
 
-/**
- * Rust built-in `DoubleEndedIterator::next_back` over `str::chars`, as used
- * on the prefix in rust/src/normal_markov.rs `next_complete_pair` and
- * `plain_closing_delimiter`. The input index is a JavaScript string offset.
- */
+/** Rust built-in `str::chars().next_back()` on the prefix up to a UTF-16 offset. */
 function previousChar(text, index) {
   const before = Array.from(text.slice(0, index).slice(-2));
   return before[before.length - 1];
@@ -67,7 +65,8 @@ function nextCompletePair(text, cursor, open, close) {
     if (openAt < 0) return null;
     const previousIsAsciiWord = open === "'" && isAsciiAlphanumeric(previousChar(text, openAt));
     const contentStart = openAt + open.length;
-    if (!previousIsAsciiWord && closingDelimiter(text, contentStart, open, close) !== null) return [openAt, open, close];
+    const end = previousIsAsciiWord ? null : closingDelimiter(text, contentStart, open, close);
+    if (end !== null) return [openAt, open, close, end];
     from = contentStart;
   }
 }

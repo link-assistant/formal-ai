@@ -5,8 +5,6 @@ seed-metadata-gaps
   missing "precondition,effect,unit,example"
   gap seed-metadata-gap-1436d08299634eb8
     record "absolute_deviation"
-  gap seed-metadata-gap-b97a62b4f8e50e77
-    record "aligned_binary_xor"
   gap seed-metadata-gap-3543b28d0beba7c8
     record "balanced_delimiter_groups"
   gap seed-metadata-gap-4aaa4c9171810ba8
@@ -37,6 +35,8 @@ seed-metadata-gaps
     record "interpose_each"
   gap seed-metadata-gap-aa082b255fbf3192
     record "keyed_sum_order"
+  gap seed-metadata-gap-92c50f9c7a01a9b6
+    record "mean-absolute-deviation-about-mean"
   gap seed-metadata-gap-738ef58b488c180f
     record "one_bit_difference"
   gap seed-metadata-gap-23435bbeb555f418
@@ -68,16 +68,10 @@ seed-metadata-gaps
     record "recurrence_subtract_one"
   gap seed-metadata-gap-39cb957501a39421
     record "reduce_mean"
-  gap seed-metadata-gap-760c29c9af457ad9
-    record "regex_lowercase_chunks"
   gap seed-metadata-gap-e9ab1cf5414a6a8b
     record "regex_lowercase_underscore"
-  gap seed-metadata-gap-d471d1aec8f593dd
-    record "regex_minimum_word_length"
   gap seed-metadata-gap-1143c45d8d08edcd
     record "remove_boundary_occurrences"
-  gap seed-metadata-gap-5d981451208bf119
-    record "rotation_period"
   gap seed-metadata-gap-53869bceb1129277
     record "sorted_key_lookup"
   gap seed-metadata-gap-caa44e8d1d4fa93f

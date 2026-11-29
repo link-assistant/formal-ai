@@ -12,11 +12,15 @@
 //! `issue_412_oracle_languages.rs`, where the same graduation is asserted rather
 //! than deleted — so this test pins the catalog route and the answer it carries.
 
+use formal_ai::solver::SolverConfig;
 use formal_ai::{ConversationTurn, UniversalSolver};
 
 #[test]
 fn russian_capabilities_follow_up_can_request_php_hello_world() {
-    let solver = UniversalSolver::default();
+    let solver = UniversalSolver::new(SolverConfig {
+        offline: true,
+        ..SolverConfig::default()
+    });
     let capabilities_prompt = "Что ты умеешь делать?";
     let capabilities = solver.solve(capabilities_prompt);
     assert_eq!(capabilities.intent, "capabilities");
@@ -48,22 +52,18 @@ fn russian_capabilities_follow_up_can_request_php_hello_world() {
         "answer must carry the catalogued PHP template, got: {}",
         response.answer
     );
-    // A real `php` toolchain verified the catalog's earlier template, not
-    // php.net's page example the answer now carries (issue #1165), so the
-    // answer reports the program as rediscovered from its page, with the
-    // output it is expected to print, rather than borrowing that run.
+    // The catalog supplies the program and expected output in the offline replay.
     assert!(
-        response.answer.contains(
-            "Статус выполнения: не запускалась; программа заново найдена на странице \
-             https://www.php.net/manual/en/tutorial.firstpage.php"
-        ),
-        "answer must report the program as rediscovered, not run, got: {}",
+        response
+            .answer
+            .contains("Статус выполнения: не проверялось в этой среде."),
+        "answer must state the program's verification status, got: {}",
         response.answer
     );
     assert!(
         response
             .answer
-            .contains("Ожидаемый вывод после проверки:\n```text\nHello, world!\n```"),
+            .contains("Вывод, не наблюдавшийся в этой среде:\n```text\nHello, world!\n```"),
         "answer must state the expected output, got: {}",
         response.answer
     );

@@ -74,7 +74,10 @@ fn write_jobs_queue_together_without_workflow_level_cancellation() {
     assert!(vscode.contains("group: desktop-release-${{ github.event.pull_request.number || needs.resolve.outputs.tag }}-vscode"));
     assert!(vscode.contains("queue: max"));
     assert!(job_block(&desktop, "finalize").contains(shared));
-    assert!(job_block(&external, "external-benchmarks").contains(shared));
+    let publisher = job_block(&external, "publish-ledger");
+    assert!(publisher.contains("group: formal-ai-external-benchmark-ledger\n      queue: max"));
+    assert!(publisher.contains("branch: automation/external-benchmark-ledger"));
+    assert!(!job_block(&external, "external-benchmarks").contains("contents: write"));
 }
 
 #[test]

@@ -12,14 +12,21 @@ use formal_ai::agentic_coding::work_item_leads::{
 fn leads_split_attachments_documents_and_related_pages() {
     let task = "See ![shot](https://github.com/user-attachments/assets/abc) and the log \
                 https://example.com/run.log. Related: https://github.com/o/r/issues/2 \
-                and https://github.com/o/r/blob/main/src/a.rs";
+                and https://github.com/o/r/blob/main/src/a.rs. Follow \
+                https://github.com/upstream/guidance/blob/main/docs/safety.md";
     let leads = work_item_leads(task, "https://github.com/o/r/issues/1");
     assert_eq!(
         leads.attachments,
         ["https://github.com/user-attachments/assets/abc"]
     );
     assert_eq!(leads.documents, ["https://example.com/run.log"]);
-    assert_eq!(leads.related, ["https://github.com/o/r/issues/2"]);
+    assert_eq!(
+        leads.related,
+        [
+            "https://github.com/o/r/issues/2",
+            "https://github.com/upstream/guidance/blob/main/docs/safety.md"
+        ]
+    );
 }
 
 #[test]

@@ -36,7 +36,8 @@ const read = (file) => readFileSync(new URL(file, new URL('../../../', import.me
 // which the procedure records as a candidate. Change only with a method the
 // procedure records (never with an exit of the entry).
 // Includes the source gap draft for callables that require publisher evidence.
-const CASCADE_METHOD_RETURNS = 22;
+// A Python callable with independent examples can supply a verified draft to the procedure.
+const CASCADE_METHOD_RETURNS = 23;
 
 let host;
 before(async () => {

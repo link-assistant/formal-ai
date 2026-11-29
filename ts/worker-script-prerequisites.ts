@@ -16,7 +16,7 @@ const formalAiWorkerScriptPrerequisites = Object.freeze([
   },
   {
     "script": "js/worker/formal_ai_worker_meta_reasoner.js",
-    "sourceSha256": "7c27b938f20ec4e7650c999e53516b9fa88d27104ed15d85e10bed9c60ea6d07",
+    "sourceSha256": "f84aa3b501e4930ff31f3431f4e8510099bfdb8a1e448e71ac6495e1d56a607f",
     "requires": [
       {
         "script": "js/seed_loader.js",
@@ -34,13 +34,13 @@ const formalAiWorkerScriptPrerequisites = Object.freeze([
       },
       {
         "script": "js/worker/formal_ai_worker_meta_reasoner.js",
-        "sourceSha256": "7c27b938f20ec4e7650c999e53516b9fa88d27104ed15d85e10bed9c60ea6d07"
+        "sourceSha256": "f84aa3b501e4930ff31f3431f4e8510099bfdb8a1e448e71ac6495e1d56a607f"
       }
     ]
   },
   {
     "script": "js/worker/formal_ai_worker_solve.js",
-    "sourceSha256": "dd7a53192d6da98de4571e09817ff689bcbc58e4b6b676002cb6149a343bc7a8",
+    "sourceSha256": "4782c829e59f7892a896756023913c63e6b42be1ee91ba34a16e3bdd33c04407",
     "requires": [
       {
         "script": "js/worker/formal_ai_worker_web_providers_and_wasm_calls.js",

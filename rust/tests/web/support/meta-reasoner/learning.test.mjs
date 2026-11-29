@@ -58,6 +58,16 @@ test("a specialized handler's admitted impasse is resolved by the general loop",
   assert.equal(steps[steps.length - 1], "deformalize");
 });
 
+test("a Python callable keeps its output language and checks together", async () => {
+  const prompt = [
+    "Write a function that finds all words at least four characters long.",
+    "Reply with the Python code in a ```python code block. It must pass these tests:",
+    "assert long_words('snow and frost') == ['snow', 'frost']",
+  ].join("\n");
+  await ready;
+  assert.deepEqual(Array.from(await evaluate(worker, `metaSubRequests(${JSON.stringify(prompt)})`)), [prompt]);
+});
+
 test("every answer carries its derivation in links notation", async () => {
   for (const prompt of ["2 + 2", "hello", "'x y' -> 'y x'"]) {
     const answer = await solve(prompt);

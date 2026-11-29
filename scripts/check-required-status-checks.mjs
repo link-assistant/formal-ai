@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 // Issue #1191 (requirement 7): main must require the JavaScript stage, the Rust
 // stage and `Pipeline Status` before a merge. Changing the `main` ruleset is a
-// maintainer action. An admin must also decide on bypass actors, because
-// external-benchmarks.yml pushes its weekly ledger straight to main. So this
-// check does not change anything. On main it fails with the exact command to
-// run; pull requests only run its fixture test
+// maintainer action. Before enabling it, an admin must verify delivery of the
+// weekly benchmark pull request and review the remaining direct branch writers.
+// On main this fails with the command to run. Pull requests run its fixture test
 // (rust/tests/web/stale-pull-request-report.test.mjs).
 //
 // Usage: check-required-status-checks.mjs [--repo owner/name] [--branch main]
@@ -34,16 +33,16 @@ export function missingChecks(rules, required = REQUIRED_CHECKS) {
 export function remedy(missing, {repo, branch}) {
   const checks = REQUIRED_CHECKS.map(context => ({context}));
   const body = JSON.stringify({
-    name: 'main-required-checks', target: 'branch', enforcement: 'active',
-    conditions: {ref_name: {include: ['~DEFAULT_BRANCH'], exclude: []}},
+    name: `${branch.replaceAll('/', '-')}-required-checks`, target: 'branch', enforcement: 'active',
+    conditions: {ref_name: {include: [`refs/heads/${branch}`], exclude: []}},
     rules: [{type: 'required_status_checks', parameters: {strict_required_status_checks_policy: false, required_status_checks: checks}}],
-    bypass_actors: [{actor_id: 5, actor_type: 'RepositoryRole', bypass_mode: 'always'}],
+    bypass_actors: [],
   });
   return [
     `The ${branch} branch of ${repo} does not require these status checks: ${missing.map(name => `"${name}"`).join(', ')}.`,
     'This needs a repository admin (issue #1191, requirement 7). Before you apply it:',
     '  1. Keep the docs-only PR reporting regression green: release.yml must report all three contexts, while unchanged compile inputs skip the compiler inside its reporting job.',
-    '  2. external-benchmarks.yml pushes its ledger straight to main. Keep a bypass actor for that push (repository role 5 = admin in the example), or move it to a pull request.',
+    '  2. Verify that external-benchmarks.yml opens a checked pull request for the weekly ledger, including with the default GITHUB_TOKEN, and review the remaining direct main writers such as release version commits.',
     `Then run: gh api -X POST repos/${repo}/rulesets --input - <<'JSON'`,
     body,
     'JSON',

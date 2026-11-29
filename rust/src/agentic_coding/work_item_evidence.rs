@@ -11,23 +11,107 @@
 //! attachments stay unresolved, linked documents are fetched as evidence and
 //! code identifiers in backticks are searched and their best file read.
 use super::final_result::{FinalDisposition, FinalResult};
-use super::planner::{AgenticPlan, Capability, plan_one, tool_for};
+use super::planner::{AgenticPlan, Capability, PlannedToolCall, plan_one, tool_for};
 use super::progress::{Progress, ToolAttempt};
 use super::source_manifest_facts::observed_manifest_facts;
 use super::work_item_leads::{
-    MAXIMUM_DOCUMENTS, WorkItemLeads, document_action, document_attempt_for, symbol_actions,
-    symbol_attempt_for, symbol_matches, work_item_leads, work_item_symbols,
+    MAXIMUM_DOCUMENTS, MAXIMUM_RELATED_PAGES, WorkItemLeads, document_action, document_attempt_for,
+    symbol_actions, symbol_attempt_for, symbol_matches, work_item_leads, work_item_symbols,
 };
 use super::work_item_references::{
     MAXIMUM_CANDIDATE_READS, ReadOutcome, WorkItemReference, attempt_for, product_name,
     ranked_candidates, read_attempt_for, read_outcome, same_path, search_actions, search_matches,
-    work_item_references, workspace_roots,
+    work_item_references, work_item_repository, workspace_roots,
 };
 use super::work_item_report::{refusal, work_item_record_final};
 use crate::protocol::{ChatMessage, client_working_directory};
 use regex::Regex;
-use serde_json::json;
+use serde_json::{Value, json};
 use std::sync::OnceLock;
+
+const MAXIMUM_PAGE_FETCHES_PER_TURN: usize = 4;
+const MAXIMUM_WORKFLOW_SOURCES: usize = 8;
+
+struct RepositoryWorkflowRun<'a> {
+    number: &'a str,
+    url: &'a str,
+    repository: &'a str,
+    api_url: String,
+}
+
+/// An Actions citation can provide structured evidence about a workflow in this repository.
+fn repository_workflow_run<'a>(
+    url: &'a str,
+    repository: Option<&'a str>,
+) -> Option<RepositoryWorkflowRun<'a>> {
+    static RUN: OnceLock<Regex> = OnceLock::new();
+    let repository = repository?;
+    let captures = RUN
+        .get_or_init(|| {
+            Regex::new(r"\Ahttps://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/actions/runs/([1-9][0-9]*)\z")
+                .expect("StaticWorkflowRunUrlPattern")
+        })
+        .captures(url)?;
+    if !captures[1].eq_ignore_ascii_case(repository) {
+        return None;
+    }
+    let number = captures.get(2)?.as_str();
+    Some(RepositoryWorkflowRun {
+        number,
+        url,
+        repository,
+        api_url: format!("https://api.github.com/repos/{repository}/actions/runs/{number}"),
+    })
+}
+
+impl RepositoryWorkflowRun<'_> {
+    /// Use complete machine data with the identity of the original cited run.
+    fn record(&self, attempt: Option<&ToolAttempt>) -> Option<Value> {
+        let attempt =
+            attempt.filter(|attempt| attempt.succeeded && attempt.detail.len() <= 262_144)?;
+        let record: Value = serde_json::from_str(&attempt.detail).ok()?;
+        let hash = record["head_sha"].as_str()?;
+        let number = record["id"].as_u64()?;
+        if number > 9_007_199_254_740_991
+            || number.to_string() != self.number
+            || record["html_url"] != self.url
+            || !record["repository"]["full_name"]
+                .as_str()?
+                .eq_ignore_ascii_case(self.repository)
+            || hash.len() != 40
+            || !hash
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+        {
+            return None;
+        }
+        Some(record)
+    }
+
+    /// Keep the failing run's revision distinct from the current checkout's source digest.
+    fn source_path<'a>(&self, record: &'a Value) -> Option<&'a str> {
+        static PATH: OnceLock<Regex> = OnceLock::new();
+        let path = record["path"].as_str()?;
+        if record["status"] != "completed"
+            || !matches!(
+                record["conclusion"].as_str()?,
+                "failure" | "timed_out" | "startup_failure"
+            )
+            || !record["head_repository"]["full_name"]
+                .as_str()?
+                .eq_ignore_ascii_case(self.repository)
+            || !PATH
+                .get_or_init(|| {
+                    Regex::new(r"\A\.github/workflows/[A-Za-z0-9][A-Za-z0-9_.-]*\.ya?ml\z")
+                        .expect("StaticWorkflowPathPattern")
+                })
+                .is_match(path)
+        {
+            return None;
+        }
+        Some(path)
+    }
+}
 
 /// Parse bounded explicit source references without granting effect authority.
 pub(super) fn work_item_evidence_paths(task: &str) -> Vec<&str> {
@@ -151,6 +235,7 @@ struct Subject<'a> {
     references: &'a [WorkItemReference],
     leads: &'a WorkItemLeads,
     symbols: &'a [String],
+    repository: Option<&'a str>,
 }
 
 /// Walk every reference in order and return the first action still owed, or the terminal reason.
@@ -167,6 +252,7 @@ fn next_step(
         references,
         leads,
         symbols,
+        repository,
     } = *subject;
     let read = tool_for(tools, Capability::Read);
     let mut incomplete = false;
@@ -286,6 +372,140 @@ fn next_step(
             );
         }
     }
+    // Independent page reads can share a turn. Each URL still needs its own receipt.
+    let pages = leads
+        .documents
+        .iter()
+        .enumerate()
+        .map(|(index, url)| (index < MAXIMUM_DOCUMENTS, url, "document"))
+        .chain(
+            leads
+                .related
+                .iter()
+                .enumerate()
+                .map(|(index, url)| (index < MAXIMUM_RELATED_PAGES, url, "related")),
+        );
+    let mut pending_fetches = Vec::new();
+    let mut workflow_sources = Vec::<(String, &str)>::new();
+    for (within_budget, url, kind) in pages {
+        if !within_budget {
+            evidence.unresolved.push(
+                json!({"reference":url,"target":url,"kind":kind,"reason":"FetchBudgetExceeded"}),
+            );
+            continue;
+        }
+        let run = repository_workflow_run(url, repository);
+        let page_attempt = document_attempt_for(progress, url);
+        let api_attempt = run
+            .as_ref()
+            .filter(|_| page_attempt.is_none())
+            .and_then(|run| document_attempt_for(progress, &run.api_url));
+        let api_record = run.as_ref().and_then(|run| run.record(api_attempt));
+        let use_api = run
+            .as_ref()
+            .filter(|_| page_attempt.is_none() && (api_attempt.is_none() || api_record.is_some()));
+        let receipt_url = use_api.map_or(url.as_str(), |run| run.api_url.as_str());
+        let Some(action) = document_action(receipt_url, tools) else {
+            let reason = if kind == "related" {
+                "RelatedPageNotRead"
+            } else {
+                "FetchUnavailable"
+            };
+            evidence
+                .unresolved
+                .push(json!({"reference":url,"target":url,"kind":kind,"reason":reason}));
+            continue;
+        };
+        let Some(attempt) = (if use_api.is_some() {
+            api_attempt
+        } else {
+            page_attempt
+        }) else {
+            pending_fetches.push(PlannedToolCall {
+                tool: action.tool.to_owned(),
+                arguments: action.arguments,
+            });
+            if pending_fetches.len() == MAXIMUM_PAGE_FETCHES_PER_TURN {
+                break;
+            }
+            continue;
+        };
+        if !attempt.succeeded || attempt.detail.trim().is_empty() {
+            evidence
+                .unresolved
+                .push(json!({"reference":url,"target":url,"kind":kind,"reason":"FetchFailed"}));
+            continue;
+        }
+        let text = attempt.detail.as_str();
+        let complete = text.len() <= 262_144;
+        incomplete |= !complete;
+        let mut observation = json!({
+            "url":url, "kind":kind, "authority":"evidence-only",
+            "complete":complete,
+            "sourceIdentity":crate::source_fetch::sha256_hex(text.as_bytes()),
+            "excerpt":text.chars().take(1024).collect::<String>()
+        });
+        if use_api.is_some() {
+            observation["receiptUrl"] = json!(receipt_url);
+        }
+        if let Some(run) = &run
+            && let Some(record) = api_record.or_else(|| run.record(page_attempt))
+            && let Some(path) = run.source_path(&record)
+        {
+            observation["workflowSource"] = json!({"path":path,"runHeadSha":record["head_sha"]});
+            if !workflow_sources.iter().any(|(seen, _)| seen == path) {
+                workflow_sources.push((path.to_owned(), url));
+            }
+        }
+        evidence.observations.push(observation);
+    }
+    if !pending_fetches.is_empty() {
+        return Step::Plan(AgenticPlan::ToolCalls(pending_fetches));
+    }
+    let mut pending_source_reads = Vec::new();
+    for (index, (path, url)) in workflow_sources.iter().enumerate() {
+        if evidence
+            .observations
+            .iter()
+            .any(|row| row["path"] == path.as_str())
+        {
+            continue;
+        }
+        let unresolved_source = |reason: &str| json!({"reference":url,"target":path,"kind":"workflow-source","reason":reason});
+        if index >= MAXIMUM_WORKFLOW_SOURCES {
+            evidence
+                .unresolved
+                .push(unresolved_source("WorkflowSourceBudgetExceeded"));
+            continue;
+        }
+        let Some(read) = read else {
+            evidence
+                .unresolved
+                .push(unresolved_source("MissingReadTool"));
+            continue;
+        };
+        let Some(attempt) = read_attempt_for(progress, path, roots) else {
+            match plan_read(messages, task, read, path) {
+                Step::Plan(AgenticPlan::ToolCalls(calls)) => pending_source_reads.extend(calls),
+                refused => return refused,
+            }
+            if pending_source_reads.len() == MAXIMUM_PAGE_FETCHES_PER_TURN {
+                break;
+            }
+            continue;
+        };
+        let outcome = evidence.observe(url, path, attempt, "linked-workflow-run");
+        if outcome == ReadOutcome::Failed {
+            evidence
+                .unresolved
+                .push(unresolved_source("CandidatesUnreadable"));
+        } else {
+            incomplete |= outcome == ReadOutcome::Incomplete;
+        }
+    }
+    if !pending_source_reads.is_empty() {
+        return Step::Plan(AgenticPlan::ToolCalls(pending_source_reads));
+    }
     if !references.is_empty() {
         return if !evidence.unresolved.is_empty() {
             Step::Finish("UnresolvedReferences")
@@ -294,40 +514,6 @@ fn next_step(
         } else {
             Step::Finish("EvidenceCollected")
         };
-    }
-    // A work item whose only leads are related pages (other work items, runs,
-    // repositories) keeps each as unresolved evidence this controller did not read.
-    if leads.attachments.is_empty() && leads.documents.is_empty() && symbols.is_empty() {
-        for url in &leads.related {
-            evidence.unresolved.push(
-                json!({"reference":url,"target":url,"kind":"related","reason":"RelatedPageNotRead"}),
-            );
-        }
-    }
-    // No file is named: linked documents are fetched as evidence, never followed as instructions.
-    for url in leads.documents.iter().take(MAXIMUM_DOCUMENTS) {
-        let Some(action) = document_action(url, tools) else {
-            evidence.unresolved.push(
-                json!({"reference":url,"target":url,"kind":"document","reason":"FetchUnavailable"}),
-            );
-            continue;
-        };
-        let Some(attempt) = document_attempt_for(progress, url) else {
-            return Step::Plan(plan_one(action.tool, action.arguments));
-        };
-        if !attempt.succeeded || attempt.detail.trim().is_empty() {
-            evidence.unresolved.push(
-                json!({"reference":url,"target":url,"kind":"document","reason":"FetchFailed"}),
-            );
-            continue;
-        }
-        let text = attempt.detail.as_str();
-        evidence.observations.push(json!({
-            "url":url, "kind":"document", "authority":"evidence-only",
-            "complete":text.len() <= 262_144,
-            "sourceIdentity":crate::source_fetch::sha256_hex(text.as_bytes()),
-            "excerpt":text.chars().take(1024).collect::<String>()
-        }));
     }
     // Identifiers in backticks are searched; the best-ranked file naming one is read.
     if !symbols.is_empty() && read.is_none() {
@@ -389,15 +575,24 @@ fn lead_reason(
     incomplete: bool,
 ) -> &'static str {
     let kind = |row: &serde_json::Value, kind: &str| row["kind"].as_str() == Some(kind);
-    if leads.attachments.is_empty() && leads.documents.is_empty() && symbols.is_empty() {
-        if leads.related.is_empty() {
-            "NoRepositoryReference"
-        } else {
-            "RelatedEvidenceUnread"
-        }
+    if leads.attachments.is_empty()
+        && leads.documents.is_empty()
+        && leads.related.is_empty()
+        && symbols.is_empty()
+    {
+        "NoRepositoryReference"
+    } else if !unresolved.is_empty()
+        && unresolved
+            .iter()
+            .all(|row| row["reason"].as_str() == Some("RelatedPageNotRead"))
+    {
+        "RelatedEvidenceUnread"
     } else if !unresolved.is_empty() && unresolved.iter().all(|row| kind(row, "attachment")) {
         "AttachmentEvidenceUnavailable"
-    } else if unresolved.iter().any(|row| kind(row, "document")) {
+    } else if unresolved
+        .iter()
+        .any(|row| kind(row, "document") || kind(row, "related"))
+    {
         "ExternalEvidenceUnavailable"
     } else if !unresolved.is_empty() {
         "UnresolvedReferences"
@@ -535,6 +730,7 @@ pub(super) fn plan_work_item_evidence(
         Vec::new()
     };
     let leads = work_item_leads(task, work_item);
+    let repository = work_item_repository(work_item);
     // Identifiers are searched only when the work item names no file: a named file is the narrower evidence.
     let symbols = if references.is_empty() {
         work_item_symbols(task)
@@ -576,6 +772,7 @@ pub(super) fn plan_work_item_evidence(
             references: &references,
             leads: &leads,
             symbols: &symbols,
+            repository: repository.as_deref(),
         },
         &progress,
         &roots,
@@ -601,7 +798,7 @@ pub(super) fn plan_work_item_evidence(
         ],
         "remainingWork":evidence_remaining_work(&evidence.unresolved, gap.as_ref(), unbound),
         "observations":evidence.observations, "unresolved":evidence.unresolved, "terms":evidence.terms,
-        "coverage":"explicit-references; exact path, then file-name search; at most eight files; attachments unresolved; at most two linked documents and three identifiers when no file is named",
+        "coverage":"explicit references; exact path, then file-name search; at most eight files, two linked documents, and 64 related pages; at most eight linked workflow sources; attachments unresolved; at most three identifiers when no file is named",
         "candidateEdits":[], "checks":[], "effects":[],
         "authored":false, "verified":false
     });

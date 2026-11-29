@@ -1,5 +1,7 @@
 //! Localized response records, variants, fallbacks and template rendering.
 
+use std::sync::OnceLock;
+
 use super::parser::split_pipe_list;
 use super::{RESPONSE_FILES, parse_lino};
 
@@ -13,9 +15,18 @@ pub struct ResponseRecord {
     pub variants: Vec<String>,
 }
 
-/// Parse `multilingual-responses.lino` into structured records.
+/// Return the bundled multilingual responses in seed order.
 #[must_use]
 pub fn multilingual_responses() -> Vec<ResponseRecord> {
+    response_records().to_vec()
+}
+
+fn response_records() -> &'static [ResponseRecord] {
+    static RECORDS: OnceLock<Vec<ResponseRecord>> = OnceLock::new();
+    RECORDS.get_or_init(parse_response_records)
+}
+
+fn parse_response_records() -> Vec<ResponseRecord> {
     let mut out = Vec::new();
     for source in RESPONSE_FILES {
         let tree = parse_lino(source);
@@ -50,12 +61,13 @@ pub fn multilingual_responses() -> Vec<ResponseRecord> {
 /// the seed has no matching record.
 #[must_use]
 pub fn response_for(intent: &str, language: &str) -> Option<String> {
-    for record in multilingual_responses() {
-        if record.intent == intent && record.language == language {
-            return Some(record.text);
-        }
-    }
-    None
+    response_record(intent, language).map(|record| record.text.clone())
+}
+
+fn response_record(intent: &str, language: &str) -> Option<&'static ResponseRecord> {
+    response_records()
+        .iter()
+        .find(|record| record.intent == intent && record.language == language)
 }
 
 /// Look up a localized response and select one of its declared variants with
@@ -65,24 +77,21 @@ pub fn response_for(intent: &str, language: &str) -> Option<String> {
 /// phrasings are not collapsed to one canned answer.
 #[must_use]
 pub fn response_variant_for(intent: &str, language: &str, prompt: &str) -> Option<String> {
-    multilingual_responses()
-        .into_iter()
-        .find(|record| record.intent == intent && record.language == language)
-        .map(|record| {
-            if record.variants.is_empty() {
-                return record.text;
-            }
-            let hash = prompt
-                .trim()
-                .as_bytes()
-                .iter()
-                .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
-                    (hash ^ u64::from(*byte)).wrapping_mul(0x0000_0100_0000_01b3)
-                });
-            let variant_count = u64::try_from(record.variants.len()).unwrap_or(u64::MAX);
-            let index = usize::try_from(hash % variant_count).unwrap_or_default();
-            record.variants[index].clone()
-        })
+    response_record(intent, language).map(|record| {
+        if record.variants.is_empty() {
+            return record.text.clone();
+        }
+        let hash = prompt
+            .trim()
+            .as_bytes()
+            .iter()
+            .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+                (hash ^ u64::from(*byte)).wrapping_mul(0x0000_0100_0000_01b3)
+            });
+        let variant_count = u64::try_from(record.variants.len()).unwrap_or(u64::MAX);
+        let index = usize::try_from(hash % variant_count).unwrap_or_default();
+        record.variants[index].clone()
+    })
 }
 
 /// Look up one localized response and fill its `{name}` slots in one pass.

@@ -195,6 +195,8 @@ roles
     kind predicate
   code_style_obligation
     kind meaning
+  coding-mean-absolute-deviation
+    kind predicate
   coding-source-artifact-kind
     kind meaning
   coding-source-authoring-contract-missing
