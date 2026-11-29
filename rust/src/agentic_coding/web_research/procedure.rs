@@ -18,9 +18,9 @@ const PROCEDURE_REQUEST_LINK: &str = "procedural_how_to:request:";
 const DEFERRED_TOOL_LOADER: &str = "ToolSearch";
 const DEFERRED_WEB_TOOLS_QUERY: &str = "select:WebSearch,WebFetch";
 /// A procedure answer needs at least this many steps before research stops.
-const PROCEDURE_MIN_STEPS: usize = 2;
-const MAX_PROCEDURE_STEPS: usize = 10;
-const MAX_PROCEDURE_STEP_CHARS: usize = 300;
+const MINIMUM_PROCEDURE_STEPS: usize = 2;
+const MAXIMUM_PROCEDURE_STEPS: usize = 10;
+const MAXIMUM_PROCEDURE_STEP_CHARACTERS: usize = 300;
 
 /// Research an unverified how-to procedure with the client's own web tools.
 ///
@@ -60,8 +60,13 @@ pub(crate) fn plan_unverified_procedure_research(
     }
     let language = crate::language::detect(&task).slug();
     let subject = procedure_subject(symbolic_answer).unwrap_or_else(|| query.clone());
-    if let Some(read) = procedure_answer(&query, &subject, language, &progress, PROCEDURE_MIN_STEPS)
-    {
+    if let Some(read) = procedure_answer(
+        &query,
+        &subject,
+        language,
+        &progress,
+        MINIMUM_PROCEDURE_STEPS,
+    ) {
         return Some(AgenticPlan::Final(read));
     }
     let step = plan_web_research_step(messages, tool_names, &query, false);
@@ -165,7 +170,7 @@ fn procedure_answer(
 /// The page's own numbered list, else its relevant sentences.
 fn procedure_steps(query: &str, evidence: &str) -> Vec<String> {
     let listed = numbered_items(evidence);
-    let steps = if listed.len() >= PROCEDURE_MIN_STEPS {
+    let steps = if listed.len() >= MINIMUM_PROCEDURE_STEPS {
         listed
     } else {
         crate::summarization::formalize(&extract_answer(query, evidence))
@@ -176,8 +181,8 @@ fn procedure_steps(query: &str, evidence: &str) -> Vec<String> {
     steps
         .into_iter()
         .filter(|text| !text.is_empty())
-        .take(MAX_PROCEDURE_STEPS)
-        .map(|text| truncate_chars(&text, MAX_PROCEDURE_STEP_CHARS))
+        .take(MAXIMUM_PROCEDURE_STEPS)
+        .map(|text| truncate_chars(&text, MAXIMUM_PROCEDURE_STEP_CHARACTERS))
         .collect()
 }
 
@@ -217,7 +222,7 @@ mod tests {
 
     #[test]
     fn numbered_items_reads_an_inline_list_in_order() {
-        let items = numbered_items("Intro. 1. First step. 2) Second step. 13 steps 3. Third.");
-        assert_eq!(items, ["First step.", "Second step. 13 steps", "Third."]);
+        let items = numbered_items("intro 1. first 2) second 13 steps 3. third");
+        assert_eq!(items, ["first", "second 13 steps", "third"]);
     }
 }

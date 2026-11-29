@@ -59,7 +59,7 @@ test.describe('Issue #485 multilingual elided procedural how-to', () => {
     await expect(body).not.toContainText('Я пока не знаю');
     await expect(assistantMessage).toContainText('procedural_how_to:action:connect');
     await expect(assistantMessage).toContainText(
-      'web_search:request:how to подключить mysql к node js',
+      'web_search:request:как подключить mysql к node js',
     );
   });
 });

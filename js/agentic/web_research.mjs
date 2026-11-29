@@ -377,7 +377,7 @@ export function planUnverifiedProcedureResearch(messages, toolNames, symbolicAns
   if (failure && failure.capability === Capability.Search) return null;
   const language = detect(task);
   const subject = procedureSubject(symbolicAnswer) ?? query;
-  const read = procedureAnswer(query, subject, language, progress, PROCEDURE_MIN_STEPS);
+  const read = procedureAnswer(query, subject, language, progress, MINIMUM_PROCEDURE_STEPS);
   if (read !== null) return finalAnswer(read);
   const step = planWebResearchStep(messages, toolNames, query, false);
   if (step?.kind !== 'final') return step;
@@ -388,9 +388,9 @@ export function planUnverifiedProcedureResearch(messages, toolNames, symbolicAns
 }
 
 /** A procedure answer needs at least this many steps before research stops. */
-const PROCEDURE_MIN_STEPS = 2;
-const MAX_PROCEDURE_STEPS = 10;
-const MAX_PROCEDURE_STEP_CHARS = 300;
+const MINIMUM_PROCEDURE_STEPS = 2;
+const MAXIMUM_PROCEDURE_STEPS = 10;
+const MAXIMUM_PROCEDURE_STEP_CHARACTERS = 300;
 const PROCEDURE_REQUEST_LINK = 'procedural_how_to:request:';
 
 /** Mirrors `fn procedure_subject`: the task the solver itself recognised. */
@@ -420,11 +420,11 @@ function procedureAnswer(query, subject, language, progress, minimum) {
 /** Mirrors `fn procedure_steps`: the page's own numbered list, else its relevant sentences. */
 function procedureSteps(query, evidence) {
   const listed = numberedItems(evidence);
-  const steps = listed.length >= PROCEDURE_MIN_STEPS
+  const steps = listed.length >= MINIMUM_PROCEDURE_STEPS
     ? listed
     : formalize(extractAnswer(query, evidence)).map(statement => trim(statement.text));
-  return steps.filter(Boolean).slice(0, MAX_PROCEDURE_STEPS)
-    .map(text => truncateChars(text, MAX_PROCEDURE_STEP_CHARS));
+  return steps.filter(Boolean).slice(0, MAXIMUM_PROCEDURE_STEPS)
+    .map(text => truncateChars(text, MAXIMUM_PROCEDURE_STEP_CHARACTERS));
 }
 
 const LIST_MARKER = /(^|\s)(\d{1,2})[.)]\s+/gu;

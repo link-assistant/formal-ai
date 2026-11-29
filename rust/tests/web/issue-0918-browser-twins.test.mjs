@@ -274,7 +274,7 @@ test("an unverified procedural answer uses localized wording and retains source 
   assert.ok(docker.evidence.includes("web_search:request:docker install official documentation"));
   const russian = await procedure("как установить docker", "ru", { externalServiceWikihow: false });
   assert.equal(russian.content, "Не удалось найти проверенные инструкции по запросу «установить docker». Если у вас есть ссылка на руководство, пришлите её.");
-  assert.equal(russian.query, "how to установить docker");
+  assert.equal(russian.query, "как установить docker", "the search is worded in the dialog language (issue #1654)");
 });
 
 test("a task text with braces is never re-filled", async () => {

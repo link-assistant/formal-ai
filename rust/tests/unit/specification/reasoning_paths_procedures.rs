@@ -250,7 +250,10 @@ fn telegraphic_install_prompts_use_official_docs_procedure_plan() {
                 "web_search:request:{} install official documentation",
                 case.object_fragment
             ),
-            &format!("web_search:request:how to {}", case.task_fragment),
+            &format!(
+                "web_search:request:{}",
+                localized_how_to_query(case.language, case.task_fragment)
+            ),
             "procedural_how_to:source_gate:official_documentation_first",
         ] {
             assert!(
@@ -361,7 +364,10 @@ fn elided_how_connect_requests_cover_supported_languages() {
             &format!("procedural_how_to:request:{}", case.task_fragment),
             "procedural_how_to:action:connect",
             &format!("procedural_how_to:object:{}", case.object_fragment),
-            &format!("web_search:request:how to {}", case.task_fragment),
+            &format!(
+                "web_search:request:{}",
+                localized_how_to_query(case.language, case.task_fragment)
+            ),
         ] {
             assert!(
                 has_evidence(&response, expected),
@@ -775,5 +781,17 @@ fn procedural_elaboration_followup_covers_many_topics() {
             case.how_to,
             follow_up.evidence_links,
         );
+    }
+}
+
+/// The procedure search as the solver words it in each dialog language
+/// (issue #1654): a Russian task is searched as "как ...", not "how to ...".
+fn localized_how_to_query(language: &str, task: &str) -> String {
+    match language {
+        "ru" => format!("как {task}"),
+        "hi" => format!("कैसे {task}"),
+        "zh" => format!("如何{task}"),
+        "es" => format!("cómo {task}"),
+        _ => format!("how to {task}"),
     }
 }

@@ -360,9 +360,7 @@ impl<T: SourceTransport> CachedSourceClient<T> {
             let message = error.to_string();
             // The per-capture size bound protects the answer itself, not the
             // disk, so an oversized body stays a refusal.
-            if message.contains("source_cache_capture_budget_exceeded")
-                || message.contains("source_cache_policy_invalid")
-            {
+            if cache_budget::refuses_capture(&message) {
                 return Err(error);
             }
             crate::dialog_log::structured_log::event(

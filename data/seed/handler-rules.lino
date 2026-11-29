@@ -442,6 +442,10 @@ handler-rules
     scoped-method-markers-zh ("快速" "紧急" "便秘" "医疗" "治疗" "保养" "预防")
     scoped-method-markers-es ("rápid" "urgent" "estreñ" "médic" "medic" "tratam" "cuid" "manteni" "prevenc")
     fallback-query "how to {task}"
+    fallback-query-ru "как {task}"
+    fallback-query-hi "कैसे {task}"
+    fallback-query-zh "如何{task}"
+    fallback-query-es "cómo {task}"
     install-query "{target} install official documentation"
   table "procedure-nominal-title-namespaces"
     row "wikibooks" ("102" "Cookbook")
