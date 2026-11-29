@@ -346,6 +346,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           AUTOMATION_LAYER: default
           FORMAL_AI_INSTALL_GRANT: workspace
+          FORMAL_AI_ATTEMPT_IDENTITY: ${{ needs.build.outputs.attempt_identity }}
           FORMAL_AI_DRAFT_BINARY: ${{ runner.temp }}/formal-ai-binary/formal-ai
           FORMAL_AI_DRAFT_SOURCE_SHA: ${{ needs.build.outputs.source_sha }}
           FORMAL_AI_DRAFT_MODE: live-current

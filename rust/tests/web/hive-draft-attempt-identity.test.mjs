@@ -160,7 +160,8 @@ test('both issue-open jobs carry the identity and verify it around the shared Hi
   assert.ok(custody > 0 && custody < attempt && attempt < serving);
   assert.match(draft.body, /FORMAL_AI_DRAFT_SOURCE_SHA: \$\{\{ needs.build.outputs.source_sha \}\}/);
   assert.match(draft.body, /FORMAL_AI_DRAFT_MODE: live-current/);
-  assert.match(draft.body, /FORMAL_AI_ATTEMPT_IDENTITY: \$\{\{ needs.build.outputs.attempt_identity \}\}/);
+  const launcher = draft.body.slice(attempt, draft.body.indexOf('id: serving'));
+  assert.match(launcher, /FORMAL_AI_ATTEMPT_IDENTITY: \$\{\{ needs.build.outputs.attempt_identity \}\}/);
   assert.match(draft.body, /steps.serving.outputs.attempt_outcome != 'identity-mismatch'/);
   assert.match(draft.body, /Download the exact-main binary once[\s\S]*?continue-on-error: true/);
   assert.match(draft.body, /DRAFT_ATTEMPT_OUTCOME: \$\{\{ steps.custody.outputs.attempt_outcome/);
