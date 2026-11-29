@@ -1,0 +1,60 @@
+entry
+  license
+    name "CC BY-SA 3.0"
+    url "https://creativecommons.org/licenses/by-sa/3.0"
+  meanings
+    entry
+      antonyms (receive)
+      definitions
+        entry
+          definition "An act of putting the ball or shuttlecock in play in various games."
+          example "Whose serve is it?"
+        entry
+          definition "A portion of food or drink, a serving."
+      partOfSpeech noun
+      synonyms (service serving)
+    entry
+      definitions
+        entry
+          definition "(personal) To provide a service (or, by extension, a product, especially food or drink)."
+        entry
+          definition "To treat (someone) in a given manner."
+        entry
+          definition "To be suitor to; to be the lover of."
+        entry
+          definition "To be effective."
+        entry
+          definition "To deliver a document."
+        entry
+          definition "To lead off with the first delivery over the net in tennis, volleyball, ping pong, badminton etc."
+        entry
+          definition "To copulate with (of male animals); to cover."
+        entry
+          definition "To be in military service."
+        entry
+          definition "To work, to operate (a weapon)."
+        entry
+          definition "To work through (a given period of time in prison, a sentence)."
+        entry
+          definition "To wind spun yarn etc. tightly around (a rope or cable, etc.) so as to protect it from chafing or from the weather."
+        entry
+          definition "To perform (a public obligation)."
+          example "I've received a summons for jury duty. It says I serve one day or one trial."
+        entry
+          definition "To provide crack cocaine (to), usually by selling, dealing, or distributing."
+      partOfSpeech verb
+      synonyms (attend bestand "wait on")
+  phonetic "/sɜːvz/"
+  phonetics
+    entry
+      audio ""
+      text "/sɜːvz/"
+    entry
+      audio "https://api.dictionaryapi.dev/media/pronunciations/en/serves-us.mp3"
+      license
+        name "BY-SA 3.0"
+        url "https://creativecommons.org/licenses/by-sa/3.0"
+      sourceUrl "https://commons.wikimedia.org/w/index.php?curid=2651486"
+      text "/sɝvz/"
+  sourceUrls ("https://en.wiktionary.org/wiki/serve" "https://en.wiktionary.org/wiki/serves")
+  word serves

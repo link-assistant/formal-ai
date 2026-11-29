@@ -1,0 +1,92 @@
+entry
+  license
+    name "CC BY-SA 3.0"
+    url "https://creativecommons.org/licenses/by-sa/3.0"
+  meanings
+    entry
+      definitions
+        entry
+          definition "A federal government officer or official, especially FBI, CIA, NSA, ATF, and DEA agents."
+          example "That corrupt fed was caught taking bribes from a mobster!"
+        entry
+          definition "A police officer."
+      partOfSpeech noun
+  phonetic "/fɛd/"
+  phonetics
+    entry
+      audio "https://api.dictionaryapi.dev/media/pronunciations/en/fed-us.mp3"
+      license
+        name "BY-SA 3.0"
+        url "https://creativecommons.org/licenses/by-sa/3.0"
+      sourceUrl "https://commons.wikimedia.org/w/index.php?curid=2100424"
+      text "/fɛd/"
+  sourceUrls ("https://en.wiktionary.org/wiki/fed")
+  word fed
+entry
+  license
+    name "CC BY-SA 3.0"
+    url "https://creativecommons.org/licenses/by-sa/3.0"
+  meanings
+    entry
+      definitions
+        entry
+          definition "A “federation” in which powerlifters organize to compete."
+      partOfSpeech noun
+  phonetic "/fɛd/"
+  phonetics
+    entry
+      audio "https://api.dictionaryapi.dev/media/pronunciations/en/fed-us.mp3"
+      license
+        name "BY-SA 3.0"
+        url "https://creativecommons.org/licenses/by-sa/3.0"
+      sourceUrl "https://commons.wikimedia.org/w/index.php?curid=2100424"
+      text "/fɛd/"
+  sourceUrls ("https://en.wiktionary.org/wiki/fed")
+  word fed
+entry
+  license
+    name "CC BY-SA 3.0"
+    url "https://creativecommons.org/licenses/by-sa/3.0"
+  meanings
+    entry
+      definitions
+        entry
+          definition "(ditransitive) To give (someone or something) food to eat."
+          example "Feed the dog every evening."
+        entry
+          definition "To eat (usually of animals)."
+          example "Spiders feed on gnats and flies."
+        entry
+          definition "To give (someone or something) to (someone or something else) as food."
+          example "Feed the fish to the dolphins."
+        entry
+          definition "To give to a machine to be processed."
+          example "Feed the paper gently into the document shredder."
+        entry
+          definition "To satisfy, gratify, or minister to (a sense, taste, desire, etc.)."
+        entry
+          definition "To supply with something."
+          example "Springs feed ponds with water."
+        entry
+          definition "To graze; to cause to be cropped by feeding, as herbage by cattle."
+          example "If grain is too forward in autumn, feed it with sheep."
+        entry
+          definition "To pass to."
+        entry
+          definition "(of a phonological rule) To create the environment where another phonological rule can apply; to be applied before another rule."
+          example "Nasalization feeds raising."
+        entry
+          definition "(of a syntactic rule) To create the syntactic environment in which another syntactic rule is applied; to be applied before another syntactic rule."
+      partOfSpeech verb
+      synonyms (nourish)
+  phonetic "/fɛd/"
+  phonetics
+    entry
+      audio "https://api.dictionaryapi.dev/media/pronunciations/en/fed-us.mp3"
+      license
+        name "BY-SA 3.0"
+        url "https://creativecommons.org/licenses/by-sa/3.0"
+      sourceUrl "https://commons.wikimedia.org/w/index.php?curid=2100424"
+      text "/fɛd/"
+  sourceUrls ("https://en.wiktionary.org/wiki/fed" "https://en.wiktionary.org/wiki/feed")
+  word fed

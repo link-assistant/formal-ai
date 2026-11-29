@@ -56,8 +56,8 @@ test('every recorded regression is complete and unique', () => {
     assert.match(entry['main-run'] ?? '', /^\d{11}$/u, `${entry.id}: a GitHub Actions run id`);
     for (const field of ['introduced-by', 'failed', 'check', 'marker']) assert.ok(entry[field], `${entry.id}: ${field}`);
     assert.ok(KINDS.has(entry.kind), `${entry.id}: kind ${entry.kind}`);
-    // Only the focused native check names a workflow, and it must.
-    assert.equal(entry.workflow !== undefined, entry.kind === 'focused-native', `${entry.id}: workflow`);
+    if (entry.kind === 'focused-native') assert.ok(entry.workflow, `${entry.id}: workflow`);
+    if (entry.kind === 'javascript-twin') assert.equal(entry.workflow, undefined, `${entry.id}: workflow`);
   }
 });
 
@@ -69,6 +69,10 @@ test('each check exists, runs before merge and still carries the replay', () => 
     assert.ok(read(entry.check).includes(entry.marker), `${entry.id}: ${entry.check} still carries ${JSON.stringify(entry.marker)}`);
     if (entry.workflow !== undefined) {
       assert.ok(existsSync(join(ROOT, entry.workflow)), `${entry.id}: ${entry.workflow} exists`);
+      if (entry.kind === 'workflow-policy') {
+        assert.ok(read(entry.check).includes(entry.workflow), `${entry.id}: replay is bound to ${entry.workflow}`);
+        continue;
+      }
       // release.yml calls the reusable native check on pull requests (and only off main).
       assert.equal(nativeJob.uses, `./${entry.workflow}`, `${entry.id}: release.yml calls ${entry.workflow}`);
       assert.ok(nativeJob.needs.includes('fast-pr-lint'));

@@ -31,7 +31,7 @@ contract_targets=(
 # Validate before invoking Cargo so misspelled matrix groups cannot replay all tests.
 group="${1:-all}"
 if [[ "$#" -gt 1 ]]; then
-  echo 'Usage: ci-native-regressions.sh [all|core|coding|coding-1|coding-2|reasoning|reasoning-1|reasoning-2|hive|hive-1|hive-2|hive-3|hive-4|benchmarks|interfaces]' >&2
+  echo 'Usage: ci-native-regressions.sh [all|core|coding|coding-1|coding-2|reasoning|reasoning-1|reasoning-2|operational-1|operational-2|operational-3|hive|hive-1|hive-2|hive-3|hive-4|benchmarks|interfaces]' >&2
   exit 2
 fi
 case "$group" in
@@ -40,22 +40,23 @@ case "$group" in
     core_targets=()
     for ((index=0; index<${#contract_targets[@]}; index+=2)); do
       target="${contract_targets[index+1]}"
-      if [[ "$target" != coding_contracts && "$target" != reasoning_contracts ]]; then
+      if [[ "$target" != coding_contracts && "$target" != reasoning_contracts && "$target" != operational_contracts ]]; then
         core_targets+=(--test "$target")
       fi
     done
     cargo test --manifest-path rust/Cargo.toml --locked --no-fail-fast "${core_targets[@]}" -- --test-threads=1 --nocapture
     exit "$?"
     ;;
-  hive-1|hive-2|hive-3|hive-4|reasoning-1|reasoning-2|coding-1|coding-2)
+  hive-1|hive-2|hive-3|hive-4|reasoning-1|reasoning-2|coding-1|coding-2|operational-1|operational-2|operational-3)
     # Whole-family clocks expired after successful cases in runs 44652802985
     # (Hive) and 44775337494 (reasoning). Plan the actual compiled listing
     # using those sequential observations, keeping every original test once.
     family="${group%-*}"
     target=reasoning_contracts
-    if [[ "$family" == coding ]]; then
-      target=coding_contracts
+    if [[ "$family" == coding || "$family" == operational ]]; then
+      target="${family}_contracts"
       shard_count=2
+      if [[ "$family" == operational ]]; then shard_count=3; fi
       listing="$(native_cargo test --manifest-path rust/Cargo.toml --locked --no-fail-fast \
         --test "$target" -- --list --format terse)"
     elif [[ "$family" == hive ]]; then
@@ -73,7 +74,7 @@ case "$group" in
       valid=false
       if [[ "$family" == hive ]]; then
         [[ "$name" == issue_1133_hive_mind_three_runs::* ]] && valid=true
-      elif [[ "$family" == coding ]]; then
+      elif [[ "$family" == coding || "$family" == operational ]]; then
         [[ "$name" =~ ^([[:alnum:]_]+::)+[[:alnum:]_]+$ ]] && valid=true
       elif [[ "$name" =~ ^([[:alnum:]_]+::)+[[:alnum:]_]+$ &&
         "$name" != benchmarks::* && "$name" != issue_1133_hive_mind_three_runs::* ]]; then

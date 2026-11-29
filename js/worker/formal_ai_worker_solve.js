@@ -130,8 +130,11 @@ async function solveImpl(prompt, history, prefs, userContext = {}, memory = [], 
   steps.push({ step: "meta_reason", detail: `${meta.goal} ${meta.status}`, derivation: meta.derivationLino });
   // A bare imperative after earlier turns refines their artifact: it never takes the turn ahead of the handlers.
   if (meta.status === "solved" && (meta.program || meta.subgoals) && !(meta.imperative && history?.length) && !isTargetlessProgramModification(normalized) && !(matchingCoreferencePronoun(normalizePrompt(textTransformCommandHead(prompt))) && nearestCoreferenceAntecedent(history))) {
-    events.push("handler:meta_reasoner");
-    return finalize(events, steps, toolCalls, solverMetaProjection(metaAnswer(meta)), formalizationContext);
+    const derived = solverMetaProjection(metaAnswer(meta));
+    if (derived) {
+      events.push("handler:meta_reasoner");
+      return finalize(events, steps, toolCalls, derived, formalizationContext);
+    }
   }
 
   // Issue #661 (R384): before any contextual handler can replay a language directive, warn when the prompt

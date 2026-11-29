@@ -82,8 +82,11 @@ describe('issue #1558 references in the recorded issue texts', () => {
     const session = await runSession(entry, 1485, ROOT);
     const report = settled(session);
     assert.deepEqual(reads(session, ROOT), ['scripts/hive-delivery-attempt.mjs']);
-    assert.equal(report.reason, 'EvidenceCollected');
+    assert.equal(report.reason, 'UnresolvedReferences');
     assert.equal(report.observations[0].reference, 'hive-delivery-attempt.mjs');
+    assert.equal(report.unresolved.length, 4);
+    assert.ok(report.unresolved.every(row => row.kind === 'related' && row.reason === 'FetchFailed'
+      && row.target.startsWith('https://github.com/link-assistant/formal-ai/actions/runs/40668396305')));
   });
 
   test('1487: `text_formalization.mjs` is read at js/agentic/crate/', async () => {
@@ -176,11 +179,15 @@ describe('issue #1558 a failed read changes the next action', () => {
 
   test('an external reference does not stop the session: the repository file is still read', async () => {
     await inWorkspace({ 'src/app.mjs': 'export default 1;\n' }, async root => {
-      const issueTextValue = 'Port\n\nPort [draft.mjs](https://github.com/other/upstream/blob/abc123/scripts/draft.mjs) into src/app.mjs.\n\n__formal_ai_exit=0\n';
+      const url = 'https://github.com/other/upstream/blob/abc123/scripts/draft.mjs';
+      const issueTextValue = `Port\n\nPort [draft.mjs](${url}) into src/app.mjs.\n\n__formal_ai_exit=0\n`;
       const session = await runSession(entry, 10, root, { issueText: issueTextValue, repository: 'example/project' });
       const report = settled(session);
       assert.deepEqual(reads(session, root), ['src/app.mjs']);
-      assert.deepEqual(report.unresolved, [{ reference: 'draft.mjs', target: 'scripts/draft.mjs', reason: 'OutsideRepository', repository: 'other/upstream' }]);
+      assert.deepEqual(report.unresolved, [
+        { reference: 'draft.mjs', target: 'scripts/draft.mjs', reason: 'OutsideRepository', repository: 'other/upstream' },
+        { reference: url, target: url, kind: 'related', reason: 'FetchFailed' }
+      ]);
     });
   });
 });

@@ -12,6 +12,28 @@ import {currentWorkflowMinutes,wallClockBudget} from '../../../scripts/lib/ci-wa
 import { workflowJobs } from '../../../scripts/lib/ci-speed-workflows.mjs';
 const root = resolve(import.meta.dirname, '../../..');
 const scripts = join(root, 'experiments/issue_1028_agent_cli_ladder');
+
+test('hosted legs share a stable compiler path and refuse an existing stage', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'formal-ai-ladder-stage-'));
+  try {
+    const source = readFileSync(join(scripts, 'run.sh'), 'utf8');
+    const stage = source.slice(source.indexOf('if [[ "${GITHUB_ACTIONS:-}"'), source.indexOf('WORK="$STAGE/work"'));
+    assert(stage.startsWith('if [['));
+    const allocate = hosted => spawnSync('bash', ['-euc', stage + 'printf "%s\\n" "$STAGE"'], {
+      encoding: 'utf8', env: {...process.env, TMPDIR: folder, RUNNER_TEMP: folder, GITHUB_ACTIONS: hosted},
+    });
+    const hosted = allocate('true');
+    assert.equal(hosted.status, 0, hosted.stderr);
+    assert.equal(hosted.stdout.trim(), join(folder, 'formal-ai-agent-ladder'));
+    assert.notEqual(allocate('true').status, 0);
+    const local = [allocate('false'), allocate('false')];
+    for (const result of local) assert.equal(result.status, 0, result.stderr);
+    assert.notEqual(local[0].stdout, local[1].stdout);
+  } finally {
+    rmSync(folder, {recursive: true, force: true});
+  }
+});
+
 function python(name, args = [], input) {
   return spawnSync('python3', [join(scripts, name), ...args], { encoding: 'utf8', input, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1',
     LADDER_SOURCE_COMMIT: 'a'.repeat(40), LADDER_SOURCE_TREE: 'b'.repeat(40) } });
@@ -192,6 +214,25 @@ function expressionValue(template, context) {
   return template.replace(/\$\{\{([\s\S]*?)\}\}/g, (_, expression) =>
     Function('inputs', 'github', 'runner', 'steps', `return (${expression});`)(context.inputs, context.github, context.runner, context.steps));
 }
+
+test('scheduled and explicitly dispatched ladder builds require the default branch', () => {
+  const source = readFileSync(join(root, '.github/workflows/issue-1028-agent-ladder.yml'), 'utf8');
+  const workflow = YAML.parse(source);
+  const allowed = (event, ref, mode = 'checks') => expressionValue(workflow.jobs.plan.if, {
+    inputs: { mode }, github: { event_name: event, ref, event: {} }
+  });
+  const branch = 'refs/heads/benchmark-candidate';
+  assert.equal(allowed('workflow_dispatch', branch, 'benchmark'), 'false');
+  assert.equal(allowed('workflow_dispatch', 'refs/heads/main', 'benchmark'), 'true');
+  assert.equal(allowed('workflow_dispatch', 'refs/heads/main'), 'false');
+  assert.equal(allowed('workflow_dispatch', branch), 'false');
+  assert.equal(allowed('schedule', 'refs/heads/main'), 'true');
+  assert.equal(allowed('schedule', branch), 'false');
+  assert.equal(allowed('pull_request', branch, 'benchmark'), 'false');
+  assert.equal(allowed('pull_request_target', 'refs/heads/main', 'benchmark'), 'false');
+  assert.deepEqual(workflow.permissions, { contents: 'read' });
+});
+
 function ladderCheck(job, inputs) {
   const workflow = readFileSync(join(root, '.github/workflows/issue-1028-agent-ladder.yml'), 'utf8');
   const body = workflowJobs(workflow).find(candidate => candidate.id === job).body;

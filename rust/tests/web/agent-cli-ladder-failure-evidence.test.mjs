@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import YAML from 'yaml';
 import {referenceEntry,PRIMITIVES} from '../../../experiments/agent_cli_e2e/issue-707-reference.mjs';
 const runner=process.env.LADDER_RUNNER_SOURCE??new URL('../../../experiments/issue_1028_agent_cli_ladder/run.sh',import.meta.url);
 const source=fs.readFileSync(runner,'utf8');
@@ -91,6 +92,48 @@ test('the ladder deadline leaves the in-progress native verifier evidence in the
 // landed. They live here, not in a new file, because the hosted JavaScript
 // capacity cohort pins the set of rust/tests/web owners.
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
+
+test('issue #1656: the hosted client-execution report receives its persisted observations', async () => {
+  const workflow = YAML.parse(fs.readFileSync(path.join(root, '.github/workflows/agent-cli-e2e.yml'), 'utf8'));
+  const scenario = Object.values(workflow.jobs).flatMap(job => job.steps ?? [])
+    .find(step => step.env?.EXPECT_FILE === 'client-execution-learning-report.lino');
+  assert.ok(scenario);
+
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'execution-learning-'));
+  try {
+    const fixture = 'data/meta/issue-716-execution-learning.lino';
+    const harness = 'experiments/agent_cli_e2e/run_agent_cli.sh';
+    for (const file of [fixture, harness]) fs.mkdirSync(path.join(temp, path.dirname(file)), {recursive: true});
+    fs.copyFileSync(path.join(root, fixture), path.join(temp, fixture));
+    fs.writeFileSync(path.join(temp, harness), '#!/usr/bin/env bash\nprintf "%s" "$TASK"\n', {mode: 0o700});
+
+    const run = spawnSync('bash', ['-ec', scenario.run], {
+      cwd: temp, env: {...process.env, TASK: scenario.env.TASK}, encoding: 'utf8',
+    });
+    assert.equal(run.status, 0, run.stderr);
+    const {WorkerHost} = await import('../../../js/server/worker-host.mjs');
+    const {ensureNodeHost} = await import('../../../js/server/node-host-install.mjs');
+    await ensureNodeHost({worker: new WorkerHost()}, {sourceUsageRustGrammar: false});
+    const {route, planReportStep} = await import('../../../js/agentic/learning_report.mjs');
+    const report = route(scenario.env.TASK);
+    assert.equal(report.path, scenario.env.EXPECT_FILE);
+    assert.equal(planReportStep(report, scenario.env.TASK, [], ['write']).kind, 'final');
+    const plan = planReportStep(report, run.stdout, [], ['write']);
+    assert.equal(plan.kind, 'tool_calls', JSON.stringify(plan));
+    const written = JSON.parse(plan.calls[0].arguments);
+    assert.equal(written.path, scenario.env.EXPECT_FILE);
+    assert.ok(written.content.includes(scenario.env.EXPECT_TEXT));
+    assert.match(written.content, /^  decision "awaiting_human_review"$/mu);
+  } finally {
+    fs.rmSync(temp, {recursive: true, force: true});
+  }
+});
+
+test('issue #1656: only the matrix constraints case denies live reads', () => {
+  const source = fs.readFileSync(path.join(root, 'experiments/agentic_cli_matrix/run_leg.sh'), 'utf8');
+  assert.match(source, /^case_constraints\(\) \{\n  FORMAL_AI_NETWORK=denied matrix_start_stack constraints /mu);
+  assert.equal(source.match(/FORMAL_AI_NETWORK=denied/gu)?.length, 1);
+});
 
 // `computer-use --plan` and `computer-use --agent-mode` output for the first
 // held-out case, captured from the CI binary of 7f664bb80 and trimmed to the

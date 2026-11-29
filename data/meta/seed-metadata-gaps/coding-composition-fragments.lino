@@ -19,8 +19,6 @@ seed-metadata-gaps
     record "drop_whitespace"
   gap seed-metadata-gap-cb5859e4fae892a4
     record "first_matching_offset"
-  gap seed-metadata-gap-a283aa9b3622cebb
-    record "group_nesting_depths"
   gap seed-metadata-gap-3c89fe1bcc074230
     record "integer_add"
   gap seed-metadata-gap-b4d4fea6a08430fc

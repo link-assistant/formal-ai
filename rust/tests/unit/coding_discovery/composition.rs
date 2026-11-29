@@ -486,6 +486,9 @@ fn existing_collection_meanings_compose_into_held_out_programs() {
 
 #[test]
 fn held_out_grid_examples_select_the_supported_predecessor_relation() {
+    use formal_ai::agent::{AgentRunStatus, AgentWorkspace, AgentWorkspaceConfig};
+    use std::time::Duration;
+
     let outcome = compose(
         &spec(
             "least_weight_to_coordinate",
@@ -514,12 +517,26 @@ fn held_out_grid_examples_select_the_supported_predecessor_relation() {
             outcome.attempts
         )
     });
-    assert!(
-        selected.source.contains("lambda self, state_0, state_1"),
-        "the selected candidate is a general recursive-reduction IR: {}",
-        selected.source
+    let independent_examples = r#"
+assert least_weight_to_coordinate([[1, 20, 20], [20, 1, 20], [20, 20, 1]], 2, 2) == 3
+assert least_weight_to_coordinate([[3, 5, 1]], 0, 2) == 9
+assert least_weight_to_coordinate([[3], [5], [1]], 2, 0) == 9
+"#;
+    let config = AgentWorkspaceConfig {
+        time_budget: Duration::from_secs(5),
+        ..AgentWorkspaceConfig::default()
+    };
+    let mut workspace = AgentWorkspace::for_prompt("holdout grid predecessors", &config)
+        .expect("bounded workspace");
+    workspace.create_file(
+        "solution.py",
+        &format!("{}{independent_examples}", selected.source),
     );
-    assert!(selected.source.contains("(-1, -1)"));
+    workspace.run_command("python3 solution.py");
+    let run = workspace.finish();
+    let command = run.command_results.last().expect("Python command receipt");
+    assert_eq!(run.status, AgentRunStatus::Completed);
+    assert_eq!(command.status_code, Some(0), "{}", command.stderr);
     assert!(
         selected
             .source_urls

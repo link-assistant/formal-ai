@@ -28,7 +28,7 @@ use std::fs;
 
 use super::workflow_fixtures::ci_shell_files;
 use super::workflow_fixtures::workflow_job_names;
-use super::workflow_fixtures::{job_timeout, workflow_files};
+use super::workflow_fixtures::{job_block, job_timeout, workflow_files};
 
 /// The share of a job's cap that *everything budgeted inside it* may claim
 /// together. Same figure as `step_budgets_within_job_clocks::MAX_BUDGET_SHARE_PERCENT`, applied to
@@ -593,13 +593,14 @@ fn every_shared_branch_writer_pushes_through_the_retrying_helper() {
         }
     }
 
-    // The helper only earns that rule if the repository actually uses it.
+    // Weekly benchmark writes use an isolated branch and a checked PR.
     let benchmarks = repository_file(".github/workflows/external-benchmarks.yml");
+    let publisher = job_block(&benchmarks, "publish-ledger");
     assert!(
-        benchmarks.contains("scripts/push-to-shared-branch.sh origin \"${GITHUB_REF_NAME}\""),
-        "the scheduled benchmark ledger is the writer whose cron has no relationship to when a \
-         release lands, so it is the one most likely to lose the race; it should push through \
-         the helper"
+        publisher.contains("peter-evans/create-pull-request@")
+            && publisher.contains("branch: automation/external-benchmark-ledger")
+            && publisher.contains("ledger-pull-request=$PULL_REQUEST"),
+        "the scheduled benchmark ledger must be reviewed with an exact-base check"
     );
 }
 
@@ -612,13 +613,9 @@ fn every_shared_branch_writer_pushes_through_the_retrying_helper() {
 /// commit's verdict and the untested tree looks green.
 ///
 /// The cause is documented behaviour -- a push authenticated with the
-/// repository's `GITHUB_TOKEN` creates no workflow run -- and the weekly
-/// benchmark ledger is pushed with exactly that token. Neither remedy is safe
-/// (a PAT restores the recursion the rule prevents; `release.yml`'s
-/// `workflow_dispatch` publishes a release rather than validating a commit), so
-/// what this pins is the visibility: the audit exists, it runs weekly, its
-/// classification is gated per pull request, and the workflow that causes the
-/// gap says so where a reader will find it.
+/// repository's `GITHUB_TOKEN` creates no workflow run. The scheduled benchmark
+/// ledger now goes through a pull request. The release version writer still
+/// uses the workflow token. Verify the scheduled audit and its pre-merge tests.
 #[test]
 fn the_untested_default_branch_tip_is_audited_rather_than_left_invisible() {
     let audit = repository_file("scripts/check-head-pipeline-coverage.rs");
@@ -645,16 +642,10 @@ fn the_untested_default_branch_tip_is_audited_rather_than_left_invisible() {
         "the classification is the part a commit can break, so its tests run per pull request"
     );
 
-    // The cause is in one workflow, and that is where the explanation belongs:
-    // a maintainer reading the ledger push should not have to find this test.
-    let benchmarks = repository_file(".github/workflows/external-benchmarks.yml");
     assert!(
-        benchmarks.contains("will not create a new workflow"),
-        "the workflow whose push creates the gap should quote the documented reason"
-    );
-    assert!(
-        benchmarks.contains("scripts/check-head-pipeline-coverage.rs"),
-        "and should point at the audit that makes the gap visible"
+        workflow.contains("A push using GITHUB_TOKEN creates none")
+            && workflow.contains("generated release commit"),
+        "the scheduled audit must explain why a generated release head can have no direct run"
     );
 }
 

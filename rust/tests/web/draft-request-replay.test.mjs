@@ -17,6 +17,7 @@ import { workItemRecordOf } from '../../../js/agentic/work_item_report.mjs';
 import { completeOwnedSourceReadFrame } from '../../../js/agentic/tool_result.mjs';
 import { encodeDialogTyped } from '../../../js/logging/typed-codec.mjs';
 import { capturedReason, extractDraftReplay, requireDraftReplay, responseText } from '../../../scripts/lib/draft-replay.mjs';
+import { citedFetchAnswer } from './helpers/issue-1558-session.mjs';
 
 const root = new URL('../../../', import.meta.url).pathname;
 const directory = join(root, 'data/benchmarks/fixtures/draft-replays');
@@ -43,7 +44,9 @@ function repositoryFile(path) {
 }
 
 /** Deterministic tool results: tracked files for a name search, file text for a read. */
-function answer(tool, args) {
+function answer(tool, args, issueText) {
+  const fetch = citedFetchAnswer(tool, args, issueText);
+  if (fetch !== null) return fetch.content;
   if (tool === 'read') {
     const path = args.filePath ?? args.file_path ?? args.path;
     const file = repositoryFile(path);
@@ -53,7 +56,7 @@ function answer(tool, args) {
     const name = /^\*\*\/([^*/?[\]{}]+)$/u.exec(args.pattern ?? '')?.[1];
     return name ? trackedFiles().filter(path => basename(path) === name).join('\n') : '';
   }
-  return '';
+  assert.fail(`unemulated replay action ${tool} ${JSON.stringify(args)}`);
 }
 
 async function replay(fixture, steps = 24) {
@@ -67,7 +70,7 @@ async function replay(fixture, steps = 24) {
     transcript.push([call.tool, args]);
     const id = 'replay-' + step;
     messages.push({ role: 'assistant', content: '', tool_calls: [{ id, type: 'function', function: { name: call.tool, arguments: call.arguments } }] },
-      { role: 'tool', tool_call_id: id, name: call.tool, content: answer(call.tool, args) });
+      { role: 'tool', tool_call_id: id, name: call.tool, content: answer(call.tool, args, fixture.messages.at(-1).content) });
   }
   assert.fail('the replay did not end within ' + steps + ' steps: ' + JSON.stringify(transcript));
 }
@@ -100,7 +103,8 @@ for (const [name, fixture] of fixtures) {
       // Issue #1562: the work item only cites a Hello World repository; no
       // program is written, run or committed, and nothing is claimed done.
       for (const [tool, args] of transcript) {
-        assert.ok(['read', 'glob'].includes(tool), 'only the cited files are looked up: ' + tool + ' ' + JSON.stringify(args));
+        assert.ok(['read', 'glob'].includes(tool) || citedFetchAnswer(tool, args, fixture.messages.at(-1).content),
+          'only cited evidence is looked up: ' + tool + ' ' + JSON.stringify(args));
       }
       assert.doesNotMatch(String(plan.answer), /Created and verified/u);
       const title = fixture.messages.at(-1).content.split('\n', 1)[0];
@@ -130,4 +134,10 @@ test('the extractor keeps the final request verbatim and maps its captured reaso
   assert.throws(() => extractDraftReplay(unmapped, { issue: 7, mapping: map }), /UnmappedFailureFamily/);
   assert.throws(() => extractDraftReplay('', { issue: 7, mapping: map }), /DialogHasNoRequest/);
   assert.throws(() => requireDraftReplay({ ...fixture, messages: [] }), /DraftReplayMessages/);
+});
+
+test('localized reports preserve their related evidence failure reason', () => {
+  for (const reason of ['RelatedEvidenceUnread', 'ExternalEvidenceUnavailable']) {
+    assert.equal(capturedReason(`Work item summary\n${reason}`), reason);
+  }
 });

@@ -1,0 +1,100 @@
+[
+  {
+    "word": "final",
+    "phonetic": "/ˈfaɪ.nəl/",
+    "phonetics": [
+      {
+        "text": "/ˈfaɪ.nəl/",
+        "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/final-us.mp3",
+        "sourceUrl": "https://commons.wikimedia.org/w/index.php?curid=1669308",
+        "license": {
+          "name": "BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      }
+    ],
+    "meanings": [
+      {
+        "partOfSpeech": "noun",
+        "definitions": [
+          {
+            "definition": "A final examination; a test or examination given at the end of a term or class; the test that concludes a class.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "The last round, game or match in a contest, after which the winner is determined.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "A contest that narrows a field of contestants (finalists) to ranked positions, usually in numbered places (1st place/prize, 2nd place/prize, etc.) or a winner and numbered runners-up (1st runner-up, etc.).",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "The final part of a syllable, the combination of medial and rime in phonetics and phonology.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "The tonic or keynote of a Gregorian mode, and hence the final note of any conventional melody played in that mode.",
+            "synonyms": [],
+            "antonyms": []
+          }
+        ],
+        "synonyms": [],
+        "antonyms": []
+      },
+      {
+        "partOfSpeech": "adjective",
+        "definitions": [
+          {
+            "definition": "Last; ultimate.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "final solution;   the final day of a school term"
+          },
+          {
+            "definition": "Conclusive; decisive.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "a final judgment;   the battle of Waterloo brought the contest to a final issue"
+          },
+          {
+            "definition": "Respecting an end or object to be gained; respecting the purpose or ultimate end in view.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "(grammar) Expressing purpose; as in the term final clause.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "Word-final, occurring at the end of a word.",
+            "synonyms": [],
+            "antonyms": []
+          }
+        ],
+        "synonyms": [
+          "dernier",
+          "endly",
+          "terminal"
+        ],
+        "antonyms": [
+          "early",
+          "first",
+          "initial"
+        ]
+      }
+    ],
+    "license": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "sourceUrls": [
+      "https://en.wiktionary.org/wiki/final"
+    ]
+  }
+]

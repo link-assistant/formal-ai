@@ -195,7 +195,7 @@ refusal "import of names its module does not translate" 364
 refusal "JSDoc type {…}" 219
 refusal "import from '…'" 217
 refusal "null" 195
-refusal "arrow function" 142
+refusal "arrow function" 143
 refusal "type: unknown name (a sibling item or an import)" 124
 refusal "function value …" 113
 refusal "object without a $ tag" 102
@@ -228,8 +228,8 @@ refusal "for with const" 12
 refusal "namespace property …" 12
 refusal "method call .codePointAt()" 11
 refusal "object spread" 11
-refusal "array destructuring" 10
 refusal "method call .reduce()" 10
+refusal "array destructuring" 9
 refusal "assignment" 9
 refusal "destructured parameter" 9
 refusal "syntax: unterminated string literal" 9

@@ -295,13 +295,19 @@ fn unwrap_caller_request(
 }
 
 fn unquoted_marker_offsets(text: &str, marker: &str) -> Vec<usize> {
+    let mut markers = text.match_indices(marker).peekable();
+    if markers.peek().is_none() {
+        return Vec::new();
+    }
     let quoted = crate::normal_markov::quoted_segment_spans(text);
-    text.match_indices(marker)
+    let mut spans = quoted.iter().peekable();
+    markers
         .filter_map(|(start, _)| {
-            (!quoted
-                .iter()
-                .any(|span| start >= span.start && start < span.end))
-            .then_some(start)
+            while spans.next_if(|span| span.end <= start).is_some() {}
+            spans
+                .peek()
+                .is_none_or(|span| start < span.start)
+                .then_some(start)
         })
         .collect()
 }

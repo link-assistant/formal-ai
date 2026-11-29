@@ -159,16 +159,19 @@ test('a fetched English issue body is answered in English end to end', async () 
           content: '',
           tool_calls: [{ id, type: 'function', function: { name: call.tool, arguments: call.arguments } }],
         });
-        const receipt = call.tool === 'fetch_url' ? { content: body, is_error: false } : executeResult(directory, call);
+        const receipt = call.tool === 'fetch_url'
+          ? { content: JSON.parse(call.arguments).url === url ? body : 'Linked project context.', is_error: false }
+          : executeResult(directory, call);
         messages.push({ role: 'tool', tool_call_id: id, name: call.tool, ...receipt });
       }
     }
     assert.ok(final, 'the replay reaches a final answer');
     // Before the fix this answer opened with "Planificado, no ejecutado".
-    // Issue #1483: the body links only related pages, so the session ends with
-    // that narrower named gap rather than an unexecuted plan.
+    // Related pages can be read as evidence while every implementation
+    // requirement remains unverified.
     assert.match(final, /^Not completed: /u);
-    assert.match(final, /`RelatedEvidenceUnread`/u);
+    assert.match(final, /`EvidenceCollected`/u);
+    assert.match(final, /Requirements not yet verified/u);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

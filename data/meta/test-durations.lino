@@ -5,14 +5,13 @@ test_durations
   recorded 2026-10-08
   lower-bound-run 45636781871
   lower-bound "Issue #1639: entries renamed by the agentic_coding module move follow their tests, entries naming no listed test are dropped, and every test the main run 45636781871 reported running past 60 seconds weighs at least the time from its start to its result or to the shard budget. Those are lower bounds under 4-thread contention, not single-test timings; regenerate replaces them."
+  partition-note "Issue #1656: report_4031, report_4034 and report_4035 replace one combined cited-issue replay. Their initial weights provisionally spread the old aggregate across separate cases."
   unit seconds
   floor "Only tests at or above 1 second are recorded, at most 700; the rest weigh default-seconds each."
   default-seconds 0.092
   regenerate "node experiments/formal_ai_subagent/ci-durations.mjs --tests --write"
   test "agentic_coding::coding_research_production::canonical_native_production_route_handles_cold_held_out_typescript_and_reuses_without_writes"
     seconds 1055
-  test "agentic_coding::issue_1562_cited_programs::the_three_reports_write_run_and_commit_nothing_and_name_the_defect"
-    seconds 1025
   test "agentic_coding::issue_558_source_links::serialized_owned_source_shard_4"
     seconds 744
   test "agentic_coding::issue_1562_cited_programs::a_session_whose_only_written_file_is_named_by_no_obligation_commits_nothing"
@@ -39,8 +38,12 @@ test_durations
     seconds 401
   test "agentic_coding::issue_558_source_links::serialized_owned_source_shard_7"
     seconds 382
+  test "agentic_coding::issue_1562_cited_programs::report_4035_writes_runs_and_commits_nothing_and_names_its_defect"
+    seconds 375
   test "agentic_coding::work_item_report_outcome::hive_mind_sessions_read_a_repository_file_and_do_not_refuse_the_read"
     seconds 363
+  test "agentic_coding::issue_1562_cited_programs::report_4031_writes_runs_and_commits_nothing_and_names_its_defect"
+    seconds 350
   test "issue_1160_regular_prompt::the_restart_prompt_ignores_a_stray_kotlin_jar_commits_pushes_and_keeps_the_pull_request_ready"
     seconds 336
   test "seed::issue_1138_intent_phrase_migration::held_out_web_search_paraphrases_reach_the_canonical_search_answer"
@@ -49,6 +52,8 @@ test_durations
     seconds 327
   test "coding_discovery::multilingual::composition_from_sources_holds_in_five_languages"
     seconds 318.5
+  test "agentic_coding::issue_1562_cited_programs::report_4034_writes_runs_and_commits_nothing_and_names_its_defect"
+    seconds 300
   test "specification::benchmarks::issue_317_held_out_benchmark_variants_pass_by_derivation"
     seconds 298.9
   test "coding_discovery::composition_search::a_typed_lowering_without_an_oracle_stays_explicitly_unverified"

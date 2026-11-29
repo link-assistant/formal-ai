@@ -97,6 +97,14 @@ pub fn try_dispatch(
             {
                 return Some(record_method_answer(prompt, log, answer, "fact_lookup"));
             }
+            // A balance with all operands in the prompt is a calculator
+            // request, even when its unit is also a lookup capability.
+            if crate::calculation_word_problem::allocation_balance_expression(prompt).is_some()
+                && let Some(answer) =
+                    crate::solver_handlers::try_arithmetic_with_online(prompt, log, false)
+            {
+                return Some(record_method_answer(prompt, log, answer, "arithmetic"));
+            }
             if let Some(answer) =
                 try_capability_route(solver, prompt, history, &promoted_methods, log)
             {

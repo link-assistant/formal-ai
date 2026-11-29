@@ -16,45 +16,45 @@ round-trip-translation-ratchet
   source "scripts/measure-round-trip-translation.mjs"
   corpus "data/benchmarks/round-trip-translation/sentences.lino"
   sentences 320
-  sentence-survival 0.105
-  term-survival 0.436
+  sentence-survival 0.107
+  term-survival 0.444
   en-ru-sentence-survival 0.093
-  en-ru-term-survival 0.505
+  en-ru-term-survival 0.512
   en-hi-sentence-survival 0.093
-  en-hi-term-survival 0.448
+  en-hi-term-survival 0.452
   en-zh-sentence-survival 0.093
-  en-zh-term-survival 0.459
+  en-zh-term-survival 0.465
   en-es-sentence-survival 0.109
-  en-es-term-survival 0.505
+  en-es-term-survival 0.516
   ru-en-sentence-survival 0.125
-  ru-en-term-survival 0.363
+  ru-en-term-survival 0.375
   ru-hi-sentence-survival 0.109
-  ru-hi-term-survival 0.336
+  ru-hi-term-survival 0.344
   ru-zh-sentence-survival 0.125
-  ru-zh-term-survival 0.352
+  ru-zh-term-survival 0.359
   ru-es-sentence-survival 0.125
-  ru-es-term-survival 0.361
+  ru-es-term-survival 0.369
   hi-en-sentence-survival 0.093
-  hi-en-term-survival 0.384
-  hi-ru-sentence-survival 0.093
-  hi-ru-term-survival 0.401
-  hi-zh-sentence-survival 0.093
-  hi-zh-term-survival 0.392
+  hi-en-term-survival 0.396
+  hi-ru-sentence-survival 0.109
+  hi-ru-term-survival 0.412
+  hi-zh-sentence-survival 0.109
+  hi-zh-term-survival 0.402
   hi-es-sentence-survival 0.093
-  hi-es-term-survival 0.396
+  hi-es-term-survival 0.404
   zh-en-sentence-survival 0.109
-  zh-en-term-survival 0.5
+  zh-en-term-survival 0.508
   zh-ru-sentence-survival 0.109
-  zh-ru-term-survival 0.515
+  zh-ru-term-survival 0.52
   zh-hi-sentence-survival 0.109
-  zh-hi-term-survival 0.505
+  zh-hi-term-survival 0.508
   zh-es-sentence-survival 0.109
-  zh-es-term-survival 0.512
+  zh-es-term-survival 0.517
   es-en-sentence-survival 0.109
-  es-en-term-survival 0.42
+  es-en-term-survival 0.432
   es-ru-sentence-survival 0.109
-  es-ru-term-survival 0.442
-  es-hi-sentence-survival 0.093
-  es-hi-term-survival 0.418
+  es-ru-term-survival 0.451
+  es-hi-sentence-survival 0.109
+  es-hi-term-survival 0.43
   es-zh-sentence-survival 0.109
-  es-zh-term-survival 0.42
+  es-zh-term-survival 0.425

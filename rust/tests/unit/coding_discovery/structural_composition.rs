@@ -217,7 +217,131 @@ fn held_out_relation_ordering_and_pattern_schemas_execute() {
         "two_frequent_tokens",
         &["tokens"],
         "Return the most common tokens.",
-        &[(&["['z', 'a', 'z', 'b', 'a', 'z']"], "[('z', 3), ('a', 2)]")],
+        &[
+            (&["['z', 'a', 'z', 'b', 'a', 'z']"], "[('z', 3), ('a', 2)]"),
+            (
+                &["['a,b', 'm', 'n', \"a,b\", 'm']"],
+                "[('a,b', 2), ('m', 2)]",
+            ),
+            (&["['a']"], "[('a', 1)]"),
+            (&["[]"], "[]"),
+        ],
+    );
+}
+
+#[test]
+fn declared_tokens_supply_values_and_order_to_typed_search() {
+    let legend = selected(
+        &["explicit_value_mapping"],
+        "decode_pulses",
+        &["pulses"],
+        "Apply the following legend: 'p' - lasts five beats, 'p|' - lasts two beats, '.|' - lasts four beats.",
+        &[
+            (&["'p| p .| p|'"], "[2, 5, 4, 2]"),
+            (&["'.| p'"], "[4, 5]"),
+            (&["''"], "[]"),
+        ],
+    );
+    assert!(legend.source.contains(".split()"), "{legend:#?}");
+
+    let mut ordered = task(
+        "order_labels",
+        &["labels"],
+        "Labels range from 'copper' to 'blue'.",
+        &[
+            (&["'blue amber copper amber'"], "'copper amber amber blue'"),
+            (&["'blue copper'"], "'copper blue'"),
+            (&["''"], "''"),
+        ],
+    );
+    ordered
+        .requirement_sentences
+        .push("Valid choices are 'copper', 'amber' and 'blue'.".to_owned());
+    let sorted = compose(&ordered, &concepts(&["explicit_ordering"]))
+        .selected
+        .expect("the explicit choice list provides a verified key");
+    assert!(sorted.source.contains(".__getitem__"), "{sorted:#?}");
+}
+
+#[test]
+fn directly_bound_operations_survive_incidental_structure_competition() {
+    let regex = selected(
+        &["regex_minimum_word_length", "filter_only", "quantifier_all"],
+        "long_words",
+        &["text"],
+        "Extract all words at least 8 characters long using regex.",
+        &[
+            (&["'overcast, tea; evermore!'"], "['overcast', 'evermore']"),
+            (&["'jalapeño and blueberry'"], "['jalapeño', 'blueberry']"),
+            (&["'short words'"], "[]"),
+        ],
+    );
+    assert!(regex.composition.contains("regex_minimum_word_length"));
+
+    let frequency = selected(
+        &["frequency_rank", "set_intersection", "reduce_count"],
+        "common_labels",
+        &["labels"],
+        "Return the most common labels in order of frequency.",
+        &[
+            (
+                &["['a', 'b', 'c', 'd', 'c', 'c', 'a']"],
+                "[('c', 3), ('a', 2), ('b', 1)]",
+            ),
+            (
+                &["['z', 'x', 'a,b', 'y', \"a,b\", 'x']"],
+                "[('x', 2), ('a,b', 2), ('z', 1)]",
+            ),
+            (&["['q']"], "[('q', 1)]"),
+            (&["[]"], "[]"),
+        ],
+    );
+    assert!(frequency.composition.contains("frequency_rank"));
+}
+
+#[test]
+fn held_out_numeric_and_labeled_contracts_execute() {
+    selected(
+        &["grid_minimum_cost_path"],
+        "minimum_travel_cost",
+        &["grid", "row", "column"],
+        "Return the minimum cost over right, down and diagonal steps.",
+        &[
+            (&["[[8, 2, 3]]", "0", "2"], "13"),
+            (&["[[8], [2], [3]]", "2", "0"], "13"),
+            (&["[[8, 7], [6, 3]]", "1", "1"], "11"),
+        ],
+    );
+    selected(
+        &["triangular-prism-volume"],
+        "prism_measure",
+        &["base", "height", "length"],
+        "Return the volume of a triangular prism.",
+        &[(&["3", "4", "5"], "30.0"), (&["2", "6", "7"], "42.0")],
+    );
+    selected(
+        &["woodall"],
+        "is_published_sequence_member",
+        &["number"],
+        "Test whether the input is a Woodall number.",
+        &[
+            (&["1"], "True"),
+            (&["2047"], "True"),
+            (&["2045"], "False"),
+            (&["0"], "False"),
+        ],
+    );
+    selected(
+        &["regex_lowercase_underscore"],
+        "classify_symbol",
+        &["text"],
+        "Label strings consisting of lowercase letters joined with an underscore.",
+        &[
+            (&["'red_blue'"], "'accepted'"),
+            (&["'reD_blue'"], "'rejected'"),
+            (&["'red__blue'"], "'rejected'"),
+            (&["'x_y'"], "'accepted'"),
+        ],
     );
 }
 

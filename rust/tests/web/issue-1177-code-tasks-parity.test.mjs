@@ -42,6 +42,15 @@ const TESTS_PROMPT = "Write tests for `is_palindrome(s)` ignoring case, spaces, 
 const REFACTOR_PROMPT =
   "Refactor this promise chain with async/await:\n```javascript\nfetch(url)\n  .then(r => r.json())\n  .then(d => render(d))\n  .catch(e => log(e));\n```";
 
+test("a JavaScript derivation cannot answer a request for Python", async () => {
+  const prompt = "Write a Python function that keeps only the even numbers";
+  const semantic = await evaluate(worker, `metaReason(${JSON.stringify(prompt)}, "en", {}).then((r) => [r.program?.source, metaAnswer(r, true)])`);
+  assert.match(semantic[0], /function solution/u);
+  assert.equal(semantic[1], null);
+  const answer = await solve(prompt);
+  assert.doesNotMatch(answer.content, /^```(?:javascript|js)$/mu);
+});
+
 test("engine answers the code-debugging request with the shifted quotient", async () => {
   const answer = await solve(DEBUG_PROMPT);
   assert.equal(answer.intent, "code_debugging");

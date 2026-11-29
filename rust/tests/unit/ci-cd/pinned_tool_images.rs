@@ -468,9 +468,7 @@ const REMOTE_GIT_WRITES: [&str; 4] = [
     "git push",
     // Issue #1081 (D13) moved one `git push` behind a rebase-and-retry helper.
     // A push through a script is still a push, and a sweep that only knows the
-    // literal command answers "no job here pushes" the moment one is wrapped --
-    // which would have dropped `external-benchmarks` out of this count in the
-    // same commit that made its push more reliable.
+    // literal command misses any wrapped branch push.
     "scripts/push-to-shared-branch.sh",
     "scripts/version-and-commit.rs",
     "peter-evans/create-pull-request",
@@ -627,32 +625,36 @@ fn every_job_that_pushes_still_has_a_credential_to_push_with() {
             }
 
             pushing_jobs.push(format!("{name}:{job_name}"));
-            assert!(
-                root_push_credential_is_retained(job),
-                "{name}: job `{job_name}` writes to the remote over git but its \
-                 checkout sets `persist-credentials: false`, which removes the \
-                 only credential the push has. Nothing else supplies one -- \
-                 `scripts/git-config.rs` sets the committer identity and no \
-                 credential helper (issue #1079)"
-            );
+            if path.ends_with(".github/workflows/external-benchmarks.yml")
+                && job_name == "publish-ledger"
+            {
+                let body = job.join("\n");
+                let (before, publisher) = body
+                    .split_once("uses: peter-evans/create-pull-request@")
+                    .expect("the ledger publisher must open a pull request");
+                assert!(before.contains("persist-credentials: false"));
+                assert!(before.contains("uses: ./.github/actions/automation-token"));
+                assert!(publisher.contains("token: ${{ steps.automation.outputs.token }}"));
+                assert!(publisher.contains("branch: automation/external-benchmark-ledger"));
+            } else {
+                assert!(
+                    root_push_credential_is_retained(job),
+                    "{name}: job `{job_name}` needs a credential for its Git push (issue #1079)"
+                );
+            }
         }
     }
 
     assert_eq!(
         pushing_jobs.len(),
         8,
-        "expected the six jobs that write to the remote over git (the three \
-         release writers, the benchmark ledger writer, the daily dependency \
-         pull request of issue #1169 and the orphan-branch isolation run of \
-         issue #1187), found \
-         {pushing_jobs:?}. A new one must keep its checkout credential; one \
-         that stopped pushing should drop it"
+        "expected eight physical or checked release writers, found {pushing_jobs:?}"
     );
 
     for role in [
         "dependencies-latest.yml:update",
         "e2e-isolation.yml:isolate",
-        "external-benchmarks.yml:external-benchmarks",
+        "external-benchmarks.yml:publish-ledger",
         "release.yml:auto-release",
         "release.yml:manual-release",
         "release.yml:changelog-pr",

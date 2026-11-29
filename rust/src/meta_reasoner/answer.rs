@@ -46,7 +46,15 @@ pub fn meta_sub_requests(prompt: &str) -> Vec<String> {
                 || !meta_examples(sentence, &meta_value_literals(sentence)).is_empty()
         })
         .collect();
-    if requests.len() > 1 {
+    // A callable's examples and output-language instruction belong to its
+    // contract. A sub-goal must never render the body without either one.
+    if requests.len() > 1
+        && !crate::coding::task_spec::recognise(prompt).is_some_and(|spec| {
+            spec.language == "python"
+                && spec.artifact_shape == crate::coding::task_spec::ArtifactShape::Function
+                && !spec.examples.is_empty()
+        })
+    {
         requests
     } else {
         vec![prompt.to_owned()]
@@ -348,6 +356,17 @@ pub fn meta_answer(result: &MetaResult, allow_open: bool) -> Option<MetaAnswer> 
             evidence,
         });
     };
+    // The general renderer emits JavaScript. Keep the coding handler's result
+    // when the user requested a different implementation language.
+    if result
+        .trace
+        .events
+        .first()
+        .and_then(|impulse| crate::coding::task_spec::recognise(&impulse.detail))
+        .is_some_and(|task| task.language != "javascript")
+    {
+        return None;
+    }
     let open = open_words(result);
     let head = result.verification.as_ref().map_or_else(
         || {
@@ -411,6 +430,10 @@ pub fn meta_answer(result: &MetaResult, allow_open: bool) -> Option<MetaAnswer> 
         evidence,
     })
 }
+
+#[cfg(test)]
+#[path = "../../tests/unit/meta_reasoner_answer.rs"]
+mod tests;
 
 /// The composed answer: each sub-request with its own answer.
 ///

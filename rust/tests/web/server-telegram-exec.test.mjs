@@ -15,6 +15,7 @@ import {
 } from '../../../js/server/execution-box.mjs';
 import { observedEvidence, sha256Hex } from '../../../js/server/execution-evidence.mjs';
 import { stableId } from '../../../js/server/ids.mjs';
+import { telegramFirstReplyPart } from '../../../js/server/telegram.mjs';
 import {
   TELEGRAM_EXECUTION_HARD_LIMIT_MS,
   executeTelegramCodeRequest,
@@ -32,6 +33,17 @@ const PROMPTS = [
 
 const HAS_PYTHON = !spawnSync('python3', ['-c', 'pass'], { stdio: 'ignore' }).error;
 const HOST = { kind: 'host_sandbox' };
+
+test('the Telegram webhook budgets its continuation label and preserves short replies', () => {
+  const short = 'é'.repeat(2048);
+  assert.equal(telegramFirstReplyPart(short), short);
+  const text = 'é'.repeat(22_000);
+  const first = telegramFirstReplyPart(text);
+  const content = first.replace(/\n\n\[part 1\/\d{2}\]$/u, '');
+  assert.notEqual(content, first);
+  assert.ok(text.startsWith(content));
+  assert.ok(Buffer.byteLength(first) <= 4096);
+});
 
 function configurationError(...args) {
   try {

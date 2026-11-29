@@ -336,7 +336,7 @@ case_relocated() {
 # constraints — documented upstream limitations, asserted not skipped
 # ---------------------------------------------------------------------------
 case_constraints() {
-  matrix_start_stack constraints "$((BASE_PORT + 40))"
+  FORMAL_AI_NETWORK=denied matrix_start_stack constraints "$((BASE_PORT + 40))"
   matrix_run_headless constraints "$CLIENT" "Search online for Elon Musk"
   matrix_assert_proxy_ok constraints
 

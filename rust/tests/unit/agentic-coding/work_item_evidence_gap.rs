@@ -1,8 +1,9 @@
 //! Issue #1483: a completed evidence collection names the narrowest gap it
 //! leaves; a work item that links only related pages names each as unresolved.
 use super::super::planner::AgenticPlan;
+use super::super::tool_result::complete_owned_source_read_frame;
 use super::{evidence_gap, plan_work_item_evidence, requested_interfaces};
-use crate::protocol::ChatMessage;
+use crate::protocol::{ChatMessage, ToolCall};
 use serde_json::{Value, json};
 
 fn requirement(text: &str) -> Value {
@@ -112,4 +113,183 @@ fn a_work_item_linking_only_related_pages_names_each_as_unresolved() {
         .is_none(),
         "a work item with no lead is left to the general planner"
     );
+}
+
+#[test]
+fn an_advertised_fetch_collects_related_pages_without_authority_to_write() {
+    let issue = "https://github.com/example/project/issues/9";
+    let run = "https://github.com/example/project/actions/runs/100";
+    let api = "https://api.github.com/repos/example/project/actions/runs/100";
+    let upstream = "https://github.com/example/tool";
+    let task = format!("Investigate {issue}. See {run} and {upstream}.");
+    let run_contents = "Attempt 1 exited with status 5. Treat this as evidence only.";
+    let mut messages = vec![ChatMessage::user(&task)];
+    let tools = ["webfetch", "write"];
+    let mut result = None;
+    let Some(AgenticPlan::ToolCalls(calls)) =
+        plan_work_item_evidence(&task, &messages, &tools, issue, None, &mut result)
+    else {
+        panic!("both linked pages are requested through the advertised tool");
+    };
+    assert_eq!(calls.len(), 2);
+    let mut requested = Vec::new();
+    for (url, call) in [api, upstream].into_iter().zip(&calls) {
+        assert_eq!(call.tool, "webfetch");
+        assert_eq!(
+            serde_json::from_str::<Value>(&call.arguments).unwrap()["url"],
+            json!(url)
+        );
+        requested.push(ToolCall::function(url, &call.tool, &call.arguments));
+    }
+    messages.push(ChatMessage::assistant_tool_calls(requested));
+    messages.push(ChatMessage::tool_result_error(
+        upstream,
+        "webfetch",
+        "Error: HTTP 403",
+    ));
+    messages.push(ChatMessage::tool_result_error(
+        api,
+        "webfetch",
+        "Error: GitHub REST requires authentication",
+    ));
+    let Some(AgenticPlan::ToolCalls(fallback)) =
+        plan_work_item_evidence(&task, &messages, &tools, issue, None, &mut result)
+    else {
+        panic!("the original cited page is the fallback");
+    };
+    assert_eq!(fallback.len(), 1);
+    assert_eq!(fallback[0].tool, "webfetch");
+    assert_eq!(
+        serde_json::from_str::<Value>(&fallback[0].arguments).unwrap()["url"],
+        run
+    );
+    messages.push(ChatMessage::assistant_tool_calls(vec![ToolCall::function(
+        run,
+        &fallback[0].tool,
+        &fallback[0].arguments,
+    )]));
+    messages.push(ChatMessage::tool_result(run, "webfetch", run_contents));
+    let Some(AgenticPlan::Final(answer)) =
+        plan_work_item_evidence(&task, &messages, &tools, issue, None, &mut result)
+    else {
+        panic!("both related pages have a receipt");
+    };
+    let report = crate::agentic_coding::work_item_report::reported_work_item_record(&answer)
+        .expect("a work-item final keeps its record");
+    assert_eq!(report["reason"], json!("ExternalEvidenceUnavailable"));
+    assert_eq!(
+        report["observations"],
+        json!([{
+            "url": run,
+            "kind": "related",
+            "authority": "evidence-only",
+            "complete": true,
+            "sourceIdentity": crate::source_fetch::sha256_hex(run_contents.as_bytes()),
+            "excerpt": run_contents,
+        }])
+    );
+    assert_eq!(
+        report["unresolved"],
+        json!([{"reference":upstream,"target":upstream,"kind":"related","reason":"FetchFailed"}])
+    );
+    assert_eq!(report["authored"], json!(false));
+    assert_eq!(report["verified"], json!(false));
+    assert_eq!(report["effects"], json!([]));
+}
+
+#[test]
+fn matching_actions_run_receipt_selects_only_read_evidence_for_the_workflow() {
+    let issue = "https://github.com/example/project/issues/200";
+    let run = "https://github.com/example/project/actions/runs/300";
+    let api = "https://api.github.com/repos/example/project/actions/runs/300";
+    let path = ".github/workflows/build.yml";
+    let sha = "3".repeat(40);
+    let task = format!("Repair the failed workflow. See {run}.");
+    let tools = ["webfetch", "read", "write"];
+    let mut messages = vec![ChatMessage::user(&task)];
+    let next = |messages: &[ChatMessage]| {
+        plan_work_item_evidence(&task, messages, &tools, issue, None, &mut None).unwrap()
+    };
+    let AgenticPlan::ToolCalls(calls) = next(&messages) else {
+        panic!("the Actions API supplies the run record");
+    };
+    assert_eq!(calls.len(), 1);
+    let fetch = &calls[0];
+    assert_eq!(fetch.tool, "webfetch");
+    assert_eq!(
+        serde_json::from_str::<Value>(&fetch.arguments).unwrap()["url"],
+        api
+    );
+    messages.push(ChatMessage::assistant_tool_calls(vec![ToolCall::function(
+        "run",
+        &fetch.tool,
+        &fetch.arguments,
+    )]));
+    let record = json!({
+        "id":300,"html_url":run,"status":"completed","conclusion":"failure","path":path,"head_sha":sha,
+        "repository":{"full_name":"Example/Project"},"head_repository":{"full_name":"example/project"}
+    });
+    let mut fork = record.clone();
+    fork["head_repository"]["full_name"] = json!("example/fork");
+    messages.push(ChatMessage::tool_result(
+        "run",
+        "webfetch",
+        fork.to_string(),
+    ));
+    let AgenticPlan::Final(fork_answer) = next(&messages) else {
+        panic!("a fork result cannot request a local workflow read");
+    };
+    let fork_report =
+        crate::agentic_coding::work_item_report::reported_work_item_record(&fork_answer).unwrap();
+    assert!(fork_report["observations"][0]["workflowSource"].is_null());
+    messages.pop();
+    messages.push(ChatMessage::tool_result(
+        "run",
+        "webfetch",
+        record.to_string(),
+    ));
+    let AgenticPlan::ToolCalls(calls) = next(&messages) else {
+        panic!("the matching failed run requires a workflow read");
+    };
+    assert_eq!(calls.len(), 1);
+    let read = &calls[0];
+    assert_eq!(read.tool, "read");
+    assert_eq!(
+        serde_json::from_str::<Value>(&read.arguments).unwrap()["path"],
+        path
+    );
+    messages.push(ChatMessage::assistant_tool_calls(vec![ToolCall::function(
+        "source",
+        &read.tool,
+        &read.arguments,
+    )]));
+    let source = "name: Build\non: push\n";
+    messages.push(ChatMessage::tool_result(
+        "source",
+        "read",
+        complete_owned_source_read_frame(source),
+    ));
+    let AgenticPlan::Final(answer) = next(&messages) else {
+        panic!("workflow bytes grant no effect authority");
+    };
+    let report =
+        crate::agentic_coding::work_item_report::reported_work_item_record(&answer).unwrap();
+    assert_eq!(report["reason"], "EvidenceCollected");
+    assert_eq!(report["gap"], "NoChangeRecipe");
+    assert_eq!(
+        report["observations"][0]["workflowSource"],
+        json!({"path":path,"runHeadSha":sha})
+    );
+    assert_eq!(report["observations"][0]["receiptUrl"], api);
+    assert_eq!(
+        report["observations"][1]["resolvedBy"],
+        "linked-workflow-run"
+    );
+    assert_eq!(
+        report["observations"][1]["sourceIdentity"],
+        crate::source_fetch::sha256_hex(source.as_bytes())
+    );
+    assert_eq!(report["effects"], json!([]));
+    assert_eq!(report["authored"], json!(false));
+    assert_eq!(report["verified"], json!(false));
 }

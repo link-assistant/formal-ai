@@ -270,20 +270,20 @@ export function telegramHtmlFromMarkdown(markdown) {
 }
 
 /** `split_telegram_reply_parts`: byte-budgeted, line-preferring split. */
-function splitTelegramReplyParts(text) {
-  if (byteLength(text) <= TELEGRAM_MAX_MESSAGE_LEN) return [text];
+function splitTelegramReplyParts(text, limit) {
+  if (byteLength(text) <= limit) return [text];
   const parts = [];
   let current = '';
   for (const line of text.split(/(?<=\n)/)) {
     let rest = line;
     while (rest) {
-      if (byteLength(rest) <= TELEGRAM_MAX_MESSAGE_LEN - byteLength(current)) {
+      if (byteLength(rest) <= limit - byteLength(current)) {
         current += rest;
         break;
       }
       if (!current) {
         let taken = '';
-        let budget = TELEGRAM_MAX_MESSAGE_LEN;
+        let budget = limit;
         for (const character of rest) {
           const size = byteLength(character);
           if (size > budget) break;
@@ -299,6 +299,15 @@ function splitTelegramReplyParts(text) {
   }
   if (current) parts.push(current);
   return parts;
+}
+
+/** The webhook sends the first part with its continuation label. */
+export function telegramFirstReplyPart(text) {
+  const bytes = byteLength(text);
+  if (bytes <= TELEGRAM_MAX_MESSAGE_LEN) return text;
+  const labelBytes = '\n\n[part /]'.length + 2 * String(bytes).length;
+  const parts = splitTelegramReplyParts(text, TELEGRAM_MAX_MESSAGE_LEN - labelBytes);
+  return `${parts[0]}\n\n[part 1/${parts.length}]`;
 }
 
 /** `telegram_thinking_blockquote`. */
@@ -351,12 +360,10 @@ async function composeTelegramReply(ctx, message) {
     }
   }
   if (traceFooter !== null) text += traceFooter;
-  const parts = splitTelegramReplyParts(text);
-  if (parts.length > 1) text = `${parts[0]}\n\n[part 1/${parts.length}]`;
   return {
     method: 'sendMessage',
     chat_id: message.chat.id,
-    text,
+    text: telegramFirstReplyPart(text),
     parse_mode: 'HTML',
     reply_parameters: { message_id: message.message_id },
   };

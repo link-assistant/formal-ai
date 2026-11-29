@@ -19,14 +19,14 @@ translation_blockers
   blockers_per_item 3 308
   blockers_per_item 4 226
   blockers_per_item 5 215
-  blockers_per_item 6 154
-  blockers_per_item 7 121
-  blockers_per_item 8 92
+  blockers_per_item 6 153
+  blockers_per_item 7 120
+  blockers_per_item 8 94
   blockers_per_item 9 98
   blockers_per_item 10 71
-  blockers_per_item 11 50
+  blockers_per_item 11 49
   blockers_per_item 12 40
-  blockers_per_item 13 25
+  blockers_per_item 13 26
   blockers_per_item 14 33
   blockers_per_item 15 22
   blockers_per_item 16 18
@@ -51,15 +51,15 @@ translation_blockers
 construct "field access" items 993 only 26
 construct "call of a sibling function" items 991 only 39
 construct "call of an imported function" items 718 only 19
-construct "null" items 637 only 5
+construct "null" items 636 only 5
 construct "object without a $ tag" items 600 only 27
 construct "arrow function" items 396 only 2
 construct "import of names its module carries" items 364 only 364
-construct "method call .map()" items 323 only 0
+construct "method call .map()" items 324 only 0
 construct "method call .push()" items 317 only 4
 construct "method call .slice()" items 304 only 7
 construct "method call .filter()" items 286 only 0
-construct "arrow callback of .map()" items 277 only 0
+construct "arrow callback of .map()" items 278 only 0
 construct "regular expression" items 267 only 39
 construct "JSDoc type {…}" items 260 only 5
 construct "sibling value" items 240 only 17
@@ -74,12 +74,12 @@ construct "arrow callback of .find()" items 175 only 0
 construct "method call .find()" items 169 only 0
 construct "method call .split()" items 166 only 0
 construct "destructuring" items 149 only 0
-construct "assignment of a field or element" items 144 only 0
-construct "method call .test()" items 141 only 0
+construct "assignment of a field or element" items 145 only 0
+construct "method call .test()" items 142 only 0
 construct "global call String()" items 134 only 0
 construct "imported value" items 130 only 2
 construct "Array.from" items 128 only 0
-construct "optional chaining" items 115 only 0
+construct "optional chaining" items 116 only 0
 construct "method call .sort()" items 108 only 0
 construct "new Set" items 108 only 36
 construct "method call .has()" items 107 only 0
@@ -111,8 +111,8 @@ construct "JSON.stringify" items 26 only 0
 construct "new TextEncoder" items 26 only 9
 construct "throw of a non-error value" items 26 only 0
 construct "export …" items 23 only 1
+construct "method call .entries()" items 19 only 0
 construct "method call .codePointAt()" items 18 only 1
-construct "method call .entries()" items 18 only 0
 construct "class" items 17 only 3
 construct "method call .add()" items 17 only 0
 construct "Object.keys" items 16 only 0
@@ -416,4 +416,4 @@ unlock 21 "undefined" unlocked 26 cumulative 1300
 unlock 22 "method call .join()" unlocked 24 cumulative 1324
 unlock 23 "Array.from" unlocked 28 cumulative 1352
 unlock 24 "destructuring" unlocked 20 cumulative 1372
-unlock 25 "assignment of a field or element" unlocked 31 cumulative 1403
+unlock 25 "assignment of a field or element" unlocked 30 cumulative 1402

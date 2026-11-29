@@ -41,6 +41,11 @@ The rules below make every push count:
    (`node experiments/formal_ai_subagent/local-gates.mjs`) before a push that
    touches shared data such as `data/meta`. The fast pull-request lane runs the
    same twins, so a failure here would have failed there too.
+
+   For changes under `rust/tests/unit/specification/`, also run the JavaScript
+   tests `rust-specification-fixture-integrity.test.mjs` and
+   `rust-specification-unicode-identifiers.test.mjs` in `rust/tests/web/`.
+   Review the full witness delta when the source hashes change.
 5. **No full local Rust build unless the change is Rust-only.** CI compiles
    Rust: the focused `native-type-check` job on pull requests, and the full
    matrix on main. Locally, run `rustfmt --check <file>` on the files you

@@ -80,6 +80,9 @@ on:
 permissions:
   contents: read
 
+env:
+  FORMAL_AI_CI_VERBOSE: ${{ vars.FORMAL_AI_CI_VERBOSE || 'false' }}
+
 concurrency:
   group: benchmark-corpus-gate-${{ github.ref }}${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == 1 }}
@@ -186,6 +189,7 @@ jobs:
           # Issue #1637: runners were killed mid-shard without naming a prompt.
           # Log each prompt and its duration, and memory and disk every 30s.
           FORMAL_AI_CORPUS_TRACE: '1'
+          FORMAL_AI_NETWORK: denied
         run: |
           set -euo pipefail
           chmod +x corpus-gate/integration

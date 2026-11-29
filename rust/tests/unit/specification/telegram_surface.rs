@@ -190,28 +190,6 @@ fn telegram_code_replies_escape_html_entities() {
 }
 
 #[test]
-fn telegram_long_replies_are_chunked() {
-    let json = webhook(&serde_json::json!({
-        "update_id": 14,
-        "message": {
-            "message_id": 14,
-            "date": 0,
-            "chat": {"id": 21, "type": "private"},
-            "text": "Write a 10kb python program please"
-        }
-    }));
-    let text = json["text"].as_str().unwrap_or_default();
-    assert!(
-        text.len() <= 4096,
-        "Telegram messages must not exceed Telegram's 4096-character limit"
-    );
-    assert!(
-        text.contains("[part 1/"),
-        "a reply that had to be chunked announces its part count, got {text}"
-    );
-}
-
-#[test]
 fn telegram_version_command_replies_with_crate_version() {
     // Issue #72: the bot must surface the actual release so users can quote
     // the right version in bug reports. The reply text comes from
