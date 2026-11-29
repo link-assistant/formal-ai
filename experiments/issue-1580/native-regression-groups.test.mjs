@@ -546,7 +546,7 @@ test('native changelog classification is compiled and admitted for either reposi
 });
 
 
-test('native library regressions preserve every invocation after an earlier failure', {timeout: 15000}, () => {
+test('native library regressions compile once and preserve the other targets after failure', {timeout: 15000}, () => {
   const workflow = YAML.parse(readFileSync('.github/workflows/native-type-check.yml', 'utf8'));
   const step = workflow.jobs['source-binding'].steps.find(row => row.name === 'Verify native source binding and canonical operand readers');
   assert(step);
@@ -575,12 +575,10 @@ process.exit(args.includes('solver_unknown_reasoning::tests::') ? 17 : 0);
       'seed::meanings::parse::tests::', 'solver_dispatch::tests::',
       'solver_handler_how_synthesis::tests::', 'solver_handlers::shell_command_compose::tests::',
       'telegram::reply_parts_tests::'];
-    assert.equal(invocations.length, libraryFilters.length + 2);
-    for (const [index, filter] of libraryFilters.entries()) {
-      assert(invocations[index].includes('--lib'));
-      assert(invocations[index].includes(filter));
-      assert(invocations[index].includes('--test-threads=1'));
-    }
+    assert.equal(invocations.length, 3);
+    assert.deepEqual(invocations[0].slice(invocations[0].indexOf('--lib')), [
+      '--lib', '--', '--test-threads=1', ...libraryFilters,
+    ]);
     assert(invocations.at(-2).includes('a_language_without_localized_openers_reports_a_gap_not_english'));
     assert(invocations.at(-1).includes('issue_461_php_followup::russian_capabilities_follow_up_can_request_php_hello_world'));
   } finally { rmSync(directory, {recursive: true, force: true}); }

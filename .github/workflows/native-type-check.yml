@@ -372,13 +372,13 @@ jobs:
           CARGO_BUILD_JOBS: '2'
         run: |
           regression_status=0
-          cargo test --manifest-path rust/Cargo.toml --locked --lib solver_unknown_reasoning::tests:: -- --test-threads=1 || regression_status=$?
-          cargo test --manifest-path rust/Cargo.toml --locked --lib solver_helpers::code::javascript_program_tests:: -- --test-threads=1 || regression_status=$?
-          cargo test --manifest-path rust/Cargo.toml --locked --lib rule_interpreter::parser::reference_list_tests:: -- --test-threads=1 || regression_status=$?
-          cargo test --manifest-path rust/Cargo.toml --locked --lib solver_synthesis::parent_tests:: -- --test-threads=1 || regression_status=$?
-          cargo test --manifest-path rust/Cargo.toml --locked --lib client_integrations::tests:: -- --test-threads=1 || regression_status=$?
-          cargo test --manifest-path rust/Cargo.toml --locked --lib links_format::tests:: -- --test-threads=1 || regression_status=$?
-          for filter in \
+          cargo test --manifest-path rust/Cargo.toml --locked --lib -- --test-threads=1 \
+            solver_unknown_reasoning::tests:: \
+            solver_helpers::code::javascript_program_tests:: \
+            rule_interpreter::parser::reference_list_tests:: \
+            solver_synthesis::parent_tests:: \
+            client_integrations::tests:: \
+            links_format::tests:: \
             agentic_coding::work_item_evidence::tests:: \
             calculation_word_problem::tests:: \
             coding::composition::tests:: \
@@ -390,10 +390,7 @@ jobs:
             solver_dispatch::tests:: \
             solver_handler_how_synthesis::tests:: \
             solver_handlers::shell_command_compose::tests:: \
-            telegram::reply_parts_tests::
-          do
-            cargo test --manifest-path rust/Cargo.toml --locked --lib "$filter" -- --test-threads=1 || regression_status=$?
-          done
+            telegram::reply_parts_tests:: || regression_status=$?
           cargo test --manifest-path rust/Cargo.toml --locked --test any_language a_language_without_localized_openers_reports_a_gap_not_english -- --exact --test-threads=1 || regression_status=$?
           cargo test --manifest-path rust/Cargo.toml --locked --test integration issue_461_php_followup::russian_capabilities_follow_up_can_request_php_hello_world -- --exact --test-threads=1 || regression_status=$?
           exit "$regression_status"

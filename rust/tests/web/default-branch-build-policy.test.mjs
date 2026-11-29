@@ -17,7 +17,7 @@ import '../../../experiments/issue-1580/native-regression-groups.test.mjs';
 import '../../../experiments/issue-1580/native-checkout-retry.test.mjs';
 import '../../../experiments/issue-1580/workflow-checkout-retry.test.mjs';
 import '../../../experiments/issue-1580/template-cpp-policy-result.test.mjs';
-import {ladderSourceCommands, phpFollowupCommand, assertNativeSourceReplays} from './default-branch-build-policy/source-replays.mjs';
+import {nativeLibraryCommandLines, phpFollowupCommand, assertNativeSourceReplays} from './default-branch-build-policy/source-replays.mjs';
 import {admission, changedPaths, checkVersions, readBaseManifest} from '../../../scripts/ci-pull-request-admission.mjs';
 const read = path => readFileSync(path, 'utf8');
 const workflow = name => YAML.parse(read('.github/workflows/' + name));
@@ -316,13 +316,7 @@ test('native unsupported-language regressions execute the captured-source units 
   assert.deepEqual(step.env, {CARGO_BUILD_JOBS: '2'});
   assert.deepEqual(step.run.trim().split('\n'), [
     'regression_status=0',
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib solver_unknown_reasoning::tests:: -- --test-threads=1 || regression_status=$?',
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib solver_helpers::code::javascript_program_tests:: -- --test-threads=1 || regression_status=$?',
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib rule_interpreter::parser::reference_list_tests:: -- --test-threads=1 || regression_status=$?',
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib solver_synthesis::parent_tests:: -- --test-threads=1 || regression_status=$?',
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib client_integrations::tests:: -- --test-threads=1 || regression_status=$?',
-    'cargo test --manifest-path rust/Cargo.toml --locked --lib links_format::tests:: -- --test-threads=1 || regression_status=$?',
-    ...ladderSourceCommands,
+    ...nativeLibraryCommandLines,
     'cargo test --manifest-path rust/Cargo.toml --locked --test any_language a_language_without_localized_openers_reports_a_gap_not_english -- --exact --test-threads=1 || regression_status=$?',
     phpFollowupCommand,
     'exit "$regression_status"',
