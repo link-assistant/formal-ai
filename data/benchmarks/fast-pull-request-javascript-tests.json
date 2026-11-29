@@ -15,6 +15,7 @@
     "rust/tests/web/issue-1654-exchange-diagnostics.test.mjs",
     "rust/tests/web/issue-1654-codex-configuration.test.mjs",
     "rust/tests/web/issue-1654-hosted-search.test.mjs",
+    "rust/tests/web/issue-1654-what-is-citation.test.mjs",
     "rust/tests/web/issue-1396-native.test.mjs",
     "rust/tests/web/documentation-method-sources.test.mjs",
     "rust/tests/web/issue-1580-native-seed-data.test.mjs",
