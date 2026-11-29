@@ -1278,6 +1278,8 @@ them was green. Human and AI contributors therefore follow one push gate, which
    JavaScript twins of the gates the change touches
    (`node experiments/formal_ai_subagent/local-gates.mjs --only <gate>`). Run
    the whole set, without `--only`, before a push that changes shared data.
+   Changes under `rust/tests/unit/specification/` also need the two governed
+   witness tests listed in [AGENTS.md](AGENTS.md#the-single-push-gate).
 5. **No full local Rust build unless the change is Rust-only.** CI compiles
    Rust: the focused `native-type-check` job on pull requests, and the full
    matrix on main. `rustfmt --check <file>` needs no build.
