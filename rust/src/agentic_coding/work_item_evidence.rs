@@ -33,7 +33,7 @@ const MAXIMUM_PAGE_FETCHES_PER_TURN: usize = 4;
 const MAXIMUM_WORKFLOW_SOURCES: usize = 8;
 
 struct RepositoryWorkflowRun<'a> {
-    id: &'a str,
+    number: &'a str,
     url: &'a str,
     repository: &'a str,
     api_url: String,
@@ -55,12 +55,12 @@ fn repository_workflow_run<'a>(
     if !captures[1].eq_ignore_ascii_case(repository) {
         return None;
     }
-    let id = captures.get(2)?.as_str();
+    let number = captures.get(2)?.as_str();
     Some(RepositoryWorkflowRun {
-        id,
+        number,
         url,
         repository,
-        api_url: format!("https://api.github.com/repos/{repository}/actions/runs/{id}"),
+        api_url: format!("https://api.github.com/repos/{repository}/actions/runs/{number}"),
     })
 }
 
@@ -71,9 +71,9 @@ impl RepositoryWorkflowRun<'_> {
             attempt.filter(|attempt| attempt.succeeded && attempt.detail.len() <= 262_144)?;
         let record: Value = serde_json::from_str(&attempt.detail).ok()?;
         let hash = record["head_sha"].as_str()?;
-        let id = record["id"].as_u64()?;
-        if id > 9_007_199_254_740_991
-            || id.to_string() != self.id
+        let number = record["id"].as_u64()?;
+        if number > 9_007_199_254_740_991
+            || number.to_string() != self.number
             || record["html_url"] != self.url
             || !record["repository"]["full_name"]
                 .as_str()?
