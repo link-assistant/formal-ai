@@ -53,6 +53,8 @@ test('changed ledgers use a released CLI on pull requests and reserve production
   const binaryAction = './.github/actions/formal-ai-binary';
   assert.ok(jobs.ratchet.steps.some(step => step.uses === binaryAction));
   assert.ok(steps.every(step => step.uses !== binaryAction));
+  assert.equal(steps[0].with['sparse-checkout-cone-mode'], false);
+  assert.equal(steps[0].with['sparse-checkout'], '/' + ledger);
   assert.equal(selected('ratchet', 'pull_request', 'refs/pull/1/merge', 0), false);
   assert.equal(selected('ratchet', 'pull_request_target', main, 0), false);
   assert.equal(selected('ratchet', 'workflow_dispatch', automation, 0), false);

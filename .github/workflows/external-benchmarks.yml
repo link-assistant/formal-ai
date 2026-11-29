@@ -94,7 +94,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /data/benchmarks/external-results.lino
 
       - name: Select the ledger and its exact base
         id: ledger
