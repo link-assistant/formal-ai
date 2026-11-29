@@ -27,7 +27,9 @@
 //!
 //! Benchmark ledger updates now go through a pull request with an exact-base
 //! ratchet. Other direct writers can still leave uncovered tips. This audit
-//! reports gaps weekly and names how many commits back the last tested tip is.
+//! reports gaps weekly and records the outcome of each listed run. A pull
+//! request run can test a synthetic merge tree, so only push and dispatch
+//! runs establish coverage of the named commit.
 //!
 //! ## Why "unknown" is a distinct answer
 //!
@@ -77,13 +79,29 @@ struct CommitCoverage {
     committed_at: String,
     author: String,
     subject: String,
-    /// The `event` of every `CI/CD Pipeline` run whose head is this commit.
-    pipeline_events: Vec<String>,
+    runs: Vec<PipelineRun>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct PipelineRun {
+    event: String,
+    status: String,
+    conclusion: String,
+}
+
+impl PipelineRun {
+    fn targets_commit(&self) -> bool {
+        matches!(self.event.as_str(), "push" | "workflow_dispatch")
+    }
+
+    fn succeeded(&self) -> bool {
+        self.targets_commit() && self.status == "completed" && self.conclusion == "success"
+    }
 }
 
 impl CommitCoverage {
     fn covered(&self) -> bool {
-        !self.pipeline_events.is_empty()
+        self.runs.iter().any(PipelineRun::targets_commit)
     }
 
     fn short(&self) -> &str {
@@ -94,7 +112,7 @@ impl CommitCoverage {
 /// What the audit concluded about the tip.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Verdict {
-    /// The tip has a pipeline run.
+    /// The tip has a direct pipeline run. Its outcome is recorded separately.
     Covered,
     /// The tip is younger than the grace period and has none yet, which is not
     /// yet an answer.
@@ -133,10 +151,22 @@ fn report(commits: &[CommitCoverage], verdict: &Verdict) -> String {
     let _ = writeln!(out, "| commit | committed | author | {PIPELINE} |");
     let _ = writeln!(out, "| --- | --- | --- | --- |");
     for commit in commits {
-        let runs = if commit.covered() {
-            commit.pipeline_events.join(", ")
-        } else {
+        let runs = if commit.runs.is_empty() {
             "— none —".to_string()
+        } else {
+            commit
+                .runs
+                .iter()
+                .map(|run| {
+                    let outcome = if run.conclusion.is_empty() {
+                        &run.status
+                    } else {
+                        &run.conclusion
+                    };
+                    format!("{} ({outcome})", run.event)
+                })
+                .collect::<Vec<_>>()
+                .join(", ")
         };
         let _ = writeln!(
             out,
@@ -152,20 +182,38 @@ fn report(commits: &[CommitCoverage], verdict: &Verdict) -> String {
         out,
         "{}",
         match verdict {
-            Verdict::Covered => "The tip of the default branch has been through the pipeline.".to_string(),
+            Verdict::Covered if commits[0].runs.iter().any(PipelineRun::succeeded) => {
+                "A pipeline run on the tip completed successfully.".to_string()
+            }
+            Verdict::Covered => "The tip has a direct pipeline run. No listed run on the tip has completed successfully.".to_string(),
             Verdict::Unknown { age_minutes } => format!(
-                "Unknown: the tip is {age_minutes} minute(s) old and its runs may not be listed \
-                 yet (grace: {GRACE_MINUTES} minutes). Not a pass and not a failure."
+                "Unknown: the tip is {age_minutes} minute(s) old and its direct runs may not be listed \
+                 yet (grace: {GRACE_MINUTES} minutes)."
             ),
             Verdict::Gap { stale_by: Some(distance) } => format!(
-                "The tip has no {PIPELINE} run. The last commit that does is {distance} commit(s) \
-                 back, so that is the newest tree anything has validated."
+                "The tip has no direct {PIPELINE} run. The latest listed direct run is {distance} commit(s) back."
             ),
             Verdict::Gap { stale_by: None } => format!(
-                "The tip has no {PIPELINE} run, and neither does any commit in this sample."
+                "No commit in this sample has a direct {PIPELINE} run."
             ),
         }
     );
+    if let Verdict::Gap { .. } = verdict {
+        match commits
+            .iter()
+            .position(|commit| commit.runs.iter().any(PipelineRun::succeeded))
+        {
+            Some(distance) => {
+                let _ = writeln!(
+                    out,
+                    "The latest successful direct run in this sample is {distance} commit(s) back."
+                );
+            }
+            None => {
+                let _ = writeln!(out, "The sample contains no successful direct run.");
+            }
+        }
+    }
     out
 }
 
@@ -183,21 +231,20 @@ fn annotations(commits: &[CommitCoverage], verdict: &Verdict) -> Vec<String> {
         Verdict::Gap { stale_by } => {
             let tip = tip.expect("a gap verdict implies a sampled tip");
             let staleness = match stale_by {
-                Some(distance) => format!(
-                    "the last validated tree is {distance} commit(s) behind it"
-                ),
-                None => "no commit in the sample has been validated".to_string(),
+                Some(distance) => {
+                    format!("the latest listed direct run is {distance} commit(s) behind it")
+                }
+                None => "no commit in the sample has a direct run".to_string(),
             };
             let cause = if tip.author.contains("[bot]") {
-                " The tip was pushed by a bot, which is the documented cause: a push \
-                 authenticated with the repository's GITHUB_TOKEN creates no workflow run."
+                " The tip's recorded author is a bot. A push authenticated with the repository's \
+                 GITHUB_TOKEN creates no workflow run."
             } else {
                 ""
             };
             vec![format!(
-                "::warning title=Default-branch tip was never tested::{} (\"{}\") has no \
-                 {PIPELINE} run, and {staleness}. The branch page shows the previous commit's \
-                 verdict, which is why this is invisible without asking.{cause}",
+                "::warning title=Default-branch tip has no direct pipeline run::{} (\"{}\") has no \
+                 direct {PIPELINE} run, and {staleness}.{cause}",
                 tip.short(),
                 tip.subject
             )]
@@ -211,7 +258,10 @@ fn gh(arguments: &[&str]) -> String {
         .output()
         .unwrap_or_else(|error| panic!("gh {arguments:?}: {error}"));
     if !output.status.success() {
-        eprintln!("gh {arguments:?} failed:\n{}", String::from_utf8_lossy(&output.stderr));
+        eprintln!(
+            "gh {arguments:?} failed:\n{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
         std::process::exit(2);
     }
     String::from_utf8_lossy(&output.stdout).into_owned()
@@ -222,7 +272,10 @@ fn gh(arguments: &[&str]) -> String {
 /// is not worth a dependency for a script that already requires `gh`.
 fn age_minutes(timestamp: &str) -> i64 {
     let parse = |argument: &str| -> Option<i64> {
-        let output = Command::new("date").args(["-u", "-d", argument, "+%s"]).output().ok()?;
+        let output = Command::new("date")
+            .args(["-u", "-d", argument, "+%s"])
+            .output()
+            .ok()?;
         String::from_utf8_lossy(&output.stdout).trim().parse().ok()
     };
     match (parse(timestamp), parse("now")) {
@@ -260,14 +313,26 @@ fn main() {
     }
 
     let repository = std::env::var("GITHUB_REPOSITORY").unwrap_or_else(|_| {
-        gh(&["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"])
-            .trim()
-            .to_string()
+        gh(&[
+            "repo",
+            "view",
+            "--json",
+            "nameWithOwner",
+            "--jq",
+            ".nameWithOwner",
+        ])
+        .trim()
+        .to_string()
     });
     let branch = branch.filter(|value| !value.is_empty()).unwrap_or_else(|| {
-        gh(&["api", &format!("repos/{repository}"), "--jq", ".default_branch"])
-            .trim()
-            .to_string()
+        gh(&[
+            "api",
+            &format!("repos/{repository}"),
+            "--jq",
+            ".default_branch",
+        ])
+        .trim()
+        .to_string()
     });
     eprintln!("Auditing the last {depth} commit(s) of {repository} on {branch}.");
 
@@ -284,34 +349,48 @@ fn main() {
         let [sha, committed_at, author, subject] = fields[..] else {
             continue;
         };
-        let events = gh(&[
+        let runs = gh(&[
             "api",
             &format!("repos/{repository}/actions/runs?head_sha={sha}&per_page=100"),
+            "--paginate",
             "--jq",
-            &format!(r#"[.workflow_runs[] | select(.name == "{PIPELINE}") | .event] | join(",")"#),
+            &format!(
+                r#".workflow_runs[] | select(.name == "{PIPELINE}" and .head_sha == "{sha}") | [.event, .status, .conclusion] | @tsv"#
+            ),
         ]);
         commits.push(CommitCoverage {
             sha: sha.to_string(),
             committed_at: committed_at.to_string(),
             author: author.to_string(),
             subject: subject.to_string(),
-            pipeline_events: events
-                .trim()
-                .split(',')
-                .filter(|event| !event.is_empty())
-                .map(str::to_string)
+            runs: runs
+                .lines()
+                .filter_map(|line| {
+                    let mut fields = line.splitn(3, '\t');
+                    Some(PipelineRun {
+                        event: fields.next()?.to_string(),
+                        status: fields.next()?.to_string(),
+                        conclusion: fields.next()?.to_string(),
+                    })
+                })
                 .collect(),
         });
     }
 
-    let tip_age = commits.first().map_or(0, |tip| age_minutes(&tip.committed_at));
+    let tip_age = commits
+        .first()
+        .map_or(0, |tip| age_minutes(&tip.committed_at));
     let verdict = verdict(&commits, tip_age);
 
     let summary = report(&commits, &verdict);
     print!("{summary}");
     if let Ok(path) = std::env::var("GITHUB_STEP_SUMMARY") {
         use std::io::Write as _;
-        if let Ok(mut file) = std::fs::OpenOptions::new().append(true).create(true).open(path) {
+        if let Ok(mut file) = std::fs::OpenOptions::new()
+            .append(true)
+            .create(true)
+            .open(path)
+        {
             let _ = file.write_all(summary.as_bytes());
         }
     }
@@ -319,17 +398,20 @@ fn main() {
         let rows: Vec<String> = commits
             .iter()
             .map(|commit| {
+                let events = commit.runs.iter()
+                    .map(|run| format!(r#""{}""#, run.event))
+                    .collect::<Vec<_>>()
+                    .join(",");
+                let outcomes = commit.runs.iter()
+                    .map(|run| format!(
+                        r#"{{"event":"{}","status":"{}","conclusion":"{}"}}"#,
+                        run.event, run.status, run.conclusion
+                    ))
+                    .collect::<Vec<_>>()
+                    .join(",");
                 format!(
-                    r#"{{"sha":"{}","committed_at":"{}","author":"{}","pipeline_events":[{}]}}"#,
-                    commit.sha,
-                    commit.committed_at,
-                    commit.author,
-                    commit
-                        .pipeline_events
-                        .iter()
-                        .map(|event| format!(r#""{event}""#))
-                        .collect::<Vec<_>>()
-                        .join(",")
+                    r#"{{"sha":"{}","committed_at":"{}","author":"{}","pipeline_events":[{}],"pipeline_runs":[{}]}}"#,
+                    commit.sha, commit.committed_at, commit.author, events, outcomes
                 )
             })
             .collect();
@@ -355,7 +437,14 @@ mod tests {
             committed_at: "2026-09-07T09:31:42Z".to_string(),
             author: author.to_string(),
             subject: "chore(benchmarks): record scheduled upstream results (#698)".to_string(),
-            pipeline_events: events.iter().map(|event| event.to_string()).collect(),
+            runs: events
+                .iter()
+                .map(|event| PipelineRun {
+                    event: event.to_string(),
+                    status: "completed".to_string(),
+                    conclusion: "success".to_string(),
+                })
+                .collect(),
         }
     }
 
@@ -364,16 +453,23 @@ mod tests {
     #[test]
     fn the_measured_ledger_push_is_reported_as_a_gap_one_commit_deep() {
         let commits = vec![
-            commit("dda02efb475c0042cdad3583ff74bdd3e90ee5df", "github-actions[bot]", &[]),
-            commit("6039c4d94634beb62c9d853fcdbd59c1ece8d541", "konard", &["push"]),
+            commit(
+                "dda02efb475c0042cdad3583ff74bdd3e90ee5df",
+                "github-actions[bot]",
+                &[],
+            ),
+            commit(
+                "6039c4d94634beb62c9d853fcdbd59c1ece8d541",
+                "konard",
+                &["push"],
+            ),
         ];
-        assert_eq!(
-            verdict(&commits, 120),
-            Verdict::Gap { stale_by: Some(1) }
-        );
+        assert_eq!(verdict(&commits, 120), Verdict::Gap { stale_by: Some(1) });
         let lines = annotations(&commits, &verdict(&commits, 120));
         assert_eq!(lines.len(), 1);
-        assert!(lines[0].starts_with("::warning title=Default-branch tip was never tested::"));
+        assert!(
+            lines[0].starts_with("::warning title=Default-branch tip has no direct pipeline run::")
+        );
         assert!(
             lines[0].contains("GITHUB_TOKEN creates no workflow run"),
             "a bot-authored tip should name the documented cause: {}",
@@ -388,11 +484,17 @@ mod tests {
         let commits = vec![commit("aaaaaaaa", "konard", &[])];
         assert_eq!(
             verdict(&commits, GRACE_MINUTES - 1),
-            Verdict::Unknown { age_minutes: GRACE_MINUTES - 1 }
+            Verdict::Unknown {
+                age_minutes: GRACE_MINUTES - 1
+            }
         );
         let lines = annotations(&commits, &verdict(&commits, GRACE_MINUTES - 1));
         assert_eq!(lines.len(), 1);
-        assert!(lines[0].starts_with("::notice"), "unknown is not a warning: {}", lines[0]);
+        assert!(
+            lines[0].starts_with("::notice"),
+            "unknown is not a warning: {}",
+            lines[0]
+        );
     }
 
     #[test]
@@ -429,14 +531,67 @@ mod tests {
         ];
         assert_eq!(verdict(&commits, 500), Verdict::Gap { stale_by: None });
         let text = report(&commits, &verdict(&commits, 500));
-        assert!(text.contains("neither does any commit in this sample"), "{text}");
+        assert!(
+            text.contains("No commit in this sample has a direct"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn a_failed_run_and_a_successful_pr_merge_do_not_establish_a_validated_tip() {
+        let mut failed = commit("90d02abc1", "konard", &["push"]);
+        failed.runs[0].conclusion = "failure".to_string();
+        let commits = [
+            commit("142013ae8", "github-actions[bot]", &["pull_request"]),
+            failed,
+            commit("a86ecfc9b", "konard", &["workflow_dispatch"]),
+        ];
+        assert_eq!(verdict(&commits, 500), Verdict::Gap { stale_by: Some(1) });
+        let output = report(&commits, &verdict(&commits, 500));
+        assert!(output.contains("push (failure)"), "{output}");
+        assert!(
+            output.contains("The latest listed direct run is 1 commit(s) back"),
+            "{output}"
+        );
+        assert!(
+            output.contains("The latest successful direct run in this sample is 2 commit(s) back"),
+            "{output}"
+        );
+    }
+
+    #[test]
+    fn in_progress_and_cancelled_direct_runs_are_visible_without_success_credit() {
+        let mut tip = commit("aaaaaaaa", "konard", &["workflow_dispatch", "push"]);
+        tip.runs[0].status = "in_progress".to_string();
+        tip.runs[0].conclusion.clear();
+        tip.runs[1].conclusion = "cancelled".to_string();
+        let commits = [tip];
+        let verdict = verdict(&commits, 500);
+        assert_eq!(verdict, Verdict::Covered);
+        let output = report(&commits, &verdict);
+        assert!(
+            output.contains("workflow_dispatch (in_progress), push (cancelled)"),
+            "{output}"
+        );
+        assert!(
+            output.contains("No listed run on the tip has completed successfully"),
+            "{output}"
+        );
     }
 
     #[test]
     fn the_report_names_every_sampled_commit() {
         let commits = vec![
-            commit("dda02efb475c0042cdad3583ff74bdd3e90ee5df", "github-actions[bot]", &[]),
-            commit("6039c4d94634beb62c9d853fcdbd59c1ece8d541", "konard", &["push"]),
+            commit(
+                "dda02efb475c0042cdad3583ff74bdd3e90ee5df",
+                "github-actions[bot]",
+                &[],
+            ),
+            commit(
+                "6039c4d94634beb62c9d853fcdbd59c1ece8d541",
+                "konard",
+                &["push"],
+            ),
         ];
         let text = report(&commits, &verdict(&commits, 500));
         assert!(text.contains("`dda02efb4`"), "{text}");
