@@ -46,7 +46,15 @@ pub fn meta_sub_requests(prompt: &str) -> Vec<String> {
                 || !meta_examples(sentence, &meta_value_literals(sentence)).is_empty()
         })
         .collect();
-    if requests.len() > 1 {
+    // A callable's examples and output-language instruction belong to its
+    // contract. A sub-goal must never render the body without either one.
+    if requests.len() > 1
+        && !crate::coding::task_spec::recognise(prompt).is_some_and(|spec| {
+            spec.language == "python"
+                && spec.artifact_shape == crate::coding::task_spec::ArtifactShape::Function
+                && !spec.examples.is_empty()
+        })
+    {
         requests
     } else {
         vec![prompt.to_owned()]

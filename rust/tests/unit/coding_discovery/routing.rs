@@ -70,11 +70,11 @@ fn noncoding_function_question_still_reaches_arithmetic() {
 
 #[test]
 fn an_unlisted_python_function_with_examples_can_reach_composition() {
-    let prompt = "Write a function to sort a matrix in ascending order according to the sum of its rows.\n\
-        Reply with Python code that passes the following assertions.\n\
-        assert arrange([[4, 2], [2, -1], [1, 0]]) == [[2, -1], [1, 0], [4, 2]]\n\
-        assert arrange([[9], [5, 1], [-3, 0]]) == [[-3, 0], [5, 1], [9]]\n\
-        assert arrange([]) == []";
+    let prompt = "Write a function to sort a given matrix in ascending order according to the sum of its rows.\n\
+        Reply with the Python code in a ```python code block. It must pass these tests:\n\
+        assert sort_matrix([[4, 2], [2, -1], [1, 0]]) == [[2, -1], [1, 0], [4, 2]]\n\
+        assert sort_matrix([[9], [5, 1], [-3, 0]]) == [[-3, 0], [5, 1], [9]]\n\
+        assert sort_matrix([]) == []";
     let solver = formal_ai::UniversalSolver::new(formal_ai::SolverConfig {
         offline: true,
         ..formal_ai::SolverConfig::default()

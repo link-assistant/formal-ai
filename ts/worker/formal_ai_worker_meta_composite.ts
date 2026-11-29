@@ -25,7 +25,11 @@ function metaSubRequests(prompt) {
     const lowered = ` ${sentence.toLowerCase()} `;
     return markers.some((marker) => lowered.includes(marker)) || metaExamples(sentence, metaValueLiterals(sentence)).length > 0;
   });
-  return requests.length > 1 ? requests : [String(prompt || "")];
+  // Keep the output language and the callable's checks with its request.
+  const pythonContract = requests.length > 1 &&
+    sentences.some((sentence) => /^assert\s+[A-Za-z_]\w*\s*\(.*\)\s*==/u.test(sentence)) &&
+    programLanguageFromPrompt(normalizePrompt(prompt)) === "python";
+  return requests.length > 1 && !pythonContract ? requests : [String(prompt || "")];
 }
 
 /**

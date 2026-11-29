@@ -264,6 +264,42 @@ fn declared_tokens_supply_values_and_order_to_typed_search() {
 }
 
 #[test]
+fn directly_bound_operations_survive_incidental_structure_competition() {
+    let regex = selected(
+        &["regex_minimum_word_length", "filter_only", "quantifier_all"],
+        "long_words",
+        &["text"],
+        "Extract all words at least 8 characters long using regex.",
+        &[
+            (&["'overcast, tea; evermore!'"], "['overcast', 'evermore']"),
+            (&["'jalapeño and blueberry'"], "['jalapeño', 'blueberry']"),
+            (&["'short words'"], "[]"),
+        ],
+    );
+    assert!(regex.composition.contains("regex_minimum_word_length"));
+
+    let frequency = selected(
+        &["frequency_rank", "set_intersection", "reduce_count"],
+        "common_labels",
+        &["labels"],
+        "Return the most common labels in order of frequency.",
+        &[
+            (
+                &["['a', 'b', 'c', 'd', 'c', 'c', 'a']"],
+                "[('c', 3), ('a', 2), ('b', 1)]",
+            ),
+            (
+                &["['z', 'x', 'a,b', 'y', \"a,b\", 'x']"],
+                "[('x', 2), ('a,b', 2), ('z', 1)]",
+            ),
+            (&["['q']"], "[('q', 1)]"),
+            (&["[]"], "[]"),
+        ],
+    );
+    assert!(frequency.composition.contains("frequency_rank"));
+}
+
+#[test]
 fn held_out_numeric_and_labeled_contracts_execute() {
     selected(
         &["grid_minimum_cost_path"],

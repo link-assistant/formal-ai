@@ -416,27 +416,14 @@ impl UniversalSolver {
                 if program_language
                     .as_deref()
                     .is_none_or(|target| target == "python")
-                    && !crate::solver_dispatch::code_artifact_task_claims(prompt)
-                    && !crate::solver_handlers::page_query_text::page_query_text_claims(prompt)
-                    && let Some(spec) = crate::coding::task_spec::recognise(prompt).filter(|spec| {
-                        spec.artifact_shape == crate::coding::task_spec::ArtifactShape::Function
-                            && spec.language == "python"
-                            && !spec.examples.is_empty()
-                    })
-                {
-                    let online =
-                        !self.config.offline && crate::solver_config::read_network_allowed();
-                    if let Some(answer) = crate::solver_handlers::policy_gates::try_policy_gates(
-                        self.config.execution_surface,
+                    && let Some(answer) = self.try_python_function_with_examples(
                         prompt,
-                        log,
+                        intent_formalization.route.as_deref(),
                         language,
+                        log,
                     )
-                    .or_else(|| {
-                        crate::solver_handlers::synthesize(prompt, spec, log, online, false)
-                    }) {
-                        return answer;
-                    }
+                {
+                    return answer;
                 }
                 let shape =
                     crate::program_skill_gap::shape(task.as_deref(), program_language.as_deref());
@@ -620,7 +607,8 @@ impl UniversalSolver {
             {
                 return answer;
             }
-            // A callable's runtime parameter needs no concrete catalog operand.
+            // A callable with its own checks can use runtime parameters when
+            // the catalog template requires an operand the request did not bind.
             let catalog_program = match &rule {
                 SelectedRule::WriteProgram(spec) => {
                     crate::coding::catalog_parameters::bind_catalog_program(*spec, prompt)
@@ -628,9 +616,16 @@ impl UniversalSolver {
                 _ => None,
             };
             if crate::solver_helpers::catalog_operand_is_unbound(&rule, catalog_program.is_some())
-                && let Some(gap) = crate::program_skill_gap::publisher_recurrence_gap(prompt, log)
+                && let Some(answer) = self
+                    .try_python_function_with_examples(
+                        prompt,
+                        intent_formalization.route.as_deref(),
+                        language,
+                        log,
+                    )
+                    .or_else(|| crate::program_skill_gap::publisher_recurrence_gap(prompt, log))
             {
-                return gap;
+                return answer;
             }
             let intent = language_aware_intent_for(&rule, language);
             log.append("intent", intent.clone());
@@ -842,6 +837,38 @@ impl UniversalSolver {
             &answer,
         );
         answer
+    }
+
+    fn try_python_function_with_examples(
+        &self,
+        prompt: &str,
+        route: Option<&str>,
+        language: crate::language::Language,
+        log: &mut EventLog,
+    ) -> Option<SymbolicAnswer> {
+        use crate::coding::task_spec::{ArtifactShape, recognise};
+
+        if !matches!(route, Some("write_program" | "program_synthesis"))
+            || crate::solver_dispatch::code_artifact_task_claims(prompt)
+            || crate::solver_handlers::page_query_text::page_query_text_claims(prompt)
+        {
+            return None;
+        }
+        let specification = recognise(prompt).filter(|candidate| {
+            candidate.artifact_shape == ArtifactShape::Function
+                && candidate.language == "python"
+                && !candidate.examples.is_empty()
+        })?;
+        crate::solver_handlers::policy_gates::try_policy_gates(
+            self.config.execution_surface,
+            prompt,
+            log,
+            language,
+        )
+        .or_else(|| {
+            let online = !self.config.offline && crate::solver_config::read_network_allowed();
+            crate::solver_handlers::synthesize(prompt, specification, log, online, false)
+        })
     }
 }
 

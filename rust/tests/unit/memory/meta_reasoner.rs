@@ -173,6 +173,19 @@ fn the_rendered_source_is_the_seeded_javascript() {
 }
 
 #[test]
+fn an_asserted_python_callable_keeps_its_language_and_checks() {
+    let prompt = "Write a function that finds all words at least four characters long.\n\
+        Reply with the Python code in a ```python code block. It must pass these tests:\n\
+        assert long_words('snow and frost') == ['snow', 'frost']";
+    assert_eq!(meta_sub_requests(prompt), [prompt]);
+    let result = reason(prompt);
+    assert!(result.subgoals.is_none());
+    assert!(
+        meta_answer(&result, true).is_none_or(|answer| !answer.content.contains("```javascript"))
+    );
+}
+
+#[test]
 fn the_same_request_yields_the_same_derivation() {
     let one = reason("[3, 1, 2] -> [1, 2, 3]");
     let two = reason("[3, 1, 2] -> [1, 2, 3]");
