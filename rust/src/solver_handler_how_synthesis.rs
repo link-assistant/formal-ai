@@ -80,7 +80,7 @@ fn try_how_to_procedure_with_clients<T: SourceTransport, P: SourceTransport>(
     if crate::legality_warning::assess(prompt, normalized).is_some() {
         return None;
     }
-    if internet_access_help_requested(prompt, normalized) {
+    if internet_access_help_requested(prompt) {
         return None;
     }
     if let Some(answer) =

@@ -25,8 +25,20 @@ fn permission_guidance_owns_direct_requests_in_every_supported_language() {
         let answer = solver.solve(prompt);
         if row["guidance"] == true {
             let language = row["language"].as_str().expect("language");
-            assert_eq!(answer.answer, examples[language].as_str().expect("example"));
+            assert_eq!(
+                answer.answer,
+                examples[language].as_str().expect("example"),
+                "{prompt}"
+            );
             assert_eq!(answer.intent, "capabilities", "{prompt}: {}", answer.answer);
+            assert!(
+                answer.links_notation.contains("permission:guidance"),
+                "{prompt}"
+            );
+            assert!(
+                !answer.links_notation.contains("procedural_how_to:request"),
+                "{prompt}"
+            );
             assert!(
                 answer.answer.contains("/permissions"),
                 "{prompt}: {}",

@@ -44,7 +44,7 @@ pub fn try_how_to_procedure(
         return None;
     }
     // Permission controls belong to capability guidance, before general how-to.
-    if internet_access_help_requested(prompt, normalized) {
+    if internet_access_help_requested(prompt) {
         return None;
     }
     if let Some(answer) = practical_help::cached(prompt, normalized, log) {
@@ -817,12 +817,15 @@ fn extract_topic_from_prior_reply(reply: &str) -> Option<String> {
 }
 
 /// A permission phrase embedded in a translation or code task is not a grant.
-pub(crate) fn internet_access_help_requested(prompt: &str, normalized: &str) -> bool {
+pub(crate) fn internet_access_help_requested(prompt: &str) -> bool {
     if prompt.trim_start().chars().next().is_some_and(|character| {
         matches!(character, '"' | '\'' | '«' | '“' | '‘') || character == '\u{0060}'
     }) {
         return false;
     }
+    // Dispatch passes lowercase text with punctuation intact. Compare both
+    // sides in the same form so a question mark or inverted opener is harmless.
+    let normalized = normalize_prompt(prompt);
     seed::lexicon()
         .words_for_role("internet-access-help")
         .iter()
