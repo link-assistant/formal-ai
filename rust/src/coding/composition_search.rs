@@ -37,7 +37,7 @@ use lowering::{
     annotation_type, example_parameter_type, fold_candidate, node_depth, program_from_expression,
     types_fit_strictly, types_may_unify, words,
 };
-use pool::{Expression, atom_expressions, discovered_literals};
+use pool::{Expression, atom_expressions, discovered_literals, literal, observed_frequency_limit};
 use recursive::recursive_reduce_programs;
 
 use crate::coding::task_spec::{ArtifactShape, CodingTaskSpec};
@@ -182,6 +182,15 @@ pub fn search_with_structures(
         .map(|fragment| fragment_binder_slots(fragment, &spec.language))
         .collect();
     let mut pool = atom_expressions(spec, &parameters, &ranked, structure_ids);
+    let frequency_limit = (stated_numbers.is_empty()
+        && structure_ids.iter().any(|id| id == "frequency_rank"))
+    .then(|| observed_frequency_limit(spec))
+    .flatten();
+    let mut frequency_bounds = stated_numbers.clone();
+    if let Some(limit) = frequency_limit {
+        pool.push(literal(&limit, IrType::Integer));
+        frequency_bounds.insert(limit);
+    }
     crate::diagnostic!("trace"; "coding_search: language={} shape={:?} structures={} ranked={:?} parameters={} atoms={}", spec.language, spec.artifact_shape, structure_ids.len(), ranked.iter().map(|fragment| fragment.id.as_str()).collect::<Vec<_>>(), parameters.len(), pool.len());
     let fold_roots = ranked
         .iter()
@@ -310,7 +319,13 @@ pub fn search_with_structures(
                         &observation_payloads,
                         &owned,
                         &coverable,
-                        &stated_numbers,
+                        if fragment.id == "frequency_rank"
+                            && names.get(index).is_some_and(|name| name == "count")
+                        {
+                            &frequency_bounds
+                        } else {
+                            &stated_numbers
+                        },
                     )
                 })
                 .collect::<Vec<_>>();

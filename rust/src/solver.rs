@@ -413,6 +413,31 @@ impl UniversalSolver {
                 ) {
                     return answer;
                 }
+                if program_language
+                    .as_deref()
+                    .is_none_or(|target| target == "python")
+                    && !crate::solver_dispatch::code_artifact_task_claims(prompt)
+                    && !crate::solver_handlers::page_query_text::page_query_text_claims(prompt)
+                    && let Some(spec) = crate::coding::task_spec::recognise(prompt).filter(|spec| {
+                        spec.artifact_shape == crate::coding::task_spec::ArtifactShape::Function
+                            && spec.language == "python"
+                            && !spec.examples.is_empty()
+                    })
+                {
+                    let online =
+                        !self.config.offline && crate::solver_config::read_network_allowed();
+                    if let Some(answer) = crate::solver_handlers::policy_gates::try_policy_gates(
+                        self.config.execution_surface,
+                        prompt,
+                        log,
+                        language,
+                    )
+                    .or_else(|| {
+                        crate::solver_handlers::synthesize(prompt, spec, log, online, false)
+                    }) {
+                        return answer;
+                    }
+                }
                 let shape =
                     crate::program_skill_gap::shape(task.as_deref(), program_language.as_deref());
                 log.append(

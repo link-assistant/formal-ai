@@ -309,3 +309,78 @@ meanings
     fragment_signature (integer integer)
     fragment_result integer
     supports arithmetic_difference
+  minimum-grid-cost
+    defined-by optimization
+    role coding_fragment
+    supports grid_minimum_cost_path
+    idiom "(lambda rows, extent: __import__('functools').reduce(lambda prior, costs: list(__import__('itertools').accumulate(zip(costs[:extent], prior[1:], prior), lambda left, cell: cell[0] + min(left, cell[1], cell[2]), initial=float('inf'))), rows, [0] + [float('inf')] * extent)[-1])({grid}[:{row} + 1], {column} + 1)"
+    fragment_signature ("sequence<sequence<unknown:0>>" integer integer)
+    fragment_result "unknown:0"
+    precondition "target coordinates are in a nonempty rectangular numeric grid; right, down and diagonal steps are permitted"
+    effect "accumulate the minimum inclusive cost along a monotone path"
+    unit "grid cost units"
+    example "[[2, 6], [4, 3]] to (1, 1) costs 5"
+    grounding "https://competitive-programming.cs.princeton.edu/files/lec_f22_w4.pdf"
+    license "repository-bootstrap"
+    bootstrap true
+    rediscovery_query "minimum cost over left, top and diagonal grid predecessors"
+  full-lowercase-underscore-match
+    defined-by character_class
+    role coding_fragment
+    supports regex_lowercase_underscore
+    idiom "bool(__import__('re').fullmatch(r'[a-z]+_[a-z]+', {text}))"
+    fragment_signature text
+    fragment_result boolean
+    precondition "a text with ASCII lower-case boundaries"
+    effect "accept exactly two nonempty lowercase spans connected by one underscore"
+    unit boolean
+    example "'teal_blue' matches and 'teal__blue' does not"
+    grounding "https://docs.python.org/3/library/re.html#re.fullmatch"
+    license "PSF-2.0"
+    bootstrap true
+    rediscovery_query "full match of two lowercase words joined by an underscore"
+  mapped-whitespace-tokens
+    defined-by mapping
+    role coding_fragment
+    supports explicit_value_mapping
+    idiom "[{mapping}[token] for token in {text}.split()]"
+    fragment_signature ("mapping<text,integer>" text)
+    fragment_result "sequence<integer>"
+    precondition "all whitespace-delimited tokens occur in the specified legend"
+    effect "substitute each token's declared integer in input order"
+    unit sequence
+    example "with {'low': 7, 'high': 2}, 'high low' yields [2, 7]"
+    grounding "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict"
+    license "PSF-2.0"
+    bootstrap true
+    rediscovery_query "translate whitespace-delimited tokens through an explicit legend"
+  rank-whitespace-tokens
+    defined-by ordering
+    role coding_fragment
+    supports explicit_ordering
+    idiom "' '.join(sorted({text}.split(), key={ranking}.__getitem__))"
+    fragment_signature (text "mapping<text,integer>")
+    fragment_result text
+    precondition "every token is present in the stated order mapping"
+    effect "sort whitespace-delimited tokens by their declared rank and join with spaces"
+    unit text
+    example "with red before blue, 'blue red blue' yields 'red blue blue'"
+    grounding "https://docs.python.org/3/library/functions.html#sorted"
+    license "PSF-2.0"
+    bootstrap true
+    rediscovery_query "sort space-delimited tokens from smallest to largest by declared rank"
+  label-lowercase-underscore-match
+    defined-by character_class
+    role coding_fragment
+    supports regex_lowercase_underscore
+    idiom "({positive}) if __import__('re').fullmatch(r'[a-z]+_[a-z]+', {text}) else ({negative})"
+    fragment_signature (text text text)
+    fragment_result text
+    precondition "a text and two labels for a full ASCII lowercase match and a mismatch"
+    effect "choose the matching label for two nonempty lowercase spans connected by one underscore"
+    unit text
+    example "'teal_blue' returns the passing label; 'teal__blue' returns the failing label"
+    grounding "https://docs.python.org/3/library/re.html#re.fullmatch"
+    license "PSF-2.0"
+    bootstrap true
+    rediscovery_query "classify a full pattern match between two lowercase words with an underscore"

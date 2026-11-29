@@ -67,3 +67,23 @@ fn noncoding_function_question_still_reaches_arithmetic() {
         "I parsed 'the value of the function f(x)=2x at 3' as an arithmetic request but could not evaluate it: expression could not be parsed."
     );
 }
+
+#[test]
+fn an_unlisted_python_function_with_examples_can_reach_composition() {
+    let prompt = "Write a function to sort a matrix in ascending order according to the sum of its rows.\n\
+        Reply with Python code that passes the following assertions.\n\
+        assert arrange([[4, 2], [2, -1], [1, 0]]) == [[2, -1], [1, 0], [4, 2]]\n\
+        assert arrange([[9], [5, 1], [-3, 0]]) == [[-3, 0], [5, 1], [9]]\n\
+        assert arrange([]) == []";
+    let solver = formal_ai::UniversalSolver::new(formal_ai::SolverConfig {
+        offline: true,
+        ..formal_ai::SolverConfig::default()
+    });
+    let result = solver.solve(prompt);
+    assert_eq!(result.intent, "write_program", "{result:?}");
+    let recipe = result
+        .execution_recipe
+        .expect("verified Python is available as an execution recipe");
+    assert_eq!(recipe.language, "python");
+    assert!(recipe.source.contains("key=sum"), "{recipe:?}");
+}

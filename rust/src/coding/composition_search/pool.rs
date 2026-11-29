@@ -4,6 +4,8 @@ use super::{
     ArtifactShape, BTreeSet, CodingTaskSpec, Fragment, IrNode, IrType, fragment_coverage,
     normalize_pool,
 };
+use crate::normal_markov::quoted_segment_spans;
+use crate::verifiable_task::quantities::{list_separators, quantity_matches};
 
 #[derive(Debug, Clone)]
 pub(super) struct Expression {
@@ -138,48 +140,72 @@ pub(super) fn discovered_literals(spec: &CodingTaskSpec) -> Vec<Expression> {
             literals.push(atom);
         }
     }
-    if quoted.len() >= 3 {
-        let fields = quoted
-            .iter()
-            .enumerate()
-            .map(|(index, value)| {
-                format!(
-                    "{}: {index}",
-                    serde_json::to_string(value).expect("text literal serializes")
-                )
-            })
-            .collect::<Vec<_>>()
-            .join(", ");
-        literals.push(literal(
-            &format!("{{{fields}}}"),
-            IrType::Mapping(Box::new(IrType::Text), Box::new(IrType::Integer)),
-        ));
-    }
-    let associations = quoted
-        .iter()
-        .enumerate()
-        .filter_map(|(index, value)| {
-            let start = prose.find(value)? + value.len();
-            let end = quoted
-                .get(index + 1)
-                .and_then(|next| prose[start..].find(next).map(|offset| start + offset))
-                .unwrap_or(prose.len());
-            let number = prose[start..end]
-                .split(|character: char| !character.is_ascii_digit())
-                .find(|part| !part.is_empty())?;
-            Some(format!(
-                "{}: {number}",
-                serde_json::to_string(value).expect("text literal serializes")
-            ))
-        })
-        .collect::<Vec<_>>();
-    if associations.len() >= 2 {
-        literals.push(literal(
-            &format!("{{{}}}", associations.join(", ")),
-            IrType::Mapping(Box::new(IrType::Text), Box::new(IrType::Integer)),
-        ));
-    }
+    literals.extend(declared_order_mappings(spec));
+    let spans = quoted_segment_spans(&prose);
+    let associations = spans.iter().enumerate().filter_map(|(index, span)| {
+        let end = spans.get(index + 1).map_or(prose.len(), |next| next.start);
+        let statement = &prose[span.end..end];
+        let quantities = quantity_matches(statement, Some(&spec.prose_language));
+        let [quantity] = quantities.as_slice() else {
+            return None;
+        };
+        let value: i64 = quantity.value.parse().ok()?;
+        Some((span.text.as_str(), value))
+    });
+    literals.extend(integer_mapping(associations));
     literals
+}
+
+fn declared_order_mappings(spec: &CodingTaskSpec) -> impl Iterator<Item = Expression> + '_ {
+    spec.requirement_sentences.iter().filter_map(|sentence| {
+        let entries = quoted_segment_spans(sentence);
+        if entries.len() < 3
+            || !entries.windows(2).all(|pair| {
+                only_list_separators(&sentence[pair[0].end..pair[1].start], &spec.prose_language)
+            })
+        {
+            return None;
+        }
+        integer_mapping(
+            entries
+                .iter()
+                .zip(0..)
+                .map(|(span, rank)| (span.text.as_str(), rank)),
+        )
+    })
+}
+
+fn only_list_separators(text: &str, language: &str) -> bool {
+    let mut end = 0;
+    for (start, next) in list_separators(text, language) {
+        if start >= end
+            && text
+                .get(end..start)
+                .is_none_or(|gap| !gap.trim().is_empty())
+        {
+            return false;
+        }
+        end = end.max(next);
+    }
+    end > 0 && text.get(end..).is_some_and(|gap| gap.trim().is_empty())
+}
+
+fn integer_mapping<'a>(entries: impl Iterator<Item = (&'a str, i64)>) -> Option<Expression> {
+    let mut keys = BTreeSet::new();
+    let mut fields = Vec::new();
+    for (key, value) in entries {
+        if !keys.insert(key) {
+            return None;
+        }
+        let key = serde_json::to_string(key).expect("text literal serializes");
+        fields.push(format!("{key}: {value}"));
+    }
+    (fields.len() >= 2).then(|| {
+        literal(
+            &format!("{{{}}}", fields.join(", ")),
+            IrType::Mapping(Box::new(IrType::Text), Box::new(IrType::Integer)),
+        )
+    })
 }
 
 pub(super) fn literal(text: &str, ty: IrType) -> Expression {
@@ -197,6 +223,82 @@ pub(super) fn literal(text: &str, ty: IrType) -> Expression {
         grounding: Vec::new(),
         observation: false,
     }
+}
+
+pub(super) fn observed_frequency_limit(spec: &CodingTaskSpec) -> Option<String> {
+    use crate::coding::python_signature::split_top_level_commas;
+
+    if spec.examples.len() < 2 || spec.parameters.len() != 1 {
+        return None;
+    }
+    let mut observed = Vec::new();
+    for example in &spec.examples {
+        let values = example
+            .arguments
+            .first()?
+            .trim()
+            .strip_prefix('[')?
+            .strip_suffix(']')?;
+        let counts = example
+            .expected
+            .trim()
+            .strip_prefix('[')?
+            .strip_suffix(']')?;
+        let values = split_top_level_commas(values)
+            .into_iter()
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .map(frequency_token)
+            .collect::<BTreeSet<_>>();
+        let pairs = split_top_level_commas(counts)
+            .into_iter()
+            .map(str::trim)
+            .filter(|item| !item.is_empty())
+            .collect::<Vec<_>>();
+        let width = pairs.len();
+        if width > values.len() {
+            return None;
+        }
+        let mut ranked = BTreeSet::new();
+        for item in pairs {
+            let fields = split_top_level_commas(item.strip_prefix('(')?.strip_suffix(')')?);
+            let [value, frequency] = fields.as_slice() else {
+                return None;
+            };
+            let value = frequency_token(value.trim());
+            if !values.contains(&value)
+                || !ranked.insert(value)
+                || frequency.trim().parse::<usize>().ok()? == 0
+            {
+                return None;
+            }
+        }
+        observed.push((values.len(), width));
+    }
+    let mut saturated = observed
+        .iter()
+        .filter(|(distinct, width)| width < distinct)
+        .map(|&(_, width)| width);
+    let bound = saturated.next()?;
+    (bound > 0
+        && saturated.next() == Some(bound)
+        && observed
+            .iter()
+            .all(|&(distinct, width)| width == distinct.min(bound)))
+    .then(|| bound.to_string())
+}
+
+fn frequency_token(token: &str) -> (&str, bool) {
+    for delimiter in ['\'', '"'] {
+        if let Some(content) = token
+            .strip_prefix(delimiter)
+            .and_then(|without_open| without_open.strip_suffix(delimiter))
+            .filter(|content| !content.contains('\\'))
+        {
+            return (content, true);
+        }
+    }
+    (token, false)
 }
 
 pub(super) fn quoted_literals(text: &str) -> Vec<String> {

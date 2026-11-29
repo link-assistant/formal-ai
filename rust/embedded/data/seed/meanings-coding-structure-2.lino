@@ -688,3 +688,45 @@ meanings
     lexeme es "de lo contrario"
     bootstrap true
     rediscovery_query "pick one of two values depending on a condition"
+  triangular-prism-volume
+    defined-by geometric_measure
+    role coding_structure
+    lexeme en "volume of a triangular prism" "triangular prism volume"
+    lexeme ru "объём треугольной призмы" "объем треугольной призмы"
+    lexeme hi "त्रिभुजाकार प्रिज्म का आयतन"
+    lexeme zh 三棱柱的体积 三棱柱体积
+    lexeme es "volumen de un prisma triangular"
+    idiom "({base} * {height} / 2) * {length}"
+    fragment_signature (float float float)
+    fragment_result float
+    precondition "perpendicular triangular base and height and prism length are given in one unit"
+    effect "multiply half the product of the triangular dimensions by the prism length"
+    unit volume
+    example "base 6, height 4 and length 5 enclose 60 cubic units"
+    grounding "https://mathworld.wolfram.com/Prism.html"
+    license "repository-bootstrap"
+    bootstrap true
+    rediscovery_query "volume of a triangular prism from base height and length"
+  woodall
+    defined-by predicate
+    role coding_structure
+    lexeme en woodall woodball
+    lexeme ru "число Вудолла" "числа Вудолла"
+    lexeme hi "वुडॉल संख्या"
+    lexeme zh 伍德尔数 伍德尔數
+    lexeme es "número de Woodall" "números de Woodall"
+    idiom "{value} > 0 and any(exponent * (1 << exponent) - 1 == {value} for exponent in range(1, ({value} + 1).bit_length()))"
+    fragment_signature integer
+    fragment_result boolean
+    precondition "one integer is given"
+    effect "test whether the integer equals k times two to the power k minus one for a positive integer k"
+    unit boolean
+    example "23 is a member and 25 is not"
+    grounding "https://oeis.org/A003261"
+    license "repository-bootstrap"
+    bootstrap true
+    rediscovery_query "test membership in the Woodall integer sequence"
+  woodball
+    defined-by woodall
+    gloss "attested misspelling of Woodall"
+    grounding "https://github.com/google-research/google-research/blob/master/mbpp/mbpp.jsonl"
