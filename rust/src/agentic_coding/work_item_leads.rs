@@ -12,7 +12,7 @@
 use super::planner::{Capability, fetch_arguments, tool_for};
 use super::progress::{Progress, ToolAttempt};
 use super::tool_result::command_argument;
-use super::work_item_references::SearchAction;
+use super::work_item_references::{SearchAction, work_item_repository};
 use serde_json::json;
 use std::sync::OnceLock;
 
@@ -92,8 +92,8 @@ fn attachment(task: &str, url: &str) -> bool {
 }
 
 /// The leads of `task`: attachments (never fetched), documents a fetch can
-/// read, and pages that can provide related context. Blob links into a repository are
-/// file references, not leads.
+/// read, and pages that can provide related context. Blob links into the work
+/// item's repository are local file references.
 #[must_use]
 pub fn work_item_leads(task: &str, work_item: &str) -> WorkItemLeads {
     let mut leads = WorkItemLeads::default();
@@ -102,15 +102,20 @@ pub fn work_item_leads(task: &str, work_item: &str) -> WorkItemLeads {
     }
     static BLOB: OnceLock<regex::Regex> = OnceLock::new();
     static HOSTED_PAGE: OnceLock<regex::Regex> = OnceLock::new();
-    let blob = pattern(&BLOB, r"^https://github\.com/[^/]+/[^/]+/blob/");
+    let blob = pattern(&BLOB, r"^https://github\.com/([^/]+/[^/]+)/blob/");
     let hosted_page = pattern(&HOSTED_PAGE, r"^https://github\.com/");
+    let repository = work_item_repository(work_item);
     for url in urls(task) {
         if !work_item.is_empty() && url == work_item {
             continue;
         }
         if attachment(task, &url) {
             leads.attachments.push(url);
-        } else if blob.is_match(&url) {
+        } else if blob.captures(&url).is_some_and(|matched| {
+            repository
+                .as_deref()
+                .is_none_or(|home| matched[1].eq_ignore_ascii_case(home))
+        }) {
             continue;
         } else if hosted_page.is_match(&url) {
             leads.related.push(url);

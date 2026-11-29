@@ -12,8 +12,8 @@
 //! committed it, ran `gh pr ready` and answered "Created and verified". The
 //! sessions replay the recorded Agent CLI request of PR #1493 through the
 //! public chat-completion entry (the emulation of
-//! `issue_1558_reference_resolution.rs`), which panics on any action other
-//! than a read, a glob or a `find`.
+//! `issue_1558_reference_resolution.rs`), which admits repository lookups
+//! and cited fetches with explicit offline failures.
 
 use formal_ai::agentic_coding::work_item_citations::{
     binding_text, cites_anything, is_citation, obligation_text,
@@ -23,7 +23,7 @@ use formal_ai::protocol::{ChatMessage, ToolCall, create_chat_completion_with_sol
 use serde_json::{Value, json};
 
 use super::issue_1558_reference_resolution::{
-    Session, Workspace, agent_solver, recorded_request, run_session, settled,
+    Session, Workspace, agent_solver, answer_cited_fetch, recorded_request, run_session, settled,
 };
 
 const REPOSITORY: &str = "link-assistant/hive-mind";
@@ -276,8 +276,9 @@ fn the_unbound_write_paragraph_is_seeded_in_every_registered_language() {
 fn assert_writes_runs_and_commits_nothing(issue: u32, session: &Session) {
     for call in &session.calls {
         assert!(
-            ["read", "glob", "bash"].contains(&call.tool.as_str()),
-            "hive-mind#{issue}: only lookups of the cited files: {} {}",
+            ["read", "glob", "bash"].contains(&call.tool.as_str())
+                || answer_cited_fetch(&call.tool, &call.arguments, fixture(issue)).is_some(),
+            "hive-mind#{issue}: only lookups of cited evidence: {} {}",
             call.tool,
             call.arguments
         );
@@ -400,7 +401,9 @@ fn a_session_whose_only_written_file_is_named_by_no_obligation_commits_nothing()
         for call in &message.tool_calls {
             let arguments: Value =
                 serde_json::from_str(&call.function.arguments).expect("JSON arguments");
-            let Some((content, _)) = workspace.answer(&call.function.name, &arguments) else {
+            let Some((content, _)) = answer_cited_fetch(&call.function.name, &arguments, text)
+                .or_else(|| workspace.answer(&call.function.name, &arguments))
+            else {
                 panic!(
                     "the session planned an action outside the emulation: {} {}",
                     call.function.name, call.function.arguments

@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { WorkerHost } from '../../../js/server/worker-host.mjs';
 import { installNodeHost } from '../../../js/agentic/node-host.mjs';
 import { planWorkItemEvidence, workItemEvidencePaths } from '../../../js/agentic/work_item_evidence.mjs';
-import { planChatStep } from '../../../js/agentic/planner.mjs';
+import { planChatStep, planChatStepResolved } from '../../../js/agentic/planner.mjs';
 import { workItemRecordOf, parsesAsJsonObject } from '../../../js/agentic/work_item_report.mjs';
 function recorded(plan) {
   assert.equal(parsesAsJsonObject(plan.answer), false, 'a work-item answer is a report, not a JSON object');
@@ -263,7 +263,7 @@ test('a work item that links only related pages names each as unresolved evidenc
 test('advertised fetch resolves linked runs as evidence and reports failed pages once', () => {
   const issue = 'https://github.com/example/project/issues/9';
   const run = 'https://github.com/example/project/actions/runs/100';
-  const upstream = 'https://github.com/example/tool';
+  const upstream = 'https://github.com/example/tool/blob/main/docs/guide.md';
   const task = `Investigate ${issue}. See ${run} and ${upstream}.`;
   const messages = [{ role: 'user', content: task }];
   const tools = ['webfetch', 'write'];
@@ -317,6 +317,33 @@ test('local source evidence and a linked run can both be collected', () => {
   assert.equal(report.reason, 'EvidenceCollected');
   assert.deepEqual(report.observations.map(row => row.path ?? row.url), [args.path, run]);
   assert.deepEqual(report.unresolved, []);
+  assert.deepEqual(report.effects, []);
+});
+
+test('identical errors from different URLs leave the remaining evidence eligible', async () => {
+  const issue = 'https://github.com/example/project/issues/9';
+  const urls = [100, 101, 102].map(id => `https://github.com/example/project/actions/runs/${id}`);
+  const messages = [{ role: 'user', content: `Implement ${issue}` }];
+  const tools = ['webfetch', 'write'];
+  const first = await planChatStepResolved(messages, tools);
+  assert.equal(first.calls[0].tool, 'webfetch');
+  const issueArgs = JSON.parse(first.calls[0].arguments);
+  assert.equal(issueArgs.url, issue);
+  observe(messages, 'webfetch', issueArgs, `Retain CI evidence\n\nCollect the logs from ${urls.join(' and ')}.`);
+  for (const [index, url] of urls.entries()) {
+    const plan = await planChatStepResolved(messages, tools);
+    assert.equal(plan.kind, 'tool_calls', plan.answer);
+    assert.equal(plan.calls.length, 1);
+    const call = plan.calls[0];
+    assert.equal(call.tool, 'webfetch');
+    const args = JSON.parse(call.arguments);
+    assert.equal(args.url, url);
+    observe(messages, call.tool, args, index < 2 ? 'Error: HTTP 403' : 'Run 102 completed.');
+  }
+  const report = recorded(await planChatStepResolved(messages, tools));
+  assert.equal(report.reason, 'ExternalEvidenceUnavailable');
+  assert.deepEqual(report.observations.map(row => row.url), [urls[2]]);
+  assert.deepEqual(report.unresolved.map(row => [row.target, row.reason]), urls.slice(0, 2).map(url => [url, 'FetchFailed']));
   assert.deepEqual(report.effects, []);
 });
 // The frozen issue bodies of #1395, #1396 and #1438 (work-item-1483 fixtures):

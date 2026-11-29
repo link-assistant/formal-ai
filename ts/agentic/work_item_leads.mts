@@ -14,6 +14,7 @@ import commands from '../../data/meta/work-item-check-commands.json' with { type
 import { toolFor } from './capability_router.mjs';
 import { fetchArguments, jsonText } from './plan.mjs';
 import { commandArgument } from './tool_result.mjs';
+import { workItemRepository } from './work_item_references.mjs';
 
 /** At most this many fetched documents, identifiers and identifier reads per work item. */
 export const MAXIMUM_DOCUMENTS = 2;
@@ -53,16 +54,18 @@ function attachment(task, url) {
 /**
  * The leads of `task`: attachments (never fetched), documents a fetch can
  * read, and pages that can provide related context (work items, runs, other repositories).
- * Blob links into a repository are file references, not leads.
+ * Blob links into the work item's repository are local file references.
  * @returns {{attachments: string[], documents: string[], related: string[]}}
  */
 export function workItemLeads(task, workItem = null) {
   const leads = { attachments: [], documents: [], related: [] };
   if (typeof task !== 'string' || new TextEncoder().encode(task).length > 32768) return leads;
+  const repository = workItemRepository(workItem);
   for (const url of urls(task)) {
     if (workItem !== null && url === workItem) continue;
+    const blob = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\//u.exec(url);
     if (attachment(task, url)) leads.attachments.push(url);
-    else if (/^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\//u.test(url)) continue;
+    else if (blob && (repository === null || blob[1].toLowerCase() === repository)) continue;
     else if (/^https:\/\/github\.com\//u.test(url)) leads.related.push(url);
     else leads.documents.push(url);
   }
