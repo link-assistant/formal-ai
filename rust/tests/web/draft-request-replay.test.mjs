@@ -135,3 +135,9 @@ test('the extractor keeps the final request verbatim and maps its captured reaso
   assert.throws(() => extractDraftReplay('', { issue: 7, mapping: map }), /DialogHasNoRequest/);
   assert.throws(() => requireDraftReplay({ ...fixture, messages: [] }), /DraftReplayMessages/);
 });
+
+test('localized reports preserve their related evidence failure reason', () => {
+  for (const reason of ['RelatedEvidenceUnread', 'ExternalEvidenceUnavailable']) {
+    assert.equal(capturedReason(`Work item summary\n${reason}`), reason);
+  }
+});
