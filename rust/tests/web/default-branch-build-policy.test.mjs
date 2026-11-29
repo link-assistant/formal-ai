@@ -1395,3 +1395,34 @@ test('package version parser cannot use a table header inside a multiline string
   assert.throws(() => checkVersions(changed, base));
   checkVersions(base, '[package]\nversion = "1.2.3"\n');
 });
+
+test('native regressions from main run 46162543643 run before merge', () => {
+  const job = Object.values(workflow('native-type-check.yml').jobs)[0];
+  const step = job.steps.find(candidate => candidate.name === 'Verify isolated native behavior regressions');
+  const lane = nativeRegressionSource(step);
+  const inputs = {
+    operational_contracts: [
+      'issue_1582_permissions.rs',
+      'seed/issue_1085_rule_interpreter.rs',
+      'agentic-coding/issue_716_execution_learning.rs',
+      'agentic-coding/issue_716_agentic_execution.rs',
+      'agentic-coding/issue_1558_reference_resolution.rs',
+      'agentic-coding/issue_1562_cited_programs.rs',
+      'issue_918_handler_rules_batch.rs',
+      '../integration/issue_461_php_followup.rs',
+    ],
+    workflow_contracts: ['ci-cd/job_timeouts_as_failures.rs'],
+  };
+  for (const [target, modules] of Object.entries(inputs)) {
+    assert.match(lane, new RegExp(`--test ${target}(?:\\s|$)`, 'u'));
+    const source = read(`rust/tests/unit/${target}.rs`);
+    for (const module of modules) {
+      assert.ok(source.includes(`#[path = "${module}"]`), module);
+      const path = module.startsWith('../') ? `rust/tests/${module.slice(3)}` : `rust/tests/unit/${module}`;
+      assert.equal(admission([path])['native-type-check'], true, path);
+    }
+  }
+  const sourceBindings = job.steps.find(candidate => candidate.name === 'Verify native source binding and canonical operand readers');
+  assert.match(sourceBindings.run, /telegram::reply_parts_tests::/u);
+  assert.equal(admission(['rust/tests/source/source_tests/telegram/reply_parts.rs'])['native-type-check'], true);
+});

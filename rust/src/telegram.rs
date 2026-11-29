@@ -376,22 +376,7 @@ fn compose_telegram_reply(message: &TelegramMessage) -> TelegramReplyBundle {
         text.push_str(&footer);
     }
 
-    // A reply over Telegram's per-message limit is split rather than sent as
-    // one `sendMessage` Telegram rejects outright (the prompt matrix asks for
-    // a 10kb program, and a working synthesis honestly produces one). Part 1
-    // carries the part count so the reader knows the reply continues.
-    let mut parts = split_telegram_reply_parts(&text);
-    let continuation_parts = if parts.len() > 1 {
-        let total = parts.len();
-        let first = parts.remove(0);
-        for (index, part) in parts.iter_mut().enumerate() {
-            *part = format!("[part {}/{}] {}", index + 2, total, part);
-        }
-        text = format!("{first}\n\n[part 1/{total}]");
-        parts
-    } else {
-        Vec::new()
-    };
+    let (text, continuation_parts) = label_telegram_reply_parts(text);
 
     TelegramReplyBundle {
         continuation_parts,
@@ -408,12 +393,35 @@ fn compose_telegram_reply(message: &TelegramMessage) -> TelegramReplyBundle {
     }
 }
 
-/// Split a composed reply into parts that each fit within
-/// `TELEGRAM_MAX_MESSAGE_LEN`, breaking at line boundaries when one exists
+/// Label long replies after splitting so the first message advertises the
+/// additional messages and each continuation identifies its place.
+fn label_telegram_reply_parts(text: String) -> (String, Vec<String>) {
+    if text.len() <= TELEGRAM_MAX_MESSAGE_LEN {
+        return (text, Vec::new());
+    }
+    // At most one part per input byte. Reserve space for both numbers even
+    // when the final part count has more digits than the first part number.
+    let digits = text.len().ilog10() as usize + 1;
+    let label_bytes = "\n\n[part /]".len() + 2 * digits;
+    let mut parts = split_telegram_reply_parts(&text, TELEGRAM_MAX_MESSAGE_LEN - label_bytes);
+    let total = parts.len();
+    let first = parts.remove(0);
+    for (index, part) in parts.iter_mut().enumerate() {
+        *part = format!("[part {}/{}] {}", index + 2, total, part);
+    }
+    (format!("{first}\n\n[part 1/{total}]"), parts)
+}
+
+#[cfg(test)]
+#[path = "../tests/source/source_tests/telegram/reply_parts.rs"]
+mod reply_parts_tests;
+
+/// Split a composed reply into parts that each fit within the byte limit,
+/// breaking at line boundaries when one exists
 /// and never mid-character. A reply at or under the limit comes back as one
 /// unchanged part.
-pub(crate) fn split_telegram_reply_parts(text: &str) -> Vec<String> {
-    if text.len() <= TELEGRAM_MAX_MESSAGE_LEN {
+pub(crate) fn split_telegram_reply_parts(text: &str, limit: usize) -> Vec<String> {
+    if text.len() <= limit {
         return vec![text.to_owned()];
     }
     let mut parts: Vec<String> = Vec::new();
@@ -421,12 +429,12 @@ pub(crate) fn split_telegram_reply_parts(text: &str) -> Vec<String> {
     for line in text.split_inclusive('\n') {
         let mut rest = line;
         while !rest.is_empty() {
-            if rest.len() <= TELEGRAM_MAX_MESSAGE_LEN - current.len() {
+            if rest.len() <= limit - current.len() {
                 current.push_str(rest);
                 break;
             }
             if current.is_empty() {
-                let mut end = TELEGRAM_MAX_MESSAGE_LEN.min(rest.len());
+                let mut end = limit.min(rest.len());
                 while !rest.is_char_boundary(end) {
                     end -= 1;
                 }

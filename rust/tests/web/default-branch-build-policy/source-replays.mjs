@@ -12,6 +12,7 @@ const ladderSourceFilters = [
   'solver_dispatch::tests::',
   'solver_handler_how_synthesis::tests::',
   'solver_handlers::shell_command_compose::tests::',
+  'telegram::reply_parts_tests::',
 ];
 export const ladderSourceCommands = [
   'for filter in \\',

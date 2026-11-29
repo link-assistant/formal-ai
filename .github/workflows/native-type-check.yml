@@ -183,7 +183,8 @@ jobs:
             seed::meanings::parse::tests:: \
             solver_dispatch::tests:: \
             solver_handler_how_synthesis::tests:: \
-            solver_handlers::shell_command_compose::tests::
+            solver_handlers::shell_command_compose::tests:: \
+            telegram::reply_parts_tests::
           do
             cargo test --manifest-path rust/Cargo.toml --locked --lib "$filter" -- --test-threads=1 || regression_status=$?
           done

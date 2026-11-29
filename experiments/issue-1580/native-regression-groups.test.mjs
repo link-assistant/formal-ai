@@ -568,7 +568,8 @@ process.exit(args.includes('solver_unknown_reasoning::tests::') ? 17 : 0);
       'solver_synthesis::parent_tests::', 'client_integrations::tests::', 'links_format::tests::',
       'entity_resolution::tests::', 'program_skill_gap::tests::', 'protocol_memory::tests::',
       'seed::meanings::parse::tests::', 'solver_dispatch::tests::',
-      'solver_handler_how_synthesis::tests::', 'solver_handlers::shell_command_compose::tests::'];
+      'solver_handler_how_synthesis::tests::', 'solver_handlers::shell_command_compose::tests::',
+      'telegram::reply_parts_tests::'];
     assert.equal(invocations.length, libraryFilters.length + 1);
     for (const [index, filter] of libraryFilters.entries()) {
       assert(invocations[index].includes('--lib'));

@@ -222,7 +222,16 @@ pub(super) fn run_session(
     let mut request = recorded_request(issue, repository, workspace, text, tools);
     let solver = agent_solver();
     let mut calls = Vec::new();
-    for _ in 0..40 {
+    let verbose = std::env::var("FORMAL_AI_CI_VERBOSE").as_deref() == Ok("true");
+    let started = std::time::Instant::now();
+    for step in 1..=40 {
+        if verbose {
+            eprintln!(
+                "work-item replay {repository}#{issue}: step {step}, {} messages, elapsed {:?}",
+                request.messages.len(),
+                started.elapsed()
+            );
+        }
         let completion = create_chat_completion_with_solver(&request, &solver);
         let message = completion.choices[0].message.clone();
         if message.tool_calls.is_empty() {

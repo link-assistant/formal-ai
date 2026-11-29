@@ -80,13 +80,13 @@ fn try_how_to_procedure_with_clients<T: SourceTransport, P: SourceTransport>(
     if crate::legality_warning::assess(prompt, normalized).is_some() {
         return None;
     }
+    if internet_access_help_requested(prompt, normalized) {
+        return None;
+    }
     if let Some(answer) =
         crate::solver_handler_how::practical_help::with_client(prompt, normalized, log, client)
     {
         return Some(answer);
-    }
-    if internet_access_help_requested(prompt, normalized) {
-        return None;
     }
     let task = procedural_how_to_task(normalized)?;
     let language = detect(prompt).slug();
