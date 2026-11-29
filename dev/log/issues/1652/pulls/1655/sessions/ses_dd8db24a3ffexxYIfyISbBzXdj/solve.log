@@ -17340,3 +17340,65 @@ remote:
 [2026-11-29T11:55:53.724Z] [INFO]    Solve resume mode:   "/home/box/.nvm/versions/node/v26.13.1/bin/node" "/home/box/.bun/bin/solve" "https://github.com/link-assistant/formal-ai/issues/1652" --resume "ses_dd8db24a3ffexxYIfyISbBzXdj" --tool "agent" --model "formal-ai" --working-directory "/tmp/gh-issue-solver-1795952970176"
 [2026-11-29T11:55:53.725Z] [INFO] 
 [2026-11-29T11:55:53.727Z] [INFO] 🔍 Development log finalize: issue #1652, PR #1655, branch issue-1652-8b7a18ebb87c, session ses_dd8db24a3ffexxYIfyISbBzXdj, log slice from byte 0
+[2026-11-29T11:56:04.279Z] [INFO] 🧾 Development log artifacts written to dev/log/issues/1652/pulls/1655/sessions/ses_dd8db24a3ffexxYIfyISbBzXdj (log bytes 0-3045632)
+[2026-11-29T11:56:04.280Z] [INFO] 🧾 Development log artifacts written to ./dev/log/issues/1652/pulls/1655
+[2026-11-29T11:56:15.257Z] [STDOUT] [issue-1652-8b7a18ebb87c 737b70a42] Add development log for issue #1652 PR #1655
+ 2 files changed, 17362 insertions(+)
+ create mode 100644 dev/log/issues/1652/pulls/1655/sessions/ses_dd8db24a3ffexxYIfyISbBzXdj/metadata.json
+ create mode 100644 dev/log/issues/1652/pulls/1655/sessions/ses_dd8db24a3ffexxYIfyISbBzXdj/solve.log
+[2026-11-29T11:56:15.261Z] [INFO] ✅ Development log committed
+[2026-11-29T11:56:17.453Z] [STDERR] To https://github.com/link-assistant/formal-ai.git
+   c3fa16b7a..737b70a42  issue-1652-8b7a18ebb87c -> issue-1652-8b7a18ebb87c
+[2026-11-29T11:56:17.458Z] [INFO] ✅ Development log pushed
+[2026-11-29T11:56:17.460Z] [INFO] 🔍 Checking if AI created any comments during session (--auto-attach-solution-summary)...
+[2026-11-29T11:56:18.200Z] [INFO] 🔎 /user is not readable with this token; using its GraphQL identity 'github-actions[bot]'
+[2026-11-29T11:56:18.201Z] [INFO] 🔎 Checking comments by 'github-actions[bot]' after session start 2026-11-29T11:50:49.918Z (PR #1655, issue #1652)
+[2026-11-29T11:56:18.655Z] [INFO]    📨 PR conversation comments after session start by 'github-actions[bot]' (excluding tool-generated): 0
+[2026-11-29T11:56:19.119Z] [INFO]    📝 PR review (inline) comments after session start by 'github-actions[bot]': 0
+[2026-11-29T11:56:19.559Z] [INFO]    📝 PR reviews after session start by 'github-actions[bot]': 0
+[2026-11-29T11:56:19.937Z] [INFO]    📨 Issue comments after session start by 'github-actions[bot]' (excluding tool-generated): 0
+[2026-11-29T11:56:19.938Z] [INFO] 📝 No AI comments detected, attaching working session summary...
+[2026-11-29T11:56:21.972Z] [INFO] ✅ Working session summary attached to pr #1655 (id=7255452340)
+[2026-11-29T11:56:21.991Z] [INFO] 
+[2026-11-29T11:56:21.991Z] [INFO] 🔍 Searching for created pull requests or comments...
+[2026-11-29T11:56:22.293Z] [INFO]   ℹ️  Integration token cannot read the authenticated user; matching comments written by the app
+[2026-11-29T11:56:22.294Z] [INFO] 
+[2026-11-29T11:56:22.294Z] [INFO] 🔍 Checking for pull requests from branch issue-1652-8b7a18ebb87c...
+[2026-11-29T11:56:22.666Z] [INFO]   ✅ Found pull request #1655: "[WIP] Formal AI: `Привет` + `Как какать?`"
+[2026-11-29T11:56:24.356Z] [INFO]   📝 Removing [WIP] prefix from PR title...
+[2026-11-29T11:56:25.938Z] [STDOUT] https://github.com/link-assistant/formal-ai/pull/1655
+[2026-11-29T11:56:25.942Z] [INFO]   ✅ Updated PR title to: "Formal AI: `Привет` + `Как какать?`"
+[2026-11-29T11:56:25.943Z] [INFO]   📝 Updating PR description to remove placeholder text...
+[2026-11-29T11:56:26.983Z] [WARNING]   ⚠️  PR #1655 has an empty diff - the description will say so instead of claiming changes
+[2026-11-29T11:56:27.368Z] [STDOUT] Formal AI: `Привет` + `Как какать?`
+[2026-11-29T11:56:27.372Z] [STDERR] [use-m] use('fs') joined an in-flight load (alias fs-v-latest)
+[2026-11-29T11:56:29.184Z] [STDOUT] https://github.com/link-assistant/formal-ai/pull/1655
+[2026-11-29T11:56:29.188Z] [INFO]   ✅ Updated PR description with solution summary
+[2026-11-29T11:56:31.817Z] [INFO] 🔎 /user is not readable with this token; using its GraphQL identity 'github-actions[bot]'
+[2026-11-29T11:56:31.881Z] [INFO] 🔎 Checking comments by 'github-actions[bot]' after session start 2026-11-29T11:50:53.254Z (PR #1655, issue #1652)
+[2026-11-29T11:56:32.348Z] [INFO]    ⏭️  Skipped pr tool-tracked comment IDs: 1
+[2026-11-29T11:56:32.349Z] [INFO]    📨 PR conversation comments after session start by 'github-actions[bot]' (excluding tool-generated): 0
+[2026-11-29T11:56:32.710Z] [INFO]    📝 PR review (inline) comments after session start by 'github-actions[bot]': 0
+[2026-11-29T11:56:33.174Z] [INFO]    📝 PR reviews after session start by 'github-actions[bot]': 0
+[2026-11-29T11:56:33.546Z] [INFO]    📨 Issue comments after session start by 'github-actions[bot]' (excluding tool-generated): 0
+[2026-11-29T11:56:33.554Z] [WARNING] 
+[2026-11-29T11:56:33.554Z] [WARNING] ⚠️  Finished without changes: the session produced no change: no new commit, no file change and no comment
+[2026-11-29T11:56:34.625Z] [INFO] 
+[2026-11-29T11:56:34.625Z] [INFO] 📎 Uploading solution draft log to Pull Request...
+[2026-11-29T11:56:34.667Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"uploading-log","since":"2026-11-29T11:56:34.666Z","at":"2026-11-29T11:56:34.666Z"}
+[2026-11-29T11:56:34.669Z] [STDERR] [use-m] use('fs') joined an in-flight load (alias fs-v-latest)
+[2026-11-29T11:56:34.696Z] [INFO] 📈 Resource usage (log upload start, 3MB log):
+[2026-11-29T11:56:34.696Z] [INFO]    CPU load: 2.17 2.24 1.41 (4 CPUs)
+[2026-11-29T11:56:34.696Z] [INFO]    Memory: 14.1 GB available / 15.6 GB total (1.5 GB used)
+[2026-11-29T11:56:34.696Z] [INFO]    Process RSS: 251 MB, V8 heap: 59 MB used of 4.1 GB limit (1.4%)
+[2026-11-29T11:56:34.696Z] [INFO]    Disk (/): 46.5 GB available / 144.3 GB total (67.8% used)
+[2026-11-29T11:56:34.696Z] [INFO]    Agent snapshot stores (/home/box/.local/share/link-assistant-agent): 1 store(s), 22 MB
+[2026-11-29T11:56:34.696Z] [INFO]    Container memory (cgroup v2): 5.8 GB used of no limit of its own, peak 6.1 GB; processes killed by the OOM killer so far: 0
+[2026-11-29T11:56:34.696Z] [INFO] 📈 [RESOURCES] phase=log_upload_start ts=2026-11-29T11%3A56%3A34.679Z load1=2.17 load5=2.24 load15=1.41 cpuCount=4 memTotalBytes=16759283712 memAvailableBytes=15142498304 memUsedBytes=1616785408 processRssBytes=262717440 processHeapUsedBytes=61869016 processHeapTotalBytes=75931648 processExternalBytes=5835683 processHeapLimitBytes=4395630592 processHeapUsedPercent=1.4075117256805187 diskPath=%2F diskTotalBytes=154894188544 diskAvailableBytes=49899380736 diskUsedBytes=104978030592 diskUsedPercent=67.77402792111819 mem=14.1%20GB%20available%20%2F%2015.6%20GB%20total heap=59%20MB%20used%20of%204.1%20GB%20limit%20(1.4%25) disk=46.5%20GB%20available%20%2F%20144.3%20GB%20total agentStatePath=%2Fhome%2Fbox%2F.local%2Fshare%2Flink-assistant-agent agentStoreCount=1 agentStoreBytes=22723961 cgroupVersion=2 cgroupMemLimitBytes=null cgroupMemCurrentBytes=6226989056 cgroupMemPeakBytes=6591475712 cgroupOomEvents=0 cgroupOomKills=0
+[2026-11-29T11:56:34.700Z] [STDERR] [use-m] use('https') loading (alias https-v-latest)
+[2026-11-29T11:56:34.701Z] [STDERR] [use-m] use('https') loaded in 2ms
+[2026-11-29T11:56:34.994Z] [INFO]   🤖 Model info fetched for comment
+[2026-11-29T11:56:34.998Z] [INFO]   ⏭️  Log is 3MB — skipping inline comment construction, the log goes straight to gh-upload-log
+[2026-11-29T11:56:35.000Z] [INFO]   📁 Log file too large for inline comment (3MB), using gh-upload-log
+[2026-11-29T11:56:35.001Z] [INFO]   📎 Uploading log using gh-upload-log...
+[2026-11-29T11:56:35.438Z] [INFO]   🔍 Repository visibility: public, log upload will be public
