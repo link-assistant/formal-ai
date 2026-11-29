@@ -549,23 +549,23 @@ multilingual_responses
   response response_web_search_results_header_en
     intent web_search_results_header
     language en
-    text "Search results for `{query}` — top {top} after reciprocal rank fusion (k = {k})."
+    text "Search results for `{query}` — top {top}."
   response response_web_search_results_header_ru
     intent web_search_results_header
     language ru
-    text "Результаты поиска для `{query}` — топ {top} после реципрокного объединения рангов (k = {k})."
+    text "Результаты поиска по запросу `{query}` — первые {top}."
   response response_web_search_results_header_zh
     intent web_search_results_header
     language zh
-    text "搜索 `{query}` 的结果 — 经互惠等级融合后的前 {top} 项（k = {k}）。"
+    text "`{query}` 的搜索结果 — 前 {top} 项。"
   response response_web_search_results_header_hi
     intent web_search_results_header
     language hi
-    text "`{query}` के लिए खोज परिणाम — रेसिप्रोकल रैंक फ़्यूज़न के बाद शीर्ष {top} (k = {k})।"
+    text "`{query}` के लिए खोज परिणाम — शीर्ष {top}।"
   response response_web_search_results_header_es
     intent web_search_results_header
     language es
-    text "Resultados de búsqueda para `{query}`: los {top} primeros tras reciprocal rank fusion (k = {k})."
+    text "Resultados de búsqueda para `{query}`: los {top} primeros."
   response response_web_search_other_sources_en
     intent web_search_other_sources
     language en
@@ -629,43 +629,43 @@ multilingual_responses
   response response_web_search_no_results_en
     intent web_search_no_results
     language en
-    text "No CORS-enabled web search results were returned for `{query}`.\n\nProviders tried: {providers}."
+    text "The web search found no results for `{query}`.\n\nSources tried: {providers}."
   response response_web_search_no_results_ru
     intent web_search_no_results
     language ru
-    text "Не получены результаты веб-поиска с поддержкой CORS для `{query}`.\n\nПопробованы провайдеры: {providers}."
+    text "Веб-поиск не дал результатов по запросу `{query}`.\n\nПроверенные источники: {providers}."
   response response_web_search_no_results_zh
     intent web_search_no_results
     language zh
-    text "未获取到 `{query}` 的可用 CORS 搜索结果。\n\n已尝试的提供方：{providers}。"
+    text "网页搜索未找到 `{query}` 的结果。\n\n已尝试的来源：{providers}。"
   response response_web_search_no_results_hi
     intent web_search_no_results
     language hi
-    text "`{query}` के लिए CORS-समर्थित कोई खोज परिणाम नहीं मिले।\n\nप्रयास किए गए प्रदाता: {providers}."
+    text "`{query}` के लिए वेब खोज में कोई परिणाम नहीं मिला।\n\nजाँचे गए स्रोत: {providers}।"
   response response_web_search_no_results_es
     intent web_search_no_results
     language es
-    text "No se devolvieron resultados de búsqueda web con CORS para `{query}`.\n\nProveedores probados: {providers}."
+    text "La búsqueda web no encontró resultados para `{query}`.\n\nFuentes probadas: {providers}."
   response response_web_search_all_disabled_en
     intent web_search_all_disabled
     language en
-    text "All CORS-readable search providers are disabled for this session. Tried: {providers}."
+    text "Web search is turned off for this session. Sources turned off: {providers}."
   response response_web_search_all_disabled_ru
     intent web_search_all_disabled
     language ru
-    text "Все CORS-совместимые поисковые провайдеры отключены в этой сессии. Пробовали: {providers}."
+    text "Веб-поиск выключен в этой сессии. Выключенные источники: {providers}."
   response response_web_search_all_disabled_zh
     intent web_search_all_disabled
     language zh
-    text "本会话中所有支持 CORS 的搜索提供方都已禁用。已尝试：{providers}。"
+    text "本会话已关闭网页搜索。已关闭的来源：{providers}。"
   response response_web_search_all_disabled_hi
     intent web_search_all_disabled
     language hi
-    text "इस सत्र के लिए सभी CORS-समर्थित खोज प्रदाता अक्षम हैं। प्रयास किया: {providers}."
+    text "इस सत्र में वेब खोज बंद है। बंद किए गए स्रोत: {providers}।"
   response response_web_search_all_disabled_es
     intent web_search_all_disabled
     language es
-    text "Todos los proveedores de búsqueda legibles por CORS están desactivados en esta sesión. Probados: {providers}."
+    text "La búsqueda web está desactivada en esta sesión. Fuentes desactivadas: {providers}."
   response response_web_search_wikinews_article_en
     intent web_search_wikinews_article
     language en

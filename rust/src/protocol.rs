@@ -398,6 +398,20 @@ fn agentic_outcome(request: &ChatCompletionRequest, agent_mode: bool) -> Agentic
             }
             !deferred
         })
+        .filter(|plan| {
+            // Issue #1654: a hosted search is the gateway's to run; the solver
+            // performs it and answers with the results.
+            let hosted = crate::protocol_policy::plans_only_hosted_search(plan, &request.tools);
+            if hosted {
+                crate::dialog_log::structured_log::event(
+                    "debug",
+                    "agent",
+                    || "agent.plan".to_owned(),
+                    || serde_json::json!({"reason": "hosted_tool_server_side", "plan_kind": "none"}),
+                );
+            }
+            !hosted
+        })
         .map_or(AgenticOutcome::Fallthrough, AgenticOutcome::Planned);
     phase("planning");
     if trace {

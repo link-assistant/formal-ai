@@ -324,7 +324,25 @@ where
     T: SourceTransport,
     C: Fn(&str) -> SearchSourceClassification,
 {
-    let research = execute_source_research(client, query, page_limit)?;
+    // Issue #1654: the session log keeps what each search found, or why it
+    // failed, next to the exchange that asked for it.
+    let research = execute_source_research(client, query, page_limit).inspect_err(|error| {
+        crate::dialog_log::structured_log::event(
+            "warn",
+            "web_search",
+            || "web_search:failed".to_owned(),
+            || serde_json::json!({"detail": {"query": query, "error": error.to_string()}}),
+        );
+    })?;
+    crate::dialog_log::structured_log::event(
+        "debug",
+        "web_search",
+        || "web_search:executed".to_owned(),
+        || {
+            let (results, pages) = (research.search.fused.len(), research.pages.len());
+            serde_json::json!({"detail": {"query": query, "results": results, "pages": pages}})
+        },
+    );
     let classifications = effective_classifications(&research, &classify);
     let mut observations = Vec::new();
     let mut sources = Vec::new();

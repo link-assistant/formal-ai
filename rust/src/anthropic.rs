@@ -322,6 +322,12 @@ fn append_anthropic_blocks(
 /// Translate an Anthropic tool definition (`{name, description, input_schema}`)
 /// into the OpenAI nested function-tool shape the planner reads.
 fn anthropic_tool_to_openai(tool: &Value) -> Value {
+    // Issue #1654: a server tool (`web_search_20250305`) is run by the
+    // gateway, never by the client, so it keeps its hosted type through the
+    // translation.
+    if crate::protocol_policy::is_hosted_tool_definition(tool, "web_search") {
+        return tool.clone();
+    }
     let mut function = serde_json::Map::new();
     if let Some(name) = tool.get("name") {
         function.insert(String::from("name"), name.clone());

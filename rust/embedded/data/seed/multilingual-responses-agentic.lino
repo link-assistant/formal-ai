@@ -162,43 +162,43 @@ multilingual_responses
   response response_web_search_live_results_en
     intent web_search_live_results
     language en
-    text "Executed web search for `{query}`. The captured provider response produced {count} fused result(s):\n\n{results}"
+    text "Web search results for `{query}`:\n\n{results}"
   response response_web_search_live_results_ru
     intent web_search_live_results
     language ru
-    text "Выполнен веб-поиск по запросу `{query}`. Захваченный ответ провайдера дал {count} объединённых результатов:\n\n{results}"
+    text "Результаты веб-поиска по запросу `{query}`:\n\n{results}"
   response response_web_search_live_results_hi
     intent web_search_live_results
     language hi
-    text "`{query}` के लिए वेब खोज पूरी हुई। कैप्चर की गई प्रदाता प्रतिक्रिया से {count} संयुक्त परिणाम मिले:\n\n{results}"
+    text "`{query}` के लिए वेब खोज के परिणाम:\n\n{results}"
   response response_web_search_live_results_zh
     intent web_search_live_results
     language zh
-    text "已执行 `{query}` 的网页搜索。捕获的提供商响应生成了 {count} 个融合结果：\n\n{results}"
+    text "`{query}` 的网页搜索结果：\n\n{results}"
   response response_web_search_live_results_es
     intent web_search_live_results
     language es
-    text "Búsqueda web realizada para `{query}`. La respuesta capturada del proveedor produjo {count} resultado(s) combinado(s):\n\n{results}"
+    text "Resultados de la búsqueda web para `{query}`:\n\n{results}"
   response response_web_search_unavailable_en
     intent web_search_unavailable
     language en
-    text "No captured provider response is available for `{query}`. Read-only retrieval is enabled by default. Check connectivity, provider errors, and explicit offline or deny settings; ask how to enable internet access for harness permission controls."
+    text "No web search results were found for `{query}`. Reading the internet is on by default: check the network connection and whether internet access was turned off on purpose; ask how to enable internet access to change the tool permissions."
   response response_web_search_unavailable_ru
     intent web_search_unavailable
     language ru
-    text "Для `{query}` нет захваченного ответа провайдера. Чтение из сети включено по умолчанию. Проверьте соединение, ошибки провайдера и явные запреты; спросите, как включить доступ к интернету, для настройки разрешений оболочки."
+    text "Не удалось получить результаты веб-поиска по запросу `{query}`. Чтение интернета включено по умолчанию: проверьте подключение к сети и не отключён ли доступ в интернет намеренно; спросите, как включить доступ к интернету, чтобы изменить разрешения инструментов."
   response response_web_search_unavailable_hi
     intent web_search_unavailable
     language hi
-    text "`{query}` के लिए कोई कैप्चर की गई प्रदाता प्रतिक्रिया उपलब्ध नहीं है। नेटवर्क से पढ़ना डिफ़ॉल्ट रूप से चालू है। कनेक्शन, प्रदाता की त्रुटियाँ और स्पष्ट ऑफ़लाइन प्रतिबंध जाँचें; हार्नेस अनुमतियों के लिए पूछें कि इंटरनेट की अनुमति कैसे दें।"
+    text "`{query}` के लिए वेब खोज के परिणाम नहीं मिल सके। इंटरनेट से पढ़ना डिफ़ॉल्ट रूप से चालू है: नेटवर्क कनेक्शन जाँचें और देखें कि इंटरनेट की अनुमति जानबूझकर बंद तो नहीं की गई; टूल की अनुमतियाँ बदलने के लिए पूछें कि इंटरनेट की अनुमति कैसे दें।"
   response response_web_search_unavailable_zh
     intent web_search_unavailable
     language zh
-    text "`{query}` 没有可用的已捕获提供商响应。默认允许只读网络访问。请检查连接、提供商错误和显式离线或拒绝设置；询问如何启用互联网访问以查看工具权限设置。"
+    text "未能获取 `{query}` 的网页搜索结果。默认允许读取互联网：请检查网络连接，以及是否有意关闭了互联网访问；如需更改工具权限，请询问如何启用互联网访问。"
   response response_web_search_unavailable_es
     intent web_search_unavailable
     language es
-    text "No hay ninguna respuesta capturada del proveedor para `{query}`. La lectura de red está habilitada por defecto. Comprueba la conexión, los errores del proveedor y los bloqueos explícitos; pregunta cómo habilitar el acceso a internet para configurar los permisos de la herramienta."
+    text "No se encontraron resultados de búsqueda web para `{query}`. La lectura de internet está activada por defecto: comprueba la conexión de red y si el acceso a internet se desactivó a propósito; pregunta cómo habilitar el acceso a internet para cambiar los permisos de la herramienta."
   response response_search_fusion_header_en
     intent search_fusion_header
     language en

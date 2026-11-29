@@ -376,6 +376,24 @@ pub fn is_hosted_tool_definition(value: &Value, capability: &str) -> bool {
         .is_some_and(|name| name == capability)
 }
 
+/// Issue #1654: every call of a `tool_calls` plan is a hosted web search
+/// (Responses `web_search`, Anthropic `web_search_20250305`). The client never
+/// runs a hosted search, so the gateway runs it and answers the turn itself
+/// instead of handing the call back. Mirrors `plansOnlyHostedSearch`.
+pub(crate) fn plans_only_hosted_search(
+    plan: &crate::agentic_coding::planner::AgenticPlan,
+    tools: &[Value],
+) -> bool {
+    use crate::agentic_coding::planner::AgenticPlan;
+    const HOSTED_SEARCH: &str = "web_search";
+    matches!(plan, AgenticPlan::ToolCalls(calls)
+        if !calls.is_empty()
+            && calls.iter().all(|call| call.tool == HOSTED_SEARCH)
+            && tools
+                .iter()
+                .any(|definition| is_hosted_tool_definition(definition, HOSTED_SEARCH)))
+}
+
 pub fn matches_tool_choice_none(value: &Value) -> bool {
     match value {
         Value::Null => true,

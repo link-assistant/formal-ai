@@ -29,7 +29,7 @@ import { planTextReportFlow } from '../agentic/report_issue.mjs';
 import { suppliedFileAnswer } from '../agentic/file_read/supplied.mjs';
 import { planChatStepResolved, toolCapability } from '../agentic/planner.mjs';
 import { projectDeclaredCommandKeys } from '../agentic/tool_result.mjs';
-import { agenticToolPermissionDenial, findToolDefinition, isHostedToolDefinition, requestedToolNames, responseToolCallIdentity } from '../agentic/protocol_policy.mjs';
+import { agenticToolPermissionDenial, findToolDefinition, isHostedToolDefinition, plansOnlyHostedSearch, requestedToolNames, responseToolCallIdentity } from '../agentic/protocol_policy.mjs';
 import { customResponseToolInput, isCustomResponseTool, responseArgumentsForTool } from '../agentic/crate/protocol_responses.mjs';
 import { projectAppendContracts } from '../agentic/append_contract.mjs';
 import { ungroundedIdentityArguments } from '../agentic/crate/tool_scope.mjs';
@@ -164,6 +164,18 @@ export async function agenticOutcome(ctx, request, refusal) {
   const { claimsProceduralRequest, handlerRulesTableValue } = await ctx.worker.seedReaders();
   const grounded = groundableToolNames(request, owned, handlerRulesTableValue);
   const plan = await planChatStepResolved(scoped, grounded);
+  // Issue #1654: a hosted search tool (Codex `web_search`, the Anthropic
+  // `web_search_*` server tool Claude Code's WebSearch sends) is run by the
+  // gateway: the solver performs the search itself instead of handing back a
+  // call no client executes.
+  if (plansOnlyHostedSearch(plan, request.tools)) {
+    ctx.logger?.log('debug', 'agent.plan', {
+      component: 'agent', dialog_id: currentDialogId(),
+      reason: 'hosted_tool_server_side', plan_kind: 'none',
+      tools: plan.calls.map(call => call.tool).join(' ')
+    });
+    return { kind: 'fallthrough' };
+  }
   // Issue #1654: once the turn is researching a procedure with the client's
   // web tools, every later round goes back to the solver, whose reroute keeps
   // the research and the answer in the dialog language.

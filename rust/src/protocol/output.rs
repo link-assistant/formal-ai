@@ -272,6 +272,43 @@ pub(super) fn response_reasoning_item(
     }))
 }
 
+const SEARCH_REQUEST_EVIDENCE: &str = "web_search:request:";
+
+/// Issue #1654: the search the gateway ran for a hosted `web_search` tool, as
+/// the `web_search_call` item a hosted search emits before its answer (Codex
+/// shows it as the search it made). Mirrors `hostedSearchCallItem`.
+fn hosted_search_call_item(
+    tools: &[Value],
+    prompt: &str,
+    symbolic_answer: &SymbolicAnswer,
+) -> Option<ResponseOutputItem> {
+    if symbolic_answer.intent != "web_search"
+        || !tools.iter().any(|definition| {
+            crate::protocol_policy::is_hosted_tool_definition(definition, "web_search")
+        })
+    {
+        return None;
+    }
+    let query = symbolic_answer
+        .evidence_links
+        .iter()
+        .find_map(|link| link.strip_prefix(SEARCH_REQUEST_EVIDENCE))
+        .filter(|query| !query.is_empty())?
+        .to_owned();
+    Some(ResponseOutputItem::WebSearchCall(
+        ResponseWebSearchToolCall {
+            id: stable_id("ws", &format!("{prompt}|{query}")),
+            kind: String::from("web_search_call"),
+            status: String::from("completed"),
+            action: ResponseWebSearchAction {
+                kind: String::from("search"),
+                queries: vec![query.clone()],
+                query,
+            },
+        },
+    ))
+}
+
 pub(super) fn response_from_symbolic(
     request: &ResponsesRequest,
     prompt: &str,
@@ -289,6 +326,7 @@ pub(super) fn response_from_symbolic(
     let input_tokens = responses_input_tokens(request);
     let output_tokens = estimate_tokens(&symbolic_answer.answer);
     let derivation_id = symbolic_answer.derivation_id();
+    let searched = hosted_search_call_item(&request.tools, prompt, &symbolic_answer);
     let refused = structured && symbolic_answer.intent == "tool_call_refused";
     let answer = symbolic_answer.answer;
     let thinking_steps = symbolic_answer.thinking_steps;
@@ -306,13 +344,14 @@ pub(super) fn response_from_symbolic(
             refusal: None,
         }
     };
-    let mut output = vec![ResponseOutputItem::Message(ResponseOutputMessage {
+    let mut output: Vec<ResponseOutputItem> = searched.into_iter().collect();
+    output.push(ResponseOutputItem::Message(ResponseOutputMessage {
         id: message_identifier,
         kind: String::from("message"),
         role: String::from("assistant"),
         content: vec![part],
         thinking_steps: thinking_steps.clone(),
-    })];
+    }));
     if let Some(reasoning) = response_reasoning_item(prompt, &thinking_steps) {
         output.push(reasoning);
     }
