@@ -331,7 +331,7 @@ where
             "warn",
             "web_search",
             || "web_search:failed".to_owned(),
-            || serde_json::json!({"detail": {"query": crate::dialog_log::structured_log::private_text(query), "error": error.to_string()}}),
+            || serde_json::json!({"detail": {"query": crate::dialog_log::structured_log::private_text(query), "error_kind": error.kind(), "error": crate::dialog_log::structured_log::private_text(&error.to_string())}}),
         );
     })?;
     crate::dialog_log::structured_log::event(

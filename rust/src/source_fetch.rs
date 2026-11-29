@@ -176,6 +176,20 @@ impl FetchError {
             } | Self::OfflineCacheMiss(_)
         )
     }
+
+    /// The kind of failure, without the URL. Issue #1654: a search URL carries
+    /// the user's query, so diagnostics name the kind and keep the message
+    /// behind the payload custody opt-in.
+    #[must_use]
+    pub const fn kind(&self) -> &'static str {
+        match self {
+            Self::InvalidUrl(_) => "invalid_url",
+            Self::OfflineCacheMiss(_) => "offline_cache_miss",
+            Self::Transport(_) => "transport",
+            Self::Cache(_) => "cache",
+            Self::HttpStatus { .. } => "http_status",
+        }
+    }
 }
 
 impl Display for FetchError {
