@@ -1,0 +1,171 @@
+[
+  {
+    "word": "fed",
+    "phonetic": "/fɛd/",
+    "phonetics": [
+      {
+        "text": "/fɛd/",
+        "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/fed-us.mp3",
+        "sourceUrl": "https://commons.wikimedia.org/w/index.php?curid=2100424",
+        "license": {
+          "name": "BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      }
+    ],
+    "meanings": [
+      {
+        "partOfSpeech": "noun",
+        "definitions": [
+          {
+            "definition": "A federal government officer or official, especially FBI, CIA, NSA, ATF, and DEA agents.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "That corrupt fed was caught taking bribes from a mobster!"
+          },
+          {
+            "definition": "A police officer.",
+            "synonyms": [],
+            "antonyms": []
+          }
+        ],
+        "synonyms": [],
+        "antonyms": []
+      }
+    ],
+    "license": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "sourceUrls": [
+      "https://en.wiktionary.org/wiki/fed"
+    ]
+  },
+  {
+    "word": "fed",
+    "phonetic": "/fɛd/",
+    "phonetics": [
+      {
+        "text": "/fɛd/",
+        "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/fed-us.mp3",
+        "sourceUrl": "https://commons.wikimedia.org/w/index.php?curid=2100424",
+        "license": {
+          "name": "BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      }
+    ],
+    "meanings": [
+      {
+        "partOfSpeech": "noun",
+        "definitions": [
+          {
+            "definition": "A “federation” in which powerlifters organize to compete.",
+            "synonyms": [],
+            "antonyms": []
+          }
+        ],
+        "synonyms": [],
+        "antonyms": []
+      }
+    ],
+    "license": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "sourceUrls": [
+      "https://en.wiktionary.org/wiki/fed"
+    ]
+  },
+  {
+    "word": "fed",
+    "phonetic": "/fɛd/",
+    "phonetics": [
+      {
+        "text": "/fɛd/",
+        "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/fed-us.mp3",
+        "sourceUrl": "https://commons.wikimedia.org/w/index.php?curid=2100424",
+        "license": {
+          "name": "BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      }
+    ],
+    "meanings": [
+      {
+        "partOfSpeech": "verb",
+        "definitions": [
+          {
+            "definition": "(ditransitive) To give (someone or something) food to eat.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "Feed the dog every evening."
+          },
+          {
+            "definition": "To eat (usually of animals).",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "Spiders feed on gnats and flies."
+          },
+          {
+            "definition": "To give (someone or something) to (someone or something else) as food.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "Feed the fish to the dolphins."
+          },
+          {
+            "definition": "To give to a machine to be processed.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "Feed the paper gently into the document shredder."
+          },
+          {
+            "definition": "To satisfy, gratify, or minister to (a sense, taste, desire, etc.).",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To supply with something.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "Springs feed ponds with water."
+          },
+          {
+            "definition": "To graze; to cause to be cropped by feeding, as herbage by cattle.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "If grain is too forward in autumn, feed it with sheep."
+          },
+          {
+            "definition": "To pass to.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "(of a phonological rule) To create the environment where another phonological rule can apply; to be applied before another rule.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "Nasalization feeds raising."
+          },
+          {
+            "definition": "(of a syntactic rule) To create the syntactic environment in which another syntactic rule is applied; to be applied before another syntactic rule.",
+            "synonyms": [],
+            "antonyms": []
+          }
+        ],
+        "synonyms": [
+          "nourish"
+        ],
+        "antonyms": []
+      }
+    ],
+    "license": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "sourceUrls": [
+      "https://en.wiktionary.org/wiki/fed",
+      "https://en.wiktionary.org/wiki/feed"
+    ]
+  }
+]

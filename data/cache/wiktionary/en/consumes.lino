@@ -1,0 +1,31 @@
+entry
+  license
+    name "CC BY-SA 3.0"
+    url "https://creativecommons.org/licenses/by-sa/3.0"
+  meanings
+    entry
+      definitions
+        entry
+          definition "To use up."
+          example "The power plant consumes 30 tons of coal per hour."
+        entry
+          definition "To eat."
+          example "Baby birds consume their own weight in food each day."
+        entry
+          definition "To completely occupy the thoughts or attention of."
+          example "Desire consumed him."
+        entry
+          definition "To destroy completely."
+          example "The building was consumed by fire."
+        entry
+          definition "To waste away slowly."
+        entry
+          definition "To trade money for good or services as an individual."
+          example "If you consume this product while in Japan, you may be subject to consumption tax."
+        entry
+          definition "To absorb information, especially through the mass media."
+          example "The Internet has changed the way we consume news."
+      partOfSpeech verb
+      synonyms (annihilate destroy devastate eliminate obliterate raze "wipe out" devour eat swallow occupy overcome "take over" burn use "use up")
+  sourceUrls ("https://en.wiktionary.org/wiki/consume" "https://en.wiktionary.org/wiki/consumes")
+  word consumes

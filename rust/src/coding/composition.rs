@@ -9,7 +9,7 @@ use crate::coding::python_render::render_function;
 use crate::coding::python_signature::{matching_close_paren, split_top_level_commas};
 use crate::coding::task_spec::{ArtifactShape, CodingTaskSpec, Example};
 use crate::needs::{Need, NeedKind, NeedState};
-use verification::{derived_examples, verify};
+use verification::{derived_examples, supplemental_examples, verify};
 
 mod ir_draft;
 use ir_draft::ir_draft;
@@ -171,7 +171,9 @@ pub fn compose_with_ir(
             derived.clone()
         }
     } else {
-        spec.examples.clone()
+        let mut examples = spec.examples.clone();
+        examples.extend(supplemental_examples(spec));
+        examples
     };
     let mut drafts = Vec::new();
     let mut attempts = Vec::new();
@@ -294,6 +296,7 @@ pub fn compose_with_ir(
             .then_with(|| left.search_rank.cmp(&right.search_rank))
             .then_with(|| left.id.cmp(&right.id))
     });
+    crate::diagnostic!("trace"; "coding_verification: language={} task={} examples={} attempts={} passing={} unverified={} blocked_needs={}", spec.language, spec.name, examples.len(), attempts.len(), passing.len(), unverified.len(), blocked_needs.len());
     let selected = passing.into_iter().next().map(|draft| VerifiedDraft {
         id: draft.id,
         source: draft.source,
@@ -727,3 +730,7 @@ pub(super) fn template(
         .filter(|rendered| !rendered.is_empty());
     rendered.ok_or_else(|| MissingFragment::new(id))
 }
+
+#[cfg(test)]
+#[path = "../../tests/unit/coding_composition.rs"]
+mod tests;

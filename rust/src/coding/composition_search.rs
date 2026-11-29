@@ -433,12 +433,13 @@ pub fn search_with_structures(
         .iter()
         .map(|(name, _)| name.clone())
         .collect::<BTreeSet<_>>();
-    candidates.sort_by_key(|(covered, _, candidate)| {
+    candidates.sort_by_key(|(covered, constant_maps, candidate)| {
         let mut referenced = BTreeSet::new();
         collect_parameter_names(&candidate.body, &parameter_names, &mut referenced);
         (
             Reverse(*covered),
             Reverse(referenced.len()),
+            *constant_maps,
             candidate.action_cost(),
             literal_leaves(&candidate.body),
             Reverse(candidate.fragments.len()),

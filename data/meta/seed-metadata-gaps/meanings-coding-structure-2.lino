@@ -37,6 +37,8 @@ seed-metadata-gaps
     record "interpose_each"
   gap seed-metadata-gap-aa082b255fbf3192
     record "keyed_sum_order"
+  gap seed-metadata-gap-92c50f9c7a01a9b6
+    record "mean-absolute-deviation-about-mean"
   gap seed-metadata-gap-738ef58b488c180f
     record "one_bit_difference"
   gap seed-metadata-gap-23435bbeb555f418

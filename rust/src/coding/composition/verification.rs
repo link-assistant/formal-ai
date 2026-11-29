@@ -146,9 +146,46 @@ fn program_stdout_expectation(spec: &CodingTaskSpec, concepts: &ConceptMap) -> O
     None
 }
 
+pub(super) fn supplemental_examples(spec: &CodingTaskSpec) -> Vec<Example> {
+    if spec.language != "python"
+        || spec.artifact_shape != ArtifactShape::Function
+        || spec.parameters.len() != 1
+        || !crate::seed::lexicon().mentions_role(
+            "coding-mean-absolute-deviation",
+            &crate::engine::normalize_prompt(&spec.requirement_sentences.join(" ")),
+        )
+    {
+        return Vec::new();
+    }
+
+    // Use dyadic means and deviations so the executable examples can compare
+    // directly without introducing a floating-point rounding tolerance.
+    const COUNT: i32 = 4;
+    let inputs: [[i32; COUNT as usize]; 3] = [[5, 5, 5, 5], [-3, -1, 4, 8], [-4, 1, 2, 4]];
+    inputs
+        .map(|values| {
+            let sum = values.iter().sum::<i32>();
+            let deviations = values
+                .iter()
+                .map(|value| (value * COUNT - sum).abs())
+                .sum::<i32>();
+            Example {
+                arguments: vec![format!("{values:?}")],
+                expected: (f64::from(deviations) / f64::from(COUNT * COUNT)).to_string(),
+            }
+        })
+        .into()
+}
+
 pub(super) fn derived_examples(spec: &CodingTaskSpec, concepts: &ConceptMap) -> Vec<Example> {
     let structures = concepts.structure_ids();
     let has = |id: &str| structures.iter().any(|structure| structure == id);
+    if has("reduce_mean") && has("absolute_deviation") {
+        let examples = supplemental_examples(spec);
+        if !examples.is_empty() {
+            return examples;
+        }
+    }
     // Exercise the empty and nonempty domains without borrowing any task's
     // example inputs. Compute the expected result independently of the draft.
     let sequence = |length| {

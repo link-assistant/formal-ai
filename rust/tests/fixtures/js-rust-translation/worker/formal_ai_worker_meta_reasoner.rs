@@ -1,4 +1,4 @@
-// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=7c27b938f20ec4e7650c999e53516b9fa88d27104ed15d85e10bed9c60ea6d07 bytes=58434
+// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=f84aa3b501e4930ff31f3431f4e8510099bfdb8a1e448e71ac6495e1d56a607f bytes=58924
 // formal-ai:projection translated blocks verbatim; carried items keep their marker and refused construct (scripts/translate-js-rust.mjs)
 
 // meta-language:prelude begin
@@ -181,7 +181,7 @@ pub const META_REASONING_FILE: &str = "meta-reasoning.lino";
 
 // meta-language:carried JavaScript function_declaration (syntax)
 // formal-ai:refusal syntax: @param needs a type and a name
-// formal-ai:blockers JSDoc type {…} | JSON.stringify | arrow callback of .filter() | arrow callback of .map() | call of a sibling function | field access | method call .filter() | method call .join() | method call .map() | method call .push() | null | object without a $ tag
+// formal-ai:blockers JSDoc type {…} | JSON.stringify | arrow callback of .filter() | arrow callback of .map() | call of a sibling function | field access | method call .filter() | method call .join() | method call .map() | method call .push() | null | object without a $ tag | optional chaining
 
 // meta-language:carried JavaScript function_declaration (unsupported)
 // formal-ai:refusal JSDoc type {…}

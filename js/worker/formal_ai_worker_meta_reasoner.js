@@ -1118,6 +1118,14 @@ function metaAnswer(result, allowOpen) {
       evidence,
     };
   }
+  // The general renderer emits JavaScript. Leave other requested targets
+  // to the handlers that can produce that language.
+  const normalized = normalizePrompt(result.trace.events[0]?.detail || "");
+  if (lexiconMentionsRole("coding_request_verb", normalized) &&
+      lexiconMentionsRole("coding_request_object", normalized)) {
+    const target = programLanguageFromPrompt(normalized);
+    if (target && target !== "javascript" && knownImplementationLanguage(target)) return null;
+  }
   const open = result.unknowns.filter((unknown) => unknown.status === "open").map((unknown) => unknown.word);
   const head = result.verification
     ? metaResponse("solved_by_examples", language, { passed: result.verification.passed, total: result.verification.total })

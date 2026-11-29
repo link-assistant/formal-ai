@@ -1,0 +1,123 @@
+entry
+  license
+    name "CC BY-SA 3.0"
+    url "https://creativecommons.org/licenses/by-sa/3.0"
+  meanings
+    entry
+      antonyms (right)
+      definitions
+        entry
+          definition "The left side or direction."
+          synonyms ("9 o'clock" port)
+        entry
+          definition "The ensemble of left-wing political parties. Those holding left-wing views as a group."
+          example "The political left is holding too much power."
+        entry
+          definition "The left hand or fist."
+        entry
+          definition "A punch delivered with the left fist."
+        entry
+          antonyms (right)
+          definition "A wave breaking from left to right (viewed from the shore)."
+      partOfSpeech noun
+      synonyms ("9 o'clock" port)
+    entry
+      antonyms (dexter dextral right right)
+      definitions
+        entry
+          antonyms (dexter dextral right)
+          definition "The opposite of right; toward the west when one is facing north."
+          example "The left side."
+          synonyms (sinister sinistral)
+        entry
+          antonyms (right)
+          definition "Pertaining to the political left."
+      partOfSpeech adjective
+      synonyms (sinister sinistral)
+    entry
+      antonyms (right right right)
+      definitions
+        entry
+          antonyms (right)
+          definition "On the left side."
+        entry
+          antonyms (right)
+          definition "Towards the left side."
+          example "Turn left at the corner."
+        entry
+          antonyms (right)
+          definition "Towards the political left."
+          example "The East Coast of the US leans left in elections."
+      partOfSpeech adverb
+  phonetic "/lɛft/"
+  phonetics
+    entry
+      audio "https://api.dictionaryapi.dev/media/pronunciations/en/left-1-uk.mp3"
+      license
+        name "BY 3.0 US"
+        url "https://creativecommons.org/licenses/by/3.0/us"
+      sourceUrl "https://commons.wikimedia.org/w/index.php?curid=9023188"
+      text "/lɛft/"
+    entry
+      audio "https://api.dictionaryapi.dev/media/pronunciations/en/left-1-us.mp3"
+      license
+        name "BY-SA 3.0"
+        url "https://creativecommons.org/licenses/by-sa/3.0"
+      sourceUrl "https://commons.wikimedia.org/w/index.php?curid=623022"
+      text "/lɛft/"
+  sourceUrls ("https://en.wiktionary.org/wiki/left")
+  word left
+entry
+  license
+    name "CC BY-SA 3.0"
+    url "https://creativecommons.org/licenses/by-sa/3.0"
+  meanings
+    entry
+      definitions
+        entry
+          definition "To have a consequence or remnant."
+        entry
+          definition "To depart; to separate from."
+        entry
+          definition "To transfer something."
+        entry
+          definition "To remain (behind); to stay."
+        entry
+          definition 'To stop, desist from; to "leave off" (+ noun / gerund).'
+      partOfSpeech verb
+      synonyms (depart forget "leave behind")
+    entry
+      definitions
+        entry
+          definition "To give leave to; allow; permit; let; grant."
+          example "We were not left go to the beach after school except on a weekend."
+      partOfSpeech verb
+  sourceUrls ("https://en.wiktionary.org/wiki/leave" "https://en.wiktionary.org/wiki/left")
+  word left
+entry
+  license
+    name "CC BY-SA 3.0"
+    url "https://creativecommons.org/licenses/by-sa/3.0"
+  meanings
+    entry
+      definitions
+        entry
+          definition "To have a consequence or remnant."
+        entry
+          definition "To depart; to separate from."
+        entry
+          definition "To transfer something."
+        entry
+          definition "To remain (behind); to stay."
+        entry
+          definition 'To stop, desist from; to "leave off" (+ noun / gerund).'
+      partOfSpeech verb
+      synonyms (depart forget "leave behind")
+    entry
+      definitions
+        entry
+          definition "To give leave to; allow; permit; let; grant."
+          example "We were not left go to the beach after school except on a weekend."
+      partOfSpeech verb
+  sourceUrls ("https://en.wiktionary.org/wiki/leave" "https://en.wiktionary.org/wiki/left")
+  word left

@@ -27,6 +27,15 @@ meanings
     lexeme es "desviación absoluta" "diferencia absoluta"
     bootstrap true
     rediscovery_query "how far each value sits from its center"
+  mean-absolute-deviation-about-mean
+    defined-by reduction
+    role coding-mean-absolute-deviation
+    grounding "https://www.itl.nist.gov/div898/handbook/eda/section3/eda356.htm"
+    lexeme en "mean absolute deviation" "average absolute deviation"
+    lexeme ru "среднее абсолютное отклонение"
+    lexeme hi "माध्य निरपेक्ष विचलन"
+    lexeme zh 平均绝对偏差
+    lexeme es "desviación absoluta media"
   prefix_negative
     defined-by predicate
     role coding_structure

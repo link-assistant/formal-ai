@@ -348,6 +348,17 @@ pub fn meta_answer(result: &MetaResult, allow_open: bool) -> Option<MetaAnswer> 
             evidence,
         });
     };
+    // The general renderer emits JavaScript. Keep the coding handler's result
+    // when the user requested a different implementation language.
+    if result
+        .trace
+        .events
+        .first()
+        .and_then(|impulse| crate::coding::task_spec::recognise(&impulse.detail))
+        .is_some_and(|task| task.language != "javascript")
+    {
+        return None;
+    }
     let open = open_words(result);
     let head = result.verification.as_ref().map_or_else(
         || {
@@ -411,6 +422,10 @@ pub fn meta_answer(result: &MetaResult, allow_open: bool) -> Option<MetaAnswer> 
         evidence,
     })
 }
+
+#[cfg(test)]
+#[path = "../../tests/unit/meta_reasoner_answer.rs"]
+mod tests;
 
 /// The composed answer: each sub-request with its own answer.
 ///
