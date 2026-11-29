@@ -52,7 +52,7 @@ function nextDelimiter(text, cursor, candidates) {
   return best;
 }
 
-/** Matches Rust `str::chars().next_back()` on the prefix up to a UTF-16 offset. */
+/** Rust built-in `str::chars().next_back()` on the prefix up to a UTF-16 offset. */
 function previousChar(text, index) {
   const before = Array.from(text.slice(0, index).slice(-2));
   return before[before.length - 1];
