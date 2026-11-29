@@ -1,6 +1,7 @@
 import '../../../experiments/issue-1580/native-rerun-concurrency.test.mjs';
 import '../../../experiments/issue-1580/large-change-admission.test.mjs';
 import './default-branch-build-policy/push-range-admission.test.mjs';
+import './default-branch-build-policy/package-version.test.mjs';
 import '../../../experiments/issue-1580/stage-source-capture.test.mjs';
 // Replays the recorded release/PR topology without compiling or publishing products.
 import test from 'node:test';
@@ -1347,43 +1348,6 @@ test('published search component regressions and their runtime fixtures select t
     assert.deepEqual(result.stdout.split('\0').filter(Boolean), inputs, 'the hosted sparse checkout must acquire every consumed fixture');
   } finally { rmSync(directory, {recursive: true, force: true}); }
   for (const fixture of inputs.filter(path => path.startsWith('docs/'))) assert(readFileSync(fixture).length > 0, fixture);
-});
-
-
-test('package version parser accepts valid table, string and key spellings', () => {
-  const base = '[package]\nversion = "1.2.3"\n';
-  for (const text of [
-    "[ 'package' ] # release\n  version = '1.2.3' # literal\n",
-    "[package]\n'" + "version' = '1.2.3'\n",
-    'package = { version = "1.2.3" }\n',
-    '[package]\nversion = "1.2.\\u0033"\n',
-    '[package]\r\nversion = "1.2.3"\r\n',
-  ]) checkVersions(text, base);
-});
-
-test('package version parser refuses malformed, duplicate and inherited identities', () => {
-  const base = '[package]\nversion = "1.2.3"\n';
-  for (const text of [
-    '[package]\nversion = "1.2.3"\nversion = "1.2.4"\n',
-    '[package]\nversion = "1.2.3" trailing\n',
-    '[package]\nversion = "1.2.3"\n[package]\nversion = "1.2.3"\n',
-    '[package]\nversion.workspace = true\n',
-    '[package]\nversion = { workspace = true }\n',
-    '[package]\nversion = true\n',
-    '[package]\nversion = ""\n',
-    '[dependencies.decoy]\nversion = "1.2.3"\n',
-  ]) {
-    assert.throws(() => checkVersions(text, base));
-    assert.throws(() => checkVersions(base, text));
-  }
-});
-
-test('package version parser cannot use a table header inside a multiline string', () => {
-  const decoy = 'description = \'\'\'\n[package]\nversion = "9.9.9"\n\'\'\'\n';
-  const base = decoy + '[package]\nversion = "1.2.3"\n';
-  const changed = decoy + '[package]\nversion = "1.2.4"\n';
-  assert.throws(() => checkVersions(changed, base));
-  checkVersions(base, '[package]\nversion = "1.2.3"\n');
 });
 
 test('native regressions from main run 46162543643 run before merge', () => {
