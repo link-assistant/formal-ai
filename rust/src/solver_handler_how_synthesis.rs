@@ -6,6 +6,7 @@ use crate::engine::SymbolicAnswer;
 use crate::event_log::EventLog;
 use crate::how_to_guide::{GuideBounds, ServicePreferences, synthesize_how_to_guide_in};
 use crate::language::detect;
+use crate::runtime_cache::source_cache_directory;
 use crate::seed::external_service_settings_keys;
 use crate::service_accessibility::{ServiceAccessibilityCache, unix_now};
 use crate::solver_handler_how::{
@@ -21,17 +22,8 @@ use crate::source_fetch::{CachedSourceClient, CurlSourceTransport, SourceTranspo
 pub const DISABLED_SERVICES_ENV: &str = "FORMAL_AI_DISABLED_SERVICES";
 
 /// Environment override for where the capture cache and the accessibility
-/// record live; the same variable the executed web search reads.
+/// record live; otherwise the per-user source cache every path shares (#1654).
 const CACHE_DIR_ENV: &str = "FORMAL_AI_SOURCE_CACHE_DIR";
-
-/// Without the override, captures live under the per-user runtime root that
-/// every live retrieval path shares (issue #1654), not the working directory.
-fn source_cache_directory() -> String {
-    std::env::var(CACHE_DIR_ENV)
-        .ok()
-        .filter(|directory| !directory.is_empty())
-        .unwrap_or_else(crate::runtime_cache::source_cache_directory)
-}
 
 /// Apply declared service opt-outs and report unknown keys.
 #[must_use]
@@ -146,7 +138,7 @@ pub fn try_how_to_procedure_with_offline(
     log: &mut EventLog,
     offline: bool,
 ) -> Option<SymbolicAnswer> {
-    let directory = source_cache_directory();
+    let directory = std::env::var(CACHE_DIR_ENV).unwrap_or_else(|_| source_cache_directory());
     let client = CachedSourceClient::new(&directory, CurlSourceTransport).with_online(!offline);
     let pages = CachedSourceClient::new(
         std::path::Path::new(&directory).join("public-search-pages"),
