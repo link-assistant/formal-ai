@@ -113,19 +113,32 @@ jobs:
           printf 'verify=true\nbase=%s\n' "$BASE" >> "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/formal-ai-binary
-        if: steps.ledger.outputs.verify == 'true'
+        if: github.ref == 'refs/heads/main' && steps.ledger.outputs.verify == 'true' && steps.ledger.outputs.base == ''
 
-      - name: Verify the monotonic ledger
-        if: steps.ledger.outputs.verify == 'true'
+      - name: Verify the ledger on main
+        if: github.ref == 'refs/heads/main' && steps.ledger.outputs.verify == 'true' && steps.ledger.outputs.base == ''
+        run: ./rust/target/release/formal-ai benchmark ratchet
+
+      - name: Verify the proposed ledger with the released CLI
+        if: steps.ledger.outputs.verify == 'true' && steps.ledger.outputs.base != ''
         env:
           BASE: ${{ steps.ledger.outputs.base }}
+          GH_TOKEN: ${{ github.token }}
+          # Refresh this pair when the ratchet command or ledger schema changes.
+          RATCHET_RELEASE: v0.357.6
+          RATCHET_SHA256: b52aef338ebe76a2198f2285d43761c1688bd2ed8867a92fe656f89c5990df62
         run: |
           set -euo pipefail
-          arguments=()
-          if [[ -n "$BASE" ]]; then
-            arguments+=(--base-ref "$BASE")
-          fi
-          ./rust/target/release/formal-ai benchmark ratchet "${arguments[@]}"
+          directory=$(mktemp -d "$RUNNER_TEMP/benchmark-ratchet.XXXXXXXX")
+          trap 'rm -rf -- "$directory"' EXIT
+          package=formal-ai-cli-x86_64-unknown-linux-musl
+          asset="$package.tar.gz"
+          gh release download "$RATCHET_RELEASE" --repo link-assistant/formal-ai --pattern "$asset" --dir "$directory"
+          printf '%s  %s\n' "$RATCHET_SHA256" "$directory/$asset" | sha256sum --check
+          tar -xOzf "$directory/$asset" "$package/formal-ai" > "$directory/formal-ai"
+          chmod +x "$directory/formal-ai"
+          unset GH_TOKEN
+          "$directory/formal-ai" benchmark ratchet --base-ref "$BASE"
 
   # === EXTERNAL BENCHMARKS - run upstream suites and publish honest scores ===
   external-benchmarks:

@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {Script} from 'node:vm';
@@ -45,6 +46,25 @@ test('pull requests and explicit comparisons run only the read-only ledger check
     assert.equal(jobs[id].permissions.contents, 'read');
     assert.equal(jobs[id].steps[0].with['persist-credentials'], false);
   }
+});
+
+test('changed ledgers use a released CLI on pull requests and reserve production builds for main', () => {
+  const {steps} = jobs.ratchet;
+  const build = steps.find(step => step.uses === './.github/actions/formal-ai-binary');
+  const released = steps.find(step => step.name === 'Verify the proposed ledger with the released CLI');
+  const selects = (step, ref, verify, base) => new Script(step.if).runInNewContext({
+    steps: {ledger: {outputs: {verify, base}}}, github: {ref},
+  }, {timeout: 100});
+  for (const ref of ['refs/pull/1/merge', automation, main]) {
+    assert.equal(selects(build, ref, 'true', 'base-sha'), false);
+    assert.ok(released);
+    assert.equal(selects(released, ref, 'true', 'base-sha'), true);
+    assert.equal(selects(released, ref, 'false', 'base-sha'), false);
+  }
+  assert.equal(selects(build, automation, 'true', ''), false);
+  assert.equal(selects(build, main, 'true', ''), true);
+  assert.match(released.env.RATCHET_RELEASE, /^v\d+\.\d+\.\d+$/u);
+  assert.match(released.env.RATCHET_SHA256, /^[0-9a-f]{64}$/u);
 });
 
 test('only a successful proposal on main can open a scoped ledger pull request', () => {
@@ -135,6 +155,31 @@ test('the ledger check uses the exact base and refuses a dispatch for a differen
   const exact = dispatch(head, false);
   assert.equal(exact.status, 0, exact.stderr);
   assert.equal(readFileSync(output, 'utf8'), `verify=true\nbase=${base}\n`.repeat(2));
+});
+
+test('the released checker verifies the download before invoking the CLI with the exact base', t => {
+  const {directory, write} = repository(t);
+  const base = git(directory, 'rev-parse', 'HEAD').trim();
+  const archive = join(directory, 'fixture.tar.gz');
+  const receipt = join(directory, 'invocation');
+  const packageDirectory = 'formal-ai-cli-x86_64-unknown-linux-musl';
+  write(`${packageDirectory}/formal-ai`, '#!/bin/bash\n[[ ! -v GH_TOKEN ]] || exit 2\nprintf "%s\\n" "$@" > "$FIXTURE_RECEIPT"\n');
+  assert.equal(spawnSync('tar', ['-czf', archive, '-C', directory, packageDirectory]).status, 0);
+  write('bin/gh', '#!/bin/bash\nset -euo pipefail\n[[ "$*" == "release download v1.2.3 --repo link-assistant/formal-ai --pattern formal-ai-cli-x86_64-unknown-linux-musl.tar.gz --dir "* ]]\ncp -- "$FIXTURE_ARCHIVE" "$9/$7"\n');
+  chmodSync(join(directory, 'bin/gh'), 0o755);
+  const run = checksum => runStep('ratchet', 'Verify the proposed ledger with the released CLI', directory, {
+    BASE: base, RUNNER_TEMP: directory, RATCHET_RELEASE: 'v1.2.3', RATCHET_SHA256: checksum,
+    PATH: `${join(directory, 'bin')}:${process.env.PATH}`, FIXTURE_ARCHIVE: archive, FIXTURE_RECEIPT: receipt,
+    GH_TOKEN: 'read-only-fixture-token',
+  });
+  const rejected = run('0'.repeat(64));
+  assert.notEqual(rejected.status, 0);
+  assert.match(rejected.stderr, /computed checksum did NOT match/u);
+  assert.throws(() => readFileSync(receipt), {code: 'ENOENT'});
+  const checksum = createHash('sha256').update(readFileSync(archive)).digest('hex');
+  const accepted = run(checksum);
+  assert.equal(accepted.status, 0, accepted.stderr);
+  assert.equal(readFileSync(receipt, 'utf8'), `benchmark\nratchet\n--base-ref\n${base}\n`);
 });
 
 test('the publisher accepts a ledger and new frontier shard, and rejects all other staged changes', t => {
