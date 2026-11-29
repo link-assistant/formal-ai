@@ -248,6 +248,12 @@ main-run 45175845066
 
 main-run 45197910485
   focused-native
+    regression external-benchmark-solver-correctness
+      introduced-by "quantity lookup precedence, the generic JavaScript renderer and single-example verification reproduced with the 142013ae binary"
+      failed "GSM8K/4 diverted to measurement, MBPP/7 got JavaScript for a Python request, and HumanEval/4 selected a constant-valued map that failed upstream grading"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/ci-fast-critical-profile.test.mjs
+      marker "upstream arithmetic and coding regressions"
     regression external-benchmark-ratchet-discards-failure-report
       introduced-by "ledger validation precedes diagnostics on main 03a636334"
       failed "HumanEval, MBPP and GSM8K each exited on the ratchet before writing a retained learning proposal"
@@ -260,6 +266,22 @@ main-run 45197910485
       failed "SWE-bench Lite could not decode the pinned upstream Parquet data because pyarrow.parquet was unavailable"
       check rust/tests/web/issue-1569-workflow-failure-isolation.test.mjs
       marker "Replays main run 45197910485"
+
+main-run 46259587596
+  javascript-twin
+    regression hive-work-item-stops-before-linked-evidence
+      introduced-by "the hosted request reached a work-item collector that classified linked GitHub evidence as unread without planning a fetch"
+      failed "Hive exited with status 5 after the only tool action read the issue itself, leaving 52 named evidence references unresolved"
+      check rust/tests/web/work-item-evidence.test.mjs
+      marker "advertised fetch resolves linked runs as evidence and reports failed pages once"
+
+main-run 46261159143
+  workflow-policy
+    regression binary-tree-cold-worktree-erodes-budget
+      introduced-by "each hosted ladder leg builds from a random source and target root even when runners share a compiler cache"
+      failed "the slowest recursive Agent CLI tree step used 1132 of 1200 seconds and recorded 829 Rust cache misses"
+      check rust/tests/web/issue-1028-all-mode-sharding.test.mjs
+      marker "hosted legs share a stable compiler path and refuse an existing stage"
 
 main-run 45018538750
   workflow-policy
