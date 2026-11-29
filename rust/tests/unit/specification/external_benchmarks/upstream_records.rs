@@ -99,7 +99,7 @@ pub(super) fn a_full_slice_runs_as_offset_shards_that_add_up() {
         "shards read only; the combined count is recorded by a reviewed commit"
     );
     assert!(
-        workflow.contains("if: github.event_name != 'pull_request' && !inputs.shard_size"),
+        workflow.contains("&& !inputs.shard_size && !inputs.ledger-pull-request"),
         "a sharded dispatch must not also run the single-job measurement"
     );
 }

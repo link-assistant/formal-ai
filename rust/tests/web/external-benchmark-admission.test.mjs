@@ -34,35 +34,32 @@ test('single and sharded benchmark dispatches are exclusive and main-only', () =
 });
 
 test('pull requests and explicit comparisons run only the read-only ledger check', () => {
-  assert.equal(selected('ratchet', 'pull_request', 'refs/pull/1/merge', 0), true);
-  assert.equal(selected('ratchet', 'workflow_dispatch', automation, 32, {'ledger-pull-request': '1'}), true);
-  assert.equal(selected('ratchet', 'workflow_dispatch', automation, 0), false);
-  for (const id of ['external-benchmarks', 'shard-plan']) {
+  assert.equal(selected('ledger-ratchet', 'pull_request', 'refs/pull/1/merge', 0), true);
+  assert.equal(selected('ledger-ratchet', 'workflow_dispatch', automation, 32, {'ledger-pull-request': '1'}), true);
+  assert.equal(selected('ledger-ratchet', 'workflow_dispatch', automation, 0), false);
+  for (const id of ['ratchet', 'external-benchmarks', 'shard-plan']) {
     for (const size of [0, 32]) {
       assert.equal(selected(id, 'workflow_dispatch', main, size, {'ledger-pull-request': '1', commit: true}), false);
     }
   }
-  for (const id of ['ratchet', 'external-benchmarks']) {
+  for (const id of ['ledger-ratchet', 'external-benchmarks']) {
     assert.equal(jobs[id].permissions.contents, 'read');
     assert.equal(jobs[id].steps[0].with['persist-credentials'], false);
   }
 });
 
 test('changed ledgers use a released CLI on pull requests and reserve production builds for main', () => {
-  const {steps} = jobs.ratchet;
-  const build = steps.find(step => step.uses === './.github/actions/formal-ai-binary');
+  const {steps} = jobs['ledger-ratchet'];
+  const binaryAction = './.github/actions/formal-ai-binary';
+  assert.ok(jobs.ratchet.steps.some(step => step.uses === binaryAction));
+  assert.ok(steps.every(step => step.uses !== binaryAction));
+  assert.equal(selected('ratchet', 'pull_request', 'refs/pull/1/merge', 0), false);
+  assert.equal(selected('ratchet', 'pull_request_target', main, 0), false);
+  assert.equal(selected('ratchet', 'workflow_dispatch', automation, 0), false);
+  assert.equal(selected('ratchet', 'workflow_dispatch', main, 0), true);
+  assert.equal(selected('ratchet', 'schedule', main, 0), true);
   const released = steps.find(step => step.name === 'Verify the proposed ledger with the released CLI');
-  const selects = (step, ref, verify, base) => new Script(step.if).runInNewContext({
-    steps: {ledger: {outputs: {verify, base}}}, github: {ref},
-  }, {timeout: 100});
-  for (const ref of ['refs/pull/1/merge', automation, main]) {
-    assert.equal(selects(build, ref, 'true', 'base-sha'), false);
-    assert.ok(released);
-    assert.equal(selects(released, ref, 'true', 'base-sha'), true);
-    assert.equal(selects(released, ref, 'false', 'base-sha'), false);
-  }
-  assert.equal(selects(build, automation, 'true', ''), false);
-  assert.equal(selects(build, main, 'true', ''), true);
+  assert.equal(released.if, "steps.ledger.outputs.verify == 'true'");
   assert.match(released.env.RATCHET_RELEASE, /^v\d+\.\d+\.\d+$/u);
   assert.match(released.env.RATCHET_SHA256, /^[0-9a-f]{64}$/u);
 });
@@ -126,7 +123,7 @@ test('the ledger check uses the exact base and refuses a dispatch for a differen
   const {directory, write} = repository(t);
   const base = git(directory, 'rev-parse', 'HEAD').trim();
   const output = join(directory, 'output'), summary = join(directory, 'summary');
-  const run = env => runStep('ratchet', 'Select the ledger and its exact base', directory, {
+  const run = env => runStep('ledger-ratchet', 'Select the ledger and its exact base', directory, {
     BASE: base, PULL_REQUEST: '', GITHUB_EVENT_NAME: 'pull_request', GITHUB_OUTPUT: output,
     GITHUB_STEP_SUMMARY: summary, ...env,
   });
@@ -167,7 +164,7 @@ test('the released checker verifies the download before invoking the CLI with th
   assert.equal(spawnSync('tar', ['-czf', archive, '-C', directory, packageDirectory]).status, 0);
   write('bin/gh', '#!/bin/bash\nset -euo pipefail\n[[ "$*" == "release download v1.2.3 --repo link-assistant/formal-ai --pattern formal-ai-cli-x86_64-unknown-linux-musl.tar.gz --dir "* ]]\ncp -- "$FIXTURE_ARCHIVE" "$9/$7"\n');
   chmodSync(join(directory, 'bin/gh'), 0o755);
-  const run = checksum => runStep('ratchet', 'Verify the proposed ledger with the released CLI', directory, {
+  const run = checksum => runStep('ledger-ratchet', 'Verify the proposed ledger with the released CLI', directory, {
     BASE: base, RUNNER_TEMP: directory, RATCHET_RELEASE: 'v1.2.3', RATCHET_SHA256: checksum,
     PATH: `${join(directory, 'bin')}:${process.env.PATH}`, FIXTURE_ARCHIVE: archive, FIXTURE_RECEIPT: receipt,
     GH_TOKEN: 'read-only-fixture-token',

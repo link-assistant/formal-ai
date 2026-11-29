@@ -72,8 +72,11 @@ test('main keeps production builds and original selected integrations', () => {
   for (const row of manifest.jobs) {
     // Issue #1637: docker-build/docker-slim were skipped here while their `if:` required
     // both `event_name != 'pull_request'` and `== 'pull_request'`, so they never ran.
-    const job=workflow(row.file).jobs[row.id];
-    assert.equal(Boolean(evaluate(job.if,context('push','refs/heads/main'))),true,row.file+'/'+row.id);
+    const productionWorkflow = workflow(row.file);
+    const job = productionWorkflow.jobs[row.id];
+    const event = row.file === 'external-benchmarks.yml' ? 'schedule' : 'push';
+    if (event === 'schedule') assert(productionWorkflow.on.schedule.length > 0);
+    assert.equal(Boolean(evaluate(job.if,context(event,'refs/heads/main'))),true,row.file+'/'+row.id);
   }
   const release=workflow('release.yml');
   assert.equal(release.jobs['native-container-images'].uses,'./.github/workflows/container-images.yml');

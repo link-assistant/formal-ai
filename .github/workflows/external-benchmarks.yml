@@ -64,9 +64,22 @@ jobs:
   pr-check-profile:
     if: (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'))
     uses: ./.github/workflows/pull-request-check-profile.yml
-  # === RATCHET - compare changes with the exact pull-request base ===
+  # The standalone check on main uses the current validator source.
   ratchet:
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || inputs.ledger-pull-request
+    if: github.ref == 'refs/heads/main' && !inputs.ledger-pull-request && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    name: Verify current ledger on main
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/formal-ai-binary
+      - run: ./rust/target/release/formal-ai benchmark ratchet
+
+  # Compare a proposal with its exact base using the released validator.
+  ledger-ratchet:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.ledger-pull-request)
     name: Verify monotonic ledger
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}-ratchet${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
@@ -101,26 +114,19 @@ jobs:
             [[ "$BASE" =~ ^[0-9a-f]{40}$ ]]
             git fetch --no-tags --depth 1 origin "$BASE"
           fi
-          [[ "$GITHUB_EVENT_NAME" != 'pull_request' || -n "$BASE" ]]
-          if [[ -n "$BASE" ]]; then
-            [[ "$BASE" =~ ^[0-9a-f]{40}$ ]]
-            git cat-file -e "$BASE^{commit}"
-            if git diff --quiet "$BASE" HEAD -- data/benchmarks/external-results.lino; then
-              echo 'The pull request leaves the benchmark ledger unchanged.' >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "$BASE^{commit}"
+          status=0
+          git diff --quiet "$BASE" HEAD -- data/benchmarks/external-results.lino || status=$?
+          if [[ "$status" == '0' ]]; then
+            echo 'The pull request leaves the benchmark ledger unchanged.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+          [[ "$status" == '1' ]] || exit "$status"
           printf 'verify=true\nbase=%s\n' "$BASE" >> "$GITHUB_OUTPUT"
 
-      - uses: ./.github/actions/formal-ai-binary
-        if: github.ref == 'refs/heads/main' && steps.ledger.outputs.verify == 'true' && steps.ledger.outputs.base == ''
-
-      - name: Verify the ledger on main
-        if: github.ref == 'refs/heads/main' && steps.ledger.outputs.verify == 'true' && steps.ledger.outputs.base == ''
-        run: ./rust/target/release/formal-ai benchmark ratchet
-
       - name: Verify the proposed ledger with the released CLI
-        if: steps.ledger.outputs.verify == 'true' && steps.ledger.outputs.base != ''
+        if: steps.ledger.outputs.verify == 'true'
         env:
           BASE: ${{ steps.ledger.outputs.base }}
           GH_TOKEN: ${{ github.token }}
