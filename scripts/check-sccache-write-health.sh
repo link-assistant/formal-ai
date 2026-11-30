@@ -73,8 +73,9 @@ source="${1:-}"
 # shellcheck disable=SC2329  # invoked by the EXIT trap, including early exits
 emit_backend_diagnostics() {
   [ "${FORMAL_AI_CI_VERBOSE:-false}" = true ] || return 0
-  local backend_log="${SCCACHE_ERROR_LOG:-}" token
+  local backend_log="${SCCACHE_ERROR_LOG:-}" token bytes
   [ -n "$backend_log" ] && [ -f "$backend_log" ] && [ -r "$backend_log" ] || return 0
+  bytes="$(wc -c < "$backend_log")" || return 0
   token="$(od -An -N16 -tx1 /dev/urandom 2> /dev/null | tr -d '[:space:]')" || return 0
   [[ "$token" =~ ^[0-9a-f]{32}$ ]] || return 0
   printf '::stop-commands::%s\n' "$token" >&2
@@ -83,7 +84,13 @@ emit_backend_diagnostics() {
     head -c 16384 -- "$backend_log" 2> /dev/null |
       sed -nE '/cache storage read check:|storage (init failed for:|write check failed:|check (result:|failed for:))|server has setup with/p' |
       tail -n 16
-    tail -c 49152 -- "$backend_log" 2> /dev/null | tail -n 64
+    if ((bytes > 49152)); then
+      # The byte limit can cut through a signed URL. Drop the first record so
+      # redaction never sees just the secret part without the URL prefix.
+      tail -c 49152 -- "$backend_log" 2> /dev/null | sed '1d'
+    else
+      head -c 49152 -- "$backend_log" 2> /dev/null
+    fi | tail -n 64
   } |
     sed -E 's#https?://[^[:space:]]+#<cache-url-redacted>#g; s/^/[sccache] /' >&2 || true
   printf '::%s::\n' "$token" >&2

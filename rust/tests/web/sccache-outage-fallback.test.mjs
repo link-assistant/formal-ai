@@ -193,6 +193,14 @@ test('opt-in diagnostics retain the startup failure after repeated read-only wri
   assert.ok(observed.stderr.trim().split('\n').length<=83);
 });
 
+test('the tail does not expose a signed URL from its first truncated record', t => {
+  const backend='write failed https://cache.example.invalid/key?padding='+'x'.repeat(50000)+
+    '&sig=truncated-record-secret\nlast backend response\n';
+  const observed=cacheWriteReport(t,'',{log:backend,verbose:true});
+  assert.match(observed.stderr,/last backend response/u);
+  assert.doesNotMatch(observed.stderr,/truncated-record-secret/u);
+});
+
 test('missing opt-in backend logs remain a nonfatal diagnostic', t => {
   const observed=cacheWriteReport(t,'',{verbose:true});
   assert.equal(observed.stdout,'');
