@@ -550,9 +550,36 @@ fn in_identifier(text: &str, at: usize) -> bool {
 /// Mirrored by `proseWords` in `js/agentic/crate/language.mjs`.
 pub fn prose_words(text: &str) -> String {
     text.split_whitespace()
-        .filter(|token| !identifier_token(token))
+        .map(prose_token)
+        .filter(|token| !token.is_empty())
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+/// Characters that end an identifier inside one whitespace token, so
+/// `<tool_use_error>Error` keeps the word "Error" and `{"error":"x_y"}` keeps
+/// "error". Mirrored by `PROSE_MARKUP` in `js/agentic/crate/language.mjs`.
+const PROSE_MARKUP: [char; 14] = [
+    '<', '>', '"', '\'', '`', '{', '}', '(', ')', '[', ']', ',', ';', '=',
+];
+
+/// `token` with each identifier piece between markup characters turned into a
+/// space, trimmed.
+fn prose_token(token: &str) -> String {
+    let mut kept = String::new();
+    let mut piece_start = 0;
+    let keep = |piece: &str, kept: &mut String| {
+        kept.push_str(if identifier_token(piece) { " " } else { piece });
+    };
+    for (index, character) in token.char_indices() {
+        if PROSE_MARKUP.contains(&character) {
+            keep(&token[piece_start..index], &mut kept);
+            kept.push(character);
+            piece_start = index + character.len_utf8();
+        }
+    }
+    keep(&token[piece_start..], &mut kept);
+    kept.trim().to_owned()
 }
 
 /// Whether `token` is a path or an identifier: it holds `_`, `/` or `\`, or a

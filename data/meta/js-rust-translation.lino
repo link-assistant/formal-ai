@@ -18,7 +18,7 @@ js_rust_translation
   translated_items 347
   workaround_items 37
   inferred_signatures 3
-  carried_items 2680
+  carried_items 2681
   translated_modules 116
   fully_translated_modules 1
   refused_modules 50
@@ -79,7 +79,7 @@ module js/agentic/crate/intent_formalization_obligations.mjs translated 6 workar
 module js/agentic/crate/intent_formalization_requirements.mjs translated 0 workaround 0 inferred 0 carried 15
 module js/agentic/crate/issue_report.mjs translated 2 workaround 0 inferred 0 carried 0
 module js/agentic/crate/issue_report_title.mjs translated 2 workaround 0 inferred 0 carried 9
-module js/agentic/crate/language.mjs translated 7 workaround 1 inferred 0 carried 44
+module js/agentic/crate/language.mjs translated 7 workaround 1 inferred 0 carried 45
 module js/agentic/crate/least_action.mjs translated 1 workaround 0 inferred 0 carried 6
 module js/agentic/crate/links_format.mjs translated 0 workaround 3 inferred 0 carried 7
 module js/agentic/crate/links_substitution_query.mjs translated 0 workaround 0 inferred 0 carried 10
@@ -265,6 +265,7 @@ refusal "method call .match()" 2
 refusal "method call .subarray()" 2
 refusal "rest parameter" 2
 refusal "shift <<" 2
+refusal "syntax: unsupported string escape \]" 2
 refusal "syntax: unsupported string escape \x" 2
 refusal "type: one value is used as an array and as a string; declare the types of the function with JSDoc" 2
 refusal "BigInt" 1
@@ -295,7 +296,6 @@ refusal "namespace member …" 1
 refusal "rest property" 1
 refusal "shift >>" 1
 refusal "shift >>>" 1
-refusal "syntax: unsupported string escape \]" 1
 refusal "syntax: unsupported string escape \b" 1
 refusal "syntax: unsupported string escape \s" 1
 refusal "syntax: unsupported template escape \r" 1

@@ -115,13 +115,10 @@ fn prefixed_shell_command(prompt: &str, vocab: &TerminalCommandVocabulary) -> Op
     (!remainder.is_empty() && !reads_as_prose(remainder, vocab)).then(|| remainder.to_owned())
 }
 
-/// The command before a seeded clause joiner that opens a prose clause.
-///
-/// `Run node --test probe.test.mjs and tell me whether it passes` ran the
-/// whole line, prose included (issue #1668). An unquoted command ends at a
-/// joiner (`and`, `then`) followed by at least two prose words, the measure
-/// [`reads_as_prose`] applies to a whole remainder. A command with quotes or
-/// shell operators is left to the shell, which owns that syntax.
+/// The command before a seeded clause joiner (`and`, `then`) followed by two
+/// or more prose words, so `Run node --test x.mjs and tell me whether it
+/// passes` runs only the command (issue #1668). Quotes or shell operators
+/// leave the command to the shell, which owns that syntax.
 fn without_prose_clause<'a>(remainder: &'a str, vocab: &TerminalCommandVocabulary) -> &'a str {
     if remainder.contains(|character| SHELL_QUOTING_AND_METACHARACTERS.contains(&character)) {
         return remainder;

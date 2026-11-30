@@ -8,6 +8,7 @@ import { before, describe, it } from 'node:test';
 import { WorkerHost } from '../../../../js/server/worker-host.mjs';
 import { installNodeHost } from '../../../../js/agentic/node-host.mjs';
 import { shellCommandForTask } from '../../../../js/agentic/shell_command.mjs';
+import { proseWords } from '../../../../js/agentic/crate/language.mjs';
 
 let planner;
 
@@ -146,6 +147,13 @@ describe('issue #1668 sub-agent tasks', () => {
     const plan = await planner.planChatStep(messages, tools);
     assert.equal(plan?.kind, 'final', JSON.stringify(plan));
     assert.equal(plan.answer, 'The `list` command completed. Output:\n\n```text\ncli_error.rs\nmain.rs\n```');
+  });
+  // Twin: `a_tag_wrapped_tool_error_keeps_its_failure_word` in
+  // rust/tests/unit/pull_request_1188_workspace_search.rs.
+  it('list-files: leaving identifiers out of prose keeps a word glued to a markup tag', () => {
+    assert.equal(proseWords('cli_error.rs'), '');
+    assert.match(proseWords('<tool_use_error>Error writing file</tool_use_error>'), /\bError writing file\b/);
+    assert.match(proseWords('{"error":"file_not_found"}'), /"error"/);
   });
   // Twin: `a_described_function_is_no_literal_file_content` in
   // rust/tests/unit/agentic-coding/file_creation_writes.rs.

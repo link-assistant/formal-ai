@@ -207,8 +207,17 @@ function inIdentifier(text, at) {
  * @param {string} text
  */
 export function proseWords(text) {
-  return text.split(/\p{White_Space}+/u).filter((token) => token && !identifierToken(token)).join(' ');
+  return text.split(/\p{White_Space}+/u)
+    .map((token) => token.split(PROSE_MARKUP).map((piece) => (identifierToken(piece) ? ' ' : piece)).join('').trim())
+    .filter((token) => token !== '')
+    .join(' ');
 }
+
+/**
+ * Mirrors `PROSE_MARKUP`: characters that end an identifier inside one
+ * whitespace token, so `<tool_use_error>Error` keeps the word "Error".
+ */
+const PROSE_MARKUP = /([<>"'`{}()[\],;=])/u;
 
 /** Mirrors `fn identifier_token`. */
 function identifierToken(token) {

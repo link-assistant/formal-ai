@@ -687,3 +687,19 @@ fn a_listing_that_names_an_error_file_is_no_failure() {
         "The `list` command completed. Output:\n\n```text\ncli_error.rs\nmain.rs\n```"
     );
 }
+
+/// Issue #1668 (list-files follow-up): leaving paths and identifiers out of
+/// prose must not drop a failure word glued to a markup tag, so Claude Code's
+/// `<tool_use_error>Error writing file</tool_use_error>` still reads as a
+/// failure while a listed `cli_error.rs` does not. Twin of the list-files
+/// markup case in `rust/tests/web/issue-1668/sub-agent-tasks.test.mjs`.
+#[test]
+fn a_tag_wrapped_tool_error_keeps_its_failure_word() {
+    use formal_ai::language::prose_words;
+    assert_eq!(prose_words("cli_error.rs"), "");
+    assert!(
+        prose_words("<tool_use_error>Error writing file</tool_use_error>")
+            .contains("Error writing file")
+    );
+    assert!(prose_words(r#"{"error":"file_not_found"}"#).contains("\"error\""));
+}
