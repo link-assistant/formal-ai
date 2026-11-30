@@ -131,6 +131,16 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "zh": {"text": "提交您要求的报告: 这需要网络访问并写入 Formal AI 日志目录。", "variants": ["提交您要求的报告: 这需要网络访问并写入 Formal AI 日志目录。"],
       "acknowledgements": [], "followUps": []}
   },
+  "agentic-report-question-header": {
+    "en": {"text": "Report", "variants": ["Report"],
+      "acknowledgements": [], "followUps": []},
+    "ru": {"text": "Отчёт", "variants": ["Отчёт"],
+      "acknowledgements": [], "followUps": []},
+    "hi": {"text": "रिपोर्ट", "variants": ["रिपोर्ट"],
+      "acknowledgements": [], "followUps": []},
+    "zh": {"text": "报告", "variants": ["报告"],
+      "acknowledgements": [], "followUps": []}
+  },
   "context-learn-queued": {
     "en": {"text": "Formal AI saved this conversation to its memory and queued it for learning; the next background dreaming pass will learn from it.", "variants": ["Formal AI saved this conversation to its memory and queued it for learning; the next background dreaming pass will learn from it."],
       "acknowledgements": [], "followUps": []},
