@@ -11,4 +11,4 @@ bump: patch
 - The JS Formal AI sub-agent answers value, show-function, list-functions, count and "which files mention" questions about source files. It runs a test command without the trailing prose, replaces every occurrence of an identifier, reads "above/below" a line, and no longer writes a described function as literal text (issue #1668).
 
 ### Changed
-- Requests that declare an agentic CLI session are captured into per-session dialog logs by default; `/health` reports `logs.session_capture` (issue #1668).
+- Requests that declare an agentic CLI session are captured into per-session dialog logs by default; `/health` reports `logs.session_capture`. OpenCode's `x-session-affinity` and `X-Session-Id` headers count as a session declaration (issue #1668).
