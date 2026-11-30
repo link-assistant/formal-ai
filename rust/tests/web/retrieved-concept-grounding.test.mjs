@@ -124,11 +124,13 @@ test('boolean fallback removes only a redundant branch', () => {
     'Верни истину, если есть совпадение, иначе верни ложь.',
     'सत्य लौटाएँ यदि कोई परिणाम मिले, अन्यथा असत्य लौटाएँ।',
     '有匹配项时，返回真；否则返回假。',
+    '有匹配项时返回真否则返回假',
     'Devuelve verdadero si hay una coincidencia, de lo contrario devuelve falso.',
   ]) assert.equal(hasBranch(prompt), false, prompt);
   for (const prompt of [
     'Return true when any item matches; otherwise return 3.',
     'Return false when any item matches; otherwise return true.',
+    '有匹配项时返回假否则返回真',
     'Return true when any item matches; otherwise raise an error; otherwise return false.',
   ]) assert.equal(hasBranch(prompt), true, prompt);
 });

@@ -491,14 +491,21 @@ pub fn structures_for(normalized: &str) -> Vec<StructuralMeaning> {
             .and_then(|cue| {
                 cue.words().find_map(|surface| {
                     let suffix = crate::engine::normalize_prompt(surface);
-                    normalized.strip_suffix(&format!(" {suffix}"))
+                    if crate::coding::contains_cjk(&suffix) {
+                        normalized.strip_suffix(&suffix).map(str::trim_end)
+                    } else {
+                        normalized.strip_suffix(&format!(" {suffix}"))
+                    }
                 })
             })
         && lexicon
             .meaning("boolean-positive-return")
             .is_some_and(|cue| {
                 cue.words().any(|surface| {
-                    normalized_surface_present(condition, &crate::engine::normalize_prompt(surface))
+                    crate::seed::surface_present(
+                        condition,
+                        &crate::engine::normalize_prompt(surface),
+                    )
                 })
             })
         && !branch.evidenced_in(condition)

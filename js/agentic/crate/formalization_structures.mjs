@@ -3,7 +3,7 @@
 import { cached, childValue, childrenNamed, readText } from '../host.mjs';
 import { parseLinoRoot } from '../write_lino.mjs';
 import { normalizePrompt } from './engine.mjs';
-import { containsCjk, evidencedIn, meaning, meaningsWithRole, words } from './seed_meanings.mjs';
+import { containsCjk, evidencedIn, meaning, meaningsWithRole, surfacePresent, words } from './seed_meanings.mjs';
 import { splitWhitespace, trim } from './rust_str.mjs';
 
 export function structuralMeanings() {
@@ -92,12 +92,12 @@ export function structuresFor(normalized) {
   if (matched.has('conditional_expression')) {
     const fallback = meaning('boolean-negative-fallback'), positive = meaning('boolean-positive-return');
     const branch = meaning('conditional_expression');
-    const suffix = fallback && words(fallback).map(surface => ` ${normalizePrompt(surface)}`)
+    const suffix = fallback && words(fallback).map(normalizePrompt)
+      .map(surface => containsCjk(surface) ? surface : ` ${surface}`)
       .find(surface => normalized.endsWith(surface));
     if (suffix && positive && branch) {
-      const condition = normalized.slice(0, -suffix.length);
-      const labels = ` ${condition} `;
-      const contains = surface => labels.includes(` ${normalizePrompt(surface)} `);
+      const condition = trim(normalized.slice(0, -suffix.length));
+      const contains = surface => surfacePresent(condition, normalizePrompt(surface));
       if (words(positive).some(contains) && !evidencedIn(branch, condition) && !words(branch).some(contains)) {
         matched.delete('conditional_expression');
       }

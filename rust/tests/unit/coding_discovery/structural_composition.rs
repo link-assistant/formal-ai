@@ -162,6 +162,7 @@ fn boolean_fallback_removes_only_a_redundant_branch() {
         "верни истину если есть совпадение иначе верни ложь",
         "सत्य लौटाएँ यदि कोई परिणाम मिले अन्यथा असत्य लौटाएँ",
         "有匹配项时 返回真 否则返回假",
+        "有匹配项时返回真否则返回假",
         "devuelve verdadero si hay una coincidencia de lo contrario devuelve falso",
     ] {
         assert!(
@@ -174,6 +175,7 @@ fn boolean_fallback_removes_only_a_redundant_branch() {
     for phrase in [
         "return true when any item matches otherwise return 3",
         "return false when any item matches otherwise return true",
+        "有匹配项时返回假否则返回真",
         "return true when any item matches otherwise raise an error otherwise return false",
     ] {
         assert!(

@@ -29,8 +29,8 @@ translation_blockers
   blockers_per_item 13 25
   blockers_per_item 14 33
   blockers_per_item 15 22
-  blockers_per_item 16 19
-  blockers_per_item 17 14
+  blockers_per_item 16 18
+  blockers_per_item 17 15
   blockers_per_item 18 9
   blockers_per_item 19 9
   blockers_per_item 20 6
@@ -77,7 +77,7 @@ construct "destructuring" items 149 only 0
 construct "assignment of a field or element" items 145 only 0
 construct "method call .test()" items 142 only 0
 construct "global call String()" items 134 only 0
-construct "imported value" items 130 only 2
+construct "imported value" items 131 only 2
 construct "Array.from" items 128 only 0
 construct "optional chaining" items 116 only 0
 construct "method call .sort()" items 108 only 0
