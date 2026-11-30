@@ -33,6 +33,18 @@ test('single and sharded benchmark dispatches are exclusive and main-only', () =
   assert.equal(selected('shard-plan','schedule','refs/heads/main',0),false);
 });
 
+test('main ratchet and suite measurement keep every run and retry independent', () => {
+  const groups = new Set();
+  for (const id of ['ratchet', 'external-benchmarks']) {
+    const concurrency = jobs[id].concurrency;
+    assert.ok(concurrency, `${id} needs its own concurrency group`);
+    assert.match(concurrency.group, /\$\{\{ github\.workflow \}\}-\$\{\{ github\.ref \}\}-[a-z-]+-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/u);
+    assert.equal(concurrency['cancel-in-progress'], false);
+    groups.add(concurrency.group);
+  }
+  assert.equal(groups.size, 2);
+});
+
 test('pull requests and explicit comparisons run only the read-only ledger check', () => {
   assert.equal(selected('ledger-ratchet', 'pull_request', 'refs/pull/1/merge', 0), true);
   assert.equal(selected('ledger-ratchet', 'workflow_dispatch', automation, 32, {'ledger-pull-request': '1'}), true);

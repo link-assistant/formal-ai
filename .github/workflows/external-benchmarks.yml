@@ -68,6 +68,9 @@ jobs:
   ratchet:
     if: github.ref == 'refs/heads/main' && !inputs.ledger-pull-request && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     name: Verify current ledger on main
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-main-ledger-ratchet-${{ github.run_id }}-${{ github.run_attempt }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -151,6 +154,9 @@ jobs:
   external-benchmarks:
     name: Run upstream suites
     if: github.ref == 'refs/heads/main' && !inputs.shard_size && !inputs.ledger-pull-request && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-upstream-suites-${{ github.run_id }}-${{ github.run_attempt }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:

@@ -7,7 +7,8 @@
 // records the inputs, the binary and the compiler, so a pull request catches
 // the first cause without a compiler and a main failure names which one moved.
 import assert from 'node:assert/strict';
-import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {test} from 'node:test';
@@ -112,9 +113,37 @@ test('a main failure names the cause that moved: inputs, compiler, both, or neit
   }
 });
 
-test('the main gate explains its failure and pull requests run this guard', () => {
+test('the main gate ignores worker permissions and diagnoses changed bytes', () => {
   const gate = readFileSync(join(ROOT, 'data/meta/ci-gates/check-wasm-worker-current.lino'), 'utf8');
-  assert.match(gate, /run "git diff --exit-code -- js\/formal_ai_worker\.wasm \|\| \{ node scripts\/wasm-worker-inputs\.mjs --explain; exit 1; \}"/u);
+  const command = /^  run "([^"]+)"$/mu.exec(gate)?.[1];
+  assert.ok(command);
+  const root = fixture();
+  try {
+    const git = (...args) => {
+      const result = spawnSync('git', args, {cwd: root, encoding: 'utf8'});
+      assert.equal(result.status, 0, result.stderr);
+    };
+    git('init', '--quiet');
+    git('config', 'core.filemode', 'true');
+    const worker = join(root, WORKER);
+    chmodSync(worker, 0o644);
+    git('add', '--', WORKER);
+    mkdirSync(join(root, 'scripts'));
+    writeFileSync(join(root, 'scripts/wasm-worker-inputs.mjs'), 'console.log(process.argv[2]);\n');
+    const check = () => spawnSync('bash', ['-c', command], {cwd: root, encoding: 'utf8'});
+    chmodSync(worker, 0o755);
+    const sameBytes = check();
+    assert.equal(sameBytes.status, 0, sameBytes.stdout + sameBytes.stderr);
+    writeFileSync(worker, 'a different build');
+    const changedBytes = check();
+    assert.equal(changedBytes.status, 1);
+    assert.match(changedBytes.stdout, /--explain/u);
+  } finally {
+    rmSync(root, {recursive: true, force: true});
+  }
+});
+
+test('pull requests run the worker guard', () => {
   const inventory = JSON.parse(readFileSync(join(ROOT, 'data/benchmarks/fast-pull-request-javascript-tests.json'), 'utf8'));
   assert.ok(JSON.stringify(inventory).includes('rust/tests/web/issue-1569-wasm-worker-inputs.test.mjs'), 'pull requests run this guard');
 });
