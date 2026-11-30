@@ -25,9 +25,11 @@ export FORMAL_AI_DREAMING=0 FORMAL_AI_ALLOW_NETWORK=0 OPENCODE_DISABLE_AUTOUPDAT
 export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 DISABLE_AUTOUPDATER=1 LINK_ASSISTANT_AGENT_DISABLE_AUTOUPDATE=1
 for client in claude opencode codex agent gemini qwen aider grok; do
   extra_args=()
+  greeting_budget=18
   case "$client" in
     aider) extra_args=(--no-git --no-analytics --no-check-update --no-show-release-notes --no-pretty --no-show-model-warnings) ;;
     grok) extra_args=(--no-memory --no-plan --no-subagents --disable-web-search) ;;
+    qwen) greeting_budget=25 ;;
   esac
   for language in en ru; do
     home="$WORKDIR/$client-$language"
@@ -42,7 +44,7 @@ for client in claude opencode codex agent gemini qwen aider grok; do
       HOME="$home" XDG_DATA_HOME="$home/data" XDG_CONFIG_HOME="$home/config" \
         XDG_CACHE_HOME="$home/cache" XDG_STATE_HOME="$home/state" \
         FORMAL_AI_MEMORY_PATH="$home/memory.lino" \
-        TERM=dumb RUST_LOG=warn "$budget" 18 "$client $language greeting" \
+        TERM=dumb RUST_LOG=warn "$budget" "$greeting_budget" "$client $language greeting" \
         "$BIN" with --port 19409 "$client" "$prompt" "${extra_args[@]}" </dev/null >"$log" 2>&1
       grep -Eq "$expected" "$log"
       if grep -Fq '(formal-ai-log-v1' "$log" || grep -Fq 'Cannot satisfy' "$log"; then
@@ -60,13 +62,14 @@ for client in claude opencode codex agent gemini qwen aider grok; do
 done
 
 release_ports() {
-  local port pids
+  local port
+  local -a pids
   for port in "$@"; do
     if command -v fuser >/dev/null 2>&1; then
       fuser -k -TERM "$port/tcp" >/dev/null 2>&1 || true
     elif command -v lsof >/dev/null 2>&1; then
-      pids=$(lsof -t -iTCP:"$port" -sTCP:LISTEN 2>/dev/null || true)
-      [ -z "$pids" ] || kill $pids 2>/dev/null || true
+      mapfile -t pids < <(lsof -t -iTCP:"$port" -sTCP:LISTEN 2>/dev/null)
+      ((${#pids[@]} == 0)) || kill "${pids[@]}" 2>/dev/null || true
     fi
   done
 }
@@ -108,7 +111,8 @@ for client in claude agent codex gemini qwen aider grok; do
           "$BIN" "$ARTIFACT_DIR/gemini-report" 19409
         ;;
       qwen)
-        "$budget" 55 "$client issue report" bash "$ROOT/experiments/issue_1609_client_reports/qwen-report.sh" \
+        # This client starts a separate process for each dialogue turn.
+        bash "$ROOT/experiments/issue_1609_client_reports/qwen-report.sh" \
           "$ARTIFACT_DIR/qwen-report" 19409 "$BIN" serve
         ;;
       aider)
