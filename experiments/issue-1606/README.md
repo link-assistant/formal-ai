@@ -13,3 +13,11 @@ The trials served the JavaScript build from commit `4910b07d82348fa9cc7f28a923d3
 | Whole migration | Implement both workflows through the release generator, prioritize OIDC with optional legacy fallback, and preserve preflight and publication gates. | The client searched, attempted a write to an unrelated file named `crates.io`, and reported a workspace effect verification failure. The expected source files were unchanged. |
 
 All three client processes exited zero. Comparing the task files with their original Git blobs yielded no qualifying changes. These trials provide zero autonomous authorship credit for the migration.
+
+## Preflight replay
+
+With the same client and the JavaScript server at 0.358.0 (`f4a1b2a73b162b95f039a3c043661b3c673fb7b4`), `Read lines 312 to 324 of preflight-credentials.sh.` returned the requested excerpt. A request to author the opt-in independently resolved the registry name to a web preview and left the script unchanged. `Run bash -n preflight-credentials.sh.` requested a terminal call with `-n preflight-credentials.sh` and failed with exit code 2.
+
+The shell parser was consuming the interpreter as part of a tool-introduction prefix. The parser now preserves the interpreter when an option follows it. Run `bash experiments/agent_cli_e2e/run_issue_1606.sh` to replay the original syntax check and a Russian-language Bash version check against the JavaScript server. The test verifies that the actual Agent CLI executes each exact command successfully and leaves the file unchanged. The syntax-check step is verified independently.
+
+The original preflight edit request still stopped after `pwd`. A separate authoring request omitted the registry hostname, reached the unknown-response handler and left the fixture unchanged. A request to remove the workflow line containing `secrets.CARGO_REGISTRY_TOKEN || secrets.CARGO_TOKEN` reached the correct file. Its Read tool response stopped at line 829 under the client's 50 KB cap. Further calls read the same portion and no mutation took place. Both fixtures still matched the original Git blobs. Autonomous editing and generation of the complete migration are still unverified.

@@ -106,8 +106,18 @@ fn prefixed_shell_command(prompt: &str, vocab: &TerminalCommandVocabulary) -> Op
         .iter()
         .filter(|prefix| prefix_boundary(&lower, prefix))
         .max_by_key(|prefix| prefix.chars().count())?;
-    let remainder = command_span(prompt.get(prefix.len()..)?.trim_start())?;
-    let remainder = trim_command_sentence_end(strip_balanced_outer_quotes(remainder));
+    let suffix = prompt.get(prefix.len()..)?.trim_start();
+    let span = command_span(suffix)?;
+    let remainder = trim_command_sentence_end(strip_balanced_outer_quotes(span));
+    // An option belongs to the named shell in `run bash -n script`.
+    // The colon in `run bash: echo hi` introduces the tool payload instead.
+    if suffix.starts_with('-')
+        && let Some(interpreter) = prefix
+            .split_whitespace()
+            .find(|word| vocab.bare_shell_tokens.iter().any(|token| token == *word))
+    {
+        return Some(format!("{interpreter} {remainder}"));
+    }
     if let Some(named) = command_named_in_prose(remainder, vocab) {
         return Some(named);
     }

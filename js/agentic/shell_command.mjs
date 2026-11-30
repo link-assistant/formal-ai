@@ -81,9 +81,16 @@ function prefixedShellCommand(raw, vocab) {
   if (prefix === undefined) return null;
   const tail = sliceFromByte(prompt, utf8Len(prefix));
   if (tail === null) return null;
-  let remainder = commandSpan(trimStart(tail));
-  if (remainder === null) return null;
-  remainder = trimCommandSentenceEnd(stripBalancedOuterQuotes(remainder));
+  const suffix = trimStart(tail);
+  const span = commandSpan(suffix);
+  if (span === null) return null;
+  const remainder = trimCommandSentenceEnd(stripBalancedOuterQuotes(span));
+  // An option belongs to the named shell in `run bash -n script`.
+  // The colon in `run bash: echo hi` introduces the tool payload instead.
+  if (suffix.startsWith('-')) {
+    const interpreter = splitWhitespace(prefix).find((word) => vocab.bare_shell_tokens.includes(word));
+    if (interpreter !== undefined) return `${interpreter} ${remainder}`;
+  }
   const named = commandNamedInProse(remainder, vocab);
   if (named !== null) return named;
   return remainder && !readsAsProse(remainder, vocab) ? remainder : null;

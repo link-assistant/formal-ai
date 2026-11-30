@@ -24,6 +24,21 @@ test('caller command policy is still declined as an execution request', () => {
   assert.equal(explicitPassthroughCommand('When running sudo commands, run them in the background.'), null);
 });
 
+test('options after a named shell keep the interpreter in the terminal command', async () => {
+  for (const [content, command] of [
+    ['Run bash -n preflight-credentials.sh.', 'bash -n preflight-credentials.sh'],
+    ['Запусти bash --version.', 'bash --version'],
+    ['run powershell -NoProfile -Command Get-Location', 'powershell -NoProfile -Command Get-Location'],
+    ['run bash: echo hi', 'echo hi'],
+  ]) {
+    assert.equal(explicitPassthroughCommand(content), command);
+    const plan = await planChatStep([{ role: 'user', content }], ['bash', 'read']);
+    assert.equal(plan.kind, 'tool_calls');
+    assert.equal(plan.calls[0].tool, 'bash');
+    assert.equal(JSON.parse(plan.calls[0].arguments).command, command);
+  }
+});
+
 test('POSIX adjacent quote fragments remain one opaque command argument', async () => {
   const { execFileSync } = await import('node:child_process');
   const { shellQuote } = await import('../../../js/agentic/general_planner.mjs');
