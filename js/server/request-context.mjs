@@ -171,7 +171,9 @@ export function composeRequestAnswer(messages, symbolic) {
   const projection = symbolic.output_projection;
   let text = context.preserveAnswerBody && projection?.content === symbolic.answer ? projection.text : symbolic.answer;
   const format = context.active('format')?.value;
-  if (format === rules.plainTextFormat && symbolic.intent === 'procedural_how_to') text = text.replace(/^#{2,3} /gmu, '');
+  // Plain text has no Markdown headings, whatever the handler: the one
+  // fence-aware rule codex answers use (issue #1668).
+  if (format === rules.plainTextFormat) text = flattenHeadings(text, false);
   const languageText = text;
   if (format === rules.supportedFormat) text = JSON.stringify({ [rules.jsonAnswerKey]: text });
   const unmet = [];

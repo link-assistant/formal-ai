@@ -33,3 +33,9 @@ test('a codex answer falls back to bold headings; claude keeps Markdown headings
   assert.equal(composeFinalAnswer(CODEX, ANSWER, []).answer, BOLD);
   assert.equal(composeFinalAnswer([{ role: 'user', content: 'как какать' }], ANSWER, []).answer, ANSWER);
 });
+
+test('plain text drops heading markup from every answer, not only how-to guides', () => {
+  const plain = [{ role: 'system', content: 'Reply in plain text.' }, { role: 'user', content: 'Составь план поездки' }];
+  const PLAIN = 'Как какать\n\n1. Шаг\n\n```sh\n# comment\n## not a heading\n```\n\nИсточники\nC#\nDone\n';
+  assert.equal(composeFinalAnswer(plain, ANSWER, []).answer, PLAIN);
+});

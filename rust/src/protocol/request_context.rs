@@ -444,14 +444,13 @@ impl RequestContext {
         }
         let mut unmet = Vec::new();
         let target = self.language();
-        if answer.intent == "procedural_how_to"
-            && self
-                .active("format")
-                .is_some_and(|item| Some(item.value.as_str()) == RULES["plainTextFormat"].as_str())
+        // Plain text has no Markdown headings, whatever the handler: the one
+        // fence-aware rule codex answers use (issue #1668).
+        if self
+            .active("format")
+            .is_some_and(|item| Some(item.value.as_str()) == RULES["plainTextFormat"].as_str())
         {
-            answer.answer = pattern(r"(?m)^#{2,3} ")
-                .replace_all(&answer.answer, "")
-                .into_owned();
+            answer.answer = markdown_headings::flatten_headings(&answer.answer, false);
         }
         let language_text = answer.answer.clone();
         if self
