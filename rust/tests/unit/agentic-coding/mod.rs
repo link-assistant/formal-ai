@@ -165,6 +165,8 @@ mod literal_content_boundary;
 mod issue_1558_reference_resolution;
 #[path = "issue_1562_cited_programs.rs"]
 mod issue_1562_cited_programs;
+#[path = "issue_1668_reported_learning.rs"]
+mod issue_1668_reported_learning;
 #[path = "work_item_report_outcome.rs"]
 mod work_item_report_outcome;
 

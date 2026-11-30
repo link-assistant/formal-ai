@@ -798,6 +798,22 @@ meanings
     unit "not applicable"
     example "Send the requested report: it needs network access and writes to the Formal AI log directory."
     grounding "data/seed/multilingual-responses.lino"
+  context-learn-queued
+    defined-by answer
+    role localized_response_template
+    precondition "a reported conversation was stored in memory and queued for the dreaming worker"
+    effect "confirm in the conversation language that the report will be learned from in the background"
+    unit "not applicable"
+    example "Formal AI saved this conversation to its memory and queued it for learning; the next background dreaming pass will learn from it."
+    grounding "data/seed/multilingual-responses.lino"
+  context-learn-not-queued
+    defined-by answer
+    role localized_response_template
+    precondition "a reported conversation was read by an instance without persistent memory"
+    effect "say in the conversation language that nothing was queued for learning"
+    unit "not applicable"
+    example "Formal AI read this conversation, but this instance runs without persistent memory, so nothing was queued for learning."
+    grounding "data/seed/multilingual-responses.lino"
   web-research-source-label
     defined-by answer
     role localized_response_template

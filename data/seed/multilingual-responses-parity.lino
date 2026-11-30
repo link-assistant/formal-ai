@@ -53,6 +53,14 @@ multilingual_responses
     intent agentic-report-escalation-justification
     language es
     text "Enviar el informe que pediste: necesita acceso a la red y escribir en el directorio de registros de Formal AI."
+  response response-context-learn-queued-
+    intent context-learn-queued
+    language es
+    text "Formal AI guardó esta conversación en su memoria y la puso en cola para aprender; la próxima pasada de aprendizaje en segundo plano la procesará."
+  response response-context-learn-not-queued-
+    intent context-learn-not-queued
+    language es
+    text "Formal AI leyó esta conversación, pero esta instancia funciona sin memoria persistente, así que no se puso nada en cola para aprender."
   response response-agentic-report-target-labels-
     intent agentic-report-target-labels
     language es

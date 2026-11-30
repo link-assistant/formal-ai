@@ -191,6 +191,38 @@ multilingual_responses
     intent agentic-report-escalation-justification
     language zh
     text "提交您要求的报告: 这需要网络访问并写入 Formal AI 日志目录。"
+  response response-context-learn-queued-
+    intent context-learn-queued
+    language en
+    text "Formal AI saved this conversation to its memory and queued it for learning; the next background dreaming pass will learn from it."
+  response response-context-learn-queued-
+    intent context-learn-queued
+    language ru
+    text "Formal AI сохранил этот диалог в памяти и поставил его в очередь на обучение; следующий фоновый проход обучения разберёт его."
+  response response-context-learn-queued-
+    intent context-learn-queued
+    language hi
+    text "Formal AI ने यह बातचीत अपनी मेमोरी में सहेज ली और सीखने की कतार में जोड़ दी; अगला पृष्ठभूमि सीखने का चरण इससे सीखेगा।"
+  response response-context-learn-queued-
+    intent context-learn-queued
+    language zh
+    text "Formal AI 已将此对话保存到记忆中并加入学习队列；下一次后台学习会处理它。"
+  response response-context-learn-not-queued-
+    intent context-learn-not-queued
+    language en
+    text "Formal AI read this conversation, but this instance runs without persistent memory, so nothing was queued for learning."
+  response response-context-learn-not-queued-
+    intent context-learn-not-queued
+    language ru
+    text "Formal AI прочитал этот диалог, но этот экземпляр работает без постоянной памяти, поэтому ничего не поставлено в очередь на обучение."
+  response response-context-learn-not-queued-
+    intent context-learn-not-queued
+    language hi
+    text "Formal AI ने यह बातचीत पढ़ी, लेकिन यह इंस्टेंस स्थायी मेमोरी के बिना चलता है, इसलिए सीखने की कतार में कुछ नहीं जोड़ा गया।"
+  response response-context-learn-not-queued-
+    intent context-learn-not-queued
+    language zh
+    text "Formal AI 已读取此对话，但此实例没有持久记忆，因此没有加入学习队列。"
   response response-agentic-report-target-labels-
     intent agentic-report-target-labels
     language en

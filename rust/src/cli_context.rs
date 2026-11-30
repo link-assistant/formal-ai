@@ -94,7 +94,19 @@ enum ContextAction {
         /// Explicit Formal AI dialog-log directory.
         #[arg(long)]
         log_dir: Option<PathBuf>,
+        /// `text` prints one sentence in the conversation's language; `json`
+        /// prints the machine-readable learning result.
+        #[arg(long, value_enum, default_value_t = LearnFormat::Text)]
+        format: LearnFormat,
     },
+}
+
+/// How `context learn` prints its result (issue #1666: pretty JSON shown to
+/// the user by the shell tool was not an answer).
+#[derive(Debug, Clone, Copy, ValueEnum, PartialEq, Eq)]
+pub enum LearnFormat {
+    Text,
+    Json,
 }
 
 /// Which capture a context export reads from.
@@ -165,6 +177,7 @@ pub fn run_context(args: ContextArgs) -> Result<(), Box<dyn Error>> {
             session,
             db,
             log_dir,
+            format,
         } => {
             // Issue #1105 (RC4): `--session latest` reached this arm verbatim
             // and was looked up as a conversation literally named "latest",
@@ -177,13 +190,26 @@ pub fn run_context(args: ContextArgs) -> Result<(), Box<dyn Error>> {
                 &session,
                 log_dir.as_deref(),
             )?;
-            write_output(
-                Path::new("-"),
-                &format!("{}\n", serde_json::to_string_pretty(&result)?),
-            )?;
+            let text = match format {
+                LearnFormat::Json => serde_json::to_string_pretty(&result)?,
+                LearnFormat::Text => learn_sentence(&result),
+            };
+            write_output(Path::new("-"), &format!("{text}\n"))?;
         }
     }
     Ok(())
+}
+
+/// The one-sentence confirmation of `context learn`, in the conversation's
+/// language.
+fn learn_sentence(result: &Value) -> String {
+    let language = result["language"].as_str().unwrap_or("en");
+    let intent = if result["queued_for_dreaming"] == true {
+        "context-learn-queued"
+    } else {
+        "context-learn-not-queued"
+    };
+    formal_ai::seed::localized_response(intent, language).unwrap_or_else(|| intent.to_owned())
 }
 
 /// Export one conversation, failing loudly when the requested source is empty.

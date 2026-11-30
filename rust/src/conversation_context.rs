@@ -141,10 +141,13 @@ fn read_exchanges(directory: &Path, dialog_id: &str) -> io::Result<Vec<DialogExc
     Ok(exchanges)
 }
 
-/// Store a reported conversation in shared memory and stage any learning trace.
+/// Store a reported conversation in shared memory, stage any learning trace,
+/// and queue the conversation for the next dreaming pass (issue #1668).
 ///
 /// `directory` is optional so both the HTTP server and the local CLI use the
 /// same implementation while tests and diagnostic tools can select a fixture.
+/// `language` is the language of the conversation's latest user message, so a
+/// caller can confirm the report in the language the user wrote in.
 pub fn learn_from_conversation(dialog_id: &str, directory: Option<&Path>) -> io::Result<Value> {
     let context = directory.map_or_else(
         || load_conversation_context(dialog_id),
@@ -155,6 +158,15 @@ pub fn learn_from_conversation(dialog_id: &str, directory: Option<&Path>) -> io:
     let mut store = SyncStore::open();
     let events_recorded =
         store.record_chat_exchange(&format!("agentic_report_{dialog_id}"), &document)?;
+    // An ephemeral instance keeps nothing, so it queues nothing either.
+    let queued = !crate::solver_config::ephemeral_enabled();
+    if queued {
+        crate::dreaming_runtime::reported_learning::enqueue(
+            &crate::shared_memory::shared_memory_path(),
+            dialog_id,
+            &context,
+        )?;
+    }
     Ok(json!({
         "dialog_id": dialog_id,
         "learned": true,
@@ -163,7 +175,62 @@ pub fn learn_from_conversation(dialog_id: &str, directory: Option<&Path>) -> io:
         "rule_proposals": staged.as_ref().map_or(0, |run| run.learning.proposals.len()),
         "awaiting_human_review": staged.as_ref().is_some_and(|run| run.awaiting_human_review),
         "promoted": false,
+        "queued_for_dreaming": queued,
+        "language": conversation_language(&context),
     }))
+}
+
+/// The language slug of the latest user message that carries text.
+#[must_use]
+pub fn conversation_language(context: &Value) -> &'static str {
+    let text = context
+        .get("messages")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .rev()
+        .filter(|message| message.get("role").and_then(Value::as_str) == Some("user"))
+        .find_map(|message| message_text(message.get("content")?));
+    let language = text.map_or_else(crate::language::fallback_language, |text| {
+        crate::language::detect(&text)
+    });
+    if language == crate::language::Language::Unknown {
+        crate::language::fallback_language().slug()
+    } else {
+        language.slug()
+    }
+}
+
+fn message_text(content: &Value) -> Option<String> {
+    let text = match content {
+        Value::String(text) => text.clone(),
+        Value::Array(parts) => parts
+            .iter()
+            .filter_map(|part| part.get("text").and_then(Value::as_str))
+            .collect::<Vec<_>>()
+            .join(" "),
+        _ => return None,
+    };
+    let text = strip_system_reminders(&text);
+    (!text.trim().is_empty()).then_some(text)
+}
+
+/// Agentic clients splice `<system-reminder>` blocks into user turns; they are
+/// harness text, not what the user wrote (issue #1667).
+#[must_use]
+pub fn strip_system_reminders(text: &str) -> String {
+    const OPEN: &str = "<system-reminder>";
+    const CLOSE: &str = "</system-reminder>";
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(start) = rest.find(OPEN) {
+        out.push_str(&rest[..start]);
+        rest = rest[start..]
+            .find(CLOSE)
+            .map_or("", |end| &rest[start + end + CLOSE.len()..]);
+    }
+    out.push_str(rest);
+    out.trim().to_owned()
 }
 
 /// Render a context document in the default Links Notation representation.

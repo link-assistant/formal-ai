@@ -20,6 +20,9 @@ import { SyncStore, parseBoolEnv, rustLines, sharedMemoryPath } from './memory-s
 import { errorResponse, jsonResponse, linksNotationResponse, messageError } from './response.mjs';
 import { agentInfo } from './seed.mjs';
 import { learnFromReportedConversation } from './self-improvement.mjs';
+import { enqueueReportedConversation } from './reported-learning.mjs';
+import { detect, fallbackLanguage } from '../agentic/crate/language.mjs';
+import { ensureDataHost } from './learning-cycle.mjs';
 
 const DIALOG_LOG_DIRECTORY_ENV = 'FORMAL_AI_DIALOG_LOG_DIR';
 const CONVERSATION_LOG_SUFFIX = '.conversation.jsonl';
@@ -418,6 +421,10 @@ export function learnFromConversation(dialogId, env = process.env) {
   } catch (error) {
     throw new ConversationError('other', error.message);
   }
+  // Issue #1668: an ephemeral instance keeps nothing, so it queues nothing
+  // either; otherwise the dreaming thread learns from the report when idle.
+  const queued = parseBoolEnv(env.FORMAL_AI_EPHEMERAL) !== true;
+  if (queued) enqueueReportedConversation(sharedMemoryPath(env), dialogId, context);
   return sortedKeys({
     dialog_id: dialogId,
     learned: true,
@@ -426,7 +433,50 @@ export function learnFromConversation(dialogId, env = process.env) {
     rule_proposals: staged ? staged.learning.proposals.length : 0,
     awaiting_human_review: staged ? staged.awaiting_human_review : false,
     promoted: false,
+    queued_for_dreaming: queued,
+    language: conversationLanguage(context),
   });
+}
+
+/** `conversation_language`: the language slug of the latest user message that carries text. */
+export function conversationLanguage(context) {
+  ensureDataHost();
+  const messages = context && Array.isArray(context.messages) ? context.messages : [];
+  let text = null;
+  for (const message of [...messages].reverse()) {
+    if (!message || message.role !== 'user') continue;
+    text = messageText(message.content);
+    if (text !== null) break;
+  }
+  const language = text === null ? fallbackLanguage() : detect(text);
+  return language === 'unknown' ? fallbackLanguage() : language;
+}
+
+function messageText(content) {
+  let text;
+  if (typeof content === 'string') text = content;
+  else if (Array.isArray(content)) {
+    text = content.filter((part) => part && typeof part.text === 'string').map((part) => part.text).join(' ');
+  } else return null;
+  text = stripSystemReminders(text);
+  return text.trim() === '' ? null : text;
+}
+
+/**
+ * `strip_system_reminders`: agentic clients splice `<system-reminder>` blocks
+ * into user turns; they are harness text, not what the user wrote (#1667).
+ */
+export function stripSystemReminders(text) {
+  const open = '<system-reminder>';
+  const close = '</system-reminder>';
+  let out = '';
+  let rest = String(text);
+  for (let start = rest.indexOf(open); start !== -1; start = rest.indexOf(open)) {
+    out += rest.slice(0, start);
+    const end = rest.indexOf(close, start);
+    rest = end === -1 ? '' : rest.slice(end + close.length);
+  }
+  return (out + rest).trim();
 }
 
 function errorFor(error, otherResponse) {
