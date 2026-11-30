@@ -514,6 +514,8 @@ agentic_messages
     text "the argument '{flag}' cannot be used with '{other}'"
   message orchestration_cli_invalid_argv
     text "invalid type: expected a sequence of strings"
+  message orchestration-cli-json-error
+    text "{message} at line {line} column {column}"
   message orchestration_cli_subcommand_required
     text "a subcommand is required: run, dispatch, resume, synthesize, learn, replay"
   message orchestration_io_not_found

@@ -483,7 +483,8 @@ fn extract_value_key(prompt: &str) -> Option<String> {
         .split_whitespace()
         .next()
         .unwrap_or_default()
-        .trim_matches(|c: char| !is_file_path_char(c));
+        .trim_matches(|c: char| !is_file_path_char(c))
+        .trim_end_matches('.');
     (!key.is_empty()).then(|| key.to_owned())
 }
 

@@ -6,6 +6,36 @@ use super::{
     ChatMessage, FileReadMode, FileReadTask, file_read_final_answer, file_read_task_for, seed,
 };
 
+/// The value a source or config line declares for `key` (issue #1668):
+/// `const KEY: usize = 16;`, `let key = 3`, `KEY = "x"` or `key: value`.
+fn declared_value(line: &str, key: &str) -> Option<String> {
+    let is_word = |character: char| character.is_alphanumeric() || character == '_';
+    line.match_indices(key).find_map(|(start, _)| {
+        let end = start + key.len();
+        if line[..start].chars().next_back().is_some_and(is_word)
+            || line[end..].chars().next().is_some_and(is_word)
+        {
+            return None;
+        }
+        let after = line[end..].trim_start();
+        let value = if let Some(typed) = after.strip_prefix(':') {
+            match typed.split_once('=') {
+                Some((_, value)) if !value.starts_with(['=', '>']) => value,
+                _ if start == 0 => typed,
+                _ => return None,
+            }
+        } else {
+            let value = after.strip_prefix('=')?;
+            if value.starts_with(['=', '>']) {
+                return None;
+            }
+            value
+        };
+        let value = value.trim().trim_end_matches([';', ',']).trim_end();
+        (!value.is_empty()).then(|| value.to_owned())
+    })
+}
+
 pub(super) fn extract_jsonish_value(content: &str, key: &str) -> Option<String> {
     let line_prefix = format!("{key}=");
     if let Some(value) = content
@@ -22,6 +52,12 @@ pub(super) fn extract_jsonish_value(content: &str, key: &str) -> Option<String> 
             serde_json::Value::String(text) => text.clone(),
             other => other.to_string(),
         });
+    }
+    if let Some(value) = content
+        .lines()
+        .find_map(|line| declared_value(line.trim(), key))
+    {
+        return Some(value);
     }
     let quoted_key = format!("\"{key}\"");
     let start = content.find(&quoted_key)?;

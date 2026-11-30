@@ -381,6 +381,14 @@ test('R703-5: the public CLI runs an explicitly granted Bash agent and refuses a
   assert.equal(allowed.stdout, canonicalSessionText(session), 'stdout is the canonical pretty session');
 });
 
+test('R703-5: a --command that is not a JSON string array is refused with serde_json\'s plain message', () => {
+  const workspace = makeTemp('custom-not-strings');
+  const refused = runCli(['run', '--cli', 'private-neural-agent', '--target', 'vendor', '--task', 'answer',
+    '--workspace', workspace, '--command', '[1]', '--allow-agent-command', 'sh']);
+  assert.equal(refused.status, 1);
+  assert.equal(refused.stderr, 'Error: invalid type: expected a sequence of strings at line 1 column 0\n');
+});
+
 test('R703-5: a custom entrypoint without a {task} placeholder is refused before it runs', () => {
   const workspace = makeTemp('custom-no-task');
   const file = path.join(workspace, 'session.json');

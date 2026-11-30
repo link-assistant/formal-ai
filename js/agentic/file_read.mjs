@@ -28,7 +28,7 @@ import { explicitPassthroughCommand } from './shell_command.mjs';
 const SHELL_OPERATORS = ['&&', '||', ';', '|', '>'];
 import { commandArgument, harnessReportedFailure, render, stripTransportEnvelope } from './tool_result.mjs';
 import { byteOrder, eqIgnoreAsciiCase, replaceAllLiteral, rsplitOnce, splitWhitespace, toAsciiLowercase,
-  trim, trimMatches } from './crate/rust_str.mjs';
+  trim, trimEndMatches, trimMatches } from './crate/rust_str.mjs';
 import { mentionsRole, wordsForRole } from './crate/seed_meanings.mjs';
 import { fileReadFinalAnswer } from './file_read/audit.mjs';
 import { lineSlice } from './workspace_line_operation.mjs';
@@ -261,7 +261,10 @@ function extractValueKey(prompt) {
   const at = toAsciiLowercase(prompt).indexOf(marker);
   if (at < 0) return null;
   const rest = prompt.slice(at + marker.length);
-  const key = trimMatches(splitWhitespace(rest)[0] ?? '', (character) => !isFilePathChar(character));
+  const key = trimEndMatches(
+    trimMatches(splitWhitespace(rest)[0] ?? '', (character) => !isFilePathChar(character)),
+    (character) => character === '.',
+  );
   return key ? key : null;
 }
 

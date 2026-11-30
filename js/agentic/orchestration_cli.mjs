@@ -174,13 +174,17 @@ function parseJsonArgv(value) {
   try {
     parsed = JSON.parse(value);
   } catch (error) {
-    throw new CliError(`${error.message} at line 1 column 0`);
+    throw new CliError(jsonError(error.message));
   }
   if (!Array.isArray(parsed) || !parsed.every((item) => typeof item === 'string')) {
-    const message = agenticMessage('orchestration_cli_invalid_argv');
-    throw new CliError(`${message} at line 1 column 0`);
+    throw new CliError(jsonError(agenticMessage('orchestration_cli_invalid_argv')));
   }
   return parsed;
+}
+
+/** serde_json's `Display`: the message and where the input failed to parse. */
+function jsonError(message) {
+  return agenticMessage('orchestration-cli-json-error', { message, line: 1, column: 0 });
 }
 
 /** Mirrors `fn parse_verification` in rust/src/cli_orchestration.rs. */

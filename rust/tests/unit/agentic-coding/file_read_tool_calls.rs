@@ -254,3 +254,28 @@ fn plural_nouns_do_not_request_a_shell_listing() {
             .is_some_and(|command| command.starts_with("find . -maxdepth 1 -type f"))
     );
 }
+
+/// Issue #1668: Formal AI, asked as a subagent for a constant in a Rust file,
+/// kept the sentence period in the key and answered with the whole file.
+/// Twin of the readweb case in `rust/tests/web/agentic-readweb.test.mjs`.
+#[test]
+fn value_request_reads_a_source_declaration_without_the_sentence_period() {
+    for content in [
+        "/// Headroom.\nconst URL_SAFETY_MARGIN: usize = 16;\n",
+        "export const URL_SAFETY_MARGIN = 16;\n",
+        "URL_SAFETY_MARGIN: 16\n",
+    ] {
+        let mut messages = vec![ChatMessage::user(
+            "Read limits.rs and tell me the value of URL_SAFETY_MARGIN.",
+        )];
+        let read = expect_single_call(&messages);
+        answer_tool_call(&mut messages, &read, content);
+        match plan_chat_step(&messages, &TOOLS) {
+            Some(AgenticPlan::Final(answer)) => assert_eq!(
+                answer, "Value of `URL_SAFETY_MARGIN` in `limits.rs`: 16",
+                "{content:?}"
+            ),
+            other => panic!("expected the extracted value, got {other:?}"),
+        }
+    }
+}
