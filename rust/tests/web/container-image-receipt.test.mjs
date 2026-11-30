@@ -145,7 +145,7 @@ function workflows() {
   const caller=checked.physicalCaller.jobs[name];
   assert.equal(caller.uses,'./.github/workflows/release-staged.yml');
   assert.ok(['auto','manual'].includes(caller.with.mode));
-  assert.deepEqual(caller.permissions,{contents:'write',packages:'write',actions:'read'});
+  assert.deepEqual(caller.permissions,{contents:'write',packages:'write',actions:'read','id-token':'write'});
   const stage=checked.physicalStages.jobs[caller.with.mode+'_publish-verify-images'];
   assert.equal(stage.concurrency,undefined);
   assert.deepEqual(stage.permissions,{contents:'read',packages:'write'});

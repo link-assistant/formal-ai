@@ -68,7 +68,7 @@ test('Actions read is confined to operation-owning prepare leaves and caller cei
     assert.deepEqual(caller.jobs[id],expected);continue;
    }
    if(!['auto-release','manual-release'].includes(id)){assert.deepEqual(caller.jobs[id],job);continue;}
-   assert.deepEqual(caller.jobs[id].permissions,{contents:'write',packages:'write',actions:'read'});
+   assert.deepEqual(caller.jobs[id].permissions,{contents:'write',packages:'write',actions:'read','id-token':'write'});
    assert.deepEqual(caller.jobs[id].concurrency,job.concurrency);
   }
   for(const [id,job] of Object.entries(staged.jobs)) {

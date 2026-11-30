@@ -8,7 +8,7 @@ import { compileContract } from '../../../scripts/staged-caller-authority.mjs';
 const root = new URL('../../../', import.meta.url);
 const evidence = 'experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/';
 const YAML = createRequire(import.meta.url)('yaml');
-const names = ['CARGO_REGISTRY_TOKEN', 'CARGO_TOKEN', 'DOCKERHUB_USERNAME', 'DOCKERHUB_TOKEN'];
+const names = ['CARGO_TOKEN', 'DOCKERHUB_USERNAME', 'DOCKERHUB_TOKEN'];
 function fixture() {
   const canonical = readCanonicalSource(root).text;
   const packet = JSON.parse(fs.readFileSync(new URL(evidence + 'stage-source-coverage.json', root), 'utf8'));
@@ -30,18 +30,26 @@ function compile(value) {
     staged: YAML.stringify(value.callee)
   });
 }
-test('four consumed optional secrets preserve all source operations and automatic token', () => {
+test('three optional secrets preserve all source operations and the automatic GitHub token', () => {
   const value = fixture();
   const contract = compile(value);
   assert.equal(contract.routes.length, 52);
   assert.equal(contract.bindings, 104);
   const consumed = [...new Set([...JSON.stringify(value.callee).matchAll(/secrets\.([A-Z_]+)/g)].map(match => match[1]))].filter(name => name !== 'GITHUB_TOKEN').sort();
   assert.deepEqual(consumed, [...names].sort());
-  assert.equal(value.callee.env.CARGO_REGISTRY_TOKEN, '$' + '{{ secrets.CARGO_REGISTRY_TOKEN || secrets.CARGO_TOKEN }}');
+  for (const env of [value.caller.env, value.callee.env]) {
+    assert.equal(env.CARGO_REGISTRY_TOKEN, undefined);
+    assert.equal(env.CARGO_TOKEN, undefined);
+  }
   assert.equal(value.callee.on.workflow_call.secrets.GITHUB_TOKEN, undefined);
   for (const mode of ['auto', 'manual']) assert.equal(value.callee.jobs[mode + '_prepare-source'].permissions.actions, 'read');
 });
 for (const caller of ['auto-release', 'manual-release']) {
+  test(caller + ' must delegate OIDC authority', () => {
+    const value = fixture();
+    delete value.caller.jobs[caller].permissions['id-token'];
+    assert.throws(() => compile(value));
+  });
   for (const name of names) test(caller + ' missing consumed ' + name + ' refuses', () => {
     const value = fixture();
     delete value.caller.jobs[caller].secrets[name];

@@ -6,7 +6,6 @@ on:
         type: string
         required: true
     secrets:
-      CARGO_REGISTRY_TOKEN: {required: false}
       CARGO_TOKEN: {required: false}
       DOCKERHUB_USERNAME: {required: false}
       DOCKERHUB_TOKEN: {required: false}
@@ -30,8 +29,6 @@ env:
   FORMAL_AI_NON_LINUX_CI: ${{ vars.FORMAL_AI_NON_LINUX_CI || 'skip' }}
   RUSTFLAGS: -Dwarnings
   RUST_BACKTRACE: full
-  CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN || secrets.CARGO_TOKEN }}
-  CARGO_TOKEN: ${{ secrets.CARGO_TOKEN }}
   GHCR_IMAGE: ghcr.io/${{ github.repository }}
   DOCKERHUB_IMAGE: ${{ vars.DOCKERHUB_IMAGE || 'konard/formal-ai' }}
   DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME || secrets.DOCKERHUB_USERNAME || 'konard' }}
@@ -279,6 +276,9 @@ jobs:
           retention-days: 7
   auto_publish-crate:
     name: auto publish-crate
+    permissions:
+      contents: read
+      id-token: write
     needs: [auto_prepare-source, auto_compile-release, auto_verify-package]
     if: ${{ needs.auto_prepare-source.outputs.active == 'true' }}
     runs-on: ubuntu-24.04
@@ -334,13 +334,27 @@ jobs:
           EXPECT_DESCRIPTOR: ${{ needs.auto_verify-package.outputs.descriptor_sha }}
           EXPECT_PRODUCER: auto_verify-package
         run: node _protocol/scripts/release-stage-transfer.mjs import package
+      - name: Authenticate with crates.io using trusted publishing
+        if: needs.auto_prepare-source.outputs.check__should_release == 'true' && needs.auto_prepare-source.outputs.prepared__crate_published != 'true'
+        id: crates-io-auth
+        continue-on-error: true
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
       - name: Publish to Crates.io
         if: needs.auto_prepare-source.outputs.check__should_release == 'true' && needs.auto_prepare-source.outputs.prepared__crate_published != 'true'
         id: publish-crate
         env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN || secrets.CARGO_TOKEN }}
-          CARGO_TOKEN: ${{ secrets.CARGO_TOKEN }}
-        run: rust-script scripts/publish-crate.rs --verified-build true
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-io-auth.outcome == 'success' && steps.crates-io-auth.outputs.token || '' }}
+          CARGO_TOKEN: ${{ !(steps.crates-io-auth.outcome == 'success' && steps.crates-io-auth.outputs.token) && secrets.CARGO_TOKEN || '' }}
+        run: |
+          if [ -n "$CARGO_REGISTRY_TOKEN" ]; then
+            echo "Publishing to crates.io with trusted publishing"
+          elif [ -n "$CARGO_TOKEN" ]; then
+            echo "::warning::crates.io trusted publishing did not return a token. Using the CARGO_TOKEN fallback."
+          else
+            echo "::error::crates.io trusted publishing did not return a token and the CARGO_TOKEN fallback is unavailable. Check the trusted publisher for release.yml in crates.io settings."
+            exit 1
+          fi
+          exec rust-script scripts/publish-crate.rs --verified-build true
   auto_registry-availability:
     name: auto registry-availability
     needs: [auto_prepare-source, auto_verify-package, auto_publish-crate]
@@ -928,6 +942,9 @@ jobs:
           retention-days: 7
   manual_publish-crate:
     name: manual publish-crate
+    permissions:
+      contents: read
+      id-token: write
     needs: [manual_prepare-source, manual_compile-release, manual_verify-package]
     if: ${{ needs.manual_prepare-source.outputs.active == 'true' }}
     runs-on: ubuntu-24.04
@@ -983,13 +1000,27 @@ jobs:
           EXPECT_DESCRIPTOR: ${{ needs.manual_verify-package.outputs.descriptor_sha }}
           EXPECT_PRODUCER: manual_verify-package
         run: node _protocol/scripts/release-stage-transfer.mjs import package
+      - name: Authenticate with crates.io using trusted publishing
+        if: needs.manual_prepare-source.outputs.version__version_committed == 'true' || needs.manual_prepare-source.outputs.version__already_released == 'true'
+        id: crates-io-auth
+        continue-on-error: true
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
       - name: Publish to Crates.io
         if: needs.manual_prepare-source.outputs.version__version_committed == 'true' || needs.manual_prepare-source.outputs.version__already_released == 'true'
         id: publish-crate
         env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN || secrets.CARGO_TOKEN }}
-          CARGO_TOKEN: ${{ secrets.CARGO_TOKEN }}
-        run: rust-script scripts/publish-crate.rs --verified-build true
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-io-auth.outcome == 'success' && steps.crates-io-auth.outputs.token || '' }}
+          CARGO_TOKEN: ${{ !(steps.crates-io-auth.outcome == 'success' && steps.crates-io-auth.outputs.token) && secrets.CARGO_TOKEN || '' }}
+        run: |
+          if [ -n "$CARGO_REGISTRY_TOKEN" ]; then
+            echo "Publishing to crates.io with trusted publishing"
+          elif [ -n "$CARGO_TOKEN" ]; then
+            echo "::warning::crates.io trusted publishing did not return a token. Using the CARGO_TOKEN fallback."
+          else
+            echo "::error::crates.io trusted publishing did not return a token and the CARGO_TOKEN fallback is unavailable. Check the trusted publisher for release.yml in crates.io settings."
+            exit 1
+          fi
+          exec rust-script scripts/publish-crate.rs --verified-build true
   manual_registry-availability:
     name: manual registry-availability
     needs: [manual_prepare-source, manual_verify-package, manual_publish-crate]

@@ -47,7 +47,7 @@ test('all original writers and checked dormant source stages retain only scoped 
    const mode = role.replace('-release', '');
    assert.equal(caller.uses, './.github/workflows/release-staged.yml');
    assert.equal(caller.with.mode, mode);
-   assert.deepEqual(caller.permissions, {contents: 'write', packages: 'write', actions: 'read'});
+   assert.deepEqual(caller.permissions, {contents: 'write', packages: 'write', actions: 'read', 'id-token': 'write'});
    assert.ok(proveGitWriterCredential(view.physicalStages.jobs[mode + '_prepare-source']) > 0);
   }
   assert.ok(proveGitWriterCredential(workflow.jobs[role]) > 0);

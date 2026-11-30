@@ -284,7 +284,15 @@ function validateProjection(projection, canonicalBytes = readCheckedReleaseOpera
         step
       }) => (step.name || step.uses) === operation.name);
       assert.equal(matches.length, 1, 'each original operation appears exactly once in its stage');
-      assert.deepEqual(matches[0].step, expected, 'original command, condition, argument or assertion changed');
+      const actual = { ...matches[0].step };
+      if (operation.stage === 'publish-crate' && operation.stepId === 'publish-crate') {
+        assert.equal(actual.run.trimEnd().split('\n').at(-1), 'exec ' + expected.run);
+        assert.equal(stage.steps[matches[0].index - 1].id, 'crates-io-auth');
+        assert.deepEqual(Object.keys(actual.env).sort(), ['CARGO_REGISTRY_TOKEN', 'CARGO_TOKEN']);
+        delete actual.env;
+        actual.run = expected.run;
+      }
+      assert.deepEqual(actual, expected, 'original command, condition, argument or assertion changed');
       assert.ok(matches[0].index > (orderByStage.get(operation.stage) ?? -1), 'original within-stage operation order changed');
       orderByStage.set(operation.stage, matches[0].index);
       operations++;
