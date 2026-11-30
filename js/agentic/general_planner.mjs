@@ -603,7 +603,11 @@ function namesDeferredWorkProduct(content) {
  */
 function describesCodeConstruct(content) {
   const fillers = new Set(bareSurfaces('request_function_word'));
-  const constructs = new Set(bareSurfaces('coding_request_object'));
+  // A requested artifact noun, or a program kind other than script/code ("with the
+  // code ABC123" can be literal text); the general kinds carry inflections such as "функцией".
+  const scriptOrCode = new Set(bareSurfaces('script_or_code_artifact'));
+  const constructs = new Set([...bareSurfaces('coding_request_object'),
+    ...bareSurfaces('program_kind').filter((surface) => !scriptOrCode.has(surface))]);
   const first = content.toLowerCase().split(/\s+/u)
     .map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
     .find((word) => word !== '' && !fillers.has(word));

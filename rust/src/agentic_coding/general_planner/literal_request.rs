@@ -217,7 +217,16 @@ fn marker_payload_start(request: &str, toks: &[Token<'_>], lead_end: usize) -> u
 /// still stores it (issue #1668). Mirrors `describesCodeConstruct`.
 fn describes_code_construct(content: &str) -> bool {
     let fillers = bare_surfaces(seed::ROLE_REQUEST_FUNCTION_WORD);
-    let constructs = bare_surfaces(seed::ROLE_CODING_REQUEST_OBJECT);
+    // A requested artifact noun, or a program kind other than script/code
+    // ("with the code ABC123" can be literal text); the general kinds carry
+    // inflections such as "функцией".
+    let script_or_code = bare_surfaces(seed::ROLE_SCRIPT_OR_CODE_ARTIFACT);
+    let mut constructs = bare_surfaces(seed::ROLE_CODING_REQUEST_OBJECT);
+    constructs.extend(
+        bare_surfaces(seed::ROLE_PROGRAM_KIND)
+            .into_iter()
+            .filter(|surface| !script_or_code.contains(surface)),
+    );
     content
         .to_lowercase()
         .split_whitespace()
