@@ -68,3 +68,30 @@ fn an_explicit_directory_captures_every_dialog_and_silence_captures_none() {
         );
     }
 }
+
+/// OpenCode 1.18 sends a custom provider its session only as
+/// `x-session-affinity` / `X-Session-Id`; an OpenCode id there is a declared
+/// session, while another client's affinity token stays metadata-only. Twin of
+/// rust/tests/web/issue-1668/opencode-session-headers.test.mjs.
+#[test]
+fn opencode_affinity_headers_declare_the_session() {
+    let memory = scratch().join("affinity").join("memory.lino");
+    temp_env::with_vars(
+        [
+            ("FORMAL_AI_DIALOG_LOG_DIR", None),
+            ("FORMAL_AI_SILENT", None),
+            ("FORMAL_AI_EPHEMERAL", None),
+            ("FORMAL_AI_LOG_LEVEL", None),
+            ("FORMAL_AI_MEMORY_PATH", Some(memory.as_os_str())),
+        ],
+        || {
+            let retained = Some(scratch().join("affinity").join("dialog-logs"));
+            for name in ["x-session-affinity", "X-Session-Id"] {
+                let opencode = [(name, "ses_dd32c6f92ffeP7gJRKub6W19SI")];
+                assert_eq!(capture_directory(&opencode, CHAT, BODY), retained, "{name}");
+                let other = [(name, "upstream-proxy-1")];
+                assert_eq!(capture_directory(&other, CHAT, BODY), None, "{name}");
+            }
+        },
+    );
+}

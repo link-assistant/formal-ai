@@ -508,11 +508,24 @@ pub(crate) fn scoped_openai_path(path: &str) -> Option<(&str, &str)> {
     Some((identifier, endpoint))
 }
 
+/// OpenCode sends a provider whose id does not start with `opencode` its
+/// session only as `x-session-affinity` / `X-Session-Id` (OpenCode 1.18,
+/// `packages/opencode/src/session/llm/request.ts`). Those header names are
+/// generic, so only an OpenCode session id (`ses_…`) counts as a declared
+/// session; another client's affinity token stays metadata-only (#1592).
+fn opencode_affinity_session(headers: &[(&str, &str)]) -> Option<String> {
+    ["x-session-affinity", "x-session-id"]
+        .into_iter()
+        .filter_map(|name| session_header(headers, name))
+        .find(|value| value.starts_with("ses_"))
+}
+
 fn request_session_identifier(headers: &[(&str, &str)], path: &str, body: &str) -> Option<String> {
     explicit_dialog_id(headers)
         .or_else(|| session_header(headers, "x-opencode-session-id"))
         .or_else(|| session_header(headers, "x-opencode-session"))
         .or_else(|| session_header(headers, "x-grok-session-id"))
+        .or_else(|| opencode_affinity_session(headers))
         .or_else(|| scoped_openai_path(path).map(|(identifier, _)| identifier.to_owned()))
         .or_else(|| {
             let identifier = match path.split('?').next()? {

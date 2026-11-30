@@ -58,10 +58,20 @@ export function scopedOpenaiPath(requestPath) {
   return match ? { identifier: match[1], endpoint: `/api/openai/v1/${match[2]}` } : null;
 }
 
+/**
+ * Mirrors `opencode_affinity_session`: OpenCode sends a provider whose id does
+ * not start with `opencode` its session only as `x-session-affinity` /
+ * `X-Session-Id`. The names are generic, so only an OpenCode id (`ses_…`) counts.
+ */
+function opencodeAffinitySession(headers) {
+  return ['x-session-affinity', 'x-session-id'].map((name) => sessionHeader(headers, name))
+    .find((value) => value?.startsWith('ses_')) ?? null;
+}
+
 function requestSessionIdentifier(headers, requestPath, requestBody) {
   const identifier = explicitDialogId(headers) ?? sessionHeader(headers, 'x-opencode-session-id')
     ?? sessionHeader(headers, 'x-opencode-session') ?? sessionHeader(headers, 'x-grok-session-id')
-    ?? scopedOpenaiPath(requestPath)?.identifier ?? null;
+    ?? opencodeAffinitySession(headers) ?? scopedOpenaiPath(requestPath)?.identifier ?? null;
   if (identifier !== null) return identifier;
   const endpoint = requestPath?.split('?')[0];
   let session = null;
