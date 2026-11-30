@@ -61,6 +61,16 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "zh": {"text": "已在 GitHub 上创建问题: {url}", "variants": ["已在 GitHub 上创建问题: {url}"],
       "acknowledgements": [], "followUps": []}
   },
+  "agentic-report-prefilled-form": {
+    "en": {"text": "GitHub CLI is not signed in, so the issue was not filed. Open the prefilled issue form to submit it: {url}", "variants": ["GitHub CLI is not signed in, so the issue was not filed. Open the prefilled issue form to submit it: {url}"],
+      "acknowledgements": [], "followUps": []},
+    "ru": {"text": "GitHub CLI не авторизован, поэтому задача не создана. Откройте заполненную форму задачи, чтобы отправить её: {url}", "variants": ["GitHub CLI не авторизован, поэтому задача не создана. Откройте заполненную форму задачи, чтобы отправить её: {url}"],
+      "acknowledgements": [], "followUps": []},
+    "hi": {"text": "GitHub CLI में साइन इन नहीं है, इसलिए समस्या दर्ज नहीं हुई। इसे भेजने के लिए पहले से भरा समस्या फ़ॉर्म खोलें: {url}", "variants": ["GitHub CLI में साइन इन नहीं है, इसलिए समस्या दर्ज नहीं हुई। इसे भेजने के लिए पहले से भरा समस्या फ़ॉर्म खोलें: {url}"],
+      "acknowledgements": [], "followUps": []},
+    "zh": {"text": "GitHub CLI 未登录,因此没有创建问题。打开已预填的问题表单即可提交: {url}", "variants": ["GitHub CLI 未登录,因此没有创建问题。打开已预填的问题表单即可提交: {url}"],
+      "acknowledgements": [], "followUps": []}
+  },
   "agentic-report-failed": {
     "en": {"text": "I couldn't file the issue on GitHub.", "variants": ["I couldn't file the issue on GitHub."],
       "acknowledgements": [], "followUps": []},

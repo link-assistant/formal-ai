@@ -230,6 +230,13 @@ fn create_report_issue(
             &[("error", &error.to_string())],
         )
     })?;
+    // Issue #1668: a signed-out `gh` cannot upload a gist or file the issue,
+    // so the body keeps an inline excerpt and the prefilled form is offered.
+    let signed_in = crate::cli_report_form::gh_signed_in();
+    if !signed_in {
+        options.oversize = OversizeContext::Excerpt;
+        options.separate_context_links = false;
+    }
     let directory = create_report_directory()?;
     if options.output == Path::new("-") {
         options.output = directory.join("body.md");
@@ -239,6 +246,23 @@ fn create_report_issue(
     }
     let body = options.output.clone();
     run_report_body(options)?;
+    if !signed_in {
+        let location = body.display().to_string();
+        let note = formal_ai::seed::fill_template_once(
+            &config("issue-report-form-truncated"),
+            &[("body", &location)],
+        );
+        let rendered = std::fs::read_to_string(&body)?;
+        println!(
+            "{}",
+            crate::cli_report_form::prefilled_issue_url(repo, title, &rendered, &note)
+        );
+        return Err(formal_ai::seed::fill_template_once(
+            &config("issue-report-signed-out"),
+            &[("body", &location)],
+        )
+        .into());
+    }
     let mut command = Command::new("gh");
     command
         .args([

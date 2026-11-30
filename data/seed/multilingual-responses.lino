@@ -95,6 +95,22 @@ multilingual_responses
     intent agentic-report-created-with-url
     language zh
     text "已在 GitHub 上创建问题: {url}"
+  response response-agentic-report-prefilled-form-
+    intent agentic-report-prefilled-form
+    language en
+    text "GitHub CLI is not signed in, so the issue was not filed. Open the prefilled issue form to submit it: {url}"
+  response response-agentic-report-prefilled-form-
+    intent agentic-report-prefilled-form
+    language ru
+    text "GitHub CLI не авторизован, поэтому задача не создана. Откройте заполненную форму задачи, чтобы отправить её: {url}"
+  response response-agentic-report-prefilled-form-
+    intent agentic-report-prefilled-form
+    language hi
+    text "GitHub CLI में साइन इन नहीं है, इसलिए समस्या दर्ज नहीं हुई। इसे भेजने के लिए पहले से भरा समस्या फ़ॉर्म खोलें: {url}"
+  response response-agentic-report-prefilled-form-
+    intent agentic-report-prefilled-form
+    language zh
+    text "GitHub CLI 未登录,因此没有创建问题。打开已预填的问题表单即可提交: {url}"
   response response-agentic-report-failed-en
     intent agentic-report-failed
     language en

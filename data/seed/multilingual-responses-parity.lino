@@ -29,6 +29,10 @@ multilingual_responses
     intent agentic-report-created-with-url
     language es
     text "Se creó la incidencia en GitHub: {url}"
+  response response-agentic-report-prefilled-form-
+    intent agentic-report-prefilled-form
+    language es
+    text "GitHub CLI no tiene una sesión iniciada, así que no se creó la incidencia. Abre el formulario de incidencia ya rellenado para enviarla: {url}"
   response response-agentic-report-failed-es
     intent agentic-report-failed
     language es

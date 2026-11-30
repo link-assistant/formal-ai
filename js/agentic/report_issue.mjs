@@ -461,7 +461,9 @@ function reportFinished(targets, runOutputs, language) {
   let githubFailed = false;
   let sandboxBlocked = false;
   let commandMissing = false;
+  let prefilled;
   const prefix = 'https://github.com/' + formalAiRepo() + '/issues/';
+  const formPrefix = prefix + 'new?';
   ordered.forEach((target, index) => {
     if (index >= runOutputs.length) return;
     const raw = runOutputs[index];
@@ -471,6 +473,12 @@ function reportFinished(targets, runOutputs, language) {
     if (target === 'github_issue') {
       if (!failed) issueLink = splitWhitespace(payload).find(token => token.startsWith(prefix) && /^[1-9][0-9]*$/u.test(token.slice(prefix.length)));
       githubFailed = issueLink === undefined;
+      // Issue #1668: a signed-out `gh` prints the prefilled issue form.
+      const form = githubFailed ? splitWhitespace(raw).find(token => token.startsWith(formPrefix)) : undefined;
+      prefilled = form === undefined ? undefined
+        : replaceAllLiteral(localizedOrConfigured('agentic-report-prefilled-form', language,
+          'issue-report-prefilled-form'), '{url}', form);
+      if (prefilled !== undefined) return;
     }
     if (failed || (target === 'github_issue' && githubFailed)) {
       sandboxBlocked ||= markers(SANDBOX_DENIAL_MARKERS).some(marker => raw.includes(marker));
@@ -484,15 +492,16 @@ function reportFinished(targets, runOutputs, language) {
       'issue_report_created_with_url'), '{url}', issueLink);
   if (failures.length) {
     const detail = failures.map(([target, output]) => `${targetLabel(target, language)}: ${output}`).join('\n');
-    const heading = githubFailed
+    const heading = githubFailed && prefilled === undefined
       ? localizedOrConfigured('agentic-report-failed', language, 'issue_report_failed')
       : localizedOrConfigured('agentic-report-destinations-failed', language, 'issue-report-destinations-failed');
     let failure = `${heading}\n\n\`\`\`text\n${detail}\n\`\`\``;
     if (sandboxBlocked) failure += '\n\n' + localized('agentic-report-sandbox-blocked', language);
     if (commandMissing) failure += '\n\n' + localized('agentic-report-command-missing', language);
-    return [created, failure].filter(Boolean).join('\n\n');
+    return [created, prefilled, failure].filter(Boolean).join('\n\n');
   }
   if (created !== undefined) return created;
+  if (prefilled !== undefined) return prefilled;
   const trimmed = runOutputs.map(trim).filter(canonicalUnaryNonempty).join('\n');
   const exported = localized('agentic_report_exported', language);
   return trimmed === '' ? exported : `${exported}\n\n\`\`\`text\n${trimmed}\n\`\`\``;

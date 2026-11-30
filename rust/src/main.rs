@@ -12,6 +12,7 @@ mod cli_coding;
 mod cli_computer_use;
 mod cli_context;
 mod cli_environments;
+mod cli_error;
 mod cli_explain;
 mod cli_file_legality;
 mod cli_github_logs;
@@ -26,6 +27,7 @@ mod cli_paths;
 mod cli_procedure;
 mod cli_provenance;
 mod cli_report;
+mod cli_report_form;
 mod cli_repository_history;
 mod cli_shared_dialog;
 mod cli_solver;
@@ -662,7 +664,7 @@ impl std::fmt::Display for TelegramMode {
     }
 }
 
-fn main() -> Result<(), Box<dyn Error>> {
+fn main() -> Result<(), cli_error::CliError> {
     lino_arguments::init();
     // `formal-ai with <tool> …` hands everything after the tool name to that
     // tool, including flags this command also defines globally.

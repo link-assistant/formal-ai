@@ -11,8 +11,8 @@
 //   node js/agentic/orchestration_cli.mjs learn SESSION...
 //   node js/agentic/orchestration_cli.mjs replay SESSION
 //
-// Rust's `main` prints a returned error as `Error: {error:?}` and exits 1; the
-// same line and code are produced here. The controller program a Formal AI
+// Rust's `main` prints a returned error as `Error: {error}` (its `Display`, see
+// rust/src/cli_error.rs) and exits 1; the same line and code are produced here. The controller program a Formal AI
 // target runs (`formal-ai with --orchestration ...`) is `current_exe()` in Rust;
 // here it is `$FORMAL_AI_CONTROLLER_PROGRAM` or `formal-ai` on `PATH`.
 
@@ -24,31 +24,23 @@ import { installHost } from './host.mjs';
 import { agenticMessage } from './messages.mjs';
 import { learnClientContracts, learningLinksNotation } from './crate/client_contract_learning.mjs';
 import {
-  AgentSynthesisError, applyVerifiedTranslation, extractAgentResult, observeOrchestrationSession, synthesizeSessions,
+  applyVerifiedTranslation, extractAgentResult, observeOrchestrationSession, synthesizeSessions,
 } from './crate/orchestration_analysis.mjs';
 import { dispatchAgents, dispatchConfig } from './crate/orchestration_dispatch.mjs';
-import { DispatchError } from './crate/orchestration_dispatch_error.mjs';
 import { grantFor } from './crate/orchestration_permission.mjs';
-import { ReplayError } from './crate/orchestration_replay.mjs';
 import {
-  AgentRunError, DEFAULT_BASE_URL, DEFAULT_MODEL, DEFAULT_TIME_LIMIT_SECONDS, agentCommand, agentRunConfig,
+  DEFAULT_BASE_URL, DEFAULT_MODEL, DEFAULT_TIME_LIMIT_SECONDS, agentCommand, agentRunConfig,
   resumeAgent, runAgent, sessionPassed, sessionSha256, verificationCommand,
 } from './crate/orchestration_runner.mjs';
 import { readSession, writeSession } from './crate/orchestration_session_file.mjs';
-import { IoError, ioErrorFrom } from './crate/orchestration_workspace.mjs';
+import { ioErrorFrom } from './crate/orchestration_workspace.mjs';
 import { clientIntegrations } from './crate/seed_client_integrations.mjs';
 
 const TASK_PLACEHOLDER = '{task}';
 const SESSION_ID_PLACEHOLDER = '{session_id}';
 
-/** A `Box<dyn Error>` from a string: `Debug` quotes it. */
-class CliError extends Error {
-  /** @param {string} message @param {string} [debug] */
-  constructor(message, debug = JSON.stringify(message)) {
-    super(message);
-    this.debug = debug;
-  }
-}
+/** A `Box<dyn Error>` from a string; `main` prints its message as is. */
+class CliError extends Error {}
 
 /** A clap usage error: printed as `error: ...`, exit code 2. */
 class UsageError extends Error {}
@@ -182,11 +174,11 @@ function parseJsonArgv(value) {
   try {
     parsed = JSON.parse(value);
   } catch (error) {
-    throw new CliError(error.message, `Error(${JSON.stringify(error.message)}, line: 1, column: 0)`);
+    throw new CliError(`${error.message} at line 1 column 0`);
   }
   if (!Array.isArray(parsed) || !parsed.every((item) => typeof item === 'string')) {
     const message = agenticMessage('orchestration_cli_invalid_argv');
-    throw new CliError(message, `Error(${JSON.stringify(message)}, line: 1, column: 0)`);
+    throw new CliError(`${message} at line 1 column 0`);
   }
   return parsed;
 }
@@ -241,7 +233,7 @@ function canonicalize(target) {
   try {
     return fs.realpathSync(target);
   } catch (error) {
-    throw new CliError(ioErrorFrom(error).message, ioErrorFrom(error).debug);
+    throw new CliError(ioErrorFrom(error).message);
   }
 }
 
@@ -364,14 +356,6 @@ function runLearning(positionals, io) {
   io.stdout(`${learningLinksNotation(learnClientContracts(observations, clientIntegrations()))}\n`);
 }
 
-/** The `Debug` rendering `main` prints after `Error: ` for a returned error. */
-function debugOf(error) {
-  if (error instanceof CliError || error instanceof AgentRunError || error instanceof DispatchError || error instanceof IoError) return error.debug;
-  if (error instanceof ReplayError) return error.code === 'io' ? `Io(${JSON.stringify(error.detail)})` : error.message;
-  if (error instanceof AgentSynthesisError) return error.debug;
-  return error?.message ?? String(error);
-}
-
 /**
  * Mirrors `fn run_external_action` in rust/src/cli_orchestration.rs.
  * @param {string[]} argv the arguments after `agent`: the action, then its flags
@@ -399,7 +383,7 @@ export async function runOrchestrationCli(argv, io) {
       io.stderr(`error: ${error.message}\n`);
       return 2;
     }
-    io.stderr(`Error: ${debugOf(error)}\n`);
+    io.stderr(`Error: ${error?.message ?? String(error)}\n`);
     return 1;
   }
 }

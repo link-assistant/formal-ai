@@ -782,6 +782,14 @@ meanings
     unit "not applicable"
     example "GitHub issue created: https://github.com/link-assistant/formal-ai/issues/1"
     grounding "data/seed/multilingual-responses.lino"
+  agentic-report-prefilled-form
+    defined-by answer
+    role localized_response_template
+    precondition "the report command could not file the issue because GitHub CLI is signed out and printed a prefilled issue form URL instead"
+    effect "say the issue was not filed and link the prefilled form that submits it"
+    unit "not applicable"
+    example "GitHub CLI is not signed in, so the issue was not filed. Open the prefilled issue form to submit it: https://github.com/link-assistant/formal-ai/issues/new?title=Report"
+    grounding "data/seed/multilingual-responses.lino"
   agentic-report-destinations-failed
     defined-by answer
     role localized_response_template

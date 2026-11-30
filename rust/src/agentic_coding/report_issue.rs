@@ -763,7 +763,9 @@ fn report_finished(targets: &[ReportTarget], run_outputs: &[String], language: &
     let mut github_failed = false;
     let mut sandbox_blocked = false;
     let mut command_missing = false;
+    let mut prefilled = None;
     let prefix = format!("https://github.com/{}/issues/", formal_ai_repo());
+    let form_prefix = format!("{prefix}new?");
     for (target, raw) in execution_order(targets).into_iter().zip(run_outputs) {
         let payload = super::tool_result::observed_payload(raw).unwrap_or_default();
         let failed = payload.trim().is_empty()
@@ -791,6 +793,24 @@ fn report_finished(targets: &[ReportTarget], run_outputs: &[String], language: &
                 .replace("{url}", url)
             });
             github_failed = created.is_none();
+            // Issue #1668: a signed-out `gh` prints the prefilled issue form.
+            prefilled = github_failed
+                .then(|| {
+                    raw.split_whitespace()
+                        .find(|token| token.starts_with(&form_prefix))
+                })
+                .flatten()
+                .map(|url| {
+                    localized_or_configured(
+                        "agentic-report-prefilled-form",
+                        language,
+                        "issue-report-prefilled-form",
+                    )
+                    .replace("{url}", url)
+                });
+            if prefilled.is_some() {
+                continue;
+            }
         }
         if failed || (target == ReportTarget::GithubIssue && github_failed) {
             sandbox_blocked |= markers(SANDBOX_DENIAL_MARKERS)
@@ -810,7 +830,7 @@ fn report_finished(targets: &[ReportTarget], run_outputs: &[String], language: &
         }
     }
     if !failures.is_empty() {
-        let heading = if github_failed {
+        let heading = if github_failed && prefilled.is_none() {
             localized_or_configured("agentic-report-failed", language, "issue_report_failed")
         } else {
             localized_or_configured(
@@ -829,13 +849,14 @@ fn report_finished(targets: &[ReportTarget], run_outputs: &[String], language: &
             failure.push_str("\n\n");
             failure.push_str(&localized("agentic-report-command-missing", language));
         }
-        return created.map_or_else(
-            || failure.clone(),
-            |created| format!("{created}\n\n{failure}"),
-        );
+        return [created, prefilled, Some(failure)]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+            .join("\n\n");
     }
-    if let Some(created) = created {
-        return created;
+    if let Some(reply) = created.or(prefilled) {
+        return reply;
     }
     let trimmed = run_outputs
         .iter()
