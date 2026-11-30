@@ -15,6 +15,21 @@ const TARGET_SLOT = '{target}';
 const SUBJECT_SLOT = '{subject}';
 
 /**
+ * Mirrors `fn turn_action_narration` in rust/src/agentic_coding/narration.rs:
+ * a question round after another one in the same turn says nothing, so the
+ * Codex single-select fallback does not repeat its intro (issue #1668).
+ * @param {string} prompt
+ * @param {Array<{tool: string, arguments: string}>} calls
+ * @param {Iterable<string>} earlier tools already called in this turn
+ * @returns {string}
+ */
+export function turnActionNarration(prompt, calls, earlier) {
+  const asks = (tool) => classifyTool(tool) === Capability.AskUser;
+  const repeatedRound = calls[0] !== undefined && asks(calls[0].tool) && [...earlier].some(asks);
+  return repeatedRound ? '' : toolActionNarration(prompt, calls);
+}
+
+/**
  * Mirrors `fn tool_action_narration` in rust/src/agentic_coding/narration.rs.
  * @param {string} prompt
  * @param {Array<{tool: string, arguments: string}>} calls

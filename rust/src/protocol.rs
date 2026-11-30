@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::agentic_coding::command_reroute::plan_symbolic_command_reroute;
-use crate::agentic_coding::narration::tool_action_narration;
+use crate::agentic_coding::narration::turn_action_narration;
 use crate::agentic_coding::planner::{AgenticPlan, plan_chat_step};
 use crate::dreaming_application::{
     applied_amendment_steps, apply_retained_amendments, solve_with_standing_requirements,
@@ -454,7 +454,8 @@ fn chat_completion_from_plan(
     );
     let (message, finish_reason, completion_tokens) = match plan {
         AgenticPlan::ToolCalls(calls) => {
-            let narration = tool_action_narration(prompt, &calls);
+            let narration =
+                turn_action_narration(prompt, &calls, tools_this_turn(&request.messages));
             let tool_calls: Vec<_> = calls
                 .into_iter()
                 .enumerate()
@@ -673,20 +674,26 @@ fn response_from_plan(
     let mut evidence_links = Vec::new();
     let (output, output_tokens) = match plan {
         AgenticPlan::ToolCalls(calls) => {
-            let narration = tool_action_narration(prompt, &calls);
+            let narration = turn_action_narration(
+                prompt,
+                &calls,
+                tools_this_turn(&request.to_chat_completion_request().messages),
+            );
             let mut items = Vec::with_capacity(calls.len().saturating_add(1));
             let mut output_tokens = estimate_tokens(&narration);
-            items.push(ResponseOutputItem::Message(ResponseOutputMessage {
-                id: stable_id("msg", &narration),
-                kind: String::from("message"),
-                role: String::from("assistant"),
-                content: vec![ResponseOutputContent {
-                    kind: String::from("output_text"),
-                    text: narration,
-                    refusal: None,
-                }],
-                thinking_steps: Vec::new(),
-            }));
+            if !narration.is_empty() {
+                items.push(ResponseOutputItem::Message(ResponseOutputMessage {
+                    id: stable_id("msg", &narration),
+                    kind: String::from("message"),
+                    role: String::from("assistant"),
+                    content: vec![ResponseOutputContent {
+                        kind: String::from("output_text"),
+                        text: narration,
+                        refusal: None,
+                    }],
+                    thinking_steps: Vec::new(),
+                }));
+            }
             for (index, call) in calls.into_iter().enumerate() {
                 let tool = call.tool;
                 let planned_arguments = call.arguments;
@@ -804,4 +811,15 @@ fn response_from_plan(
         text: None,
         thinking_steps: Vec::new(),
     }
+}
+
+/// The tools the assistant already called since the latest user request
+/// (mirrors `toolsThisTurn` in `js/server/agentic.mjs`).
+fn tools_this_turn(messages: &[ChatMessage]) -> Vec<&str> {
+    let start = content::latest_user_turn(messages).map_or(0, |(index, _)| index);
+    messages[start..]
+        .iter()
+        .flat_map(|message| message.tool_calls.iter())
+        .map(|call| call.function.name.as_str())
+        .collect()
 }
