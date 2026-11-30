@@ -215,7 +215,7 @@ async function askChatProcedure(url, messages, { source = RUSSIAN_ARTICLE, tools
   assert.ok(response.ok, await response.clone().text());
   const content = (await response.json()).choices[0].message.content;
   assert.match(content, /1\. Не откладывайте/u);
-  assert.ok(content.includes(source), content);
+  assert.ok(content.includes(decodeURI(source)), content);
   return content;
 }
 
