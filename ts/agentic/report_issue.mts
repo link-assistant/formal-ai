@@ -191,7 +191,7 @@ function askOrRender(toolNames, language, id, questionIntent, optionsIntent, mul
     if (singleChoice) multiple = false;
     return planOne(tool, jsonText({
       questions: [{
-        header: 'Report',
+        header: localized('agentic-report-question-header', language),
         id,
         question,
         options: options.map(([label, description]) => ({ label, description })),

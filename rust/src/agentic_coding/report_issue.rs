@@ -285,7 +285,7 @@ fn ask_or_render(
             tool,
             json!({
                 "questions": [{
-                    "header": "Report",
+                    "header": localized("agentic-report-question-header", language),
                     "id": id,
                     "question": question,
                     "options": options,

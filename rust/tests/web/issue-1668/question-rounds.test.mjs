@@ -11,6 +11,7 @@ import { WorkerHost } from '../../../../js/server/worker-host.mjs';
 import { installNodeHost } from '../../../../js/agentic/node-host.mjs';
 import { chatCompletionFromPlan, responseFromPlan } from '../../../../js/server/agentic.mjs';
 import { turnActionNarration } from '../../../../js/agentic/narration.mjs';
+import { planReportFlow } from '../../../../js/agentic/report_issue.mjs';
 
 const PROMPT = 'Отправь отчёт об ошибке';
 const INTRO = 'Задам пару коротких вопросов, чтобы всё сделать правильно.';
@@ -58,5 +59,21 @@ describe('issue #1668 question rounds', () => {
     assert.equal(chat.choices[0].message.content, INTRO);
     const run = [{ tool: 'exec_command', arguments: JSON.stringify({ cmd: 'ls' }) }];
     assert.notEqual(turnActionNarration('List the files', run, ['request_user_input']), '');
+  });
+});
+
+// Shots 02 and 12: the question chip read the English "Report" in a Russian
+// dialog. The header is a localized response like the question itself.
+describe('issue #1668 report question header', () => {
+  it('labels the question chip in the dialog language', () => {
+    const prompts = { en: 'Report a bug', ru: PROMPT, es: 'Envía un informe de error' };
+    const headers = { en: 'Report', ru: 'Отчёт', es: 'Informe' };
+    for (const [language, prompt] of Object.entries(prompts)) {
+      for (const tools of [['AskUserQuestion', 'Bash'], ['question', 'bash'], ['request_user_input', 'exec_command']]) {
+        const plan = planReportFlow([{ role: 'user', content: prompt }], tools);
+        const [question] = JSON.parse(plan.calls[0].arguments).questions;
+        assert.equal(question.header, headers[language], `${language} via ${tools[0]}`);
+      }
+    }
   });
 });

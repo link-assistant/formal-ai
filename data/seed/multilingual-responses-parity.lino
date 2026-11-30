@@ -57,6 +57,10 @@ multilingual_responses
     intent agentic-report-escalation-justification
     language es
     text "Enviar el informe que pediste: necesita acceso a la red y escribir en el directorio de registros de Formal AI."
+  response response-agentic-report-question-header-
+    intent agentic-report-question-header
+    language es
+    text "Informe"
   response response-context-learn-queued-
     intent context-learn-queued
     language es

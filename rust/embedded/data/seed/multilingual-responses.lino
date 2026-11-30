@@ -207,6 +207,22 @@ multilingual_responses
     intent agentic-report-escalation-justification
     language zh
     text "提交您要求的报告: 这需要网络访问并写入 Formal AI 日志目录。"
+  response response-agentic-report-question-header-
+    intent agentic-report-question-header
+    language en
+    text "Report"
+  response response-agentic-report-question-header-
+    intent agentic-report-question-header
+    language ru
+    text "Отчёт"
+  response response-agentic-report-question-header-
+    intent agentic-report-question-header
+    language hi
+    text "रिपोर्ट"
+  response response-agentic-report-question-header-
+    intent agentic-report-question-header
+    language zh
+    text "报告"
   response response-context-learn-queued-
     intent context-learn-queued
     language en

@@ -806,6 +806,14 @@ meanings
     unit "not applicable"
     example "Send the requested report: it needs network access and writes to the Formal AI log directory."
     grounding "data/seed/multilingual-responses.lino"
+  agentic-report-question-header
+    defined-by answer
+    role localized_response_template
+    precondition "the report flow asks a question through the client's question tool"
+    effect "label the question chip in the dialog language"
+    unit "not applicable"
+    example "Report"
+    grounding "data/seed/multilingual-responses.lino"
   context-learn-queued
     defined-by answer
     role localized_response_template

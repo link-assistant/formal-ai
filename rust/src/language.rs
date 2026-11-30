@@ -579,7 +579,7 @@ fn prose_token(token: &str) -> String {
         }
     }
     keep(&token[piece_start..], &mut kept);
-    kept.trim().to_owned()
+    String::from(kept.trim())
 }
 
 /// Whether `token` is a path or an identifier: it holds `_`, `/` or `\`, or a
