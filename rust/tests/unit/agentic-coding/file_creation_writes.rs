@@ -213,3 +213,36 @@ fn explicit_literal_payloads_preserve_adjacent_terminal_marks() {
         assert_eq!(arguments(&call)["content"], bytes);
     }
 }
+
+/// Issue #1668: "Create a file sum.mjs with a function sum that returns the
+/// sum of a and b." wrote the sentence itself into `sum.mjs`. Unquoted content
+/// that starts with a code construct describes code still to be written; content
+/// a content noun introduces is stored as stated. Twin of the create-module case
+/// in rust/tests/web/issue-1668/sub-agent-tasks.test.mjs.
+#[test]
+fn a_described_function_is_no_literal_file_content() {
+    for prompt in [
+        "Create a file sum.mjs with a function sum that returns the sum of a and b.",
+        "Создай файл sum.mjs с функцией sum, которая возвращает сумму a и b.",
+        "Crea el archivo sum.mjs con una función sum que devuelve la suma de a y b.",
+    ] {
+        assert!(compose_general_change_plan(prompt).is_none(), "{prompt}");
+        let messages = vec![ChatMessage::user(prompt)];
+        if let Some(AgenticPlan::ToolCalls(calls)) = plan_chat_step(
+            &messages,
+            &["bash", "edit", "grep", "list", "read", "write"],
+        ) {
+            assert!(calls.iter().all(|call| call.tool != "write"), "{prompt}");
+        }
+    }
+    for (prompt, content) in [
+        (
+            "Create a file notes.md with the text a function sum that returns a sum.",
+            "a function sum that returns a sum.",
+        ),
+        ("Create hello.txt with hello world", "hello world"),
+    ] {
+        let plan = compose_general_change_plan(prompt).expect("literal plan");
+        assert_eq!(plan.content, content, "{prompt}");
+    }
+}

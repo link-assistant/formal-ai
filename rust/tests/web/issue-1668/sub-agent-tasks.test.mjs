@@ -147,4 +147,23 @@ describe('issue #1668 sub-agent tasks', () => {
     assert.equal(plan?.kind, 'final', JSON.stringify(plan));
     assert.equal(plan.answer, 'The `list` command completed. Output:\n\n```text\ncli_error.rs\nmain.rs\n```');
   });
+  // Twin: `a_described_function_is_no_literal_file_content` in
+  // rust/tests/unit/agentic-coding/file_creation_writes.rs.
+  it('create-module: a described function is not written as the file content', async () => {
+    const { composeGeneralChangePlan } = await import('../../../../js/agentic/general_planner.mjs');
+    const tools = ['bash', 'edit', 'grep', 'list', 'read', 'write'];
+    for (const task of ['Create a file sum.mjs with a function sum that returns the sum of a and b.',
+      'Создай файл sum.mjs с функцией sum, которая возвращает сумму a и b.',
+      'Crea el archivo sum.mjs con una función sum que devuelve la suma de a y b.']) {
+      assert.equal(composeGeneralChangePlan(task), null, task);
+      const plan = await planner.planChatStep([{ role: 'user', content: task }], tools);
+      assert.ok(!plan?.calls?.some((call) => call.tool === 'write'), `${task}: ${JSON.stringify(plan)}`);
+    }
+    // Content a content noun or a qualifier introduces is still stored as stated.
+    for (const [task, content] of [
+      ['Create a file notes.md with the text a function sum that returns a sum.', 'a function sum that returns a sum.'],
+      ['Create hello.txt with hello world', 'hello world']]) {
+      assert.equal(composeGeneralChangePlan(task)?.content, content, task);
+    }
+  });
 });

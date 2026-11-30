@@ -211,6 +211,21 @@ fn marker_payload_start(request: &str, toks: &[Token<'_>], lead_end: usize) -> u
     separator_end(start).unwrap_or(start)
 }
 
+/// Unquoted content whose first word past the seeded function words is a code
+/// construct ("a function sum that returns the sum of a and b") describes code
+/// still to be written, not the bytes to store; "with the text a function …"
+/// still stores it (issue #1668). Mirrors `describesCodeConstruct`.
+fn describes_code_construct(content: &str) -> bool {
+    let fillers = bare_surfaces(seed::ROLE_REQUEST_FUNCTION_WORD);
+    let constructs = bare_surfaces(seed::ROLE_CODING_REQUEST_OBJECT);
+    content
+        .to_lowercase()
+        .split_whitespace()
+        .map(|word| word.trim_matches(|character: char| !character.is_alphanumeric()))
+        .find(|word| !word.is_empty() && !fillers.iter().any(|filler| filler == word))
+        .is_some_and(|first| constructs.iter().any(|construct| construct == first))
+}
+
 fn parse_write_request_bound(
     request: &str,
     toks: &[Token<'_>],
@@ -277,7 +292,8 @@ fn parse_write_request_bound(
                         seed::ROLE_FILE_WRITE_CONTENT_QUALIFIER,
                         &crate::engine::normalize_prompt(&request[marker_start..marker_end]),
                     ),
-                ) && (!names_deferred_work_product(content)
+                ) && (!(names_deferred_work_product(content)
+                    || describes_code_construct(&request[marker_start..payload_end]))
                     || first_prefix_lead_end(
                         &lowered,
                         seed::ROLE_FILE_WRITE_AUTHORITATIVE_CONTENT_LEAD,
@@ -336,6 +352,7 @@ fn parse_write_request_bound(
     // what it says (issue #1066).
     if is_non_referential_content(&content)
         || names_deferred_work_product(&content)
+        || describes_code_construct(&content)
         || !is_literal_content(&content, content_span, false)
     {
         return None;

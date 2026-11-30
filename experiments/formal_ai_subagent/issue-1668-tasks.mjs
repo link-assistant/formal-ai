@@ -79,7 +79,8 @@ const TASKS = [
     id: 'list-files',
     files: [FORM, 'rust/src/cli_error.rs'],
     prompt: 'List the files in this folder.',
-    check: ({ answer }) => answer.includes('cli_report_form.rs') && answer.includes('cli_error.rs'),
+    check: ({ answer }) => answer.includes('cli_report_form.rs') && answer.includes('cli_error.rs')
+      && !answer.includes('failed'),
   },
   {
     id: 'run-test',
@@ -149,6 +150,13 @@ const TASKS = [
     id: 'grep-folder',
     files: [FORM, 'rust/src/cli_report.rs', 'rust/src/cli_error.rs'],
     prompt: 'Which files in this folder mention gh_signed_in?',
+    check: ({ answer }) => answer.includes('cli_report_form.rs') && answer.includes('cli_report.rs')
+      && !answer.includes('cli_error.rs'),
+  },
+  {
+    id: 'related-files',
+    files: [FORM, 'rust/src/cli_report.rs', 'rust/src/cli_error.rs'],
+    prompt: 'Which files are related to gh_signed_in?',
     check: ({ answer }) => answer.includes('cli_report_form.rs') && answer.includes('cli_report.rs')
       && !answer.includes('cli_error.rs'),
   },

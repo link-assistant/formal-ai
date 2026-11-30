@@ -510,8 +510,9 @@ function parseWriteRequestBound(request, toks, binding) {
       const markerSpan = slice(request, markerEnd, payloadEnd);
       if (!markerLeads || firstActionCueEnd(toks) !== null) {
         const content = markerSpan === null ? null : cleanContent(markerSpan);
+        // "with a function sum that returns …" describes code; "with the text a function …" stores it.
         if (content !== null && isLiteralContent(content, markerSpan, mentionsRole('file_write_content_qualifier', normalizePrompt(request.slice(lead[0], markerEnd))))
-          && (!namesDeferredWorkProduct(content)
+          && (!(namesDeferredWorkProduct(content) || describesCodeConstruct(request.slice(lead[0], payloadEnd)))
             || firstPrefixLeadEnd(lowered, 'file_write_authoritative_content_lead') !== null
             || literalPayload(request) !== null)) {
           return writeContract(request, toks, binding, content, markerEnd, payloadEnd);
@@ -551,7 +552,8 @@ function parseWriteRequestBound(request, toks, binding) {
   if (contentSpan === null) return null;
   const content = cleanContent(contentSpan);
   if (content === null) return null;
-  if (isNonReferentialContent(content) || namesDeferredWorkProduct(content) || !isLiteralContent(content, contentSpan)) return null;
+  if (isNonReferentialContent(content) || namesDeferredWorkProduct(content) || describesCodeConstruct(content)
+    || !isLiteralContent(content, contentSpan)) return null;
   return writeContract(request, toks, binding, content, contentStart, contentEnd);
 }
 
@@ -592,6 +594,20 @@ function namesDeferredWorkProduct(content) {
     if (form.slot === 'suffix') return endsWithHeadNoun(lowered, trimStart(form.after));
     return false;
   });
+}
+
+/**
+ * Mirrors `fn describes_code_construct`: unquoted content whose first word past
+ * the seeded function words is a code construct (`a function sum that returns
+ * …`) describes code still to be written, not the bytes to store (issue #1668).
+ */
+function describesCodeConstruct(content) {
+  const fillers = new Set(bareSurfaces('request_function_word'));
+  const constructs = new Set(bareSurfaces('coding_request_object'));
+  const first = content.toLowerCase().split(/\s+/u)
+    .map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+    .find((word) => word !== '' && !fillers.has(word));
+  return first !== undefined && constructs.has(first);
 }
 
 function endsWithHeadNoun(content, noun) {
