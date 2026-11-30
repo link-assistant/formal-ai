@@ -16,12 +16,16 @@ export function formalizeRequest(messages) {
   const { prompt, history } = chatPromptAndHistory(messages);
   const constraints = [];
   let titleTask = false;
+  let titleShape = { key: null, capitalized: false };
   messages.forEach((message, index) => {
     const role = message.role.toLowerCase();
     if (!['system', 'developer'].includes(role)) return;
     const content = plainText(message.content);
     if (role === 'system' && re(rules.titleTask).test(content)) {
       titleTask = true;
+      // Claude Code names a session as `{"title": …}` (issue #1668): the shape
+      // the title prompt asks for is the title answer's shape, not a constraint.
+      titleShape = { key: re(rules.titleJsonField).exec(content)?.[1] ?? null, capitalized: re(rules.titleCapitalized).test(content) };
       return;
     }
     for (const text of content.split(re(rules.clauseSeparator)).map(text => text.trim()).filter(Boolean)) {
@@ -70,7 +74,7 @@ export function formalizeRequest(messages) {
   const preserveAnswerBody = Boolean(titleTask || active('labels') || active('length') || (format
     && ![rules.plainFormat, rules.plainTextFormat].includes(format)));
   const answerText = format === rules.supportedFormat ? body => JSON.parse(body)[rules.jsonAnswerKey] : body => body;
-  return { prompt, history, constraints, active, titleTask, preserveAnswerBody, answerText, language: active('language')?.value === rules.sameLanguage ? detect(prompt) : languageOf(active('language')?.value) };
+  return { prompt, history, constraints, active, titleTask, titleShape, preserveAnswerBody, answerText, language: active('language')?.value === rules.sameLanguage ? detect(prompt) : languageOf(active('language')?.value) };
 }
 
 function subject(text) {
@@ -81,11 +85,16 @@ function subject(text) {
 /** Short-circuit only a request with grounded dialogue data or a binary task. */
 export function contextualAnswer(context) {
   if (context.titleTask && context.prompt.trim()) {
-    const prompt = context.prompt.trim();
+    // The session a title names, without the `<session>` wrapper and the
+    // naming instructions that follow it (issue #1668).
+    const prompt = (re(rules.titleSession).exec(context.prompt)?.[1] ?? context.prompt).trim() || context.prompt.trim();
     const language = detect(prompt);
     const title = generateChatTitle([{ role: 'user', text: prompt }], language) || prompt;
-    const line = title.trim().split(/\r?\n/u, 1)[0];
-    return answer(Array.from(line).slice(0, rules.titleMaxCharacters).join('').trim(), 'conversation_title');
+    const line = Array.from(title.trim().split(/\r?\n/u, 1)[0]).slice(0, rules.titleMaxCharacters).join('').trim();
+    const { key, capitalized } = context.titleShape;
+    const [first = '', ...rest] = Array.from(line);
+    const named = capitalized ? first.toUpperCase() + rest.join('') : line;
+    return answer(key ? JSON.stringify({ [key]: named }) : named, 'conversation_title');
   }
   const recall = captures('recall', context.prompt);
   if (recall) {
@@ -146,9 +155,12 @@ export function composeFinalAnswer(messages, text, steps) {
 /** Compose the final symbolic answer, including cached/refused answers. */
 export function composeRequestAnswer(messages, symbolic) {
   // Cited links read as `https://ru.wikihow.com/хорошо-покакать`, not as
-  // percent-escapes (issue #1668); code and CNL-projected bodies stay verbatim.
+  // percent-escapes (issue #1668); code and preserved bodies stay verbatim.
+  // A worker answer also carries its `output_projection`; a rewritten answer
+  // no longer matches it, so `projectServerAnswer` re-formalizes the readable
+  // text as Rust's `create_projected_chat_completion` does.
   const context = formalizeRequest(messages);
-  if (!context.preserveAnswerBody && !symbolic.output_projection && typeof symbolic.answer === 'string') symbolic = { ...symbolic, answer: readableUrls(symbolic.answer) };
+  if (!context.preserveAnswerBody && typeof symbolic.answer === 'string') symbolic = { ...symbolic, answer: readableUrls(symbolic.answer) };
   if (!context.constraints.length) return symbolic;
   const projection = symbolic.output_projection;
   let text = context.preserveAnswerBody && projection?.content === symbolic.answer ? projection.text : symbolic.answer;

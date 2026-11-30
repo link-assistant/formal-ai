@@ -117,6 +117,8 @@ fn try_how_to_procedure_with_clients<T: SourceTransport, P: SourceTransport>(
         );
         return try_how_to_procedure(prompt, normalized, log);
     }
+    // The heading names the task as the user spelled it ("OBS", not "obs").
+    guide.task = crate::how_to_guide::task_in_prompt_casing(prompt, &guide.task);
     Some(finalize_simple(
         prompt,
         log,

@@ -158,6 +158,12 @@ meanings
     lexeme hi "कैसे …"
     lexeme zh 如何… 怎么…
     lexeme es "cómo …"
+  procedural_interrogative
+    defined-by inquiry
+    defined-by procedural_request
+    role procedural_interrogative
+    lexeme hi "कैसे"
+    lexeme zh 如何 怎样
   procedural_action_order
     defined-by action
     defined-by procedural_request

@@ -306,3 +306,75 @@ fn chrome(intent: &str, language: &str, values: &[(&str, &str)]) -> String {
     }
     rendered
 }
+
+/// The task as the user wrote it, for headings and replies.
+///
+/// The task is extracted from the normalized prompt, which is lowercased and
+/// has its punctuation folded to spaces, so a heading built from it read
+/// "Как пользоваться obs для записи…" (issue #1668). This finds the task's
+/// words, in order, among the prompt's own words and returns that stretch of
+/// the prompt, so "OBS" and "Wi-Fi" keep their spelling. A task that does not
+/// appear word for word (a spelling correction or an expanded contraction)
+/// is returned unchanged.
+#[must_use]
+pub fn task_in_prompt_casing(prompt: &str, task: &str) -> String {
+    let wanted: Vec<&str> = task.split_whitespace().collect();
+    let mut words: Vec<(usize, usize)> = Vec::new();
+    let mut start = None;
+    for (index, character) in prompt.char_indices().chain([(prompt.len(), ' ')]) {
+        match (
+            character.is_alphanumeric() || crate::engine::is_script_combining_mark(character),
+            start,
+        ) {
+            (true, None) => start = Some(index),
+            (false, Some(begin)) => {
+                words.push((begin, index));
+                start = None;
+            }
+            _ => {}
+        }
+    }
+    if wanted.is_empty() || wanted.len() > words.len() {
+        return task.to_owned();
+    }
+    (0..=words.len() - wanted.len())
+        .find(|&first| {
+            wanted.iter().enumerate().all(|(offset, word)| {
+                let (begin, end) = words[first + offset];
+                prompt[begin..end].to_lowercase() == *word
+            })
+        })
+        .map_or_else(
+            || task.to_owned(),
+            |first| prompt[words[first].0..words[first + wanted.len() - 1].1].to_owned(),
+        )
+}
+
+#[cfg(test)]
+mod casing_tests {
+    use super::task_in_prompt_casing;
+
+    #[test]
+    fn keeps_the_prompt_spelling_of_the_task() {
+        assert_eq!(
+            task_in_prompt_casing(
+                "Как пользоваться OBS для записи видео с экрана компьютера?",
+                "пользоваться obs для записи видео с экрана компьютера"
+            ),
+            "пользоваться OBS для записи видео с экрана компьютера"
+        );
+        assert_eq!(
+            task_in_prompt_casing("How do I reset my Wi-Fi router?", "reset my wi fi router"),
+            "reset my Wi-Fi router"
+        );
+    }
+
+    #[test]
+    fn returns_a_rewritten_task_unchanged() {
+        assert_eq!(
+            task_in_prompt_casing("how to mkae tea", "make tea"),
+            "make tea"
+        );
+        assert_eq!(task_in_prompt_casing("", "make tea"), "make tea");
+    }
+}

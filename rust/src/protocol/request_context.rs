@@ -63,6 +63,10 @@ pub(super) struct RequestContext {
     history: Vec<ConversationTurn>,
     constraints: Vec<Constraint>,
     title_task: bool,
+    /// The JSON field a title prompt wraps the title in (`{"title": …}`).
+    title_key: Option<String>,
+    /// Whether the title prompt asks for a capitalised first letter.
+    title_capitalized: bool,
 }
 
 impl RequestContext {
@@ -77,6 +81,8 @@ impl RequestContext {
         let (prompt, history) = chat_prompt_and_history(messages);
         let mut constraints = Vec::new();
         let mut title_task = false;
+        let mut title_key = None;
+        let mut title_capitalized = false;
         for (index, message) in messages.iter().enumerate() {
             let role = message.role.to_lowercase();
             if !["system", "developer"].contains(&role.as_str()) {
@@ -85,6 +91,15 @@ impl RequestContext {
             let text = message.content.plain_text();
             if role == "system" && pattern(RULES["titleTask"].as_str().unwrap()).is_match(&text) {
                 title_task = true;
+                // Claude Code names a session as `{"title": …}` (issue #1668):
+                // the shape the title prompt asks for is the title answer's
+                // shape, not a constraint.
+                title_key = pattern(RULES["titleJsonField"].as_str().unwrap())
+                    .captures(&text)
+                    .and_then(|found| found.get(1))
+                    .map(|found| found.as_str().to_owned());
+                title_capitalized =
+                    pattern(RULES["titleCapitalized"].as_str().unwrap()).is_match(&text);
                 continue;
             }
             for text in pattern(RULES["clauseSeparator"].as_str().unwrap()).split(&text) {
@@ -236,6 +251,8 @@ impl RequestContext {
             history,
             constraints,
             title_task,
+            title_key,
+            title_capitalized,
         }
     }
 
@@ -280,7 +297,14 @@ impl RequestContext {
 
     pub(super) fn answer(&self) -> Option<SymbolicAnswer> {
         if self.title_task && !self.prompt.trim().is_empty() {
-            let prompt = self.prompt.trim();
+            // The session a title names, without the `<session>` wrapper and
+            // the naming instructions that follow it (issue #1668).
+            let session = pattern(RULES["titleSession"].as_str().unwrap())
+                .captures(&self.prompt)
+                .and_then(|found| found.get(1))
+                .map(|found| found.as_str().trim())
+                .filter(|session| !session.is_empty());
+            let prompt = session.unwrap_or_else(|| self.prompt.trim());
             let language = crate::language::detect(prompt).slug();
             let title = crate::summarization::generate_chat_title(
                 &[crate::summarization::DialogTurn::user(prompt)],
@@ -296,7 +320,23 @@ impl RequestContext {
                 .chars()
                 .take(limit)
                 .collect();
-            return Some(answer(bounded.trim(), "conversation_title"));
+            let bounded = bounded.trim();
+            let mut characters = bounded.chars();
+            let named = match characters.next() {
+                Some(first) if self.title_capitalized => {
+                    first.to_uppercase().chain(characters).collect()
+                }
+                _ => bounded.to_owned(),
+            };
+            let text = match &self.title_key {
+                Some(key) => Value::Object(serde_json::Map::from_iter([(
+                    key.clone(),
+                    Value::String(named),
+                )]))
+                .to_string(),
+                None => named,
+            };
+            return Some(answer(&text, "conversation_title"));
         }
         if let Some(recall) = capture("recall", &self.prompt) {
             for (index, turn) in self.history.iter().enumerate().rev() {

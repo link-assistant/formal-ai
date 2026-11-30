@@ -22,6 +22,8 @@ pub(crate) mod indexed;
 mod render;
 mod wiki_how;
 
+pub use render::task_in_prompt_casing;
+
 use std::collections::BTreeMap;
 
 use crate::event_log::EventLog;

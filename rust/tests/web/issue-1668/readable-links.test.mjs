@@ -25,9 +25,16 @@ test('answers cite readable links and slash-free licence deeds, but code stays v
   assert.equal(readableUrls('https://creativecommons.org/about/'), 'https://creativecommons.org/about/');
 });
 
-test('projected file bytes are never rewritten', () => {
-  const symbolic = { answer: ENCODED, intent: 'file_read', thinking_steps: [], output_projection: { content: ENCODED, text: ENCODED } };
-  assert.equal(composeRequestAnswer([{ role: 'user', content: 'cat links.txt' }], symbolic).answer, ENCODED);
+test('a worker answer with its CNL projection still cites readable links, but quoted file bytes stay verbatim', () => {
+  // Every worker answer carries an `output_projection` (formal_ai_worker_solve.js),
+  // so the projection is no reason to skip readable links; Rust's
+  // `RequestContext::compose` rewrites the same answers. File bytes are quoted
+  // in code, which `readableUrls` never touches.
+  const projected = { answer: CITATION, intent: 'procedural_how_to', thinking_steps: [], output_projection: { content: CITATION, text: CITATION } };
+  assert.ok(composeRequestAnswer([{ role: 'user', content: 'Как какать?' }], projected).answer.includes(READABLE));
+  const quoted = '```\n' + ENCODED + '\n```';
+  const fileBytes = { answer: quoted, intent: 'file_read', thinking_steps: [], output_projection: { content: quoted, text: quoted } };
+  assert.equal(composeRequestAnswer([{ role: 'user', content: 'cat links.txt' }], fileBytes).answer, quoted);
 });
 
 test('reasoning traces show readable links', () => {

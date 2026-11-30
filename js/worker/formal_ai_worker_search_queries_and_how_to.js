@@ -709,7 +709,7 @@ async function tryProceduralHowTo(prompt, language, preferences = {}) {
   if (!task) return null;
 
   const sourceLanguage = detectLanguageFromRules(prompt);
-  const research = await researchProceduralHowTo(task, preferences, sourceLanguage, language);
+  const research = await researchProceduralHowTo(task, preferences, sourceLanguage, language, prompt);
   if (research.answer) return research.answer;
   const query = proceduralFallbackQuery(task.task, sourceLanguage);
   const searchQuery = proceduralSearchQuery(task, sourceLanguage);
@@ -746,12 +746,12 @@ async function tryProceduralHowTo(prompt, language, preferences = {}) {
   if (accepted) {
     evidence.push(`source:${research.guide.steps[0].sourceUrl}`);
     for (const step of research.guide.steps) evidence.push(`how_to:step ${howToStepProvenance(step)}`);
-    return { intent: "procedural_how_to", content: howToGuideMarkdown(research.guide, language, false),
-      solverEvents, confidence: 0.8, evidence, guide: research.guide,
+    return { intent: "procedural_how_to", content: howToGuideMarkdown({ ...research.guide, task: taskInPromptCasing(prompt, research.guide.task) }, language, false),
+      responseLink: HOW_TO_GUIDE_RESPONSE_LINK, solverEvents, confidence: 0.8, evidence, guide: research.guide,
       diagnostics: indexed?.diagnostics || official?.diagnostics || null,
       query, wikihowCandidate: pageTitle, formalizedObject: `HOWTO:${task.task}` };
   }
-  const content = howResponse("procedural_how_to_unverified", language, { task: task.task });
+  const content = howResponse("procedural_how_to_unverified", language, { task: taskInPromptCasing(prompt, task.task) });
   evidence.push(...research.evidence.filter(item => item.startsWith("how_to:insufficient_evidence ")));
   return {
     intent: "procedural_how_to", content, solverEvents, confidence: 0.78, evidence,

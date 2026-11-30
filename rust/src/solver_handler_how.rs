@@ -134,7 +134,10 @@ pub fn try_how_to_procedure(
     let body = how_response(
         "procedural_how_to_unverified",
         language,
-        &[("task", &task.task)],
+        &[(
+            "task",
+            &crate::how_to_guide::task_in_prompt_casing(prompt, &task.task),
+        )],
     );
 
     Some(finalize_simple(

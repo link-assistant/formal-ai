@@ -714,8 +714,35 @@ function howToGuideMarkdown(guide, language, diagnostics = true) {
   return sections.join("\n\n");
 }
 
+/**
+ * The task as the user wrote it, for headings and replies (issue #1668:
+ * "OBS", not the normalized "obs"). Mirrors `task_in_prompt_casing` in
+ * rust/src/how_to_guide/render.rs.
+ */
+function taskInPromptCasing(prompt, task) {
+  const source = String(prompt || "");
+  const wanted = String(task || "").split(/\s+/u).filter(Boolean);
+  const words = [...source.matchAll(/[\p{L}\p{N}\p{M}]+/gu)];
+  for (let first = 0; wanted.length > 0 && first + wanted.length <= words.length; first += 1) {
+    if (wanted.every((word, offset) => words[first + offset][0].toLowerCase() === word)) {
+      const last = words[first + wanted.length - 1];
+      return source.slice(words[first].index, last.index + last[0].length);
+    }
+  }
+  return task;
+}
+
+/**
+ * The response link of a verified multi-source guide, as Rust's
+ * `solver_handler_how_synthesis` finalizes it. Issue #1668: the JS worker
+ * used the unverified `response:procedural_how_to` link for verified guides
+ * too, so the agentic planner discarded the wikiHow answer and asked the
+ * client to research the procedure again.
+ */
+const HOW_TO_GUIDE_RESPONSE_LINK = "response:procedural_how_to_guide";
+
 /** Prepare guide evidence even when there are too few steps to answer. */
-async function researchProceduralHowTo(task, preferences, sourceLanguage, responseLanguage) {
+async function researchProceduralHowTo(task, preferences, sourceLanguage, responseLanguage, prompt = "") {
   const guide = await synthesizeHowToGuide(task.task, preferences, undefined, undefined, sourceLanguage);
   const solverEvents = howToGuideEvents(guide);
   const evidence = ["procedural_how_to:stage:multi_source_synthesis", ...solverEvents.map(({ kind, payload }) => `${kind} ${payload}`)];
@@ -725,8 +752,8 @@ async function researchProceduralHowTo(task, preferences, sourceLanguage, respon
     if (!evidence.includes(source)) evidence.push(source);
   }
   return { evidence, answer: {
-    intent: "procedural_how_to", content: howToGuideMarkdown(guide, responseLanguage, false),
-    confidence: 0.9, evidence, solverEvents, diagnostics: "",
+    intent: "procedural_how_to", content: howToGuideMarkdown({ ...guide, task: taskInPromptCasing(prompt, guide.task) }, responseLanguage, false),
+    responseLink: HOW_TO_GUIDE_RESPONSE_LINK, confidence: 0.9, evidence, solverEvents, diagnostics: "",
     query: proceduralFallbackQuery(task.task, sourceLanguage), guide, formalizedObject: `HOWTO:${task.task}`,
   }, guide };
 }
