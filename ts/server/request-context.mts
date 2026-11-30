@@ -3,6 +3,7 @@
 import { readRepoFile } from './lino.mjs';
 import { plainText, chatPromptAndHistory } from './chat-request.mjs';
 import { thinkingStep } from './thinking.mjs';
+import { readableUrls } from './readable-url.mjs';
 import { generateChatTitle } from '../agentic/crate/summarization_dialog.mjs';
 import { detect, languageFromSlug, surfaceMatchesLanguage } from '../agentic/crate/language.mjs';
 
@@ -144,7 +145,10 @@ export function composeFinalAnswer(messages, text, steps) {
 
 /** Compose the final symbolic answer, including cached/refused answers. */
 export function composeRequestAnswer(messages, symbolic) {
+  // Cited links read as `https://ru.wikihow.com/хорошо-покакать`, not as
+  // percent-escapes (issue #1668); code and CNL-projected bodies stay verbatim.
   const context = formalizeRequest(messages);
+  if (!context.preserveAnswerBody && !symbolic.output_projection && typeof symbolic.answer === 'string') symbolic = { ...symbolic, answer: readableUrls(symbolic.answer) };
   if (!context.constraints.length) return symbolic;
   const projection = symbolic.output_projection;
   let text = context.preserveAnswerBody && projection?.content === symbolic.answer ? projection.text : symbolic.answer;
@@ -174,7 +178,8 @@ export function composeRequestAnswer(messages, symbolic) {
         const measured = code === 'code' ? text.replace(new RegExp(rules.fencedCodeBlock, 'gu'), '') : text;
         const lines = measured === '' ? 0 : measured.split(/\r?\n/u).length - Number(measured.endsWith('\n'));
         const comparison = compareDecimals(String(lines), count);
-        satisfied = exception === 'detail' && re(rules.detailRequest).test(context.prompt)
+        // A how-to or lookup answer *is* the detail a client's "unless user asks for detail" clause allows.
+        satisfied = exception === 'detail' && (re(rules.detailRequest).test(context.prompt) || rules.detailIntents.includes(symbolic.intent))
           || (mode === 'exactly' ? comparison === 0 : rules.strictLineModes.includes(mode) ? comparison < 0 : comparison <= 0);
       }
     }

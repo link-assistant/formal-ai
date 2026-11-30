@@ -7,6 +7,7 @@
 // read the way the native index reads it: `(intent, language) -> text`, with
 // English as the fallback language.
 
+import { readableUrls } from './readable-url.mjs';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 
@@ -188,7 +189,7 @@ function genericSentence(language, canonical, trimmed, hasDetail) {
 /** `naturalize_thinking_step_in`. */
 export function naturalizeThinkingStep(language, step, detail) {
   const canonical = stripAgentSubstepPrefix(step);
-  const trimmed = truncateDetail(detail);
+  const trimmed = readableUrls(truncateDetail(detail));
   const hasDetail = trimmed.length > 0;
   if (canonical === 'detect_language' || canonical === 'resolve_response_language') {
     const text = thinkingProse(`${STEP_INTENT_PREFIX}${canonical}`, language, [['language', languageLabel(language, detail)]]);

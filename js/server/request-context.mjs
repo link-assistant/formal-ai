@@ -3,6 +3,7 @@
 import { readRepoFile } from './lino.mjs';
 import { plainText, chatPromptAndHistory } from './chat-request.mjs';
 import { thinkingStep } from './thinking.mjs';
+import { readableUrls } from './readable-url.mjs';
 import { generateChatTitle } from '../agentic/crate/summarization_dialog.mjs';
 import { detect, languageFromSlug, surfaceMatchesLanguage } from '../agentic/crate/language.mjs';
 
@@ -144,7 +145,10 @@ export function composeFinalAnswer(messages, text, steps) {
 
 /** Compose the final symbolic answer, including cached/refused answers. */
 export function composeRequestAnswer(messages, symbolic) {
+  // Cited links read as `https://ru.wikihow.com/хорошо-покакать`, not as
+  // percent-escapes (issue #1668); code and CNL-projected bodies stay verbatim.
   const context = formalizeRequest(messages);
+  if (!context.preserveAnswerBody && !symbolic.output_projection && typeof symbolic.answer === 'string') symbolic = { ...symbolic, answer: readableUrls(symbolic.answer) };
   if (!context.constraints.length) return symbolic;
   const projection = symbolic.output_projection;
   let text = context.preserveAnswerBody && projection?.content === symbolic.answer ? projection.text : symbolic.answer;
