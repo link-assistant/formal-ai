@@ -69,50 +69,38 @@ fn machine_value_answers_select_every_target_including_formal_ai() {
 }
 
 /// Every path-taking flag in every report command is anchored to a directory
-/// variable the script created outside the CWD — never a bare relative name.
+/// the CLI creates outside the CWD -- never a bare relative name. Since #1654
+/// no report command takes an output path at all: `--save` picks the place.
 #[test]
 fn no_report_target_writes_into_the_callers_working_directory() {
     for command in commands_for_all_targets() {
-        for line in command.lines() {
-            for flag in ["--output ", "--context-output ", "--body-file "] {
-                let Some(rest) = line.split(flag).nth(1) else {
-                    continue;
-                };
-                let argument = rest.split_whitespace().next().unwrap_or_default();
-                assert!(
-                    argument.starts_with("\"$report_dir/")
-                        || argument.starts_with("\"$export_dir/"),
-                    "CWD-relative path after {flag} in: {line}"
-                );
-            }
+        for flag in ["--output ", "--context-output ", "--body-file "] {
+            assert!(
+                !command.contains(flag),
+                "report command names an output path: {command}"
+            );
         }
     }
 }
 
-/// The harness/server export directory survives the script (no removal trap)
-/// and the script prints the final artifact path, so the export stays usable.
+/// Issue #1654: each log export is one readable command. The CLI's `--save`
+/// creates the surviving export directory and prints the saved path, so the
+/// command no longer needs `set -eu`, `mktemp` or `printf`.
 #[test]
-fn log_exports_survive_outside_the_working_directory_and_report_their_path() {
-    for target in ["Harness log", "Server log"] {
+fn log_exports_are_one_readable_command_that_saves_outside_the_working_directory() {
+    for (target, source) in [("Harness log", "harness"), ("Server log", "server")] {
         let messages = vec![
             ChatMessage::user("Something went wrong"),
             ChatMessage::user("Report"),
             ChatMessage::user(target),
         ];
         let command = command_of(&one_call(&messages, &["request_user_input", "bash"]));
-        assert!(
-            command.contains("export_dir=$(mktemp -d \"${TMPDIR:-/tmp}/formal-ai-export.XXXXXX\")"),
-            "{command}"
+        assert_eq!(
+            command,
+            format!("formal-ai context export --session 'latest' --source {source} --save")
         );
-        assert!(
-            !command.contains("trap 'rm -rf \"$export_dir\"'"),
-            "export deleted before the user can read it: {command}"
-        );
-        assert!(
-            command
-                .lines()
-                .any(|line| line.starts_with("printf") && line.contains("\"$export_dir/")),
-            "exported path is never printed: {command}"
-        );
+        for unreadable in ["set -eu", "command -v", "mktemp", "printf", "export_dir"] {
+            assert!(!command.contains(unreadable), "{unreadable} in: {command}");
+        }
     }
 }

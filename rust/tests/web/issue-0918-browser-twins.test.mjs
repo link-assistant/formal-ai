@@ -224,29 +224,30 @@ test("a failed fetch falls back to the frame policy", async () => {
 // source labels, no-result and all-disabled sentences and the Wikinews
 // fallback description from seeded web_search_* responses instead of
 // per-language tables in js/worker/formal_ai_worker_web_search_and_projects.js and
-// js/worker/formal_ai_worker_web_providers_and_wasm_calls.js; every text is unchanged.
+// js/worker/formal_ai_worker_web_providers_and_wasm_calls.js. Issue #1654 reworded
+// them in plain language (no CORS, fusion constant or "providers").
 test("web search texts come from the seed in every language", async () => {
   await ready;
   const texts = plain(evaluate(worker, `["en", "ru", "es"].map((language) => { const t = webSearchTexts(language); return [t.header("rust", 10, 60), t.otherSources, t.via, t.readMore, t.noResults("rust", "duckduckgo, wikipedia"), t.allDisabled("duckduckgo")]; })`));
   assert.deepEqual(texts[0], [
-    "Search results for `rust` — top 10 after reciprocal rank fusion (k = 60).",
+    "Search results for `rust` — top 10.",
     "Other sources", "via", "Read more",
-    "No CORS-enabled web search results were returned for `rust`.\n\nProviders tried: duckduckgo, wikipedia.",
-    "All CORS-readable search providers are disabled for this session. Tried: duckduckgo.",
+    "The web search found no results for `rust`.\n\nSources tried: duckduckgo, wikipedia.",
+    "Web search is turned off for this session. Sources turned off: duckduckgo.",
   ]);
   assert.deepEqual(texts[1], [
-    "Результаты поиска для `rust` — топ 10 после реципрокного объединения рангов (k = 60).",
+    "Результаты поиска по запросу `rust` — первые 10.",
     "Другие источники", "через", "Подробнее",
-    "Не получены результаты веб-поиска с поддержкой CORS для `rust`.\n\nПопробованы провайдеры: duckduckgo, wikipedia.",
-    "Все CORS-совместимые поисковые провайдеры отключены в этой сессии. Пробовали: duckduckgo.",
+    "Веб-поиск не дал результатов по запросу `rust`.\n\nПроверенные источники: duckduckgo, wikipedia.",
+    "Веб-поиск выключен в этой сессии. Выключенные источники: duckduckgo.",
   ]);
   assert.deepEqual(texts[2], [
-    "Resultados de búsqueda para `rust`: los 10 primeros tras reciprocal rank fusion (k = 60).",
+    "Resultados de búsqueda para `rust`: los 10 primeros.",
     "Otras fuentes",
     "vía",
     "Leer más",
-    "No se devolvieron resultados de búsqueda web con CORS para `rust`.\n\nProveedores probados: duckduckgo, wikipedia.",
-    "Todos los proveedores de búsqueda legibles por CORS están desactivados en esta sesión. Probados: duckduckgo.",
+    "La búsqueda web no encontró resultados para `rust`.\n\nFuentes probadas: duckduckgo, wikipedia.",
+    "La búsqueda web está desactivada en esta sesión. Fuentes desactivadas: duckduckgo.",
   ]);
   assert.equal(plain(evaluate(worker, 'wikinewsFallbackDescription("Mars rover lands", "ru")')), "В Wikinews есть новостная статья «Mars rover lands».");
   assert.equal(plain(evaluate(worker, 'wikinewsFallbackDescription("Mars rover lands", "en")')), 'Wikinews has a news article titled "Mars rover lands".');
@@ -274,7 +275,7 @@ test("an unverified procedural answer uses localized wording and retains source 
   assert.ok(docker.evidence.includes("web_search:request:docker install official documentation"));
   const russian = await procedure("как установить docker", "ru", { externalServiceWikihow: false });
   assert.equal(russian.content, "Не удалось найти проверенные инструкции по запросу «установить docker». Если у вас есть ссылка на руководство, пришлите её.");
-  assert.equal(russian.query, "how to установить docker");
+  assert.equal(russian.query, "как установить docker", "the search is worded in the dialog language (issue #1654)");
 });
 
 test("a task text with braces is never re-filled", async () => {

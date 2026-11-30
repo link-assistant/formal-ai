@@ -93,11 +93,6 @@ fn discovery_query(source: &str) -> Option<String> {
         .next()
 }
 
-/// The process source cache the offline agent replay consults, and the env var
-/// that moves it — the same convention `try_how_to_procedure_with_offline`
-/// established for offline capture replay.
-const SOURCE_CACHE_ENV: &str = "FORMAL_AI_SOURCE_CACHE_DIR";
-
 /// The deep pass the recipe adds on top of the nine-primitive formalizer
 /// (issue #1138, plan 04 L11/L16): every need the document raised is put to
 /// plan 01's registry lookup over the process source cache, offline. The agent
@@ -105,7 +100,7 @@ const SOURCE_CACHE_ENV: &str = "FORMAL_AI_SOURCE_CACHE_DIR";
 /// grounds what it can, and what no capture answers is reported
 /// `unsatisfiable` with its exact span rather than dropped.
 fn deep_grounding(source: &str, doc_id: &str, language: &str) -> Option<ConceptGraph> {
-    let cache_dir = std::env::var(SOURCE_CACHE_ENV).unwrap_or_else(|_| String::from("data"));
+    let cache_dir = crate::runtime_cache::source_cache_directory();
     let client = CachedSourceClient::new(&cache_dir, CurlSourceTransport).with_online(false);
     let mut availability =
         ServiceAccessibilityCache::new(std::env::temp_dir().join("formal-ai-agent-formalization"));

@@ -8,7 +8,7 @@
 
 import { callbackNonempty as canonicalUnaryNonempty } from './callback_values.mjs';
 import { Capability, registryId } from './capability.mjs';
-import { toolFor } from './capability_router.mjs';
+import { classifyTool, toolFor } from './capability_router.mjs';
 import { chatMessageToTurn, latestUserRequest, userRequestText } from './content.mjs';
 import { calculationExpressionCandidates } from './crate/calculation.mjs';
 import { route, routingTable } from './crate/capability_routing.mjs';
@@ -28,6 +28,7 @@ import { formalize } from './crate/summarization.mjs';
 import { solve } from './host.mjs';
 import { fetchArguments, finalAnswer, jsonText, planOne } from './plan.mjs';
 import { Progress } from './progress.mjs';
+import { evidenceWindowStart } from './planner/continuation.mjs';
 import { isReportIntent } from './report_issue.mjs';
 import { requestBlocks } from './stated_request.mjs';
 import { renderFailure } from './tool_result.mjs';
@@ -349,6 +350,123 @@ export function planWebResearchStep(messages, toolNames, query, corroborate) {
   return planDeeperRound(toolNames, progress, query);
 }
 
+/** The solver's reply when its own procedure lookup found no verified steps. */
+const UNVERIFIED_PROCEDURE_LINK = 'response:procedural_how_to';
+/** Claude Code defers WebSearch/WebFetch behind this loader (issue #1654). */
+const DEFERRED_TOOL_LOADER = 'ToolSearch';
+const DEFERRED_WEB_TOOLS_QUERY = 'select:WebSearch,WebFetch';
+
+/**
+ * Mirrors `fn plan_unverified_procedure_research`: when the solver could not
+ * verify a how-to procedure itself, research it with the client's own web
+ * tools instead of ending the turn with "I could not verify" (issue #1654).
+ * @param {Array<object>} messages
+ * @param {Array<string>} toolNames client-executable tools (hosted ones excluded)
+ * @param {object} symbolicAnswer
+ */
+export function planUnverifiedProcedureResearch(messages, toolNames, symbolicAnswer) {
+  if (symbolicAnswer?.intent !== 'procedural_how_to'
+    || !(symbolicAnswer.evidence_links ?? []).includes(UNVERIFIED_PROCEDURE_LINK)) return null;
+  const task = latestUserRequest(messages);
+  if (task === null) return null;
+  const query = trimQuestionPunctuation(task);
+  if (!query) return null;
+  if (!toolFor(toolNames, Capability.Search)) return planDeferredWebTools(messages, toolNames);
+  const progress = Progress.scan(messages);
+  const failure = progress.latestFailure();
+  if (failure && failure.capability === Capability.Search) return null;
+  const language = detect(task);
+  const subject = procedureSubject(symbolicAnswer) ?? query;
+  const read = procedureAnswer(query, subject, language, progress, MINIMUM_PROCEDURE_STEPS);
+  if (read !== null) return finalAnswer(read);
+  const step = planWebResearchStep(messages, toolNames, query, false);
+  if (step?.kind !== 'final') return step;
+  // The research is spent: answer from whatever page gave steps, or keep the
+  // solver's own honest reply rather than a snippet in another language.
+  const partial = procedureAnswer(query, subject, language, progress, 1);
+  return partial === null ? null : finalAnswer(partial);
+}
+
+/** A procedure answer needs at least this many steps before research stops. */
+const MINIMUM_PROCEDURE_STEPS = 2;
+const MAXIMUM_PROCEDURE_STEPS = 10;
+const MAXIMUM_PROCEDURE_STEP_CHARACTERS = 300;
+const PROCEDURE_REQUEST_LINK = 'procedural_how_to:request:';
+
+/** Mirrors `fn procedure_subject`: the task the solver itself recognised. */
+function procedureSubject(symbolicAnswer) {
+  const link = (symbolicAnswer.evidence_links ?? []).find(entry => entry.startsWith(PROCEDURE_REQUEST_LINK));
+  const subject = link === undefined ? '' : trim(link.slice(PROCEDURE_REQUEST_LINK.length));
+  return subject || null;
+}
+
+/**
+ * Mirrors `fn procedure_answer`: numbered steps from the first fetched page
+ * that yields `minimum` of them, under the seeded heading of the dialog
+ * language, citing only that page.
+ */
+function procedureAnswer(query, subject, language, progress, minimum) {
+  for (const [url, evidence] of progress.fetched_pages) {
+    const steps = procedureSteps(query, trim(evidence));
+    if (steps.length < minimum) continue;
+    const heading = replaceAllLiteral(localizedResponse('how_to_guide_heading', language) ?? '', '{task}', subject);
+    const numbered = steps.map((text, index) => `${index + 1}. ${text}`).join('\n');
+    const sources = localizedResponse('how_to_guide_sources_heading', language) ?? '';
+    return [heading, numbered, `${sources}\n- ${url}`].filter(Boolean).join('\n\n');
+  }
+  return null;
+}
+
+/** Mirrors `fn procedure_steps`: the page's own numbered list, else its relevant sentences. */
+function procedureSteps(query, evidence) {
+  const listed = numberedItems(evidence);
+  const steps = listed.length >= MINIMUM_PROCEDURE_STEPS
+    ? listed
+    : formalize(extractAnswer(query, evidence)).map(statement => trim(statement.text));
+  return steps.filter(Boolean).slice(0, MAXIMUM_PROCEDURE_STEPS)
+    .map(text => truncateChars(text, MAXIMUM_PROCEDURE_STEP_CHARACTERS));
+}
+
+const LIST_MARKER = /(^|\s)(\d{1,2})[.)]\s+/gu;
+
+/** Mirrors `fn numbered_items`: the items of a list numbered 1, 2, 3, ... */
+function numberedItems(text) {
+  const markers = [];
+  for (const match of text.matchAll(LIST_MARKER)) {
+    if (Number(match[2]) !== markers.length + 1) continue;
+    markers.push([match.index + match[1].length, match.index + match[0].length]);
+  }
+  return markers.map(([, start], index) => {
+    const end = index + 1 < markers.length ? markers[index + 1][0] : text.length;
+    const item = text.slice(start, end);
+    const paragraph = item.indexOf('\n\n');
+    return trim((paragraph < 0 ? item : item.slice(0, paragraph)).replace(/\s+/gu, ' '));
+  });
+}
+
+/**
+ * Mirrors `fn researching_procedure`: this turn's tool calls are all web
+ * research (or the deferred loader of web tools), so the next round belongs to
+ * `planUnverifiedProcedureResearch` rather than to a generic continuation that
+ * would echo the loader's output or answer with an unlocalized snippet.
+ */
+export function researchingProcedure(messages) {
+  const calls = messages.slice(evidenceWindowStart(messages)).flatMap(message => message.tool_calls ?? []);
+  return calls.length > 0 && calls.every(call => {
+    const name = call.function?.name ?? '';
+    const capability = classifyTool(name);
+    return name === DEFERRED_TOOL_LOADER || capability === Capability.Search || capability === Capability.Fetch;
+  });
+}
+
+/** Mirrors `fn plan_deferred_web_tools`: load deferred web tools once per turn. */
+function planDeferredWebTools(messages, toolNames) {
+  if (!toolNames.includes(DEFERRED_TOOL_LOADER)) return null;
+  const called = messages.slice(evidenceWindowStart(messages)).some(message =>
+    (message.tool_calls ?? []).some(call => call.function?.name === DEFERRED_TOOL_LOADER));
+  return called ? null : planOne(DEFERRED_TOOL_LOADER, jsonText({ query: DEFERRED_WEB_TOOLS_QUERY, max_results: 2 }));
+}
+
 /** Mirrors `fn plan_fetches`. */
 function planFetches(toolNames, progress) {
   const tool = toolFor(toolNames, Capability.Fetch) ?? null;
@@ -411,7 +529,7 @@ const EXTRACT_SENTENCES = 3;
 function composeFinalAnswer(query, progress) {
   if (progress.fetched_pages.length) {
     return progress.fetched_pages
-      .map(([url, evidence]) => `${extractAnswer(query, trim(evidence))}\n\n${seedText('web_research_source_label')}: ${url}`)
+      .map(([url, evidence]) => `${extractAnswer(query, trim(evidence))}\n\n${sourceLabel(query)}: ${url}`)
       .join('\n\n');
   }
   if (progress.attempted_fetches.length) return renderSeedText('web_research_no_content', 'query', query);
@@ -420,8 +538,13 @@ function composeFinalAnswer(query, progress) {
   const url = progress.search_output === null || progress.search_output === undefined
     ? null
     : preferredUrl(progress.search_output);
-  const source = url === null ? '' : `\n\n${seedText('web_research_source_label')}: ${url}`;
+  const source = url === null ? '' : `\n\n${sourceLabel(query)}: ${url}`;
   return `${extractAnswer(query, evidence)}${source}`;
+}
+
+/** Mirrors `fn source_label`: the citation label in the question's language (issue #1654). */
+function sourceLabel(query) {
+  return localizedResponse('web-research-source-label', detect(query)) ?? seedText('web_research_source_label');
 }
 
 /** Mirrors `fn extract_answer`. */
@@ -506,7 +629,13 @@ function researchUrls(text) {
     seen.add(url);
     return true;
   });
-  const position = urls.findIndex(authoritativeHost);
+  let preferred = -1;
+  let best = TRUSTED_REFERENCE_DOMAINS.length;
+  urls.forEach((url, position) => {
+    const rank = trustedReferenceRank(url);
+    if (rank !== null && rank < best) [best, preferred] = [rank, position];
+  });
+  const position = preferred >= 0 ? preferred : urls.findIndex(authoritativeHost);
   if (position >= 0) [urls[0], urls[position]] = [urls[position], urls[0]];
   return urls.slice(0, MAX_RESEARCH_SOURCES);
 }
@@ -522,11 +651,29 @@ export function urlsIn(text) {
     .map((token) => trimEndMatches(token, (character) => '.,;)]"\''.includes(character)));
 }
 
-/** Mirrors `fn authoritative_host`. */
-function authoritativeHost(url) {
+/** Mirrors `fn url_host`. */
+function urlHost(url) {
   const at = url.indexOf('://');
   const rest = at < 0 ? url : url.slice(at + 3);
-  const host = toAsciiLowercase(rest.split('/')[0].split(':')[0]);
+  return toAsciiLowercase(rest.split('/')[0].split(':')[0]);
+}
+
+/**
+ * Mirrors `TRUSTED_REFERENCE_DOMAINS`: wikiHow for procedures (issue #1632), then
+ * Wikipedia and Wikidata for "what is X?" questions (issue #1654).
+ */
+const TRUSTED_REFERENCE_DOMAINS = ['wikihow.com', 'wikipedia.org', 'wikidata.org'];
+
+/** Mirrors `fn trusted_reference_rank`: any language edition counts. */
+function trustedReferenceRank(url) {
+  const host = urlHost(url);
+  const rank = TRUSTED_REFERENCE_DOMAINS.findIndex((domain) => host === domain || host.endsWith('.' + domain));
+  return rank < 0 ? null : rank;
+}
+
+/** Mirrors `fn authoritative_host`. */
+function authoritativeHost(url) {
+  const host = urlHost(url);
   const labels = host.split('.').reverse();
   const terminal = labels[0];
   return terminal === 'gov' || terminal === 'edu' || (terminal === 'uk' && labels[1] === 'gov');

@@ -491,6 +491,10 @@ fn plan_fetches(tool_names: &[&str], progress: &Progress) -> Option<AgenticPlan>
 mod answer_selection;
 use answer_selection::plan_deeper_round;
 
+#[path = "web_research/procedure.rs"]
+mod procedure;
+pub(crate) use procedure::{plan_unverified_procedure_research, researching_procedure};
+
 /// The aspects of `query` that no fetched page supports.
 ///
 /// This is the loop's open-question signal, and it carries no vocabulary: an
@@ -557,7 +561,7 @@ fn final_answer(query: &str, progress: &Progress) -> String {
                 format!(
                     "{}\n\n{}: {url}",
                     extract_answer(query, evidence.trim()),
-                    seed_text("web_research_source_label")
+                    source_label(query)
                 )
             })
             .collect::<Vec<_>>()
@@ -582,7 +586,7 @@ fn final_answer(query: &str, progress: &Progress) -> String {
         .as_deref()
         .and_then(preferred_url)
         .map_or_else(String::new, |url| {
-            format!("\n\n{}: {url}", seed_text("web_research_source_label"))
+            format!("\n\n{}: {url}", source_label(query))
         });
     format!("{}{source}", extract_answer(query, evidence))
 }
@@ -671,6 +675,13 @@ fn truncate_chars(value: &str, max: usize) -> String {
     format!("{}…", head.trim_end())
 }
 
+/// The citation label in the language the question was asked in (issue #1654).
+fn source_label(query: &str) -> String {
+    let language = crate::language::detect(query).slug();
+    seed::localized_response("web-research-source-label", language)
+        .unwrap_or_else(|| seed_text("web_research_source_label"))
+}
+
 fn seed_text(key: &str) -> String {
     seed::agent_info_value(key).unwrap_or_else(|| key.to_owned())
 }
@@ -701,7 +712,15 @@ fn research_urls(text: &str) -> Vec<String> {
     let mut urls = urls_in(text);
     let mut seen = std::collections::BTreeSet::new();
     urls.retain(|url| seen.insert(url.clone()));
-    if let Some(position) = urls.iter().position(|url| authoritative_host(url)) {
+    let preferred = urls
+        .iter()
+        .enumerate()
+        .filter_map(|(position, url)| trusted_reference_rank(url).map(|rank| (rank, position)))
+        .min()
+        .map(|(_, position)| position);
+    if let Some(position) =
+        preferred.or_else(|| urls.iter().position(|url| authoritative_host(url)))
+    {
         urls.swap(0, position);
     }
     urls.truncate(MAX_RESEARCH_SOURCES);
@@ -721,9 +740,8 @@ pub(super) fn urls_in(text: &str) -> Vec<String> {
         .collect()
 }
 
-fn authoritative_host(url: &str) -> bool {
-    let host = url
-        .split_once("://")
+fn url_host(url: &str) -> String {
+    url.split_once("://")
         .map_or(url, |(_, rest)| rest)
         .split('/')
         .next()
@@ -731,7 +749,28 @@ fn authoritative_host(url: &str) -> bool {
         .split(':')
         .next()
         .unwrap_or_default()
-        .to_ascii_lowercase();
+        .to_ascii_lowercase()
+}
+
+/// Trusted reference publishers, most preferred first. wikiHow's guides are the
+/// numbered procedures a how-to question asks for (`PRIORITY_HOW_TO_SOURCE`,
+/// issue #1632); Wikipedia and Wikidata answer a "what is X?" question
+/// (issue #1654). Any language edition counts.
+const TRUSTED_REFERENCE_DOMAINS: [&str; 3] = ["wikihow.com", "wikipedia.org", "wikidata.org"];
+
+/// The rank of `url`'s publisher among [`TRUSTED_REFERENCE_DOMAINS`].
+fn trusted_reference_rank(url: &str) -> Option<usize> {
+    let host = url_host(url);
+    TRUSTED_REFERENCE_DOMAINS.iter().position(|domain| {
+        host == *domain
+            || host
+                .strip_suffix(domain)
+                .is_some_and(|prefix| prefix.ends_with('.'))
+    })
+}
+
+fn authoritative_host(url: &str) -> bool {
+    let host = url_host(url);
     let mut labels = host.rsplit('.');
     let terminal = labels.next().unwrap_or_default();
     terminal == "gov"

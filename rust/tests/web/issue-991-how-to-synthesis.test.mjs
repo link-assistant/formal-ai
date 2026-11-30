@@ -16,6 +16,10 @@ import assert from "node:assert/strict";
 
 import { createWorkerContext, evaluate, plain } from "./support/browser-runtime.mjs";
 import { indexedProcedure, indexedProcedureBody, unrelatedProcedure } from "./support/indexed-procedure-capture.mjs";
+// Issue #1654 regressions live under ./issue-1654/ so the pinned issue-1580
+// web test inventory keeps its owners (imported here, not scheduled alone).
+import "./issue-1654/how-to-fallback.test.mjs";
+import "./issue-1654/what-is-citation.test.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../../..");
 const FIXTURE_DIR = path.join(REPO_ROOT, "rust/tests/fixtures/issue-991");
@@ -359,11 +363,11 @@ test("a cached wikiHow failure does not skip the priority how-to source", { time
 // Issue #1632 (R2): the degraded web-search reply names only what was used, so
 // it no longer lists the unexecuted provider plan in any supported language.
 const UNAVAILABLE_CASES = [
-  { language: "en", marker: "No captured provider response" },
-  { language: "ru", marker: "нет захваченного ответа провайдера" },
-  { language: "hi", marker: "प्रदाता प्रतिक्रिया" },
-  { language: "zh", marker: "已捕获提供商响应" },
-  { language: "es", marker: "respuesta capturada del proveedor" },
+  { language: "en", marker: "No web search results were found" },
+  { language: "ru", marker: "Не удалось получить результаты веб-поиска" },
+  { language: "hi", marker: "वेब खोज के परिणाम नहीं मिल सके" },
+  { language: "zh", marker: "未能获取" },
+  { language: "es", marker: "No se encontraron resultados de búsqueda web" },
 ];
 
 test("the web-search-unavailable reply lists no unused sources in any language", { timeout: 60_000 }, async () => {

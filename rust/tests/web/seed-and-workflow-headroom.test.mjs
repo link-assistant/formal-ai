@@ -47,15 +47,21 @@ test('partitioning preserves every original seed record and every bundle, lexico
    // Issue #1632 (R2) dropped the trailing "the unexecuted plan includes …"
    // sentence that named sources whose data was never used; every other byte
    // of those five records must still match the original fixture.
-   const unavailable=/^(  response response_web_search_unavailable_(\w+)\n    intent web_search_unavailable\n    language \w+\n    text ")([^\n]*)"\n/gmu;
-   const shortened=new Map([...current.matchAll(unavailable)].map(match=>[match[2],match[3]]));
-   assert.deepEqual([...shortened.keys()].sort(),[...retiredLanguages].sort());
-   retained=retained.replace(unavailable,(record,head,language,text)=>{
-    const kept=shortened.get(language);
-    assert.ok(kept!==text&&text.startsWith(kept)&&/^ ?\S/u.test(text.slice(kept.length)),'only the trailing unused-source sentence is removed: '+language);
-    assert.ok(!/DuckDuckGo/u.test(kept),'no unused source stays named: '+language);
-    return head+kept+'"\n';
-   });
+   // Issue #1654 then reworded those five records, and the five live-result
+   // records, in plain language: no "captured provider response", "fused" or
+   // provider plumbing. Only their text changes; every other byte stays.
+   const reworded=intent=>new RegExp('^(  response response_'+intent+'_(\\w+)\\n    intent '+intent+'\\n    language \\w+\\n    text ")([^\\n]*)"\\n','gmu');
+   const jargon=/captured|fused|provider|DuckDuckGo|Захвачен|захвачен|провайдер|捕获|融合|प्रदाता|capturada|proveedor/u;
+   for(const intent of ['web_search_unavailable','web_search_live_results']){
+    const plain=new Map([...current.matchAll(reworded(intent))].map(match=>[match[2],match[3]]));
+    assert.deepEqual([...plain.keys()].sort(),[...retiredLanguages].sort(),intent);
+    retained=retained.replace(reworded(intent),(record,head,language,text)=>{
+     const kept=plain.get(language);
+     assert.ok(kept!==text&&kept.includes('`{query}`'),intent+' still names the query: '+language);
+     assert.ok(!jargon.test(kept),intent+' carries no plumbing jargon: '+language+': '+kept);
+     return head+kept+'"\n';
+    });
+   }
    assert.ok(!current.includes('response_http_fetch_curated_project_'),'retired source-free summaries stay absent');
    assert.equal(current,retained,'all retained response source bytes are preserved');
   }

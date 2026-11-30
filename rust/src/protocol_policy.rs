@@ -71,14 +71,15 @@ pub(crate) fn defers_procedural_search(
     messages: &[ChatMessage],
 ) -> bool {
     use crate::agentic_coding::planner::{AgenticPlan, Capability, tool_capability};
-    let AgenticPlan::ToolCalls(calls) = plan else {
-        return false;
-    };
-    if calls.is_empty()
-        || !calls
-            .iter()
-            .all(|call| tool_capability(&call.tool) == Some(Capability::Search))
-    {
+    let plans_search = matches!(plan, AgenticPlan::ToolCalls(calls)
+        if !calls.is_empty()
+            && calls
+                .iter()
+                .all(|call| tool_capability(&call.tool) == Some(Capability::Search)));
+    // Issue #1654: once the turn is researching a procedure with the client's
+    // web tools, every later round goes back to the solver, whose reroute
+    // keeps the research and the answer in the dialog language.
+    if !plans_search && !crate::agentic_coding::researching_procedure(messages) {
         return false;
     }
     let (prompt, history) = crate::protocol::chat_prompt_and_history(messages);
@@ -373,6 +374,24 @@ pub fn is_hosted_tool_definition(value: &Value, capability: &str) -> bool {
         .as_object()
         .and_then(hosted_tool_type_name)
         .is_some_and(|name| name == capability)
+}
+
+/// Issue #1654: every call of a `tool_calls` plan is a hosted web search
+/// (Responses `web_search`, Anthropic `web_search_20250305`). The client never
+/// runs a hosted search, so the gateway runs it and answers the turn itself
+/// instead of handing the call back. Mirrors `plansOnlyHostedSearch`.
+pub(crate) fn plans_only_hosted_search(
+    plan: &crate::agentic_coding::planner::AgenticPlan,
+    tools: &[Value],
+) -> bool {
+    use crate::agentic_coding::planner::AgenticPlan;
+    const HOSTED_SEARCH: &str = "web_search";
+    matches!(plan, AgenticPlan::ToolCalls(calls)
+        if !calls.is_empty()
+            && calls.iter().all(|call| call.tool == HOSTED_SEARCH)
+            && tools
+                .iter()
+                .any(|definition| is_hosted_tool_definition(definition, HOSTED_SEARCH)))
 }
 
 pub fn matches_tool_choice_none(value: &Value) -> bool {

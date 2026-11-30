@@ -360,6 +360,18 @@ pub fn request_trace_message(method: &str, path: &str, body: &str) -> String {
     }
 }
 
+/// Issue #1654: user-derived text (a search query, a URL built from one) in a
+/// diagnostic field. Without the explicit payload custody opt-in only its size
+/// and digest are logged, as for request payloads.
+#[must_use]
+pub fn private_text(text: &str) -> Value {
+    if crate::solver_config::flag_enabled("FORMAL_AI_LOG_PAYLOAD_CUSTODY") {
+        json!(text)
+    } else {
+        json!({"bytes":text.len(),"sha256":crate::source_fetch::hex_lower(&Sha256::digest(text.as_bytes()))})
+    }
+}
+
 // Producer budgets mirror js/logging/diagnostic-metadata.mjs, not reader policy.
 const DIAGNOSTIC_FIELD_BYTES: usize = 4096;
 const DIAGNOSTIC_METADATA_BYTES: usize = 64 * 1024;
@@ -462,6 +474,8 @@ pub fn event(
     record["metadata"] = bounded_diagnostic_metadata(&record["metadata"]);
     record["component"] = bounded_diagnostic_metadata(&record["component"]);
     record["dialog_id"] = bounded_diagnostic_metadata(&record["dialog_id"]);
+    // Issue #1654: the request being served keeps its own diagnostics.
+    crate::dialog_log::collect_diagnostic(&redact(&record));
     write_record(&record);
 }
 

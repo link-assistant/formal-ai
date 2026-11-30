@@ -18,7 +18,7 @@ js_rust_translation
   translated_items 347
   workaround_items 37
   inferred_signatures 3
-  carried_items 2668
+  carried_items 2669
   translated_modules 116
   fully_translated_modules 1
   refused_modules 49
@@ -156,7 +156,7 @@ module js/agentic/crate/solver_handlers_benchmark_prompts.mjs translated 1 worka
 module js/agentic/crate/solver_handlers_task_decomposition.mjs translated 7 workaround 0 inferred 0 carried 13
 module js/agentic/crate/solver_handlers_web_search.mjs translated 1 workaround 0 inferred 0 carried 75
 module js/agentic/crate/solver_search.mjs translated 1 workaround 0 inferred 0 carried 5
-module js/agentic/crate/source_cache.mjs translated 3 workaround 0 inferred 0 carried 11
+module js/agentic/crate/source_cache.mjs translated 3 workaround 0 inferred 0 carried 12
 module js/agentic/crate/source_fetch.mjs translated 0 workaround 0 inferred 0 carried 5
 module js/agentic/crate/source_walk.mjs translated 0 workaround 0 inferred 0 carried 2
 module js/agentic/crate/spelling.mjs translated 0 workaround 0 inferred 0 carried 4
@@ -200,7 +200,7 @@ refusal "type: unknown name (a sibling item or an import)" 124
 refusal "function value …" 113
 refusal "object without a $ tag" 102
 refusal "new expression" 100
-refusal "regular expression" 71
+refusal "regular expression" 72
 refusal "method call .find()" 64
 refusal "method call .filter()" 62
 refusal "method call .split()" 62

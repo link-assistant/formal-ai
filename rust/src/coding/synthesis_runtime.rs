@@ -29,9 +29,7 @@ use crate::source_fetch::{CachedSourceClient, CurlSourceTransport, SourceTranspo
 /// plan 01 L11).
 #[must_use]
 pub fn source_cache_root() -> String {
-    std::env::var("FORMAL_AI_SOURCE_CACHE_DIR")
-        .or_else(|_| std::env::var("FORMAL_AI_CACHE_DIR"))
-        .unwrap_or_else(|_| String::from("data"))
+    crate::runtime_cache::source_cache_directory()
 }
 
 pub fn discovery_catalog(
@@ -213,9 +211,7 @@ pub fn extend_with_sequence_programs(
     log: &mut EventLog,
     live: bool,
 ) -> (DiscoveryCatalog, Vec<crate::coding::program_ir::ProgramIr>) {
-    let cache_dir = std::env::var("FORMAL_AI_SOURCE_CACHE_DIR")
-        .or_else(|_| std::env::var("FORMAL_AI_CACHE_DIR"))
-        .unwrap_or_else(|_| String::from("data"));
+    let cache_dir = crate::runtime_cache::source_cache_directory();
     let client = CachedSourceClient::new(cache_dir, CurlSourceTransport).with_online(live);
     let sequence_discovery = discover_programs(&client, spec);
     for diagnostic in sequence_discovery.diagnostics {

@@ -250,7 +250,10 @@ fn telegraphic_install_prompts_use_official_docs_procedure_plan() {
                 "web_search:request:{} install official documentation",
                 case.object_fragment
             ),
-            &format!("web_search:request:how to {}", case.task_fragment),
+            &format!(
+                "web_search:request:{}",
+                localized_how_to_query(case.language, case.task_fragment)
+            ),
             "procedural_how_to:source_gate:official_documentation_first",
         ] {
             assert!(
@@ -361,7 +364,10 @@ fn elided_how_connect_requests_cover_supported_languages() {
             &format!("procedural_how_to:request:{}", case.task_fragment),
             "procedural_how_to:action:connect",
             &format!("procedural_how_to:object:{}", case.object_fragment),
-            &format!("web_search:request:how to {}", case.task_fragment),
+            &format!(
+                "web_search:request:{}",
+                localized_how_to_query(case.language, case.task_fragment)
+            ),
         ] {
             assert!(
                 has_evidence(&response, expected),
@@ -488,18 +494,22 @@ fn spec_driven_typo_how_to_prompts_cover_supported_languages() {
         // The web-search query keeps the verb the prompt's own words carried:
         // the English action-less surface splits "do" out of the task text,
         // while the ru/hi/zh action forms consume their verb into the form,
-        // so their task text — and query — starts at the object.
+        // so their task text — and query — starts at the object. Issue #1654:
+        // the query is worded in the dialog language.
         let expected_query = if case.language == "en" {
-            "web_search:request:how to do spec driven development"
+            String::from("web_search:request:how to do spec driven development")
         } else {
-            "web_search:request:how to spec driven development"
+            format!(
+                "web_search:request:{}",
+                localized_how_to_query(case.language, "spec driven development")
+            )
         };
         for expected in [
             "procedural_how_to:request:spec driven development",
             "procedural_how_to:action:do",
             "procedural_how_to:object:spec driven development",
             "spelling_correction:dirven->driven",
-            expected_query,
+            expected_query.as_str(),
         ] {
             assert!(
                 has_evidence(&response, expected),
@@ -775,5 +785,17 @@ fn procedural_elaboration_followup_covers_many_topics() {
             case.how_to,
             follow_up.evidence_links,
         );
+    }
+}
+
+/// The procedure search as the solver words it in each dialog language
+/// (issue #1654): a Russian task is searched as "как ...", not "how to ...".
+fn localized_how_to_query(language: &str, task: &str) -> String {
+    match language {
+        "ru" => format!("как {task}"),
+        "hi" => format!("कैसे {task}"),
+        "zh" => format!("如何{task}"),
+        "es" => format!("cómo {task}"),
+        _ => format!("how to {task}"),
     }
 }

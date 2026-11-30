@@ -22,9 +22,7 @@ pub fn try_rosetta_code_request(
     log: &mut EventLog,
     offline: bool,
 ) -> Option<SymbolicAnswer> {
-    let cache_dir = std::env::var("FORMAL_AI_SOURCE_CACHE_DIR")
-        .or_else(|_| std::env::var("FORMAL_AI_CACHE_DIR"))
-        .unwrap_or_else(|_| String::from("data"));
+    let cache_dir = crate::runtime_cache::source_cache_directory();
     let client = CachedSourceClient::new(cache_dir, CurlSourceTransport).with_online(!offline);
     try_rosetta_code_request_with_client(prompt, normalized, log, &client)
 }

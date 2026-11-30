@@ -51,10 +51,15 @@ pub const DIALOG_ID_HEADER: &str = "x-formal-ai-dialog-id";
 static REQUEST_SEQUENCE: AtomicU64 = AtomicU64::new(1);
 static VERBOSE_ENABLED: AtomicBool = AtomicBool::new(true);
 static LOG_WRITE_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+/// Most diagnostics one exchange keeps, so a runaway loop cannot grow the log
+/// without bound; the process-wide structured log still receives every record.
+const MAXIMUM_EXCHANGE_DIAGNOSTICS: usize = 500;
 
 thread_local! {
     /// Session id declared by the request currently being served on this thread.
     static CURRENT_DIALOG_ID: RefCell<Option<String>> = const { RefCell::new(None) };
+    /// Diagnostics emitted while the current request is served (issue #1654).
+    static CURRENT_DIAGNOSTICS: RefCell<Option<Vec<Value>>> = const { RefCell::new(None) };
 }
 
 /// Allow opted-in full dialog capture in this process.
@@ -106,6 +111,7 @@ pub fn retained_directory() -> PathBuf {
 #[derive(Debug)]
 pub struct DialogScope {
     previous: Option<String>,
+    previous_diagnostics: Option<Vec<Value>>,
 }
 
 impl DialogScope {
@@ -120,8 +126,13 @@ impl DialogScope {
     }
 
     fn with_identifier(identifier: Option<String>) -> Self {
+        // Issue #1654: a report exported the dialog's requests and replies but
+        // not why the solver answered as it did (e.g. which wikiHow lookups
+        // failed), so the scope also gathers the request's own diagnostics.
+        let collecting = verbose_enabled().then(Vec::new);
         Self {
             previous: CURRENT_DIALOG_ID.with(|slot| slot.replace(identifier)),
+            previous_diagnostics: CURRENT_DIAGNOSTICS.with(|slot| slot.replace(collecting)),
         }
     }
 }
@@ -129,7 +140,29 @@ impl DialogScope {
 impl Drop for DialogScope {
     fn drop(&mut self) {
         CURRENT_DIALOG_ID.with(|slot| slot.replace(self.previous.take()));
+        CURRENT_DIAGNOSTICS.with(|slot| slot.replace(self.previous_diagnostics.take()));
     }
+}
+
+/// Keep one structured diagnostic with the exchange being served, if any.
+pub(crate) fn collect_diagnostic(record: &Value) {
+    CURRENT_DIAGNOSTICS.with(|slot| {
+        if let Some(diagnostics) = slot.borrow_mut().as_mut()
+            && diagnostics.len() < MAXIMUM_EXCHANGE_DIAGNOSTICS
+        {
+            diagnostics.push(record.clone());
+        }
+    });
+}
+
+/// The diagnostics gathered so far in this request, leaving the buffer empty.
+fn take_diagnostics() -> Vec<Value> {
+    CURRENT_DIAGNOSTICS.with(|slot| {
+        slot.borrow_mut()
+            .as_mut()
+            .map(std::mem::take)
+            .unwrap_or_default()
+    })
 }
 
 /// Session id declared by the request being served, when the caller sent one.
@@ -216,6 +249,10 @@ pub struct DialogExchangeLog {
     pub request_id: String,
     #[serde(flatten)]
     pub exchange: ProxyExchangeLog,
+    /// Structured diagnostics the server emitted while serving this exchange,
+    /// so an exported session explains its own answers (issue #1654).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub diagnostics: Vec<Value>,
 }
 
 /// Record an exchange when verbose capture is enabled.
@@ -262,6 +299,19 @@ pub(crate) fn record_api_exchange_if_enabled(
     }
 }
 
+/// The dialog turns one exchange contributes to the conversation record.
+///
+/// Claude Code's auto-mode classifier request rides on the same session, but
+/// it is the client checking its own action, not the user speaking (issue
+/// #1654). It stays in the proxy trace for diagnosis and adds no turns.
+fn dialog_turns(request_body: &str, response_body: &str) -> Vec<Value> {
+    if crate::anthropic::is_auto_mode_classifier_body(request_body) {
+        crate::diagnostic!("debug"; "[dialog-log] auto-mode classifier exchange kept out of the conversation record");
+        return Vec::new();
+    }
+    turns_in_exchange(Some(request_body), Some(response_body))
+}
+
 /// Append one complete exchange and return its per-dialog log path.
 ///
 /// This explicit-directory form is public so an embedding application can use
@@ -303,7 +353,7 @@ pub fn write_dialog_exchange(
             timestamp_unix_ms,
             dialog_id: dialog_id.clone(),
             request_id: request_id.clone(),
-            messages: turns_in_exchange(Some(request_body), Some(response_body)),
+            messages: dialog_turns(request_body, response_body),
         },
     )?;
     let record = DialogExchangeLog {
@@ -311,6 +361,7 @@ pub fn write_dialog_exchange(
         dialog_id: dialog_id.clone(),
         request_id,
         exchange,
+        diagnostics: take_diagnostics(),
     };
 
     fs::create_dir_all(directory)?;

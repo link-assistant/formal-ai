@@ -9,6 +9,10 @@ multilingual_responses
     intent agentic_report_target_question
     language es
     text "¿Qué quieres informar? Selecciona una o más opciones."
+  response response-agentic-report-target-preset-question-
+    intent agentic-report-target-preset-question
+    language es
+    text "¿Qué quieres informar? Elige una opción."
   response response_agentic_report_target_options_es
     intent agentic_report_target_options
     language es
@@ -21,6 +25,42 @@ multilingual_responses
     intent agentic_report_contents_options
     language es
     text ("Ambos registros" "Incluir los registros del agente y del servidor; adjuntar una vista previa recortada y enlazar el contexto completo si es demasiado grande." "Registro del agente" "Incluir solo la conversación completa del agente." "Registro del servidor" "Incluir solo el registro completo del servidor correspondiente.")
+  response response-agentic-report-created-with-url-
+    intent agentic-report-created-with-url
+    language es
+    text "Se creó la incidencia en GitHub: {url}"
+  response response-agentic-report-failed-es
+    intent agentic-report-failed
+    language es
+    text "No pude crear la incidencia en GitHub."
+  response response-agentic-report-destinations-failed-
+    intent agentic-report-destinations-failed
+    language es
+    text "Algunas acciones del informe no se completaron."
+  response response-agentic-report-no-receipt-
+    intent agentic-report-no-receipt
+    language es
+    text "El cliente no devolvió ningún resultado de esta acción."
+  response response-agentic-report-sandbox-blocked-
+    intent agentic-report-sandbox-blocked
+    language es
+    text "El entorno aislado del cliente bloqueó esta acción. Permite que se ejecute fuera del entorno aislado cuando el cliente lo pregunte y vuelve a informar."
+  response response-agentic-report-command-missing-
+    intent agentic-report-command-missing
+    language es
+    text "El comando formal-ai no está instalado donde el cliente ejecuta comandos. Instala Formal AI allí y vuelve a informar."
+  response response-agentic-report-escalation-justification-
+    intent agentic-report-escalation-justification
+    language es
+    text "Enviar el informe que pediste: necesita acceso a la red y escribir en el directorio de registros de Formal AI."
+  response response-agentic-report-target-labels-
+    intent agentic-report-target-labels
+    language es
+    text ("exportación del registro del agente" "exportación del registro del servidor" "incidencia de GitHub" "aprendizaje de Formal AI")
+  response response-agentic-report-target-presets-
+    intent agentic-report-target-presets
+    language es
+    text ("Incidencia de GitHub (recomendado)" "Crear una incidencia con el contexto completo." "Registro del agente, Registro del servidor" "Exportar ambos registros sin crear una incidencia." "Informar a Formal AI" "Guardar el informe para que esta instancia pueda aprender.")
   response response_agentic_report_exported_es
     intent agentic_report_exported
     language es

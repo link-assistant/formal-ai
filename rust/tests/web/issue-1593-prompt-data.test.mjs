@@ -40,7 +40,7 @@ const decisionSummary = {
   en: ['I have decided to decline: the commute takes an hour and a half and the salary is lower than in my current job.'],
   ru: ['Я подумал и решил отказаться: дорога до офиса занимает полтора часа, а зарплата ниже, чем на текущем месте.'],
 };
-const cannedSearch = /No captured provider response|no source[- ]grounded (?:statement|claim)|no captured source|ни одного подтвержд[её]нного источником|не получено ни одного|web_search/i;
+const cannedSearch = /No captured provider response|No web search results were found|Не удалось получить результаты веб-поиска|no source[- ]grounded (?:statement|claim)|no captured source|ни одного подтвержд[её]нного источником|не получено ни одного|web_search/i;
 const otherLanguages = [
   ['Identify the language: Hola, buenos días. ¿Cómo estás?', ['Spanish', 'Dictionary matches: hola']],
   ['Identify the language: नमस्ते, आप कैसे हैं?', ['Hindi', 'Dictionary matches: नमस्ते']],

@@ -589,12 +589,15 @@ function howResponse(intent, language, values = {}) {
   return howFillOnce(answerFor(intent, language), values);
 }
 
-function proceduralFallbackQuery(task) {
-  return howPolicy("procedural_how_to", "fallback-query", { task });
+// Issue #1654: search "how to {task}" in the dialog's own language; a Russian
+// task searched as "how to какать" matched neither Russian nor English guides.
+function proceduralFallbackQuery(task, language = "") {
+  const localized = language ? handlerRulesPolicy("procedural_how_to", `fallback-query-${language}`) : null;
+  return howFillOnce(localized ?? handlerRulesPolicy("procedural_how_to", "fallback-query"), { task });
 }
 
-function proceduralSearchQuery(task) {
-  const fallbackQuery = proceduralFallbackQuery(task.task);
+function proceduralSearchQuery(task, language = "") {
+  const fallbackQuery = proceduralFallbackQuery(task.task, language);
   if (!task || task.action !== "install") return fallbackQuery;
   const target = String(task.object || task.task || "").trim();
   return howPolicy("procedural_how_to", "install-query", { target: target || task.task }).trim();
@@ -708,8 +711,8 @@ async function tryProceduralHowTo(prompt, language, preferences = {}) {
   const sourceLanguage = detectLanguageFromRules(prompt);
   const research = await researchProceduralHowTo(task, preferences, sourceLanguage, language);
   if (research.answer) return research.answer;
-  const query = proceduralFallbackQuery(task.task);
-  const searchQuery = proceduralSearchQuery(task);
+  const query = proceduralFallbackQuery(task.task, sourceLanguage);
+  const searchQuery = proceduralSearchQuery(task, sourceLanguage);
   const wiki = howToSourceRegistry().find((record) => record.id === "wikihow");
   const apiUrl = wiki ? (sourceWalkEntryUrl(wiki, task.task, sourceLanguage) || sourceWalkEntryUrl(wiki, task.task)) : "";
   const pageTitle = apiUrl ? new URL(apiUrl).searchParams.get("page") : "";

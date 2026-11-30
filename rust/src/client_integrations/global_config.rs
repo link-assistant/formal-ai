@@ -207,6 +207,8 @@ fn set_toml_string(
     let parent = table_at_path_mut(table, &parent_keys);
     parent[last.as_str()] = if let Some(integer) = value.strip_prefix("integer:") {
         toml_value(integer.parse::<i64>()?)
+    } else if let Some(boolean) = value.strip_prefix("boolean:") {
+        toml_value(boolean.parse::<bool>()?)
     } else {
         toml_value(value)
     };

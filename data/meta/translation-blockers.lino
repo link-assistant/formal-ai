@@ -11,10 +11,10 @@
 # `unlock` rows are the greedy order: lifting the constructs down to a row
 # together leaves `cumulative` items with nothing refused by this scan.
 translation_blockers
-  carried_items 2668
+  carried_items 2669
   scanned_clear 15
   blockers_per_item 0 15
-  blockers_per_item 1 841
+  blockers_per_item 1 842
   blockers_per_item 2 265
   blockers_per_item 3 308
   blockers_per_item 4 226
@@ -27,10 +27,10 @@ translation_blockers
   blockers_per_item 11 49
   blockers_per_item 12 40
   blockers_per_item 13 26
-  blockers_per_item 14 34
+  blockers_per_item 14 33
   blockers_per_item 15 22
   blockers_per_item 16 18
-  blockers_per_item 17 13
+  blockers_per_item 17 14
   blockers_per_item 18 9
   blockers_per_item 19 9
   blockers_per_item 20 6
@@ -60,9 +60,9 @@ construct "method call .push()" items 317 only 4
 construct "method call .slice()" items 304 only 7
 construct "method call .filter()" items 286 only 0
 construct "arrow callback of .map()" items 278 only 0
-construct "regular expression" items 266 only 38
+construct "regular expression" items 267 only 39
 construct "JSDoc type {…}" items 260 only 5
-construct "sibling value" items 239 only 17
+construct "sibling value" items 240 only 17
 construct "nullish coalescing" items 236 only 0
 construct "arrow callback of .filter()" items 225 only 0
 construct "method call .join()" items 210 only 0
@@ -75,11 +75,11 @@ construct "method call .find()" items 169 only 0
 construct "method call .split()" items 166 only 0
 construct "destructuring" items 149 only 0
 construct "assignment of a field or element" items 145 only 0
-construct "method call .test()" items 141 only 0
+construct "method call .test()" items 142 only 0
 construct "global call String()" items 134 only 0
 construct "imported value" items 130 only 2
 construct "Array.from" items 128 only 0
-construct "optional chaining" items 115 only 0
+construct "optional chaining" items 116 only 0
 construct "method call .sort()" items 108 only 0
 construct "new Set" items 108 only 36
 construct "method call .has()" items 107 only 0
@@ -401,19 +401,19 @@ unlock 6 "null" unlocked 62 cumulative 756
 unlock 7 "object without a $ tag" unlocked 58 cumulative 814
 unlock 8 "JSDoc type {…}" unlocked 48 cumulative 862
 unlock 9 "arrow function" unlocked 44 cumulative 906
-unlock 10 "regular expression" unlocked 38 cumulative 944
-unlock 11 "sibling value" unlocked 38 cumulative 982
-unlock 12 "new Set" unlocked 36 cumulative 1018
-unlock 13 "Object.freeze" unlocked 36 cumulative 1054
-unlock 14 "method call .push()" unlocked 34 cumulative 1088
-unlock 15 "method call .slice()" unlocked 37 cumulative 1125
-unlock 16 "method call .test()" unlocked 36 cumulative 1161
-unlock 17 "method call .indexOf()" unlocked 28 cumulative 1189
-unlock 18 "nullish coalescing" unlocked 27 cumulative 1216
-unlock 19 "global call String()" unlocked 27 cumulative 1243
-unlock 20 "method call .replace()" unlocked 30 cumulative 1273
-unlock 21 "undefined" unlocked 26 cumulative 1299
-unlock 22 "method call .join()" unlocked 24 cumulative 1323
-unlock 23 "Array.from" unlocked 28 cumulative 1351
-unlock 24 "destructuring" unlocked 20 cumulative 1371
-unlock 25 "assignment of a field or element" unlocked 30 cumulative 1401
+unlock 10 "regular expression" unlocked 39 cumulative 945
+unlock 11 "sibling value" unlocked 38 cumulative 983
+unlock 12 "new Set" unlocked 36 cumulative 1019
+unlock 13 "Object.freeze" unlocked 36 cumulative 1055
+unlock 14 "method call .push()" unlocked 34 cumulative 1089
+unlock 15 "method call .slice()" unlocked 37 cumulative 1126
+unlock 16 "method call .test()" unlocked 36 cumulative 1162
+unlock 17 "method call .indexOf()" unlocked 28 cumulative 1190
+unlock 18 "nullish coalescing" unlocked 27 cumulative 1217
+unlock 19 "global call String()" unlocked 27 cumulative 1244
+unlock 20 "method call .replace()" unlocked 30 cumulative 1274
+unlock 21 "undefined" unlocked 26 cumulative 1300
+unlock 22 "method call .join()" unlocked 24 cumulative 1324
+unlock 23 "Array.from" unlocked 28 cumulative 1352
+unlock 24 "destructuring" unlocked 20 cumulative 1372
+unlock 25 "assignment of a field or element" unlocked 30 cumulative 1402

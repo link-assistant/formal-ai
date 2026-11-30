@@ -212,6 +212,7 @@ test.describe('Issue #335 - composite Wikipedia research in agent mode', () => {
     await expect(last).toContainText('2,332 patents worldwide');
     await expect(last).toContainText('War of the currents');
     await expect(last).not.toContainText('No CORS-enabled web search results');
+    await expect(last).not.toContainText('The web search found no results');
 
     const evidence = last.locator('.evidence-list');
     await expect(evidence).toContainText('web_search:request:Nikola Tesla patents');

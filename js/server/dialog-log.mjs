@@ -17,8 +17,9 @@ import { nonNullObject as isObject } from '../logging/object-values.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'node:fs';
 import path from 'node:path';
+import { isAutoModeClassifierBody } from './auto-mode-classifier.mjs';
 import { encodeDialogRecord } from './dialog-codec.mjs';
-import { makeRedactor, redactedBody } from './structured-log.mjs';
+import { makeRedactor, redactedBody, setDialogDiagnosticTap } from './structured-log.mjs';
 
 import { configuredDialogLogDirectory, turnsInExchange } from './conversations.mjs';
 import { summarizeProxyExchange } from './dialog-log-summary.mjs';
@@ -86,7 +87,29 @@ const dialogScope = new AsyncLocalStorage();
  * @returns {T}
  */
 export function withDialogScope(headers, body, request) {
-  return dialogScope.run({ dialogId: requestSessionIdentifier(headers, request?.path, request?.body) }, body);
+  return dialogScope.run({ dialogId: requestSessionIdentifier(headers, request?.path, request?.body), diagnostics: [] }, body);
+}
+
+/** `MAXIMUM_EXCHANGE_DIAGNOSTICS`: the most diagnostics one exchange keeps. */
+const MAXIMUM_EXCHANGE_DIAGNOSTICS = 500;
+
+// `collect_diagnostic`: every structured record emitted inside a request scope
+// names that request's dialog and is kept with its exchange (issue #1654).
+setDialogDiagnosticTap({
+  dialogId: currentDialogId,
+  collect(record) {
+    const diagnostics = dialogScope.getStore()?.diagnostics;
+    if (diagnostics && diagnostics.length < MAXIMUM_EXCHANGE_DIAGNOSTICS) diagnostics.push(record);
+  },
+});
+
+/** `take_diagnostics`: the request's diagnostics so far, leaving the buffer empty. */
+function takeDiagnostics() {
+  const store = dialogScope.getStore();
+  if (!store?.diagnostics) return [];
+  const taken = store.diagnostics;
+  store.diagnostics = [];
+  return taken;
 }
 
 /**
@@ -189,7 +212,8 @@ export function writeDialogExchange(directory, method, requestPath, headers, req
     timestamp_unix_ms: timestamp,
     dialog_id: id,
     request_id: requestId,
-    messages: sortedKeys(turnsInExchange(requestBody, responseBody)),
+    // Issue #1654: a classifier exchange is the client checking its own action.
+    messages: isAutoModeClassifierBody(requestBody) ? [] : sortedKeys(turnsInExchange(requestBody, responseBody)),
   });
   const record = {
     timestamp_unix_ms: timestamp,
@@ -201,6 +225,8 @@ export function writeDialogExchange(directory, method, requestPath, headers, req
       arguments: sortedKeys(call.arguments),
     })),
   };
+  const diagnostics = takeDiagnostics();
+  if (diagnostics.length > 0) record.diagnostics = diagnostics;
   fs.mkdirSync(directory, { recursive: true });
   const file = path.join(directory, `${id}.lino`);
   fs.appendFileSync(file, `${encodeDialogRecord(makeRedactor(process.env,{preserveJsonNumbers:true})(record))}\n`, { mode: 0o600 });

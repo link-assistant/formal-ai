@@ -77,6 +77,9 @@ function capture(url, fetchedAt, sha256, cachedFlag, bytes) {
   return { source_url: url, fetched_at: fetchedAt, sha256, cached: cachedFlag, text: new TextDecoder().decode(bytes), bytes };
 }
 
+/** Mirrors the refusals `fetch_with_ttl_seconds` keeps after a failed cache write. */
+const CAPTURE_REFUSALS = /source_cache_(?:body|metadata|capture)_budget_exceeded|source_cache_policy_invalid/u;
+
 /** Mirrors `fn write_capture` (metadata written after the body it names). */
 function writeCapture(io, root, metadataPath, record) {
   if (typeof io.writeCapture === 'function') return io.writeCapture(root, metadataPath, record);
@@ -111,8 +114,15 @@ export function cachedSourceFetchResult({ cacheDir, online, io, now = () => Math
     try { bytes = io.get(url); } catch { return { kind: 'unavailable' }; }
     if (bytes === null) return { kind: 'unavailable' };
     const live = capture(url, String(now()), sha256Hex(bytes), false, bytes);
+    // Issue #1654: a locked, full or unwritable cache must not discard a page
+    // that was already fetched; only the per-record payload bounds refuse it.
     try { writeCapture(io, root, metadataPath, live); }
-    catch (error) { return { kind: 'error', error: String(error.message ?? error) }; }
+    catch (error) {
+      const message = String(error.message ?? error);
+      if (CAPTURE_REFUSALS.test(message)) return { kind: 'error', error: message };
+      io.diagnostic?.('source_fetch.cache_write_failed', { url, error: message });
+      return { kind: 'capture', capture: live, cacheWriteError: message };
+    }
     return { kind: 'capture', capture: live };
   };
 }
