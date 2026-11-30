@@ -32,6 +32,7 @@ pub use content::{
     client_working_directory, latest_user_request, observed_directory, system_prompt_text,
 };
 mod cnl;
+pub mod markdown_headings;
 mod output;
 pub mod readable_url;
 mod recording;

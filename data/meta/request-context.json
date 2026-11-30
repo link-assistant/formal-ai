@@ -43,5 +43,6 @@
   "briefOutput": "^(?:(?:you\\s+)?(?:must\\s+)?(?:answer|respond|reply)\\s+(?:concisely|briefly)|be\\s+brief)$",
   "briefOutputKind": "brief",
   "briefLimits": {"lines": 4, "words": 64},
-  "detailIntents": ["procedural_how_to", "procedural_how_to_followup", "how_it_works", "concept_lookup", "concept_lookup_in_context", "concept_measurement_lookup", "definition", "definition_merge", "search_statement_merge", "multi_source_statement_merge", "web_search", "web_research", "explain_previous_turn", "coding_research"]
+  "detailIntents": ["procedural_how_to", "procedural_how_to_followup", "how_it_works", "concept_lookup", "concept_lookup_in_context", "concept_measurement_lookup", "definition", "definition_merge", "search_statement_merge", "multi_source_statement_merge", "web_search", "web_research", "explain_previous_turn", "coding_research"],
+  "literalHeadingClients": ["codex"]
 }

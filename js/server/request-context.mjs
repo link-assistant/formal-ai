@@ -4,6 +4,7 @@ import { readRepoFile } from './lino.mjs';
 import { plainText, chatPromptAndHistory } from './chat-request.mjs';
 import { thinkingStep } from './thinking.mjs';
 import { readableUrls } from './readable-url.mjs';
+import { flattenHeadings, printsLiteralHeadings } from './markdown-headings.mjs';
 import { generateChatTitle } from '../agentic/crate/summarization_dialog.mjs';
 import { detect, languageFromSlug, surfaceMatchesLanguage } from '../agentic/crate/language.mjs';
 
@@ -161,6 +162,11 @@ export function composeRequestAnswer(messages, symbolic) {
   // text as Rust's `create_projected_chat_completion` does.
   const context = formalizeRequest(messages);
   if (!context.preserveAnswerBody && typeof symbolic.answer === 'string') symbolic = { ...symbolic, answer: readableUrls(symbolic.answer) };
+  // codex prints `## Title` verbatim: fall back to a bold line, or to the bare
+  // title when plain text was asked for (issue #1668).
+  if (!context.preserveAnswerBody && typeof symbolic.answer === 'string' && printsLiteralHeadings(messages, rules.literalHeadingClients ?? [])) {
+    symbolic = { ...symbolic, answer: flattenHeadings(symbolic.answer, context.active('format')?.value !== rules.plainTextFormat) };
+  }
   if (!context.constraints.length) return symbolic;
   const projection = symbolic.output_projection;
   let text = context.preserveAnswerBody && projection?.content === symbolic.answer ? projection.text : symbolic.answer;

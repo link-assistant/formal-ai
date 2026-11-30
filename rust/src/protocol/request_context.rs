@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 use regex::{Regex, RegexBuilder};
 use serde_json::Value;
 
-use super::{ChatMessage, chat_prompt_and_history};
+use super::{ChatMessage, chat_prompt_and_history, markdown_headings};
 use crate::engine::{SymbolicAnswer, ThinkingStep};
 use crate::solver::{ConversationRole, ConversationTurn, UniversalSolver};
 
@@ -15,6 +15,17 @@ static RULES: LazyLock<Value> = LazyLock::new(|| {
     ))
     .unwrap()
 });
+
+/// Whether `messages` come from a client listed in `literalHeadingClients`.
+fn literal_headings(messages: &[ChatMessage]) -> bool {
+    let clients: Vec<&str> = RULES["literalHeadingClients"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    markdown_headings::prints_literal_headings(messages, &clients)
+}
 
 fn pattern(text: &str) -> Regex {
     RegexBuilder::new(text)
@@ -67,6 +78,8 @@ pub(super) struct RequestContext {
     title_key: Option<String>,
     /// Whether the title prompt asks for a capitalised first letter.
     title_capitalized: bool,
+    /// Whether the client prints Markdown headings literally (codex, #1668).
+    literal_headings: bool,
 }
 
 impl RequestContext {
@@ -253,6 +266,7 @@ impl RequestContext {
             title_task,
             title_key,
             title_capitalized,
+            literal_headings: literal_headings(messages),
         }
     }
 
@@ -416,6 +430,14 @@ impl RequestContext {
         // percent-escapes (issue #1668); code and preserved bodies stay verbatim.
         if !self.preserve_answer_body() {
             answer.answer = crate::protocol::readable_url::readable_urls(&answer.answer);
+            // codex prints `## Title` verbatim: fall back to a bold line, or to
+            // the bare title when plain text was asked for (issue #1668).
+            if self.literal_headings {
+                let plain = self.active("format").is_some_and(|item| {
+                    Some(item.value.as_str()) == RULES["plainTextFormat"].as_str()
+                });
+                answer.answer = markdown_headings::flatten_headings(&answer.answer, !plain);
+            }
         }
         if self.constraints.is_empty() {
             return answer;
