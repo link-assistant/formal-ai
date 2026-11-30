@@ -547,6 +547,118 @@ fn normalize_train_meeting_problem(text: &str) -> Option<WordProblemNormalizatio
     })
 }
 
+fn allocation_cue(words: &[&str], meaning: &str) -> Option<(usize, usize)> {
+    crate::seed::lexicon()
+        .meaning(meaning)?
+        .words()
+        .filter_map(|cue| {
+            let parts: Vec<_> = cue.split_whitespace().collect();
+            words
+                .windows(parts.len())
+                .position(|window| window == parts)
+                .map(|start| (start, start + parts.len()))
+        })
+        .min_by_key(|&(start, end)| (start, std::cmp::Reverse(end)))
+}
+
+fn allocation_words(sentence: &str) -> Vec<&str> {
+    sentence
+        .split_whitespace()
+        .map(|word| word.trim_matches([',', '.', ';', ':', '?', '!', '(', ')']))
+        .filter(|word| !word.is_empty())
+        .collect()
+}
+
+fn allocation_amounts<'a>(
+    words: &'a [&str],
+    unit: &'a str,
+) -> impl Iterator<Item = (usize, i64)> + 'a {
+    words
+        .windows(2)
+        .enumerate()
+        .filter_map(move |(index, pair)| {
+            if pair[1] != unit {
+                return None;
+            }
+            parse_int_token(pair[0]).map(|number| (index, number))
+        })
+}
+
+/// A stated amount per member, one group size, and a balance in the same
+/// unit after documented allocations. Every operand comes from the prompt.
+pub(crate) fn allocation_balance_expression(text: &str) -> Option<String> {
+    let sentences = split_sentences(&text.to_lowercase());
+    let words: Vec<_> = sentences
+        .iter()
+        .map(|sentence| allocation_words(sentence))
+        .collect();
+    let (question, facts) = words.split_last()?;
+    let (_, quantity_end) = allocation_cue(question, "word_problem_question")?;
+    allocation_cue(question, "allocation-balance")?;
+    let unit = question.get(quantity_end)?;
+    if !unit.chars().all(char::is_alphabetic) {
+        return None;
+    }
+
+    let [(rate_clause_index, distributor, distributor_end)] = facts
+        .iter()
+        .enumerate()
+        .filter_map(|(index, clause)| {
+            allocation_cue(clause, "allocation-distributor").map(|(start, end)| (index, start, end))
+        })
+        .collect::<Vec<_>>()[..]
+    else {
+        return None;
+    };
+    let rate_clause = &facts[rate_clause_index];
+    let [(rate_index, rate)] = allocation_amounts(rate_clause, unit).collect::<Vec<_>>()[..] else {
+        return None;
+    };
+    if rate_index <= distributor_end || rate <= 0 {
+        return None;
+    }
+    allocation_cue(&rate_clause[..distributor], "allocation-outflow")?;
+    if allocation_cue(&rate_clause[..rate_index], "allocation-negation").is_some() {
+        return None;
+    }
+    let entity = rate_clause[rate_index - 1];
+    if entity == *unit || !entity.chars().all(char::is_alphabetic) {
+        return None;
+    }
+    let [count] = words
+        .iter()
+        .flat_map(|clause| allocation_amounts(clause, entity))
+        .map(|(_, value)| value)
+        .collect::<Vec<_>>()[..]
+    else {
+        return None;
+    };
+    let mut allocated = 0_i64;
+    for (index, clause) in facts.iter().enumerate() {
+        if index == rate_clause_index {
+            continue;
+        }
+        let mut amounts = allocation_amounts(clause, unit);
+        if let Some((position, amount)) = amounts.next() {
+            let action = &clause[..position];
+            allocation_cue(action, "allocation-outflow")?;
+            if amount <= 0
+                || amounts.next().is_some()
+                || allocation_cue(action, "allocation-negation").is_some()
+            {
+                return None;
+            }
+            allocated = allocated.checked_add(amount)?;
+        }
+    }
+    let total = rate.checked_mul(count)?;
+    // Use the same representable range as the browser calculator.
+    if count <= 0 || total > 9_007_199_254_740_991 || allocated == 0 || allocated > total {
+        return None;
+    }
+    Some(format!("{rate} * {count} - {allocated}"))
+}
+
 /// Rewrite a natural-language "word problem" into a calculator expression.
 ///
 /// Issue #334 step 2: see the module-level documentation. Returns `None` when
@@ -562,6 +674,13 @@ pub fn normalize_word_problem_detailed(expression: &str) -> Option<WordProblemNo
     }
     if let Some(normalized) = normalize_train_meeting_problem(trimmed) {
         return Some(normalized);
+    }
+    if let Some(expression) = allocation_balance_expression(trimmed) {
+        return Some(WordProblemNormalization {
+            expression,
+            reasoning_steps: Vec::new(),
+            result_label: None,
+        });
     }
     // Keep only sentence fragments that carry arithmetic content, dropping pure
     // instruction clauses such as "Show me the code and the final result". The
@@ -612,3 +731,7 @@ pub fn normalize_word_problem_detailed(expression: &str) -> Option<WordProblemNo
         result_label: None,
     })
 }
+
+#[cfg(test)]
+#[path = "../tests/unit/calculation_word_problem.rs"]
+mod tests;

@@ -82,10 +82,10 @@ fn the_embedded_rule_document_declares_every_migrated_handler() {
     // rules of the no-input arms (action correction, clarification and
     // continuation without their operand, commit 602456cea); 30 with the
     // unnamed-repository and unattributed-conflict refusal rules of issue
-    // #1175 R3; 34 with the four algorithm rules (operation named or not,
-    // test requested or not) of the issue #918 algorithm batch; 35 with the
-    // requirement-listing rule of R1188-U20.
-    assert_eq!(parsed.rule_count(), 35);
+    // #1175 R3; 33 with three algorithm rules after the two unnamed-operation
+    // branches were consolidated; 34 with the requirement-listing rule of
+    // R1188-U20.
+    assert_eq!(parsed.rule_count(), 34);
     let precedence = formal_ai::seed::handler_precedence();
     for name in MIGRATED_HANDLERS {
         assert!(

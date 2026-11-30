@@ -26,6 +26,9 @@ import { records } from '../../../js/agentic/transcript_evidence.mjs';
 import { planSharedSolverStep } from '../../../js/agentic/conversation_recall.mjs';
 import { SourceRoot, sourceTreeRequest } from '../../../js/agentic/crate/meta_translate.mjs';
 import { issueTitle, reportTurn } from '../../../js/agentic/crate/issue_report_title.mjs';
+// Issue #1654 regressions live under ./issue-1654/ so the pinned issue-1580
+// web test inventory keeps its owners (imported here, not scheduled alone).
+import './issue-1654/hosted-search.test.mjs';
 
 const user = (content) => parseChatMessage({ role: 'user', content });
 const assistant = (content) => parseChatMessage({ role: 'assistant', content });

@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
-import {buildSelectedWasm,dependencyPaths,verifySelectedWasm,wasmCompilerArguments} from '../../../scripts/build-selected-wasm.mjs';
+import {MANIFEST,buildSelectedWasm,dependencyPaths,verifySelectedWasm,wasmCompilerArguments} from '../../../scripts/build-selected-wasm.mjs';
 
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 function put(root,path,bytes){mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),bytes);}
@@ -51,6 +51,38 @@ test('an injected compiler can verify fixture boundaries but never supplies nati
 
 test('production entry point refuses local compiler execution before invoking rustc',t=>{
   const f=fixture(t);assert.throws(()=>buildSelectedWasm(f.root,{environment:{GITHUB_ACTIONS:'false'}}),/only in CI/);
+});
+
+test('selected-source release passes the recorded toolchain to every compiler invocation', t => {
+  const f = fixture(t);
+  const release = 'rustc 1.100.0 (0ef1bc386 2026-11-09)';
+  const commit = 'a'.repeat(40);
+  put(f.root, MANIFEST, [
+    'wasm-worker-inputs',
+    '  worker js/formal_ai_worker.wasm',
+    `  sha256 ${'b'.repeat(64)}`,
+    `  compiler "${release}"`,
+    `  compiler-commit ${commit}`,
+    'input js/wasm-worker/src/lib.rs',
+    `  sha256 ${'c'.repeat(64)}`,
+    '',
+  ].join('\n'));
+  git(f.root, 'add', MANIFEST);
+  git(f.root, 'commit', '-qm', 'record compiler');
+  const run = (command, args, {env}) => {
+    if (command === 'rustup') {
+      assert.deepEqual(args, ['toolchain', 'install', '1.100.0', '--profile', 'minimal', '--target', 'wasm32-unknown-unknown']);
+      return Buffer.alloc(0);
+    }
+    assert.equal(env.RUSTUP_TOOLCHAIN, '1.100.0');
+    if (args[0] === '-vV') return Buffer.from(`${release}\ncommit-hash: ${commit}\n`);
+    return f.run(command, args);
+  };
+  const result = buildSelectedWasm(f.root, {...f, run});
+  assert.ok(result.record.inputs.some(input => input.path === MANIFEST));
+  assert.equal(result.record.compilerCommit, commit);
+  put(f.root, MANIFEST, '# uncommitted replacement\n');
+  assert.throws(() => buildSelectedWasm(f.root, {...f, run}), /differs from selected source/u);
 });
 
 test('a packaged copy retains the independently pinned receipt and output bytes',t=>{

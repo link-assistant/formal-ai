@@ -134,9 +134,9 @@ meanings
     defined-by answer
     role localized_response_template
     precondition "a browser web search returns fused results"
-    effect "the answer heads the results with the query, the result count and the fusion constant"
+    effect "the answer heads the results with the query and the result count"
     unit "not applicable"
-    example "Search results for rust, top 10 after reciprocal rank fusion."
+    example "Search results for rust, top 10."
     grounding "data/seed/multilingual-responses-web.lino"
   web_search_other_sources
     defined-by answer
@@ -168,7 +168,7 @@ meanings
     precondition "no CORS-readable provider returns a result"
     effect "the answer names the query and the providers tried"
     unit "not applicable"
-    example "No CORS-enabled web search results were returned."
+    example "The web search found no results."
     grounding "data/seed/multilingual-responses-web.lino"
   web_search_all_disabled
     defined-by answer
@@ -176,7 +176,7 @@ meanings
     precondition "every CORS-readable provider is disabled in the session"
     effect "the answer says the providers are disabled and names them"
     unit "not applicable"
-    example "All CORS-readable search providers are disabled for this session."
+    example "Web search is turned off for this session."
     grounding "data/seed/multilingual-responses-web.lino"
   web_search_wikinews_article
     defined-by answer

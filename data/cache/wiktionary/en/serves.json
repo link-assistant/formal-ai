@@ -1,0 +1,131 @@
+[
+  {
+    "word": "serves",
+    "phonetic": "/sɜːvz/",
+    "phonetics": [
+      {
+        "text": "/sɜːvz/",
+        "audio": ""
+      },
+      {
+        "text": "/sɝvz/",
+        "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/serves-us.mp3",
+        "sourceUrl": "https://commons.wikimedia.org/w/index.php?curid=2651486",
+        "license": {
+          "name": "BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      }
+    ],
+    "meanings": [
+      {
+        "partOfSpeech": "noun",
+        "definitions": [
+          {
+            "definition": "An act of putting the ball or shuttlecock in play in various games.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "Whose serve is it?"
+          },
+          {
+            "definition": "A portion of food or drink, a serving.",
+            "synonyms": [],
+            "antonyms": []
+          }
+        ],
+        "synonyms": [
+          "service",
+          "serving"
+        ],
+        "antonyms": [
+          "receive"
+        ]
+      },
+      {
+        "partOfSpeech": "verb",
+        "definitions": [
+          {
+            "definition": "(personal) To provide a service (or, by extension, a product, especially food or drink).",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To treat (someone) in a given manner.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To be suitor to; to be the lover of.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To be effective.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To deliver a document.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To lead off with the first delivery over the net in tennis, volleyball, ping pong, badminton etc.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To copulate with (of male animals); to cover.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To be in military service.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To work, to operate (a weapon).",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To work through (a given period of time in prison, a sentence).",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To wind spun yarn etc. tightly around (a rope or cable, etc.) so as to protect it from chafing or from the weather.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To perform (a public obligation).",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "I've received a summons for jury duty. It says I serve one day or one trial."
+          },
+          {
+            "definition": "To provide crack cocaine (to), usually by selling, dealing, or distributing.",
+            "synonyms": [],
+            "antonyms": []
+          }
+        ],
+        "synonyms": [
+          "attend",
+          "bestand",
+          "wait on"
+        ],
+        "antonyms": []
+      }
+    ],
+    "license": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "sourceUrls": [
+      "https://en.wiktionary.org/wiki/serve",
+      "https://en.wiktionary.org/wiki/serves"
+    ]
+  }
+]

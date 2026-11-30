@@ -1,4 +1,4 @@
-// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=ca7afbe32ba651fd49560d56a97d9a7e4e157a56a5e4b82447edb5211b6ffe90 bytes=5011
+// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=bd75ed6e75bbfbe995e7dc9f0bf58c3f2c8f679b1f3d97da6711d76b69c99cba bytes=5144
 // formal-ai:projection translated blocks verbatim; carried items keep their marker and refused construct (scripts/translate-js-rust.mjs)
 
 // meta-language:prelude begin
@@ -47,12 +47,12 @@ pub static quotePairs: std::sync::LazyLock<Vec<Vec<String>>> = std::sync::LazyLo
     String::from("》")]]);
 
 // meta-language:carried JavaScript export_statement (unsupported)
-// formal-ai:refusal array destructuring
-// formal-ai:blockers assignment of a field or element | call of a sibling function | destructuring | method call .push() | method call .slice() | null | object without a $ tag
+// formal-ai:refusal arrow function
+// formal-ai:blockers arrow callback of .map() | assignment of a field or element | call of a sibling function | destructuring | method call .map() | method call .push() | method call .slice() | object without a $ tag
 
 // meta-language:carried JavaScript function_declaration (syntax)
 // formal-ai:refusal syntax: unterminated template literal
-// formal-ai:blockers call of a sibling function | destructuring | method call .exec() | method call .slice() | null | regular expression
+// formal-ai:blockers assignment of a field or element | call of a sibling function | destructuring | method call .entries() | method call .exec() | method call .slice() | null | regular expression
 
 // meta-language:carried JavaScript export_statement (unsupported)
 // formal-ai:refusal method call .slice()

@@ -18,6 +18,7 @@ import {
   plainText,
 } from './chat-request.mjs';
 import { stableId } from './ids.mjs';
+import { isHostedToolDefinition } from '../agentic/protocol_policy.mjs';
 import { sortedKeys, toCompactJson } from './json.mjs';
 import { jsonResponse, messageError, sseResponse } from './response.mjs';
 import { createChatCompletion, unsupportedModelResponse } from './openai.mjs';
@@ -180,6 +181,9 @@ function appendAnthropicMessage(input, out, toolNamesById) {
 
 /** `anthropic_tool_to_openai`. */
 function anthropicToolToOpenai(tool) {
+  // Issue #1654: a server tool (`web_search_20250305`) is run by the gateway,
+  // never by the client, so it keeps its hosted type through the translation.
+  if (isHostedToolDefinition(tool, 'web_search')) return sortedKeys({ ...tool });
   const fn = {};
   for (const [from, to] of [['name', 'name'], ['description', 'description'], ['input_schema', 'parameters']]) {
     const value = member(tool, from);

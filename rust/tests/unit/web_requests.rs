@@ -178,7 +178,7 @@ fn latest_news_routes_to_wikinews_search_across_supported_languages() {
         if language == "English" {
             assert_eq!(
                 response.answer,
-                "No captured provider response is available for `latest news`. Read-only retrieval is enabled by default. Check connectivity, provider errors, and explicit offline or deny settings; ask how to enable internet access for harness permission controls."
+                "No web search results were found for `latest news`. Reading the internet is on by default: check the network connection and whether internet access was turned off on purpose; ask how to enable internet access to change the tool permissions."
             );
         }
 
@@ -430,7 +430,7 @@ fn web_search_source_marker_prompts_extract_query_without_source_marker() {
         if language == "en" {
             assert_eq!(
                 response.answer,
-                "No captured provider response is available for `apple`. Read-only retrieval is enabled by default. Check connectivity, provider errors, and explicit offline or deny settings; ask how to enable internet access for harness permission controls."
+                "No web search results were found for `apple`. Reading the internet is on by default: check the network connection and whether internet access was turned off on purpose; ask how to enable internet access to change the tool permissions."
             );
         }
 
@@ -633,7 +633,7 @@ fn information_search_variants_route_to_web_search_handler() {
         if prompt == "Find information about Rust programming" {
             assert_eq!(
                 response.answer,
-                "No captured provider response is available for `rust programming`. Read-only retrieval is enabled by default. Check connectivity, provider errors, and explicit offline or deny settings; ask how to enable internet access for harness permission controls."
+                "No web search results were found for `rust programming`. Reading the internet is on by default: check the network connection and whether internet access was turned off on purpose; ask how to enable internet access to change the tool permissions."
             );
         }
         assert_eq!(
@@ -706,7 +706,7 @@ fn source_search_prompts_still_cover_supported_languages() {
         if language == "English" {
             assert_eq!(
                 response.answer,
-                "No captured provider response is available for `rust programming`. Read-only retrieval is enabled by default. Check connectivity, provider errors, and explicit offline or deny settings; ask how to enable internet access for harness permission controls."
+                "No web search results were found for `rust programming`. Reading the internet is on by default: check the network connection and whether internet access was turned off on purpose; ask how to enable internet access to change the tool permissions."
             );
         }
 

@@ -259,7 +259,44 @@ fn command_reroute_plan(
     }
     let owned_names = request.requested_tool_names();
     let tool_names: Vec<&str> = owned_names.iter().map(String::as_str).collect();
-    plan_symbolic_command_reroute(&request.messages, &tool_names, symbolic_answer)
+    if let Some(plan) =
+        plan_symbolic_command_reroute(&request.messages, &tool_names, symbolic_answer)
+    {
+        return Some(plan);
+    }
+    // Issue #1654: a procedure the solver could not verify is researched with
+    // the client's own web tools. A hosted tool (Codex `web_search`) is not
+    // executed by the client, so it cannot carry this research.
+    let executable: Vec<&str> = tool_names
+        .iter()
+        .copied()
+        .filter(|name| {
+            !request
+                .tools
+                .iter()
+                .any(|definition| is_hosted_tool_definition(definition, name))
+        })
+        .collect();
+    let research = crate::agentic_coding::plan_unverified_procedure_research(
+        &request.messages,
+        &executable,
+        symbolic_answer,
+    )?;
+    let (plan_kind, tools) = match &research {
+        AgenticPlan::ToolCalls(calls) => (
+            "tool_calls",
+            calls
+                .iter()
+                .map(|call| call.tool.as_str())
+                .collect::<Vec<_>>()
+                .join(" "),
+        ),
+        AgenticPlan::Final(_) => ("final", String::new()),
+    };
+    crate::diagnostic!("debug";
+        "[agent.plan] reason=unverified_procedure_research plan_kind={plan_kind} tools={tools}"
+    );
+    Some(research)
 }
 
 /// The deterministic agentic decision for a tool-bearing request. Shared by every
@@ -362,6 +399,20 @@ fn agentic_outcome(request: &ChatCompletionRequest, agent_mode: bool) -> Agentic
                 crate::diagnostic!("debug"; "[trace] agentic_outcome: procedure owned by symbolic solver");
             }
             !deferred
+        })
+        .filter(|plan| {
+            // Issue #1654: a hosted search is the gateway's to run; the solver
+            // performs it and answers with the results.
+            let hosted = crate::protocol_policy::plans_only_hosted_search(plan, &request.tools);
+            if hosted {
+                crate::dialog_log::structured_log::event(
+                    "debug",
+                    "agent",
+                    || "agent.plan".to_owned(),
+                    || serde_json::json!({"reason": "hosted_tool_server_side", "plan_kind": "none"}),
+                );
+            }
+            !hosted
         })
         .map_or(AgenticOutcome::Fallthrough, AgenticOutcome::Planned);
     phase("planning");

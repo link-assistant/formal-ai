@@ -99,17 +99,14 @@ jobs:
         run: rust-script scripts/check-step-budget-headroom.rs --durations job-durations.tsv
       # Issue #1081 (D4). The two audits above ask whether a run's numbers are
       # healthy. This one asks the prior question -- whether the tip of the
-      # default branch produced a run at all. A push authenticated with the
-      # repository's GITHUB_TOKEN creates none, by documented design, and the
-      # weekly benchmark ledger is pushed with exactly that token: measured on
-      # 2026-09-07, `dda02efb` had zero push-triggered runs while the commit
-      # under it had the full fan-out. Nothing was red, nothing was grey, and
-      # the branch page showed the previous commit's verdict.
+      # default branch produced a direct run at all and what it reported.
+      # A push using GITHUB_TOKEN creates none. The weekly benchmark ledger
+      # previously used that path, and the generated release commit can
+      # still arrive the same way. A listed run may have failed, and a
+      # pull_request run can test a synthetic merge tree.
       #
-      # A warning rather than a failure: the untested tip is a property of how
-      # the ledger is written, not a regression a pull request introduced, and
-      # this job's own red would say nothing a maintainer could act on beyond
-      # what the annotation already says.
+      # The scheduled visibility audit reports a gap as a warning. Other
+      # callers can enforce the presence of a direct run with --fail-on-gap.
       - name: Check the default branch's tip was actually tested
         if: always()
         env:

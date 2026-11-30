@@ -526,31 +526,35 @@ impl Progress {
             .is_some_and(|url| argument_url(&call.arguments).is_some_and(|planned| planned == url))
     }
 
-    /// The latest failed attempt that came back under `tool`.
-    pub(super) fn latest_failure_of_tool(&self, tool: &str) -> Option<&ToolAttempt> {
+    /// A failed fetch addresses one URL even when another URL gives the same error.
+    fn failure_for_call(attempt: &ToolAttempt, call: &super::planner::PlannedToolCall) -> bool {
+        !attempt.succeeded
+            && attempt.tool.as_deref() == Some(call.tool.as_str())
+            && (attempt.capability != Capability::Fetch
+                || attempt.arguments.as_deref() == Some(call.arguments.as_str())
+                || Self::same_run_operand(attempt, call))
+    }
+
+    pub(super) fn latest_failure_for_call(
+        &self,
+        call: &super::planner::PlannedToolCall,
+    ) -> Option<&ToolAttempt> {
         self.attempts
             .iter()
             .rev()
-            .find(|attempt| !attempt.succeeded && attempt.tool.as_deref() == Some(tool))
+            .find(|attempt| Self::failure_for_call(attempt, call))
     }
 
-    /// How many times `tool` has failed this turn with the same report as its
+    /// How many times the call has failed this turn with the same report as its
     /// latest failure. Two is the signal that repeating it is not a plan.
-    pub(super) fn identical_failures_of(&self, tool: &str) -> usize {
-        let Some(latest) = self
-            .attempts
-            .iter()
-            .rev()
-            .find(|attempt| !attempt.succeeded && attempt.tool.as_deref() == Some(tool))
-        else {
+    pub(super) fn identical_failures_of(&self, call: &super::planner::PlannedToolCall) -> usize {
+        let Some(latest) = self.latest_failure_for_call(call) else {
             return 0;
         };
         self.attempts
             .iter()
             .filter(|attempt| {
-                !attempt.succeeded
-                    && attempt.tool.as_deref() == Some(tool)
-                    && attempt.detail == latest.detail
+                Self::failure_for_call(attempt, call) && attempt.detail == latest.detail
             })
             .count()
     }

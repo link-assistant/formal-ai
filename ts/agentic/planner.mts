@@ -299,9 +299,9 @@ function stopRepeatedFailure(plan, messages) {
   const REPEATED_FAILURES_THAT_STOP = 2;
   if (!isToolCalls(plan)) return plan;
   const progress = repetitionProgress(messages);
-  const repeated = plan.calls.find(call => progress.identicalFailuresOf(call.tool) >= REPEATED_FAILURES_THAT_STOP);
+  const repeated = plan.calls.find(call => progress.identicalFailuresOf(call) >= REPEATED_FAILURES_THAT_STOP);
   if (!repeated) return plan;
-  const failure = progress.latestFailureOfTool(repeated.tool);
+  const failure = progress.latestFailureForCall(repeated);
   if (!failure) return plan;
   const prompt = latestUserRequest(messages) ?? '';
   return resolvedFinalAnswer(toolResult.renderFailure(repeated.tool, failure.detail, prompt), FinalDisposition.Failure, 'repeated_tool_failure');

@@ -55,6 +55,8 @@ mod job_budget_fit;
 mod pinned_tool_images;
 
 // Qualify complete artifact, Pages and release policy assertions on pull requests.
+#[path = "ci-cd/job_timeouts_as_failures.rs"]
+mod job_timeouts_as_failures;
 #[path = "ci-cd/release_publishing.rs"]
 mod release_publishing;
 

@@ -1,5 +1,6 @@
 //! Shared response-format obligation and projection for Chat and Responses.
 mod arrays;
+mod quotes;
 mod verdict;
 
 use super::{
@@ -16,6 +17,7 @@ use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 const UNKNOWN: &str = "unknown";
+pub(super) const SOURCE_QUOTE_STEP: &str = "source_quote";
 const NUMBER: &str = r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?";
 static SUM: LazyLock<Regex> = LazyLock::new(|| arithmetic_pattern("structured-output-sum-pattern"));
 static KEY: LazyLock<Regex> = LazyLock::new(|| {
@@ -454,28 +456,65 @@ fn derive<'a>(
     } else {
         None
     };
+    let quotes = if source_object.is_none() {
+        quotes::quote_fields(schema, fields, source)
+    } else {
+        quotes::QuoteFields::default()
+    };
     let supplied = formal.or(source_object);
+    let mut no_evidence: Vec<_> = quotes
+        .missing
+        .iter()
+        .map(|name| (*name).to_owned())
+        .collect();
+    let mut placeholders: Vec<_> = quotes
+        .missing
+        .iter()
+        .map(|name| field_pointer("", name))
+        .collect();
     if supplied.as_ref().is_some_and(&satisfies) {
-        let mut value = supplied?;
-        if let Some(item) = &verdict {
-            value[item.name] = item.value.clone();
-            if !satisfies(&value) {
-                return None;
+        let mut value = supplied.clone()?;
+        let output = value.as_object_mut()?;
+        for (&name, replacement) in &quotes.values {
+            if let Some(value) = replacement {
+                output.insert(name.to_owned(), value.clone());
+            } else {
+                output.remove(name);
             }
         }
-        let mut rules = BTreeMap::new();
-        let mut placeholders = Vec::new();
-        record_rules(&mut rules, String::new(), &value, supplied_rule);
         if let Some(item) = &verdict {
-            item.record(&mut rules, &mut placeholders);
+            output.insert(item.name.to_owned(), item.value.clone());
         }
-        return Some(StructuredDerivation {
-            value,
-            placeholders,
-            rules,
-            no_evidence: Vec::new(),
-            verdict,
-        });
+        if satisfies(&value) {
+            let mut rules = BTreeMap::new();
+            let output = value.as_object()?;
+            if output.is_empty() {
+                record_rules(&mut rules, String::new(), &value, supplied_rule);
+            }
+            for (name, value) in output {
+                if quotes.missing.contains(&name.as_str()) {
+                    continue;
+                }
+                let rule = if quotes.values.contains_key(name.as_str()) {
+                    SOURCE_QUOTE_STEP
+                } else {
+                    supplied_rule
+                };
+                record_rules(&mut rules, field_pointer("", name), value, rule);
+            }
+            if let Some(item) = &verdict {
+                item.record(&mut rules, &mut placeholders);
+            }
+            placeholders.sort_unstable();
+            no_evidence.sort_unstable();
+            return Some(StructuredDerivation {
+                value,
+                placeholders,
+                rules,
+                no_evidence,
+                verdict,
+            });
+        }
     }
     if supplied.is_none() && source.len() > 8192 {
         return None;
@@ -499,8 +538,6 @@ fn derive<'a>(
         .and_then(|number| serde_json::from_str::<Value>(&number).ok());
     let mut output = Map::new();
     let mut field_rules = BTreeMap::new();
-    let mut placeholders = Vec::new();
-    let mut no_evidence = Vec::new();
     if let Some(properties) = fields.get("properties").and_then(Value::as_object) {
         for (name, field) in properties {
             if let Some(item) = verdict.as_ref().filter(|item| item.name == name) {
@@ -516,12 +553,15 @@ fn derive<'a>(
                 .get("description")
                 .and_then(Value::as_str)
                 .or_else(|| resolved.get("description").and_then(Value::as_str));
-            let items = if supplied.is_none() {
+            let quote = quotes.values.get(name.as_str());
+            let items = if supplied.is_none() && quote.is_none() {
                 arrays::item_rule(resolved, schema)
             } else {
                 None
             };
-            let field_evidence = if let Some(supplied) = &supplied {
+            let field_evidence = if let Some(replacement) = quote {
+                replacement.clone().map(|value| (value, SOURCE_QUOTE_STEP))
+            } else if let Some(supplied) = &supplied {
                 supplied
                     .get(name)
                     .cloned()
@@ -542,7 +582,9 @@ fn derive<'a>(
             };
             let mut value = None;
             if let Some((observed, rule)) = field_evidence {
-                field_rules.insert(name.clone(), rule);
+                if !quotes.missing.contains(&name.as_str()) {
+                    field_rules.insert(name.clone(), rule);
+                }
                 value = Some(observed);
             } else {
                 let empty = Value::Array(Vec::new());
@@ -610,7 +652,24 @@ pub(super) fn answer_from_source(
     chat: bool,
     source: &str,
 ) -> Option<SymbolicAnswer> {
-    let obligation = Obligation::new(format, chat)?;
+    let Some(obligation) = Obligation::new(format, chat) else {
+        let quote = quotes::requested_quote(source)?;
+        return Some(SymbolicAnswer {
+            intent: SOURCE_QUOTE_STEP.into(),
+            answer: quote.into(),
+            confidence: 1.0,
+            execution_recipe: None,
+            evidence_links: Vec::new(),
+            thinking_steps: vec![ThinkingStep::new(
+                0,
+                SOURCE_QUOTE_STEP,
+                quote,
+                "high",
+                RECOMPOSE_BIND_KIND,
+            )],
+            links_notation: String::new(),
+        });
+    };
     let value = obligation
         .schema
         .and_then(|schema| derive(schema, source, ""));
@@ -676,13 +735,16 @@ pub(super) fn project_response(request: &ResponsesRequest, response: &mut Respon
     let format = request.text.as_ref().and_then(|text| text.get("format"));
     if let Some(obligation) = Obligation::new(format, false) {
         response.text = Some(serde_json::json!({"format": obligation.format}));
+        // A completed gateway search precedes the answer. A tool plan begins with narration.
+        let planned_search = matches!(
+            response.output.first(),
+            Some(ResponseOutputItem::Message(_))
+        );
         if response.output.iter().any(|item| {
             matches!(
                 item,
-                ResponseOutputItem::FunctionCall(_)
-                    | ResponseOutputItem::CustomToolCall(_)
-                    | ResponseOutputItem::WebSearchCall(_)
-            )
+                ResponseOutputItem::FunctionCall(_) | ResponseOutputItem::CustomToolCall(_)
+            ) || (planned_search && matches!(item, ResponseOutputItem::WebSearchCall(_)))
         }) {
             return;
         }

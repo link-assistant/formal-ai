@@ -89,11 +89,11 @@ const EXECUTED_ANSWER: &str = concat!(
 
 /// The exact offline answer for the explicit request: the localized
 /// `web_search_unavailable` response naming the extracted query.
-const OFFLINE_ANSWER: &str = "No captured provider response is available for `snorflax calibration`. Read-only retrieval is enabled by default. Check connectivity, provider errors, and explicit offline or deny settings; ask how to enable internet access for harness permission controls.";
+const OFFLINE_ANSWER: &str = "No web search results were found for `snorflax calibration`. Reading the internet is on by default: check the network connection and whether internet access was turned off on purpose; ask how to enable internet access to change the tool permissions.";
 
 /// The exact fallback answer: the same response naming the whole unresolved
 /// instruction, which is the fallback's focus.
-const FALLBACK_ANSWER: &str = "No captured provider response is available for `Calibrate the snorflax against silent teal weather`. Read-only retrieval is enabled by default. Check connectivity, provider errors, and explicit offline or deny settings; ask how to enable internet access for harness permission controls.";
+const FALLBACK_ANSWER: &str = "No web search results were found for `Calibrate the snorflax against silent teal weather`. Reading the internet is on by default: check the network connection and whether internet access was turned off on purpose; ask how to enable internet access to change the tool permissions.";
 
 fn temp_cache(label: &str) -> PathBuf {
     let path = std::env::temp_dir().join(format!(
@@ -204,7 +204,7 @@ fn offline_cache_miss_answers_unavailable_not_a_description() {
 
     assert_eq!(answer.intent, "web_search");
     assert!(
-        answer.answer.contains("No captured provider response"),
+        answer.answer.contains("No web search results were found"),
         "offline must degrade to the localized unavailable response: {}",
         answer.answer
     );
@@ -263,7 +263,7 @@ fn unknown_reasoning_fallback_executes_instead_of_describing() {
         response.evidence_links
     );
     assert!(
-        response.answer.contains("No captured provider response"),
+        response.answer.contains("No web search results were found"),
         "the fallback must run its search and report the miss honestly: {}",
         response.answer
     );

@@ -61,7 +61,7 @@ test('changing the canonical quote changes both generated roots without editing 
   assert.notEqual(generatePortableContracts(changed)[TYPESCRIPT], file(TYPESCRIPT));
 });
 test('all maintained shell adapters and both invitation wrappers delegate to the canonical contract', () => {
-  for (const name of ['general_planner', 'git_commit', 'workspace_search', 'local_search', 'report_script', 'algorithm_learning']) {
+  for (const name of ['general_planner', 'git_commit', 'workspace_search', 'local_search', 'report_issue', 'algorithm_learning']) {
     const text = file('js/agentic/' + name + '.mjs');
     assert.ok(text.includes('quoteShellWord'), name);
   }

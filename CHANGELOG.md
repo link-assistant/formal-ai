@@ -21,6 +21,73 @@ exceeds the repository's 1500-line cap (newest first):
 
 <!-- changelog-insert-here -->
 
+## [0.358.0] - 2026-11-30
+
+### Fixed
+- Codex now gets an interactive report question: `request_user_input` is enabled outside Plan mode, a multi-select question becomes up to three single-choice presets, and a question tool that `codex exec` rejects falls back to numbered text instead of asking again (issue #1654).
+- Report final messages follow the dialog language, show readable failure lines without tool envelopes (`Chunk ID`, `formal-ai-log-v1`), and explain sandbox blocks and a missing `formal-ai` executable.
+- Report commands that need the network or the log directory request sandbox escalation with a localized justification.
+
+### Changed
+- Log exports are one readable command, `formal-ai context export --session <id> --source <harness|server> --save`, instead of a `set -eu; mktemp …` shell script; `--save` writes into a fresh private directory under the system temporary directory and prints the path.
+
+### Fixed
+- A source page that was fetched successfully is no longer discarded when the source cache cannot be written (locked, full, read-only or symlinked). The failure is logged as `source_fetch.cache_write_failed`, and only the per-record size bounds still refuse the capture (issue #1654). This applies to both Rust and JS.
+- Native retrieval paths now keep their source captures in the per-user runtime cache (`~/Library/Caches/formal-ai`, `$XDG_CACHE_HOME/formal-ai`, `~/.cache/formal-ai` or `%LOCALAPPDATA%\formal-ai\Cache`), matching the Node host, instead of a relative `data/` directory created in the caller's project. `FORMAL_AI_SOURCE_CACHE_DIR` still overrides the location.
+
+### Fixed
+- A how-to question that the solver cannot verify on its own (offline server, blocked lookup) no longer ends with "I could not find verified steps" when the client has web tools. The procedure is researched with the client's own search and fetch tools instead (issue #1654). Claude Code's deferred `WebSearch`/`WebFetch` are loaded through `ToolSearch` first. wikiHow pages are read before other results. The answer lists the page's numbered steps under a heading in the dialog language and cites only the page it used. Codex's hosted `web_search` is never planned as a client call. This applies to both Rust and JS.
+- A `ToolSearch` result is no longer echoed back as the final answer ("Команда `ToolSearch` выполнена…") while a procedure is being researched.
+
+### Fixed
+
+- How-to procedures that cannot be verified are now searched in the language of the dialog. For example, a Russian request is searched as "как какать" instead of the mixed "how to какать". The Rust solver and the browser worker use the same per-language templates from `data/seed/handler-rules.lino` (#1654).
+
+### Fixed
+- Definition questions ("what is X?") researched with the client's web tools read Wikipedia or Wikidata first when the search returns them, just as how-to questions read wikiHow first (issue #1654).
+- The citation line under a researched answer is in the dialog language ("Источник:" in a Russian dialog) instead of always "Source:".
+- A "what is X?" answer that the server reads from Wikipedia cites it with the label of the dialog language ("Источник:", "来源:"), and drops the space MediaWiki leaves before punctuation when it removes a parenthetical ("кенгуру , —").
+
+### Fixed
+- The "Reproduction of dialog" section of an issue report no longer shows Claude Code's auto-mode classifier exchanges (the security-monitor transcript as a user turn and `<block>no` as an agent turn) or the client's own system prompt (issue #1654).
+
+### Added
+- Each recorded dialog exchange keeps the server diagnostics its request emitted (for example, which wikiHow lookups failed and why), so `formal-ai context export --source server` and the issue report built from it explain the answer without needing the process-wide log (issue #1654).
+
+### Fixed
+- `formal-ai with codex` no longer adds Codex's "Under-development features enabled: default_mode_request_user_input" warning to every session; the interactive question flag is kept and the warning is suppressed in the generated configuration (issue #1654).
+
+### Fixed
+- Hosted web search is run by the gateway itself: Claude Code's WebSearch tool (which asks the gateway with the `web_search_20250305` server tool) now gets search results instead of a `tool_use` it cannot run, and the Responses `web_search` tool returns a completed `web_search_call` followed by the results instead of "Let me search the web for the web for …" (issue #1654).
+- "Perform a web search for the query: …" searches for the query itself, not for "query: …".
+- Each search source's outcome (result count, or why it failed) is kept in the session log.
+- Web search replies are written in plain words in all five languages: "Web search results for `…`", "No web search results were found for `…`" and "Web search is turned off for this session" replace the wording about captured CORS-readable results, fused providers and the list of providers that were never used.
+
+## [0.357.7] - 2026-11-29
+
+### Fixed
+
+- Use committed observations in the Agent CLI learning report and bound deterministic corpus and client constraint tests to offline replay.
+- Check the browser worker using the Rust compiler recorded by the selected source, and distinguish skipped Hive builds from missing build logs.
+- Preserve permission-specific answers and fit Telegram multipart labels within the reply limit.
+- Reuse parsed localized responses across native lookups so recorded work-item sessions finish within the CI shard budget.
+- Keep a Python callable's examples and language instruction together and give directly bound typed operations a place in the executable candidate search.
+- Publish weekly benchmark ledger updates through a pull request that verifies the ratchet against its exact base revision.
+- Require proof of the serving identity before explicitly dispatching checks for a Hive draft, and retain failure evidence when admission is incomplete.
+- Forward opt-in compiler-cache diagnostics to the binary-tree ladder, corpus gate and full source census.
+
+## [0.357.6] - 2026-11-28
+
+### Fixed
+
+- Recover procedural answers from canonical wikiHow articles when the structured endpoint is unavailable. Agentic clients receive a cited Markdown answer or simple plain text on request, with retrieval diagnostics in the logs.
+
+## [0.357.5] - 2026-11-28
+
+### Added
+
+- Extract verbatim source quotes for structured OpenAI fields and per-criterion evidence arrays in English and Russian. Text requests can also quote the sentence that mentions a target.
+
 ## [0.357.4] - 2026-11-28
 
 ### Added

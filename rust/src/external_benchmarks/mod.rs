@@ -206,7 +206,7 @@ pub fn run_suite_window(
                 solver.solve(&case.prompt)
             };
             crate::diagnostic!("debug";
-                "case {}/{total_cases} {} solved in {}ms",
+                "case {}/{total_cases} {} solver returned in {}ms",
                 index + 1,
                 case.id,
                 started.elapsed().as_millis()

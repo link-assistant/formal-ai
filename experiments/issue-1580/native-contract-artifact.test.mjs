@@ -39,7 +39,7 @@ test('untracked native tests cannot enter a compiled contract identity',t=>{
   const {root}=workspace(t);writeFileSync(join(root,'rust/tests/unit/injected.rs'),'// unexpected\n');
   assert.throws(()=>contractPhysicalIdentity(root),/untracked native contract input/);
 });
-test('compiler JSON selects all three actual targets and both actual companion binaries without guessing hashes',t=>{
+test('compiler JSON selects every actual test target and both companion binaries without guessing hashes',t=>{
   const {root}=workspace(t);
   const records=[...CONTRACT_TARGETS.map(name=>({reason:'compiler-artifact',target:{name,kind:['test']},profile:{test:true},executable:join(root,'rust/target/debug/deps',name+'-hash')})),
     ...['formal-ai','with-formal-ai'].map(name=>({reason:'compiler-artifact',target:{name,kind:['bin']},profile:{test:false},executable:join(root,'rust/target/debug',name)}))];
@@ -76,11 +76,12 @@ test('verified finite executable failures propagate and the bound companion is r
   assert.equal(status,17);assert.deepEqual(readFileSync(join(root,'rust/target/debug/formal-ai')),readFileSync(join(directory,'formal-ai')));
 });
 
-test('all ten real runner groups reuse bound finite executables and invoke no Cargo', {timeout:30000}, t=>{
+test('every hosted contract group uses bound executables and invokes no Cargo', {timeout:30000}, t=>{
   const {root,git}=workspace(t),directory=join(root,'transport'),sources=join(root,'compiled'),bin=join(root,'bin');mkdirSync(sources);mkdirSync(bin);
   const cases={coding_contracts:['coding::one','coding::two','coding::three','coding::four'],reasoning_contracts:[
     'reasoning::one','reasoning::two','reasoning::three','reasoning::four','benchmarks::one','benchmarks::two',
-    ...Array.from({length:6},(_,i)=>'issue_1133_hive_mind_three_runs::case_'+i)],interface_contracts:['interface::one','interface::two']};
+    ...Array.from({length:6},(_,i)=>'issue_1133_hive_mind_three_runs::case_'+i)],interface_contracts:['interface::one','interface::two'],
+    operational_contracts:['operations::one','operations::two','operations::three','operations::four']};
   writeFileSync(join(bin,'rustc'),'#!/usr/bin/env node\nconsole.log("rustc finite-transport-fixture\\nhost: fixture-host");\n',{mode:0o755});
   writeFileSync(join(bin,'cargo'),'#!/usr/bin/env node\nconsole.error("finite transport probe: Cargo must not run");process.exit(99);\n',{mode:0o755});
   const calls=join(root,'calls.jsonl'),environment={...process.env,PATH:bin+':'+process.env.PATH,FORMAL_AI_NATIVE_CONTRACT_ARTIFACT:directory,
@@ -105,7 +106,7 @@ if(args.includes('--list')){
   const before=join(root,'original-runner.sh');writeFileSync(before,gunzipSync(readFileSync(new URL('./fixtures/native-contract-artifact/original-runner.sh.gz',import.meta.url))));
   const baseline=spawnSync('bash',[before,'coding-1'],{cwd:root,env:environment,encoding:'utf8',timeout:5000});
   assert.equal(baseline.status,99,baseline.stderr);assert.match(baseline.stderr,/Cargo must not run/u);
-  for(const group of ['coding-1','coding-2','reasoning-1','reasoning-2','benchmarks','interfaces','hive-1','hive-2','hive-3','hive-4']){
+  for(const group of ['coding-1','coding-2','reasoning-1','reasoning-2','operational-1','operational-2','operational-3','benchmarks','interfaces','hive-1','hive-2','hive-3','hive-4']){
     const result=spawnSync('bash',[runner,group],{cwd:root,env:environment,encoding:'utf8',timeout:5000,maxBuffer:65536});
     assert.equal(result.status,0,group+': '+result.stdout+result.stderr);
   }

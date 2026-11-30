@@ -686,8 +686,7 @@ pub fn run_idle_anticipation(
     } else {
         AnticipationConsent::Denied
     };
-    let cache_dir =
-        std::env::var("FORMAL_AI_SOURCE_CACHE_DIR").unwrap_or_else(|_| String::from("data"));
+    let cache_dir = crate::runtime_cache::source_cache_directory();
     let client = CachedSourceClient::new(cache_dir, CurlSourceTransport)
         .with_online(consent == AnticipationConsent::Granted)
         .with_ttl_seconds(config.ttl_seconds);

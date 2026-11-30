@@ -79,6 +79,25 @@ array, the server returns an empty array, lists its pointer as a placeholder,
 and records the property name in the derivation's `no_evidence` array.
 An explicitly supplied empty JSON array is evidence.
 
+Quote fields copy a sentence or clause verbatim from the source. A string
+property can opt in through its name or description, using words such as
+*quote*, *citation*, *excerpt*, or *evidence*. For example, give a
+`Quote the sentence that mentions PostgreSQL.` instruction followed by
+`Resume: …`, or name the target in the field description. The same instruction
+also works in text mode. English and Russian are supported. Source labels
+include `Resume:`, `Text:`, `Passage:`, `Резюме:`, and `Текст:`.
+
+For an array of objects, give each item a string enum for the criterion and
+a quote field. Use `Criteria: go = Go experience; postgres = PostgreSQL experience.`
+or the Russian `Критерии:` label to define what the enum labels represent. If
+the prompt supplies no definitions, the enum labels themselves are the
+subjects. The server selects the first supporting source span for each
+supported criterion in enum order. It omits criteria with missing or
+conflicting support. Copied quotes and their criterion labels carry the
+`source_quote` rule. If no criteria have support, the array is empty and its
+property appears in both `formal_ai.placeholders` and the structured
+derivation's `no_evidence` list.
+
 To evaluate a criterion, supply a `Criterion:` and a `Resume:`, `Text:`, or
 `Evidence:` section in the prompt. Russian labels include `Критерий:`,
 `Резюме:`, and `Текст:`. The schema needs a property that accepts the enum
@@ -123,7 +142,7 @@ and the following metadata.
 ```
 
 Other rule names include `labeled_clause`, `arithmetic`, `location_clause`,
-`enum_label`, `sentiment_label`, `input_json`, and `solver_json`. Explicit
+`enum_label`, `sentiment_label`, `source_quote`, `input_json`, and `solver_json`. Explicit
 values such as `null` or `"unknown"` carry their derivation rule like other
 values.
 

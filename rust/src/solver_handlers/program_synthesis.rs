@@ -71,7 +71,7 @@ fn publisher_recurrence_specification(prompt: &str, route: Option<&str>) -> Opti
         .filter(|spec| spec.artifact_shape == ArtifactShape::Function && spec.language == "python")
 }
 
-fn synthesize(
+pub(crate) fn synthesize(
     prompt: &str,
     spec: CodingTaskSpec,
     log: &mut EventLog,

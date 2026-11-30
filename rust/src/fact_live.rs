@@ -38,8 +38,6 @@ const WIKIDATA_SOURCE: &str = "wikidata";
 ///
 /// A longer remainder is a sentence, not an entity name.
 const MAX_SUBJECT_WORDS: usize = 12;
-/// Environment override for the capture cache, shared with web search.
-const LIVE_FACT_CACHE_DIR_ENV: &str = "FORMAL_AI_SOURCE_CACHE_DIR";
 /// Punctuation that ends a clause, and with it a subject slot.
 const CLAUSE_BOUNDARIES: [char; 13] = [
     ',', ';', ':', '(', ')', '—', '!', '?', '，', '；', '：', '。', '？',
@@ -205,7 +203,7 @@ pub(crate) fn locate(text: &str, surface: &str) -> Option<usize> {
 
 /// Build a publisher client using the process capture cache.
 pub(crate) fn capture_client(offline: bool) -> CachedSourceClient<CurlSourceTransport> {
-    let directory = std::env::var(LIVE_FACT_CACHE_DIR_ENV).unwrap_or_else(|_| String::from("data"));
+    let directory = crate::runtime_cache::source_cache_directory();
     CachedSourceClient::new(&directory, CurlSourceTransport).with_online(!offline)
 }
 

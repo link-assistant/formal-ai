@@ -10,11 +10,13 @@ import { stableId } from './ids.mjs';
 import { isMap } from './protocol-values.mjs';
 import { thinkingStep } from './thinking.mjs';
 import { stringArrayEvidence, stringArrayItems } from './structured-array.mjs';
+import { quoteFields, requestedQuote } from './structured-quote.mjs';
 import { criterionVerdict } from './structured-verdict.mjs';
 import { portableValue, schemaIssue, schemaReference, validOutput } from './structured-schema.mjs';
 
 const JSON_OBJECT = { type: 'object' };
 const UNKNOWN = 'unknown';
+export const SOURCE_QUOTE_STEP = 'source_quote';
 
 export function structuredOutputRequested(format) {
   return format != null && format.type !== 'text';
@@ -136,17 +138,7 @@ function verdictProjection(schema, fields, source) {
   return { name: selected.name, value, trace: verdict.trace, conclusive: verdict.result !== null };
 }
 
-function recordVerdict(verdict, rules, placeholders) {
-  if (!verdict) return;
-  const pointer = fieldPointer('', verdict.name);
-  if (verdict.conclusive) rules.set(pointer, verdict.trace.rule);
-  else {
-    rules.delete(pointer);
-    placeholders.push(pointer);
-  }
-}
-
-function fillObject(schema, source, answer, number, supplied, suppliedRule, verdict) {
+function fillObject(schema, source, answer, number, supplied, suppliedRule, quotes, verdict) {
   const fields = objectFields(schema);
   const key = KEY.exec(source)?.[1];
   const result = new Map();
@@ -160,8 +152,10 @@ function fillObject(schema, source, answer, number, supplied, suppliedRule, verd
     }
     const resolved = schemaReference(schema, field?.$ref) ?? field;
     const description = fieldDescription(field, resolved);
-    const items = supplied ? undefined : stringArrayItems(resolved, schema);
-    const fieldEvidence = supplied ? (Object.hasOwn(supplied, name) ? evidence(supplied[name], suppliedRule) : undefined)
+    const quoted = quotes.values.has(name);
+    const items = supplied || quoted ? undefined : stringArrayItems(resolved, schema);
+    const fieldEvidence = quoted ? evidence(quotes.values.get(name), SOURCE_QUOTE_STEP)
+      : supplied ? (Object.hasOwn(supplied, name) ? evidence(supplied[name], suppliedRule) : undefined)
       : items ? evidence(stringArrayEvidence(source, name, description, items, normalizeKey), 'string_array')
         : evidenceFor(name, resolved, description, source, answer, number, key);
     let value = fieldEvidence?.value;
@@ -195,24 +189,32 @@ async function derive(ctx, schema, source, answer, supplied) {
   const observed = fromSolver ? formal : supplied;
   const suppliedRule = fromSolver ? 'solver_json' : 'input_json';
   const canReadText = !isMap(supplied) && Buffer.byteLength(source) <= 8192;
+  let quotes = { values: new Map(), missing: [] };
   let verdict;
-  if (canReadText) {
+  if (!isMap(supplied)) {
     await ensureNodeHost(ctx);
-    verdict = verdictProjection(schema, objectFields(schema), source);
-  }
-  if (satisfies(observed)) {
-    const value = verdict ? { ...observed, [verdict.name]: verdict.value } : observed;
-    if (verdict && !satisfies(value)) return undefined;
-    const rules = new Map();
-    const placeholders = [];
-    recordRules(rules, '', value, suppliedRule);
-    recordVerdict(verdict, rules, placeholders);
-    return { value, placeholders, rules: Object.fromEntries(rules), noEvidence: [], verdict };
+    const fields = objectFields(schema);
+    quotes = quoteFields(schema, fields, source, normalizeKey);
+    if (canReadText) verdict = verdictProjection(schema, fields, source);
   }
   let result;
-  if (isMap(observed)) {
-    result = fillObject(schema, '', '', undefined, observed, suppliedRule, verdict);
-  } else if (canReadText) {
+  if (satisfies(observed)) {
+    const merged = new Map(Object.entries(observed));
+    for (const [name, replacement] of quotes.values) {
+      if (replacement === undefined) merged.delete(name);
+      else merged.set(name, replacement);
+    }
+    if (verdict) merged.set(verdict.name, verdict.value);
+    const value = Object.fromEntries(merged);
+    if (satisfies(value)) {
+      const fieldRules = new Map([...merged.keys()].map(name =>
+        [name, quotes.values.has(name) ? SOURCE_QUOTE_STEP : suppliedRule]));
+      result = { value, fieldRules, placeholders: [], noEvidence: [] };
+    }
+  }
+  if (!result && isMap(observed)) {
+    result = fillObject(schema, '', '', undefined, observed, suppliedRule, quotes, verdict);
+  } else if (!result && canReadText) {
     const [sumPattern, arithmeticPattern] = cached('structured-output-arithmetic-patterns', () =>
       ['structured-output-sum-pattern', 'structured-output-arithmetic-pattern'].map(key =>
         new RegExp(agenticMessage(key, { number: NUMBER }), 'iu')));
@@ -222,24 +224,42 @@ async function derive(ctx, schema, source, answer, supplied) {
     if (expression && expression.length <= 80) {
       try { number = Number(realm().evaluateArithmetic(expression)); } catch { /* Underivable. */ }
     }
-    result = fillObject(schema, source, answer, number, undefined, undefined, verdict);
+    result = fillObject(schema, source, answer, number, undefined, undefined, quotes, verdict);
   }
   if (!result || !satisfies(result.value)) return undefined;
   const { value, placeholders, fieldRules, noEvidence } = result;
   const rules = new Map();
+  if (!Object.keys(value).length) recordRules(rules, '', value, suppliedRule);
   for (const [name, rule] of fieldRules) {
+    if (name === verdict?.name || quotes.missing.includes(name)) continue;
     const pointer = fieldPointer('', name);
     if (rule === 'string_array') rules.set(pointer, rule);
     else recordRules(rules, pointer, value[name], rule);
   }
-  recordVerdict(verdict, rules, placeholders);
+  for (const name of quotes.missing) {
+    noEvidence.push(name);
+    placeholders.push(fieldPointer('', name));
+  }
+  if (verdict) {
+    const pointer = fieldPointer('', verdict.name);
+    if (verdict.conclusive) rules.set(pointer, verdict.trace.rule);
+    else placeholders.push(pointer);
+  }
   placeholders.sort((left, right) => Buffer.compare(Buffer.from(left), Buffer.from(right)));
   return { value, placeholders, rules: Object.fromEntries(rules), noEvidence: noEvidence.sort(), verdict };
 }
 
 export async function structuredAnswerFromSource(ctx, format, chat, source) {
   const obligation = outputObligation(format, chat);
-  if (!obligation) return null;
+  if (!obligation) {
+    await ensureNodeHost(ctx);
+    const quote = requestedQuote(source, normalizeKey);
+    return quote === undefined ? null : {
+      intent: SOURCE_QUOTE_STEP, answer: quote, confidence: 1, evidence_links: [],
+      thinking_steps: [thinkingStep(0, SOURCE_QUOTE_STEP, quote, 'high', RECOMPOSE_BIND_KIND)],
+      links_notation: '',
+    };
+  }
   const supplied = parsed(source);
   const derived = obligation.schema && await derive(ctx, obligation.schema, source, '', supplied);
   const value = derived?.value;

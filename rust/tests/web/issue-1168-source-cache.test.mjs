@@ -21,6 +21,9 @@ import { sha256Hex } from '../../../js/agentic/crate/source_fetch.mjs';
 import {
   baselineVersionSet, forGeneration, provenanceNote, recordVersionSet, resolveVersionSet,
 } from '../../../js/agentic/crate/version_resolution.mjs';
+// Issue #1654 regressions live under ./issue-1654/ so the pinned issue-1580
+// web test inventory keeps its owners (imported here, not scheduled alone).
+import './issue-1654/source-cache-degradation.test.mjs';
 
 const RELEASES = [
   ['actions/checkout', 'v7.0.1', '3d3c42e5aac5ba805825da76410c181273ba90b1'],

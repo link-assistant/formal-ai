@@ -224,14 +224,17 @@ fn oversized_replies_split_into_limited_parts_lose_nothing() {
     use crate::telegram::split_telegram_reply_parts;
 
     let short = String::from("Hi, how may I help you?");
-    assert_eq!(split_telegram_reply_parts(&short), vec![short.clone()]);
+    assert_eq!(
+        split_telegram_reply_parts(&short, 4096),
+        vec![short.clone()]
+    );
 
     let mut wrapped = String::new();
     for index in 0..1_500 {
         wrapped.push_str(&format!("line {index:05} of the program\n"));
     }
     assert!(wrapped.len() > 4096);
-    let parts = split_telegram_reply_parts(&wrapped);
+    let parts = split_telegram_reply_parts(&wrapped, 4096);
     assert!(
         parts.len() > 1,
         "a {len}-byte reply must split",
@@ -248,7 +251,7 @@ fn oversized_replies_split_into_limited_parts_lose_nothing() {
     assert_eq!(rejoined, wrapped, "splitting loses no bytes");
 
     let one_line = "x".repeat(10_000);
-    let parts = split_telegram_reply_parts(&one_line);
+    let parts = split_telegram_reply_parts(&one_line, 4096);
     assert_eq!(parts.len(), 3, "a newline-free reply hard-splits");
     for part in &parts {
         assert!(part.len() <= 4096);

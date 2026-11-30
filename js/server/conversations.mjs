@@ -116,6 +116,9 @@ function exchangeRecord(record) {
   const responseBody = requireType(record, 'response_body', isOptionalString);
   if (requestBody !== undefined && requestBody !== null) out.request_body = requestBody;
   if (responseBody !== undefined && responseBody !== null) out.response_body = responseBody;
+  // Issue #1654: the server diagnostics this request emitted, when any.
+  const diagnostics = requireType(record, 'diagnostics', (value) => value === undefined || Array.isArray(value));
+  if (diagnostics?.length > 0) out.diagnostics = diagnostics;
   return out;
 }
 

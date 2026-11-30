@@ -786,6 +786,72 @@ function normalizeTrainMeetingProblem(text) {
   };
 }
 
+function allocationCue(words, meaning) {
+  let match = null;
+  for (const cue of wordsForMeaning(meaning)) {
+    const parts = cue.split(/\s+/u);
+    const start = words.findIndex((_, index) => parts.every((part, offset) => words[index + offset] === part));
+    const end = start + parts.length;
+    if (start >= 0 && (!match || start < match.start || (start === match.start && end > match.end))) {
+      match = {start, end};
+    }
+  }
+  return match;
+}
+
+function allocationAmounts(words, unit) {
+  return words.flatMap((word, index) => {
+    if (words[index + 1] !== unit) return [];
+    const value = parseWordProblemInteger(word);
+    return Number.isSafeInteger(value) ? [[index, value]] : [];
+  });
+}
+
+function allocationBalanceExpression(text) {
+  const sentences = splitSentences(text.toLowerCase()).map((sentence) => sentence
+    .split(/\s+/u).map((word) => word.replace(/^[,.;:?!()]+|[,.;:?!()]+$/gu, ""))
+    .filter(Boolean));
+  const question = sentences.at(-1) || [];
+  const facts = sentences.slice(0, -1);
+  const quantity = allocationCue(question, "word_problem_question");
+  if (!quantity || !allocationCue(question, "allocation-balance")) return null;
+  const unit = question[quantity.end];
+  if (!unit || !/^\p{L}+$/u.test(unit)) return null;
+
+  const distributors = facts.flatMap((clause, index) => {
+    const cue = allocationCue(clause, "allocation-distributor");
+    return cue ? [[index, cue]] : [];
+  });
+  if (distributors.length !== 1) return null;
+  const [[rateClauseIndex, distributor]] = distributors;
+  const rateClause = facts[rateClauseIndex];
+  const rates = allocationAmounts(rateClause, unit);
+  if (rates.length !== 1) return null;
+  const [rateIndex, rate] = rates[0];
+  if (rateIndex <= distributor.end || rate <= 0) return null;
+  if (!allocationCue(rateClause.slice(0, distributor.start), "allocation-outflow") ||
+      allocationCue(rateClause.slice(0, rateIndex), "allocation-negation")) return null;
+  const entity = rateClause[rateIndex - 1];
+  if (entity === unit || !/^\p{L}+$/u.test(entity)) return null;
+  const counts = sentences.flatMap((clause) => allocationAmounts(clause, entity));
+  if (counts.length !== 1) return null;
+  const count = counts[0][1];
+  let allocated = 0;
+  for (const [index, clause] of facts.entries()) {
+    if (index === rateClauseIndex) continue;
+    const amounts = allocationAmounts(clause, unit);
+    if (!amounts.length) continue;
+    const [[position, amount]] = amounts;
+    const action = clause.slice(0, position);
+    if (amount <= 0 || amounts.length !== 1 || !allocationCue(action, "allocation-outflow") ||
+        allocationCue(action, "allocation-negation")) return null;
+    allocated += amount;
+  }
+  const total = rate * count;
+  if (count <= 0 || !Number.isSafeInteger(total) || allocated === 0 || allocated > total) return null;
+  return `${rate} * ${count} - ${allocated}`;
+}
+
 // Rewrite a natural-language "word problem" into a calculator expression, or
 // return null when no rewrite applies so callers fall through unchanged.
 function normalizeWordProblemDetailed(expression) {
@@ -795,6 +861,8 @@ function normalizeWordProblemDetailed(expression) {
   if (boxProblem) return boxProblem;
   const trainMeetingProblem = normalizeTrainMeetingProblem(trimmed);
   if (trainMeetingProblem) return trainMeetingProblem;
+  const allocation = allocationBalanceExpression(trimmed);
+  if (allocation) return { expression: allocation, reasoningSteps: [], resultLabel: "" };
   // Keep only sentence fragments that carry arithmetic content, dropping pure
   // instruction clauses such as "Show me the code and the final result".
   const arithmetic = splitSentences(trimmed).filter(

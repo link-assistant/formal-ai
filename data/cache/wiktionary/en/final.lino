@@ -1,0 +1,46 @@
+entry
+  license
+    name "CC BY-SA 3.0"
+    url "https://creativecommons.org/licenses/by-sa/3.0"
+  meanings
+    entry
+      definitions
+        entry
+          definition "A final examination; a test or examination given at the end of a term or class; the test that concludes a class."
+        entry
+          definition "The last round, game or match in a contest, after which the winner is determined."
+        entry
+          definition "A contest that narrows a field of contestants (finalists) to ranked positions, usually in numbered places (1st place/prize, 2nd place/prize, etc.) or a winner and numbered runners-up (1st runner-up, etc.)."
+        entry
+          definition "The final part of a syllable, the combination of medial and rime in phonetics and phonology."
+        entry
+          definition "The tonic or keynote of a Gregorian mode, and hence the final note of any conventional melody played in that mode."
+      partOfSpeech noun
+    entry
+      antonyms (early first initial)
+      definitions
+        entry
+          definition "Last; ultimate."
+          example "final solution;   the final day of a school term"
+        entry
+          definition "Conclusive; decisive."
+          example "a final judgment;   the battle of Waterloo brought the contest to a final issue"
+        entry
+          definition "Respecting an end or object to be gained; respecting the purpose or ultimate end in view."
+        entry
+          definition "(grammar) Expressing purpose; as in the term final clause."
+        entry
+          definition "Word-final, occurring at the end of a word."
+      partOfSpeech adjective
+      synonyms (dernier endly terminal)
+  phonetic "/ˈfaɪ.nəl/"
+  phonetics
+    entry
+      audio "https://api.dictionaryapi.dev/media/pronunciations/en/final-us.mp3"
+      license
+        name "BY-SA 3.0"
+        url "https://creativecommons.org/licenses/by-sa/3.0"
+      sourceUrl "https://commons.wikimedia.org/w/index.php?curid=1669308"
+      text "/ˈfaɪ.nəl/"
+  sourceUrls ("https://en.wiktionary.org/wiki/final")
+  word final

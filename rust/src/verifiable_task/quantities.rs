@@ -357,7 +357,7 @@ fn starts_with_surface(text: &str, surface: &str) -> bool {
             .is_none_or(|character| !character.is_alphanumeric() || is_unspaced_script(character))
 }
 
-fn list_separators(list: &str, language: &str) -> Vec<(usize, usize)> {
+pub(crate) fn list_separators(list: &str, language: &str) -> Vec<(usize, usize)> {
     let lowered = list.to_lowercase();
     let mut out = list
         .char_indices()

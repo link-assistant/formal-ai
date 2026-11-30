@@ -5,6 +5,18 @@ seed-metadata-gaps
   missing "precondition,effect,unit,example"
   gap seed-metadata-gap-4ed3b205edbedc0c
     record "addition"
+  gap seed-metadata-gap-119db8a11fa9fe13
+    record "allocation-balance"
+    missing "role,precondition,effect,unit,example"
+  gap seed-metadata-gap-19dd9fdfe9eccfee
+    record "allocation-distributor"
+    missing "role,precondition,effect,unit,example"
+  gap seed-metadata-gap-e8af615ca9c52422
+    record "allocation-negation"
+    missing "role,precondition,effect,unit,example"
+  gap seed-metadata-gap-222d30dfe295ca73
+    record "allocation-outflow"
+    missing "role,precondition,effect,unit,example"
   gap seed-metadata-gap-b26e6b70ce1d53ae
     record "arithmetic_operation"
   gap seed-metadata-gap-06b790283415001c

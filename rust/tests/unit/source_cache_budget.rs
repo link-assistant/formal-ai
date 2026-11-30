@@ -92,11 +92,10 @@ fn full_entry_budget_refuses_additional_capture_without_eviction() {
         .unwrap();
     }
     let url = "https://budget.invalid/full";
-    let error = client(&directory).fetch(url).unwrap_err();
-    assert!(
-        error.to_string().contains("source_cache_budget_exceeded"),
-        "{error}"
-    );
+    // Issue #1654: a full cache refuses the write but never discards the page.
+    let live = client(&directory).fetch(url).unwrap();
+    assert!(!live.cached());
+    assert_eq!(live.bytes(), b"retained exact source");
     assert!(!directory.root().join(format!("{}.meta", key(url))).exists());
     assert_eq!(fs::read_dir(directory.root()).unwrap().count(), limit + 1);
     assert_eq!(
@@ -111,10 +110,15 @@ fn existing_shared_lock_is_a_single_immediate_refusal() {
     let lock = directory.root().join(".source-cache-write.lock");
     fs::write(&lock, b"another writer").unwrap();
     let started = Instant::now();
+    let live = client(&directory)
+        .fetch("https://budget.invalid/locked")
+        .unwrap();
+    assert!(!live.cached());
     assert!(
-        client(&directory)
-            .fetch("https://budget.invalid/locked")
-            .is_err()
+        !directory
+            .root()
+            .join(format!("{}.meta", key("https://budget.invalid/locked")))
+            .exists()
     );
     assert!(started.elapsed() < Duration::from_secs(2));
     assert_eq!(fs::read(lock).unwrap(), b"another writer");
@@ -166,11 +170,10 @@ fn symlinked_root_does_not_create_objects_in_external_directory() {
     fs::create_dir(&external).unwrap();
     fs::write(external.join("keep"), b"keep").unwrap();
     symlink(&external, directory.root()).unwrap();
-    assert!(
-        client(&directory)
-            .fetch("https://budget.invalid/symlink")
-            .is_err()
-    );
+    let live = client(&directory)
+        .fetch("https://budget.invalid/symlink")
+        .unwrap();
+    assert!(!live.cached());
     assert_eq!(fs::read_dir(&external).unwrap().count(), 1);
     assert!(!external.join("objects").exists());
 }

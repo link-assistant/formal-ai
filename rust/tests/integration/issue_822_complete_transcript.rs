@@ -43,6 +43,7 @@ fn exchange(
             response_body.as_bytes(),
             true,
         ),
+        diagnostics: Vec::new(),
     }
 }
 
@@ -187,6 +188,7 @@ fn export_reconstructs_the_final_streamed_assistant_message() {
             stream.as_bytes(),
             true,
         ),
+        diagnostics: Vec::new(),
     };
     write_exchanges(&directory, &[record]);
 

@@ -16,6 +16,9 @@
 # the numeric_list_result and number_primality families) and the synthesis
 # response intents (meta_explanation_why, the how_it_works follow-ups,
 # network_snapshot, source_refresh) the bulk-fixes batch moved into seed data.
+#
+# The issue #1654 records define the agentic report intents added for
+# single-choice question tools, sandbox escalation and localized outcomes.
 
 meanings
   statistics
@@ -763,3 +766,91 @@ meanings
     unit "not applicable"
     example "opening dates retrieved from a publisher's claims"
     grounding "data/seed/multilingual-responses-entities.lino"
+  agentic-report-command-missing
+    defined-by answer
+    role localized_response_template
+    precondition "a report command failed because the formal-ai executable is absent where the client runs commands"
+    effect "tell the user to install Formal AI where the client runs commands and report again"
+    unit "not applicable"
+    example "The formal-ai command is not installed where the client runs commands."
+    grounding "data/seed/multilingual-responses.lino"
+  agentic-report-created-with-url
+    defined-by answer
+    role localized_response_template
+    precondition "the report flow created a GitHub issue and observed its URL"
+    effect "state that the issue was created and link it"
+    unit "not applicable"
+    example "GitHub issue created: https://github.com/link-assistant/formal-ai/issues/1"
+    grounding "data/seed/multilingual-responses.lino"
+  agentic-report-destinations-failed
+    defined-by answer
+    role localized_response_template
+    precondition "one or more report destinations other than the GitHub issue failed"
+    effect "state which selected destinations failed before the readable failure lines"
+    unit "not applicable"
+    example "Some report destinations failed."
+    grounding "data/seed/multilingual-responses.lino"
+  agentic-report-escalation-justification
+    defined-by answer
+    role localized_response_template
+    precondition "a report command runs in a client sandbox that asks before network or log-directory writes"
+    effect "justify the sandbox escalation the report command requests"
+    unit "not applicable"
+    example "Send the requested report: it needs network access and writes to the Formal AI log directory."
+    grounding "data/seed/multilingual-responses.lino"
+  web-research-source-label
+    defined-by answer
+    role localized_response_template
+    precondition "a web research answer cites the page it was read from"
+    effect "label the cited page in the dialog language"
+    unit "not applicable"
+    example "Source"
+    grounding "data/seed/multilingual-responses-web.lino"
+  agentic-report-failed
+    defined-by answer
+    role localized_response_template
+    precondition "the report flow could not create the GitHub issue"
+    effect "state that the GitHub issue was not created before the readable failure lines"
+    unit "not applicable"
+    example "Could not create the GitHub issue."
+    grounding "data/seed/multilingual-responses.lino"
+  agentic-report-no-receipt
+    defined-by answer
+    role localized_response_template
+    precondition "a report command finished without printing a receipt or path"
+    effect "state that the command ran but returned no receipt"
+    unit "not applicable"
+    example "The report command finished without a receipt."
+    grounding "data/seed/multilingual-responses.lino"
+  agentic-report-sandbox-blocked
+    defined-by answer
+    role localized_response_template
+    precondition "a report command failed with a sandbox permission error"
+    effect "tell the user to allow the command outside the sandbox and report again"
+    unit "not applicable"
+    example "The client sandbox blocked this action."
+    grounding "data/seed/multilingual-responses.lino"
+  agentic-report-target-labels
+    defined-by answer
+    role localized_response_template
+    precondition "a report failure line names the destination it belongs to"
+    effect "label each failure line with the localized destination name"
+    unit "not applicable"
+    example "harness log export"
+    grounding "data/seed/multilingual-responses.lino"
+  agentic-report-target-preset-question
+    defined-by answer
+    role localized_response_template
+    precondition "the client question tool accepts only one choice of at most three options"
+    effect "ask for one report preset instead of several destinations"
+    unit "not applicable"
+    example "What would you like to report? Choose one option."
+    grounding "data/seed/multilingual-responses.lino"
+  agentic-report-target-presets
+    defined-by answer
+    role localized_response_template
+    precondition "the client question tool accepts only one choice of at most three options"
+    effect "offer report presets whose labels name the original destinations, recommended first"
+    unit "not applicable"
+    example "GitHub issue (recommended)"
+    grounding "data/seed/multilingual-responses.lino"

@@ -77,7 +77,11 @@ fn catalog_execution_recipe_does_not_depend_on_rendered_command_labels() {
 
 #[test]
 fn every_catalog_language_projects_its_structured_execution_metadata() {
-    let solver = solver();
+    let solver = UniversalSolver::new(SolverConfig {
+        agent_mode: true,
+        offline: true,
+        ..SolverConfig::default()
+    });
     let languages = [
         (
             "Rust",
@@ -117,8 +121,8 @@ fn every_catalog_language_projects_its_structured_execution_metadata() {
         (
             "Java",
             "java",
-            "HelloWorldApp.java",
-            &["javac HelloWorldApp.java", "java HelloWorldApp"][..],
+            "Main.java",
+            &["javac Main.java", "java Main"][..],
         ),
         (
             "C#",

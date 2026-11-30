@@ -115,9 +115,11 @@ first:
   will be blocked from merging"
   ([workflow syntax](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions)).
   Docs-only pull requests would then wait forever.
-- external-benchmarks.yml pushes its weekly ledger straight to main
-  (`scripts/push-to-shared-branch.sh`), so the ruleset needs a bypass actor
-  or that push must become a pull request.
+- The weekly benchmark ledger originally went straight to main using
+  `GITHUB_TOKEN`. The benchmark publisher now opens a checked pull request.
+  Verify that scheduled publication and migrate the staged release's direct
+  version commit before enabling the reported ruleset with its empty bypass
+  list.
 
 `scripts/check-required-status-checks.mjs` runs weekly on main in
 `job-headroom.yml` and fails with the full `gh api -X POST …/rulesets`

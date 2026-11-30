@@ -322,6 +322,12 @@ fn append_anthropic_blocks(
 /// Translate an Anthropic tool definition (`{name, description, input_schema}`)
 /// into the OpenAI nested function-tool shape the planner reads.
 fn anthropic_tool_to_openai(tool: &Value) -> Value {
+    // Issue #1654: a server tool (`web_search_20250305`) is run by the
+    // gateway, never by the client, so it keeps its hosted type through the
+    // translation.
+    if crate::protocol_policy::is_hosted_tool_definition(tool, "web_search") {
+        return tool.clone();
+    }
     let mut function = serde_json::Map::new();
     if let Some(name) = tool.get("name") {
         function.insert(String::from("name"), name.clone());
@@ -444,6 +450,22 @@ fn anthropic_message_from_chat_completion(
             })
         ),
     }
+}
+
+/// Whether a raw request body is Claude Code's auto-mode classifier envelope.
+///
+/// The security monitor's verdict is not a turn of the user's dialog: issue
+/// #1654 reports showed its `<transcript>` as a user turn and `<block>no` as
+/// the agent's answer. The dialog recorder keeps such an exchange in the
+/// transport trace and leaves it out of the conversation record.
+#[must_use]
+pub fn is_auto_mode_classifier_body(body: &str) -> bool {
+    serde_json::from_str::<Value>(body)
+        .ok()
+        .and_then(|request| request.get("system").map(anthropic_content_to_text))
+        .is_some_and(|system| {
+            auto_mode_classifier::classifier_policy().is_classifier_prompt(&system)
+        })
 }
 
 /// Answer a Claude Code auto-mode classifier request directly (issue #1632).

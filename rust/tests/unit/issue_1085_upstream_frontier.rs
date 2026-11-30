@@ -239,7 +239,7 @@ fn the_committed_upstream_frontier_is_registered_and_replayable() {
 }
 
 #[test]
-fn the_scheduled_workflow_rewrites_and_commits_the_frontier() {
+fn the_scheduled_workflow_proposes_the_rewritten_frontier() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("the repository root sits one level above the crate");
@@ -250,10 +250,12 @@ fn the_scheduled_workflow_rewrites_and_commits_the_frontier() {
     );
     assert!(
         workflow.contains(
-            "git add data/benchmarks/external-results.lino 'data/meta/learning-frontier-upstream-benchmarks*.lino'"
+            "git add -A -- data/benchmarks/external-results.lino ':(glob)data/meta/learning-frontier-upstream-benchmarks*.lino'"
         ),
-        "the scheduled commit covers the base page and every `-partN` continuation"
+        "the proposal covers the base page and every `-partN` continuation"
     );
+    assert!(workflow.contains("name: external-benchmark-ledger-patch"));
+    assert!(workflow.contains("peter-evans/create-pull-request@"));
 }
 
 // The 1500-line data cap (issue #960) covers every committed LiNo file, and

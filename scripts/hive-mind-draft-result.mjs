@@ -35,7 +35,7 @@ export function usefulDraftChanges(files) {
       && (file.changes>0 || ['added','removed','renamed','copied'].includes(file.status));
   }).map(file=>file.filename);
 }
-/** Complete bounded diff and stable identity: metadata-only PRs never fan out dozens of CI jobs. */
+/** Check candidate eligibility using a complete, bounded diff and stable identity. */
 export function inspectAttemptDraft(gh, repository, selected) {
   const endpoint='repos/'+repository+'/pulls/'+selected.number;
   const before=JSON.parse(gh(['api',endpoint]));
@@ -76,6 +76,7 @@ export function main(env = process.env) {
       result={schema:'formal-ai-draft-selection/v1',eligibleForChecks:false,taskVerified:false,disposition:'gap-unavailable-complete-diff'};
     }
     if(env.FORMAL_AI_DRAFT_LOG_DIR)writeFileSync(env.FORMAL_AI_DRAFT_LOG_DIR+'/draft-selection.json',JSON.stringify(result,null,2)+'\n',{flag:'wx'});
+    appendFileSync(env.GITHUB_OUTPUT,'selection_outcome='+result.disposition+'\n');
     if(result.eligibleForChecks)appendFileSync(env.GITHUB_OUTPUT,'pull_request_number='+result.pullRequest+'\n');
     else {console.log('No verified useful candidate: '+result.disposition+'. Checks were not dispatched.');process.exitCode=1;}
   } else if (process.argv.includes('--occupied')) {

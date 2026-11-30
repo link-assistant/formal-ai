@@ -191,6 +191,20 @@ impl FetchError {
             } | Self::OfflineCacheMiss(_)
         )
     }
+
+    /// The kind of failure, without the URL. Issue #1654: a search URL carries
+    /// the user's query, so diagnostics name the kind and keep the message
+    /// behind the payload custody opt-in.
+    #[must_use]
+    pub const fn kind(&self) -> &'static str {
+        match self {
+            Self::InvalidUrl(_) => "invalid_url",
+            Self::OfflineCacheMiss(_) => "offline_cache_miss",
+            Self::Transport(_) => "transport",
+            Self::Cache(_) => "cache",
+            Self::HttpStatus { .. } => "http_status",
+        }
+    }
 }
 
 impl Display for FetchError {
@@ -369,7 +383,23 @@ impl<T: SourceTransport> CachedSourceClient<T> {
             cached: false,
             bytes,
         };
-        write_capture(&capture, &cache_root, &metadata_path)?;
+        // Issue #1654: a read-only or over-budget cache must not discard a page
+        // that was already fetched. The failure is logged and the live capture
+        // is still returned, so the answer keeps its evidence.
+        if let Err(error) = write_capture(&capture, &cache_root, &metadata_path) {
+            let message = error.to_string();
+            // The per-capture size bound protects the answer itself, not the
+            // disk, so an oversized body stays a refusal.
+            if cache_budget::refuses_capture(&message) {
+                return Err(error);
+            }
+            crate::dialog_log::structured_log::event(
+                "warn",
+                "source_fetch",
+                || "source_fetch.cache_write_failed".to_owned(),
+                || serde_json::json!({"url": crate::dialog_log::structured_log::private_text(url), "cache_root": cache_root, "error": message}),
+            );
+        }
         Ok(capture)
     }
 

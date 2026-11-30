@@ -251,15 +251,14 @@ fn opencode_report_selection_runs_one_command_per_destination() {
     assert!(!github.contains("tail -c"), "{github}");
     assert!(!github.contains("curl"), "{github}");
 
-    // Every command the script runs is verified to exist first (#839, §5).
-    for command in [&harness, &server] {
-        assert!(command.starts_with("set -eu\n"), "{command}");
-        assert!(
-            command.contains("command -v formal-ai >/dev/null 2>&1 ||"),
-            "{command}"
-        );
+    // Issue #1654: every destination is one readable `formal-ai` command; a
+    // missing CLI is named by the shell itself and narrated from its receipt.
+    for command in [&harness, &server, &github] {
+        assert!(command.starts_with("formal-ai "), "{command}");
+        assert_eq!(command.lines().count(), 1, "{command}");
+        assert!(!command.contains("set -eu"), "{command}");
+        assert!(!command.contains("command -v"), "{command}");
     }
-    assert!(!github.contains("set -eu"), "{github}");
 }
 
 /// The real session, not a hash of the first sentence.

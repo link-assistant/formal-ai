@@ -43,12 +43,11 @@ pub fn try_how_to_procedure(
     if crate::legality_warning::assess(prompt, normalized).is_some() {
         return None;
     }
+    if internet_access_help_requested(prompt) {
+        return None;
+    }
     if let Some(answer) = practical_help::cached(prompt, normalized, log) {
         return Some(answer);
-    }
-    // Permission controls belong to capability guidance, before general how-to.
-    if internet_access_help_requested(prompt, normalized) {
-        return None;
     }
     let task = extract_procedural_how_to_task(normalized)?;
     for correction in &task.corrections {
@@ -58,13 +57,9 @@ pub fn try_how_to_procedure(
         );
     }
     let is_install_procedure = task.action == "install";
-    let fallback_query = how_policy(
-        "procedural_how_to",
-        "fallback-query",
-        &[("task", &task.task)],
-    );
-    let search_query = procedural_search_query(&task);
     let language = detect_language(prompt).slug();
+    let fallback_query = procedural_fallback_query(&task.task, language);
+    let search_query = procedural_search_query(&task, language);
     let wiki = seed::source_record("wikihow");
     let source_language = wiki
         .as_ref()
@@ -167,13 +162,10 @@ pub(super) fn procedural_index_queries(normalized: &str) -> Vec<String> {
     let Some(task) = extract_procedural_how_to_task(normalized) else {
         return Vec::new();
     };
-    let mut queries = vec![procedural_search_query(&task)];
+    let language = detect_language(normalized).slug();
+    let mut queries = vec![procedural_search_query(&task, language)];
     if task.action == "install" {
-        queries.push(how_policy(
-            "procedural_how_to",
-            "fallback-query",
-            &[("task", &task.task)],
-        ));
+        queries.push(procedural_fallback_query(&task.task, language));
     }
     queries
 }
@@ -638,7 +630,7 @@ fn extract_elided_procedural_how_to_task(clean_prompt: &str) -> Option<Procedura
     None
 }
 
-fn procedural_search_query(task: &ProceduralHowToTask) -> String {
+fn procedural_search_query(task: &ProceduralHowToTask, language: &str) -> String {
     if task.action == "install" {
         let target = if task.object.is_empty() {
             task.task.as_str()
@@ -647,11 +639,15 @@ fn procedural_search_query(task: &ProceduralHowToTask) -> String {
         };
         return how_policy("procedural_how_to", "install-query", &[("target", target)]);
     }
-    how_policy(
-        "procedural_how_to",
-        "fallback-query",
-        &[("task", &task.task)],
-    )
+    procedural_fallback_query(&task.task, language)
+}
+
+/// "how to {task}" in the dialog's language (issue #1654), else the default wording.
+fn procedural_fallback_query(task: &str, language: &str) -> String {
+    let policy = |key: &str| crate::rule_interpreter::handler_policy("procedural_how_to", key);
+    let template =
+        policy(&format!("fallback-query-{language}")).or_else(|| policy("fallback-query"));
+    seed::fill_template_once(&template.unwrap_or_default(), &[("task", task)])
 }
 
 fn split_known_procedural_action_object(task: &str) -> Option<(String, String)> {
@@ -817,12 +813,13 @@ fn extract_topic_from_prior_reply(reply: &str) -> Option<String> {
 }
 
 /// A permission phrase embedded in a translation or code task is not a grant.
-pub(crate) fn internet_access_help_requested(prompt: &str, normalized: &str) -> bool {
+pub(crate) fn internet_access_help_requested(prompt: &str) -> bool {
     if prompt.trim_start().chars().next().is_some_and(|character| {
         matches!(character, '"' | '\'' | '«' | '“' | '‘') || character == '\u{0060}'
     }) {
         return false;
     }
+    let normalized = normalize_prompt(prompt);
     seed::lexicon()
         .words_for_role("internet-access-help")
         .iter()

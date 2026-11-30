@@ -1,0 +1,94 @@
+[
+  {
+    "word": "consumed",
+    "phonetics": [],
+    "meanings": [
+      {
+        "partOfSpeech": "verb",
+        "definitions": [
+          {
+            "definition": "To use up.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "The power plant consumes 30 tons of coal per hour."
+          },
+          {
+            "definition": "To eat.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "Baby birds consume their own weight in food each day."
+          },
+          {
+            "definition": "To completely occupy the thoughts or attention of.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "Desire consumed him."
+          },
+          {
+            "definition": "To destroy completely.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "The building was consumed by fire."
+          },
+          {
+            "definition": "To waste away slowly.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To trade money for good or services as an individual.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "If you consume this product while in Japan, you may be subject to consumption tax."
+          },
+          {
+            "definition": "To absorb information, especially through the mass media.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "The Internet has changed the way we consume news."
+          }
+        ],
+        "synonyms": [
+          "annihilate",
+          "destroy",
+          "devastate",
+          "eliminate",
+          "obliterate",
+          "raze",
+          "wipe out",
+          "devour",
+          "eat",
+          "swallow",
+          "occupy",
+          "overcome",
+          "take over",
+          "burn",
+          "use",
+          "use up"
+        ],
+        "antonyms": []
+      },
+      {
+        "partOfSpeech": "adjective",
+        "definitions": [
+          {
+            "definition": "Construed with with Full of, exuding (also figuratively).",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "She was consumed with hatred."
+          }
+        ],
+        "synonyms": [],
+        "antonyms": []
+      }
+    ],
+    "license": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "sourceUrls": [
+      "https://en.wiktionary.org/wiki/consume",
+      "https://en.wiktionary.org/wiki/consumed"
+    ]
+  }
+]

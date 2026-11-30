@@ -9,3 +9,19 @@ mod network_download_retry;
 // shards, so a new handler source reached `main` before the pin moved.
 #[path = "minimal_core_and_seed_metadata.rs"]
 mod minimal_core_and_seed_metadata;
+
+// Main run 46162543643 first exercised these offline routing and seed cases.
+#[path = "seed/issue_1085_rule_interpreter.rs"]
+mod issue_1085_rule_interpreter;
+#[path = "agentic-coding/issue_1558_reference_resolution.rs"]
+mod issue_1558_reference_resolution;
+#[path = "agentic-coding/issue_1562_cited_programs.rs"]
+mod issue_1562_cited_programs;
+#[path = "issue_1582_permissions.rs"]
+mod issue_1582_permissions;
+#[path = "agentic-coding/issue_716_agentic_execution.rs"]
+mod issue_716_agentic_execution;
+#[path = "agentic-coding/issue_716_execution_learning.rs"]
+mod issue_716_execution_learning;
+#[path = "issue_918_handler_rules_batch.rs"]
+mod issue_918_handler_rules_batch;

@@ -818,10 +818,9 @@ async function tryWikipediaLookup(prompt, language, preferences) {
       evidence,
     };
   }
-  const bodyLines = [
-    `${summary.title}: ${summary.extract}\n\n` +
-      `Source: [${humanUrl}](${summary.url}) (wikipedia).`,
-  ];
+  // Issue #1654: cite in the dialog language; close the gap MediaWiki leaves where it drops a parenthetical ("кенгуру , —").
+  const extract = String(summary.extract || "").replace(/\s+([,.;:!?，。；：！？、])/gu, "$1");
+  const bodyLines = [`${summary.title}: ${extract}\n\n${crateModule("crate/seed.mjs").localizedResponse("web-research-source-label", language)}: [${humanUrl}](${summary.url}) (wikipedia).`];
   if (isClosestMatch) {
     bodyLines.push(closestMatchNote(summary, language));
     evidence.push("ambiguity:guess");
