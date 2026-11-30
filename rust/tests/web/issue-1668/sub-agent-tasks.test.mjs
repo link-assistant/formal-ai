@@ -170,7 +170,10 @@ describe('issue #1668 sub-agent tasks', () => {
     // Content a content noun or a qualifier introduces is still stored as stated.
     for (const [task, content] of [
       ['Create a file notes.md with the text a function sum that returns a sum.', 'a function sum that returns a sum.'],
-      ['Create hello.txt with hello world', 'hello world']]) {
+      ['Create hello.txt with hello world', 'hello world'],
+      // A quoted payload is stored even when it starts with a code construct.
+      ["Write 'function f() {}' to f.js", 'function f() {}'],
+      ['Создай файл notes.md с текстом «функцией sum»', 'функцией sum']]) {
       assert.equal(composeGeneralChangePlan(task)?.content, content, task);
     }
   });

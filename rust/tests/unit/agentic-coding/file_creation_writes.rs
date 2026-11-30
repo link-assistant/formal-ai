@@ -241,6 +241,9 @@ fn a_described_function_is_no_literal_file_content() {
             "a function sum that returns a sum.",
         ),
         ("Create hello.txt with hello world", "hello world"),
+        // A quoted payload is the text to store, even when it starts with a
+        // code construct (PR #1188 dogfood).
+        ("Write 'function f() {}' to f.js", "function f() {}"),
     ] {
         let plan = compose_general_change_plan(prompt).expect("literal plan");
         assert_eq!(plan.content, content, "{prompt}");

@@ -215,7 +215,7 @@ fn marker_payload_start(request: &str, toks: &[Token<'_>], lead_end: usize) -> u
 /// construct ("a function sum that returns the sum of a and b") describes code
 /// still to be written, not the bytes to store; "with the text a function …"
 /// still stores it (issue #1668). Mirrors `describesCodeConstruct`.
-fn describes_code_construct(content: &str) -> bool {
+fn describes_code_construct(raw: &str) -> bool {
     let fillers = bare_surfaces(seed::ROLE_REQUEST_FUNCTION_WORD);
     // A requested artifact noun, or a program kind other than script/code
     // ("with the code ABC123" can be literal text); the general kinds carry
@@ -227,12 +227,26 @@ fn describes_code_construct(content: &str) -> bool {
             .into_iter()
             .filter(|surface| !script_or_code.contains(surface)),
     );
-    content
-        .to_lowercase()
-        .split_whitespace()
-        .map(|word| word.trim_matches(|character: char| !character.is_alphanumeric()))
-        .find(|word| !word.is_empty() && !fillers.iter().any(|filler| filler == word))
-        .is_some_and(|first| constructs.iter().any(|construct| construct == first))
+    let quoted = crate::normal_markov::quoted_segment_spans(raw);
+    for word in raw.split_whitespace() {
+        let lowered = word.to_lowercase();
+        let bare = lowered.trim_matches(|character: char| !character.is_alphanumeric());
+        if bare.is_empty() || fillers.iter().any(|filler| filler == bare) {
+            continue;
+        }
+        // A quoted payload ("Write 'function f() {}' to f.js") is the text to
+        // store. `word` is a subslice of `raw`, so the pointer difference is
+        // its byte offset.
+        let at = word.as_ptr() as usize - raw.as_ptr() as usize;
+        if quoted
+            .iter()
+            .any(|segment| segment.start <= at && at < segment.end)
+        {
+            return false;
+        }
+        return constructs.iter().any(|construct| construct == bare);
+    }
+    false
 }
 
 fn parse_write_request_bound(
@@ -361,7 +375,7 @@ fn parse_write_request_bound(
     // what it says (issue #1066).
     if is_non_referential_content(&content)
         || names_deferred_work_product(&content)
-        || describes_code_construct(&content)
+        || content_span.is_some_and(describes_code_construct)
         || !is_literal_content(&content, content_span, false)
     {
         return None;

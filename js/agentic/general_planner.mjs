@@ -552,7 +552,7 @@ function parseWriteRequestBound(request, toks, binding) {
   if (contentSpan === null) return null;
   const content = cleanContent(contentSpan);
   if (content === null) return null;
-  if (isNonReferentialContent(content) || namesDeferredWorkProduct(content) || describesCodeConstruct(content)
+  if (isNonReferentialContent(content) || namesDeferredWorkProduct(content) || describesCodeConstruct(contentSpan)
     || !isLiteralContent(content, contentSpan)) return null;
   return writeContract(request, toks, binding, content, contentStart, contentEnd);
 }
@@ -601,17 +601,22 @@ function namesDeferredWorkProduct(content) {
  * the seeded function words is a code construct (`a function sum that returns
  * …`) describes code still to be written, not the bytes to store (issue #1668).
  */
-function describesCodeConstruct(content) {
+function describesCodeConstruct(raw) {
   const fillers = new Set(bareSurfaces('request_function_word'));
   // A requested artifact noun, or a program kind other than script/code ("with the
   // code ABC123" can be literal text); the general kinds carry inflections such as "функцией".
   const scriptOrCode = new Set(bareSurfaces('script_or_code_artifact'));
   const constructs = new Set([...bareSurfaces('coding_request_object'),
     ...bareSurfaces('program_kind').filter((surface) => !scriptOrCode.has(surface))]);
-  const first = content.toLowerCase().split(/\s+/u)
-    .map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
-    .find((word) => word !== '' && !fillers.has(word));
-  return first !== undefined && constructs.has(first);
+  const quoted = quotedSegmentSpans(raw);
+  for (const match of raw.matchAll(/\S+/gu)) {
+    const word = match[0].toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+    if (word === '' || fillers.has(word)) continue;
+    // A quoted payload ("Write 'function f() {}' to f.js") is the text to store.
+    if (quoted.some((segment) => segment.start <= match.index && match.index < segment.end)) return false;
+    return constructs.has(word);
+  }
+  return false;
 }
 
 function endsWithHeadNoun(content, noun) {
