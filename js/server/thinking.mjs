@@ -194,6 +194,12 @@ export function naturalizeThinkingStep(language, step, detail) {
     const text = thinkingProse(`${STEP_INTENT_PREFIX}${canonical}`, language, [['language', languageLabel(language, detail)]]);
     if (text !== null) return text;
   }
+  if (canonical === 'request_constraint') {
+    // `role[index]:kind:status:text` is protocol state; narrate it as a check of the client instruction.
+    const match = /^[^:]*:[^:]*:(applied|unmet|superseded):(.*)$/su.exec(trimmed);
+    const text = match && thinkingProse(`${STEP_INTENT_PREFIX}${canonical}_${match[1]}`, language, [['constraint', match[2].trim()]]);
+    if (text) return text;
+  }
   const detailStep = DETAIL_STEPS.find(([kind]) => kind === canonical);
   if (detailStep) {
     const [, placeholder, humanize] = detailStep;

@@ -1036,3 +1036,63 @@ multilingual_responses
     intent thinking_step_generic_plain
     language es
     text "{label}."
+  response response_thinking_step_request_constraint_applied_en
+    intent thinking_step_request_constraint_applied
+    language en
+    text "Check the client instruction «{constraint}»: satisfied."
+  response response_thinking_step_request_constraint_applied_ru
+    intent thinking_step_request_constraint_applied
+    language ru
+    text "Проверить указание клиента «{constraint}»: выполнено."
+  response response_thinking_step_request_constraint_applied_hi
+    intent thinking_step_request_constraint_applied
+    language hi
+    text "क्लाइंट निर्देश «{constraint}» जाँचें: पूरा हुआ।"
+  response response_thinking_step_request_constraint_applied_zh
+    intent thinking_step_request_constraint_applied
+    language zh
+    text "检查客户端指令「{constraint}」：已满足。"
+  response response_thinking_step_request_constraint_applied_es
+    intent thinking_step_request_constraint_applied
+    language es
+    text "Comprobar la instrucción del cliente «{constraint}»: cumplida."
+  response response_thinking_step_request_constraint_unmet_en
+    intent thinking_step_request_constraint_unmet
+    language en
+    text "Check the client instruction «{constraint}»: it cannot be satisfied."
+  response response_thinking_step_request_constraint_unmet_ru
+    intent thinking_step_request_constraint_unmet
+    language ru
+    text "Проверить указание клиента «{constraint}»: выполнить нельзя."
+  response response_thinking_step_request_constraint_unmet_hi
+    intent thinking_step_request_constraint_unmet
+    language hi
+    text "क्लाइंट निर्देश «{constraint}» जाँचें: इसे पूरा नहीं किया जा सकता।"
+  response response_thinking_step_request_constraint_unmet_zh
+    intent thinking_step_request_constraint_unmet
+    language zh
+    text "检查客户端指令「{constraint}」：无法满足。"
+  response response_thinking_step_request_constraint_unmet_es
+    intent thinking_step_request_constraint_unmet
+    language es
+    text "Comprobar la instrucción del cliente «{constraint}»: no se puede cumplir."
+  response response_thinking_step_request_constraint_superseded_en
+    intent thinking_step_request_constraint_superseded
+    language en
+    text "Skip the repeated client instruction «{constraint}»."
+  response response_thinking_step_request_constraint_superseded_ru
+    intent thinking_step_request_constraint_superseded
+    language ru
+    text "Пропустить повторённое указание клиента «{constraint}»."
+  response response_thinking_step_request_constraint_superseded_hi
+    intent thinking_step_request_constraint_superseded
+    language hi
+    text "दोहराया गया क्लाइंट निर्देश «{constraint}» छोड़ें।"
+  response response_thinking_step_request_constraint_superseded_zh
+    intent thinking_step_request_constraint_superseded
+    language zh
+    text "跳过重复的客户端指令「{constraint}」。"
+  response response_thinking_step_request_constraint_superseded_es
+    intent thinking_step_request_constraint_superseded
+    language es
+    text "Omitir la instrucción repetida del cliente «{constraint}»."

@@ -398,6 +398,15 @@ impl RequestContext {
             );
             answer.answer = Value::Object(object).to_string();
         }
+        // A how-to or lookup answer *is* the detail that a client's "unless user
+        // asks for detail" clause allows (issue #1668).
+        let detail_answer = pattern(RULES["detailRequest"].as_str().unwrap())
+            .is_match(&self.prompt)
+            || RULES["detailIntents"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|intent| intent.as_str() == Some(answer.intent.as_str()));
         for item in &mut self.constraints {
             if item.status == "superseded" {
                 continue;
@@ -439,9 +448,7 @@ impl RequestContext {
                         };
                         let comparison =
                             compare_decimals(&measured.lines().count().to_string(), fields[2]);
-                        (fields[4] == "detail"
-                            && pattern(RULES["detailRequest"].as_str().unwrap())
-                                .is_match(&self.prompt))
+                        (fields[4] == "detail" && detail_answer)
                             || if fields[1] == "exactly" {
                                 comparison.is_eq()
                             } else if RULES["strictLineModes"]

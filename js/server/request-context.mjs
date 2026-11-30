@@ -174,7 +174,8 @@ export function composeRequestAnswer(messages, symbolic) {
         const measured = code === 'code' ? text.replace(new RegExp(rules.fencedCodeBlock, 'gu'), '') : text;
         const lines = measured === '' ? 0 : measured.split(/\r?\n/u).length - Number(measured.endsWith('\n'));
         const comparison = compareDecimals(String(lines), count);
-        satisfied = exception === 'detail' && re(rules.detailRequest).test(context.prompt)
+        // A how-to or lookup answer *is* the detail a client's "unless user asks for detail" clause allows.
+        satisfied = exception === 'detail' && (re(rules.detailRequest).test(context.prompt) || rules.detailIntents.includes(symbolic.intent))
           || (mode === 'exactly' ? comparison === 0 : rules.strictLineModes.includes(mode) ? comparison < 0 : comparison <= 0);
       }
     }

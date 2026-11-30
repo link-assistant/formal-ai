@@ -435,6 +435,24 @@ pub fn naturalize_thinking_step_in(language: &str, step: &str, detail: &str) -> 
         }
     }
 
+    // `role[index]:kind:status:text` is protocol state; narrate it as a check of
+    // the client instruction instead of leaking the raw record (issue #1668).
+    if canonical == "request_constraint"
+        && let [
+            _,
+            _,
+            status @ ("applied" | "unmet" | "superseded"),
+            constraint,
+        ] = trimmed.splitn(4, ':').collect::<Vec<_>>()[..]
+        && let Some(text) = thinking_prose(
+            &format!("{STEP_INTENT_PREFIX}{canonical}_{status}"),
+            language,
+            &[("constraint", constraint.trim())],
+        )
+    {
+        return text;
+    }
+
     if let Some((_, placeholder, humanize)) =
         DETAIL_STEPS.iter().find(|(kind, _, _)| *kind == canonical)
     {
@@ -532,6 +550,9 @@ pub fn thinking_prose_intents() -> Vec<String> {
     }
     for kind in ["detect_language", "resolve_response_language"] {
         intents.push(format!("{STEP_INTENT_PREFIX}{kind}"));
+    }
+    for status in ["applied", "unmet", "superseded"] {
+        intents.push(format!("{STEP_INTENT_PREFIX}request_constraint_{status}"));
     }
     intents.push(format!("{STEP_INTENT_PREFIX}unnamed"));
     intents.push(format!("{STEP_INTENT_PREFIX}generic"));
