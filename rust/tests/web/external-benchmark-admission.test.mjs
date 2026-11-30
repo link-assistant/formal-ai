@@ -8,7 +8,8 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {Script} from 'node:vm';
 import YAML from 'yaml';
-const jobs = YAML.parse(readFileSync('.github/workflows/external-benchmarks.yml', 'utf8')).jobs;
+const workflow = YAML.parse(readFileSync('.github/workflows/external-benchmarks.yml', 'utf8'));
+const {jobs} = workflow;
 const main = 'refs/heads/main';
 const automation = 'refs/heads/automation/external-benchmark-ledger';
 const ledger = 'data/benchmarks/external-results.lino';
@@ -43,6 +44,39 @@ test('main ratchet and suite measurement keep every run and retry independent', 
     groups.add(concurrency.group);
   }
   assert.equal(groups.size, 2);
+});
+
+test('both upstream runners read fragment seeds from their current checkout', () => {
+  for (const [id, name] of [
+    ['external-benchmarks', 'Run the bounded upstream slice'],
+    ['upstream-shard', 'Run the window'],
+  ]) {
+    const {steps} = jobs[id];
+    const checkout = steps.findIndex(step => step.uses?.startsWith('actions/checkout@'));
+    const binary = steps.findIndex(step => step.uses === './.github/actions/formal-ai-binary');
+    const measurement = steps.findIndex(step => step.name === name);
+    assert.ok(checkout >= 0 && checkout < binary && binary < measurement, id);
+    assert.equal(steps[measurement].env.FORMAL_AI_DATA_DIR, '${{ github.workspace }}/data/seed', id);
+  }
+});
+
+test('SWE-bench repository evidence is opt-in and stays separate from the shard totals', () => {
+  assert.equal(workflow.on.workflow_dispatch.inputs.repository_trace.default, false);
+  for (const [id, acceptsAll] of [['external-benchmarks', true], ['upstream-shard', false]]) {
+    const upload = jobs[id].steps.find(step => step.name === 'Upload repository protocol traces');
+    const condition = new Script(upload.if);
+    const enabled = (suite, repository_trace) => Boolean(condition.runInNewContext({
+      always: () => true, inputs: {suite, repository_trace},
+    }));
+    assert.equal(enabled('swebench_lite', false), false);
+    assert.equal(enabled('swebench_lite', true), true);
+    assert.equal(enabled('mbpp', true), false);
+    assert.equal(enabled('all', true), acceptsAll);
+    assert.equal(upload.with.path, 'target/formal-ai-benchmarks/run/swebench_lite/repository-evidence/*/repository-protocol.lino');
+    assert.match(upload.with.name, /^external-benchmark-repository-traces/u);
+  }
+  const shardTotal = jobs['shard-total'].steps.find(step => step.with?.pattern);
+  assert.equal(shardTotal.with.pattern, 'external-benchmarks-shard-*');
 });
 
 test('pull requests and explicit comparisons run only the read-only ledger check', () => {
