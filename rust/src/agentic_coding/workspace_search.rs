@@ -461,6 +461,10 @@ fn hits_of(
                 if let (Some((number, text)), Some(file)) = (numbered, file.as_ref()) {
                     hits.push((file.clone(), number, text));
                 }
+            } else if let Some((path, number, text)) = shell_hit(line) {
+                // Claude Code's Grep and ripgrep print `path:line:text`
+                // rows rather than a file heading (issue #1668).
+                hits.push((relative_path(&path, root), number, text));
             } else if let Some(path) = line.strip_suffix(':') {
                 file = Some(relative_path(path, root));
             }

@@ -633,3 +633,57 @@ fn a_summary_of_a_named_file_summarizes_its_text() {
     );
     assert!(!answer.contains("Volunteers"), "{answer}");
 }
+
+/// Issue #1668 (grep-folder): "which files mention / are related to a name"
+/// greps the name in every registered language, and a Claude Code Grep or
+/// ripgrep result printed as `path:line:text` rows lists its hits. Twin of
+/// the grep-folder case in `rust/tests/web/issue-1668/sub-agent-tasks.test.mjs`.
+#[test]
+fn which_files_mention_a_name_greps_it_in_every_language() {
+    let listed = "Found 1 line(s) mentioning `gh_signed_in` in `.`:\n- `rust/src/cli_error.rs:12`: fn gh_signed_in() {";
+    for prompt in [
+        "Which files mention gh_signed_in?",
+        "Which files are related to gh_signed_in?",
+        "Какие файлы упоминают gh_signed_in?",
+        "Какие файлы связаны с gh_signed_in?",
+        "किन फ़ाइलों में gh_signed_in का उल्लेख है?",
+        "कौन सी फ़ाइलें gh_signed_in से संबंधित हैं?",
+        "哪些文件提到gh_signed_in？",
+        "哪些文件与gh_signed_in相关？",
+        "¿Qué archivos mencionan gh_signed_in?",
+        "¿Qué archivos están relacionados con gh_signed_in?",
+    ] {
+        let (tool, arguments, answer) = search_once(
+            prompt,
+            &AGENT_CLI_TOOLS,
+            "rust/src/cli_error.rs:12:fn gh_signed_in() {",
+        );
+        assert_eq!(tool, "grep", "{prompt}");
+        assert_eq!(
+            arguments,
+            serde_json::json!({ "path": ".", "pattern": "\\bgh_signed_in\\b" }),
+            "{prompt}"
+        );
+        if prompt.starts_with("Which") {
+            assert_eq!(answer, listed, "{prompt}");
+        }
+    }
+}
+
+/// Issue #1668 (list-files): a listing that names `cli_error.rs` is shown;
+/// prompt normalization read the file name as the failure word "error", so
+/// the listing was answered as "The command failed". Twin of the list-files
+/// case in `rust/tests/web/issue-1668/sub-agent-tasks.test.mjs`.
+#[test]
+fn a_listing_that_names_an_error_file_is_no_failure() {
+    let (tool, _, answer) = search_once(
+        "List the files in this directory.",
+        &AGENT_CLI_TOOLS,
+        "cli_error.rs\nmain.rs",
+    );
+    assert_eq!(tool, "list");
+    assert_eq!(
+        answer,
+        "The `list` command completed. Output:\n\n```text\ncli_error.rs\nmain.rs\n```"
+    );
+}
