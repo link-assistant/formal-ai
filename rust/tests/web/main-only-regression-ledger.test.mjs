@@ -106,18 +106,21 @@ test('released Codex publication exercises a confirmed command and keeps the tim
   const fixture = read('experiments/issue_859_codex_e2e/run.sh');
   const driver = read('experiments/issue_859_codex_e2e/report-publication.mjs');
   assert.match(fixture, /app-server --listen stdio:\/\//u);
+  assert.match(fixture, /install -m 755 .*fake-gh\.sh" "\$report_bin\/gh"/u);
+  assert.match(fixture, /PATH="\$report_bin:\$PATH" FORMAL_AI_TEST_ISSUE_BODY="\$issue_body"/u);
   assert.match(driver, /approvalPolicy: 'on-request'/u);
   assert.match(driver, /item\/commandExecution\/requestApproval/u);
   assert.match(driver, /assert\.ok\(approved,/u);
   const action = YAML.parse(read('.github/actions/verify-released-clients/action.yml'));
   const smoke = action.runs.steps.find(step => step.name === 'Verify greetings and report receipts');
   const upload = action.runs.steps.find(step => step.uses?.startsWith('actions/upload-artifact@'));
-  assert.match(smoke.run, /run-with-budget-warning\.sh 630/u);
+  const budget = Number(smoke.run.match(/run-with-budget-warning\.sh (\d+)/u)?.[1]);
+  assert.ok(budget > 0);
   assert.match(upload.if, /always\(\)/u);
   for (const job of ['auto_verify-package', 'manual_verify-package']) {
     const call = YAML.parse(read('.github/workflows/release-staged.yml')).jobs[job].steps.find(step =>
       step.uses === './_protocol/.github/actions/verify-released-clients');
-    assert.ok(call['timeout-minutes'] * 60 > 630 + 15, job);
+    assert.ok(call['timeout-minutes'] * 60 - budget >= 105, `${job} needs setup, cleanup and upload time`);
   }
 });
 

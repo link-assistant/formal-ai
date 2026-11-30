@@ -14,7 +14,7 @@ cat > "$HOME/.qwen/settings.json" <<EOF
     "id": "formal-ai", "baseUrl": "http://127.0.0.1:$PORT/api/openai/v1", "envKey": "OPENAI_API_KEY",
     "generationConfig": { "customHeaders": { "x-formal-ai-dialog-id": "\${session_id}" } }
   }] },
-  "tools": { "approvalMode": "auto-edit", "eager": ["run_shell_command"] },
+  "tools": { "approvalMode": "auto-edit" },
   "telemetry": { "enabled": false }
 }
 EOF
