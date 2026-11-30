@@ -145,7 +145,8 @@ fn supplied_file_final_answer(
         FileReadMode::ExtractValue(_)
         | FileReadMode::Summary
         | FileReadMode::Audit
-        | FileReadMode::LineSlice(_) => {
+        | FileReadMode::LineSlice(_)
+        | FileReadMode::Source(_) => {
             file_read_final_answer(mode, &[(path.to_owned(), content.to_owned())], request)
         }
     }

@@ -11,6 +11,7 @@ mod exact;
 mod records;
 mod source;
 mod source_claims;
+mod source_query;
 use records::{
     ToolResultRecord, grep_result_for_path, read_result_for_path, run_record_for_command,
     tool_result_records,
@@ -71,6 +72,8 @@ pub(super) enum FileReadMode {
     Audit,
     /// A run of the file's lines (PR #1188 G33).
     LineSlice(super::workspace_line_operation::LineSlice),
+    /// A question about the source the file holds (issue #1668).
+    Source(source_query::SourceQuery),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -381,6 +384,17 @@ pub(super) fn file_read_task_for(prompt: &str) -> Option<FileReadTask> {
         });
     }
 
+    // "Show the function url_fits from form.rs", "List the functions defined
+    // in form.rs", "How many times does form_url appear in form.rs?" read the
+    // one named file and answer about its source (issue #1668).
+    if let Some((path, query)) = source_query::source_query_for(prompt) {
+        return Some(FileReadTask::Direct {
+            path,
+            mode: FileReadMode::Source(query),
+            prefer_run: false,
+        });
+    }
+
     // A read cue and a path in the same sentence are about each other, and that
     // is the ordinary case: "выведи sample.txt", "show me the contents of
     // beta.md". Answering it from the sentence rather than from the whole prompt
@@ -655,7 +669,10 @@ fn read_command_for(path: &str, mode: &FileReadMode) -> String {
             ]
             .join(" ")
         }
-        FileReadMode::Full | FileReadMode::Summary | FileReadMode::LineSlice(_) => {
+        FileReadMode::Full
+        | FileReadMode::Summary
+        | FileReadMode::LineSlice(_)
+        | FileReadMode::Source(_) => {
             format!("cat {}", shell_path(path))
         }
     }

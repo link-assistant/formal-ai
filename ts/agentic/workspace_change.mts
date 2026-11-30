@@ -752,17 +752,27 @@ function removedDeclarations(source, names) {
 
 /** Mirrors `fn declares_function`: a seeded keyword, then `name`, then `(` or `<`. */
 function declaresFunction(line, name, keywords) {
+  return functionDeclarations(line, keywords).includes(name);
+}
+
+/**
+ * Mirrors `fn function_declarations`: the names `line` declares as functions,
+ * each identifier after a seeded keyword that is followed by `(` or `<`.
+ */
+export function functionDeclarations(line, keywords) {
   const words = line.split(/(?=[^A-Za-z0-9_$])|(?<=[^A-Za-z0-9_$])/u);
+  const names = [];
   for (let index = 0; index < words.length; index += 1) {
     if (!keywords.includes(words[index])) continue;
     let next = index + 1;
     while (next < words.length && trim(words[next]) === '') next += 1;
-    if (words[next] !== name) continue;
+    const name = words[next];
+    if (name === undefined || !/^[A-Za-z_$]/u.test(name)) continue;
     next += 1;
     while (next < words.length && trim(words[next]) === '') next += 1;
-    if (words[next] === '(' || words[next] === '<') return true;
+    if (words[next] === '(' || words[next] === '<') names.push(name);
   }
-  return false;
+  return names;
 }
 
 /**
@@ -772,7 +782,7 @@ function declaresFunction(line, name, keywords) {
  * header's indentation; an indented body (a header ending in `:`) at the last
  * line indented deeper.
  */
-function declarationSpan(sourceLines, header) {
+export function declarationSpan(sourceLines, header) {
   const indent = (line) => line.length - line.replace(/^[ \t]+/u, '').length;
   const headerLine = sourceLines[header].replace(/\r?\n$/u, '');
   const depth = indent(headerLine);
