@@ -1117,8 +1117,14 @@ roles
     kind meaning
   source-contract-diagnostic
     kind meaning
+  source-declaration-show-cue
+    kind predicate
+  source-declarations-list-cue
+    kind predicate
   source-links-report-cue
     kind meaning
+  source-occurrence-count-cue
+    kind predicate
   source-owned-read-form
     kind meaning
   source-projection-format
