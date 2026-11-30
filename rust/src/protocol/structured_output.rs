@@ -345,6 +345,13 @@ fn object_fields(schema: &Value) -> &Value {
     }
 }
 
+fn field_description<'a>(field: &'a Value, resolved: &'a Value) -> Option<&'a str> {
+    field
+        .get("description")
+        .and_then(Value::as_str)
+        .or_else(|| resolved.get("description").and_then(Value::as_str))
+}
+
 struct VerdictProjection<'a> {
     name: &'a str,
     value: Value,
@@ -549,10 +556,7 @@ fn derive<'a>(
                 .and_then(Value::as_array)
                 .is_some_and(|keys| keys.iter().any(|key| key == name.as_str()));
             let resolved = resolved_field(schema, field);
-            let description = field
-                .get("description")
-                .and_then(Value::as_str)
-                .or_else(|| resolved.get("description").and_then(Value::as_str));
+            let description = field_description(field, resolved);
             let quote = quotes.values.get(name.as_str());
             let items = if supplied.is_none() && quote.is_none() {
                 arrays::item_rule(resolved, schema)
