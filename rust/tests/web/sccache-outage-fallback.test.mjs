@@ -181,6 +181,18 @@ test('opt-in diagnostics retain a bounded log tail and preserve warning counts',
   assert.ok(manyLines.stderr.trim().split('\n').length<=83,'at most 80 log lines plus heading and command-suspension markers');
 });
 
+test('opt-in diagnostics retain the startup failure after repeated read-only write errors', t => {
+  const backend='storage write check failed: HTTP 403 https://cache.example.invalid/key?sig=startup-secret\n'+
+    'storage check result: ReadOnly\n'+
+    'Error executing cache write: Cannot write to read-only storage\n'.repeat(1400);
+  const observed=cacheWriteReport(t,'',{log:backend,verbose:true});
+  assert.match(observed.stderr,/storage write check failed: HTTP 403 <cache-url-redacted>/u);
+  assert.match(observed.stderr,/storage check result: ReadOnly/u);
+  assert.match(observed.stderr,/Error executing cache write: Cannot write to read-only storage/u);
+  assert.doesNotMatch(observed.stderr,/startup-secret/u);
+  assert.ok(observed.stderr.trim().split('\n').length<=83);
+});
+
 test('missing opt-in backend logs remain a nonfatal diagnostic', t => {
   const observed=cacheWriteReport(t,'',{verbose:true});
   assert.equal(observed.stdout,'');
@@ -230,7 +242,7 @@ test('budgeted compiler cache workflows pass the diagnostic switch to their jobs
   assert.equal(ladder.env?.FORMAL_AI_CI_VERBOSE, "${{ inputs.verbose || vars.FORMAL_AI_CI_VERBOSE || 'false' }}");
 });
 
-test('diagnostic startup selects the write-error message before compiler noise can displace it', t => {
+test('diagnostic startup selects cache mode and write errors without compiler noise', t => {
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'sccache-diagnostic-filter-'));
   t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
   const environmentFile=path.join(directory,'environment');
@@ -244,12 +256,13 @@ test('diagnostic startup selects the write-error message before compiler noise c
   }));
   // sccache 0.16.0 uses env_logger's supported level/message-regex syntax.
   // Its server emits this exact prefix before incrementing cache_write_errors.
-  assert.equal(exported.SCCACHE_LOG,'debug/Error executing cache write:');
   assert.equal(exported.SCCACHE_LOG_MILLIS,'1');
   assert.equal(exported.SCCACHE_ERROR_LOG,path.join(directory,'sccache-server.log'));
   const messageFilter=new RegExp(exported.SCCACHE_LOG.split('/')[1]);
   assert(messageFilter.test('Error executing cache write: HTTP 429 reservation refused'));
   assert(messageFilter.test('Error executing cache write: HTTP 409 concurrent key reservation'));
+  assert(messageFilter.test('storage check result: ReadOnly (manually set)'));
+  assert(messageFilter.test('storage check failed for: rate limited'));
   assert(!messageFilter.test('parse_arguments: CannotCache(crate-type, bin): '+ 'argument '.repeat(10000)));
   assert(!messageFilter.test('handle_client: get_stats'));
   assert(action.runs.steps.indexOf(step('Enable opt-in sccache diagnostics'))<
