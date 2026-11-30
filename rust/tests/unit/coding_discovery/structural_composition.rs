@@ -403,6 +403,11 @@ fn held_out_filter_predicate_and_string_window_schemas_execute() {
         "cyclic_repeat_span",
         &["text"],
         "Return the smallest rotation period.",
-        &[(&["'xyxyxy'"], "2")],
+        &[
+            (&["'xyxyxy'"], "2"),
+            (&["'pqpqpq'"], "2"),
+            (&["'pqprpq'"], "6"),
+            (&["''"], "0"),
+        ],
     );
 }

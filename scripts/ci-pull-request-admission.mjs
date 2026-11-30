@@ -139,6 +139,7 @@ const NATIVE_REGRESSION_INPUTS = new Set([
   'rust/tests/standalone/cnl_parity.rs',
   'rust/tests/unit/meta_executor_parity.rs',
   'rust/tests/unit/specification/synthesis.rs',
+  'rust/tests/unit/coding_composition.rs',
   'rust/tests/unit/coding_contracts.rs',
   'rust/tests/unit/coding_discovery/composition.rs',
   'rust/tests/unit/coding_discovery/composition_search.rs',
