@@ -1,0 +1,9 @@
+# Issue 1664 investigation and delivery plan
+
+- [x] Capture the issue, PR, conversation, inline reviews, and sub-issue inventory.
+- [x] Retain the 40 named main and initial PR runs, with available artifacts and rules receipts. Index unavailable logs explicitly.
+- [x] Classify failures, warnings, false positives, and false negatives from logs and current workflows. Reconstruct each failure using its run attempt and source SHA.
+- [x] Compare the workflows, actions, and CI scripts against ten pinned template trees and the 17 Hive Mind practices. Update the shared upstream report with the new reproduction.
+- [x] Add targeted regressions for WASM comparison, job concurrency, native fixture admission, language discovery, and report publication. Retain baseline and fixed receipts where the selected binary can exercise the change.
+- [ ] Update and verify PR #1665 on the prepared branch, observe exact-head checks and reviews, and account for all remaining acceptance gaps.
+- [ ] Verify a current release and benchmark result, current useful-edit qualification, the upstream Hive serving receipt, and effective required-status rules.
