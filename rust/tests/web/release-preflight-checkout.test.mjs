@@ -21,6 +21,7 @@ function validatePreflight(workflow){
  assert.equal(workflow.env.GIT_CONFIG_COUNT,'1');assert.equal(workflow.env.GIT_CONFIG_KEY_0,'init.defaultBranch');
  assert.equal(workflow.env.GIT_CONFIG_VALUE_0,'main');
  assert.equal(job.steps.length,2);assert.equal(probe.run,'bash scripts/preflight-credentials.sh');
+ assert.equal(probe.env.PREFLIGHT_CRATES_IO_OIDC,'1');
  assert.equal(probe.if,undefined);assert.equal(job.if,undefined);assert.equal(probe['continue-on-error'],undefined);
  assert.deepEqual(job.permissions,{contents:'read',packages:'write'});
  return job;
@@ -56,7 +57,7 @@ test('broad checkout, lost transfer bounds, changed event source and bypassed pr
 
 // Issue #1639: the crates.io check is a no-archive publish probe (PUT /crates/new),
 // not the public crate lookup that could only ever say `unknown`.
-test('a stalled crates.io publish probe is retried and all credential verdicts are reported', { timeout: 15_000 }, async (t) => {
+test('preflight retries the standalone crate probe and admits OIDC releases without a Cargo secret', { timeout: 15_000 }, async (t) => {
   const requests = [];
   const server = createServer((request, response) => {
     const route = `${request.method} ${request.url.split('?')[0]}`;
@@ -84,25 +85,26 @@ test('a stalled crates.io publish probe is retried and all credential verdicts a
   }));
   await once(server, 'listening');
   const endpoint = `http://127.0.0.1:${server.address().port}`;
-  await assert.rejects(promisify(execFile)('bash', ['scripts/preflight-credentials.sh', '--mode', 'release'], {
+  const runPreflight = promisify(execFile);
+  const command = ['bash', ['scripts/preflight-credentials.sh', '--mode', 'release']];
+  const registryEnv = {
+    PATH: process.env.PATH,
+    GHCR_IMAGE: 'ghcr.io/test/ghcr',
+    GITHUB_TOKEN: 'fixture-github-token',
+    DOCKERHUB_IMAGE: 'test/docker',
+    DOCKERHUB_USERNAME: 'fixture-user',
+    CRATES_IO_API: endpoint,
+    GHCR_REGISTRY: endpoint,
+    GHCR_TOKEN_ENDPOINT: `${endpoint}/ghcr-token`,
+    DOCKERHUB_REGISTRY: endpoint,
+    DOCKERHUB_TOKEN_ENDPOINT: `${endpoint}/docker-token`,
+    PREFLIGHT_RETRIES: '2',
+    PREFLIGHT_RETRY_DELAY: '0',
+  };
+  await assert.rejects(runPreflight(...command, {
     cwd: root,
     timeout: 12_000,
-    env: {
-      PATH: process.env.PATH,
-      CARGO_REGISTRY_TOKEN: 'fixture-crate-token',
-      GHCR_IMAGE: 'ghcr.io/test/ghcr',
-      GITHUB_TOKEN: 'fixture-github-token',
-      DOCKERHUB_IMAGE: 'test/docker',
-      DOCKERHUB_USERNAME: 'fixture-user',
-      DOCKERHUB_TOKEN: 'fixture-docker-token',
-      CRATES_IO_API: endpoint,
-      GHCR_REGISTRY: endpoint,
-      GHCR_TOKEN_ENDPOINT: `${endpoint}/ghcr-token`,
-      DOCKERHUB_REGISTRY: endpoint,
-      DOCKERHUB_TOKEN_ENDPOINT: `${endpoint}/docker-token`,
-      PREFLIGHT_RETRIES: '2',
-      PREFLIGHT_RETRY_DELAY: '0',
-    },
+    env: { ...registryEnv, CARGO_REGISTRY_TOKEN: 'fixture-crate-token', DOCKERHUB_TOKEN: 'fixture-docker-token' },
   }), (error) => {
     assert.equal(error.code, 1);
     assert.match(error.stdout, /Release preflight \(release mode\): 1 verified, 1 failed, 1 unknown/);
@@ -116,4 +118,14 @@ test('a stalled crates.io publish probe is retried and all credential verdicts a
     'GET /ghcr-token', 'POST /v2/test/ghcr/blobs/uploads/', 'DELETE /ghcr-upload',
     'GET /docker-token', 'POST /v2/test/docker/blobs/uploads/',
   ]);
+
+  requests.length = 0;
+  const { stdout } = await runPreflight(...command, {
+    cwd: root,
+    timeout: 2000,
+    env: { ...registryEnv, PREFLIGHT_CRATES_IO_OIDC: '1' },
+  });
+  assert.match(stdout, /crates\.io authentication is checked in the crate publish job/);
+  assert.match(stdout, /1 verified, 0 failed, 0 unknown/);
+  assert.deepEqual(requests, ['GET /ghcr-token', 'POST /v2/test/ghcr/blobs/uploads/', 'DELETE /ghcr-upload']);
 });

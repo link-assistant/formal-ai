@@ -1,5 +1,5 @@
 {
-  "schema": "release-original-stage-coverage/v1", "workflowSha256": "b67efbdbba72256d4b6eedb8bd380ca0e7333033032d3d3138d7d3f1aeaab09f",
+  "schema": "release-original-stage-coverage/v1", "workflowSha256": "b3ca81fd5fb4ceefbfa035ef216cabbee669b8ab97cb4429f9fc5b4bd2b90589",
   "callers": [
     {
       "caller": "auto-release", "bodySha256": "4cd8b2e40f8fb7a17ade88c836563221ea5d3080cbd2e49bc0a7f46c6a95a12f", "originalSteps": 28,
@@ -63,8 +63,8 @@
           "stepId": null, "referencedStepOutputs": [{"step":"check","output":"should_release"}]
         },
         {
-          "ordinal": 11, "name": "Publish to Crates.io", "stage": "publish-crate", "sha256": "bbe46e35ef4ccb8a2c37277f0cf292d5d6d5494e0a986d6a60665a0301bf0474",
-          "raw": "      - name: Publish to Crates.io\n        if: steps.check.outputs.should_release == 'true' && steps.prepared.outputs.crate_published != 'true'\n        id: publish-crate\n        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN || secrets.CARGO_TOKEN }}\n          CARGO_TOKEN: ${{ secrets.CARGO_TOKEN }}\n        run: rust-script scripts/publish-crate.rs --verified-build true\n",
+          "ordinal": 11, "name": "Publish to Crates.io", "stage": "publish-crate", "sha256": "a84bdd9638883a978afb581203e63fdad64d688d366b52514cb401b0d3573559",
+          "raw": "      - name: Publish to Crates.io\n        if: steps.check.outputs.should_release == 'true' && steps.prepared.outputs.crate_published != 'true'\n        id: publish-crate\n        run: rust-script scripts/publish-crate.rs --verified-build true\n",
           "stepId": "publish-crate", "referencedStepOutputs": [{"step":"check","output":"should_release"},{"step":"prepared","output":"crate_published"}]
         },
         {
@@ -495,8 +495,8 @@
           "stepId": null, "referencedStepOutputs": [{"step":"version","output":"version_committed"},{"step":"version","output":"already_released"}]
         },
         {
-          "ordinal": 7, "name": "Publish to Crates.io", "stage": "publish-crate", "sha256": "8b299857456d973542c08364bb943672049729c900e48a9426f77f65832250ba",
-          "raw": "      - name: Publish to Crates.io\n        if: steps.version.outputs.version_committed == 'true' || steps.version.outputs.already_released == 'true'\n        id: publish-crate\n        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN || secrets.CARGO_TOKEN }}\n          CARGO_TOKEN: ${{ secrets.CARGO_TOKEN }}\n        run: rust-script scripts/publish-crate.rs --verified-build true\n",
+          "ordinal": 7, "name": "Publish to Crates.io", "stage": "publish-crate", "sha256": "b8da77a4cbb97ef8ad2dd287b517c24e72be08f9ebe111ef7cf661fe073ffe01",
+          "raw": "      - name: Publish to Crates.io\n        if: steps.version.outputs.version_committed == 'true' || steps.version.outputs.already_released == 'true'\n        id: publish-crate\n        run: rust-script scripts/publish-crate.rs --verified-build true\n",
           "stepId": "publish-crate", "referencedStepOutputs": [{"step":"version","output":"version_committed"},{"step":"version","output":"already_released"}]
         },
         {

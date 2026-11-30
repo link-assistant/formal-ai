@@ -61,6 +61,7 @@ export function buildStagedReleaseProjection(source, packet, {partitioned=true}=
   }
   assert.equal(operations, 52);
   const expression = body => '${{ ' + body + ' }}';
+  const releaseSecrets = ['CARGO_TOKEN', 'DOCKERHUB_USERNAME', 'DOCKERHUB_TOKEN'];
   const stages = ['prepare-source', 'compile-release', 'verify-package', 'publish-crate', 'registry-availability', 'published-crate-smoke', 'publish-verify-images', 'create-release'];
   const stageNeeds = {
     'prepare-source': [],
@@ -74,7 +75,7 @@ export function buildStagedReleaseProjection(source, packet, {partitioned=true}=
   };
   const envSource = source.slice(source.indexOf('\nenv:\n') + 1, source.indexOf('\njobs:\n')).replace(/\n$/, '');
   let yaml = 'name: Staged release candidate\non:\n  workflow_call:\n    inputs:\n      mode:\n        type: string\n        required: true\n    outputs:\n';
-  yaml = yaml.replace('    outputs:\n', '    secrets:\n' + ['CARGO_REGISTRY_TOKEN', 'CARGO_TOKEN', 'DOCKERHUB_USERNAME', 'DOCKERHUB_TOKEN'].map(name => '      ' + name + ': {required: false}\n').join('') + '    outputs:\n');
+  yaml = yaml.replace('    outputs:\n', '    secrets:\n' + releaseSecrets.map(name => '      ' + name + ': {required: false}\n').join('') + '    outputs:\n');
   for (const name of ['pages_sha', 'pages_version', 'container-tag']) yaml += '      ' + name + ':\n        value: ' + expression('jobs.auto_create-release.outputs.' + name + ' || jobs.manual_create-release.outputs.' + name) + '\n';
   yaml += 'permissions:\n  contents: read\n' + envSource + '\n  DOCKERHUB_USERNAME: ' + expression("vars.DOCKERHUB_USERNAME || secrets.DOCKERHUB_USERNAME || 'konard'") + '\n  DOCKERHUB_TOKEN: ' + expression('secrets.DOCKERHUB_TOKEN') + '\n  RELEASE_MODE: ' + expression("github.event.inputs.release_mode || ''") + '\n  STAGED_RELEASE_MODE: ' + expression('inputs.mode') + '\njobs:\n';
   const binding = [];
@@ -102,6 +103,7 @@ export function buildStagedReleaseProjection(source, packet, {partitioned=true}=
       const needs = stageNeeds[stage];
       yaml += '  ' + id(stage) + ':\n    name: ' + mode + ' ' + stage + '\n';
       if (stage === 'prepare-source') yaml += '    permissions:\n      contents: write\n      actions: read\n';else if (stage === 'create-release') yaml += '    permissions:\n      contents: write\n';else if (stage === 'publish-verify-images') yaml += '    permissions:\n      contents: read\n      packages: write\n';
+      if (stage === 'publish-crate') yaml += '    permissions:\n      contents: read\n      id-token: write\n';
       if (needs.length) yaml += '    needs: [' + needs.map(id).join(', ') + ']\n';
       if (stage === 'prepare-source') yaml += '    if: ' + expression("inputs.mode == '" + mode + "' && github.ref == 'refs/heads/main' && github.workflow_ref == format('{0}/.github/workflows/release.yml@refs/heads/main', github.repository) && " + (mode === 'auto' ? "github.event_name == 'push'" : "github.event_name == 'workflow_dispatch' && github.event.inputs.release_mode == 'instant'")) + '\n';else if (stage === 'create-release') yaml += '    if: ' + expression("always() && needs." + prep + ".result == 'success' && (needs." + prep + ".outputs.active != 'true' || (" + needs.filter(s => s !== 'prepare-source').map(s => 'needs.' + id(s) + ".result == 'success'").join(' && ') + '))') + '\n';else yaml += '    if: ' + expression('needs.' + prep + ".outputs.active == 'true'") + '\n';
       yaml += '    runs-on: ubuntu-24.04\n    timeout-minutes: ' + (stage === 'publish-verify-images' ? imageJobTimeout : 30) + '\n    env:\n';
@@ -193,6 +195,32 @@ export function buildStagedReleaseProjection(source, packet, {partitioned=true}=
         }
         // Only source-owned original release checks receive the immutable recovery context.
         const originalRun = YAML.parse('steps:\n' + operation.raw).steps[0].run;
+        if (stage === 'publish-crate' && operation.stepId === 'publish-crate') {
+          const publish = YAML.parse('steps:\n' + raw).steps[0];
+          assert.ok(publish.if, 'crates.io authentication must share the publish gate');
+          action('Authenticate with crates.io using trusted publishing',
+            '        if: ' + publish.if + '\n' +
+            '        id: crates-io-auth\n' +
+            '        continue-on-error: true\n' +
+            '        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6\n');
+          const token = "steps.crates-io-auth.outcome == 'success' && steps.crates-io-auth.outputs.token";
+          const runLine = '        run: ' + originalRun + '\n';
+          assert.equal(raw.split(runLine).length, 2);
+          raw = raw.replace(runLine, () =>
+            '        env:\n' +
+            '          CARGO_REGISTRY_TOKEN: ' + expression(token + " || ''") + '\n' +
+            '          CARGO_TOKEN: ' + expression('!(' + token + ") && secrets.CARGO_TOKEN || ''") + '\n' +
+            '        run: |\n' +
+            '          if [ -n "$CARGO_REGISTRY_TOKEN" ]; then\n' +
+            '            echo "Publishing to crates.io with trusted publishing"\n' +
+            '          elif [ -n "$CARGO_TOKEN" ]; then\n' +
+            '            echo "::warning::crates.io trusted publishing did not return a token. Using the CARGO_TOKEN fallback."\n' +
+            '          else\n' +
+            '            echo "::error::crates.io trusted publishing did not return a token and the CARGO_TOKEN fallback is unavailable. Check the trusted publisher for release.yml in crates.io settings."\n' +
+            '            exit 1\n' +
+            '          fi\n' +
+            '          exec ' + originalRun + '\n');
+        }
         if (stage === 'prepare-source' && originalRun === 'rust-script scripts/check-release-needed.rs') {
           assert.equal(raw.split('        env:\n').length, 2);
           raw = raw.replace('        env:\n', () => '        env:\n' +
@@ -250,7 +278,7 @@ export function buildStagedReleaseProjection(source, packet, {partitioned=true}=
   for (const caller of packet.callers) {
     const original = workflowJobs(source).find(j => j.id === caller.caller);
     const prefix = original.body.slice(0, original.body.indexOf('    runs-on:'));
-    const replacement = prefix + '    permissions:\n      contents: write\n      packages: write\n      actions: read\n    uses: ./.github/workflows/release-staged.yml\n    with:\n      mode: ' + caller.caller.replace('-release', '') + '\n    secrets:\n' + ['CARGO_REGISTRY_TOKEN', 'CARGO_TOKEN', 'DOCKERHUB_USERNAME', 'DOCKERHUB_TOKEN'].map(name => '      ' + name + ': ' + expression('secrets.' + name) + '\n').join('');
+    const replacement = prefix + '    permissions:\n      contents: write\n      packages: write\n      actions: read\n      id-token: write\n    uses: ./.github/workflows/release-staged.yml\n    with:\n      mode: ' + caller.caller.replace('-release', '') + '\n    secrets:\n' + releaseSecrets.map(name => '      ' + name + ': ' + expression('secrets.' + name) + '\n').join('');
     assert.equal(callerSource.split(original.body).length, 2);
     callerSource = callerSource.replace(original.body, replacement);
   }
