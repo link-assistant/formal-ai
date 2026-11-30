@@ -543,6 +543,18 @@ fn in_identifier(text: &str, at: usize) -> bool {
     identifier_token(&text[start..end])
 }
 
+/// `text` without its path and identifier tokens, its other words joined by
+/// single spaces (issue #1668). `normalize_prompt` reads `cli_report_form.rs`
+/// and `GITHUB_URL_LIMIT` as the words "report" and "github", so a request that
+/// names them must leave them out before the words are read as an intent.
+/// Mirrored by `proseWords` in `js/agentic/crate/language.mjs`.
+pub fn prose_words(text: &str) -> String {
+    text.split_whitespace()
+        .filter(|token| !identifier_token(token))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 /// Whether `token` is a path or an identifier: it holds `_`, `/` or `\`, or a
 /// `.` before a letter or a digit (a file extension). Mirrored by
 /// `identifierToken` in `js/agentic/crate/language.mjs`.

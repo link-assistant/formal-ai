@@ -392,6 +392,9 @@ fn questions_about_bug_reports_are_not_report_intents() {
         "¿Qué es un informe de error?",
         "Read the error report in log.txt",
         "Напиши функцию, которая разбирает отчёт об ошибке из журнала сборки",
+        // A path or an identifier is no report verb or subject.
+        "What is the value of GITHUB_URL_LIMIT in cli_report_form.rs?",
+        "Show lines 1-5 of report_issue.rs",
     ] {
         let plan = plan_chat_step(
             &[ChatMessage::user(prompt)],

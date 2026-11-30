@@ -11,7 +11,7 @@ import { plainText, stripSystemEcho, systemPromptText, userRequestText } from '.
 import { currentDialogId } from './crate/dialog_log.mjs';
 import { normalizePrompt } from './crate/engine.mjs';
 import { issueTitle, reportTurn, titleSettingsFromSeed } from './crate/issue_report_title.mjs';
-import { detect } from './crate/language.mjs';
+import { detect, proseWords } from './crate/language.mjs';
 import { replaceAllLiteral, splitWhitespace, trim, utf8Len } from './crate/rust_str.mjs';
 import { localizedResponse, responseValuesFor } from './crate/seed.mjs';
 import { agentInfoValue } from './crate/seed_agent_info.mjs';
@@ -273,7 +273,7 @@ function optionMatcher({ message, question }, language, questionIntent, optionsI
  * @param {string} task
  */
 export function isReportIntent(task) {
-  const [documentIntent, residue] = reportDocumentIntent(normalizePrompt(task));
+  const [documentIntent, residue] = reportDocumentIntent(normalizePrompt(proseWords(task)));
   if (documentIntent) return true;
   const normalized = normalizePrompt(residue);
   const action = mentionsRole(ROLE_AGENT_ACTION_REPORT_VERB, normalized);

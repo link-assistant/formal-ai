@@ -428,10 +428,13 @@ fn option_matcher(
     }
 }
 
-/// Whether `task` asks to report/file an issue.
+/// Whether `task` asks to report/file an issue. Paths and identifiers are left
+/// out first: `cli_report_form.rs` and `GITHUB_URL_LIMIT` are no report verb
+/// and subject (issue #1668).
 pub(super) fn is_report_intent(task: &str) -> bool {
     let lexicon = seed::lexicon();
-    let (document_intent, residue) = report_document_intent(lexicon, &normalize_prompt(task));
+    let task = language::prose_words(task);
+    let (document_intent, residue) = report_document_intent(lexicon, &normalize_prompt(&task));
     if document_intent {
         return true;
     }

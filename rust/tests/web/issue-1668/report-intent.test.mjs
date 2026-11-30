@@ -24,6 +24,9 @@ export const NOT_REPORT_PROMPTS = [
   'Read the error report in log.txt', 'Write a function that fixes the problem',
   'Напиши функцию, которая разбирает отчёт об ошибке из журнала сборки',
   'Как пользоваться OBS для записи видео с экрана компьютера?', 'Составь план поездки',
+  // A path or an identifier is no report verb or subject: normalization read
+  // these as "report" and "github" (sub-agent task value-question).
+  'What is the value of GITHUB_URL_LIMIT in cli_report_form.rs?', 'Show lines 1-5 of report_issue.rs',
 ];
 
 const user = (content) => parseChatMessage({ role: 'user', content });

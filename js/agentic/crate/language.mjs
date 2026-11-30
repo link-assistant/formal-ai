@@ -201,6 +201,15 @@ function inIdentifier(text, at) {
   return identifierToken(text.slice(start, end));
 }
 
+/**
+ * Mirrors `fn prose_words` (issue #1668): `text` without its path and
+ * identifier tokens, so `cli_report_form.rs` is not read as the word "report".
+ * @param {string} text
+ */
+export function proseWords(text) {
+  return text.split(/\p{White_Space}+/u).filter((token) => token && !identifierToken(token)).join(' ');
+}
+
 /** Mirrors `fn identifier_token`. */
 function identifierToken(token) {
   return /[_/\\]|\.[\p{Alphabetic}\p{N}]/u.test(token);
