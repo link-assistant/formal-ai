@@ -10,7 +10,7 @@ use formal_ai::external_benchmarks::ledger::{Ledger, LedgerRecord};
 use formal_ai::external_benchmarks::{SuiteRun, ratchet};
 use formal_ai::learning_cycle::{
     UPSTREAM_BENCHMARKS_FRONTIER, UPSTREAM_BENCHMARKS_FRONTIER_PARTS, parse_frontier_record,
-    recorded_frontier,
+    recorded_frontier, run_learning_cycle,
 };
 
 const LEDGER_PATH: &str = "data/benchmarks/external-results.lino";
@@ -207,11 +207,10 @@ fn the_committed_upstream_frontier_is_registered_and_replayable() {
             .expect("the provisioned part must exist"),
         );
     }
-    assert_eq!(
-        frontier.document, committed,
-        "the embedded record is the committed pages"
-    );
-    let items = parse_frontier_record(frontier.document);
+    let items = parse_frontier_record(&committed);
+    let replay = run_learning_cycle(frontier.slug, &items);
+    assert_eq!(replay.frontier, UPSTREAM_BENCHMARKS_FRONTIER);
+    assert_eq!(replay.frontier_items, items.len());
     assert!(
         !items.is_empty(),
         "the record carries the last scheduled run's failures"
@@ -240,7 +239,7 @@ fn the_committed_upstream_frontier_is_registered_and_replayable() {
 }
 
 #[test]
-fn the_scheduled_workflow_rewrites_and_commits_the_frontier() {
+fn the_scheduled_workflow_proposes_the_rewritten_frontier() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("the repository root sits one level above the crate");
@@ -251,10 +250,12 @@ fn the_scheduled_workflow_rewrites_and_commits_the_frontier() {
     );
     assert!(
         workflow.contains(
-            "git add data/benchmarks/external-results.lino 'data/meta/learning-frontier-upstream-benchmarks*.lino'"
+            "git add -A -- data/benchmarks/external-results.lino ':(glob)data/meta/learning-frontier-upstream-benchmarks*.lino'"
         ),
-        "the scheduled commit covers the base page and every `-partN` continuation"
+        "the proposal covers the base page and every `-partN` continuation"
     );
+    assert!(workflow.contains("name: external-benchmark-ledger-patch"));
+    assert!(workflow.contains("peter-evans/create-pull-request@"));
 }
 
 // The 1500-line data cap (issue #960) covers every committed LiNo file, and

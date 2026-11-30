@@ -4,6 +4,7 @@ meanings
     defined-by action
     role web_search_explicit_prefix
     lexeme en
+      words "perform a web search for the query: …" "perform a web search for the query …" "perform a web search for …"
       words "search the web for …" "search web for …" "search the internet for …" "search internet for …"
       words "search online for …" "search wikipedia for …" "search wikidata for …" "search wiktionary for …"
       words "search for information about …" "search for information on …" "web search for …" "find on the internet …"

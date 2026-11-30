@@ -171,9 +171,10 @@ pub fn quoted_segments(text: &str) -> Vec<String> {
 #[must_use]
 pub fn quoted_segment_spans(text: &str) -> Vec<QuotedSegment> {
     let mut result = Vec::new();
+    let mut candidates = PAIRS.map(|(open, close)| next_complete_pair(text, 0, open, close));
     let mut cursor = 0;
     while cursor < text.len() {
-        let Some((open_at, open, close)) = next_delimiter(text, cursor) else {
+        let Some((open_at, open, close)) = next_delimiter(text, cursor, &mut candidates) else {
             break;
         };
         let content_start = open_at + open.len();
@@ -339,10 +340,20 @@ pub fn quotes_whole(text: &str, literal: &str) -> bool {
             .any(|(open, close)| text.contains(&format!("{open}{literal}{close}")))
 }
 
-fn next_delimiter(text: &str, cursor: usize) -> Option<(usize, &str, &str)> {
+fn next_delimiter<'a>(
+    text: &'a str,
+    cursor: usize,
+    candidates: &mut [Option<usize>; PAIRS.len()],
+) -> Option<(usize, &'a str, &'a str)> {
     let (at, open, close) = PAIRS
-        .iter()
-        .filter_map(|&(open, close)| next_complete_pair(text, cursor, open, close))
+        .into_iter()
+        .zip(candidates)
+        .filter_map(|((open, close), candidate)| {
+            if candidate.is_some_and(|at| at < cursor) {
+                *candidate = next_complete_pair(text, cursor, open, close);
+            }
+            candidate.map(|at| (at, open, close))
+        })
         .min_by_key(|(at, open, _)| (*at, usize::MAX - open.len()))?;
     if open == "```" {
         let length = text[at..].bytes().take_while(|byte| *byte == b'`').count();
@@ -353,12 +364,7 @@ fn next_delimiter(text: &str, cursor: usize) -> Option<(usize, &str, &str)> {
     Some((at, open, close))
 }
 
-fn next_complete_pair(
-    text: &str,
-    cursor: usize,
-    open: &'static str,
-    close: &'static str,
-) -> Option<(usize, &'static str, &'static str)> {
+fn next_complete_pair(text: &str, cursor: usize, open: &str, close: &str) -> Option<usize> {
     let mut from = cursor;
     while let Some(relative) = text[from..].find(open) {
         let open_at = from + relative;
@@ -370,7 +376,7 @@ fn next_complete_pair(
         let content_start = open_at + open.len();
         if !previous_is_ascii_word && closing_delimiter(text, content_start, open, close).is_some()
         {
-            return Some((open_at, open, close));
+            return Some(open_at);
         }
         from = content_start;
     }

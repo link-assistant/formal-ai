@@ -1,0 +1,450 @@
+conversation 23468dff-f7bc-43be-9461-8acecec6217c
+  source
+    tool claude
+    storage native
+  session
+    id 23468dff-f7bc-43be-9461-8acecec6217c
+  message_count 17
+  messages
+    message
+      role user
+      content "Привет"
+    message
+      id msg_bfe0a55493a814c6
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "Здравствуйте! Чем могу помочь?"
+      stop_reason end_turn
+      stop_sequence null
+      context
+        context_window_tokens 8510298112
+        context_used_tokens 10857833
+        context_used_fraction 0.0012758463754271832
+        disk_free_bytes 17020596224
+        memory_used_bytes 21715666
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 17959
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 30
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content "Как какать?"
+    message
+      id msg_af213e23d4edc3f8
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "Не удалось найти проверенные инструкции по запросу «какать». Если у вас есть ссылка на руководство, пришлите её."
+      stop_reason end_turn
+      stop_sequence null
+      context
+        context_window_tokens 8510242816
+        context_used_tokens 10859055
+        context_used_fraction 0.0012759982570161252
+        disk_free_bytes 17020485632
+        memory_used_bytes 21718110
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 18000
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 112
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content "Отправь отчёт об ошибке"
+    message
+      id msg_bb8ebdf468536076
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "Задам пару коротких вопросов, чтобы всё сделать правильно."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 8510132224
+        context_used_tokens 10858901
+        context_used_fraction 0.0012759967429620046
+        disk_free_bytes 17020264448
+        memory_used_bytes 21717803
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 18135
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 578
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      id msg_bb8ebdf468536076
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type tool_use
+          id call_4f7e80e348f29216
+          name AskUserQuestion
+          input
+            questions
+              question
+                question "Что вы хотите отправить? Выберите один или несколько вариантов."
+                header Report
+                options
+                  option
+                    label "Журнал агента"
+                    description "Экспортировать полный журнал агентного клиента."
+                  option
+                    label "Журнал сервера"
+                    description "Экспортировать соответствующий журнал сервера Formal AI."
+                  option
+                    label "Задача GitHub"
+                    description "Создать задачу с полным контекстом."
+                  option
+                    label "Сообщить Formal AI"
+                    description "Сохранить отчёт для обучения этого экземпляра."
+                multiSelect true
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 8510132224
+        context_used_tokens 10858901
+        context_used_fraction 0.0012759967429620046
+        disk_free_bytes 17020264448
+        memory_used_bytes 21717803
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 18135
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 578
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content
+        content_item
+          type tool_result
+          content 'Your questions have been answered: "Что вы хотите отправить? Выберите один или несколько вариантов."="Журнал агента, Журнал сервера, Задача GitHub, Сообщить Formal AI". You can now continue with these answers in mind.'
+          tool_use_id call_4f7e80e348f29216
+    message
+      id msg_0acc494ae21e10ba
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "Выгружу журнал диалога из клиента."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 8509663232
+        context_used_tokens 10859526
+        context_used_fraction 0.0012761405127248166
+        disk_free_bytes 17019326464
+        memory_used_bytes 21719053
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 18410
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 732
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      id msg_0acc494ae21e10ba
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type tool_use
+          id call_48f10f1e86bc8fae
+          name Bash
+          input
+            command "b64:c2V0IC1ldQpjb21tYW5kIC12IGZvcm1hbC1haSA+L2Rldi9udWxsIDI+JjEgfHwgeyBwcmludGYgJyVzXG4nICdUaGUgY29tbWFuZCBmb3JtYWwtYWkgaXMgbm90IGluc3RhbGxlZCwgc28gdGhpcyByZXBvcnQgY291bGQgbm90IHJ1bi4nID4mMjsgZXhpdCAxOyB9CmNvbW1hbmQgLXYgcHJpbnRmID4vZGV2L251bGwgMj4mMSB8fCB7IHByaW50ZiAnJXNcbicgJ1RoZSBjb21tYW5kIHByaW50ZiBpcyBub3QgaW5zdGFsbGVkLCBzbyB0aGlzIHJlcG9ydCBjb3VsZCBub3QgcnVuLicgPiYyOyBleGl0IDE7IH0KZXhwb3J0X2Rpcj0kKG1rdGVtcCAtZCAiJHtUTVBESVI6LS90bXB9L2Zvcm1hbC1haS1leHBvcnQuWFhYWFhYIikKZm9ybWFsLWFpIGNvbnRleHQgZXhwb3J0IC0tc2Vzc2lvbiAnMjM0NjhkZmYtZjdiYy00M2JlLTk0NjEtOGFjZWNlYzYyMTdjJyAtLXNvdXJjZSBoYXJuZXNzIC0tb3V0cHV0ICIkZXhwb3J0X2Rpci9mb3JtYWwtYWktaGFybmVzcy0yMzQ2OGRmZi1mN2JjLTQzYmUtOTQ2MS04YWNlY2VjNjIxN2MubGlubyIKcHJpbnRmICclc1xuJyAiJGV4cG9ydF9kaXIvZm9ybWFsLWFpLWhhcm5lc3MtMjM0NjhkZmYtZjdiYy00M2JlLTk0NjEtOGFjZWNlYzYyMTdjLmxpbm8i"
+            description "Выгружу журнал диалога из клиента."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 8509663232
+        context_used_tokens 10859526
+        context_used_fraction 0.0012761405127248166
+        disk_free_bytes 17019326464
+        memory_used_bytes 21719053
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 18410
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 732
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content
+        content_item
+          tool_use_id call_48f10f1e86bc8fae
+          type tool_result
+          content /var/folders/cl/831lqjgd58v5mb_m74cfdfcw0000gn/T//formal-ai-export.YgKqZT/formal-ai-harness-23468dff-f7bc-43be-9461-8acecec6217c.lino
+          is_error false
+    message
+      id msg_46dd5ca86e10092a
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "Выгружу серверный журнал Formal AI для этого диалога."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 8509233152
+        context_used_tokens 10860711
+        context_used_fraction 0.0012763442728616868
+        disk_free_bytes 17018466304
+        memory_used_bytes 21721422
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 18577
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 767
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      id msg_46dd5ca86e10092a
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type tool_use
+          id call_2673d7da301d14a3
+          name Bash
+          input
+            command "b64:c2V0IC1ldQpjb21tYW5kIC12IGZvcm1hbC1haSA+L2Rldi9udWxsIDI+JjEgfHwgeyBwcmludGYgJyVzXG4nICdUaGUgY29tbWFuZCBmb3JtYWwtYWkgaXMgbm90IGluc3RhbGxlZCwgc28gdGhpcyByZXBvcnQgY291bGQgbm90IHJ1bi4nID4mMjsgZXhpdCAxOyB9CmNvbW1hbmQgLXYgcHJpbnRmID4vZGV2L251bGwgMj4mMSB8fCB7IHByaW50ZiAnJXNcbicgJ1RoZSBjb21tYW5kIHByaW50ZiBpcyBub3QgaW5zdGFsbGVkLCBzbyB0aGlzIHJlcG9ydCBjb3VsZCBub3QgcnVuLicgPiYyOyBleGl0IDE7IH0KZXhwb3J0X2Rpcj0kKG1rdGVtcCAtZCAiJHtUTVBESVI6LS90bXB9L2Zvcm1hbC1haS1leHBvcnQuWFhYWFhYIikKZm9ybWFsLWFpIGNvbnRleHQgZXhwb3J0IC0tc2Vzc2lvbiAnMjM0NjhkZmYtZjdiYy00M2JlLTk0NjEtOGFjZWNlYzYyMTdjJyAtLXNvdXJjZSBzZXJ2ZXIgLS1vdXRwdXQgIiRleHBvcnRfZGlyL2Zvcm1hbC1haS1zZXJ2ZXItMjM0NjhkZmYtZjdiYy00M2JlLTk0NjEtOGFjZWNlYzYyMTdjLmxpbm8iCnByaW50ZiAnJXNcbicgIiRleHBvcnRfZGlyL2Zvcm1hbC1haS1zZXJ2ZXItMjM0NjhkZmYtZjdiYy00M2JlLTk0NjEtOGFjZWNlYzYyMTdjLmxpbm8i"
+            description "Выгружу серверный журнал Formal AI для этого диалога."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 8509233152
+        context_used_tokens 10860711
+        context_used_fraction 0.0012763442728616868
+        disk_free_bytes 17018466304
+        memory_used_bytes 21721422
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 18577
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 767
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content
+        content_item
+          tool_use_id call_2673d7da301d14a3
+          type tool_result
+          content /var/folders/cl/831lqjgd58v5mb_m74cfdfcw0000gn/T//formal-ai-export.E3uCq4/formal-ai-server-23468dff-f7bc-43be-9461-8acecec6217c.lino
+          is_error false
+    message
+      id msg_5f3aed9e11408189
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "Передам этот диалог Formal AI для обучения."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 8508551168
+        context_used_tokens 10861800
+        context_used_fraction 0.0012765745642866187
+        disk_free_bytes 17017102336
+        memory_used_bytes 21723600
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 18762
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 347
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      id msg_5f3aed9e11408189
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type tool_use
+          id call_9cf3be95acf3cea8
+          name Bash
+          input
+            command "set -eu\ncommand -v formal-ai >/dev/null 2>&1 || { printf '%s\n' 'The command formal-ai is not installed, so this report could not run.' >&2; exit 1; }\nformal-ai context learn --session '23468dff-f7bc-43be-9461-8acecec6217c'"
+            description "Передам этот диалог Formal AI для обучения."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 8508551168
+        context_used_tokens 10861800
+        context_used_fraction 0.0012765745642866187
+        disk_free_bytes 17017102336
+        memory_used_bytes 21723600
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 18762
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 347
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content
+        content_item
+          tool_use_id call_9cf3be95acf3cea8
+          type tool_result
+          content '{\n  "dialog_id": "23468dff-f7bc-43be-9461-8acecec6217c",\n  "learned": true,\n  "events_recorded": 2,\n  "learning_trace_found": false,\n  "rule_proposals": 0,\n  "awaiting_human_review": false,\n  "promoted": false\n}'
+          is_error false

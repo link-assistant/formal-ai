@@ -153,8 +153,12 @@ fn responses_stream_uses_native_web_search_lifecycle_events() {
     }
 }
 
+/// Issue #1654: `web_search_20250305` is a server tool. Claude Code's WebSearch
+/// sends it to the gateway and expects the search done there, so the gateway
+/// answers with the search itself and never hands the client a `tool_use` it
+/// cannot run.
 #[test]
-fn anthropic_server_web_search_type_routes_to_tool_use() {
+fn anthropic_server_web_search_type_is_answered_by_the_gateway() {
     let response = post(
         "/api/anthropic/v1/messages",
         &json!({
@@ -164,18 +168,21 @@ fn anthropic_server_web_search_type_routes_to_tool_use() {
             "tools": [{
                 "type": "web_search_20250305",
                 "name": "web_search",
-                "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}}
+                "max_uses": 8
             }]
         }),
     );
-    assert_eq!(response["stop_reason"], "tool_use");
-    let call = response["content"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|block| block["type"] == "tool_use")
-        .expect("Anthropic tool_use block");
-    assert_eq!(call["name"], "web_search");
+    assert_eq!(response["stop_reason"], "end_turn", "{response}");
+    let content = response["content"].as_array().expect("content blocks");
+    assert!(
+        content.iter().all(|block| block["type"] != "tool_use"),
+        "a server tool is never handed to the client: {response}"
+    );
+    assert!(
+        content.iter().any(|block| block["type"] == "text"
+            && block["text"].as_str().is_some_and(|text| !text.is_empty())),
+        "{response}"
+    );
 }
 
 #[test]

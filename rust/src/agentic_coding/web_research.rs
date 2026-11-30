@@ -487,51 +487,13 @@ fn plan_fetches(tool_names: &[&str], progress: &Progress) -> Option<AgenticPlan>
         .map(|url| plan_one(tool, fetch_arguments(&url)))
 }
 
-/// Search again for the part of the question the evidence has not covered.
-///
-/// The refinement is the uncovered aspects *alone*, not the original question
-/// repeated. Re-issuing the whole question returns the whole first result set
-/// again; dropping the aspects already grounded is what makes the second search
-/// reach documents the first could not. Returns `None` when the question is
-/// fully covered or the round budget is spent — both mean it is time to answer.
-fn plan_deeper_round(tool_names: &[&str], progress: &Progress, query: &str) -> Option<AgenticPlan> {
-    if progress.count(Capability::Search) >= MAX_RESEARCH_ROUNDS {
-        return None;
-    }
-    let open = uncovered_aspects(query, progress);
-    // Another round is only worth spending on a gap we can actually name, and
-    // this rule is deliberately strict about that: exactly one aspect of a
-    // several-aspect question is unsupported by everything read so far.
-    //
-    // The strictness is not tuning, it is a response to how weak the underlying
-    // signal is. Token coverage is a poor proxy for "answered": a page that
-    // genuinely answers "when are elections in usa" does not repeat every word
-    // of the question, and how many words it echoes varies with the language it
-    // is written in — the same page shape leaves two aspects open in Hindi and
-    // none in English. Anything looser turns that variation into wasted rounds
-    // on questions that were already answered.
-    //
-    // A single open aspect is different in kind. It is the shape of a real
-    // follow-up — the specifications were found and only the warranty is
-    // missing — and it yields a refinement worth issuing, because the refined
-    // query is that aspect alone rather than a restatement of the question.
-    //
-    // The cost is that genuinely partial answers with two or more gaps are
-    // returned as-is instead of researched further. That is the intended
-    // trade: answering with what was actually found beats spending a round on
-    // a guess about what is missing.
-    //
-    // This also makes the loop terminate on its own, independently of the round
-    // budget: uncovered aspects only ever shrink as evidence accumulates.
-    if open.len() != 1 || aspects_of(query).len() < 3 {
-        return None;
-    }
-    let tool = tool_for(tool_names, Capability::Search)?;
-    Some(plan_one(
-        tool,
-        json!({ "query": open.join(" ") }).to_string(),
-    ))
-}
+#[path = "web_research/answer_selection.rs"]
+mod answer_selection;
+use answer_selection::plan_deeper_round;
+
+#[path = "web_research/procedure.rs"]
+mod procedure;
+pub(crate) use procedure::{plan_unverified_procedure_research, researching_procedure};
 
 /// The aspects of `query` that no fetched page supports.
 ///
@@ -599,7 +561,7 @@ fn final_answer(query: &str, progress: &Progress) -> String {
                 format!(
                     "{}\n\n{}: {url}",
                     extract_answer(query, evidence.trim()),
-                    seed_text("web_research_source_label")
+                    source_label(query)
                 )
             })
             .collect::<Vec<_>>()
@@ -624,56 +586,12 @@ fn final_answer(query: &str, progress: &Progress) -> String {
         .as_deref()
         .and_then(preferred_url)
         .map_or_else(String::new, |url| {
-            format!("\n\n{}: {url}", seed_text("web_research_source_label"))
+            format!("\n\n{}: {url}", source_label(query))
         });
     format!("{}{source}", extract_answer(query, evidence))
 }
 
-/// Reduce fetched evidence to the sentences that actually bear on `query`.
-///
-/// A fetch tool returns the whole page; answering with it verbatim is what made
-/// issue #771's session unreadable. Sentences are scored by symbolic token
-/// overlap with the query — the same non-neural similarity the ranker uses — and
-/// the best few are returned in document order so the extract still reads as
-/// prose. Scoring is deterministic and carries no natural-language vocabulary,
-/// so it works in every supported language — see [`relevance`] for how the
-/// space-less scripts are handled.
-fn extract_answer(query: &str, evidence: &str) -> String {
-    let evidence = structurally_complete_prose(evidence);
-    let sentences = crate::summarization::formalize(&evidence);
-    let mut scored: Vec<(usize, f32, &str)> = sentences
-        .iter()
-        .enumerate()
-        .map(|(position, statement)| {
-            (
-                position,
-                relevance(query, &statement.text),
-                statement.text.as_str(),
-            )
-        })
-        .filter(|(_, score, _)| *score > 0.0)
-        .collect();
-    if scored.is_empty() {
-        // Nothing overlaps the query: fall back to the head of the document
-        // rather than the whole of it, so the answer stays bounded either way.
-        return truncate_chars(&evidence, MAX_EXTRACT_CHARS);
-    }
-    // Rank by relevance, keep the best few, then restore document order.
-    scored.sort_by(|left, right| {
-        right
-            .1
-            .partial_cmp(&left.1)
-            .unwrap_or(std::cmp::Ordering::Equal)
-            .then(left.0.cmp(&right.0))
-    });
-    scored.truncate(EXTRACT_SENTENCES);
-    scored.sort_by_key(|(position, _, _)| *position);
-    scored
-        .iter()
-        .map(|(_, _, text)| *text)
-        .collect::<Vec<_>>()
-        .join(" ")
-}
+use answer_selection::extract_answer;
 
 /// Prefer complete prose blocks when evidence mixes prose with page furniture.
 ///
@@ -757,6 +675,13 @@ fn truncate_chars(value: &str, max: usize) -> String {
     format!("{}…", head.trim_end())
 }
 
+/// The citation label in the language the question was asked in (issue #1654).
+fn source_label(query: &str) -> String {
+    let language = crate::language::detect(query).slug();
+    seed::localized_response("web-research-source-label", language)
+        .unwrap_or_else(|| seed_text("web_research_source_label"))
+}
+
 fn seed_text(key: &str) -> String {
     seed::agent_info_value(key).unwrap_or_else(|| key.to_owned())
 }
@@ -787,7 +712,15 @@ fn research_urls(text: &str) -> Vec<String> {
     let mut urls = urls_in(text);
     let mut seen = std::collections::BTreeSet::new();
     urls.retain(|url| seen.insert(url.clone()));
-    if let Some(position) = urls.iter().position(|url| authoritative_host(url)) {
+    let preferred = urls
+        .iter()
+        .enumerate()
+        .filter_map(|(position, url)| trusted_reference_rank(url).map(|rank| (rank, position)))
+        .min()
+        .map(|(_, position)| position);
+    if let Some(position) =
+        preferred.or_else(|| urls.iter().position(|url| authoritative_host(url)))
+    {
         urls.swap(0, position);
     }
     urls.truncate(MAX_RESEARCH_SOURCES);
@@ -807,9 +740,8 @@ pub(super) fn urls_in(text: &str) -> Vec<String> {
         .collect()
 }
 
-fn authoritative_host(url: &str) -> bool {
-    let host = url
-        .split_once("://")
+fn url_host(url: &str) -> String {
+    url.split_once("://")
         .map_or(url, |(_, rest)| rest)
         .split('/')
         .next()
@@ -817,7 +749,28 @@ fn authoritative_host(url: &str) -> bool {
         .split(':')
         .next()
         .unwrap_or_default()
-        .to_ascii_lowercase();
+        .to_ascii_lowercase()
+}
+
+/// Trusted reference publishers, most preferred first. wikiHow's guides are the
+/// numbered procedures a how-to question asks for (`PRIORITY_HOW_TO_SOURCE`,
+/// issue #1632); Wikipedia and Wikidata answer a "what is X?" question
+/// (issue #1654). Any language edition counts.
+const TRUSTED_REFERENCE_DOMAINS: [&str; 3] = ["wikihow.com", "wikipedia.org", "wikidata.org"];
+
+/// The rank of `url`'s publisher among [`TRUSTED_REFERENCE_DOMAINS`].
+fn trusted_reference_rank(url: &str) -> Option<usize> {
+    let host = url_host(url);
+    TRUSTED_REFERENCE_DOMAINS.iter().position(|domain| {
+        host == *domain
+            || host
+                .strip_suffix(domain)
+                .is_some_and(|prefix| prefix.ends_with('.'))
+    })
+}
+
+fn authoritative_host(url: &str) -> bool {
+    let host = url_host(url);
     let mut labels = host.rsplit('.');
     let terminal = labels.next().unwrap_or_default();
     terminal == "gov"

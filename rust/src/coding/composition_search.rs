@@ -24,8 +24,8 @@ use analysis::{
 };
 pub(crate) use analysis::{literal_leaves, parameter_reads, python_tokens};
 use arguments::{
-    argument_choices, argument_coherence, argument_grounded_structures, binder_circularity,
-    constant_map_count, diversify, enumerate_arguments, fragment_coverage,
+    amplifies_its_own_output, argument_choices, argument_coherence, argument_grounded_structures,
+    binder_circularity, constant_map_count, diversify, enumerate_arguments, fragment_coverage,
     inferred_expression_type, loose_feeds, node_contains_parameter, normalize_pool,
     parameter_displacement,
 };
@@ -37,7 +37,7 @@ use lowering::{
     annotation_type, example_parameter_type, fold_candidate, node_depth, program_from_expression,
     types_fit_strictly, types_may_unify, words,
 };
-use pool::{Expression, atom_expressions, discovered_literals};
+use pool::{Expression, atom_expressions, discovered_literals, literal, observed_frequency_limit};
 use recursive::recursive_reduce_programs;
 
 use crate::coding::task_spec::{ArtifactShape, CodingTaskSpec};
@@ -182,6 +182,16 @@ pub fn search_with_structures(
         .map(|fragment| fragment_binder_slots(fragment, &spec.language))
         .collect();
     let mut pool = atom_expressions(spec, &parameters, &ranked, structure_ids);
+    let frequency_limit = (stated_numbers.is_empty()
+        && structure_ids.iter().any(|id| id == "frequency_rank"))
+    .then(|| observed_frequency_limit(spec))
+    .flatten();
+    let mut frequency_bounds = stated_numbers.clone();
+    if let Some(limit) = frequency_limit {
+        pool.push(literal(&limit, IrType::Integer));
+        frequency_bounds.insert(limit);
+    }
+    crate::diagnostic!("trace"; "coding_search: language={} shape={:?} structures={} ranked={:?} parameters={} atoms={}", spec.language, spec.artifact_shape, structure_ids.len(), ranked.iter().map(|fragment| fragment.id.as_str()).collect::<Vec<_>>(), parameters.len(), pool.len());
     let fold_roots = ranked
         .iter()
         .filter_map(|fragment| {
@@ -199,6 +209,7 @@ pub fn search_with_structures(
             })
         })
         .collect::<Vec<_>>();
+    let mut direct_roots = Vec::new();
     for depth in 2..=bounds.max_depth {
         let snapshot = pool.clone();
         let mut layer = Vec::new();
@@ -257,6 +268,15 @@ pub fn search_with_structures(
                 })
                 .unwrap_or_default();
             let owned = fragment_coverage(fragment, structure_ids);
+            let number_bounds = |index: usize| {
+                if fragment.id == "frequency_rank"
+                    && names.get(index).is_some_and(|name| name == "count")
+                {
+                    &frequency_bounds
+                } else {
+                    &stated_numbers
+                }
+            };
             let choices = fragment
                 .signature
                 .iter()
@@ -309,7 +329,7 @@ pub fn search_with_structures(
                         &observation_payloads,
                         &owned,
                         &coverable,
-                        &stated_numbers,
+                        number_bounds(index),
                     )
                 })
                 .collect::<Vec<_>>();
@@ -327,8 +347,35 @@ pub fn search_with_structures(
             });
             combinations.truncate(2_048);
             for arguments in combinations {
+                if amplifies_its_own_output(fragment, &arguments) {
+                    continue;
+                }
                 let result_ty =
                     inferred_expression_type(&fragment.result, &fragment.signature, &arguments);
+                // Give a named operation with directly bound inputs one chance
+                // to reach the examples, even when incidental concepts produce
+                // deeper expressions with a higher coverage score.
+                let direct_root = depth == 2
+                    && !parameters.is_empty()
+                    && !spec.examples.is_empty()
+                    && structure_ids.contains(&fragment.id)
+                    && arguments.iter().enumerate().all(|(index, argument)| {
+                        match &argument.node {
+                            IrNode::Parameter { name, .. } => {
+                                parameters.iter().any(|(parameter, _)| parameter == name)
+                            }
+                            IrNode::Literal {
+                                text,
+                                ty: IrType::Integer,
+                            } => !argument.observation && number_bounds(index).contains(text),
+                            _ => false,
+                        }
+                    })
+                    && parameters.iter().all(|(name, _)| {
+                        arguments
+                            .iter()
+                            .any(|arg| matches!(&arg.node, IrNode::Parameter { name: found, .. } if found == name))
+                    });
                 let mut fragments = vec![fragment.id.clone()];
                 let mut coverage = fragment_coverage(fragment, structure_ids);
                 let mut grounding = fragment_citation(fragment);
@@ -353,7 +400,7 @@ pub fn search_with_structures(
                 }
                 let constant_maps = constant_map_count(&node, catalog, &spec.language);
                 let loose = loose_feeds(&node, catalog);
-                layer.push(Expression {
+                let expression = Expression {
                     node,
                     ty: result_ty,
                     fragments,
@@ -363,7 +410,11 @@ pub fn search_with_structures(
                     loose,
                     grounding,
                     observation: false,
-                });
+                };
+                if direct_root && loose == 0 {
+                    direct_roots.push(expression.clone());
+                }
+                layer.push(expression);
             }
         }
         pool.extend(layer);
@@ -373,31 +424,41 @@ pub fn search_with_structures(
     // them outside the bounded subexpression beam so a large compositional
     // neighborhood cannot evict a shallower valid reduction.
     pool.extend(fold_roots);
+    let direct_nodes = direct_roots
+        .iter()
+        .map(|root| format!("{:?}", root.node))
+        .collect::<BTreeSet<_>>();
+    pool.retain(|expression| {
+        expression.depth != 2 || !direct_nodes.contains(&format!("{:?}", expression.node))
+    });
 
-    // Full coverage first — as a preference, not a gate. Coverage orders the
-    // drafts the oracle will see; the task's own examples decide which draft
-    // is the answer. A hard cut at the observed maximum hides the honest
-    // composition entirely whenever one more seeded structure exists than the
-    // task needs: a stack of every discovered structure with degenerate slot
-    // fills outranks it before verification, and the oracle never speaks.
-    let survivors: Vec<(usize, usize, ProgramIr)> = pool
+    // Keep partially covered candidates. An incidental structure can raise
+    // the coverage score even if its argument bindings change the result.
+    // The executable examples decide which draft answers the task.
+    let mut candidates: Vec<_> = pool
         .into_iter()
-        .filter(|expression| !expression.fragments.is_empty())
-        .map(|expression| {
+        .map(|expression| (false, expression))
+        .chain(
+            direct_roots
+                .into_iter()
+                .map(|expression| (true, expression)),
+        )
+        .filter(|(_, expression)| !expression.fragments.is_empty())
+        .map(|(direct, expression)| {
             let covered = expression.coverage.intersection(&coverable).count();
             let constant_maps = expression.constant_maps;
-            (covered, constant_maps, expression)
+            (direct, covered, constant_maps, expression)
         })
-        .filter(|(covered, _, _)| coverable.is_empty() || *covered > 0)
-        .map(|(covered, constant_maps, expression)| {
+        .filter(|(_, covered, _, _)| coverable.is_empty() || *covered > 0)
+        .map(|(direct, covered, constant_maps, expression)| {
             let mut candidate = program_from_expression(spec, parameters.clone(), expression);
             if program_shape {
                 candidate.name = String::new();
                 candidate.parameters = Vec::new();
             }
-            (covered, constant_maps, candidate)
+            (direct, covered, constant_maps, candidate)
         })
-        .filter(|(_, _, candidate)| {
+        .filter(|(_, _, _, candidate)| {
             let depth_ok = node_depth(&candidate.body) <= bounds.max_depth;
             let type_ok = candidate.type_check(catalog).is_ok();
             let closed_ok =
@@ -405,7 +466,6 @@ pub fn search_with_structures(
             depth_ok && type_ok && closed_ok
         })
         .collect();
-    let mut candidates: Vec<(usize, usize, ProgramIr)> = survivors;
     let mut recursive = recursive_reduce_programs(
         spec,
         catalog,
@@ -414,11 +474,10 @@ pub fn search_with_structures(
         bounds.max_candidates,
     );
     // Truncation is not least-action: least-action selects among the drafts
-    // that verify. The bounded candidate budget is spent first on programs
-    // that cover more of the discovered structures and actually read the
-    // task's inputs, then on richer compositions — constant-only and
-    // literal-stuffed programs cannot generalize and only pass examples by
-    // coincidence. A comprehension whose required slot ignores the very
+    // that verify. Give each family its directly grounded candidate first,
+    // then prefer drafts that cover more discovered structures, read the
+    // task's inputs, and avoid constant-only or literal-stuffed bindings.
+    // A comprehension whose required slot ignores the very
     // binder the comprehension declares is the same filler one step more
     // subtle: `[item for item in words if len(text) >= 1]` keeps every word
     // or none regardless of which word is at hand, so among programs that
@@ -429,12 +488,14 @@ pub fn search_with_structures(
         .iter()
         .map(|(name, _)| name.clone())
         .collect::<BTreeSet<_>>();
-    candidates.sort_by_key(|(covered, _, candidate)| {
+    candidates.sort_by_key(|(direct, covered, constant_maps, candidate)| {
         let mut referenced = BTreeSet::new();
         collect_parameter_names(&candidate.body, &parameter_names, &mut referenced);
         (
+            !direct,
             Reverse(*covered),
             Reverse(referenced.len()),
+            *constant_maps,
             candidate.action_cost(),
             literal_leaves(&candidate.body),
             Reverse(candidate.fragments.len()),
@@ -442,10 +503,11 @@ pub fn search_with_structures(
             candidate.content_id(),
         )
     });
-    candidates.dedup_by(|left, right| left.2.content_id() == right.2.content_id());
+    candidates.dedup_by(|left, right| left.3.content_id() == right.3.content_id());
+    crate::diagnostic!("trace"; "coding_search: language={} direct_roots={}", spec.language, candidates.iter().take_while(|(direct, _, _, _)| *direct).count());
     let mut candidates: Vec<ProgramIr> = candidates
         .into_iter()
-        .map(|(_, _, candidate)| candidate)
+        .map(|(_, _, _, candidate)| candidate)
         .collect();
     // Keep a bounded share for each complete root constructor. Otherwise the
     // cheaper subexpression beam can evict every recursive program before the
@@ -516,6 +578,7 @@ pub fn search_with_structures(
             candidate.content_id(),
         )
     });
+    crate::diagnostic!("trace"; "coding_search: language={} surviving_programs={}", spec.language, candidates.len());
     candidates
 }
 

@@ -175,6 +175,29 @@ pub(super) fn agent_solver() -> UniversalSolver {
     })
 }
 
+pub(super) fn answer_cited_fetch(
+    tool: &str,
+    arguments: &Value,
+    text: &str,
+) -> Option<(String, bool)> {
+    let url = arguments["url"].as_str()?;
+    let cited = url
+        .strip_prefix("https://api.github.com/repos/")
+        .map_or_else(
+            || url.to_owned(),
+            |path| format!("https://github.com/{path}"),
+        );
+    (tool == "webfetch"
+        && (url.starts_with("https://") || url.starts_with("http://"))
+        && text.contains(&cited))
+    .then(|| {
+        (
+            "Error: cited page unavailable in offline replay".to_owned(),
+            true,
+        )
+    })
+}
+
 /// The recorded request, rewritten to `issue` of `repository` in `workspace`, ending with `text`.
 pub(super) fn recorded_request(
     issue: u32,
@@ -222,7 +245,16 @@ pub(super) fn run_session(
     let mut request = recorded_request(issue, repository, workspace, text, tools);
     let solver = agent_solver();
     let mut calls = Vec::new();
-    for _ in 0..40 {
+    let verbose = std::env::var("FORMAL_AI_CI_VERBOSE").as_deref() == Ok("true");
+    let started = std::time::Instant::now();
+    for step in 1..=40 {
+        if verbose {
+            eprintln!(
+                "work-item replay {repository}#{issue}: step {step}, {} messages, elapsed {:?}",
+                request.messages.len(),
+                started.elapsed()
+            );
+        }
         let completion = create_chat_completion_with_solver(&request, &solver);
         let message = completion.choices[0].message.clone();
         if message.tool_calls.is_empty() {
@@ -236,7 +268,9 @@ pub(super) fn run_session(
         for call in &message.tool_calls {
             let arguments: Value =
                 serde_json::from_str(&call.function.arguments).expect("JSON arguments");
-            let Some((content, failed)) = workspace.answer(&call.function.name, &arguments) else {
+            let Some((content, failed)) = answer_cited_fetch(&call.function.name, &arguments, text)
+                .or_else(|| workspace.answer(&call.function.name, &arguments))
+            else {
                 panic!(
                     "issue {issue}: the session planned an action outside the emulation: {} {}",
                     call.function.name, call.function.arguments
@@ -325,11 +359,22 @@ fn issue_1485_linked_name_is_read_at_its_linked_path() {
         reads(&session, &workspace),
         ["scripts/hive-delivery-attempt.mjs"]
     );
-    assert_eq!(report["reason"], "EvidenceCollected");
+    assert_eq!(report["reason"], "UnresolvedReferences");
     assert_eq!(
         report["observations"][0]["reference"],
         "hive-delivery-attempt.mjs"
     );
+    let unresolved = report["unresolved"].as_array().unwrap();
+    assert_eq!(unresolved.len(), 4);
+    assert!(unresolved.iter().all(|row| {
+        row["kind"] == "related"
+            && row["reason"] == "FetchFailed"
+            && row["target"].as_str().is_some_and(|url| {
+                url.starts_with(
+                    "https://github.com/link-assistant/formal-ai/actions/runs/40668396305",
+                )
+            })
+    }));
 }
 
 #[test]
@@ -371,13 +416,21 @@ fn issues_1484_and_1488_report_other_repository_files_once() {
         assert!(reads(&session, &workspace).is_empty(), "issue {issue}");
         assert_eq!(report["reason"], "UnresolvedReferences", "issue {issue}");
         let unresolved = report["unresolved"].as_array().expect("unresolved items");
-        assert!(!unresolved.is_empty(), "issue {issue}");
+        assert!(
+            unresolved
+                .iter()
+                .any(|row| row["reason"] == "OutsideRepository")
+        );
         let mut names = BTreeSet::new();
         for row in unresolved {
             assert!(
                 names.insert(row["reference"].as_str().expect("a name").to_owned()),
                 "issue {issue}: {row} is reported more than once"
             );
+            if row["kind"] == "related" {
+                assert_eq!(row["reason"], "FetchFailed", "issue {issue}");
+                continue;
+            }
             assert_eq!(row["reason"], "OutsideRepository", "issue {issue}");
             assert_eq!(
                 row["repository"], "link-assistant/hive-mind",
@@ -489,7 +542,10 @@ fn external_reference_is_reported_once_and_the_repository_file_is_read() {
     assert_eq!(reads(&session, &workspace), ["src/app.mjs"]);
     assert_eq!(
         report["unresolved"],
-        serde_json::json!([{"reference":"draft.mjs","target":"scripts/draft.mjs","reason":"OutsideRepository","repository":"other/upstream"}])
+        serde_json::json!([
+            {"reference":"draft.mjs","target":"scripts/draft.mjs","reason":"OutsideRepository","repository":"other/upstream"},
+            {"reference":"https://github.com/other/upstream/blob/abc123/scripts/draft.mjs","target":"https://github.com/other/upstream/blob/abc123/scripts/draft.mjs","kind":"related","reason":"FetchFailed"}
+        ])
     );
 }
 

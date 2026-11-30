@@ -23,6 +23,10 @@ use serde_json::Value;
 
 use crate::cli_context::{ContextSource, exported_context, write_output};
 
+#[cfg(test)]
+#[path = "../tests/source/source_tests/cli_report/production_tests.rs"]
+mod tests;
+
 /// Largest context attached inline before the full copy moves to a gist.
 ///
 /// GitHub accepts a 65 536-character issue body, and this was 50 000 of them:
@@ -54,6 +58,8 @@ const ERROR_PLACEHOLDER: &str = "{error}";
 const SESSION_PLACEHOLDER: &str = "{session}";
 const SOURCE_PLACEHOLDER: &str = "{source}";
 const URL_PLACEHOLDER: &str = "{url}";
+/// Chat roles that configure the agent rather than speak in the dialog.
+const CONFIGURATION_ROLES: [&str; 2] = ["system", "developer"];
 
 #[derive(Debug, Args)]
 pub struct ReportArgs {
@@ -493,6 +499,15 @@ fn report_turn(message: &Value) -> Option<ReportTurn> {
         .get("role")
         .and_then(Value::as_str)
         .unwrap_or("assistant");
+    // Issue #1654: a client's system prompt (OpenCode's "You are opencode, …")
+    // configures the agent; it is not a turn of the dialog, yet it rendered as
+    // an `A:` line in the report's reproduction.
+    if CONFIGURATION_ROLES
+        .iter()
+        .any(|configuration| role.eq_ignore_ascii_case(configuration))
+    {
+        return None;
+    }
     let text = message_text(message);
     let text = text.trim();
     (!text.is_empty()).then(|| ReportTurn::new(role, text))
@@ -503,7 +518,7 @@ fn report_turn(message: &Value) -> Option<ReportTurn> {
 /// The server records OpenAI/Responses/Gemini envelopes; the harness records
 /// `parts` rows whose payload sits under `data`. Both reach this function, so
 /// neither surface silently loses its turns.
-fn message_text(message: &Value) -> String {
+pub(crate) fn message_text(message: &Value) -> String {
     let mut pieces: Vec<String> = Vec::new();
     for key in ["content", "parts"] {
         if let Some(value) = message.get(key) {

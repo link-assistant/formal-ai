@@ -1,0 +1,108 @@
+meanings
+  aligned_binary_xor
+    defined-by mapping
+    role coding_structure
+    idiom "''.join('0' if left == right else '1' for left, right in zip({first}, {second}))"
+    fragment_signature (text text)
+    fragment_result text
+    precondition "two binary strings of equal length"
+    effect "pair aligned bits and return the exclusive-or bits as text"
+    unit bit
+    example "'01' xor '11' gives '10'"
+    grounding "https://docs.python.org/3/reference/expressions.html#binary-bitwise-operations"
+    lexeme en "binary xor" "binary exclusive or"
+    bootstrap true
+    rediscovery_query "exclusive or on aligned binary strings"
+  substring-filter
+    defined-by filter
+    role coding_structure
+    supports membership
+    supports filter_only
+    idiom "[item for item in {items} if {needle} in item]"
+    fragment_signature ("sequence<text>" text)
+    fragment_result "sequence<text>"
+    precondition "a sequence of texts and a text pattern"
+    effect "retain texts containing the pattern in source order and preserve duplicates"
+    unit sequence
+    example "filter ['pear', 'plum', 'plum'] by 'lu' gives ['plum', 'plum']"
+    grounding "https://docs.python.org/3/reference/expressions.html#membership-test-operations"
+    lexeme en "contain given substring" "contain a given substring" "containing the substring"
+    bootstrap true
+    rediscovery_query "filter texts containing a substring"
+  regex_minimum_word_length
+    defined-by character_class
+    role coding_structure
+    idiom "[word for word in __import__('re').findall(r'\\w+', {text}) if len(word) >= {count}]"
+    fragment_signature (text integer)
+    fragment_result "sequence<text>"
+    precondition "input text and a positive minimum word length"
+    effect "extract all words of at least the given length"
+    unit character
+    example "a minimum of 3 finds only 'long' in 'a long is'"
+    grounding "https://docs.python.org/3/library/re.html#regular-expression-syntax"
+    lexeme en "characters long" "minimum word length"
+    bootstrap true
+    rediscovery_query "extract words meeting a minimum length using a regular expression"
+  regex_lowercase_chunks
+    defined-by character_class
+    role coding_structure
+    idiom "__import__('re').findall(r'[a-z][^a-z]*', {text})"
+    fragment_signature text
+    fragment_result "sequence<text>"
+    precondition "text with ASCII letter boundaries"
+    effect "return every chunk starting at a lowercase letter"
+    unit sequence
+    example "ABCxDEyF yields ['xDE', 'yF']"
+    grounding "https://docs.python.org/3/library/re.html#regular-expression-syntax"
+    lexeme en "split a string at lowercase letters" "split at lowercase"
+    bootstrap true
+    rediscovery_query "capture a lowercase start and its following non-lowercase characters"
+  rotation_period
+    defined-by sequence
+    role coding_structure
+    idiom "({text} + {text}).find({text}, 1) if {text} else 0"
+    fragment_signature text
+    fragment_result integer
+    precondition "the input is a text"
+    effect "return the least positive rotation giving the original text, or zero for empty text"
+    unit character
+    example "'digdig' has rotation period 3"
+    grounding "https://docs.python.org/3/library/stdtypes.html#str.find"
+    lexeme en "minimum number of rotations" "smallest rotation period"
+    bootstrap true
+    rediscovery_query "smallest cyclic shift returning the initial text"
+  split-balanced-parentheses
+    defined-by sequence
+    role coding_fragment
+    supports balanced_delimiter_groups
+    idiom "(lambda symbols: (lambda ends: [symbols[start:end] for start, end in zip([0] + ends, ends)])([index + 1 for index, depth in enumerate(__import__('itertools').accumulate(1 if symbol == '(' else -1 for symbol in symbols)) if depth == 0]))(''.join({text}.split()))"
+    fragment_signature text
+    fragment_result "sequence<text>"
+    grounding "https://docs.python.org/3/library/itertools.html#itertools.accumulate"
+    bootstrap true
+    rediscovery_query "split balanced parentheses at zero depth while ignoring whitespace"
+  has-negative-prefix-sum
+    defined-by predicate
+    role coding_fragment
+    supports prefix_negative
+    supports running_prefix
+    supports quantifier_any
+    idiom "any(total < 0 for total in __import__('itertools').accumulate({items}))"
+    fragment_signature "sequence<integer>"
+    fragment_result boolean
+    grounding "https://docs.python.org/3/library/itertools.html#itertools.accumulate"
+    bootstrap true
+    rediscovery_query "test whether any running total becomes negative"
+  nesting_depths_of_parenthesis_tokens
+    defined-by mapping
+    role coding_fragment
+    supports group_max_nesting
+    supports reduce_max
+    supports split_on_space
+    supports map_each
+    idiom "[max(__import__('itertools').accumulate(1 if token_symbol == '(' else -1 for token_symbol in paren_group), default=0) for paren_group in {text}.split()]"
+    fragment_signature text
+    fragment_result "sequence<integer>"
+    grounding "https://docs.python.org/3/library/itertools.html#itertools.accumulate"
+    bootstrap true
+    rediscovery_query "maximum parenthesis depth in each whitespace separated token"

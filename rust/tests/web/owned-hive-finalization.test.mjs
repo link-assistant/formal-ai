@@ -393,50 +393,86 @@ test('published claim and outcome filenames match exact sole artifact members', 
   } finally { fs.rmSync(directory, {recursive: true, force: true}); }
 });
 
-// These finite selection controls are not a claim of a tiny import closure.
-test('prepare acquisition preserves trusted source, custody gates and the complete retained source tree', context => {
-  const workflow=YAML.parse(fs.readFileSync('.github/workflows/hive-original-delivery-finalize.yml','utf8'));
-  assert.deepEqual(workflow.permissions,{contents:'read',actions:'read'});
-  const digest=value=>createHash('sha256').update(value).digest('hex');
-  const patterns='/*\n!/dev/log/\n!/experiments/formal_ai_subagent/evidence/coordinator-1188/**/*.gz\n';
-  function check(job){
-    assert.equal(job['timeout-minutes'],10);assert.equal(job.permissions,undefined);
-    assert.equal(digest(job.if),'bf292a98dbf9f0e0b451de19ed5ab0ad8c53e1d3e349bd03c99901239013fcc6'); // #1191 skipped-delivery gate
-    assert.equal(digest(JSON.stringify(job.steps.slice(1))),'91204467397f2eed32a328ebeb5de3c68aa493b41109cac23fe961b2612d6859');
-    const checkouts=job.steps.filter(step=>step.uses?.startsWith('actions/checkout@'));
-    assert.equal(checkouts.length,1);const checkout=checkouts[0];
-    assert.equal(job.steps[0],checkout);assert.equal(checkout.uses,'actions/checkout@v7');
-    assert.equal(checkout['timeout-minutes'],4);
-    assert.deepEqual(checkout.env,{GIT_HTTP_LOW_SPEED_LIMIT:'1024',GIT_HTTP_LOW_SPEED_TIME:'20'});
-    assert.deepEqual(checkout.with,{ref:'${{ github.workflow_sha }}','persist-credentials':false,
-      'fetch-depth':1,filter:'blob:none','sparse-checkout':patterns,'sparse-checkout-cone-mode':false});
+const cleanupPatterns = [
+  '/.github/workflows/hive-original-delivery-finalize.yml',
+  '/package.json',
+  '/scripts/',
+  '/js/',
+  '/data/benchmarks/hive-original-delivery-inputs.json',
+  '/data/meta/',
+  '/data/seed/source-authoring-grammar.lino',
+  '/experiments/js_dogfood/',
+].join('\n') + '\n';
+
+test('checkout materializes cleanup inputs and excludes unrelated promisor blobs', context => {
+  const workflow = YAML.parse(fs.readFileSync('.github/workflows/hive-original-delivery-finalize.yml', 'utf8'));
+  assert.deepEqual(workflow.permissions, {contents: 'read', actions: 'read'});
+  const checkoutsFor = job => workflow.jobs[job].steps.filter(step => step.uses === 'actions/checkout@v7');
+  for (const job of ['audit', 'prepare', 'sweep']) {
+    const checkouts = checkoutsFor(job);
+    assert.equal(checkouts.length, job === 'prepare' ? 2 : 1);
+    for (const step of checkouts) {
+      const ref = job === 'audit' ? {} : {ref: '${{ github.workflow_sha }}'};
+      assert.deepEqual(step.with, {...ref, 'persist-credentials': false, 'fetch-depth': 1,
+        filter: 'blob:none', 'sparse-checkout': cleanupPatterns, 'sparse-checkout-cone-mode': false});
+    }
   }
-  const job=workflow.jobs.prepare;check(job);
-  for(const mutate of [value=>value['timeout-minutes']=11,value=>value.steps[0]['timeout-minutes']=5,
-    value=>value.steps[0].with.ref='refs/heads/main',value=>value.steps[0].with['persist-credentials']=true,
-    value=>value.steps[0].with.filter='tree:0',value=>value.steps[0].with['sparse-checkout-cone-mode']=true,
-    value=>value.steps[0].with['sparse-checkout']+='!/scripts/\n',
-    value=>value.steps[0].with['sparse-checkout']='/*\n!/experiments/formal_ai_subagent/evidence/coordinator-1188/\n',
-    value=>value.steps[0].env.GIT_HTTP_LOW_SPEED_TIME='300',value=>value.steps.pop(),value=>value.if='true']){
-    const changed=structuredClone(job);mutate(changed);assert.throws(()=>check(changed));
-  }
-  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'cleanup-checkout-rules-'));
-  context.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
-  const rules=path.join(directory,'rules');fs.writeFileSync(rules,patterns);
-  const retained=['.github/workflows/hive-original-delivery-finalize.yml','package.json','bun.lock',
-    'scripts/finalize-owned-hive-delivery-runs.mjs','scripts/lib/generated-task-cleanup-journal.mjs',
-    'scripts/work-item-qualification/cleanup-contract.mjs','scripts/work-item-qualification/policy.mjs',
-    'scripts/work-item-qualification/fixtures.mjs','scripts/work-item-qualification/original-task.json',
-    'js/server/json.mjs','js/agentic/node-host.mjs','data/benchmarks/hive-original-delivery-inputs.json',
-    'rust/tests/fixtures/memory/schema-1.lino',
-    'experiments/formal_ai_subagent/evidence/coordinator-1188/source.mjs',
-    'experiments/formal_ai_subagent/evidence/coordinator-1188/nested/README.md'];
-  const omitted=['dev/log/private-evidence.json','experiments/formal_ai_subagent/evidence/coordinator-1188/trace.gz',
-    'experiments/formal_ai_subagent/evidence/coordinator-1188/nested/trace.gz'];
-  const selected=execFileSync('git',['sparse-checkout','check-rules','--no-cone','--rules-file',rules,'-z'],{
-    input:[...retained,...omitted].join('\0')+'\0',encoding:'utf8',timeout:5000,maxBuffer:65536
+
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cleanup-checkout-rules-'));
+  context.after(() => fs.rmSync(directory, {recursive: true, force: true}));
+  const rules = path.join(directory, 'rules');
+  fs.writeFileSync(rules, cleanupPatterns);
+  const retained = [
+    '.github/workflows/hive-original-delivery-finalize.yml', 'package.json',
+    'scripts/audit-owned-hive-cleanup.mjs', 'scripts/finalize-owned-hive-delivery-runs.mjs',
+    'scripts/work-item-qualification/cleanup-contract.mjs', 'scripts/work-item-qualification/original-task.json',
+    'js/server/json.mjs', 'js/agentic/node-host.mjs', 'data/benchmarks/hive-original-delivery-inputs.json',
+    'data/meta/source-model/syntax-rules.lino', 'data/seed/source-authoring-grammar.lino',
+    'experiments/js_dogfood/exclusive-create.py',
+  ];
+  // Three archived failures stopped at the .bun-version object in a much wider pack.
+  const omitted = [
+    '.bun-version', 'bun.lock', 'dev/log/private-evidence.json', 'rust/tests/fixtures/memory/schema-1.lino',
+    'data/cache/wiktionary/en/bun.lino', 'scripts-not-for-cleanup/command.sh',
+    'experiments/formal_ai_subagent/evidence/coordinator-1188/nested/trace.gz',
+  ];
+  const selected = execFileSync('git', ['sparse-checkout', 'check-rules', '--no-cone', '--rules-file', rules, '-z'], {
+    input: [...retained, ...omitted].join('\0') + '\0', encoding: 'utf8', timeout: 5000, maxBuffer: 65536,
   }).split('\0').filter(Boolean);
-  assert.deepEqual(selected,retained);
-  assert.ok(fs.existsSync('scripts/work-item-qualification/original-task.json'));
-  assert.doesNotThrow(()=>JSON.parse(fs.readFileSync('scripts/work-item-qualification/original-task.json','utf8')));
+  assert.deepEqual(selected, retained);
+  assert.doesNotThrow(() => JSON.parse(fs.readFileSync('scripts/work-item-qualification/original-task.json', 'utf8')));
+});
+
+test('prepare retries exact checkout once and blocks discovery when both attempts fail', () => {
+  const workflow = YAML.parse(fs.readFileSync('.github/workflows/hive-original-delivery-finalize.yml', 'utf8'));
+  const job = workflow.jobs.prepare;
+  assert.equal(job['timeout-minutes'], 10);
+  assert.equal(job.permissions, undefined);
+  const digest = value => createHash('sha256').update(value).digest('hex');
+  assert.equal(digest(job.if), 'bf292a98dbf9f0e0b451de19ed5ab0ad8c53e1d3e349bd03c99901239013fcc6');
+  assert.equal(digest(JSON.stringify(job.steps.slice(3))), '91204467397f2eed32a328ebeb5de3c68aa493b41109cac23fe961b2612d6859');
+  const [initial, retry, guard] = job.steps;
+  for (const attempt of [initial, retry]) {
+    assert.equal(attempt.uses, 'actions/checkout@v7');
+    assert.equal(attempt['continue-on-error'], true);
+    assert.equal(attempt['timeout-minutes'], 2);
+    assert.deepEqual(attempt.env, {GIT_HTTP_LOW_SPEED_LIMIT: '1024', GIT_HTTP_LOW_SPEED_TIME: '20'});
+  }
+  assert.equal(initial.id, 'cleanup-checkout');
+  assert.equal(retry.id, 'cleanup-checkout-retry');
+  assert.equal(retry.if, "${{ !cancelled() && steps.cleanup-checkout.outcome == 'failure' }}");
+  assert.equal(guard.if, undefined);
+  assert.deepEqual(guard.env, {
+    INITIAL_OUTCOME: '${{ steps.cleanup-checkout.outcome }}',
+    RETRY_OUTCOME: '${{ steps.cleanup-checkout-retry.outcome }}',
+  });
+  for (const [INITIAL_OUTCOME, RETRY_OUTCOME, successful] of [
+    ['success', 'skipped', true], ['failure', 'success', true], ['failure', 'failure', false],
+  ]) {
+    const run = () => execFileSync('bash', ['-e', '-c', guard.run], {
+      env: {...process.env, INITIAL_OUTCOME, RETRY_OUTCOME}, stdio: 'pipe',
+    });
+    if (successful) assert.doesNotThrow(run);
+    else assert.throws(run, error => error.status === 1 && String(error.stdout).includes('Cleanup source checkout failed'));
+  }
 });

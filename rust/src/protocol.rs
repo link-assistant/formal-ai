@@ -7,22 +7,23 @@ use crate::agentic_coding::planner::{AgenticPlan, plan_chat_step};
 use crate::dreaming_application::{
     applied_amendment_steps, apply_retained_amendments, solve_with_standing_requirements,
 };
-use crate::engine::{
-    SymbolicAnswer, ThinkingStep, estimate_tokens, render_thinking_steps, stable_id,
-};
+use crate::engine::{SymbolicAnswer, estimate_tokens, render_thinking_steps, stable_id};
 use crate::memory::MemoryEvent;
 use crate::protocol_memory::answer_from_memory_if_requested;
 use crate::protocol_policy::{
-    agentic_tool_permission_denial, is_hosted_tool_definition, is_tool_choice_request,
-    matches_tool_choice_none, response_tool_call_identity, tool_call_refusal_answer,
-    tool_choice_function_name, tool_definition_names, tool_permission_refusal_answer,
+    agentic_tool_permission_denial, groundable_tool_names, is_hosted_tool_definition,
+    is_tool_choice_request, matches_tool_choice_none, response_tool_call_identity,
+    tool_call_refusal_answer, tool_choice_function_name, tool_definition_names,
+    tool_permission_refusal_answer,
 };
 use crate::protocol_responses::{custom_response_tool_input, is_custom_response_tool};
 // Public because grounding is a property of the *emitted call*, and issue #1075
 // asks for it to be asserted directly rather than inferred from a transcript.
-pub use crate::protocol_responses::response_arguments_for_tool;
+pub use crate::protocol_responses::{apply_patch_input, response_arguments_for_tool};
 use crate::solver::UniversalSolver;
 
+mod chat_message;
+pub use chat_message::{ChatMessage, FunctionCall, MessageContent, MessageContentPart, ToolCall};
 mod chat_request;
 pub use chat_request::ChatCompletionRequest;
 mod client_functions;
@@ -123,221 +124,6 @@ impl ChatCompletionRequest {
         names.dedup();
         names
     }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
-pub struct ChatMessage {
-    pub role: String,
-    #[serde(default, deserialize_with = "deserialize_null_content")]
-    pub content: MessageContent,
-    /// Machine-readable reason a forced client function could not be called.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub refusal: Option<String>,
-    /// Tool calls an `assistant` turn is requesting (OpenAI `tool_calls`).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub tool_calls: Vec<ToolCall>,
-    /// For a `tool` role message: the id of the tool call this result answers.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub tool_call_id: Option<String>,
-    /// For a `tool` role message: the name of the tool that produced the result.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    /// Whether a client explicitly marked this tool result as an error.
-    ///
-    /// Anthropic uses `is_error`; some OpenAI-compatible clients use the
-    /// camelCase alias. Preserve the signal instead of forcing planners to
-    /// infer failure from provider-specific prose.
-    #[serde(default, alias = "isError", skip_serializing_if = "is_false")]
-    pub is_error: bool,
-    /// Provider-owned Read metadata; content remains exact source bytes.
-    #[serde(default, alias = "sourceRead", skip_serializing_if = "Option::is_none")]
-    pub source_read: Option<Value>,
-    /// Optional tool-side capture report; content is never an implicit envelope.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub source_capture: Option<Value>,
-    #[serde(default, skip_deserializing, skip_serializing_if = "Option::is_none")]
-    pub append_contract: Option<Value>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub append_receipt: Option<Value>,
-    /// Ordered solver-thinking projection attached to assistant answers.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub thinking_steps: Vec<ThinkingStep>,
-    /// OpenAI-compatible reasoning text used by clients that display assistant
-    /// reasoning in a standard message field.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub reasoning_content: String,
-    /// Alias consumed by some OpenAI-compatible clients for the same reasoning
-    /// text as `reasoning_content`.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub reasoning: String,
-}
-
-#[allow(clippy::trivially_copy_pass_by_ref)] // serde's predicate receives `&T`.
-const fn is_false(value: &bool) -> bool {
-    !*value
-}
-
-impl ChatMessage {
-    /// A message with the given `role` and plain-text `content`.
-    #[must_use]
-    pub fn new(role: impl Into<String>, content: impl Into<String>) -> Self {
-        Self {
-            role: role.into(),
-            content: MessageContent::Text(content.into()),
-            ..Self::default()
-        }
-    }
-
-    /// A `user` message carrying `text`.
-    #[must_use]
-    pub fn user(text: impl Into<String>) -> Self {
-        Self::new("user", text)
-    }
-
-    /// An `assistant` message carrying `text`.
-    #[must_use]
-    pub fn assistant(text: impl Into<String>) -> Self {
-        Self::new("assistant", text)
-    }
-
-    /// An `assistant` message requesting `tool_calls` (no textual content).
-    #[must_use]
-    pub fn assistant_tool_calls(tool_calls: Vec<ToolCall>) -> Self {
-        Self {
-            role: String::from("assistant"),
-            tool_calls,
-            ..Self::default()
-        }
-    }
-
-    /// An `assistant` message that explains an action before requesting it.
-    ///
-    /// Tool-capable protocol surfaces preserve both fields, so agentic clients
-    /// can show the user what is about to happen while they execute the
-    /// machine-readable call (issue #781).
-    #[must_use]
-    pub fn assistant_tool_calls_with_content(
-        content: impl Into<String>,
-        tool_calls: Vec<ToolCall>,
-    ) -> Self {
-        Self {
-            role: String::from("assistant"),
-            content: MessageContent::Text(content.into()),
-            tool_calls,
-            ..Self::default()
-        }
-    }
-
-    /// A `tool` message carrying the `result` for the call `tool_call_id` made
-    /// against the tool `name`.
-    #[must_use]
-    pub fn tool_result(
-        tool_call_id: impl Into<String>,
-        name: impl Into<String>,
-        result: impl Into<String>,
-    ) -> Self {
-        Self {
-            role: String::from("tool"),
-            content: MessageContent::Text(result.into()),
-            tool_call_id: Some(tool_call_id.into()),
-            name: Some(name.into()),
-            ..Self::default()
-        }
-    }
-
-    /// The error-flagged form of [`ChatMessage::tool_result`]: the call never
-    /// produced the output it was asked for (it was refused, unsupported, or
-    /// lost), so the harness reports the transport fact as an error rather
-    /// than letting the text read as a successful payload.
-    #[must_use]
-    pub fn tool_result_error(
-        tool_call_id: impl Into<String>,
-        name: impl Into<String>,
-        result: impl Into<String>,
-    ) -> Self {
-        Self {
-            is_error: true,
-            ..Self::tool_result(tool_call_id, name, result)
-        }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum MessageContent {
-    Text(String),
-    Parts(Vec<MessageContentPart>),
-}
-
-impl Default for MessageContent {
-    fn default() -> Self {
-        Self::Text(String::new())
-    }
-}
-
-/// Deserialize [`ChatMessage::content`], mapping an explicit JSON `null` to the
-/// default (empty text) instead of failing.
-///
-/// `MessageContent` is an untagged enum (`Text | Parts`) with no unit variant,
-/// so `#[serde(default)]` alone only covers an *absent* `content` key — an
-/// explicit `"content": null` is still handed to the untagged enum and fails
-/// with `data did not match any variant of untagged enum MessageContent`.
-/// `content: null` on an assistant tool-call turn is the standard OpenAI shape
-/// (emitted by e.g. Qwen Code), so we accept it by treating `null` as the
-/// default. See issue #682.
-fn deserialize_null_content<'de, D>(deserializer: D) -> Result<MessageContent, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    Ok(Option::<MessageContent>::deserialize(deserializer)?.unwrap_or_default())
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct MessageContentPart {
-    #[serde(rename = "type")]
-    pub kind: String,
-    #[serde(default)]
-    pub text: Option<String>,
-}
-
-/// A tool call an assistant turn is requesting (OpenAI `tool_calls` shape).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ToolCall {
-    pub id: String,
-    #[serde(rename = "type", default = "tool_call_kind")]
-    pub kind: String,
-    pub function: FunctionCall,
-}
-
-fn tool_call_kind() -> String {
-    String::from("function")
-}
-
-impl ToolCall {
-    /// A `function` tool call with the given `id`, function `name` and
-    /// JSON-encoded `arguments`.
-    #[must_use]
-    pub fn function(
-        id: impl Into<String>,
-        name: impl Into<String>,
-        arguments: impl Into<String>,
-    ) -> Self {
-        Self {
-            id: id.into(),
-            kind: tool_call_kind(),
-            function: FunctionCall {
-                name: name.into(),
-                arguments: arguments.into(),
-            },
-        }
-    }
-}
-
-/// The function `name` plus JSON-encoded `arguments` of a [`ToolCall`].
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct FunctionCall {
-    pub name: String,
-    pub arguments: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -471,7 +257,44 @@ fn command_reroute_plan(
     }
     let owned_names = request.requested_tool_names();
     let tool_names: Vec<&str> = owned_names.iter().map(String::as_str).collect();
-    plan_symbolic_command_reroute(&request.messages, &tool_names, symbolic_answer)
+    if let Some(plan) =
+        plan_symbolic_command_reroute(&request.messages, &tool_names, symbolic_answer)
+    {
+        return Some(plan);
+    }
+    // Issue #1654: a procedure the solver could not verify is researched with
+    // the client's own web tools. A hosted tool (Codex `web_search`) is not
+    // executed by the client, so it cannot carry this research.
+    let executable: Vec<&str> = tool_names
+        .iter()
+        .copied()
+        .filter(|name| {
+            !request
+                .tools
+                .iter()
+                .any(|definition| is_hosted_tool_definition(definition, name))
+        })
+        .collect();
+    let research = crate::agentic_coding::plan_unverified_procedure_research(
+        &request.messages,
+        &executable,
+        symbolic_answer,
+    )?;
+    let (plan_kind, tools) = match &research {
+        AgenticPlan::ToolCalls(calls) => (
+            "tool_calls",
+            calls
+                .iter()
+                .map(|call| call.tool.as_str())
+                .collect::<Vec<_>>()
+                .join(" "),
+        ),
+        AgenticPlan::Final(_) => ("final", String::new()),
+    };
+    crate::diagnostic!("debug";
+        "[agent.plan] reason=unverified_procedure_research plan_kind={plan_kind} tools={tools}"
+    );
+    Some(research)
 }
 
 /// The deterministic agentic decision for a tool-bearing request. Shared by every
@@ -497,6 +320,11 @@ fn agentic_outcome(request: &ChatCompletionRequest, agent_mode: bool) -> Agentic
     let trace = crate::cli_env::flag_enabled("FORMAL_AI_TRACE_REQUESTS");
     let phase = crate::dialog_log::structured_log::request_phases(trace);
     if !request.requests_tool_execution() {
+        if agent_mode
+            && let Some(plan) = crate::agentic_coding::plan_text_report_flow(&request.messages)
+        {
+            return AgenticOutcome::Planned(plan);
+        }
         // A client that speaks no function calling can still ground a file
         // read: `aider` puts the file's bytes in the conversation itself
         // (issue #671). Answering from what is already here needs no tool, so
@@ -563,6 +391,27 @@ fn agentic_outcome(request: &ChatCompletionRequest, agent_mode: bool) -> Agentic
         crate::agentic_coding::append_contract::project_append_contracts(&messages, &request.tools);
     phase("contract_projection");
     let outcome = plan_chat_step(&messages, &tool_names)
+        .filter(|plan| {
+            let deferred = crate::protocol_policy::defers_procedural_search(plan, &request.messages);
+            if trace && deferred {
+                crate::diagnostic!("debug"; "[trace] agentic_outcome: procedure owned by symbolic solver");
+            }
+            !deferred
+        })
+        .filter(|plan| {
+            // Issue #1654: a hosted search is the gateway's to run; the solver
+            // performs it and answers with the results.
+            let hosted = crate::protocol_policy::plans_only_hosted_search(plan, &request.tools);
+            if hosted {
+                crate::dialog_log::structured_log::event(
+                    "debug",
+                    "agent",
+                    || "agent.plan".to_owned(),
+                    || serde_json::json!({"reason": "hosted_tool_server_side", "plan_kind": "none"}),
+                );
+            }
+            !hosted
+        })
         .map_or(AgenticOutcome::Fallthrough, AgenticOutcome::Planned);
     phase("planning");
     if trace {
@@ -577,39 +426,6 @@ fn agentic_outcome(request: &ChatCompletionRequest, agent_mode: bool) -> Agentic
         }
     }
     outcome
-}
-
-/// The advertised tools this request can actually address.
-///
-/// A tool is withheld when its own schema requires an identity the request
-/// never states — the repository, project or channel the effect would land on.
-/// Withholding is what lets the planner replan onto a tool it *can* ground,
-/// which for a workspace file is the client's own writer or patch tool.
-fn groundable_tool_names(request: &ChatCompletionRequest, names: &[String]) -> Vec<String> {
-    let context = messages_text(&request.messages);
-    let empty = serde_json::Map::new();
-    names
-        .iter()
-        .filter(|name| {
-            crate::protocol_policy::find_tool_definition(&request.tools, name).is_none_or(
-                |definition| {
-                    crate::tool_scope::ungrounded_identity_arguments(definition, &empty, &context)
-                        .is_empty()
-                },
-            )
-        })
-        .cloned()
-        .collect()
-}
-
-/// Everything the client said this turn, in order — the text an identity is
-/// grounded in.
-fn messages_text(messages: &[ChatMessage]) -> String {
-    messages
-        .iter()
-        .map(|message| message.content.plain_text())
-        .collect::<Vec<_>>()
-        .join("\n")
 }
 
 /// Build a chat completion from a deterministic [`AgenticPlan`]. A

@@ -1,7 +1,7 @@
 {
   "schema": "retained-ci-job-payloads/v1",
   "source": "b46e2b0a486895e821ee73f2289d0a7ceef5a512",
-  "scope": "Retained suites and optional qualifications. Main-only builds; redundant compilation removed; native fixture installation keeps frozen flags under bounded supervision.",
+  "scope": "Retained suites and optional qualifications. Main-only builds; redundant compilation removed; native fixture installation keeps frozen flags under bounded supervision. Artifact transport now uses the reviewed raw adapter; original selectors, predicates and non-transport payloads remain independently compared to aca32b1a.",
   "jobs": [
     {
       "file": "release.yml",
@@ -16,7 +16,7 @@
     {
       "file": "release.yml",
       "id": "test",
-      "payloadSha256": "3efe6069b6fd86a523c2de13491b9b5be326f29c8908ce3efa8439ba4d8c371b"
+      "payloadSha256": "7d84ee78565813c39eb63c704bfb809fa68630c8569b5a72cf582310e95b2b5e"
     },
     {
       "file": "release.yml",
@@ -31,7 +31,7 @@
     {
       "file": "release.yml",
       "id": "build",
-      "payloadSha256": "50c903eb69cfe43b5a28b57f4f81e2e9b4f3ce0d67ec08e9457b0aa087032ad3"
+      "payloadSha256": "2a648b4bdfb49f28984481dccf177aa142da5a2ef8bbb6bed7da86186bcf4b25"
     },
     {
       "file": "release.yml",
@@ -116,7 +116,7 @@
     {
       "file": "coding-ladder.yml",
       "id": "coding-ladder",
-      "payloadSha256": "ded5a6c022d690f6842c7297d945cd711a3a5431024f25d165b7e0a9c70d3044"
+      "payloadSha256": "07f27b8a8e40dcbda448bc4ebb9c9e29950145242b07c57bb24a1ad37018b8fb"
     },
     {
       "file": "container-images.yml",
@@ -126,7 +126,7 @@
     {
       "file": "desktop-release.yml",
       "id": "native-source",
-      "payloadSha256": "c6ee076010a919f3f391d85a6dc893ac286f4c53c4897bc6e12f32d8a9ede080"
+      "payloadSha256": "c079bec02f21990a17c1996b9f6d8920ffbac38aac6e3dd08044924ff1af75b0"
     },
     {
       "file": "question-necessity-ratchet.yml",
@@ -161,12 +161,12 @@
     {
       "file": "security.yml",
       "id": "codeql",
-      "payloadSha256": "5f9b47093cfb3dc58dce10b9ec51be3004cf154b8644fc0673976783cbc3bcb1"
+      "payloadSha256": "4aac9e9b44627d4d5f9c399f76b21b4f84fcebc2a00feb362432a6895384fcb8"
     },
     {
       "file": "publish-engine.yml",
       "id": "package",
-      "payloadSha256": "7ac8c1f712abf6fbcde588bdd89b5942e6d2ba2709b5743b9016bd62dbc01200"
+      "payloadSha256": "429e4fac3e8374c385b1ad4a95f12b80599ad757c72ce604534dfca842570ea2"
     },
     {
       "file": "publish-source-networks.yml",
@@ -196,7 +196,7 @@
     {
       "file": "external-benchmarks.yml",
       "id": "ratchet",
-      "payloadSha256": "7dd7f85d95020c76353f5da042a372a613c5dff8834f7b33f54e60b090b22530"
+      "payloadSha256": "b20281a46996e6e51cade6c570a0891d8e81d288a09658849a71ed28a2b6b6eb"
     },
     {
       "file": "release.yml",
@@ -206,7 +206,7 @@
     {
       "file": "publish-vscode.yml",
       "id": "publish",
-      "payloadSha256": "701756c41e51b9b4eb94bbb4d0ca49438537262608dd3dd3c18b00ecf3a164c4"
+      "payloadSha256": "aae3ca0e0e6376ea1843274e5a6cdd3082ca00da23f0ea59281271c2521153ad"
     },
     {
       "file": "regenerate-self-ast-census.yml",
@@ -226,7 +226,7 @@
     {
       "file": "links.yml",
       "id": "link-checker",
-      "payloadSha256": "d4dbf548c0d89a161c1af5cd41ce02b3c5c43f4cb602fa8bdaa7414b33d3e299"
+      "payloadSha256": "38984c2f728fb8c4738af9034a3c9a2e0a7a09318cd97a46127c9f7da3a614f6"
     },
     {
       "file": "coding-ladder.yml",

@@ -76,11 +76,11 @@ pub(super) fn stop_repeated_failure(plan: AgenticPlan, messages: &[ChatMessage])
     let progress = repetition_progress(messages);
     let Some(repeated) = calls
         .iter()
-        .find(|call| progress.identical_failures_of(&call.tool) >= REPEATED_FAILURES_THAT_STOP)
+        .find(|call| progress.identical_failures_of(call) >= REPEATED_FAILURES_THAT_STOP)
     else {
         return plan;
     };
-    let Some(failure) = progress.latest_failure_of_tool(&repeated.tool) else {
+    let Some(failure) = progress.latest_failure_for_call(repeated) else {
         return plan;
     };
     let prompt = crate::protocol::latest_user_request(messages).unwrap_or_default();
@@ -303,7 +303,12 @@ pub(super) fn plan_source_or_owned_goal_step(
                     tool_for(tool_names, Capability::MultiEdit).is_some(),
                 )
             })
-            .or_else(|| crate::computer_use::plan_agentic_step(messages, tool_names))
+            .or_else(|| {
+                if super::has_authoritative_literal_write(task) {
+                    return None;
+                }
+                crate::computer_use::plan_agentic_step(messages, tool_names)
+            })
             .map_or(SourceOrOwnedGoalStep::Unclaimed, |plan| {
                 SourceOrOwnedGoalStep::Claimed(Some(plan))
             })

@@ -45,7 +45,15 @@ mkdir -p "$OUT"
 # measurement, and a node that fails because its server never started is
 # indistinguishable in the log from a node that failed on its merits. Copy the
 # binary out once, and every node is measured against the same bytes.
-STAGE="$(mktemp -d)"
+# Hosted jobs have isolated runner-temp directories at the same absolute path.
+# Keep Cargo's source and target paths stable across those machines so their
+# shared compiler cache can reuse entries. Local runs still get private paths.
+if [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_TEMP:-}" == /* ]]; then
+  STAGE="$RUNNER_TEMP/formal-ai-agent-ladder"
+  mkdir -- "$STAGE"
+else
+  STAGE="$(mktemp -d)"
+fi
 WORK="$STAGE/work"
 cleanup_stage() {
   git -C "$ROOT" worktree remove --force "$WORK" >/dev/null 2>&1 || true
@@ -308,6 +316,8 @@ run_one() {
   rm -f "$session_dir/formal-ai.log"
   rm -f "$session_dir/proof.md"
   rm -f "$session_dir/effect.lino"
+  rm -f "$session_dir/change.diff" "$session_dir/verify.tsv" "$session_dir"/cargo-*.log \
+    "$session_dir/verifier-stdout.log" "$session_dir/verifier-stderr.log"
   node_number=$(python3 - "$id" <<'PY'
 import sys
 node=sys.argv[1]
@@ -380,7 +390,7 @@ PY
   # `setsid` gives the server its own process group so `kill -- -pid` takes
   # its children with it. macOS has no setsid; there the plain kill in
   # cleanup_one still stops the server, so a developer can run one node.
-  "${SETSID[@]}" env FORMAL_AI_AGENT_MODE=1 FORMAL_AI_TRACE_REQUESTS=1 \
+  "${SETSID[@]}" env FORMAL_AI_AGENT_MODE=1 FORMAL_AI_TRACE_REQUESTS=1 FORMAL_AI_LOG_LEVEL=trace \
     FORMAL_AI_MEMORY_PATH="$STAGE/memory/node-$id/memory.lino" \
     FORMAL_AI_DREAMING=0 "$BIN" serve --agent-mode --host 127.0.0.1 --port "$port" \
     >"$session_dir/formal-ai.log" 2>&1 &
@@ -467,23 +477,11 @@ PY
   fi
 
   effect="$work/agent-ladder-effects/node-${id}.lino"
-  set +e
-  LADDER_LEAVES="$OUT/leaves.tsv" LADDER_LEAF_SPAN="$leaf_span" LADDER_CHILD_DIFFS="$child_diffs" \
-    "$VERIFY_NODE" "$work" "$proof" "$id" "$depth" "$left" "$right" "$criterion_path" "$criterion_marker" "$criterion_guard" \
-    >"$session_dir/verifier-stdout.log" 2>"$session_dir/verifier-stderr.log"
-  verifier_status=$?
-  set -e
-  verifier_verdict=$(cat "$session_dir/verifier-stdout.log")
-  cat "$session_dir/verifier-stderr.log" >&2 || true
-
-  capture_status=0
-  # Preserve diagnostic artifacts before interpreting the verifier status.
+  local capture_status=0
+  # Capture the agent's change before native verification can hit the deadline.
+  # The verifier writes its own logs and receipt directly to the same directory.
   [[ ! -f "$proof" ]] || cp "$proof" "$session_dir/proof.md" || capture_status=1
   [[ ! -f "$effect" ]] || cp "$effect" "$session_dir/effect.lino" || capture_status=1
-  [[ ! -f "$work/.agent-ladder/verify.tsv" ]] || cp "$work/.agent-ladder/verify.tsv" "$session_dir/verify.tsv" || capture_status=1
-  for verification_log in "$work/.agent-ladder"/cargo-*.log; do
-    [[ ! -f "$verification_log" ]] || cp "$verification_log" "$session_dir/" || capture_status=1
-  done
   if [[ "$depth" -eq 5 ]]; then
     git -C "$work" diff -- "$criterion_path" > "$session_dir/change.diff" || capture_status=1
   elif [[ "$depth" -eq 4 ]]; then
@@ -491,6 +489,16 @@ PY
   else
     git -C "$work" diff > "$session_dir/change.diff" || capture_status=1
   fi
+
+  set +e
+  LADDER_LEAVES="$OUT/leaves.tsv" LADDER_LEAF_SPAN="$leaf_span" LADDER_CHILD_DIFFS="$child_diffs" \
+    LADDER_VERIFY_LOG_DIR="$session_dir" \
+    "$VERIFY_NODE" "$work" "$proof" "$id" "$depth" "$left" "$right" "$criterion_path" "$criterion_marker" "$criterion_guard" \
+    >"$session_dir/verifier-stdout.log" 2>"$session_dir/verifier-stderr.log"
+  verifier_status=$?
+  set -e
+  verifier_verdict=$(cat "$session_dir/verifier-stdout.log")
+  cat "$session_dir/verifier-stderr.log" >&2 || true
   if [[ "$verifier_status" -ne 0 ]]; then
     printf '%s\tFAIL\t%s\n' "$id" "$verifier_verdict" | tee -a "$RUN_LOG"
     return 1

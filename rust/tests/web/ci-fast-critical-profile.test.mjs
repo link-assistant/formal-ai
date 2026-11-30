@@ -8,6 +8,35 @@ const read = file => YAML.parse(fs.readFileSync(file, 'utf8'));
 const coverage = read('.github/workflows/coverage.yml');
 const release = read('.github/workflows/release.yml');
 const agent = read('.github/workflows/agent-cli-e2e.yml');
+
+test('automatic and manual releases require the client regression gate on their selected artifact', () => {
+  const { jobs } = read('.github/workflows/release-staged.yml');
+  for (const mode of ['auto', 'manual']) {
+    const verify = `${mode}_verify-package`;
+    const steps = jobs[verify].steps;
+    const transfer = steps.findIndex(step => step.run?.endsWith('import binary'));
+    const suite = steps.findIndex(step => step.uses?.endsWith('/verify-released-clients'));
+    const seal = steps.findIndex(step => step.run?.endsWith('capture package'));
+    assert.ok(transfer >= 0 && transfer < suite && suite < seal);
+    assert.equal(steps[suite].if, undefined);
+    assert.equal(steps[suite]['continue-on-error'], undefined);
+    assert.equal(steps[suite].with.binary, 'prepared-release/binary/formal-ai');
+    for (const job of ['publish-crate', 'publish-verify-images']) {
+      assert.ok(jobs[`${mode}_${job}`].needs.includes(verify));
+    }
+  }
+});
+
+test('browser greeting and report smoke tests gate Pages artifact upload', () => {
+  const { steps } = read('.github/workflows/pages-artifact.yml').jobs.build;
+  const verify = steps.findIndex(step => step.run?.includes('verify-browser-artifact.sh js'));
+  const stamp = steps.findIndex(step => step.run?.includes('stamp-pages-artifact.sh'));
+  const upload = steps.findIndex(step => step.uses?.startsWith('actions/upload-pages-artifact@'));
+  assert.ok(stamp >= 0 && stamp < verify && verify < upload);
+  assert.equal(steps[verify].if, undefined);
+  assert.equal(steps[verify]['continue-on-error'], undefined);
+});
+
 function evaluate(expression, context) {
   const source = expression.trim().replace(/^\$\{\{\s*/u, '').replace(/\s*\}\}$/u, '')
     .replace(/\.([a-zA-Z_][a-zA-Z0-9_-]*)/gu, (_, key) => '[' + JSON.stringify(key) + ']');
@@ -88,6 +117,16 @@ test('ordinary Linux test inventory and critical agent coding/reporting remain r
   assert.match(release.jobs['test-agent-cli-e2e'].with['full-replay'], /agentic-routing-changed/u);
 });
 
+test('upstream arithmetic and coding regressions replay in the focused native lane', () => {
+  const workflow = read('.github/workflows/native-type-check.yml');
+  const step = workflow.jobs['source-binding'].steps.find(item => item.name === 'Verify native source binding and canonical operand readers');
+  assert.ok(step);
+  assert.equal(step['continue-on-error'], undefined);
+  for (const filter of ['calculation_word_problem::tests::', 'coding::composition::tests::', 'meta_reasoner::answer::tests::']) {
+    assert.ok(step.run.includes(filter), filter);
+  }
+});
+
 test('dependency validation dispatch is read-only unless creation is explicit', () => {
   const workflow = read('.github/workflows/dependencies-latest.yml');
   assert.equal(workflow.on.workflow_dispatch.inputs['create-pull-request'].default, false);
@@ -150,10 +189,14 @@ test('corpus verdict preserves every shard obligation with bounded script-only a
   assert.deepEqual(verdict.env,{"NEEDS_JSON":"${{ toJSON(needs) }}","JOBS":"corpus-build corpus-shard","CHECK":"Benchmark corpus gate"});
   // Source pins preserve the original actual quorum/refusal validator and the full build/shard gates.
   assert.equal(digest(fs.readFileSync('scripts/check-shard-results.sh')),"80c490a21334417bc9e2835761b8cf37e89a2c422307ac2a4bf6da86a5ddb168");
-  // Issue #1571 pinned the runner image; that is the only change to either reviewed gate.
+  // Reviewed changes: #1571 pins the runner; #1580 replaces only the shard download transport and removes its warning suppression;
+  // #1637 adds the opt-in per-prompt trace and a memory/disk monitor to the shard step;
+  // issue #1656: corpus replay denies live publisher reads in each shard.
+  const replay = workflow.jobs['corpus-shard'].steps.find(step => step.env?.FORMAL_AI_CORPUS_TRACE);
+  assert.equal(replay.env.FORMAL_AI_NETWORK, 'denied');
   const reviewed=name=>{assert.equal(workflow.jobs[name]['runs-on'],'ubuntu-24.04');return JSON.stringify({...workflow.jobs[name],'runs-on':'ubuntu-latest'});};
   assert.equal(digest(reviewed('corpus-build')),"c9bfdd565b02f95162e23624c78baec6c1a567c2f4851047c27a86f0881adf5d");
-  assert.equal(digest(reviewed('corpus-shard')),"d158657d57b95d845031893a4258b3f7ce2220031616c99583b07e57d28afdf2");
+  assert.equal(digest(reviewed('corpus-shard')),"a4331f46114d70f6ca93983620ad73dca3dc31f585a5f589f1d58448bae82a92");
   const {execFileSync}=await import('node:child_process'),{tmpdir}=await import('node:os'),{join}=await import('node:path');
   const directory=fs.mkdtempSync(join(tmpdir(),'corpus-verdict-selection-'));
   try{

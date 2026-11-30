@@ -18,7 +18,7 @@ use crate::event_log::EventLog;
 use crate::seed::localized_response;
 use crate::trace_record;
 
-use super::{GuideConflict, HowToGuide, MIN_ACCEPTED_STEPS};
+use super::{GuideConflict, GuideStep, HowToGuide, MIN_ACCEPTED_STEPS};
 
 /// Event slugs. These name decisions in the evidence log; they are identifiers,
 /// not interface text, and are never shown to a reader.
@@ -73,21 +73,30 @@ pub fn trace(guide: &HowToGuide) -> String {
 
 /// Append every retrieval and policy decision as evidence events.
 pub fn record(guide: &HowToGuide, log: &mut EventLog) {
-    log.append(EVENT_BOUNDS, bounds_payload(guide));
+    let mut record = |kind: &'static str, payload: String| {
+        crate::dialog_log::structured_log::event(
+            "debug",
+            "procedure.retrieval",
+            || kind.to_owned(),
+            || serde_json::json!({"detail": &payload}),
+        );
+        log.append(kind, payload);
+    };
+    record(EVENT_BOUNDS, bounds_payload(guide));
     for outcome in &guide.outcomes {
-        log.append(EVENT_SOURCE, outcome.trace_payload());
+        record(EVENT_SOURCE, outcome.trace_payload());
     }
     for copy in &guide.copies {
-        log.append(EVENT_COPIED_SOURCE, copied_source_payload(copy));
+        record(EVENT_COPIED_SOURCE, copied_source_payload(copy));
     }
     for conflict in &guide.conflicts {
-        log.append(EVENT_CONFLICT, conflict_event_payload(conflict));
+        record(EVENT_CONFLICT, conflict_event_payload(conflict));
     }
     for (index, step) in guide.steps.iter().enumerate() {
-        log.append(EVENT_STEP, step_payload(index, &step.provenance()));
+        record(EVENT_STEP, step_payload(index, &step.provenance()));
     }
     if !guide.is_sufficient() {
-        log.append(
+        record(
             EVENT_INSUFFICIENT_EVIDENCE,
             insufficient_evidence_payload(guide),
         );
@@ -137,6 +146,34 @@ fn insufficient_evidence_payload(guide: &HowToGuide) -> String {
 /// The guide as a reader sees it, in the seeded default language.
 pub fn markdown(guide: &HowToGuide) -> String {
     markdown_in(guide, DEFAULT_LANGUAGE)
+}
+
+/// Present verified instructions and citations in a conversation.
+pub(super) fn answer_markdown(guide: &HowToGuide, language: &str) -> String {
+    let heading = chrome("how_to_guide_heading", language, &[("task", &guide.task)]);
+    let primary = crate::seed::source_registry()
+        .into_iter()
+        .filter(|source| source.how_to_role == crate::seed::HowToRole::Primary)
+        .find_map(|source| {
+            let steps: Vec<_> = guide
+                .steps
+                .iter()
+                .filter(|step| step.source_id == source.id)
+                .collect();
+            (steps.len() >= MIN_ACCEPTED_STEPS).then_some(steps)
+        });
+    // A complete publisher method reads as one procedure. Other captures still
+    // inform conflict resolution and remain visible in the diagnostic guide.
+    let steps = primary.unwrap_or_else(|| guide.steps.iter().collect());
+    let instructions = steps
+        .iter()
+        .enumerate()
+        .map(|(index, step)| format!("{}. {}", index + 1, step.text))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let mut sources = vec![chrome("how_to_guide_sources_heading", language, &[])];
+    append_citations(steps, language, &mut sources);
+    [heading, instructions, sources.join("\n")].join("\n\n")
 }
 
 /// The guide as a reader sees it: numbered steps, each with the source it came
@@ -226,13 +263,27 @@ fn sources_section(guide: &HowToGuide, language: &str) -> String {
             ],
         ));
     }
-    for step in &guide.steps {
+    append_citations(&guide.steps, language, &mut lines);
+    lines.join("\n")
+}
+
+fn append_citations<'a>(
+    steps: impl IntoIterator<Item = &'a GuideStep>,
+    language: &str,
+    lines: &mut Vec<String>,
+) {
+    for step in steps {
+        // Cite the page a reader can open, not the API endpoint the bytes were
+        // fetched through (issue #1632); the capture URL stays in the evidence.
+        let url = crate::seed::source_record(&step.source_id)
+            .and_then(|record| record.article_url(&step.source_url))
+            .unwrap_or_else(|| step.source_url.clone());
         let citation = chrome(
             "how_to_guide_citation",
             language,
             &[
                 ("source", &step.source_id),
-                ("url", &step.source_url),
+                ("url", &url),
                 ("license", &step.license_name),
                 ("license_url", &step.license_url),
             ],
@@ -241,7 +292,6 @@ fn sources_section(guide: &HowToGuide, language: &str) -> String {
             lines.push(citation);
         }
     }
-    lines.join("\n")
 }
 
 /// Look up one seeded guide phrase and substitute its named fields.

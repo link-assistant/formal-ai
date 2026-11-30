@@ -16,6 +16,26 @@ fn invalid(reason: &str) -> io::Error {
     io::Error::other(reason)
 }
 
+/// Source-capture directory shared by every live retrieval path (issue #1654).
+///
+/// `FORMAL_AI_SOURCE_CACHE_DIR` wins; otherwise captures live under the same
+/// per-user runtime root the Node host uses, never in the caller's working
+/// directory (a relative `data/` there polluted user projects and failed in
+/// read-only sandboxes). Only when no runtime root is resolvable does the
+/// legacy relative `data` directory remain.
+#[must_use]
+pub fn source_cache_directory() -> String {
+    if let Some(explicit) =
+        std::env::var_os("FORMAL_AI_SOURCE_CACHE_DIR").filter(|value| !value.is_empty())
+    {
+        return explicit.to_string_lossy().into_owned();
+    }
+    runtime_cache_paths().map_or_else(
+        |_| String::from("data"),
+        |paths| paths.runtime_root.to_string_lossy().into_owned(),
+    )
+}
+
 pub fn runtime_cache_paths() -> io::Result<RuntimeCachePaths> {
     let runtime_root = if let Some(explicit) = std::env::var_os("FORMAL_AI_CACHE_DIR") {
         if explicit.to_string_lossy().trim().is_empty() {

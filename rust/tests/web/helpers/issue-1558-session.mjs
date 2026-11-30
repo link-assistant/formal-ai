@@ -45,8 +45,19 @@ function readAnswer(root, file) {
   return { content: `<file>\n${body}\n\n(End of file - total ${lines.length} lines)\n</file>`, failed: false };
 }
 
+/** Replay a cited fetch with an explicit offline failure, keeping writes and unrelated fetches unsupported. */
+export function citedFetchAnswer(name, args, text) {
+  const cited = String(args.url ?? '').replace(/^https:\/\/api\.github\.com\/repos\//u, 'https://github.com/');
+  if (name === 'webfetch' && /^https?:\/\//u.test(cited) && text.includes(cited)) {
+    return { content: 'Error: cited page unavailable in offline replay', failed: true };
+  }
+  return null;
+}
+
 /** The answer to one tool call, or null for an action the emulation does not perform. */
-export function answerCall(root, name, args) {
+export function answerCall(root, name, args, text) {
+  const fetch = citedFetchAnswer(name, args, text);
+  if (fetch !== null) return fetch;
   if (name === 'read') return readAnswer(root, args.filePath);
   if (name === 'glob' && typeof args.pattern === 'string' && args.pattern.startsWith('**/')) {
     const files = trackedFiles(root, args.pattern.slice(3)).map(file => path.join(root, file));
@@ -63,6 +74,7 @@ export function answerCall(root, name, args) {
  */
 export async function runSession({ worker, agenticOutcome, chatCompletionFromPlan, parseChatRequest }, issue, root, { limit = 40, ...source } = {}) {
   const request = recordedRequest(issue, root, source);
+  const issueText = request.messages.at(-1 - (source.after?.length ?? 0)).content;
   const prompt = request.messages.findLast(message => message.role === 'user').content;
   const calls = [];
   for (let step = 0; step < limit; step += 1) {
@@ -75,7 +87,7 @@ export async function runSession({ worker, agenticOutcome, chatCompletionFromPla
     request.messages.push(message);
     for (const call of message.tool_calls) {
       const args = JSON.parse(call.function.arguments);
-      const answer = answerCall(root, call.function.name, args);
+      const answer = answerCall(root, call.function.name, args, issueText);
       calls.push({ tool: call.function.name, arguments: call.function.arguments, args, answer });
       if (answer === null) return { calls, final: null, stop: 'unemulated', messages: request.messages };
       request.messages.push({ role: 'tool', tool_call_id: call.id, content: answer.content });

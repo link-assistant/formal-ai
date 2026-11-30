@@ -5,7 +5,7 @@
 // back to the cached capture and then the shipped baseline, each said out
 // loud. `forGeneration()` reads the installed host's `sourceFetch`, which
 // js/agentic/node-host.mjs builds from `FORMAL_AI_SOURCE_CACHE_DIR` and the
-// `FORMAL_AI_LIVE_FETCH` opt-in exactly as `VersionSet::for_generation` does.
+// shared default-on read policy; cache-only replay explicitly disables live reads.
 // No test here reaches the network: the transport is a fixture.
 
 import assert from 'node:assert/strict';
@@ -21,6 +21,9 @@ import { sha256Hex } from '../../../js/agentic/crate/source_fetch.mjs';
 import {
   baselineVersionSet, forGeneration, provenanceNote, recordVersionSet, resolveVersionSet,
 } from '../../../js/agentic/crate/version_resolution.mjs';
+// Issue #1654 regressions live under ./issue-1654/ so the pinned issue-1580
+// web test inventory keeps its owners (imported here, not scheduled alone).
+import './issue-1654/source-cache-degradation.test.mjs';
 
 const RELEASES = [
   ['actions/checkout', 'v7.0.1', '3d3c42e5aac5ba805825da76410c181273ba90b1'],
@@ -113,7 +116,7 @@ test('forGeneration reads the host source cache named by FORMAL_AI_SOURCE_CACHE_
   const previous = process.env.FORMAL_AI_SOURCE_CACHE_DIR;
   const live = process.env.FORMAL_AI_LIVE_FETCH;
   try {
-    delete process.env.FORMAL_AI_LIVE_FETCH;
+    process.env.FORMAL_AI_LIVE_FETCH = '0';
     process.env.FORMAL_AI_SOURCE_CACHE_DIR = path.join(scratch, 'live');
     const versions = forGeneration();
     assert.equal(versions.checkout.origin, 'cache');
@@ -123,7 +126,8 @@ test('forGeneration reads the host source cache named by FORMAL_AI_SOURCE_CACHE_
   } finally {
     if (previous === undefined) delete process.env.FORMAL_AI_SOURCE_CACHE_DIR;
     else process.env.FORMAL_AI_SOURCE_CACHE_DIR = previous;
-    if (live !== undefined) process.env.FORMAL_AI_LIVE_FETCH = live;
+    if (live === undefined) delete process.env.FORMAL_AI_LIVE_FETCH;
+    else process.env.FORMAL_AI_LIVE_FETCH = live;
   }
 });
 

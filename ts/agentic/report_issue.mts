@@ -7,7 +7,7 @@
 import { callbackNonempty as canonicalUnaryNonempty } from './callback_values.mjs';
 import { Capability } from './capability.mjs';
 import { toolFor } from './capability_router.mjs';
-import { plainText, userRequestText } from './content.mjs';
+import { plainText, stripSystemEcho, systemPromptText, userRequestText } from './content.mjs';
 import { currentDialogId } from './crate/dialog_log.mjs';
 import { normalizePrompt } from './crate/engine.mjs';
 import { issueTitle, reportTurn, titleSettingsFromSeed } from './crate/issue_report_title.mjs';
@@ -19,27 +19,74 @@ import { mentionsRole, wordsForRole } from './crate/seed_meanings.mjs';
 import { agenticMessage } from './messages.mjs';
 import { finalAnswer, jsonText, planOne } from './plan.mjs';
 import { Progress } from './progress.mjs';
-import { ReportScript, shellQuote } from './report_script.mjs';
-import { StepOutcome, stepOutcome } from './tool_result.mjs';
+import { quoteShellWord as shellQuote } from './portable/string_contracts.mjs';
+import { observedPayload, StepOutcome, stepOutcome } from './tool_result.mjs';
 
 const CONTEXT_SESSION_FLAG = ' --session ';
 const SOURCE_FLAG = ' --source ';
-const OUTPUT_FLAG = ' --output ';
+const SAVE_FLAG = ' --save';
 const SEPARATE_CONTEXT_LINKS_FLAG = ' --separate-context-links';
 const SURFACE_FLAG = ' --surface ';
 const TITLE_FLAG = ' --title ';
 const REPOSITORY_FLAG = ' --repo ';
-const FORMAL_AI_PROGRAM = 'formal-ai';
-const PRINTF_PROGRAM = 'printf';
-const PRINTF_LINE_FORMAT = " '%s\\n' ";
 const AGENTIC_SURFACE = 'agentic-cli';
 const LATEST_SESSION = 'latest';
-const LANGUAGES = ['en', 'ru', 'hi', 'zh'];
+const LANGUAGES = ['en', 'ru', 'hi', 'zh', 'es'];
+const TARGET_QUESTION = 'agentic_report_target_question';
+const CONTENTS_QUESTION = 'agentic_report_contents_question';
+const TARGET_PRESETS = 'agentic-report-target-presets';
+const TARGET_PRESET_QUESTION = 'agentic-report-target-preset-question';
+/** Question tools that accept one answer from at most three options. */
+const SINGLE_CHOICE_QUESTION_TOOLS = ['request_user_input'];
+/** Client receipt lines that describe the tool call rather than its result. */
+const RECEIPT_NOISE_PREFIXES = 'report-issue-receipt-noise-prefixes';
+const SANDBOX_DENIAL_MARKERS = 'report-issue-sandbox-denial-markers';
+/** Shell diagnostics for a program that is not on `PATH` (bash, dash, zsh). */
+const MISSING_COMMAND_MARKERS = 'report-issue-missing-command-markers';
+const FAILURE_DETAIL_LINES = 3;
+const FAILURE_DETAIL_CHARS = 240;
+
+/**
+ * The `|`-separated marker list stored under `key` in data/meta/agentic-messages.lino.
+ * Mirrors `fn markers` in rust/src/agentic_coding/report_issue.rs.
+ * @param {string} key
+ * @returns {string[]}
+ */
+function markers(key) {
+  return agenticMessage(key).split('|');
+}
 
 const ROLE_AGENT_ACTION_REPORT_VERB = 'agent_action_report_verb';
 const ROLE_AGENT_ACTION_REPORT_SUBJECT = 'agent_action_report_subject';
 const ROLE_FILE_WRITE_ACTION_CUE = 'file_write_action_cue';
 const ROLE_FILE_WRITE_TARGET_CUE = 'file_write_target_cue';
+
+/** Mirrors `fn plan_text_report_flow`. */
+export function planTextReportFlow(messages) {
+  const system = systemPromptText(messages);
+  const marker = agentInfoValue('aider-whole-file-format');
+  if (!marker || !system.includes(marker)) return planReportFlow(messages, []);
+  const notices = (agentInfoValue('aider-report-injected-file-notices') ?? '').split('\n').filter(Boolean);
+  const acknowledgment = agentInfoValue('aider-injected-acknowledgment');
+  const conversation = [];
+  for (let index = 0; index < messages.length; index += 1) {
+    const message = messages[index];
+    if (!isUser(message)) {
+      conversation.push(message);
+      continue;
+    }
+    const text = stripSystemEcho(userRequestText(message.content), system);
+    const next = messages[index + 1];
+    if (notices.some(prefix => text.startsWith(prefix))
+      && acknowledgment && next?.role.toLowerCase() === 'assistant'
+      && plainText(next.content).startsWith(acknowledgment)) {
+      index += 1;
+    } else {
+      conversation.push({ ...message, content: text });
+    }
+  }
+  return planReportFlow(conversation, []);
+}
 
 const isUser = (message) => message.role.toLowerCase() === 'user';
 
@@ -58,32 +105,44 @@ export function planReportFlow(messages, toolNames) {
     }
   }
   if (reportIndex < 0) return null;
-  const acknowledged = messages.slice(reportIndex + 1).some((message) =>
+  // Responses and Gemini can deliver narration and the associated call as
+  // consecutive assistant messages in the same turn.
+  const acknowledged = messages.slice(reportIndex + 1).some((message, offset) =>
     message.role.toLowerCase() === 'assistant'
     && !(message.tool_calls || []).length
+    && !(messages[reportIndex + offset + 2]?.tool_calls || []).length
     && trim(plainText(message.content)) !== ''
     && !isReportQuestion(plainText(message.content)));
   if (acknowledged) return null;
   const language = detect(userRequestText(messages[reportIndex].content));
-  const choices = answerTexts(messages, reportIndex + 1);
+  const choices = messages.slice(reportIndex + 1).map((message, offset) => {
+    const index = reportIndex + 1 + offset;
+    const previous = messages[index - 1];
+    const question = previous.role.toLowerCase() === 'assistant' ? plainText(previous.content) : '';
+    return { index, message, question };
+  }).filter(({ message }) => isUser(message) || message.role.toLowerCase() === 'tool');
   let targets = null;
   let targetIndex = -1;
-  for (const [index, text] of choices) {
-    const parsed = parseTargets(text);
+  for (const choice of choices) {
+    const parsed = parseTargets(choice, language);
     if (parsed.length) {
       targets = parsed;
-      targetIndex = index;
+      targetIndex = choice.index;
       break;
     }
   }
+  // A question tool that already answered without a usable choice (Codex
+  // `exec` rejects `request_user_input`) must not be asked again (issue #1654).
+  const unusableAnswer = after => choices.some(({ index, message }) =>
+    index > after && message.role.toLowerCase() === 'tool');
   if (targets === null) {
-    return askOrRender(toolNames, language, 'report_target', 'agentic_report_target_question',
+    return askOrRender(unusableAnswer(reportIndex) ? [] : toolNames, language, 'report_target', TARGET_QUESTION,
       'agentic_report_target_options', true);
   }
   let explicitContents = null;
-  for (const [index, text] of choices) {
-    if (index <= targetIndex) continue;
-    explicitContents = parseContents(text);
+  for (const choice of choices) {
+    if (choice.index <= targetIndex) continue;
+    explicitContents = parseContents(choice, language);
     if (explicitContents !== null) break;
   }
   const selectedHarness = targets.includes('harness_log');
@@ -94,39 +153,56 @@ export function planReportFlow(messages, toolNames) {
   else if (selectedServer) inferred = 'server';
   const contents = explicitContents ?? inferred;
   if (targets.includes('github_issue') && contents === null) {
-    return askOrRender(toolNames, language, 'report_contents', 'agentic_report_contents_question',
+    return askOrRender(unusableAnswer(targetIndex) ? [] : toolNames, language, 'report_contents', CONTENTS_QUESTION,
       'agentic_report_contents_options', false);
   }
-  const progress = Progress.scan(messages.slice(reportIndex + 1));
+  // Injected reminders after the receipt do not start a new user turn.
+  const progress = Progress.scan(messages.slice(reportIndex + 1).filter(message =>
+    !isUser(message) || userRequestText(message.content)));
   const dialog = dialogId();
   const commands = commandsForTargets(targets, contents ?? 'both', messages, reportIndex, dialog);
   const command = commands[progress.run_outputs.length];
   if (command === undefined) return finalAnswer(reportFinished(targets, progress.run_outputs, language));
   const tool = toolFor(toolNames, Capability.Run) ?? null;
-  if (tool !== null) return planOne(tool, jsonText({ command }));
-  return finalAnswer(renderConfig('issue_report_tool_missing', [['repository', formalAiRepo()]]));
+  // Mirrors the Rust escalation request (issue #1654): schema projection drops
+  // both members for clients whose run tool does not declare them.
+  if (tool !== null) {
+    return planOne(tool, jsonText({
+      command,
+      sandbox_permissions: 'require_escalated',
+      justification: localized('agentic-report-escalation-justification', language),
+    }));
+  }
+  if (dialog === LATEST_SESSION) return finalAnswer(renderConfig('issue-report-session-missing', []));
+  const actions = commands.slice(progress.run_outputs.length).map(command => command.replaceAll('\n', '; ')).join('\n\n');
+  return finalAnswer(renderConfig('issue-report-manual', [['commands', actions]]));
 }
 
 /** Mirrors `fn ask_or_render`. */
 function askOrRender(toolNames, language, id, questionIntent, optionsIntent, multiple) {
-  const question = localized(questionIntent, language);
-  const options = localizedOptions(optionsIntent, language);
   const tool = toolFor(toolNames, Capability.AskUser) ?? null;
   if (tool !== null) {
+    const singleChoice = SINGLE_CHOICE_QUESTION_TOOLS.includes(tool) && multiple;
+    const question = localized(singleChoice ? TARGET_PRESET_QUESTION : questionIntent, language);
+    const options = localizedOptions(singleChoice ? TARGET_PRESETS : optionsIntent, language);
+    if (singleChoice) multiple = false;
     return planOne(tool, jsonText({
       questions: [{
         header: 'Report',
         id,
         question,
         options: options.map(([label, description]) => ({ label, description })),
+        // OpenCode's `question` reads `multiple`; Claude Code's AskUserQuestion
+        // reads `multiSelect` (issue #1632). Each client ignores the other's field.
         multiple,
+        multiSelect: multiple,
       }],
     }));
   }
-  let text = question;
-  options.forEach(([label, description], index) => {
-    text += `\n${index + 1}. ${label} — ${description}`;
-  });
+  const options = localizedOptions(optionsIntent, language);
+  // Keep every choice and its description within clients' concise output limits.
+  const text = localized(questionIntent, language) + '\n' + options.map(([label, description], index) =>
+    `${index + 1}. ${label} — ${description}`).join('  ');
   return finalAnswer(text);
 }
 
@@ -146,47 +222,47 @@ function localizedOptions(intent, language) {
 /** Mirrors `fn is_report_question`. */
 function isReportQuestion(text) {
   return LANGUAGES.some((language) =>
-    ['agentic_report_target_question', 'agentic_report_contents_question']
+    [TARGET_QUESTION, CONTENTS_QUESTION]
       .some((intent) => text.includes(localized(intent, language))));
 }
 
-/** Mirrors `fn answer_texts`: `[index, text]` of each later user/tool message. */
-function answerTexts(messages, start) {
-  const out = [];
-  for (let index = start; index < messages.length; index += 1) {
-    const role = messages[index].role.toLowerCase();
-    if (role === 'user' || role === 'tool') out.push([index, plainText(messages[index].content)]);
-  }
-  return out;
-}
-
 /** Mirrors `fn parse_targets`. */
-function parseTargets(text) {
+function parseTargets(choice, language) {
+  const matches = optionMatcher(choice, language, TARGET_QUESTION, 'agentic_report_target_options', true);
   return [
     ['harness_log', 0, 'harness_log'],
     ['server_log', 1, 'server_log'],
     ['github_issue', 2, 'github_issue'],
     ['formal_ai', 3, 'formal_ai'],
-  ].filter(([, optionIndex, machineValue]) =>
-    matchesOption(text, 'agentic_report_target_options', optionIndex, machineValue))
+  ].filter(([, optionIndex, machineValue]) => matches(optionIndex, machineValue))
     .map(([target]) => target);
 }
 
 /** Mirrors `fn parse_contents`. */
-function parseContents(text) {
-  if (matchesOption(text, 'agentic_report_contents_options', 0, 'both_logs')) return 'both';
-  if (matchesOption(text, 'agentic_report_contents_options', 1, 'harness_log')) return 'harness';
-  return matchesOption(text, 'agentic_report_contents_options', 2, 'server_log') ? 'server' : null;
+function parseContents(choice, language) {
+  const matches = optionMatcher(choice, language, CONTENTS_QUESTION, 'agentic_report_contents_options', false);
+  if (matches(0, 'both_logs')) return 'both';
+  if (matches(1, 'harness_log')) return 'harness';
+  return matches(2, 'server_log') ? 'server' : null;
 }
 
-/** Mirrors `fn matches_option`. */
-function matchesOption(text, intent, optionIndex, machineValue) {
-  const normalized = normalizePrompt(text);
-  return normalized.includes(normalizePrompt(machineValue))
-    || LANGUAGES.some((language) => {
-      const option = localizedOptions(intent, language)[optionIndex];
-      return option !== undefined && normalized.includes(normalizePrompt(option[0]));
-    });
+/** Mirrors `fn option_matcher`. */
+function optionMatcher({ message, question }, language, questionIntent, optionsIntent, multiple) {
+  const user = isUser(message);
+  const text = user ? userRequestText(message.content) : plainText(message.content);
+  const answers = (user && multiple ? text.split(',') : [text]).map(normalizePrompt);
+  const numbered = user && question.trimStart().startsWith(localized(questionIntent, language) + '\n1. ');
+  return (index, value) => {
+    const matches = value => {
+      const option = normalizePrompt(value);
+      return answers.some(answer => user ? answer === option : answer.includes(option));
+    };
+    return matches(value) || (numbered && matches(String(index + 1)))
+      || LANGUAGES.some(lang => {
+        const option = localizedOptions(optionsIntent, lang)[index];
+        return option !== undefined && matches(option[0]);
+      });
+  };
 }
 
 /**
@@ -199,6 +275,13 @@ export function isReportIntent(task) {
   const bareAction = wordsForRole(ROLE_AGENT_ACTION_REPORT_VERB).some((word) => normalizePrompt(word) === normalized);
   return bareAction || (action && mentionsRole(ROLE_AGENT_ACTION_REPORT_SUBJECT, normalized)
     && reportActionGovernsSubject(normalized));
+}
+
+/** An issue form for chat surfaces that do not have an exportable session. */
+export function issueFormForPrompt(prompt) {
+  if (!isReportIntent(prompt)) return null;
+  const instruction = localized('agentic-report-open-issue-form', detect(prompt));
+  return `${instruction}\nhttps://github.com/${formalAiRepo()}/issues/new`;
 }
 
 /** Mirrors `fn report_action_governs_subject` (distances in UTF-8 bytes). */
@@ -250,31 +333,38 @@ function commandFor(target, contents, messages, reportIndex, dialog) {
     case 'github_issue':
       return githubCommand(contents, messages, reportIndex, dialog);
     case 'harness_log':
-      return exportCommand(dialog, 'harness', `formal-ai-harness-${dialog}.lino`);
+      return exportCommand(dialog, 'harness');
     case 'server_log':
-      return exportCommand(dialog, 'server', `formal-ai-server-${dialog}.lino`);
+      return exportCommand(dialog, 'server');
     default:
       return learningCommand(dialog);
   }
 }
 
-/** Mirrors `fn export_command`. */
-function exportCommand(dialog, contents, output) {
-  const script = new ReportScript();
-  const outputPath = script.export(output);
-  const command = agenticMessage('report_issue_context_export_command') + CONTEXT_SESSION_FLAG + shellQuote(dialog)
-    + SOURCE_FLAG + sourceName(contents) + OUTPUT_FLAG + outputPath;
-  script.step(FORMAL_AI_PROGRAM, command);
-  script.step(PRINTF_PROGRAM, PRINTF_PROGRAM + PRINTF_LINE_FORMAT + outputPath);
-  return script.render();
+export function reportCommandIntent(command) {
+  const submit = agenticMessage('report-issue-submit-command') + CONTEXT_SESSION_FLAG;
+  const learn = agenticMessage('report_issue_context_learn_command') + CONTEXT_SESSION_FLAG;
+  const exportContext = agenticMessage('report_issue_context_export_command') + CONTEXT_SESSION_FLAG;
+  for (const line of command.split('\n')) {
+    if (line.startsWith(submit)) return 'agentic-action-report-github';
+    if (line.startsWith(learn)) return 'agentic-action-report-learn';
+    if (line.startsWith(exportContext)) {
+      if (line.includes(SOURCE_FLAG + 'harness' + SAVE_FLAG)) return 'agentic-action-report-harness';
+      if (line.includes(SOURCE_FLAG + 'server' + SAVE_FLAG)) return 'agentic-action-report-server';
+    }
+  }
+  return null;
+}
+
+/** Mirrors `fn export_command`: one readable command (#1654). */
+function exportCommand(dialog, contents) {
+  return agenticMessage('report_issue_context_export_command') + CONTEXT_SESSION_FLAG + shellQuote(dialog)
+    + SOURCE_FLAG + sourceName(contents) + SAVE_FLAG;
 }
 
 /** Mirrors `fn learning_command`. */
 function learningCommand(dialog) {
-  const command = agenticMessage('report_issue_context_learn_command') + CONTEXT_SESSION_FLAG + shellQuote(dialog);
-  const script = new ReportScript();
-  script.step(FORMAL_AI_PROGRAM, command);
-  return script.render();
+  return agenticMessage('report_issue_context_learn_command') + CONTEXT_SESSION_FLAG + shellQuote(dialog);
 }
 
 /** Mirrors `fn github_command`. */
@@ -286,9 +376,12 @@ function githubCommand(contents, messages, reportIndex, dialog) {
   return command;
 }
 
-/** Mirrors `const fn target_label`. */
-function targetLabel(target) {
-  return agenticMessage(`report_issue_target_${target}`);
+/** Mirrors `fn target_label`. */
+function targetLabel(target, language) {
+  const index = ['harness_log', 'server_log', 'github_issue', 'formal_ai'].indexOf(target);
+  const labels = responseValuesFor('agentic-report-target-labels', language)
+    ?? responseValuesFor('agentic-report-target-labels', 'en') ?? [];
+  return labels[index] ?? '';
 }
 
 /** Mirrors `const fn source_name`. */
@@ -322,25 +415,64 @@ function titleTurns(messages, reportIndex) {
 function reportFinished(targets, runOutputs, language) {
   const ordered = executionOrder(targets);
   const failures = [];
+  let issueLink;
+  let githubFailed = false;
+  let sandboxBlocked = false;
+  let commandMissing = false;
+  const prefix = 'https://github.com/' + formalAiRepo() + '/issues/';
   ordered.forEach((target, index) => {
     if (index >= runOutputs.length) return;
-    if (stepOutcome(runOutputs[index]) === StepOutcome.Failed) failures.push([target, trim(runOutputs[index])]);
+    const raw = runOutputs[index];
+    const payload = observedPayload(raw);
+    const failed = !trim(payload ?? '') || stepOutcome(raw) === StepOutcome.Failed
+      || stepOutcome(payload) === StepOutcome.Failed;
+    if (target === 'github_issue') {
+      if (!failed) issueLink = splitWhitespace(payload).find(token => token.startsWith(prefix) && /^[1-9][0-9]*$/u.test(token.slice(prefix.length)));
+      githubFailed = issueLink === undefined;
+    }
+    if (failed || (target === 'github_issue' && githubFailed)) {
+      sandboxBlocked ||= markers(SANDBOX_DENIAL_MARKERS).some(marker => raw.includes(marker));
+      commandMissing ||= markers(MISSING_COMMAND_MARKERS).some(marker => raw.includes(marker));
+      failures.push([target, readableFailure(raw)
+        ?? localizedOrConfigured('agentic-report-no-receipt', language, 'issue-report-no-receipt')]);
+    }
   });
+  const created = issueLink === undefined ? undefined
+    : replaceAllLiteral(localizedOrConfigured('agentic-report-created-with-url', language,
+      'issue_report_created_with_url'), '{url}', issueLink);
   if (failures.length) {
-    const detail = failures.map(([target, output]) => `${targetLabel(target)}: ${output}`).join('\n');
-    return `${config('issue_report_failed')}\n\n\`\`\`text\n${detail}\n\`\`\``;
+    const detail = failures.map(([target, output]) => `${targetLabel(target, language)}: ${output}`).join('\n');
+    const heading = githubFailed
+      ? localizedOrConfigured('agentic-report-failed', language, 'issue_report_failed')
+      : localizedOrConfigured('agentic-report-destinations-failed', language, 'issue-report-destinations-failed');
+    let failure = `${heading}\n\n\`\`\`text\n${detail}\n\`\`\``;
+    if (sandboxBlocked) failure += '\n\n' + localized('agentic-report-sandbox-blocked', language);
+    if (commandMissing) failure += '\n\n' + localized('agentic-report-command-missing', language);
+    return [created, failure].filter(Boolean).join('\n\n');
   }
+  if (created !== undefined) return created;
   const trimmed = runOutputs.map(trim).filter(canonicalUnaryNonempty).join('\n');
-  if (targets.includes('github_issue')) {
-    const submission = runOutputs[ordered.indexOf('github_issue')] ?? '';
-    const prefix = 'https://github.com/' + formalAiRepo() + '/issues/';
-    const url = splitWhitespace(submission).find(token => token.startsWith(prefix) && /^[1-9][0-9]*$/u.test(token.slice(prefix.length)));
-    if (url !== undefined) return renderConfig('issue_report_created_with_url', [['url', url]]);
-    const failed = config('issue_report_failed');
-    return trimmed === '' ? failed : `${failed}\n\n\`\`\`text\n${trimmed}\n\`\`\``;
-  }
   const exported = localized('agentic_report_exported', language);
   return trimmed === '' ? exported : `${exported}\n\n\`\`\`text\n${trimmed}\n\`\`\``;
+}
+
+/**
+ * Mirrors `fn readable_failure`: the client's own words about a failed action,
+ * without receipt metadata or structured log records (issue #1654).
+ */
+function readableFailure(raw) {
+  const lines = raw.split('\n').map(trim).filter(line => line !== '' && line !== 'Output:'
+    && !markers(RECEIPT_NOISE_PREFIXES).some(prefix => line.startsWith(prefix)));
+  if (!lines.length) return null;
+  return lines.slice(Math.max(0, lines.length - FAILURE_DETAIL_LINES)).map((line) => {
+    const chars = [...line];
+    return chars.length > FAILURE_DETAIL_CHARS ? chars.slice(0, FAILURE_DETAIL_CHARS).join('') + '…' : line;
+  }).join('\n');
+}
+
+/** Mirrors `fn localized_or_configured`. */
+function localizedOrConfigured(intent, language, key) {
+  return localizedResponse(intent, language) ?? config(key);
 }
 
 /** Mirrors `fn formal_ai_repo`. */

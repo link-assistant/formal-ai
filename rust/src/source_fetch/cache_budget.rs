@@ -6,6 +6,19 @@ use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+/// A capture larger than the per-capture bound: a refusal, not a disk fault.
+const CAPTURE_BUDGET_EXCEEDED: &str = "source_cache_capture_budget_exceeded";
+/// The embedded budget policy failed to parse or was inconsistent.
+const POLICY_INVALID: &str = "source_cache_policy_invalid";
+
+/// Whether a cache-write failure refuses the capture itself (issue #1654):
+/// those stay errors, while a read-only or full cache only loses the copy.
+pub(super) fn refuses_capture(message: &str) -> bool {
+    [CAPTURE_BUDGET_EXCEEDED, POLICY_INVALID]
+        .iter()
+        .any(|code| message.contains(code))
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 use crate::provenance_snapshot::{open_observed, same_observed_file};
 
@@ -50,7 +63,7 @@ pub(super) fn policy() -> Result<&'static Policy, FetchError> {
                 || parsed.max_bytes == 0
                 || parsed.max_body_bytes as u64 > parsed.max_bytes
             {
-                return Err(FetchError::Cache("source_cache_policy_invalid".to_owned()));
+                return Err(FetchError::Cache(POLICY_INVALID.to_owned()));
             }
             Ok(parsed)
         })
@@ -210,10 +223,7 @@ pub(super) fn admit(
     let policy = policy()?;
     let body_bytes = bytes.len();
     if body_bytes > policy.max_body_bytes || metadata_bytes > policy.max_metadata_bytes {
-        return Err(cache_diagnostic(
-            "source_cache_capture_budget_exceeded",
-            root,
-        ));
+        return Err(cache_diagnostic(CAPTURE_BUDGET_EXCEEDED, root));
     }
     prepare_root(root)?;
     let path = root.join(".source-cache-write.lock");

@@ -469,7 +469,8 @@ fn every_pull_request_workflow_declares_the_checks_mode_or_a_reason_not_to() {
     let excluded = [
         // A dispatch builds and publishes desktop release assets.
         "desktop-release.yml",
-        // A dispatch runs the credentialed full-slice benchmark jobs.
+        // The ledger publisher dispatches its exact-head check explicitly.
+        // The workflow also has separate main-only full-slice inputs.
         "external-benchmarks.yml",
         // This benchmark authors issues/PRs and pushes task branches with credentials.
         // Its pull-request runs remain explicit; checks-only bot dispatch must not author.

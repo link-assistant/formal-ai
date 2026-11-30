@@ -168,16 +168,12 @@ fn harness_export_waits_for_confirmation_and_ignores_prior_run_results() {
     ];
     let call = one_call(&messages, &["request_user_input", "bash"]);
     let command = arguments(&call)["command"].as_str().unwrap().to_owned();
-    // The export is the script's only step; everything before it is the `set -eu`
-    // header and the `command -v` preflight #839 §5 requires.
-    assert!(command.starts_with("set -eu\n"), "{command}");
-    assert!(
-        command
-            .lines()
-            .any(|line| line.starts_with("formal-ai context export")),
-        "{command}"
+    // Issue #1654: the export is one readable command the user can approve at
+    // a glance, not a `set -eu` / `command -v` / `mktemp` / `printf` script.
+    assert_eq!(
+        command,
+        "formal-ai context export --session 'latest' --source harness --save"
     );
-    assert!(command.contains("--source harness"), "{command}");
 }
 
 #[test]

@@ -5,7 +5,9 @@ import {execFileSync} from 'node:child_process';
 import {cpSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
-import {buildSelectedWasm,dependencyPaths,verifySelectedWasm,wasmCompilerArguments} from '../../../scripts/build-selected-wasm.mjs';
+import {fileURLToPath} from 'node:url';
+import {gunzipSync} from 'node:zlib';
+import {MANIFEST,buildSelectedWasm,dependencyPaths,verifySelectedWasm,wasmCompilerArguments} from '../../../scripts/build-selected-wasm.mjs';
 
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 function put(root,path,bytes){mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),bytes);}
@@ -51,12 +53,62 @@ test('production entry point refuses local compiler execution before invoking ru
   const f=fixture(t);assert.throws(()=>buildSelectedWasm(f.root,{environment:{GITHUB_ACTIONS:'false'}}),/only in CI/);
 });
 
+test('selected-source release passes the recorded toolchain to every compiler invocation', t => {
+  const f = fixture(t);
+  const release = 'rustc 1.100.0 (0ef1bc386 2026-11-09)';
+  const commit = 'a'.repeat(40);
+  put(f.root, MANIFEST, [
+    'wasm-worker-inputs',
+    '  worker js/formal_ai_worker.wasm',
+    `  sha256 ${'b'.repeat(64)}`,
+    `  compiler "${release}"`,
+    `  compiler-commit ${commit}`,
+    'input js/wasm-worker/src/lib.rs',
+    `  sha256 ${'c'.repeat(64)}`,
+    '',
+  ].join('\n'));
+  git(f.root, 'add', MANIFEST);
+  git(f.root, 'commit', '-qm', 'record compiler');
+  const run = (command, args, {env}) => {
+    if (command === 'rustup') {
+      assert.deepEqual(args, ['toolchain', 'install', '1.100.0', '--profile', 'minimal', '--target', 'wasm32-unknown-unknown']);
+      return Buffer.alloc(0);
+    }
+    assert.equal(env.RUSTUP_TOOLCHAIN, '1.100.0');
+    if (args[0] === '-vV') return Buffer.from(`${release}\ncommit-hash: ${commit}\n`);
+    return f.run(command, args);
+  };
+  const result = buildSelectedWasm(f.root, {...f, run});
+  assert.ok(result.record.inputs.some(input => input.path === MANIFEST));
+  assert.equal(result.record.compilerCommit, commit);
+  put(f.root, MANIFEST, '# uncommitted replacement\n');
+  assert.throws(() => buildSelectedWasm(f.root, {...f, run}), /differs from selected source/u);
+});
+
 test('a packaged copy retains the independently pinned receipt and output bytes',t=>{
   const f=fixture(t),result=buildSelectedWasm(f.root,f),packaged=join(f.root,'package/assets');mkdirSync(packaged,{recursive:true});
   for(const name of ['formal_ai_worker.wasm','formal_ai_worker.receipt.json'])cpSync(join(f.root,'js',name),join(packaged,name));
   assert.equal(verifySelectedWasm(f.root,packaged,result.receiptSha256,{requireNative:false}).sourceCommit,result.record.sourceCommit);
   writeFileSync(join(packaged,'formal_ai_worker.wasm'),'stale committed WASM');
   assert.throws(()=>verifySelectedWasm(f.root,packaged,result.receiptSha256,{requireNative:false}));
+});
+
+test('Release jobs verify greetings and reporting before delivering browser assets', () => {
+  const workflow = name => readFileSync(new URL(`../../../.github/workflows/${name}.yml`, import.meta.url), 'utf8');
+  const ordered = (body, ...steps) => {
+    let previous = -1;
+    for (const step of steps) {
+      const index = body.indexOf(step);
+      assert.ok(index > previous, step);
+      previous = index;
+    }
+  };
+  ordered(workflow('pages-artifact'), 'verify-browser-artifact.sh js', 'actions/upload-pages-artifact@');
+  ordered(workflow('desktop-release'), 'verify-browser-artifact.sh" js', 'name: native-release-source\n');
+  ordered(workflow('desktop-release'), 'verify-browser-artifact.sh" --vsix', 'name: Upload .vsix to release');
+  ordered(workflow('publish-vscode'), '--vsix "${packages[0]}"', 'name: formal-ai-vscode\n');
+  ordered(workflow('publish-engine'), 'verify-browser-artifact.sh --capture', 'Restore the triggering source',
+    'pack npm pack --ignore-scripts', '--npm "${packages[0]}"', 'Attach installable engine package', 'Publish with provenance');
 });
 
 test('receipt changes cannot be blessed by an unchanged independent digest',t=>{
@@ -182,13 +234,31 @@ test('actual distribution generator separates offline receipts from repeatable n
   assert.match(readFileSync(join(f.root,'js/precache-manifest.js'),'utf8'),/formal_ai_worker\.receipt\.json/u);
   assert.deepEqual(JSON.parse(readFileSync(join(f.root,'js/formal_ai_worker.receipt.json'),'utf8')),result.record);
   put(packageRoot,'assets/stale-file.js','stale');put(packageRoot,'assets/formal_ai_worker.receipt.json','stale receipt');
+  put(f.root,'js/source-cache/retired-capture.lino','test_capture "A hypothetical publisher response"\n');
   const changed={...result.record,identity:{...result.record.identity,run:'456',attempt:'2'}};
   put(f.root,'js/formal_ai_worker.receipt.json',JSON.stringify(changed));
   const second=project();assert.deepEqual(second,first);
   assert.deepEqual(JSON.parse(readFileSync(join(f.root,'js/formal_ai_worker.receipt.json'),'utf8')),changed);
   assert.equal(second.files.some(path=>path.includes('stale')||path.includes('receipt')),false);
-  assert.match(readFileSync(join(f.root,'js/precache-manifest.js'),'utf8'),/formal_ai_worker\.receipt\.json/u);
+  const manifest = readFileSync(join(f.root,'js/precache-manifest.js'),'utf8');
+  assert.match(manifest,/formal_ai_worker\.receipt\.json/u);
+  assert.doesNotMatch(manifest,/source-cache\//u);
   console.log(JSON.stringify({scope:'actual Python generator plus inert npm pack; no compiler/browser/publication proof',first,second}));
+});
+
+test('Formal AI reproduces the browser source capture exclusion', t => {
+  const evidence = new URL('../../../docs/case-studies/issue-1613/evidence/formal-development/browser-cache-exclusion/', import.meta.url);
+  const source = gunzipSync(readFileSync(new URL('generator-input.py.gz', evidence)));
+  const prompt = readFileSync(new URL('request.txt', evidence), 'utf8').trim();
+  const outcome = readFileSync(new URL('outcome.txt', evidence), 'utf8');
+  const expected = /^([a-f0-9]{64}) {2}scripts\/generate-web-distribution\.py$/mu.exec(outcome)?.[1];
+  assert.ok(expected);
+  const workspace = mkdtempSync(join(tmpdir(), 'formal-ai-browser-capture-exclusion-'));
+  t.after(() => rmSync(workspace, {recursive: true, force: true}));
+  put(workspace, 'scripts/generate-web-distribution.py', source);
+  const drive = fileURLToPath(new URL('../../../experiments/js_dogfood/drive.mjs', import.meta.url));
+  execFileSync(process.execPath, [drive, '--dir', workspace, '--steps', '5', prompt], {stdio: 'pipe'});
+  assert.equal(digest(readFileSync(join(workspace, 'scripts/generate-web-distribution.py'))), expected);
 });
 
 // Parse only the original static compiler command and its script-directory paths.

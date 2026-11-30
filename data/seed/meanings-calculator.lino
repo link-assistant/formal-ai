@@ -145,6 +145,34 @@ meanings
     lexeme zh 是多少 等于多少 等于几
     lexeme hi "कितना है" "कितना होता है" "कितने होते हैं" "क्या है" "की गणना करें"
     lexeme es "cuánto es" "cuánto da" "cuántos son"
+  allocation-distributor
+    defined-by relation
+    lexeme en "each of"
+    lexeme ru "каждому из" "каждой из"
+    lexeme hi "में से प्रत्येक"
+    lexeme zh 每个 每只
+    lexeme es "a cada uno de" "a cada una de"
+  allocation-balance
+    defined-by subtraction
+    lexeme en final remaining left last
+    lexeme ru оставшиеся осталось последнего последней
+    lexeme hi शेष बाकी अंतिम
+    lexeme zh 剩余 剩下 最后
+    lexeme es restantes quedan quedaron último última
+  allocation-outflow
+    defined-by action
+    lexeme en feeds fed gave gives served serves used uses consumed consumes spent spends "handed out" "hands out"
+    lexeme ru кормит кормил дала дал отдал использовал потратил
+    lexeme hi खिलाया देता दिया परोसा खर्च
+    lexeme zh 喂给 分给 用了 消耗 花费
+    lexeme es alimenta alimentó dio da sirvió usó consumió gastó repartió
+  allocation-negation
+    defined-by negation_no
+    lexeme en not never "didn't" "doesn't" "hasn't"
+    lexeme ru не никогда
+    lexeme hi नहीं "कभी नहीं"
+    lexeme zh 不 没有 从不
+    lexeme es no nunca jamás
   time_duration
     defined-by time
     defined-by inquiry

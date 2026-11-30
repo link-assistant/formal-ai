@@ -83,9 +83,18 @@ test('main fails with the exact command until the ruleset requires the three che
   assert.match(message, /gh api -X POST repos\/link-assistant\/formal-ai\/rulesets --input -/u);
   assert.match(message, /docs-only/u);
   assert.match(message, /external-benchmarks\.yml/u);
+  assert.match(message, /GITHUB_TOKEN/u);
   const body = JSON.parse(message.split('\n').at(-2));
+  assert.deepEqual(body.bypass_actors, []);
+  assert.deepEqual(body.conditions.ref_name.include, ['refs/heads/main']);
   assert.deepEqual(body.rules[0].parameters.required_status_checks.map(check => check.context), REQUIRED_CHECKS);
   assert.equal(await checkMain([], { getRules: async () => REQUIRED, log: () => {}, error: () => {} }), 0);
+});
+
+test('the ruleset command names the branch being audited', () => {
+  const message = remedy(REQUIRED_CHECKS, { repo: 'link-assistant/formal-ai', branch: 'release/stable' });
+  const body = JSON.parse(message.split('\n').at(-2));
+  assert.deepEqual(body.conditions.ref_name.include, ['refs/heads/release/stable']);
 });
 
 test('every required check name is a job the pipeline really reports', () => {

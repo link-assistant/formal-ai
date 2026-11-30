@@ -2,8 +2,12 @@
 export const workerScriptPrerequisites = Object.freeze([
   {
     "script": "js/seed_loader.js",
-    "sourceSha256": "62e9682efeb745471a8c81b19adccbb2d6d03250823883bb0b221f61ca1a73d7",
+    "sourceSha256": "e7356d4c93a4546d339f8eb8f860fe1c56c4a8a3c5dbe41941525787781dd0f5",
     "requires": [
+      {
+        "script": "js/seed-record-readers.js",
+        "sourceSha256": "510f6aa1b028bed27a89809c6bc8ce40432c45364135a46bc29aa08eba12ac8f"
+      },
       {
         "script": "js/parser-cache-primordials.js",
         "sourceSha256": "84de01ad3dfd183c2b1bb80ab273d1bad9498acc44ac0691755b1e6ca3246c40"
@@ -12,11 +16,11 @@ export const workerScriptPrerequisites = Object.freeze([
   },
   {
     "script": "js/worker/formal_ai_worker_meta_reasoner.js",
-    "sourceSha256": "7c27b938f20ec4e7650c999e53516b9fa88d27104ed15d85e10bed9c60ea6d07",
+    "sourceSha256": "f84aa3b501e4930ff31f3431f4e8510099bfdb8a1e448e71ac6495e1d56a607f",
     "requires": [
       {
         "script": "js/seed_loader.js",
-        "sourceSha256": "62e9682efeb745471a8c81b19adccbb2d6d03250823883bb0b221f61ca1a73d7"
+        "sourceSha256": "e7356d4c93a4546d339f8eb8f860fe1c56c4a8a3c5dbe41941525787781dd0f5"
       }
     ]
   },
@@ -26,21 +30,21 @@ export const workerScriptPrerequisites = Object.freeze([
     "requires": [
       {
         "script": "js/seed_loader.js",
-        "sourceSha256": "62e9682efeb745471a8c81b19adccbb2d6d03250823883bb0b221f61ca1a73d7"
+        "sourceSha256": "e7356d4c93a4546d339f8eb8f860fe1c56c4a8a3c5dbe41941525787781dd0f5"
       },
       {
         "script": "js/worker/formal_ai_worker_meta_reasoner.js",
-        "sourceSha256": "7c27b938f20ec4e7650c999e53516b9fa88d27104ed15d85e10bed9c60ea6d07"
+        "sourceSha256": "f84aa3b501e4930ff31f3431f4e8510099bfdb8a1e448e71ac6495e1d56a607f"
       }
     ]
   },
   {
     "script": "js/worker/formal_ai_worker_solve.js",
-    "sourceSha256": "4d3146fd243aaad0933e1050fd406702d7e98273151230e102d810f5badadb08",
+    "sourceSha256": "4782c829e59f7892a896756023913c63e6b42be1ee91ba34a16e3bdd33c04407",
     "requires": [
       {
         "script": "js/worker/formal_ai_worker_web_providers_and_wasm_calls.js",
-        "sourceSha256": "64b9fa10525bc9340bbce363d2a10c6744de7e390ae0fc4ac85e00e9b01dee19"
+        "sourceSha256": "d80ebca30ba7569792edb33df3c191c832c1c54807ddfa1dd84efe3af24686c6"
       }
     ]
   }

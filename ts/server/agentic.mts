@@ -13,7 +13,8 @@ import { repeatedActionStop } from '../agentic/repetition_guard.mjs';
 import { observedPlanTerminal } from '../logging/terminal-events.mjs';
 import { workItemRecordOf } from '../agentic/work_item_report.mjs';
 import { currentDialogId } from './dialog-log.mjs';
-import { plainText, requestsToolExecution } from './chat-request.mjs';
+import { chatPromptAndHistory, plainText, requestsToolExecution } from './chat-request.mjs';
+import { Capability } from '../agentic/capability.mjs';
 import { estimateTokens, stableId } from './ids.mjs';
 import { resolveModelId } from './seed.mjs';
 import { appliedAmendmentSteps } from './standing-requirements.mjs';
@@ -23,10 +24,12 @@ import { toolActionNarration } from '../agentic/narration.mjs';
 import { ensureNodeHost } from './node-host-install.mjs';
 import { agenticMessage } from '../agentic/messages.mjs';
 import { planSymbolicCommandReroute } from '../agentic/command_reroute.mjs';
+import { planUnverifiedProcedureResearch, researchingProcedure } from '../agentic/web_research.mjs';
+import { planTextReportFlow } from '../agentic/report_issue.mjs';
 import { suppliedFileAnswer } from '../agentic/file_read/supplied.mjs';
 import { planChatStepResolved, toolCapability } from '../agentic/planner.mjs';
 import { projectDeclaredCommandKeys } from '../agentic/tool_result.mjs';
-import { agenticToolPermissionDenial, findToolDefinition, isHostedToolDefinition, requestedToolNames, responseToolCallIdentity } from '../agentic/protocol_policy.mjs';
+import { agenticToolPermissionDenial, findToolDefinition, isHostedToolDefinition, plansOnlyHostedSearch, requestedToolNames, responseToolCallIdentity } from '../agentic/protocol_policy.mjs';
 import { customResponseToolInput, isCustomResponseTool, responseArgumentsForTool } from '../agentic/crate/protocol_responses.mjs';
 import { projectAppendContracts } from '../agentic/append_contract.mjs';
 import { ungroundedIdentityArguments } from '../agentic/crate/tool_scope.mjs';
@@ -70,12 +73,33 @@ export function toolPermissionRefusalAnswer(denial) {
   };
 }
 
+/** `available_client_tool`: a restricted schema needs affirmative client context. */
+function availableClientTool(name, definition, messages, tableValue) {
+  const suffix = tableValue('client-tool-unavailable-descriptions', name);
+  const description = (definition?.function ?? definition)?.description;
+  if (!suffix || typeof description !== 'string' || !description.trimEnd().endsWith(suffix)) return true;
+  const expected = tableValue('client-tool-availability-context', name);
+  const open = tableValue('client-tool-availability-context', 'open-tag');
+  const close = tableValue('client-tool-availability-context', 'close-tag');
+  if (!expected || !open || !close) return false;
+  for (const message of messages.toReversed()) {
+    if (message.role.toLowerCase() !== 'developer') continue;
+    const text = plainText(message.content);
+    const start = text.lastIndexOf(open);
+    if (start === -1) continue;
+    const end = text.indexOf(close, start + open.length);
+    return end !== -1 && text.slice(start + open.length, end).trim().split('\n', 1)[0].trimEnd() === expected;
+  }
+  return false;
+}
+
 /** `groundable_tool_names`: the advertised tools this request can address. */
-function groundableToolNames(request, names) {
+function groundableToolNames(request, names, tableValue) {
   const context = request.messages.map(message => plainText(message.content)).join('\n');
   return names.filter(name => {
     const definition = findToolDefinition(request.tools, name);
-    return !definition || ungroundedIdentityArguments(definition, {}, context).length === 0;
+    return !definition || (availableClientTool(name, definition, request.messages, tableValue)
+      && ungroundedIdentityArguments(definition, {}, context).length === 0);
   });
 }
 
@@ -91,6 +115,8 @@ export async function agenticOutcome(ctx, request, refusal) {
   if (!requestsToolExecution(request)) {
     if (ctx.agentMode) {
       await ensureHost(ctx);
+      const report = planTextReportFlow(request.messages);
+      if (report !== null) return { kind: 'planned', plan: report };
       const answer = suppliedFileAnswer(request.messages);
       if (answer !== null) return {
         kind: 'planned',
@@ -135,7 +161,36 @@ export async function agenticOutcome(ctx, request, refusal) {
   // else than `command`/`cmd`/`script` is read through that declared key.
   const messages = projectDeclaredCommandKeys(request.messages, request.tools);
   const scoped = projectAppendContracts(messages, request.tools);
-  const plan = await planChatStepResolved(scoped, groundableToolNames(request, owned));
+  const { claimsProceduralRequest, handlerRulesTableValue } = await ctx.worker.seedReaders();
+  const grounded = groundableToolNames(request, owned, handlerRulesTableValue);
+  const plan = await planChatStepResolved(scoped, grounded);
+  // Issue #1654: a hosted search tool (Codex `web_search`, the Anthropic
+  // `web_search_*` server tool Claude Code's WebSearch sends) is run by the
+  // gateway: the solver performs the search itself instead of handing back a
+  // call no client executes.
+  if (plansOnlyHostedSearch(plan, request.tools)) {
+    ctx.logger?.log('debug', 'agent.plan', {
+      component: 'agent', dialog_id: currentDialogId(),
+      reason: 'hosted_tool_server_side', plan_kind: 'none',
+      tools: plan.calls.map(call => call.tool).join(' ')
+    });
+    return { kind: 'fallthrough' };
+  }
+  // Issue #1654: once the turn is researching a procedure with the client's
+  // web tools, every later round goes back to the solver, whose reroute keeps
+  // the research and the answer in the dialog language.
+  if ((plan?.kind === 'tool_calls' && plan.calls.length > 0
+      && plan.calls.every(call => toolCapability(call.tool) === Capability.Search))
+      || (plan !== null && researchingProcedure(request.messages))) {
+    const { prompt, history } = chatPromptAndHistory(request.messages);
+    if (claimsProceduralRequest(prompt, history)) {
+      ctx.logger?.log('debug', 'agent.plan', {
+        component: 'agent', dialog_id: currentDialogId(),
+        reason: 'procedural_solver', plan_kind: 'none'
+      });
+      return { kind: 'fallthrough' };
+    }
+  }
   const terminal = observedPlanTerminal(plan);
   ctx.logger?.log('debug', 'agent.plan', {
     component: 'agent',
@@ -157,7 +212,22 @@ export async function agenticOutcome(ctx, request, refusal) {
 export async function commandReroutePlan(ctx, request, symbolic) {
   if (!ctx.agentMode || !requestsToolExecution(request)) return null;
   await ensureHost(ctx);
-  return planSymbolicCommandReroute(request.messages, requestedToolNames(request), symbolic);
+  const toolNames = requestedToolNames(request);
+  const rerouted = await planSymbolicCommandReroute(request.messages, toolNames, symbolic);
+  if (rerouted) return rerouted;
+  // Issue #1654: a procedure the solver could not verify is researched with the
+  // client's own web tools. A hosted tool (Codex `web_search`) is not executed
+  // by the client, so it cannot carry this research.
+  const executable = toolNames.filter(name => !(request.tools ?? []).some(definition => isHostedToolDefinition(definition, name)));
+  const research = planUnverifiedProcedureResearch(request.messages, executable, symbolic);
+  if (research) {
+    ctx.logger?.log('debug', 'agent.plan', {
+      component: 'agent', dialog_id: currentDialogId(),
+      reason: 'unverified_procedure_research', plan_kind: research.kind,
+      tools: research.kind === 'tool_calls' ? research.calls.map(call => call.tool).join(' ') : ''
+    });
+  }
+  return research;
 }
 function logPlanTerminal(ctx, plan) {
   const terminal = observedPlanTerminal(plan) ?? {

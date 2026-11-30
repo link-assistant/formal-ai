@@ -110,6 +110,17 @@ test('links, byte budgets, missing files and interrupted capture are explicit in
  assert(receipt.missingRequired.includes('attempt.capture.jsonl'));assert.deepEqual(receipt.incompleteProcesses,['attempt-outcome.json']);
  assert(!fs.existsSync(path.join(destination,'linked.log')));assert(!fs.existsSync(path.join(destination,'big.log')));
 });
+test('draft evidence requires a build transcript only when the build command ran',t=>{
+ const workflow=fs.readFileSync(path.join(root,'.github/workflows/hive-mind-draft.yml'),'utf8');
+ assert.match(workflow,/build_command_outcome: \$\{\{ steps\.build-command\.outcome \}\}/u);
+ assert.match(workflow,/DRAFT_BUILD_OUTCOME: \$\{\{ needs\.build\.outputs\.build_command_outcome \}\}/u);
+ const directory=workspace(t),source=path.join(directory,'session');fs.mkdirSync(source);
+ fs.writeFileSync(path.join(source,'shared-build.txt'),'verified shared build\n');
+ const stage=(name,outcome)=>prepareDraftEvidence({source,destination:path.join(directory,name),
+  env:{DRAFT_BUILD_OUTCOME:outcome}});
+ assert.equal(stage('reused','skipped').complete,true);
+ assert.deepEqual(stage('missing-local-build','failure').missingRequired,['build.capture.jsonl','build-outcome.json']);
+});
 function apiFixture({wrongHead=false,truncated=false}={}){
  const head='a'.repeat(40),calls=[],run={id:11,run_attempt:2,head_sha:wrongHead?'b'.repeat(40):head,
   repository:{full_name:'owner/repo'},path:'.github/workflows/hive-mind-draft.yml',event:'issues',status:'completed',conclusion:'cancelled'};
@@ -257,6 +268,15 @@ test('post-run collection retains logs larger than the observed former eight MiB
  assert.equal(fs.readFileSync(path.join(directory,'artifact/job-22.log'),'utf8'),text);
 });
 
+test('diagnostic adaptation accepts upstream keys appended after the shared spread (issue #1634)',()=>{
+ const source="const dockerArgv = buildDockerArgv({\n  setEnv: { ...buildGitIdentityEnv(), ...buildRunContextEnv(env), HIVE_MIND_DEADLINE_AT_MS: String(deadlineAtMs), HIVE_MIND_FORMAL_AI_DRAFT: '1' },\n  image,\n});\n";
+ const adapted=adaptDraftDiagnostics(source);
+ const args=vm.runInNewContext(adapted.replace('const dockerArgv = ','').replace(/;\s*$/u,''),{buildDockerArgv:args=>args,buildGitIdentityEnv:()=>({}),
+  buildRunContextEnv:()=>({}),env:{},deadlineAtMs:5,image:'i',containerLogDir:'/home/box/logs'});
+ assert.equal(args.setEnv.HIVE_MIND_FORMAL_AI_DRAFT,'1');assert.equal(args.setEnv.HIVE_MIND_DEADLINE_AT_MS,'5');
+ assert.equal(args.setEnv.FORMAL_AI_LOG_DIR,'/home/box/logs/formal-ai-diagnostics');
+ assert.equal(adaptDraftDiagnostics(fs.readFileSync(path.join(root,'rust/tests/fixtures/hive-draft-runner-45c85a4.mjs.txt'),'utf8')).includes('FORMAL_AI_TRACE_REQUESTS'),true);
+});
 test('diagnostic adaptation preserves formatting and refuses comment/string impostors',()=>{
  const source='const argv = buildDockerArgv({ setEnv: { /* retain */ ...buildGitIdentityEnv(),\n ...buildRunContextEnv(env), }, image });\n';
  const adapted=adaptDraftDiagnostics(source);

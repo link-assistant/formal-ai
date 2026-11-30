@@ -29,7 +29,7 @@ fn capture(name: &str, text: &str) -> Option<Vec<String>> {
             found
                 .iter()
                 .skip(1)
-                .map(|value| value.unwrap().as_str().to_owned())
+                .map(|value| value.map_or_else(String::new, |value| value.as_str().to_owned()))
                 .collect()
         })
     })
@@ -62,6 +62,7 @@ pub(super) struct RequestContext {
     prompt: String,
     history: Vec<ConversationTurn>,
     constraints: Vec<Constraint>,
+    title_task: bool,
 }
 
 impl RequestContext {
@@ -75,15 +76,57 @@ impl RequestContext {
     pub(super) fn new(messages: &[ChatMessage]) -> Self {
         let (prompt, history) = chat_prompt_and_history(messages);
         let mut constraints = Vec::new();
+        let mut title_task = false;
         for (index, message) in messages.iter().enumerate() {
             let role = message.role.to_lowercase();
             if !["system", "developer"].contains(&role.as_str()) {
                 continue;
             }
             let text = message.content.plain_text();
+            if role == "system" && pattern(RULES["titleTask"].as_str().unwrap()).is_match(&text) {
+                title_task = true;
+                continue;
+            }
             for text in pattern(RULES["clauseSeparator"].as_str().unwrap()).split(&text) {
                 let text = text.trim();
-                if text.is_empty() {
+                if text.is_empty()
+                    || pattern(RULES["responseGuidance"].as_str().unwrap()).is_match(text)
+                {
+                    continue;
+                }
+                // A quoted example or conditional continuation is not a direct instruction.
+                if !pattern(RULES["directiveCue"].as_str().unwrap()).is_match(text) {
+                    continue;
+                }
+                if pattern(RULES["briefOutput"].as_str().unwrap()).is_match(text) {
+                    constraints.push(Constraint {
+                        role: role.clone(),
+                        index,
+                        text: text.to_owned(),
+                        kind: "output",
+                        value: RULES["briefOutputKind"].as_str().unwrap().to_owned(),
+                        status: "pending",
+                    });
+                    continue;
+                }
+                if let Some(found) = capture("lineLimit", text) {
+                    let count = RULES["numberWords"][found[1].to_lowercase()]
+                        .as_u64()
+                        .map_or_else(|| found[1].clone(), |count| count.to_string());
+                    constraints.push(Constraint {
+                        role: role.clone(),
+                        index,
+                        text: text.to_owned(),
+                        kind: "output",
+                        value: format!(
+                            "{}|{}|{count}|{}|{}",
+                            RULES["lineLimitKind"].as_str().unwrap(),
+                            found[0].to_lowercase(),
+                            if found[2].is_empty() { "" } else { "code" },
+                            if found[3].is_empty() { "" } else { "detail" }
+                        ),
+                        status: "pending",
+                    });
                     continue;
                 }
                 if pattern(RULES["negated"].as_str().unwrap()).is_match(text)
@@ -116,11 +159,12 @@ impl RequestContext {
                     }
                     let mut value = found[0].to_lowercase();
                     if kind == "language"
-                        && RULES["formats"]
+                        && (RULES["formats"]
                             .as_array()
                             .unwrap()
                             .iter()
                             .any(|format| format.as_str() == Some(&value))
+                            || (value == "plain" && capture("format", text).is_some()))
                     {
                         continue;
                     }
@@ -133,6 +177,9 @@ impl RequestContext {
                             .as_u64()
                             .map_or_else(|| found[1].clone(), |count| count.to_string());
                         value = format!("{value}|{count}");
+                    }
+                    if kind == "format" {
+                        value = value.split_whitespace().collect::<Vec<_>>().join(" ");
                     }
                     constraints.push(Constraint {
                         role: role.clone(),
@@ -188,6 +235,7 @@ impl RequestContext {
             prompt,
             history,
             constraints,
+            title_task,
         }
     }
 
@@ -198,16 +246,24 @@ impl RequestContext {
     }
 
     pub(super) fn language(&self) -> Option<&'static str> {
-        self.active("language")
-            .and_then(|item| language(&item.value))
+        self.active("language").and_then(|item| {
+            if Some(item.value.as_str()) == RULES["sameLanguage"].as_str() {
+                Some(crate::language::detect(&self.prompt).slug())
+            } else {
+                language(&item.value)
+            }
+        })
     }
 
     pub(super) fn preserve_answer_body(&self) -> bool {
-        self.active("labels").is_some()
+        self.title_task
+            || self.active("labels").is_some()
             || self.active("length").is_some()
-            || self
-                .active("format")
-                .is_some_and(|item| Some(item.value.as_str()) != RULES["plainFormat"].as_str())
+            || self.active("format").is_some_and(|item| {
+                ["plainFormat", "plainTextFormat"]
+                    .iter()
+                    .all(|kind| Some(item.value.as_str()) != RULES[*kind].as_str())
+            })
     }
 
     pub(super) fn answer_text(&self, body: &str) -> String {
@@ -223,6 +279,25 @@ impl RequestContext {
     }
 
     pub(super) fn answer(&self) -> Option<SymbolicAnswer> {
+        if self.title_task && !self.prompt.trim().is_empty() {
+            let prompt = self.prompt.trim();
+            let language = crate::language::detect(prompt).slug();
+            let title = crate::summarization::generate_chat_title(
+                &[crate::summarization::DialogTurn::user(prompt)],
+                language,
+            );
+            let source = if title.is_empty() { prompt } else { &title };
+            let limit = RULES["titleMaxCharacters"].as_u64().unwrap() as usize;
+            let bounded: String = source
+                .trim()
+                .lines()
+                .next()
+                .unwrap_or_default()
+                .chars()
+                .take(limit)
+                .collect();
+            return Some(answer(bounded.trim(), "conversation_title"));
+        }
         if let Some(recall) = capture("recall", &self.prompt) {
             for (index, turn) in self.history.iter().enumerate().rev() {
                 if turn.role != ConversationRole::User {
@@ -302,6 +377,15 @@ impl RequestContext {
         }
         let mut unmet = Vec::new();
         let target = self.language();
+        if answer.intent == "procedural_how_to"
+            && self
+                .active("format")
+                .is_some_and(|item| Some(item.value.as_str()) == RULES["plainTextFormat"].as_str())
+        {
+            answer.answer = pattern(r"(?m)^#{2,3} ")
+                .replace_all(&answer.answer, "")
+                .into_owned();
+        }
         let language_text = answer.answer.clone();
         if self
             .active("format")
@@ -320,13 +404,57 @@ impl RequestContext {
             }
             let satisfied = match item.kind {
                 "language" => {
-                    language(&item.value).is_some()
-                        && (target != Some("en")
-                            || !pattern(r"[\p{Cyrillic}\p{Han}\p{Devanagari}]")
-                                .is_match(&language_text))
-                        && (target != Some("ru")
-                            || pattern(r"\p{Cyrillic}").is_match(&language_text)
-                            || !pattern(r"\p{L}").is_match(&language_text))
+                    (if Some(item.value.as_str()) == RULES["sameLanguage"].as_str() {
+                        target.is_some_and(|code| crate::language::from_slug(code).is_some())
+                    } else {
+                        language(&item.value).is_some()
+                    }) && (target != Some("en")
+                        || !pattern(r"[\p{Cyrillic}\p{Han}\p{Devanagari}]")
+                            .is_match(&language_text))
+                        && (target.is_some_and(|code| {
+                            crate::language::surface_matches_language(&language_text, code)
+                        }) || !pattern(r"\p{L}").is_match(&language_text))
+                }
+                "output" => {
+                    let fields: Vec<_> = item.value.split('|').collect();
+                    if Some(item.value.as_str()) == RULES["briefOutputKind"].as_str() {
+                        answer.answer.lines().count() as u64
+                            <= RULES["briefLimits"]["lines"].as_u64().unwrap()
+                            && pattern(RULES["word"].as_str().unwrap())
+                                .find_iter(&answer.answer)
+                                .count() as u64
+                                <= RULES["briefLimits"]["words"].as_u64().unwrap()
+                    } else if fields.len() != 5
+                        || Some(fields[0]) != RULES["lineLimitKind"].as_str()
+                    {
+                        false
+                    } else {
+                        // An explicit code-generation exemption measures prose outside fences.
+                        let measured = if fields[3] == "code" {
+                            pattern(RULES["fencedCodeBlock"].as_str().unwrap())
+                                .replace_all(&answer.answer, "")
+                                .into_owned()
+                        } else {
+                            answer.answer.clone()
+                        };
+                        let comparison =
+                            compare_decimals(&measured.lines().count().to_string(), fields[2]);
+                        (fields[4] == "detail"
+                            && pattern(RULES["detailRequest"].as_str().unwrap())
+                                .is_match(&self.prompt))
+                            || if fields[1] == "exactly" {
+                                comparison.is_eq()
+                            } else if RULES["strictLineModes"]
+                                .as_array()
+                                .unwrap()
+                                .iter()
+                                .any(|mode| mode.as_str() == Some(fields[1]))
+                            {
+                                comparison.is_lt()
+                            } else {
+                                !comparison.is_gt()
+                            }
+                    }
                 }
                 "labels" => item
                     .value
@@ -344,9 +472,14 @@ impl RequestContext {
                         !comparison.is_gt()
                     }
                 }
-                "format" => ["supportedFormat", "plainFormat"]
-                    .iter()
-                    .any(|kind| Some(item.value.as_str()) == RULES[*kind].as_str()),
+                "format" => [
+                    "supportedFormat",
+                    "plainFormat",
+                    "plainTextFormat",
+                    "markdownFormat",
+                ]
+                .iter()
+                .any(|kind| Some(item.value.as_str()) == RULES[*kind].as_str()),
                 _ => false,
             };
             item.status = if satisfied { "applied" } else { "unmet" };
@@ -394,7 +527,7 @@ impl RequestContext {
             for item in self.constraints.iter_mut().filter(|item| {
                 item.kind == "language"
                     && item.status == "applied"
-                    && language(&item.value) != RULES["refusalLanguage"].as_str()
+                    && target != RULES["refusalLanguage"].as_str()
             }) {
                 item.status = "unmet";
                 unmet.push(

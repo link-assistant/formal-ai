@@ -81,6 +81,11 @@ export function makeRedactor(env={}, {preserveJsonNumbers=false,transformText=va
  return redact;
 }
 function writeAll(write,bytes){let offset=0;while(offset<bytes.length){const count=write(bytes.subarray(offset));if(!Number.isSafeInteger(count)||count<=0||count>bytes.length-offset)throw Error('sink_progress');offset+=count;}}
+// Issue #1654: rust/src/dialog_log.rs `collect_diagnostic` — the dialog log
+// registers a tap that names the request's dialog and keeps its diagnostics
+// with the exchange, so an exported session explains its own answers.
+let dialogTap=null;
+export function setDialogDiagnosticTap(tap){dialogTap=tap;}
 // Best-effort diagnostics: return typed fixed failure codes, never raw IO error text.
 // This logger makes no durability/provenance guarantee and is not a chain writer.
 export function createLogger({level='debug',directory,env=process.env,pid=process.pid,clock=()=>new Date().toISOString(),recordObserver,stderrWrite,terminal=stderrWrite!==undefined,
@@ -107,10 +112,10 @@ export function createLogger({level='debug',directory,env=process.env,pid=proces
   log(eventLevel,kind,metadata={},payload){
    if(!Object.hasOwn(levels,eventLevel)||eventLevel==='silent')throw Error('invalid_event_level');
    if(levels[eventLevel]>levels[level])return {emitted:false,reason:'disabled'};
-   let line;
+   let line,record;
    try{
     const safeMetadata=redact(metadata);
-    const record=redact({schema:'formal-ai-diagnostic-v1',timestamp:clock().replace(/\.(\d{3})Z$/u,'.$1000000Z'),timestamp_precision:'milliseconds',pid,sequence:++sequence,level:eventLevel,component:safeMetadata.component??'server',dialog_id:safeMetadata.dialog_id??null,message:kind,kind,metadata:safeMetadata});
+    record=redact({schema:'formal-ai-diagnostic-v1',timestamp:clock().replace(/\.(\d{3})Z$/u,'.$1000000Z'),timestamp_precision:'milliseconds',pid,sequence:++sequence,level:eventLevel,component:safeMetadata.component??'server',dialog_id:safeMetadata.dialog_id??dialogTap?.dialogId()??null,message:kind,kind,metadata:safeMetadata});
     record.metadata=boundedDiagnosticMetadata(record.metadata);
     record.component=boundedDiagnosticMetadata(record.component);
     record.dialog_id=boundedDiagnosticMetadata(record.dialog_id);
@@ -130,6 +135,7 @@ export function createLogger({level='debug',directory,env=process.env,pid=proces
    const bytes=Buffer.from(formatLogRecord(line.trimEnd(),format)+'\n'),delivered=[];
    if(bytes.length>MAXIMUM_LOG_RECORD_BYTES)return {emitted:false,reason:'record_size_limit'};
    if(recordObserver){try{recordObserver(line.slice(0,-1));}catch{return {emitted:false,reason:'record_observer_failed'};}}
+   try{dialogTap?.collect(record);}catch{/* Collection never blocks the sinks. */}
    for(const sink of sinks){if(!sink.enabled)continue;try{writeAll(sink.write,bytes);delivered.push(sink.name);}catch(error){sink.enabled=false;if(sink.name==='file')failedFile(error);failures.push({sink:sink.name,reason:'write_failed'});}}
    return {emitted:delivered.length>0,delivered};
   },

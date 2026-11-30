@@ -47,7 +47,7 @@ export async function waitFor(read,{timeout=2000}={}){
   throw Error('fixture_observation_timeout');
 }
 
-export async function startCli(t,{args=[],env={},binary,lifetime=15_000}={}){
+export async function startCli(t,{args=[],env={},binary,lifetime=15_000,silent=true}={}){
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'formal-ai-structured-cli-'));
   const home=path.join(directory,'home');
   const privateEnv={PATH:'',HOME:home,FORMAL_AI_DREAMING:'false',FORMAL_AI_RECORD_CHAT:'0'};
@@ -64,7 +64,7 @@ export async function startCli(t,{args=[],env={},binary,lifetime=15_000}={}){
   const port=await availablePort();
   const entry=fileURLToPath(new URL('../../../../js/server/main.mjs',import.meta.url));
   const extra=typeof args==='function'?args(directory):args;
-  const commandArgs=binary?['serve','--silent','--host','127.0.0.1']:[...importFlags(),entry];
+  const commandArgs=binary?['serve',...(silent?['--silent']:[]),'--host','127.0.0.1']:[...importFlags(),entry];
   const child=spawn(binary??process.execPath,[...commandArgs,'--port',String(port),...extra],{
     cwd:home,env:privateEnv,stdio:['ignore','pipe','pipe'],
   });
@@ -109,12 +109,12 @@ export async function startCli(t,{args=[],env={},binary,lifetime=15_000}={}){
         .filter(file=>file.endsWith('.jsonl')||file.endsWith('.lino'))
         .map(file=>fs.readFileSync(path.join(directory,file),'utf8')).join(''):'';
     },
-    async ready(){
+    async ready(headers){
       const until=Date.now()+8000;
       while(Date.now()<until){
         if(closed||spawnError)throw Error('fixture_cli_early_exit');
         try{
-          const response=await fetch(run.url+'/api/hello',{signal:AbortSignal.timeout(300)});
+          const response=await fetch(run.url+'/api/hello',{headers,signal:AbortSignal.timeout(300)});
           if(response.status===200){
             assert.equal(response.headers.get('content-type'),'application/json');
             assert.equal(await response.text(),'{\n  "message": "hello"\n}');

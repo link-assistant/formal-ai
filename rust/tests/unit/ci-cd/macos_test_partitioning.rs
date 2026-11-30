@@ -74,7 +74,10 @@ fn write_jobs_queue_together_without_workflow_level_cancellation() {
     assert!(vscode.contains("group: desktop-release-${{ github.event.pull_request.number || needs.resolve.outputs.tag }}-vscode"));
     assert!(vscode.contains("queue: max"));
     assert!(job_block(&desktop, "finalize").contains(shared));
-    assert!(job_block(&external, "external-benchmarks").contains(shared));
+    let publisher = job_block(&external, "publish-ledger");
+    assert!(publisher.contains("group: formal-ai-external-benchmark-ledger\n      queue: max"));
+    assert!(publisher.contains("branch: automation/external-benchmark-ledger"));
+    assert!(!job_block(&external, "external-benchmarks").contains("contents: write"));
 }
 
 #[test]
@@ -119,7 +122,11 @@ fn current_template_security_and_link_gates_are_present() {
     // that never finished checking them.
     // Issue #1081 added a second term to this condition, which folded it across
     // lines. The property is the two guards, not the wrapping that carried them.
-    assert!(unwrapped(&links).contains("!cancelled() && steps.lychee.outputs.exit_code != 0"));
+    // 9f81c231d (issue #1580) compares the output as a string and fails on a
+    // missing one too: a null observation coerced to 0 must never pass.
+    assert!(unwrapped(&links).contains(
+        "!cancelled() && (!steps.lychee.outputs.exit_code || steps.lychee.outputs.exit_code != '0')"
+    ));
     assert!(!links.contains("if: ${{ always()"));
     assert!(!links.contains("steps.webarchive.outputs.all_archived != 'true'"));
     assert!(

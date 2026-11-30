@@ -1,13 +1,7 @@
-// The meta reasoner's decomposition and memory (see
-// formal_ai_worker_meta_reasoner.js).
-//
-// Decomposition: a message holding several artifact requests ("Write a
-// function that ... . Write a function that ...") is split into sub-goals,
-// each solved by the same loop with shared knowledge, and the answer composes
-// their results. Memory: chunks learned by explanation-based learning leave
-// the worker as an `append` memory operation in links notation and come back
-// through the `memory` statements the app passes to solve, so a meaning
-// discovered once is reused in later sessions without a lookup.
+// Decomposition solves independent artifact requests as sub-goals with shared
+// knowledge, then composes the results. Learned meanings leave the worker as
+// Links Notation `append` operations and return through the app's `memory`
+// statements, allowing later sessions to reuse them without a lookup.
 
 /**
  * The separate artifact requests of a message: sentences that each ask for
@@ -25,7 +19,11 @@ function metaSubRequests(prompt) {
     const lowered = ` ${sentence.toLowerCase()} `;
     return markers.some((marker) => lowered.includes(marker)) || metaExamples(sentence, metaValueLiterals(sentence)).length > 0;
   });
-  return requests.length > 1 ? requests : [String(prompt || "")];
+  // Keep the output language and the callable's checks with its request.
+  const pythonContract = requests.length > 1 &&
+    sentences.some((sentence) => /^assert\s+[A-Za-z_]\w*\s*\(.*\)\s*==/u.test(sentence)) &&
+    programLanguageFromPrompt(normalizePrompt(prompt)) === "python";
+  return requests.length > 1 && !pythonContract ? requests : [String(prompt || "")];
 }
 
 /**
@@ -154,6 +152,7 @@ function metaAttachLearned(answer) {
   return operation ? { ...answer, memoryOperation: operation } : answer;
 }
 
-// Issue #1550: every answer goes through the recursive procedure (crate/meta_executor.mjs).
 const metaRunProcedure = async (prompt, answer, subTask) => (await crateModule("crate/meta_executor.mjs")
-  .solveAnswer({ text: prompt, language: detectLanguage(prompt) }, answer, subTask)).answer;
+  .solveAnswer({ text: prompt, language: detectLanguage(prompt) }, answer, subTask,
+    answer?.evidence?.some((link) => link === "prompt_text:network:none" || link === "prompt_data:network:none")
+      ? { bounds: { depth: 0 } } : undefined)).answer;

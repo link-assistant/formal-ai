@@ -17,8 +17,10 @@ import { answerFromMemory, estimateTokens, solveWithMemory, stableId, toolCallRe
 import { renderThinkingSteps } from './thinking.mjs';
 import { requestScope, runInRequestScope } from './standing-scope.mjs';
 import { formalizeRequest, contextualAnswer, composeRequestAnswer } from './request-context.mjs';
+import { ensureNodeHost } from './node-host-install.mjs';
 import { outputObligation, projectStructuredOutput, structuredAnswerFromSource, structuredOutputRequested, structuredThinkingStep } from './structured-output.mjs';
 import { clientFunctionOutput, forcedFunction } from './client-functions.mjs';
+import { isHostedToolDefinition } from '../agentic/protocol_policy.mjs';
 
 /** `response_reasoning_item`: the rendered trace as a `reasoning` output item. */
 function responseReasoningItem(prompt, thinkingSteps) {
@@ -35,8 +37,29 @@ function responseReasoningItem(prompt, thinkingSteps) {
  * `response_from_symbolic`, as the wire JSON of `ResponseObject` (struct field
  * order; empty `thinking_steps` skipped).
  */
+const SEARCH_REQUEST_EVIDENCE = 'web_search:request:';
+
+/**
+ * Issue #1654: the search the gateway ran for a hosted `web_search` tool, as
+ * the `web_search_call` item a hosted search emits before its answer (Codex
+ * shows it as the search it made). Mirrors `hosted_search_call_item`.
+ */
+function hostedSearchCallItem(tools, prompt, symbolic) {
+  if (symbolic.intent !== 'web_search') return null;
+  if (!(tools ?? []).some(definition => isHostedToolDefinition(definition, 'web_search'))) return null;
+  const query = (symbolic.evidence_links ?? [])
+    .find(link => link.startsWith(SEARCH_REQUEST_EVIDENCE))?.slice(SEARCH_REQUEST_EVIDENCE.length)
+    ?? symbolic.search_query;
+  if (!query) return null;
+  return {
+    id: stableId('ws', `${prompt}|${query}`), type: 'web_search_call', status: 'completed',
+    action: { type: 'search', query, queries: [query] },
+  };
+}
+
 export function responseFromSymbolic(request, chatRequest, prompt, symbolic) {
   const structured = structuredOutputRequested(request.text?.format);
+  const searched = hostedSearchCallItem(chatRequest.tools, prompt, symbolic);
   if (!structured) symbolic = composeRequestAnswer(chatRequest.messages, symbolic);
   const inputTokens = messageInputTokens(chatRequest.messages);
   const outputTokens = estimateTokens(symbolic.answer);
@@ -50,7 +73,7 @@ export function responseFromSymbolic(request, chatRequest, prompt, symbolic) {
       : [{ type: 'output_text', text: symbolic.answer }],
   };
   if (steps.length) message.thinking_steps = steps;
-  const output = [message];
+  const output = searched ? [searched, message] : [message];
   const reasoning = responseReasoningItem(prompt, steps);
   if (reasoning) output.push(reasoning);
   const response = {
@@ -128,6 +151,7 @@ async function createUnstructuredResponse(ctx, request) {
   const outcome = await agenticOutcome(ctx, chatRequest, toolCallRefusalAnswer);
   if (outcome.kind === 'refused') return responseFromSymbolic(request, chatRequest, prompt, outcome.answer);
   if (outcome.kind === 'planned') return responseFromPlan(ctx, request, chatRequest, prompt, outcome.plan, responseTimestamp());
+  if (context.titleTask) await ensureNodeHost(ctx);
   const contextual = contextualAnswer(context);
   if (contextual) return responseFromSymbolic(request, chatRequest, prompt, contextual);
   const symbolic = await structuredAnswerFromSource(ctx, request.text?.format, false, memoryPrompt)

@@ -1,0 +1,60 @@
+entry
+  license
+    name "CC BY-SA 3.0"
+    url "https://creativecommons.org/licenses/by-sa/3.0"
+  meanings
+    entry
+      definitions
+        entry
+          definition "Food given to (especially herbivorous) animals."
+          example "They sell feed, riding helmets, and everything else for horses."
+        entry
+          definition "Something supplied continuously."
+          example "a satellite feed"
+        entry
+          definition "The part of a machine that supplies the material to be operated upon."
+          example "the paper feed of a printer"
+        entry
+          definition "The forward motion of the material fed into a machine."
+        entry
+          definition "A meal."
+        entry
+          definition "A gathering to eat, especially in quantity."
+          example "They held a crab feed on the beach."
+        entry
+          definition "Encapsulated online content, such as news or a blog, that can be subscribed to."
+          example "I've subscribed to the feeds of my favourite blogs, so I can find out when new posts are added without having to visit those sites."
+      partOfSpeech noun
+    entry
+      definitions
+        entry
+          definition "(ditransitive) To give (someone or something) food to eat."
+          example "Feed the dog every evening."
+        entry
+          definition "To eat (usually of animals)."
+          example "Spiders feed on gnats and flies."
+        entry
+          definition "To give (someone or something) to (someone or something else) as food."
+          example "Feed the fish to the dolphins."
+        entry
+          definition "To give to a machine to be processed."
+          example "Feed the paper gently into the document shredder."
+        entry
+          definition "To satisfy, gratify, or minister to (a sense, taste, desire, etc.)."
+        entry
+          definition "To supply with something."
+          example "Springs feed ponds with water."
+        entry
+          definition "To graze; to cause to be cropped by feeding, as herbage by cattle."
+          example "If grain is too forward in autumn, feed it with sheep."
+        entry
+          definition "To pass to."
+        entry
+          definition "(of a phonological rule) To create the environment where another phonological rule can apply; to be applied before another rule."
+          example "Nasalization feeds raising."
+        entry
+          definition "(of a syntactic rule) To create the syntactic environment in which another syntactic rule is applied; to be applied before another syntactic rule."
+      partOfSpeech verb
+      synonyms (nourish)
+  sourceUrls ("https://en.wiktionary.org/wiki/feed" "https://en.wiktionary.org/wiki/feeds")
+  word feeds

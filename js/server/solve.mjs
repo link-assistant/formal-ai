@@ -4,6 +4,7 @@
 // `estimate_tokens`) and the tool-policy refusals of
 // rust/src/protocol_policy.rs.
 
+import { issueFormForPrompt } from '../agentic/report_issue.mjs';
 import { finalizeServerAnswer } from './derivation-store.mjs';
 import { beginTurn, endTurn, gateTurn } from './debug-session.mjs';
 import { ensureNodeHost } from './node-host-install.mjs';
@@ -22,6 +23,11 @@ import { thinkingStep, thinkingStepsFromWorker } from './thinking.mjs';
 import { currentRequestScope, eventsInScope } from './standing-scope.mjs';
 
 export { estimateTokens, stableId };
+
+export async function statelessIssueForm(ctx, prompt) {
+  await ensureNodeHost(ctx);
+  return issueFormForPrompt(prompt);
+}
 
 /**
  * @typedef {{
@@ -74,15 +80,23 @@ export function solverEvidenceLinks(result, history = []) {
   return links;
 }
 
+const SEARCH_REQUEST_EVIDENCE = 'web_search:request:';
+
+/** The query a worker web search ran, from its handler evidence. */
+function searchedQuery(result) {
+  if (result?.intent !== 'web_search' || !Array.isArray(result.evidence)) return undefined;
+  const link = result.evidence.find(entry => String(entry).startsWith(SEARCH_REQUEST_EVIDENCE));
+  return link === undefined ? undefined : String(link).slice(SEARCH_REQUEST_EVIDENCE.length);
+}
+
 /**
  * Recast a worker answer as a `SymbolicAnswer`.
  * @param {object} result the worker's `solve` value
  * @param {Array<{role: string, content: string}>} [history] the turns it was solved after
- * @param {(intent: string) => string|null} [seedReport] the seed's English report text
  * @returns {SymbolicAnswer}
  */
-export function symbolicFromWorker(result, history = [], seedReport = undefined, { readOnly = false } = {}) {
-  const answer = nativeProgramAnswer(String(result?.content ?? ''), result?.programExecution, seedReport);
+export function symbolicFromWorker(result, history = [], { readOnly = false } = {}) {
+  const answer = nativeProgramAnswer(String(result?.content ?? ''), result?.programExecution);
   if (!readOnly) noteLearned(result?.memoryOperation);
   const log = solverLogFromWorker(result, history);
   return {
@@ -105,13 +119,10 @@ export function symbolicFromWorker(result, history = [], seedReport = undefined,
     // Off the wire: a function the browser synthesized, which the agentic
     // reroute turns into an execution recipe (`attachExecutionRecipe`).
     synthesized_program: result?.synthesizedProgram ?? undefined,
+    // Off the wire: the query a web search ran (issue #1654), which a hosted
+    // `web_search` tool reports as its `web_search_call` item.
+    search_query: searchedQuery(result),
   };
-}
-
-/** The seed's English report text (`seed::report_text`), through the worker's readers. */
-async function seedReportReader(ctx) {
-  const seed = await ctx.worker.seedReaders();
-  return (intent) => seed.responseFor(intent, 'en');
 }
 
 /**
@@ -132,6 +143,23 @@ export async function solveSymbolic(ctx, prompt, history, options = {}) {
   }
 }
 
+/**
+ * Issue #1654: which search sources a web search asked and what each returned
+ * (a count, or why it failed), kept in the session log. The answer names the
+ * sources it used; how the others failed belongs to the log, not the answer.
+ */
+function logSearchProviders(ctx, diagnostics) {
+  for (const provider of diagnostics?.providers ?? []) {
+    ctx.logger?.log(provider.ok ? 'debug' : 'warn', 'web_search:provider', {
+      component: 'web_search',
+      detail: {
+        id: provider.id, ok: provider.ok, count: provider.count ?? 0,
+        elapsed_ms: provider.elapsedMs, final_url: provider.finalUrl, error: provider.error,
+      },
+    });
+  }
+}
+
 async function solveBegun(ctx, prompt, history, options) {
   const result = await ctx.worker.solve(prompt, history, {
     ...ctx.outputConfiguration, ...options, readOnly: ctx.ephemeral === true,
@@ -141,7 +169,15 @@ async function solveBegun(ctx, prompt, history, options) {
   if (Array.isArray(result?.solverEvents)) {
     await ensureNodeHost(ctx);
     result.solverEvents = nativeSolverLog(result);
+    if (!ctx.ephemeral) {
+      for (const { kind, payload } of result.solverEvents) {
+        if (kind.startsWith('how_to:') || kind === 'conflict:source_disagreement') {
+          ctx.logger?.log('debug', kind, { component: 'procedure.retrieval', detail: payload });
+        }
+      }
+    }
   }
+  logSearchProviders(ctx, result?.diagnostics);
   // The native solver answers a summarize request (not a returning-user recap)
   // with the `Conversation summary: … User turns:` envelope; the browser
   // worker's report is statistics only. A client that compacts its session
@@ -155,7 +191,7 @@ async function solveBegun(ctx, prompt, history, options) {
   }
   // Issue #1184 R1184-9: every native solve ends in `finalize_answer`, which
   // links, appends and persists the answer's derivation record.
-  const symbolic = symbolicFromWorker(result, history, await seedReportReader(ctx), { readOnly: ctx.ephemeral });
+  const symbolic = symbolicFromWorker(result, history, { readOnly: ctx.ephemeral });
   // Issue #667 (R383): a held turn is neither persisted nor answered until it is released.
   if (ctx.debugSession) await ensureNodeHost(ctx);
   await gateTurn(ctx, symbolic.thinking_steps);

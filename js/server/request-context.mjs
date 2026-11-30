@@ -3,6 +3,8 @@
 import { readRepoFile } from './lino.mjs';
 import { plainText, chatPromptAndHistory } from './chat-request.mjs';
 import { thinkingStep } from './thinking.mjs';
+import { generateChatTitle } from '../agentic/crate/summarization_dialog.mjs';
+import { detect, languageFromSlug, surfaceMatchesLanguage } from '../agentic/crate/language.mjs';
 
 const rules = JSON.parse(readRepoFile('data/meta/request-context.json'));
 const re = pattern => new RegExp(pattern, 'iu');
@@ -12,11 +14,27 @@ const languageOf = value => Object.keys(rules.languages).find(code => rules.lang
 export function formalizeRequest(messages) {
   const { prompt, history } = chatPromptAndHistory(messages);
   const constraints = [];
+  let titleTask = false;
   messages.forEach((message, index) => {
     const role = message.role.toLowerCase();
     if (!['system', 'developer'].includes(role)) return;
-    for (const text of plainText(message.content).split(re(rules.clauseSeparator)).map(text => text.trim()).filter(Boolean)) {
+    const content = plainText(message.content);
+    if (role === 'system' && re(rules.titleTask).test(content)) {
+      titleTask = true;
+      return;
+    }
+    for (const text of content.split(re(rules.clauseSeparator)).map(text => text.trim()).filter(Boolean)) {
+      // Style guidance and section introductions do not specify a response schema.
+      if (re(rules.responseGuidance).test(text)) continue;
+      // A quoted example or conditional continuation is not a direct instruction.
+      if (!re(rules.directiveCue).test(text)) continue;
       const add = (kind, value) => constraints.push({ role, index, text, kind, value, status: 'pending' });
+      if (re(rules.briefOutput).test(text)) { add('output', rules.briefOutputKind); continue; }
+      const lines = captures('lineLimit', text);
+      if (lines) {
+        add('output', [rules.lineLimitKind, lines[1].toLowerCase(), rules.numberWords[lines[2].toLowerCase()] ?? lines[2], lines[3] ? 'code' : '', lines[4] ? 'detail' : ''].join('|'));
+        continue;
+      }
       if (re(rules.negated).test(text) && (re(rules.outputCue).test(text) || ['language', 'format', 'labels', 'length'].some(kind => captures(kind, text)))) {
         add('output', text);
         continue;
@@ -27,10 +45,12 @@ export function formalizeRequest(messages) {
         const match = captures(kind, text);
         if (!match) continue;
         let value = match[1].toLowerCase();
-        if (kind === 'language' && rules.formats.includes(value)) continue;
+        if (kind === 'language' && (rules.formats.includes(value)
+          || (value === 'plain' && captures('format', text)))) continue;
         covered.push([match.index, match.index + match[0].length]);
         if (kind === 'labels') value += `|${match[2].toLowerCase()}`;
         if (kind === 'length') value += `|${rules.numberWords[match[2].toLowerCase()] ?? match[2]}`;
+        if (kind === 'format') value = value.replace(/\s+/gu, ' ');
         add(kind, value);
         recognized = true;
       }
@@ -46,9 +66,10 @@ export function formalizeRequest(messages) {
   }
   const active = kind => constraints.find(item => item.kind === kind && item.status !== 'superseded');
   const format = active('format')?.value;
-  const preserveAnswerBody = Boolean(active('labels') || active('length') || (format && format !== rules.plainFormat));
+  const preserveAnswerBody = Boolean(titleTask || active('labels') || active('length') || (format
+    && ![rules.plainFormat, rules.plainTextFormat].includes(format)));
   const answerText = format === rules.supportedFormat ? body => JSON.parse(body)[rules.jsonAnswerKey] : body => body;
-  return { prompt, history, constraints, active, preserveAnswerBody, answerText, language: languageOf(active('language')?.value) };
+  return { prompt, history, constraints, active, titleTask, preserveAnswerBody, answerText, language: active('language')?.value === rules.sameLanguage ? detect(prompt) : languageOf(active('language')?.value) };
 }
 
 function subject(text) {
@@ -58,6 +79,13 @@ function subject(text) {
 
 /** Short-circuit only a request with grounded dialogue data or a binary task. */
 export function contextualAnswer(context) {
+  if (context.titleTask && context.prompt.trim()) {
+    const prompt = context.prompt.trim();
+    const language = detect(prompt);
+    const title = generateChatTitle([{ role: 'user', text: prompt }], language) || prompt;
+    const line = title.trim().split(/\r?\n/u, 1)[0];
+    return answer(Array.from(line).slice(0, rules.titleMaxCharacters).join('').trim(), 'conversation_title');
+  }
   const recall = captures('recall', context.prompt);
   if (recall) {
     for (let index = context.history.length - 1; index >= 0; index--) {
@@ -120,8 +148,10 @@ export function composeRequestAnswer(messages, symbolic) {
   if (!context.constraints.length) return symbolic;
   const projection = symbolic.output_projection;
   let text = context.preserveAnswerBody && projection?.content === symbolic.answer ? projection.text : symbolic.answer;
+  const format = context.active('format')?.value;
+  if (format === rules.plainTextFormat && symbolic.intent === 'procedural_how_to') text = text.replace(/^#{2,3} /gmu, '');
   const languageText = text;
-  if (context.active('format')?.value === rules.supportedFormat) text = JSON.stringify({ [rules.jsonAnswerKey]: text });
+  if (format === rules.supportedFormat) text = JSON.stringify({ [rules.jsonAnswerKey]: text });
   const unmet = [];
   for (const item of context.constraints) {
     if (item.status === 'superseded') continue;
@@ -129,8 +159,24 @@ export function composeRequestAnswer(messages, symbolic) {
     if (item.kind === 'language') {
       // Only the seeded language override can authorize a localized answer.
       // English also rejects a handler that leaked another script's prose.
-      satisfied = Boolean(languageOf(item.value)) && (context.language !== 'en' || !/[\p{Script=Cyrillic}\p{Script=Han}\p{Script=Devanagari}]/u.test(languageText))
-        && (context.language !== 'ru' || /\p{Script=Cyrillic}/u.test(languageText) || !/\p{L}/u.test(languageText));
+      satisfied = (item.value === rules.sameLanguage ? Boolean(languageFromSlug(context.language)) : Boolean(languageOf(item.value))) && (context.language !== 'en' || !/[\p{Script=Cyrillic}\p{Script=Han}\p{Script=Devanagari}]/u.test(languageText))
+        && (surfaceMatchesLanguage(languageText, context.language) || !/\p{L}/u.test(languageText));
+    }
+    if (item.kind === 'output') {
+      if (item.value === rules.briefOutputKind) {
+        const words = (text.match(new RegExp(rules.word, 'gu')) ?? []).length;
+        const lines = text === '' ? 0 : text.split(/\r?\n/u).length - Number(text.endsWith('\n'));
+        satisfied = words <= rules.briefLimits.words && lines <= rules.briefLimits.lines;
+      }
+      const [kind, mode, count, code, exception] = item.value.split('|');
+      if (kind === rules.lineLimitKind) {
+        // The explicit code-generation exemption counts prose outside fenced blocks.
+        const measured = code === 'code' ? text.replace(new RegExp(rules.fencedCodeBlock, 'gu'), '') : text;
+        const lines = measured === '' ? 0 : measured.split(/\r?\n/u).length - Number(measured.endsWith('\n'));
+        const comparison = compareDecimals(String(lines), count);
+        satisfied = exception === 'detail' && re(rules.detailRequest).test(context.prompt)
+          || (mode === 'exactly' ? comparison === 0 : rules.strictLineModes.includes(mode) ? comparison < 0 : comparison <= 0);
+      }
     }
     if (item.kind === 'labels') satisfied = item.value.split('|').includes(text.toLowerCase());
     if (item.kind === 'length') {
@@ -139,7 +185,7 @@ export function composeRequestAnswer(messages, symbolic) {
       const comparison = compareDecimals(String(length), count);
       satisfied = mode === 'exactly' ? comparison === 0 : comparison <= 0;
     }
-    if (item.kind === 'format') satisfied = [rules.supportedFormat, rules.plainFormat].includes(item.value);
+    if (item.kind === 'format') satisfied = [rules.supportedFormat, rules.plainFormat, rules.plainTextFormat, rules.markdownFormat].includes(item.value);
     item.status = satisfied ? 'applied' : 'unmet';
     if (!satisfied) unmet.push(item);
   }

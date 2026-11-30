@@ -1,10 +1,18 @@
 # Five-language parity completions split from multilingual-responses.lino.
 # This shard is loaded through the shared seed registry on every surface.
 multilingual_responses
+  response response-agentic-report-open-issue-form-es
+    intent agentic-report-open-issue-form
+    language es
+    text "Abre el formulario de incidencias de Formal AI para revisar y enviar el informe en GitHub."
   response response_agentic_report_target_question_es
     intent agentic_report_target_question
     language es
     text "¿Qué quieres informar? Selecciona una o más opciones."
+  response response-agentic-report-target-preset-question-
+    intent agentic-report-target-preset-question
+    language es
+    text "¿Qué quieres informar? Elige una opción."
   response response_agentic_report_target_options_es
     intent agentic_report_target_options
     language es
@@ -17,6 +25,42 @@ multilingual_responses
     intent agentic_report_contents_options
     language es
     text ("Ambos registros" "Incluir los registros del agente y del servidor; adjuntar una vista previa recortada y enlazar el contexto completo si es demasiado grande." "Registro del agente" "Incluir solo la conversación completa del agente." "Registro del servidor" "Incluir solo el registro completo del servidor correspondiente.")
+  response response-agentic-report-created-with-url-
+    intent agentic-report-created-with-url
+    language es
+    text "Se creó la incidencia en GitHub: {url}"
+  response response-agentic-report-failed-es
+    intent agentic-report-failed
+    language es
+    text "No pude crear la incidencia en GitHub."
+  response response-agentic-report-destinations-failed-
+    intent agentic-report-destinations-failed
+    language es
+    text "Algunas acciones del informe no se completaron."
+  response response-agentic-report-no-receipt-
+    intent agentic-report-no-receipt
+    language es
+    text "El cliente no devolvió ningún resultado de esta acción."
+  response response-agentic-report-sandbox-blocked-
+    intent agentic-report-sandbox-blocked
+    language es
+    text "El entorno aislado del cliente bloqueó esta acción. Permite que se ejecute fuera del entorno aislado cuando el cliente lo pregunte y vuelve a informar."
+  response response-agentic-report-command-missing-
+    intent agentic-report-command-missing
+    language es
+    text "El comando formal-ai no está instalado donde el cliente ejecuta comandos. Instala Formal AI allí y vuelve a informar."
+  response response-agentic-report-escalation-justification-
+    intent agentic-report-escalation-justification
+    language es
+    text "Enviar el informe que pediste: necesita acceso a la red y escribir en el directorio de registros de Formal AI."
+  response response-agentic-report-target-labels-
+    intent agentic-report-target-labels
+    language es
+    text ("exportación del registro del agente" "exportación del registro del servidor" "incidencia de GitHub" "aprendizaje de Formal AI")
+  response response-agentic-report-target-presets-
+    intent agentic-report-target-presets
+    language es
+    text ("Incidencia de GitHub (recomendado)" "Crear una incidencia con el contexto completo." "Registro del agente, Registro del servidor" "Exportar ambos registros sin crear una incidencia." "Informar a Formal AI" "Guardar el informe para que esta instancia pueda aprender.")
   response response_agentic_report_exported_es
     intent agentic_report_exported
     language es
@@ -520,23 +564,63 @@ multilingual_responses
   response response_learn_from_source_browser_summary_en
     intent learn_from_source_browser_summary
     language en
-    text "I recognized {source} as a declared data source I can learn from ({capability}). The loop that learns from it runs in the native engine: it replays the source prompts through the local links rules and sends the ones they leave unanswered to the human-gated self-improvement loop. This browser worker records the source but does not run that loop, so nothing was learned here."
+    text "{source} ({geo}) supplied these topics: {topics}. Local reasoning solved {handled} of {total} generated prompts. {frontier} remain open."
   response response_learn_from_source_browser_summary_ru
     intent learn_from_source_browser_summary
     language ru
-    text "Я распознал {source} как объявленный источник данных, на котором могу учиться ({capability}). Цикл обучения на нём работает в нативном движке: он прогоняет запросы источника через локальные правила связей и передаёт оставшиеся без ответа в цикл самоулучшения под контролем человека. Этот браузерный воркер записывает источник, но не запускает этот цикл, поэтому здесь ничему не научился."
+    text "Темы из {source} ({geo}): {topics}. Локальные правила решили {handled} из {total} составленных запросов. Осталось открытых запросов: {frontier}."
   response response_learn_from_source_browser_summary_hi
     intent learn_from_source_browser_summary
     language hi
-    text "मैंने {source} को एक घोषित डेटा स्रोत के रूप में पहचाना, जिससे मैं सीख सकता हूँ ({capability})। इससे सीखने वाला लूप नेटिव इंजन में चलता है: वह स्रोत के प्रॉम्प्ट को स्थानीय लिंक नियमों से दोबारा चलाता है और जिनका उत्तर नहीं मिलता उन्हें मानव-नियंत्रित आत्म-सुधार लूप को भेजता है। यह ब्राउज़र वर्कर स्रोत को दर्ज करता है, पर वह लूप नहीं चलाता, इसलिए यहाँ कुछ नहीं सीखा गया।"
+    text "{source} ({geo}) से मिले विषय: {topics}। स्थानीय तर्क ने बनाए गए {total} प्रॉम्प्ट में से {handled} हल किए। {frontier} खुले हैं।"
   response response_learn_from_source_browser_summary_zh
     intent learn_from_source_browser_summary
     language zh
-    text "我已将 {source} 识别为可供学习的已声明数据源（{capability}）。从中学习的循环在原生引擎中运行：它通过本地链接规则重放该来源的提示，并把仍未得到回答的提示交给需人工把关的自我改进循环。此浏览器工作线程只记录该来源，不运行该循环，因此这里没有学到任何东西。"
+    text "{source}（{geo}）提供的主题：{topics}。本地推理解决了生成的 {total} 条提示中的 {handled} 条。还有 {frontier} 条待解决。"
   response response_learn_from_source_browser_summary_es
     intent learn_from_source_browser_summary
     language es
-    text "Reconocí {source} como una fuente de datos declarada de la que puedo aprender ({capability}). El ciclo que aprende de ella se ejecuta en el motor nativo: reproduce las solicitudes de la fuente con las reglas de enlaces locales y envía las que quedan sin respuesta al ciclo de automejora supervisado por humanos. Este worker del navegador registra la fuente pero no ejecuta ese ciclo, así que aquí no se aprendió nada."
+    text "{source} ({geo}) publicó estos temas: {topics}. El razonamiento local resolvió {handled} de {total} solicitudes generadas. Quedan abiertas {frontier}."
+  response response-learn-from-source-gap-en
+    intent learn-from-source-gap
+    language en
+    text "No verified feed from {source} is available for this request."
+  response response-learn-from-source-gap-ru
+    intent learn-from-source-gap
+    language ru
+    text "Для этого запроса нет проверенной ленты {source}."
+  response response-learn-from-source-gap-hi
+    intent learn-from-source-gap
+    language hi
+    text "इस अनुरोध के लिए {source} की सत्यापित फ़ीड उपलब्ध नहीं है।"
+  response response-learn-from-source-gap-zh
+    intent learn-from-source-gap
+    language zh
+    text "此请求没有可用的 {source} 已验证数据源。"
+  response response-learn-from-source-gap-es
+    intent learn-from-source-gap
+    language es
+    text "No hay una fuente verificada de {source} disponible para esta solicitud."
+  response response-project-description-unavailable-en
+    intent project-description-unavailable
+    language en
+    text "No verified repository description is available."
+  response response-project-description-unavailable-ru
+    intent project-description-unavailable
+    language ru
+    text "Подтверждённое описание репозитория недоступно."
+  response response-project-description-unavailable-hi
+    intent project-description-unavailable
+    language hi
+    text "रिपॉज़िटरी का सत्यापित विवरण उपलब्ध नहीं है।"
+  response response-project-description-unavailable-zh
+    intent project-description-unavailable
+    language zh
+    text "暂无经过验证的仓库描述。"
+  response response-project-description-unavailable-es
+    intent project-description-unavailable
+    language es
+    text "No hay una descripción verificada del repositorio."
   response response-project-lookup-promoted-en
     intent project-lookup-promoted
     language en

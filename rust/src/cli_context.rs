@@ -9,6 +9,11 @@ use clap::{Args, Subcommand, ValueEnum};
 use formal_ai::dialog_conversation::append_with_overlap;
 use serde_json::{Value, json};
 
+mod harness;
+#[cfg(test)]
+#[path = "../tests/source/source_tests/cli_context/production_tests.rs"]
+mod tests;
+
 const ERROR_PLACEHOLDER: &str = "{error}";
 const SESSION_PLACEHOLDER: &str = "{session}";
 const VARIABLE_PLACEHOLDER: &str = "{variable}";
@@ -60,8 +65,13 @@ enum ContextAction {
         #[arg(long, value_enum, default_value_t = ContextFormat::Lino)]
         format: ContextFormat,
         /// Output path, or `-` for stdout.
-        #[arg(short, long, default_value = "-")]
+        #[arg(short, long, default_value = "-", conflicts_with = "save")]
         output: PathBuf,
+        /// Save into a new directory under the system temporary directory and
+        /// print the saved file's path (issue #1654: one readable report
+        /// command instead of a `set -eu`/`mktemp`/`printf` script).
+        #[arg(long)]
+        save: bool,
     },
     /// Print the harness session identifier this shell is currently inside.
     ///
@@ -135,11 +145,17 @@ pub fn run_context(args: ContextArgs) -> Result<(), Box<dyn Error>> {
             log_dir,
             format,
             output,
+            save,
         } => {
             let (session, context) =
                 exported_context(&session, source, db.as_deref(), log_dir.as_deref())?;
             let text = render_context(&session, &context, format)?;
-            write_output(&output, &text)?;
+            if save {
+                let path = save_export(&session, source, format, &text)?;
+                write_output(Path::new("-"), &format!("{}\n", path.display()))?;
+            } else {
+                write_output(&output, &text)?;
+            }
         }
         ContextAction::Session { db } => {
             let session = resolve_session(LATEST_SESSION, db.as_deref())?;
@@ -217,7 +233,10 @@ fn session_candidates(
     if let Some(declared) = declared_session() {
         return Ok(vec![declared]);
     }
-    if matches!(source, ContextSource::Harness | ContextSource::Opencode) {
+    if source == ContextSource::Opencode {
+        return Ok(vec![opencode_session(db)?]);
+    }
+    if source == ContextSource::Harness {
         return Ok(vec![harness_session(db)?]);
     }
 
@@ -261,11 +280,11 @@ fn context_document(
     log_dir: Option<&Path>,
 ) -> Result<Value, Box<dyn Error>> {
     match source {
-        ContextSource::Harness | ContextSource::Opencode => harness_context(session, db),
+        ContextSource::Harness => harness_context(session, db, log_dir),
+        ContextSource::Opencode => opencode_context(session, db),
         ContextSource::Server => Ok(load_server_context(session, log_dir)?),
-        ContextSource::Auto => {
-            load_server_context(session, log_dir).map_or_else(|_| harness_context(session, db), Ok)
-        }
+        ContextSource::Auto => load_server_context(session, log_dir)
+            .map_or_else(|_| harness_context(session, db, log_dir), Ok),
         ContextSource::Both => merged_context(session, db, log_dir),
     }
 }
@@ -319,7 +338,20 @@ fn render_context(
 }
 
 /// Read the conversation the harness itself stored for this session.
-fn harness_context(session: &str, db: Option<&Path>) -> Result<Value, Box<dyn Error>> {
+fn harness_context(
+    session: &str,
+    db: Option<&Path>,
+    log_dir: Option<&Path>,
+) -> Result<Value, Box<dyn Error>> {
+    if db.is_none()
+        && let Some(harness) = harness::current()
+    {
+        return harness.export(session, log_dir);
+    }
+    opencode_context(session, db)
+}
+
+fn opencode_context(session: &str, db: Option<&Path>) -> Result<Value, Box<dyn Error>> {
     let output = run_extractor(&[session, "--format", "json"], db).map_err(|error| {
         config("context_harness_unavailable")
             .replace(SESSION_PLACEHOLDER, session)
@@ -339,7 +371,7 @@ fn merged_context(
     db: Option<&Path>,
     log_dir: Option<&Path>,
 ) -> Result<Value, Box<dyn Error>> {
-    let harness = harness_context(session, db);
+    let harness = harness_context(session, db, log_dir);
     let server = load_server_context(session, log_dir);
     if let (Err(harness_error), Err(server_error)) = (&harness, &server) {
         return Err(config("context_harness_unavailable")
@@ -409,6 +441,15 @@ fn declared_session() -> Option<String> {
 
 /// Ask the harness which session this shell is inside.
 fn harness_session(db: Option<&Path>) -> Result<String, Box<dyn Error>> {
+    if db.is_none()
+        && let Some(harness) = harness::current()
+    {
+        return Ok(harness.latest()?);
+    }
+    opencode_session(db)
+}
+
+fn opencode_session(db: Option<&Path>) -> Result<String, Box<dyn Error>> {
     let output = run_extractor(&[LATEST_SESSION, "--resolve-only"], db)?;
     let resolved = String::from_utf8(output)?.trim().to_owned();
     if resolved.is_empty() {
@@ -459,6 +500,61 @@ fn read_input(path: &Path) -> Result<String, Box<dyn Error>> {
     } else {
         Ok(std::fs::read_to_string(path)?)
     }
+}
+
+/// Write one export into a fresh directory outside the caller's working
+/// directory (#945) that survives the command, and return the file's path.
+fn save_export(
+    session: &str,
+    source: ContextSource,
+    format: ContextFormat,
+    text: &str,
+) -> Result<PathBuf, Box<dyn Error>> {
+    let extension = match format {
+        ContextFormat::Lino => "lino",
+        ContextFormat::Json => "json",
+    };
+    let safe_session: String = session
+        .chars()
+        .map(|character| {
+            if character.is_ascii_alphanumeric() || matches!(character, '-' | '_' | '.') {
+                character
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let directory = fresh_export_directory()?;
+    let path = directory.join(format!(
+        "formal-ai-{}-{safe_session}.{extension}",
+        source.name()
+    ));
+    std::fs::write(&path, text)?;
+    Ok(path)
+}
+
+/// `mktemp -d` without a shell: a new, uniquely named directory under the
+/// system temporary directory (`TMPDIR` when set).
+fn fresh_export_directory() -> Result<PathBuf, Box<dyn Error>> {
+    let root = std::env::temp_dir();
+    let process = std::process::id();
+    let mut last_error = None;
+    for attempt in 0_u32..16 {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |elapsed| elapsed.subsec_nanos());
+        let candidate = root.join(format!("formal-ai-export.{process:x}{nanos:x}{attempt:x}"));
+        match std::fs::create_dir(&candidate) {
+            Ok(()) => return Ok(candidate),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                last_error = Some(error);
+            }
+            Err(error) => return Err(Box::new(error)),
+        }
+    }
+    Err(Box::new(last_error.unwrap_or_else(|| {
+        std::io::Error::other("no fresh export directory")
+    })))
 }
 
 pub fn write_output(path: &Path, text: &str) -> Result<(), Box<dyn Error>> {

@@ -1,7 +1,7 @@
 // Issue #1550 (acceptance criterion c): the census of the answer paths.
 //
 // One recursive procedure produces every answer: the native entry
-// `UniversalSolver::solve_with_history_probability_store_and_intent_cache`
+// `UniversalSolver::solve_inner`
 // (rust/src/solver.rs) runs the handler cascade inside one drafting closure
 // whose value is the direct-derivation draft; `controlled_solve` (issue #1584)
 // calls it for the turn's prompt and the canonical reading of a task
@@ -16,7 +16,7 @@ import { specificationCases } from '../../../../scripts/lib/rust-specification-c
 
 export const RUST_ENTRY = 'rust/src/solver.rs';
 export const JS_ENTRY = 'js/worker/formal_ai_worker_solve.js';
-const RUST_FN = 'fn solve_with_history_probability_store_and_intent_cache(';
+const RUST_FN = 'fn solve_inner(';
 const CLOSURE_OPEN = 'let mut solve_core = |prompt: &str, log: &mut EventLog| -> SymbolicAnswer {';
 const CLOSURE_CLOSE = '};\n        let crate::cnl_output::ControlledSolve {';
 const RUST_EXIT = /\breturn\b|\?\s*;/gu;
@@ -32,8 +32,9 @@ const withoutLineComments = (source) => source.replace(/^\s*\/\/.*$/gmu, '');
 export function rustEntryCensus(source) {
   const start = source.indexOf(RUST_FN);
   if (start < 0) throw new Error(`${RUST_ENTRY} lost ${RUST_FN}`);
-  const end = source.indexOf('\nimpl UniversalSolver {', start);
-  const body = withoutLineComments(source.slice(start, end < 0 ? undefined : end));
+  const end = source.indexOf('\n    }\n', start);
+  if (end < 0) throw new Error(`${RUST_ENTRY}: solve_inner has no method boundary`);
+  const body = withoutLineComments(source.slice(start, end));
   const open = body.indexOf(CLOSURE_OPEN);
   const close = body.lastIndexOf(CLOSURE_CLOSE);
   if (open < 0 || close < open) throw new Error(`${RUST_ENTRY}: the cascade closure is gone`);

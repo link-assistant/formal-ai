@@ -7,6 +7,8 @@ use formal_ai::fragment_catalog::FragmentCatalog;
 use formal_ai::needs::{NeedKind, NeedState};
 use formal_ai::program_ir::{IrNode, IrType, ProgramIr, ReuseMode};
 
+mod rejected_ir;
+
 fn parameter(name: &str, annotation: Option<&str>) -> Parameter {
     Parameter {
         name: name.to_owned(),
@@ -106,6 +108,16 @@ fn map(structure_ids: &[&str], candidates: Vec<CandidatePart>) -> ConceptMap {
         )],
         evidence: Vec::new(),
     }
+}
+
+fn recurrence_replay_candidate(
+    task: &formal_ai::coding_task_spec::CodingTaskSpec,
+) -> CandidatePart {
+    use formal_ai::coding_recurrence::cache::{records_from, source_recurrence_candidate};
+    let records = records_from(include_str!(
+        "../../fixtures/coding-discovery/wikifunctions/recurrence-replay.lino"
+    ));
+    source_recurrence_candidate(task, &records).expect("the explicit fixture covers the request")
 }
 
 #[test]
@@ -325,6 +337,22 @@ fn runnable_programs_are_composed_from_output_and_range_observations() {
 }
 
 #[test]
+fn a_large_derived_range_is_not_executed_to_verify_stdout() {
+    let outcome = compose(
+        &program("Count to 1001 inclusive.", None),
+        &map(&["range_inclusive"], Vec::new()),
+    );
+    assert!(outcome.selected.is_none());
+    assert!(
+        outcome
+            .attempts
+            .iter()
+            .any(|attempt| attempt.detail == "no bounded expected stdout"),
+        "{outcome:#?}"
+    );
+}
+
+#[test]
 fn source_recurrence_candidates_are_verified_with_discovered_examples() {
     let mut source_candidate = candidate(
         "source-abstract-17",
@@ -458,6 +486,9 @@ fn existing_collection_meanings_compose_into_held_out_programs() {
 
 #[test]
 fn held_out_grid_examples_select_the_supported_predecessor_relation() {
+    use formal_ai::agent::{AgentRunStatus, AgentWorkspace, AgentWorkspaceConfig};
+    use std::time::Duration;
+
     let outcome = compose(
         &spec(
             "least_weight_to_coordinate",
@@ -486,12 +517,26 @@ fn held_out_grid_examples_select_the_supported_predecessor_relation() {
             outcome.attempts
         )
     });
-    assert!(
-        selected.source.contains("lambda self, state_0, state_1"),
-        "the selected candidate is a general recursive-reduction IR: {}",
-        selected.source
+    let independent_examples = r#"
+assert least_weight_to_coordinate([[1, 20, 20], [20, 1, 20], [20, 20, 1]], 2, 2) == 3
+assert least_weight_to_coordinate([[3, 5, 1]], 0, 2) == 9
+assert least_weight_to_coordinate([[3], [5], [1]], 2, 0) == 9
+"#;
+    let config = AgentWorkspaceConfig {
+        time_budget: Duration::from_secs(5),
+        ..AgentWorkspaceConfig::default()
+    };
+    let mut workspace = AgentWorkspace::for_prompt("holdout grid predecessors", &config)
+        .expect("bounded workspace");
+    workspace.create_file(
+        "solution.py",
+        &format!("{}{independent_examples}", selected.source),
     );
-    assert!(selected.source.contains("(-1, -1)"));
+    workspace.run_command("python3 solution.py");
+    let run = workspace.finish();
+    let command = run.command_results.last().expect("Python command receipt");
+    assert_eq!(run.status, AgentRunStatus::Completed);
+    assert_eq!(command.status_code, Some(0), "{}", command.stderr);
     assert!(
         selected
             .source_urls
@@ -542,8 +587,7 @@ fn source_owned_body_reads_compete_with_actual_typed_ir_under_a_provisional_sign
         formal_ai::coding_task_spec::CallableBindingOrigin::Provisional
     );
     assert_eq!(task.parameters[0].name, "input");
-    let source_candidate =
-        formal_ai::coding_recurrence::cache::source_recurrence_candidate(&task).unwrap();
+    let source_candidate = recurrence_replay_candidate(&task);
     let contract = source_candidate.callable_contract.as_ref().unwrap();
     assert_eq!(contract.parameter, "n");
     assert_eq!(contract.read_positions(), Some(vec![0]));
@@ -636,8 +680,7 @@ fn source_ast_binding_keeps_explicit_signature_and_self_recursion() {
         &task.callable_binding_origin,
         formal_ai::coding_task_spec::CallableBindingOrigin::Declared { .. }
     ));
-    let candidate =
-        formal_ai::coding_recurrence::cache::source_recurrence_candidate(&task).unwrap();
+    let candidate = recurrence_replay_candidate(&task);
     let outcome = compose_with_ir(
         &task,
         &map(&[], vec![candidate]),
@@ -666,8 +709,7 @@ fn unsupported_explicit_source_bindings_are_rejected_before_execution() {
             "def {signature}:\n    \"\"\"Return the factorial of x.\"\"\""
         ))
         .unwrap();
-        let candidate =
-            formal_ai::coding_recurrence::cache::source_recurrence_candidate(&task).unwrap();
+        let candidate = recurrence_replay_candidate(&task);
         assert!(
             candidate
                 .callable_contract
@@ -698,8 +740,7 @@ fn observed_calls_bind_identity_without_using_literal_arguments_as_formal_names(
         formal_ai::coding_task_spec::CallableBindingOrigin::Observed
     );
     assert_eq!(task.parameters[0].name, "arg1");
-    let candidate =
-        formal_ai::coding_recurrence::cache::source_recurrence_candidate(&task).unwrap();
+    let candidate = recurrence_replay_candidate(&task);
     let bound = candidate
         .callable_contract
         .as_ref()
@@ -727,7 +768,7 @@ fn source_body_contract_must_match_the_callable_and_evaluated_program() {
         "Write a Python function that returns the factorial of n",
     )
     .unwrap();
-    let original = formal_ai::coding_recurrence::cache::source_recurrence_candidate(&task).unwrap();
+    let original = recurrence_replay_candidate(&task);
     let mut missing = original.clone();
     missing.callable_contract = None;
     let mut changed_body = original.clone();

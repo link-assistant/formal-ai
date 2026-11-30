@@ -9,7 +9,7 @@ import {rustLines} from '../logging/text-lines.mjs';
 import { serverMessage } from './messages.mjs';
 import { JSON_TYPE, errorResponse, jsonResponse, rawResponse } from './response.mjs';
 import { packageVersion } from './seed.mjs';
-import { solveSymbolic } from './solve.mjs';
+import { solveSymbolic, statelessIssueForm } from './solve.mjs';
 import { executeTelegramCodeRequestFromEnvironment } from './telegram-execution.mjs';
 import { naturalizeThinkingStep, thinkingAnswerLanguage } from './thinking.mjs';
 
@@ -270,20 +270,20 @@ export function telegramHtmlFromMarkdown(markdown) {
 }
 
 /** `split_telegram_reply_parts`: byte-budgeted, line-preferring split. */
-function splitTelegramReplyParts(text) {
-  if (byteLength(text) <= TELEGRAM_MAX_MESSAGE_LEN) return [text];
+function splitTelegramReplyParts(text, limit) {
+  if (byteLength(text) <= limit) return [text];
   const parts = [];
   let current = '';
   for (const line of text.split(/(?<=\n)/)) {
     let rest = line;
     while (rest) {
-      if (byteLength(rest) <= TELEGRAM_MAX_MESSAGE_LEN - byteLength(current)) {
+      if (byteLength(rest) <= limit - byteLength(current)) {
         current += rest;
         break;
       }
       if (!current) {
         let taken = '';
-        let budget = TELEGRAM_MAX_MESSAGE_LEN;
+        let budget = limit;
         for (const character of rest) {
           const size = byteLength(character);
           if (size > budget) break;
@@ -299,6 +299,15 @@ function splitTelegramReplyParts(text) {
   }
   if (current) parts.push(current);
   return parts;
+}
+
+/** The webhook sends the first part with its continuation label. */
+export function telegramFirstReplyPart(text) {
+  const bytes = byteLength(text);
+  if (bytes <= TELEGRAM_MAX_MESSAGE_LEN) return text;
+  const labelBytes = '\n\n[part /]'.length + 2 * String(bytes).length;
+  const parts = splitTelegramReplyParts(text, TELEGRAM_MAX_MESSAGE_LEN - labelBytes);
+  return `${parts[0]}\n\n[part 1/${parts.length}]`;
 }
 
 /** `telegram_thinking_blockquote`. */
@@ -318,15 +327,20 @@ function isVersionCommand(text) {
 
 /** `compose_telegram_reply(...).reply`. */
 async function composeTelegramReply(ctx, message) {
-  const prompt = composePromptWithAttachments(message.text ?? message.caption, messageAttachments(message));
+  const rawText = message.text ?? message.caption;
+  const prompt = composePromptWithAttachments(rawText, messageAttachments(message));
   let replyText = serverMessage('telegram_text_only');
   let traceId = null;
   let thinking = null;
   if (prompt !== null && prompt.trim()) {
     const trimmed = prompt.trim();
-    const execution = isVersionCommand(trimmed) ? null : await codeExecutionAnswer(ctx, trimmed);
-    if (isVersionCommand(trimmed)) {
+    const version = isVersionCommand(trimmed);
+    const report = !version && rawText ? await statelessIssueForm(ctx, rawText) : null;
+    const execution = report !== null || version ? null : await codeExecutionAnswer(ctx, trimmed);
+    if (version) {
       replyText = `formal-ai ${packageVersion()}`;
+    } else if (report !== null) {
+      replyText = report;
     } else if (execution !== null) {
       replyText = execution;
     } else {
@@ -346,12 +360,10 @@ async function composeTelegramReply(ctx, message) {
     }
   }
   if (traceFooter !== null) text += traceFooter;
-  const parts = splitTelegramReplyParts(text);
-  if (parts.length > 1) text = `${parts[0]}\n\n[part 1/${parts.length}]`;
   return {
     method: 'sendMessage',
     chat_id: message.chat.id,
-    text,
+    text: telegramFirstReplyPart(text),
     parse_mode: 'HTML',
     reply_parameters: { message_id: message.message_id },
   };

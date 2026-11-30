@@ -1,0 +1,4 @@
+worker_module_budget
+  module "formal_ai_worker_wikihow.js"
+  ceiling 281
+  rationale "wikiHow publisher discovery, canonical article fallback, and method selection."

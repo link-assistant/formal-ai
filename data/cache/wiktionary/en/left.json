@@ -1,0 +1,273 @@
+[
+  {
+    "word": "left",
+    "phonetic": "/lɛft/",
+    "phonetics": [
+      {
+        "text": "/lɛft/",
+        "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/left-1-uk.mp3",
+        "sourceUrl": "https://commons.wikimedia.org/w/index.php?curid=9023188",
+        "license": {
+          "name": "BY 3.0 US",
+          "url": "https://creativecommons.org/licenses/by/3.0/us"
+        }
+      },
+      {
+        "text": "/lɛft/",
+        "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/left-1-us.mp3",
+        "sourceUrl": "https://commons.wikimedia.org/w/index.php?curid=623022",
+        "license": {
+          "name": "BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      }
+    ],
+    "meanings": [
+      {
+        "partOfSpeech": "noun",
+        "definitions": [
+          {
+            "definition": "The left side or direction.",
+            "synonyms": [
+              "9 o'clock",
+              "port"
+            ],
+            "antonyms": []
+          },
+          {
+            "definition": "The ensemble of left-wing political parties. Those holding left-wing views as a group.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "The political left is holding too much power."
+          },
+          {
+            "definition": "The left hand or fist.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "A punch delivered with the left fist.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "A wave breaking from left to right (viewed from the shore).",
+            "synonyms": [],
+            "antonyms": [
+              "right"
+            ]
+          }
+        ],
+        "synonyms": [
+          "9 o'clock",
+          "port"
+        ],
+        "antonyms": [
+          "right"
+        ]
+      },
+      {
+        "partOfSpeech": "adjective",
+        "definitions": [
+          {
+            "definition": "The opposite of right; toward the west when one is facing north.",
+            "synonyms": [
+              "sinister",
+              "sinistral"
+            ],
+            "antonyms": [
+              "dexter",
+              "dextral",
+              "right"
+            ],
+            "example": "The left side."
+          },
+          {
+            "definition": "Pertaining to the political left.",
+            "synonyms": [],
+            "antonyms": [
+              "right"
+            ]
+          }
+        ],
+        "synonyms": [
+          "sinister",
+          "sinistral"
+        ],
+        "antonyms": [
+          "dexter",
+          "dextral",
+          "right",
+          "right"
+        ]
+      },
+      {
+        "partOfSpeech": "adverb",
+        "definitions": [
+          {
+            "definition": "On the left side.",
+            "synonyms": [],
+            "antonyms": [
+              "right"
+            ]
+          },
+          {
+            "definition": "Towards the left side.",
+            "synonyms": [],
+            "antonyms": [
+              "right"
+            ],
+            "example": "Turn left at the corner."
+          },
+          {
+            "definition": "Towards the political left.",
+            "synonyms": [],
+            "antonyms": [
+              "right"
+            ],
+            "example": "The East Coast of the US leans left in elections."
+          }
+        ],
+        "synonyms": [],
+        "antonyms": [
+          "right",
+          "right",
+          "right"
+        ]
+      }
+    ],
+    "license": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "sourceUrls": [
+      "https://en.wiktionary.org/wiki/left"
+    ]
+  },
+  {
+    "word": "left",
+    "phonetics": [],
+    "meanings": [
+      {
+        "partOfSpeech": "verb",
+        "definitions": [
+          {
+            "definition": "To have a consequence or remnant.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To depart; to separate from.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To transfer something.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To remain (behind); to stay.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To stop, desist from; to \"leave off\" (+ noun / gerund).",
+            "synonyms": [],
+            "antonyms": []
+          }
+        ],
+        "synonyms": [
+          "depart",
+          "forget",
+          "leave behind"
+        ],
+        "antonyms": []
+      },
+      {
+        "partOfSpeech": "verb",
+        "definitions": [
+          {
+            "definition": "To give leave to; allow; permit; let; grant.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "We were not left go to the beach after school except on a weekend."
+          }
+        ],
+        "synonyms": [],
+        "antonyms": []
+      }
+    ],
+    "license": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "sourceUrls": [
+      "https://en.wiktionary.org/wiki/leave",
+      "https://en.wiktionary.org/wiki/left"
+    ]
+  },
+  {
+    "word": "left",
+    "phonetics": [],
+    "meanings": [
+      {
+        "partOfSpeech": "verb",
+        "definitions": [
+          {
+            "definition": "To have a consequence or remnant.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To depart; to separate from.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To transfer something.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To remain (behind); to stay.",
+            "synonyms": [],
+            "antonyms": []
+          },
+          {
+            "definition": "To stop, desist from; to \"leave off\" (+ noun / gerund).",
+            "synonyms": [],
+            "antonyms": []
+          }
+        ],
+        "synonyms": [
+          "depart",
+          "forget",
+          "leave behind"
+        ],
+        "antonyms": []
+      },
+      {
+        "partOfSpeech": "verb",
+        "definitions": [
+          {
+            "definition": "To give leave to; allow; permit; let; grant.",
+            "synonyms": [],
+            "antonyms": [],
+            "example": "We were not left go to the beach after school except on a weekend."
+          }
+        ],
+        "synonyms": [],
+        "antonyms": []
+      }
+    ],
+    "license": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "sourceUrls": [
+      "https://en.wiktionary.org/wiki/leave",
+      "https://en.wiktionary.org/wiki/left"
+    ]
+  }
+]

@@ -1,4 +1,4 @@
-// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=9b11c23d26f397b059348d6a3e3a86761afe5cfb80fe14384c1324a01ccdc343 bytes=6551
+// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=6a5bf4695fd31fb9d6b23bb1789328a03ac6742ffbb777ffc4de5b7452738a9c bytes=7144
 // formal-ai:projection translated blocks verbatim; carried items keep their marker and refused construct (scripts/translate-js-rust.mjs)
 // formal-ai:workarounds import-pruning items=0 carried=1
 
@@ -51,13 +51,17 @@ pub static DEFAULT_TTL_SECONDS: std::sync::LazyLock<f64> = std::sync::LazyLock::
 // formal-ai:refusal new expression
 // formal-ai:blockers method call .decode() | new TextDecoder | object without a $ tag
 
+// meta-language:carried JavaScript lexical_declaration (unsupported)
+// formal-ai:refusal regular expression
+// formal-ai:blockers regular expression
+
 // meta-language:carried JavaScript function_declaration (unsupported)
 // formal-ai:refusal typeof operator
 // formal-ai:blockers call of a sibling function | field access | method call .createDirAll() | method call .encode() | method call .writeBytes() | method call .writeCapture() | new TextEncoder | typeof operator
 
 // meta-language:carried JavaScript export_statement (unsupported)
 // formal-ai:refusal destructured parameter
-// formal-ai:blockers JSDoc type {…} | Number.parseInt | arrow function | call of a sibling function | call of an imported function | field access | global call String() | let without a value | method call .get() | method call .now() | null | nullish coalescing | object without a $ tag | try statement
+// formal-ai:blockers JSDoc type {…} | Number.parseInt | arrow function | call of a sibling function | call of an imported function | field access | global call String() | let without a value | method call .get() | method call .now() | method call .test() | null | nullish coalescing | object without a $ tag | optional chaining | sibling value | try statement
 
 // meta-language:carried JavaScript export_statement (unsupported)
 // formal-ai:refusal arrow function

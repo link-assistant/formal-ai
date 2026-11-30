@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 
 use crate::anthropic::{
     AnthropicContentBlock, AnthropicMessagesRequest, anthropic_message_sse,
-    create_anthropic_message_with_solver_and_memory,
+    auto_mode_classifier_message, create_anthropic_message_with_solver_and_memory,
 };
 use crate::context_capacity::ContextCapacity;
 use crate::engine::knowledge_graph;
@@ -35,6 +35,8 @@ mod conversation_reports;
 mod debug_session;
 mod debug_stage;
 mod debug_stage_sources;
+mod dynamic_meta;
+mod embeddings;
 mod retention;
 mod shutdown;
 mod transport;
@@ -176,15 +178,21 @@ pub fn handle_api_request_with_auth(
     auth: &ApiAuthConfig,
 ) -> ApiHttpResponse {
     let normalized_path = path.split('?').next().unwrap_or(path);
-    let authorized = !requires_bearer_auth(method, normalized_path) || auth.allows(headers);
+    if let Some(response) = dynamic_meta::route(method, normalized_path, headers, body, auth) {
+        return response;
+    }
+    let route_path = crate::dialog_log::scoped_openai_path(normalized_path)
+        .map_or(path, |(_, endpoint)| endpoint);
+    let authorization_path = route_path.split('?').next().unwrap_or(route_path);
+    let authorized = !requires_bearer_auth(method, authorization_path) || auth.allows(headers);
     // The planner reads this back when it writes a report command, so the
     // exported session is the caller's own session and not a guess (#839).
-    let _dialog = crate::dialog_log::DialogScope::begin(headers);
+    let _dialog = crate::dialog_log::DialogScope::for_request(headers, normalized_path, body);
     let phase = crate::dialog_log::structured_log::request_phases(
         crate::solver_config::flag_enabled("FORMAL_AI_TRACE_REQUESTS"),
     );
     let started = retention::request_start();
-    let response = dispatch_api_request_with_auth(method, path, headers, body, auth);
+    let response = dispatch_api_request_with_auth(method, route_path, headers, body, auth);
     phase("api_dispatch_finished");
     crate::dialog_log::record_api_exchange_if_enabled(
         method, path, headers, body, &response, authorized,
@@ -278,6 +286,7 @@ fn dispatch_api_request_with_auth(
             }),
         ),
         ("GET", "/v1/models" | "/api/openai/v1/models") => handle_openai_models_request(),
+        ("POST", "/v1/embeddings" | "/api/openai/v1/embeddings") => embeddings::handle(body),
         ("GET", "/v1/network" | "/api/formal-ai/v1/network") => handle_network_request(query),
         // Deprecated alias: the project's associative vocabulary is a *links
         // network*, not a graph (issue #664). `/v1/graph` keeps working for
@@ -511,6 +520,14 @@ fn handle_openai_models_request() -> ApiHttpResponse {
                 "memory_used_bytes": context.memory_used_bytes,
                 "avg_utf8_bytes_per_char": context.avg_utf8_bytes_per_char,
                 "context": context_metadata
+            }, {
+                "id": embeddings::MODEL,
+                "slug": embeddings::MODEL,
+                "capabilities": ["embeddings"],
+                "dimensions": embeddings::DIMENSIONS,
+                "supported_dimensions": {"min": embeddings::MINIMUM_DIMENSIONS, "max": embeddings::DIMENSIONS},
+                "object": "model",
+                "owned_by": "link-assistant"
             }],
             "models": [{
                 "id": model_id,
@@ -526,6 +543,13 @@ fn handle_openai_models_request() -> ApiHttpResponse {
                 "memory_used_bytes": context.memory_used_bytes,
                 "avg_utf8_bytes_per_char": context.avg_utf8_bytes_per_char,
                 "context": context_metadata
+            }, {
+                "id": embeddings::MODEL,
+                "slug": embeddings::MODEL,
+                "name": embeddings::MODEL,
+                "capabilities": ["embeddings"],
+                "dimensions": embeddings::DIMENSIONS,
+                "supported_dimensions": {"min": embeddings::MINIMUM_DIMENSIONS, "max": embeddings::DIMENSIONS}
             }],
             "rate_limit": {
                 "requests_per_minute": 60,
@@ -738,6 +762,22 @@ fn http_solver() -> UniversalSolver {
 fn handle_anthropic_messages_request(body: &str) -> ApiHttpResponse {
     match serde_json::from_str::<AnthropicMessagesRequest>(body) {
         Ok(request) => {
+            // Claude Code's auto-mode classifier (issue #1632) is answered before
+            // the model check: Claude Code sends it on whichever model tier it
+            // picked (e.g. `claude-sonnet-5`), and it must never reach the
+            // solver, memory, or the 60 s client timeout.
+            if let Some(verdict) = auto_mode_classifier_message(&request) {
+                return if request.stream {
+                    ApiHttpResponse {
+                        status_code: 200,
+                        content_type: "text/event-stream",
+                        body: anthropic_message_sse(&verdict),
+                        deprecated: false,
+                    }
+                } else {
+                    json_response(200, &verdict)
+                };
+            }
             if let Some(response) = unsupported_model_response(request.model.as_deref()) {
                 return response;
             }

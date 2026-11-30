@@ -7,19 +7,19 @@
 use std::error::Error;
 use std::fmt::Write as _;
 use std::fs;
-use std::path::Path;
 
 use serde_json::Value;
 use toml_edit::{DocumentMut, Item, Table, value as toml_value};
 
 use crate::seed::{ClientIntegration, ConfigFormat};
 
+use super::codex_model_catalog::codex_model_catalog;
 use super::command::ensure_trailing_newline;
 use super::global_verify::{probe_headless_start, verify_written_config};
 use super::{
-    EMPTY_BACKUP_SENTINEL, ERROR_PLACEHOLDER, ModelLimits, RENDERED_PLACEHOLDER, RenderContext,
-    WithFormalAiArgs, backup_path, codex_model_catalog, global_config_path, render_context,
-    render_template, write_file,
+    ERROR_PLACEHOLDER, ModelLimits, RENDERED_PLACEHOLDER, RenderContext, WithFormalAiArgs,
+    backup_path, ensure_backup, global_config_path, render_context, render_template,
+    restore_backup, write_file,
 };
 
 /// Opening marker of the block a shell profile lets formal-ai own, per tool.
@@ -167,39 +167,6 @@ pub(super) fn undo_global_config(
     Ok(())
 }
 
-fn restore_backup(path: &Path, backup_path: &Path) -> Result<(), Box<dyn Error>> {
-    if !backup_path.exists() {
-        return Ok(());
-    }
-    let backup = fs::read_to_string(backup_path)?;
-    if backup == EMPTY_BACKUP_SENTINEL {
-        match fs::remove_file(path) {
-            Ok(()) => {}
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-            Err(error) => return Err(error.into()),
-        }
-    } else {
-        write_file(path, &backup)?;
-    }
-    fs::remove_file(backup_path)?;
-    Ok(())
-}
-
-fn ensure_backup(path: &Path, backup_path: &Path) -> Result<(), Box<dyn Error>> {
-    if backup_path.exists() {
-        return Ok(());
-    }
-    if let Some(parent) = backup_path.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    if path.exists() {
-        fs::copy(path, backup_path)?;
-    } else {
-        fs::write(backup_path, EMPTY_BACKUP_SENTINEL)?;
-    }
-    Ok(())
-}
-
 pub(super) fn render_toml_settings(
     settings: &[(String, String)],
     existing: &str,
@@ -240,6 +207,8 @@ fn set_toml_string(
     let parent = table_at_path_mut(table, &parent_keys);
     parent[last.as_str()] = if let Some(integer) = value.strip_prefix("integer:") {
         toml_value(integer.parse::<i64>()?)
+    } else if let Some(boolean) = value.strip_prefix("boolean:") {
+        toml_value(boolean.parse::<bool>()?)
     } else {
         toml_value(value)
     };

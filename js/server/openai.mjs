@@ -19,8 +19,10 @@ import { renderThinkingSteps } from './thinking.mjs';
 import { requestScope, runInRequestScope } from './standing-scope.mjs';
 import { projectServerAnswer, requestOutputTurn } from './cnl-output.mjs';
 import { formalizeRequest, contextualAnswer, composeRequestAnswer } from './request-context.mjs';
-import { outputObligation, projectStructuredOutput, structuredAnswerFromSource, structuredOutputRequested, structuredThinkingStep } from './structured-output.mjs';
+import { outputObligation, projectStructuredOutput, SOURCE_QUOTE_STEP, structuredAnswerFromSource, structuredOutputRequested, structuredThinkingStep } from './structured-output.mjs';
 import { clientFunctionOutput, forcedFunction } from './client-functions.mjs';
+import { recipePrompt } from './dynamic-meta/wire.mjs';
+import { ensureNodeHost } from './node-host-install.mjs';
 
 /** Seconds since the epoch, never 0 (`response_timestamp`). */
 export function responseTimestamp() {
@@ -102,6 +104,7 @@ export async function createChatCompletion(ctx, request, options = {}) {
       confidence:1,evidence_links:['cnl:paraphrase'],thinking_steps:[],links_notation:''}, turn.config, {language: context.language});
     completion = chatCompletionFromSymbolic(request, original.prompt, symbolic);
   } else {
+    if (context.titleTask) await ensureNodeHost(selected);
     // Strip a recognized output directive only from the latest plain-text user
     // message. Preserve structured content, tool results and command arguments.
     let planningRequest = request;
@@ -139,7 +142,8 @@ export async function createChatCompletion(ctx, request, options = {}) {
     const projected = await projectServerAnswer(selected, {answer:choice.message.content,
       output_projection:completion.output_projection}, turn.config, {
       language: context.language,
-      preserveAnswerBody: context.preserveAnswerBody,
+      preserveAnswerBody: context.preserveAnswerBody
+        || choice.message.thinking_steps?.some(step => step.step === SOURCE_QUOTE_STEP),
       answerText: context.answerText(choice.message.content),
     });
     choice.message.content = projected.answer;
@@ -167,6 +171,22 @@ async function createUnprojectedChatCompletion(ctx, request, { forcedClientFunct
       choices: [{ index: 0, message, finish_reason: callId ? 'tool_calls' : 'stop' }],
       usage: { prompt_tokens: promptTokens, completion_tokens: outputTokens, total_tokens: promptTokens + outputTokens },
     };
+  }
+  const recipe = ctx.dynamicMeta && ctx.bearerToken && recipePrompt(prompt);
+  if (recipe) {
+    let answer;
+    let evidence = [];
+    try {
+      const result = await ctx.dynamicMeta.act(recipe);
+      answer = JSON.stringify(result);
+      evidence = [`dynamic-meta:receipt:${result.revision}`];
+    } catch (error) {
+      if (error.code?.startsWith('ERR_SQLITE')) throw error;
+      answer = error.message;
+    }
+    return chatCompletionFromSymbolic(request, prompt, {
+      intent: 'dynamic_recipe', answer, evidence_links: evidence, thinking_steps: [], links_notation: '',
+    });
   }
   const context = formalizeRequest(request.messages);
   const remembered = await answerFromMemory(ctx, prompt, history);
@@ -203,8 +223,8 @@ export function chatCompletionJson(completion) {
     out.derivation_id = completion.derivation_id;
     out.evidence_links = completion.evidence_links;
   }
-  if (completion.output_projection) out.output_projection = completion.output_projection;
   if (completion.learning_trace) out.learning_trace = completion.learning_trace;
+  if (completion.output_projection) out.output_projection = completion.output_projection;
   return out;
 }
 

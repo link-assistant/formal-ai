@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // Cooperative, default-on dreaming for the JavaScript server: the twin of
 // rust/src/dreaming_runtime.rs (`ForegroundActivity`, `core_is_idle`,
 // `start_core_dreaming`, `run_core_dreaming_once`, `dreaming_disabled`,
@@ -140,7 +141,11 @@ export function learningCycleRecordPath(memoryPath) {
 
 /** Mirrors `write_learning_cycle_record`: the Google Trends cycle, proposal-only, beside the log. */
 export function writeLearningCycleRecord(memoryPath) {
-  writeAtomic(learningCycleRecordPath(memoryPath), `${learningCycleLinksNotation(googleTrendsLearningCycle())}\n`);
+  const input = learningCycleRecordPath(memoryPath).replace(/learning-cycle\.lino$/u, 'learning-frontier.lino');
+  let document = '';
+  try { document = readFileSync(input, 'utf8'); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  writeAtomic(learningCycleRecordPath(memoryPath), `${learningCycleLinksNotation(googleTrendsLearningCycle(document))}\n`);
 }
 
 /** Run one pass on the dreaming thread; resolves with its outcome or rejects with its error. */
@@ -164,7 +169,7 @@ export function runOnDreamingThread(memoryPath, env = process.env) {
  */
 export function startCoreDreaming({
   env = process.env, memoryPath, idleSeconds = DEFAULT_IDLE_SECONDS, intervalSeconds = DEFAULT_INTERVAL_SECONDS,
-  run = runOnDreamingThread,
+  run = runOnDreamingThread, afterRun,
 } = {}) {
   if (dreamingDisabled(env)) return null;
   lastForegroundMs = Date.now();
@@ -182,6 +187,7 @@ export function startCoreDreaming({
     }
     try {
       await run(memoryPath, env);
+      if (!stopped && coreIsIdle(idleSeconds)) await afterRun?.();
     } catch (error) {
       if (parseBoolEnv(env.FORMAL_AI_DREAMING_DEBUG) === true) {
         process.stderr.write(`${serverMessage('dreaming_background_failed', { error: error?.message || error })}\n`);

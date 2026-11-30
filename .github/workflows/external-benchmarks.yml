@@ -2,9 +2,8 @@
 #
 # Runs a bounded slice of every real upstream suite, records the honest
 # `passed/total` score in `data/benchmarks/external-results.lino`, verifies the
-# monotonic per-suite ratchet, and commits the refreshed ledger. A suite that
-# cannot run is recorded as `benchmark_unavailable` with its reason instead of
-# being replaced by a repository-local proxy.
+# monotonic per-suite ratchet, and proposes the refreshed ledger for review.
+# A suite that cannot run records `benchmark_unavailable` with its reason.
 name: External Benchmarks
 
 on:
@@ -40,10 +39,14 @@ on:
         type: string
         default: 'all'
       commit:
-        description: 'Commit the refreshed ledger back to the branch'
+        description: 'Open or update a pull request with the refreshed ledger'
         required: false
         type: boolean
         default: true
+      ledger-pull-request:
+        description: 'Check this open pull request against its current base without running upstream suites'
+        required: false
+        type: string
       shard_size:
         description: 'Split one suite (not `all`) into concurrent shards of this many cases; empty runs it in one job. Shards never commit.'
         required: false
@@ -61,60 +64,103 @@ jobs:
   pr-check-profile:
     if: (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'))
     uses: ./.github/workflows/pull-request-check-profile.yml
-  # === RATCHET - every PR compares its ledger with the actual base revision ===
+  # The standalone check on main uses the current validator source.
   ratchet:
-    if: ${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'))) && (true) }}
-    name: Verify monotonic ledger
-    concurrency:
-      group: ${{ github.workflow }}-${{ github.ref }}-ratchet
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    if: github.ref == 'refs/heads/main' && !inputs.ledger-pull-request && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    name: Verify current ledger on main
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          fetch-depth: 0
+      - uses: ./.github/actions/formal-ai-binary
+      - run: ./rust/target/release/formal-ai benchmark ratchet
 
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+  # Compare a proposal with its exact base using the released validator.
+  ledger-ratchet:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.ledger-pull-request)
+    name: Verify monotonic ledger
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-ratchet${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /data/benchmarks/external-results.lino
 
-      - name: Compare with pull-request base
-        if: github.event_name == 'pull_request'
+      - name: Select the ledger and its exact base
+        id: ledger
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PULL_REQUEST: ${{ inputs.ledger-pull-request }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          cargo run --manifest-path rust/Cargo.toml --locked --bin formal-ai -- benchmark ratchet \
-            --base-ref "origin/${GITHUB_BASE_REF}"
+          if [[ -n "$PULL_REQUEST" ]]; then
+            [[ "$PULL_REQUEST" =~ ^[1-9][0-9]*$ ]]
+            metadata=$(gh pr view "$PULL_REQUEST" --repo "$GITHUB_REPOSITORY" \
+              --json baseRefOid,headRefOid,state,isCrossRepository)
+            jq -e --arg head "$GITHUB_SHA" \
+              '.state == "OPEN" and .headRefOid == $head and .isCrossRepository == false' <<< "$metadata" >/dev/null
+            BASE=$(jq -er .baseRefOid <<< "$metadata")
+            [[ "$BASE" =~ ^[0-9a-f]{40}$ ]]
+            git fetch --no-tags --depth 1 origin "$BASE"
+          fi
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "$BASE^{commit}"
+          status=0
+          git diff --quiet "$BASE" HEAD -- data/benchmarks/external-results.lino || status=$?
+          if [[ "$status" == '0' ]]; then
+            echo 'The pull request leaves the benchmark ledger unchanged.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [[ "$status" == '1' ]] || exit "$status"
+          printf 'verify=true\nbase=%s\n' "$BASE" >> "$GITHUB_OUTPUT"
 
-      - name: Verify scheduled branch ledger
-        if: github.event_name != 'pull_request'
+      - name: Verify the proposed ledger with the released CLI
+        if: steps.ledger.outputs.verify == 'true'
+        env:
+          BASE: ${{ steps.ledger.outputs.base }}
+          GH_TOKEN: ${{ github.token }}
+          # Refresh this pair when the ratchet command or ledger schema changes.
+          RATCHET_RELEASE: v0.357.6
+          RATCHET_SHA256: b52aef338ebe76a2198f2285d43761c1688bd2ed8867a92fe656f89c5990df62
         run: |
           set -euo pipefail
-          cargo run --manifest-path rust/Cargo.toml --locked --bin formal-ai -- benchmark ratchet
+          directory=$(mktemp -d "$RUNNER_TEMP/benchmark-ratchet.XXXXXXXX")
+          trap 'rm -rf -- "$directory"' EXIT
+          package=formal-ai-cli-x86_64-unknown-linux-musl
+          asset="$package.tar.gz"
+          gh release download "$RATCHET_RELEASE" --repo link-assistant/formal-ai --pattern "$asset" --dir "$directory"
+          printf '%s  %s\n' "$RATCHET_SHA256" "$directory/$asset" | sha256sum --check
+          tar -xOzf "$directory/$asset" "$package/formal-ai" > "$directory/formal-ai"
+          chmod +x "$directory/formal-ai"
+          unset GH_TOKEN
+          "$directory/formal-ai" benchmark ratchet --base-ref "$BASE"
 
   # === EXTERNAL BENCHMARKS - run upstream suites and publish honest scores ===
   external-benchmarks:
     name: Run upstream suites
-    concurrency:
-      group: formal-ai-repository-writes
-      queue: max
-    if: github.event_name != 'pull_request' && !inputs.shard_size && (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main')))
+    if: github.ref == 'refs/heads/main' && !inputs.shard_size && !inputs.ledger-pull-request && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      proposed: ${{ steps.proposal.outputs.proposed }}
     steps:
-      # One of the four checkouts in this repository that keep their
-      # credential (issue #1079); every other one sets
-      # `persist-credentials: false`. This one cannot: the last step of this
-      # job pushes through `scripts/push-to-shared-branch.sh` to record the
-      # scheduled upstream results, and that push authenticates with exactly the
-      # credential `persist-credentials: false` removes. The job is already
-      # narrowed to `github.event_name != 'pull_request'`, so the credential is
-      # never persisted on a fork's pull request.
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -152,6 +198,11 @@ jobs:
           # runs now, each failure is named, and the step still fails.
           failed=''
           run_suite() {
+            if [[ "$1" == 'swebench_lite' ]] && ! bash scripts/install-swebench-parquet-reader.sh; then
+              echo '::error title=External benchmark swebench_lite failed::Unable to install the locked dataset reader'
+              failed="${failed} $1"
+              return
+            fi
             ./rust/target/release/formal-ai benchmark run \
               --suite "$1" \
               --slice "$2" \
@@ -202,50 +253,115 @@ jobs:
             target/formal-ai-benchmarks/learning/*.lino
           if-no-files-found: warn
 
-      # This push does not trigger a pipeline run, and that is documented
-      # behaviour rather than a fault here (issue #1081, D4):
-      #
-      #   "When you use the repository's GITHUB_TOKEN to perform tasks, events
-      #    triggered by the GITHUB_TOKEN [...] will not create a new workflow
-      #    run. This prevents you from accidentally creating recursive workflow
-      #    runs."
-      #   https://docs.github.com/en/actions/security-for-github-actions/security-guides/automatic-token-authentication
-      #
-      # So the tree at the tip of the default branch after this step has never
-      # been validated, and -- because there is no run at all, rather than a
-      # failed one -- the branch page keeps showing the previous commit's green.
-      # Measured on 2026-09-07: `dda02efb` received zero push-triggered runs
-      # while `6039c4d9` under it received the full fan-out.
-      #
-      # Neither available remedy is safe. A personal access token would restore
-      # the runs and restore the recursion the rule exists to prevent, and
-      # `release.yml`'s `workflow_dispatch` means "publish a release" (it
-      # requires `release_mode` and `bump_type`, and its `detect-changes` job is
-      # skipped on that event), not "validate this commit". What is fixed is the
-      # invisibility: `scripts/check-head-pipeline-coverage.rs` runs weekly from
-      # `.github/workflows/job-headroom.yml` and says out loud when the tip has
-      # no run and how many commits back the last validated tree is.
-      - name: Commit the refreshed ledger
+      - name: Prepare the reviewed ledger proposal
+        id: proposal
         if: github.event_name == 'schedule' || inputs.commit
         run: |
           set -euo pipefail
-          if git diff --quiet -- data/benchmarks/external-results.lino 'data/meta/learning-frontier-upstream-benchmarks*.lino'; then
-            echo 'ledger unchanged; nothing to commit'
+          git add -A -- data/benchmarks/external-results.lino ':(glob)data/meta/learning-frontier-upstream-benchmarks*.lino'
+          if git diff --cached --quiet; then
+            echo 'The benchmark ledger and frontier are unchanged.'
             exit 0
           fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/benchmarks/external-results.lino 'data/meta/learning-frontier-upstream-benchmarks*.lino'
-          git commit -m 'chore(benchmarks): record scheduled upstream results and the failure frontier (#698, #1085)'
-          # Issue #1081 (D13). `concurrency: formal-ai-repository-writes` above
-          # orders this job against the release writers; it does not rebase it.
-          # This job is checked out at the commit its cron fired on, so a
-          # release that lands while it waits in the queue leaves it behind the
-          # branch and its push is rejected non-fast-forward -- a red scheduled
-          # run with nothing wrong in it, and a ledger update lost. The helper
-          # rebases and retries, and refuses to retry a rejection a rebase
-          # cannot fix.
-          bash scripts/push-to-shared-branch.sh origin "${GITHUB_REF_NAME}"
+          git diff --cached --check
+          git diff --cached --binary > "$RUNNER_TEMP/benchmark-ledger.patch"
+          echo 'proposed=true' >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.proposal.outputs.proposed == 'true'
+        with:
+          name: external-benchmark-ledger-patch
+          path: ${{ runner.temp }}/benchmark-ledger.patch
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-ledger:
+    name: Open benchmark ledger pull request
+    needs: external-benchmarks
+    if: github.ref == 'refs/heads/main' && needs.external-benchmarks.result == 'success' && needs.external-benchmarks.outputs.proposed == 'true'
+    concurrency:
+      group: formal-ai-external-benchmark-ledger
+      queue: max
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: ./.github/actions/download-artifact
+        with:
+          name: external-benchmark-ledger-patch
+          path: ${{ runner.temp }}/ledger-proposal
+
+      - name: Verify the exact proposal scope
+        run: |
+          set -euo pipefail
+          git apply --index "$RUNNER_TEMP/ledger-proposal/benchmark-ledger.patch"
+          git diff --cached --check
+          entries="$RUNNER_TEMP/benchmark-ledger-entries"
+          git diff --cached --raw --no-renames -z > "$entries"
+          test -s "$entries"
+          file_mode='^:(000000|100644) 100644 [[:xdigit:]]+ [[:xdigit:]]+ [AM]$'
+          while IFS= read -r -d '' entry && IFS= read -r -d '' path; do
+            if [[ ! "$entry" =~ $file_mode ]] ||
+              [[ "$path" != data/benchmarks/external-results.lino &&
+                 ! "$path" =~ ^data/meta/learning-frontier-upstream-benchmarks(-part[0-9]+)?[.]lino$ ]]; then
+              echo '::error::Unexpected file or file mode in the benchmark proposal.'
+              exit 1
+            fi
+          done < "$entries"
+
+      - uses: ./.github/actions/automation-token
+        id: automation
+        with:
+          app-id: ${{ secrets.AUTOMATION_APP_ID }}
+          app-private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+          automation-token: ${{ secrets.AUTOMATION_TOKEN }}
+
+      - uses: peter-evans/create-pull-request@v8
+        id: pull-request
+        with:
+          token: ${{ steps.automation.outputs.token }}
+          base: main
+          branch: automation/external-benchmark-ledger
+          add-paths: |
+            data/benchmarks/external-results.lino
+            :(glob)data/meta/learning-frontier-upstream-benchmarks*.lino
+          commit-message: 'chore(benchmarks): record scheduled upstream results and the failure frontier'
+          title: 'chore(benchmarks): record scheduled upstream results and the failure frontier'
+          body: |
+            Review the updated upstream scores and failure frontier from
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}.
+            The run uses source revision `${{ github.sha }}`. The pull request
+            compares the proposed ledger with its base before merge.
+
+      - name: Start base comparison for default-token publication
+        if: >-
+          steps.automation.outputs.layer == 'default' &&
+          (steps.pull-request.outputs.pull-request-operation == 'created' ||
+           steps.pull-request.outputs.pull-request-operation == 'updated')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ steps.pull-request.outputs.pull-request-number }}
+          HEAD_BRANCH: ${{ steps.pull-request.outputs.pull-request-branch }}
+        run: |
+          set -euo pipefail
+          gh workflow run external-benchmarks.yml --repo "$GITHUB_REPOSITORY" --ref "$HEAD_BRANCH" \
+            -f "ledger-pull-request=$PULL_REQUEST"
+
+      - uses: ./.github/actions/dispatch-checks
+        if: >-
+          steps.automation.outputs.layer == 'default' &&
+          (steps.pull-request.outputs.pull-request-operation == 'created' ||
+           steps.pull-request.outputs.pull-request-operation == 'updated')
+        with:
+          pull-request: ${{ steps.pull-request.outputs.pull-request-number }}
+          token: ${{ github.token }}
 
   # === SHARDED MEASUREMENT - one suite split into concurrent windows ===
   #
@@ -259,9 +375,9 @@ jobs:
   shard-plan:
     name: Plan upstream shards
     concurrency:
-      group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.suite }}-shard-plan
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-    if: ${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'))) && (github.event_name == 'workflow_dispatch' && inputs.shard_size) }}
+      group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.suite }}-shard-plan${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == 1 }}
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.shard_size && !inputs.ledger-pull-request
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
@@ -301,8 +417,8 @@ jobs:
     if: ${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'))) }}
     name: Upstream shard ${{ matrix.window.offset }}
     concurrency:
-      group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.suite }}-shard-${{ matrix.window.offset }}
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+      group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.suite }}-shard-${{ matrix.window.offset }}${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == 1 }}
     needs: shard-plan
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -335,12 +451,17 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ci-logs
-          ./rust/target/release/formal-ai benchmark run \
-            --suite "${SUITE}" \
-            --offset "${OFFSET}" \
-            --slice "${WINDOW}" \
-            --online \
-            --allow-install 2>&1 | tee "ci-logs/shard-${OFFSET}.log"
+          {
+            if [[ "${SUITE}" == 'swebench_lite' ]]; then
+              bash scripts/install-swebench-parquet-reader.sh || exit 1
+            fi
+            ./rust/target/release/formal-ai benchmark run \
+              --suite "${SUITE}" \
+              --offset "${OFFSET}" \
+              --slice "${WINDOW}" \
+              --online \
+              --allow-install
+          } 2>&1 | tee "ci-logs/shard-${OFFSET}.log"
           grep -E '^(shard )?suite=' "ci-logs/shard-${OFFSET}.log" >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Upload shard log
@@ -354,19 +475,25 @@ jobs:
   shard-total:
     name: Total of upstream shards
     concurrency:
-      group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.suite }}-shard-total
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+      group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.suite }}-shard-total${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == 1 }}
     needs: [shard-plan, upstream-shard]
     if: ${{ !cancelled() && needs.shard-plan.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/download-artifact@v8
-        env:
-          # v8's bundled unzip dependency still calls Buffer(); suppress only
-          # that reviewed upstream diagnostic, never all Node warnings:
-          # https://github.com/actions/download-artifact/issues/484
-          NODE_OPTIONS: --disable-warning=DEP0005
+      - name: Check out workflow-owned artifact extraction
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            /.github/actions/download-artifact/
+            /scripts/extract-artifacts.py
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/download-artifact
         with:
           pattern: external-benchmarks-shard-*
           merge-multiple: true

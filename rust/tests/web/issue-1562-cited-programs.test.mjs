@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 
 import { WorkerHost } from '../../../js/server/worker-host.mjs';
 import { ensureNodeHost } from '../../../js/server/node-host-install.mjs';
-import { runSession } from './helpers/issue-1558-session.mjs';
+import { citedFetchAnswer, runSession } from './helpers/issue-1558-session.mjs';
 import { bindingText, citesAnything, isCitation, obligationText } from '../../../js/agentic/work_item_citations.mjs';
 
 const FIXTURES = 'data/benchmarks/fixtures/issue-1562';
@@ -225,7 +225,8 @@ describe('issue #1562 sessions of the three reports', () => {
       const session = await runSession(entry, issue, process.cwd(), { issueText: text, repository: 'link-assistant/hive-mind' });
       assert.equal(session.stop, 'final', `the session ends with an answer: ${session.stop}`);
       for (const call of session.calls) {
-        assert.ok(['read', 'glob'].includes(call.tool), `only reads of the cited files: ${call.tool} ${call.arguments}`);
+        assert.ok(['read', 'glob'].includes(call.tool) || citedFetchAnswer(call.tool, call.args, text),
+          `only lookups of cited evidence: ${call.tool} ${call.arguments}`);
         assert.doesNotMatch(call.arguments, /main\.\w+|git commit|gh pr ready/u);
       }
       assert.ok(session.final.includes(title(text).slice(0, 60)), 'the summary names the reported defect');

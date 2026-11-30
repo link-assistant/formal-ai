@@ -108,8 +108,22 @@ export function responseToolCallIdentity(definitions, toolName) {
 }
 
 /** Mirrors `fn is_hosted_tool_definition`. */
+const HOSTED_SEARCH = 'web_search';
+
 export function isHostedToolDefinition(value, capability) {
   return isObject(value) && hostedToolTypeName(value) === capability;
+}
+
+/**
+ * Mirrors `fn plans_only_hosted_search` (issue #1654): every call of a
+ * `tool_calls` plan is a hosted web search (Responses `web_search`, Anthropic
+ * `web_search_20250305`). The client never runs a hosted search, so the gateway
+ * runs it and answers the turn itself instead of handing the call back.
+ */
+export function plansOnlyHostedSearch(plan, definitions) {
+  return plan?.kind === 'tool_calls' && Array.isArray(plan.calls) && plan.calls.length > 0
+    && plan.calls.every(call => call.tool === HOSTED_SEARCH
+      && (definitions ?? []).some(definition => isHostedToolDefinition(definition, HOSTED_SEARCH)));
 }
 
 /** Mirrors `fn matches_tool_choice_none`. */
