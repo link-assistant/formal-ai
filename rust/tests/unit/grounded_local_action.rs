@@ -395,6 +395,9 @@ fn questions_about_bug_reports_are_not_report_intents() {
         // A path or an identifier is no report verb or subject.
         "What is the value of GITHUB_URL_LIMIT in cli_report_form.rs?",
         "Show lines 1-5 of report_issue.rs",
+        // A report verb left alone once the path is cut out asks for a file.
+        "Create sample.txt",
+        "Создай sample.txt",
     ] {
         let plan = plan_chat_step(
             &[ChatMessage::user(prompt)],

@@ -433,6 +433,7 @@ fn option_matcher(
 /// and subject (issue #1668).
 pub(super) fn is_report_intent(task: &str) -> bool {
     let lexicon = seed::lexicon();
+    let whole = normalize_prompt(task);
     let task = language::prose_words(task);
     let (document_intent, residue) = report_document_intent(lexicon, &normalize_prompt(&task));
     if document_intent {
@@ -443,7 +444,10 @@ pub(super) fn is_report_intent(task: &str) -> bool {
     let bare_action = lexicon
         .words_for_role(seed::ROLE_AGENT_ACTION_REPORT_VERB)
         .iter()
-        .any(|word| normalize_prompt(word) == normalized);
+        // A bare verb counts only when it is the whole prompt: "Create
+        // sample.txt" leaves "create" once its path is cut out, yet asks for
+        // a file.
+        .any(|word| normalize_prompt(word) == whole);
     bare_action
         || (action
             && lexicon.mentions_role(seed::ROLE_AGENT_ACTION_REPORT_SUBJECT, &normalized)

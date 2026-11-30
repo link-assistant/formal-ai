@@ -277,7 +277,10 @@ export function isReportIntent(task) {
   if (documentIntent) return true;
   const normalized = normalizePrompt(residue);
   const action = mentionsRole(ROLE_AGENT_ACTION_REPORT_VERB, normalized);
-  const bareAction = wordsForRole(ROLE_AGENT_ACTION_REPORT_VERB).some((word) => normalizePrompt(word) === normalized);
+  // A bare verb counts only when it is the whole prompt: "Create sample.txt"
+  // leaves "create" once its path is cut out, yet asks for a file.
+  const whole = normalizePrompt(task);
+  const bareAction = wordsForRole(ROLE_AGENT_ACTION_REPORT_VERB).some((word) => normalizePrompt(word) === whole);
   return bareAction || (action && mentionsRole(ROLE_AGENT_ACTION_REPORT_SUBJECT, normalized)
     && reportActionGovernsSubject(normalized));
 }

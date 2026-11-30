@@ -27,6 +27,8 @@ export const NOT_REPORT_PROMPTS = [
   // A path or an identifier is no report verb or subject: normalization read
   // these as "report" and "github" (sub-agent task value-question).
   'What is the value of GITHUB_URL_LIMIT in cli_report_form.rs?', 'Show lines 1-5 of report_issue.rs',
+  // A report verb left alone once the path is cut out asks for a file.
+  'Create sample.txt', 'Создай sample.txt',
 ];
 
 const user = (content) => parseChatMessage({ role: 'user', content });
