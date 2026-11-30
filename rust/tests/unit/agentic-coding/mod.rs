@@ -171,10 +171,10 @@ mod issue_1666_reproduction;
 mod issue_1668_markdown_headings;
 #[path = "issue_1668_readable_url.rs"]
 mod issue_1668_readable_url;
-#[path = "issue_1668_reported_learning.rs"]
-mod issue_1668_reported_learning;
 #[path = "issue_1668_report_signed_out.rs"]
 mod issue_1668_report_signed_out;
+#[path = "issue_1668_reported_learning.rs"]
+mod issue_1668_reported_learning;
 #[path = "issue_1668_session_capture.rs"]
 mod issue_1668_session_capture;
 #[path = "work_item_report_outcome.rs"]
