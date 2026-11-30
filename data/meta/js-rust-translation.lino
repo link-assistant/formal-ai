@@ -18,7 +18,7 @@ js_rust_translation
   translated_items 347
   workaround_items 37
   inferred_signatures 3
-  carried_items 2679
+  carried_items 2680
   translated_modules 116
   fully_translated_modules 1
   refused_modules 50
@@ -79,7 +79,7 @@ module js/agentic/crate/intent_formalization_obligations.mjs translated 6 workar
 module js/agentic/crate/intent_formalization_requirements.mjs translated 0 workaround 0 inferred 0 carried 15
 module js/agentic/crate/issue_report.mjs translated 2 workaround 0 inferred 0 carried 0
 module js/agentic/crate/issue_report_title.mjs translated 2 workaround 0 inferred 0 carried 9
-module js/agentic/crate/language.mjs translated 7 workaround 1 inferred 0 carried 43
+module js/agentic/crate/language.mjs translated 7 workaround 1 inferred 0 carried 44
 module js/agentic/crate/least_action.mjs translated 1 workaround 0 inferred 0 carried 6
 module js/agentic/crate/links_format.mjs translated 0 workaround 3 inferred 0 carried 7
 module js/agentic/crate/links_substitution_query.mjs translated 0 workaround 0 inferred 0 carried 10
@@ -203,7 +203,7 @@ refusal "object without a $ tag" 102
 refusal "new expression" 101
 refusal "regular expression" 73
 refusal "method call .find()" 64
-refusal "method call .split()" 63
+refusal "method call .split()" 64
 refusal "method call .filter()" 62
 refusal "method call .map()" 61
 refusal "method call .some()" 52

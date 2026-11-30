@@ -11,7 +11,7 @@
 # `unlock` rows are the greedy order: lifting the constructs down to a row
 # together leaves `cumulative` items with nothing refused by this scan.
 translation_blockers
-  carried_items 2679
+  carried_items 2680
   scanned_clear 15
   blockers_per_item 0 15
   blockers_per_item 1 845
@@ -19,7 +19,7 @@ translation_blockers
   blockers_per_item 3 309
   blockers_per_item 4 227
   blockers_per_item 5 215
-  blockers_per_item 6 153
+  blockers_per_item 6 154
   blockers_per_item 7 120
   blockers_per_item 8 94
   blockers_per_item 9 99
@@ -48,8 +48,8 @@ translation_blockers
   blockers_per_item 35 1
   blockers_per_item 41 1
   blockers_per_item 43 1
+construct "call of a sibling function" items 994 only 39
 construct "field access" items 994 only 26
-construct "call of a sibling function" items 993 only 39
 construct "call of an imported function" items 720 only 19
 construct "null" items 636 only 5
 construct "object without a $ tag" items 603 only 27
@@ -58,21 +58,21 @@ construct "import of names its module carries" items 364 only 364
 construct "method call .map()" items 327 only 0
 construct "method call .push()" items 317 only 4
 construct "method call .slice()" items 306 only 7
-construct "method call .filter()" items 287 only 0
+construct "method call .filter()" items 288 only 0
 construct "arrow callback of .map()" items 279 only 0
-construct "regular expression" items 272 only 42
+construct "regular expression" items 273 only 42
 construct "JSDoc type {…}" items 260 only 5
 construct "sibling value" items 244 only 17
 construct "nullish coalescing" items 236 only 0
-construct "arrow callback of .filter()" items 225 only 0
-construct "method call .join()" items 211 only 0
+construct "arrow callback of .filter()" items 226 only 0
+construct "method call .join()" items 212 only 0
 construct "import from outside the module directory" items 205 only 205
 construct "method call .some()" items 200 only 0
 construct "arrow callback of .some()" items 192 only 0
 construct "undefined" items 184 only 0
 construct "arrow callback of .find()" items 176 only 0
 construct "method call .find()" items 170 only 0
-construct "method call .split()" items 168 only 0
+construct "method call .split()" items 169 only 0
 construct "destructuring" items 149 only 0
 construct "assignment of a field or element" items 145 only 0
 construct "method call .test()" items 143 only 0

@@ -1,4 +1,4 @@
-// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=bd26384c689b15d9bbd99a217ab3f830af3c312b9b1f8e2f75d36e081ee384a3 bytes=17868
+// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=761125dd0b9ffbee251bda5ce7bde54293f0fe6ae7498eba01392d646f60825a bytes=18193
 // formal-ai:projection translated blocks verbatim; carried items keep their marker and refused construct (scripts/translate-js-rust.mjs)
 // formal-ai:workarounds array-push items=1; string-methods items=1
 
@@ -251,6 +251,10 @@ pub fn ml_parse_quoted_list_loop1(mut items: Vec<String>, mut rest: String, mut 
 // meta-language:carried JavaScript function_declaration (unsupported)
 // formal-ai:refusal method call .slice()
 // formal-ai:blockers call of a sibling function | method call .slice()
+
+// meta-language:carried JavaScript export_statement (unsupported)
+// formal-ai:refusal method call .split()
+// formal-ai:blockers arrow callback of .filter() | call of a sibling function | method call .filter() | method call .join() | method call .split() | regular expression
 
 // meta-language:carried JavaScript function_declaration (unsupported)
 // formal-ai:refusal regular expression
