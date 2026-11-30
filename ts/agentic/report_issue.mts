@@ -58,6 +58,9 @@ function markers(key) {
 
 const ROLE_AGENT_ACTION_REPORT_VERB = 'agent_action_report_verb';
 const ROLE_AGENT_ACTION_REPORT_SUBJECT = 'agent_action_report_subject';
+const ROLE_AGENT_ACTION_REPORT_DOCUMENT = 'agent_action_report_document';
+const ROLE_AGENT_ACTION_REPORT_COMPOSE_VERB = 'agent_action_report_compose_verb';
+const REPORT_DOCUMENT_GAP = 12;
 const ROLE_FILE_WRITE_ACTION_CUE = 'file_write_action_cue';
 const ROLE_FILE_WRITE_TARGET_CUE = 'file_write_target_cue';
 
@@ -270,11 +273,50 @@ function optionMatcher({ message, question }, language, questionIntent, optionsI
  * @param {string} task
  */
 export function isReportIntent(task) {
-  const normalized = normalizePrompt(task);
+  const [documentIntent, residue] = reportDocumentIntent(normalizePrompt(task));
+  if (documentIntent) return true;
+  const normalized = normalizePrompt(residue);
   const action = mentionsRole(ROLE_AGENT_ACTION_REPORT_VERB, normalized);
   const bareAction = wordsForRole(ROLE_AGENT_ACTION_REPORT_VERB).some((word) => normalizePrompt(word) === normalized);
   return bareAction || (action && mentionsRole(ROLE_AGENT_ACTION_REPORT_SUBJECT, normalized)
     && reportActionGovernsSubject(normalized));
+}
+
+/**
+ * Mirrors `fn report_document_intent` (issue #1668): the report-document noun
+ * phrase is cut out (the residue) before the verb/subject rule; alone, or
+ * governed by a compose/send/report verb, it asks for a bug report.
+ * Positions are in code points, as Rust counts `chars()`.
+ */
+function reportDocumentIntent(normalized) {
+  const chars = Array.from(normalized);
+  const spaced = chars.some((character) => /\p{White_Space}/u.test(character));
+  const isSpace = (index) => /\p{White_Space}/u.test(chars[index]);
+  const occurrences = (role) => {
+    const found = [];
+    for (const raw of wordsForRole(role)) {
+      const word = Array.from(normalizePrompt(raw));
+      if (!word.length || word.length > chars.length) continue;
+      for (let start = 0; start + word.length <= chars.length; start++) {
+        const end = start + word.length;
+        const bounded = !spaced
+          || ((start === 0 || isSpace(start - 1)) && (end === chars.length || isSpace(end)));
+        if (bounded && word.every((character, offset) => chars[start + offset] === character)) found.push([start, end]);
+      }
+    }
+    return found;
+  };
+  const documents = occurrences(ROLE_AGENT_ACTION_REPORT_DOCUMENT);
+  if (!documents.length) return [false, normalized];
+  const inside = (index) => documents.some(([start, end]) => index >= start && index < end);
+  const residue = chars.map((character, index) => (inside(index) ? ' ' : character)).join('');
+  const verbs = [ROLE_AGENT_ACTION_REPORT_VERB, ROLE_AGENT_ACTION_REPORT_COMPOSE_VERB]
+    .flatMap(occurrences)
+    .filter(([start, end]) => !Array.from({ length: end - start }, (_, offset) => start + offset).some(inside));
+  const governed = documents.some(([documentStart, documentEnd]) => verbs.some(([verbStart, verbEnd]) =>
+    (verbEnd <= documentStart && documentStart - verbEnd <= REPORT_DOCUMENT_GAP)
+    || (verbStart >= documentEnd && verbStart - documentEnd <= REPORT_DOCUMENT_GAP && verbEnd === chars.length)));
+  return [governed || residue.trim() === '', residue];
 }
 
 /** An issue form for chat surfaces that do not have an exportable session. */

@@ -112,10 +112,34 @@ meanings
     defined-by inquiry
     role agent_action_report_subject
     lexeme en issue bug problem github repository repo
-    lexeme ru баг проблема проблеме проблему ошибка ошибке ошибку issue "отчёт об ошибке" "отчет об ошибке"
-    lexeme hi समस्या त्रुटि
+    lexeme ru баг проблема проблеме проблему ошибка ошибке ошибку issue
+    lexeme hi समस्या त्रुटि बग
     lexeme zh 问题 错误
     lexeme es issue incidencia problema error fallo repositorio
+  # Issue #1668: "Составь отчёт об ошибке" / "Отчёт об ошибке" name the report
+  # document itself. The phrase is a noun ("report" is not the verb here), so
+  # it counts as a request to file a Formal AI bug report only when it stands
+  # alone or a compose/send/report verb governs it.
+  report_issue_document
+    defined-by inquiry
+    role agent_action_report_document
+    lexeme en "bug report" "error report" "issue report" "problem report" "crash report" bugreport
+    lexeme ru
+      words "отчёт об ошибке" "отчет об ошибке" "отчёт об ошибках" "отчет об ошибках" "отчёт о баге" "отчет о баге"
+      words "отчёт о проблеме" "отчет о проблеме" "баг репорт" багрепорт
+    lexeme hi "बग रिपोर्ट" "त्रुटि रिपोर्ट" "समस्या रिपोर्ट" "त्रुटि की रिपोर्ट"
+    lexeme zh 错误报告 问题报告 缺陷报告 故障报告
+    lexeme es
+      words "informe de error" "informe de errores" "informe de fallo" "informe de fallos" "informe de problema"
+      words "reporte de error" "reporte de errores" "reporte de fallo" "reporte de fallos"
+  report_issue_compose
+    defined-by action
+    role agent_action_report_compose_verb
+    lexeme en compose write draft prepare make generate
+    lexeme ru составь составить напиши написать подготовь подготовить оформи оформить сделай сформируй сгенерируй
+    lexeme hi बनाओ बनाएं बनाइए लिखो लिखें लिखिए तैयार
+    lexeme zh 写 撰写 编写 生成 起草 做
+    lexeme es redacta redactar escribe escribir prepara preparar haz hacer crea crear genera
   request_objective
     defined-by relation
     role request_objective_lead

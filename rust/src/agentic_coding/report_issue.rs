@@ -430,8 +430,12 @@ fn option_matcher(
 
 /// Whether `task` asks to report/file an issue.
 pub(super) fn is_report_intent(task: &str) -> bool {
-    let normalized = normalize_prompt(task);
     let lexicon = seed::lexicon();
+    let (document_intent, residue) = report_document_intent(lexicon, &normalize_prompt(task));
+    if document_intent {
+        return true;
+    }
+    let normalized = normalize_prompt(&residue);
     let action = lexicon.mentions_role(seed::ROLE_AGENT_ACTION_REPORT_VERB, &normalized);
     let bare_action = lexicon
         .words_for_role(seed::ROLE_AGENT_ACTION_REPORT_VERB)
@@ -441,6 +445,71 @@ pub(super) fn is_report_intent(task: &str) -> bool {
         || (action
             && lexicon.mentions_role(seed::ROLE_AGENT_ACTION_REPORT_SUBJECT, &normalized)
             && report_action_governs_subject(lexicon, &normalized))
+}
+
+/// Widest gap, in characters, between a verb and the report document it governs.
+const REPORT_DOCUMENT_GAP: usize = 12;
+
+/// Issue #1668: "Составь отчёт об ошибке", "Отчёт об ошибке", "बग रिपोर्ट
+/// बनाओ" name the report document. The document phrase is a noun, so it is
+/// cut out of the prompt (the returned residue) before the verb/subject rule
+/// runs; otherwise "What is a bug report?" would read "report" as the verb.
+/// The document alone, or governed by a compose/send/report verb at most
+/// [`REPORT_DOCUMENT_GAP`] characters before it (or ending the prompt right
+/// after it, for verb-final languages), asks for a Formal AI bug report.
+fn report_document_intent(lexicon: &seed::Lexicon, normalized: &str) -> (bool, String) {
+    let chars: Vec<char> = normalized.chars().collect();
+    let spaced = chars.iter().any(|character| character.is_whitespace());
+    let occurrences = |role: &str| {
+        let mut found = Vec::new();
+        for word in lexicon.words_for_role(role) {
+            let word: Vec<char> = normalize_prompt(&word).chars().collect();
+            if word.is_empty() {
+                continue;
+            }
+            for (start, window) in chars.windows(word.len()).enumerate() {
+                let end = start + word.len();
+                let bounded = !spaced
+                    || ((start == 0 || chars[start - 1].is_whitespace())
+                        && (end == chars.len() || chars[end].is_whitespace()));
+                if bounded && window == word.as_slice() {
+                    found.push((start, end));
+                }
+            }
+        }
+        found
+    };
+    let documents = occurrences(seed::ROLE_AGENT_ACTION_REPORT_DOCUMENT);
+    if documents.is_empty() {
+        return (false, normalized.to_owned());
+    }
+    let inside = |index: usize| {
+        documents
+            .iter()
+            .any(|&(start, end)| (start..end).contains(&index))
+    };
+    let residue: String = chars
+        .iter()
+        .enumerate()
+        .map(|(index, &character)| if inside(index) { ' ' } else { character })
+        .collect();
+    let verbs = [
+        seed::ROLE_AGENT_ACTION_REPORT_VERB,
+        seed::ROLE_AGENT_ACTION_REPORT_COMPOSE_VERB,
+    ]
+    .into_iter()
+    .flat_map(occurrences)
+    .filter(|&(start, end)| !(start..end).any(inside))
+    .collect::<Vec<_>>();
+    let governed = documents.iter().any(|&(document_start, document_end)| {
+        verbs.iter().any(|&(verb_start, verb_end)| {
+            (verb_end <= document_start && document_start - verb_end <= REPORT_DOCUMENT_GAP)
+                || (verb_start >= document_end
+                    && verb_start - document_end <= REPORT_DOCUMENT_GAP
+                    && verb_end == chars.len())
+        })
+    });
+    (governed || residue.trim().is_empty(), residue)
 }
 
 /// Give chat surfaces without exportable sessions the Formal AI issue form.

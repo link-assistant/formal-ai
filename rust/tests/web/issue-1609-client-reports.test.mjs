@@ -16,6 +16,7 @@ import './issue-1654/classifier-dialog-record.test.mjs';
 import './issue-1654/codex-configuration.test.mjs';
 import './issue-1668/client-detail-limit.test.mjs';
 import './issue-1668/readable-links.test.mjs';
+import './issue-1668/report-intent.test.mjs';
 
 const CLAUDE_SYSTEM = [
   'Do not open downloaded files or write in a different directory before confirming the user trusts them.',

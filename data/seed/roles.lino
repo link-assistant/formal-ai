@@ -19,6 +19,10 @@ roles
     kind predicate
   agent_action_formalize_verb
     kind predicate
+  agent_action_report_compose_verb
+    kind predicate
+  agent_action_report_document
+    kind predicate
   agent_action_report_subject
     kind predicate
   agent_action_report_verb
