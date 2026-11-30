@@ -95,7 +95,7 @@ fn opencode_tools() -> Value {
             })
         ),
         chat_tool(
-            "request_user_input",
+            "question",
             &json!({
                 "type": "object",
                 "properties": {"questions": {"type": "array"}},
@@ -202,7 +202,7 @@ fn opencode_report_asks_one_multiselect_question_without_a_command() {
     let choice = &response["choices"][0];
     assert_eq!(choice["finish_reason"], "tool_calls", "{response}");
     let call = &choice["message"]["tool_calls"][0]["function"];
-    assert_eq!(call["name"], "request_user_input", "{response}");
+    assert_eq!(call["name"], "question", "{response}");
 
     let arguments: Value = serde_json::from_str(call["arguments"].as_str().unwrap()).unwrap();
     assert_eq!(
@@ -311,7 +311,7 @@ fn report_selection_messages() -> Vec<Value> {
                 "id": "choose_reports",
                 "type": "function",
                 "function": {
-                    "name": "request_user_input",
+                    "name": "question",
                     "arguments": "{\"questions\":[{\"multiple\":true}]}"
                 }
             }]
@@ -319,7 +319,7 @@ fn report_selection_messages() -> Vec<Value> {
         json!({
             "role": "tool",
             "tool_call_id": "choose_reports",
-            "name": "request_user_input",
+            "name": "question",
             "content": "{\"report_target\":[\"Harness log\",\"Server log\",\"GitHub issue\"]}"
         }),
     ]

@@ -415,9 +415,6 @@ meanings
   rotation_period
     defined-by sequence
     role coding_structure
-    idiom "({text} + {text}).find({text}, 1) if {text} else 0"
-    fragment_signature text
-    fragment_result integer
     precondition "the input is a text"
     effect "return the least positive rotation giving the original text, or zero for empty text"
     unit character
@@ -428,8 +425,6 @@ meanings
     lexeme hi "न्यूनतम घुमावों की संख्या"
     lexeme zh 最少旋转次数 最小旋转周期
     lexeme es "número mínimo de rotaciones" "periodo de rotación mínimo"
-    bootstrap true
-    rediscovery_query "smallest cyclic shift returning the initial text"
   duplicate_exists
     defined-by predicate
     role coding_structure

@@ -23,5 +23,8 @@ mod issue_1582_permissions;
 mod issue_716_agentic_execution;
 #[path = "agentic-coding/issue_716_execution_learning.rs"]
 mod issue_716_execution_learning;
+mod issue_819_followup;
 #[path = "issue_918_handler_rules_batch.rs"]
 mod issue_918_handler_rules_batch;
+#[path = "agentic-coding/work_item_report_outcome.rs"]
+mod work_item_report_outcome;

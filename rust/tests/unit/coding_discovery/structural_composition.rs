@@ -1,7 +1,7 @@
 use formal_ai::coding_task_spec::{ArtifactShape, CodingTaskSpec, Example, Parameter};
 use formal_ai::composition::{VerifiedDraft, compose};
 use formal_ai::concept_discovery::{
-    ConceptMap, ConceptRequirement, StructuralMeaning, structural_meanings,
+    ConceptMap, ConceptRequirement, StructuralMeaning, structural_meanings, structures_for,
 };
 use formal_ai::needs::NeedState;
 
@@ -97,6 +97,24 @@ fn selected(
 }
 
 #[test]
+fn rotation_period_remains_discoverable_in_all_supported_prose_languages() {
+    for (language, phrase) in [
+        ("en", "smallest rotation period"), // English
+        ("ru", "наименьший период вращения"),
+        ("hi", "न्यूनतम घुमावों की संख्या"),
+        ("zh", "最小旋转周期"),
+        ("es", "periodo de rotación mínimo"), // Spanish
+    ] {
+        let structures = structures_for(phrase);
+        let rotation = structures
+            .iter()
+            .find(|structure| structure.id == "rotation_period")
+            .unwrap_or_else(|| panic!("missing rotation period meaning in {language}"));
+        assert!(rotation.idiom.is_empty(), "unexpected answer in {language}");
+    }
+}
+
+#[test]
 fn held_out_arithmetic_scan_and_geometry_schemas_execute() {
     selected(
         &["arithmetic_fractional_part"],
@@ -117,7 +135,12 @@ fn held_out_arithmetic_scan_and_geometry_schemas_execute() {
         "ever_crosses_floor",
         &["changes"],
         "Whether any running total falls below zero.",
-        &[(&["[3, -1, -5]"], "True"), (&["[2, 1, 4]"], "False")],
+        &[
+            (&["[3, -1, -5]"], "True"),
+            (&["[2, 1, 4]"], "False"),
+            (&["[0.5, -1.5, 2]"], "True"),
+            (&["[]"], "False"),
+        ],
     );
     let geometry = selected(
         &["geometric_measure"],

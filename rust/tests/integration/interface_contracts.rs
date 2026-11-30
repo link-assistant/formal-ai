@@ -6,6 +6,9 @@ pub mod formal_ai_cli;
 pub mod handler_migration;
 pub mod http_server;
 pub mod issue_1138_family_behaviour;
+pub mod issue_412_oracle_languages;
+pub mod issue_746_hosted_tools;
+pub mod issue_819_report_flow;
 pub mod issue_819_tui_isolation;
 pub mod pty;
 #[path = "../unit/formal_ai/seed_and_memory.rs"]
