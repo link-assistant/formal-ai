@@ -714,11 +714,7 @@ function howToGuideMarkdown(guide, language, diagnostics = true) {
   return sections.join("\n\n");
 }
 
-/**
- * The task as the user wrote it, for headings and replies (issue #1668:
- * "OBS", not the normalized "obs"). Mirrors `task_in_prompt_casing` in
- * rust/src/how_to_guide/render.rs.
- */
+/** The task as the user spelled it ("OBS", not "obs"; #1668). Mirrors Rust `task_in_prompt_casing`. */
 function taskInPromptCasing(prompt, task) {
   const source = String(prompt || "");
   const wanted = String(task || "").split(/\s+/u).filter(Boolean);
@@ -732,13 +728,7 @@ function taskInPromptCasing(prompt, task) {
   return task;
 }
 
-/**
- * The response link of a verified multi-source guide, as Rust's
- * `solver_handler_how_synthesis` finalizes it. Issue #1668: the JS worker
- * used the unverified `response:procedural_how_to` link for verified guides
- * too, so the agentic planner discarded the wikiHow answer and asked the
- * client to research the procedure again.
- */
+/** A verified guide's link, as Rust's `solver_handler_how_synthesis` sets it, so planners keep it (#1668). */
 const HOW_TO_GUIDE_RESPONSE_LINK = "response:procedural_how_to_guide";
 
 /** Prepare guide evidence even when there are too few steps to answer. */

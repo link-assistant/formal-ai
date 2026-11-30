@@ -822,7 +822,7 @@ roles
   procedural_elaboration
     kind meaning
   procedural_interrogative
-    kind meaning
+    kind predicate
   procedural_request
     kind meaning
   procedural_request_elided_lead

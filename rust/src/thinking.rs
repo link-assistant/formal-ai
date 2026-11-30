@@ -419,7 +419,7 @@ pub fn naturalize_thinking_step(step: &str, detail: &str) -> String {
 #[must_use]
 pub fn naturalize_thinking_step_in(language: &str, step: &str, detail: &str) -> String {
     let canonical = strip_agent_substep_prefix(step);
-    let trimmed = crate::readable_url::readable_urls(&truncate_thinking_detail(detail));
+    let trimmed = crate::protocol::readable_url::readable_urls(&truncate_thinking_detail(detail));
     let has_detail = !trimmed.is_empty();
 
     // The two language steps name a language rather than quoting their detail,

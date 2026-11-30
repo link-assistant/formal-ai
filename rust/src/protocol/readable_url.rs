@@ -12,6 +12,11 @@
 //! Text inside fenced code blocks and inline code spans is left untouched, so
 //! file contents and commands are reproduced byte for byte.
 
+/// The host whose licence deeds lose their trailing slash.
+const LICENCE_HOST: &str = "creativecommons.org/";
+/// The Markdown code fence; the lines between two fences are copied as is.
+const CODE_FENCE: &str = "```";
+
 /// Decode the non-ASCII UTF-8 percent-escapes of one URL for display.
 #[must_use]
 pub fn readable_url(url: &str) -> String {
@@ -51,13 +56,13 @@ pub fn readable_url(url: &str) -> String {
 /// copied unchanged.
 #[must_use]
 pub fn readable_urls(text: &str) -> String {
-    if !text.contains('%') && !text.contains("creativecommons.org/") {
+    if !text.contains('%') && !text.contains(LICENCE_HOST) {
         return text.to_owned();
     }
     let mut out = String::with_capacity(text.len());
     let mut in_fence = false;
     for line in text.split_inclusive('\n') {
-        if line.trim_start().starts_with("```") {
+        if line.trim_start().starts_with(CODE_FENCE) {
             in_fence = !in_fence;
             out.push_str(line);
             continue;

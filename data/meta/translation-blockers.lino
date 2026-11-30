@@ -11,7 +11,7 @@
 # `unlock` rows are the greedy order: lifting the constructs down to a row
 # together leaves `cumulative` items with nothing refused by this scan.
 translation_blockers
-  carried_items 2671
+  carried_items 2672
   scanned_clear 15
   blockers_per_item 0 15
   blockers_per_item 1 842
@@ -22,7 +22,7 @@ translation_blockers
   blockers_per_item 6 153
   blockers_per_item 7 120
   blockers_per_item 8 94
-  blockers_per_item 9 98
+  blockers_per_item 9 99
   blockers_per_item 10 71
   blockers_per_item 11 49
   blockers_per_item 12 40
@@ -49,26 +49,26 @@ translation_blockers
   blockers_per_item 41 1
   blockers_per_item 43 1
 construct "field access" items 994 only 26
-construct "call of a sibling function" items 991 only 39
-construct "call of an imported function" items 719 only 19
+construct "call of a sibling function" items 992 only 39
+construct "call of an imported function" items 720 only 19
 construct "null" items 636 only 5
 construct "object without a $ tag" items 600 only 27
 construct "arrow function" items 398 only 2
 construct "import of names its module carries" items 364 only 364
-construct "method call .map()" items 325 only 0
+construct "method call .map()" items 326 only 0
 construct "method call .push()" items 317 only 4
 construct "method call .slice()" items 305 only 7
 construct "method call .filter()" items 287 only 0
 construct "arrow callback of .map()" items 278 only 0
 construct "regular expression" items 267 only 39
 construct "JSDoc type {…}" items 260 only 5
-construct "sibling value" items 240 only 17
+construct "sibling value" items 241 only 17
 construct "nullish coalescing" items 236 only 0
 construct "arrow callback of .filter()" items 225 only 0
 construct "method call .join()" items 210 only 0
 construct "import from outside the module directory" items 205 only 205
-construct "method call .some()" items 199 only 0
-construct "arrow callback of .some()" items 191 only 0
+construct "method call .some()" items 200 only 0
+construct "arrow callback of .some()" items 192 only 0
 construct "undefined" items 184 only 0
 construct "arrow callback of .find()" items 176 only 0
 construct "method call .find()" items 170 only 0
@@ -77,7 +77,7 @@ construct "destructuring" items 149 only 0
 construct "assignment of a field or element" items 145 only 0
 construct "method call .test()" items 142 only 0
 construct "global call String()" items 134 only 0
-construct "imported value" items 131 only 2
+construct "imported value" items 132 only 2
 construct "Array.from" items 128 only 0
 construct "optional chaining" items 116 only 0
 construct "method call .sort()" items 108 only 0
@@ -92,10 +92,10 @@ construct "typeof operator" items 76 only 2
 construct "new Map" items 71 only 5
 construct "arrow callback of .every()" items 70 only 0
 construct "method call .set()" items 67 only 0
-construct "method call .flatMap()" items 65 only 0
+construct "method call .flatMap()" items 66 only 0
 construct "try statement" items 63 only 0
 construct "object spread" items 58 only 0
-construct "arrow callback of .flatMap()" items 54 only 0
+construct "arrow callback of .flatMap()" items 55 only 0
 construct "global value Boolean" items 48 only 0
 construct "Object.freeze" items 41 only 0
 construct "arrow callback of .reduce()" items 39 only 0

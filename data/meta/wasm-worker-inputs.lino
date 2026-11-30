@@ -9,8 +9,8 @@
 # failure with unchanged inputs names the toolchain that moved.
 wasm-worker-inputs
   worker js/formal_ai_worker.wasm
-  bytes 311893
-  sha256 ec8186543a701ccad0f8f7faa8bdf2a21b513359717230748954c6707a8b4ff2
+  bytes 311925
+  sha256 15c8590d60560305d08287bb6d86458567cb5e57805211683539940371e3e12c
   compiler "rustc 1.100.0 (0ef1bc386 2026-11-09)"
   compiler-commit 0ef1bc386059596dada8fb65b50425aab2ea637a
 input js/wasm-worker/src/dialogue_rendering.rs
@@ -24,7 +24,7 @@ input js/wasm-worker/src/memory_query_worker.rs
 input js/wasm-worker/src/proof_translation_worker.rs
   sha256 2f0ae4833c006a324303a8db421744b6e1c32e2cedc03e624707280617bec832
 input rust/embedded/data/seed/language-detection.lino
-  sha256 e42032c5222221cbf426cf74b4374662a37288a13b6d872e3d039f6e4141f454
+  sha256 a2063f6752040ca5c9d65edc08c8e328512b3b94be0389c2efcbba8199edbdff
 input rust/embedded/data/seed/languages.lino
   sha256 8192a5af2a48fc1908656bb205d54e225b0782d261ab9afedd46e1cea9fc2f78
 input rust/embedded/data/seed/meanings-statement-merge.lino

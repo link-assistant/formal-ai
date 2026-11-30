@@ -760,8 +760,8 @@ true,"sourceSpan":{"start":1705,"end":1772},"sourceWitnesses":[{"path":"rust/src
 "57ee23108431c456e6576adede576aad2ecbe394b765723cba7aef24215d28de"},{"path":
 "formal_ai::how_to_guide::PRIORITY_HOW_TO_SOURCE","canonicalPath":"formal_ai::how_to_guide::PRIORITY_HOW_TO_SOURCE",
 "kind":"nativeConstant","nativeType":"&str","returnType":"string","value":"wikihow","nativeSourceQualified":true,
-"nativeBorrowedConstantQualified":true,"sourceSpan":{"start":11888,"end":11939},"sourceWitnesses":[{"path":
-"rust/src/how_to_guide.rs","sha256":"645b4db9def3e0d19b69da9ad7bd7d97252cb01d3c36b3253d1237bde3849b66"},{"path":
+"nativeBorrowedConstantQualified":true,"sourceSpan":{"start":12358,"end":12409},"sourceWitnesses":[{"path":
+"rust/src/how_to_guide.rs","sha256":"9186983d55fcd85bec9ed305a160d78ec19e94c9d5030c9a961fb6fc3ef48f5e"},{"path":
 "rust/src/lib.rs","sha256":"160cc8952e9f01127234d966df03715e5e99325872a7ddf648063e6719f71df1"}],"maintainedMeta":
 "(constant PRIORITY-HOW-TO-SOURCE (exported) (type string) (value (string wikihow)))","maintainedJavaScript":
 "export const PRIORITY_HOW_TO_SOURCE = 'wikihow';","maintainedTranslationSha256":
@@ -1111,7 +1111,7 @@ true,"nativeBorrowedConstantQualified":true,"sourceSpan":{"start":948,"end":1009
 "formal_ai::thinking::DEFAULT_THINKING_LANGUAGE","canonicalPath":"formal_ai::thinking::DEFAULT_THINKING_LANGUAGE","kind"
 :"nativeConstant","nativeType":"&str","returnType":"string","value":"en","nativeSourceQualified":true,
 "nativeBorrowedConstantQualified":true,"sourceSpan":{"start":1614,"end":1663},"sourceWitnesses":[{"path":
-"rust/src/thinking.rs","sha256":"f201388abe5b9f7198d684a392d823daafc0aa78f78848c6a48316ad4838bd3b"},{"path":
+"rust/src/thinking.rs","sha256":"379367e69d834c39b510d85324b800a74ba8b34ef4c6272ac34537e3cff52a4f"},{"path":
 "rust/src/lib.rs","sha256":"160cc8952e9f01127234d966df03715e5e99325872a7ddf648063e6719f71df1"}],"maintainedMeta":
 "(constant DEFAULT-THINKING-LANGUAGE (exported) (type string) (value (string en)))","maintainedJavaScript":
 "export const DEFAULT_THINKING_LANGUAGE = 'en';","maintainedTranslationSha256":

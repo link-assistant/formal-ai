@@ -649,7 +649,7 @@ fn expand_contractions(normalized: &str) -> String {
     out.join(" ")
 }
 
-pub(crate) const fn is_script_combining_mark(character: char) -> bool {
+const fn is_script_combining_mark(character: char) -> bool {
     let codepoint = character as u32;
     matches!(
         codepoint,

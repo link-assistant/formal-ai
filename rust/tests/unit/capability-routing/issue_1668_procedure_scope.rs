@@ -7,6 +7,7 @@
 //! `rust/tests/web/issue-1668/how-to-routing.test.mjs`.
 
 use formal_ai::capability_routing::{Locus, RoutingOutcome, route, route_decision};
+use formal_ai::how_to_guide::task_in_prompt_casing;
 use formal_ai::solver::solve;
 
 const CLAUDE_CODE_TOOLS: &[&str] = &["Bash", "Read", "Grep"];
@@ -94,11 +95,50 @@ fn writing_into_a_file_routes_to_write_file_in_every_language() {
 #[test]
 fn the_capability_gap_speaks_the_prompt_language() {
     let answer = solve("Напиши приветствие в notes.txt");
-    assert!(
-        answer
-            .answer
-            .starts_with("Этот запрос относится к возможности `write_file`"),
-        "{}",
-        answer.answer
+    assert_eq!(
+        answer.answer,
+        "Этот запрос относится к возможности `write_file`, но этот чат-интерфейс не предоставляет нужный инструмент `write_file`. Используйте агентский клиент, в котором он есть."
     );
+}
+
+/// A guide heading names the task as the user spelled it ("OBS", "Wi-Fi"),
+/// not the lowercased, punctuation-folded form the extractor works on.
+#[test]
+fn a_guide_task_keeps_the_prompt_spelling_in_every_language() {
+    for (prompt, normalized, expected) in [
+        // English
+        (
+            "How do I reset my Wi-Fi router?",
+            "reset my wi fi router",
+            "reset my Wi-Fi router",
+        ),
+        // Russian
+        (
+            "Как пользоваться OBS для записи видео с экрана компьютера?",
+            "пользоваться obs для записи видео с экрана компьютера",
+            "пользоваться OBS для записи видео с экрана компьютера",
+        ),
+        // Hindi
+        ("OBS का उपयोग कैसे करें?", "obs का उपयोग", "OBS का उपयोग"),
+        // Chinese
+        ("如何 使用 OBS 录屏？", "使用 obs 录屏", "使用 OBS 录屏"),
+        // Spanish (español)
+        (
+            "¿Cómo usar OBS para grabar la pantalla?",
+            "usar obs para grabar la pantalla",
+            "usar OBS para grabar la pantalla",
+        ),
+    ] {
+        assert_eq!(
+            task_in_prompt_casing(prompt, normalized),
+            expected,
+            "{prompt:?}"
+        );
+    }
+    // A corrected or rewritten task is not in the prompt, so it stays as is.
+    assert_eq!(
+        task_in_prompt_casing("how to mkae tea", "make tea"),
+        "make tea"
+    );
+    assert_eq!(task_in_prompt_casing("", "make tea"), "make tea");
 }

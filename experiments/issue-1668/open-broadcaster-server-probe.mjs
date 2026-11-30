@@ -1,6 +1,6 @@
 // Issue #1668 P7: replay the OBS how-to over /api/anthropic/v1/messages with
 // Claude Code's tool list (no WebSearch/WebFetch) and print the answer.
-// Usage: node experiments/issue-1668/obs-server-probe.mjs ["prompt"] [--offline]
+// Usage: node experiments/issue-1668/open-broadcaster-server-probe.mjs ["prompt"] [--offline]
 import { mkdtempSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

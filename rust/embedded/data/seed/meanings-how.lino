@@ -158,12 +158,19 @@ meanings
     lexeme hi "कैसे …"
     lexeme zh 如何… 怎么…
     lexeme es "cómo …"
-  procedural_interrogative
+  procedural-interrogative
     defined-by inquiry
     defined-by procedural_request
     role procedural_interrogative
+    lexeme en "how to" "how do i" "how can i" "how should i"
+    lexeme ru "как мне" "как можно" "как правильно"
     lexeme hi "कैसे"
     lexeme zh 如何 怎样
+    lexeme es cómo
+    precondition "the prompt asks how to do something"
+    effect "the prompt names a procedure to look up, so a place it mentions says where the procedure runs, not a folder to list"
+    unit "not applicable"
+    example "How do I install OBS on my computer?"
   procedural_action_order
     defined-by action
     defined-by procedural_request

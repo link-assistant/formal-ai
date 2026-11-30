@@ -1,5 +1,5 @@
 // Human-readable URLs for display (issue #1668).
-// Mirrors `readable_url` and `readable_urls` in rust/src/readable_url.rs.
+// Mirrors `readable_url` and `readable_urls` in rust/src/protocol/readable_url.rs.
 //
 // Only percent-escapes that spell a complete, valid non-ASCII UTF-8 sequence
 // are decoded; ASCII escapes such as `%20`, `%28` or `%2F` stay encoded because

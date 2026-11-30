@@ -120,10 +120,10 @@ meanings
   # document itself. The phrase is a noun ("report" is not the verb here), so
   # it counts as a request to file a Formal AI bug report only when it stands
   # alone or a compose/send/report verb governs it.
-  report_issue_document
+  report-issue-document
     defined-by inquiry
     role agent_action_report_document
-    lexeme en "bug report" "error report" "issue report" "problem report" "crash report" bugreport
+    lexeme en "bug report" "error report" "issue report" "problem report" "crash report" "bugreport"
     lexeme ru
       words "отчёт об ошибке" "отчет об ошибке" "отчёт об ошибках" "отчет об ошибках" "отчёт о баге" "отчет о баге"
       words "отчёт о проблеме" "отчет о проблеме" "баг репорт" багрепорт
@@ -132,7 +132,11 @@ meanings
     lexeme es
       words "informe de error" "informe de errores" "informe de fallo" "informe de fallos" "informe de problema"
       words "reporte de error" "reporte de errores" "reporte de fallo" "reporte de fallos"
-  report_issue_compose
+    precondition "a bug-report document phrase stands alone or a compose, send or report verb governs it"
+    effect "the request is read as filing a Formal AI bug report"
+    unit "not applicable"
+    example "Отчёт об ошибке"
+  report-issue-compose
     defined-by action
     role agent_action_report_compose_verb
     lexeme en compose write draft prepare make generate
@@ -140,6 +144,10 @@ meanings
     lexeme hi बनाओ बनाएं बनाइए लिखो लिखें लिखिए तैयार
     lexeme zh 写 撰写 编写 生成 起草 做
     lexeme es redacta redactar escribe escribir prepara preparar haz hacer crea crear genera
+    precondition "a compose verb governs a bug-report document phrase"
+    effect "the request is read as filing a Formal AI bug report, not as writing an arbitrary document"
+    unit "not applicable"
+    example "Составь отчёт об ошибке"
   request_objective
     defined-by relation
     role request_objective_lead
@@ -1020,3 +1028,30 @@ meanings
     unit "not applicable"
     example "audit repository statements"
     grounding "data/seed/statement-audit-registry.lino request-contract repository-audit; rust/src/cli_statement_audit.rs"
+  # Issue #1668: the thinking trace narrates each client instruction it
+  # checked (a brevity limit, a required format) and its verdict. The intent
+  # names are composed by `rust/src/thinking.rs` from the step status.
+  thinking_step_request_constraint_applied
+    defined-by answer
+    role localized_response_template
+    precondition "a client instruction in the request was checked and the answer satisfies it"
+    effect "narrates the checked instruction and that it is satisfied"
+    unit "not applicable"
+    example "Check the client instruction «answer in one word»: satisfied."
+    grounding "data/seed/multilingual-responses-thinking.lino"
+  thinking_step_request_constraint_unmet
+    defined-by answer
+    role localized_response_template
+    precondition "a client instruction in the request was checked and the answer cannot satisfy it"
+    effect "narrates the checked instruction and that it is not met"
+    unit "not applicable"
+    example "Check the client instruction «answer in one word»: it cannot be satisfied."
+    grounding "data/seed/multilingual-responses-thinking.lino"
+  thinking_step_request_constraint_superseded
+    defined-by answer
+    role localized_response_template
+    precondition "a client instruction repeats one already checked in the request"
+    effect "narrates that a repeated client instruction is skipped"
+    unit "not applicable"
+    example "Skip the repeated client instruction «answer in one word»."
+    grounding "data/seed/multilingual-responses-thinking.lino"

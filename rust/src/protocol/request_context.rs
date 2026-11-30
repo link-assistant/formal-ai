@@ -415,7 +415,7 @@ impl RequestContext {
         // Cited links read as `https://ru.wikihow.com/хорошо-покакать`, not as
         // percent-escapes (issue #1668); code and preserved bodies stay verbatim.
         if !self.preserve_answer_body() {
-            answer.answer = crate::readable_url::readable_urls(&answer.answer);
+            answer.answer = crate::protocol::readable_url::readable_urls(&answer.answer);
         }
         if self.constraints.is_empty() {
             return answer;

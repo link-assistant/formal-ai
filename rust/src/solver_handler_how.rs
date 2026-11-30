@@ -6,10 +6,10 @@ use crate::concepts::{extract_concept_query, lookup_concept_query};
 use crate::engine::{SymbolicAnswer, normalize_prompt};
 use crate::event_log::EventLog;
 use crate::language::detect as detect_language;
-use crate::seed;
 use crate::solver_handlers::{finalize_simple, try_concept_lookup};
 use crate::solver_helpers::{last_assistant_turn, last_user_turn};
 use crate::web_search_core::{WEB_SEARCH_PROVIDERS, WEB_SEARCH_RRF_K};
+use crate::{how_to_guide::task_in_prompt_casing, seed};
 
 struct HowItWorksQuery {
     subject: Option<String>,
@@ -134,10 +134,7 @@ pub fn try_how_to_procedure(
     let body = how_response(
         "procedural_how_to_unverified",
         language,
-        &[(
-            "task",
-            &crate::how_to_guide::task_in_prompt_casing(prompt, &task.task),
-        )],
+        &[("task", &task_in_prompt_casing(prompt, &task.task))],
     );
 
     Some(finalize_simple(
