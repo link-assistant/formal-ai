@@ -11,9 +11,10 @@ mkdir -p "$ARTIFACT_DIR"
 ARTIFACT_DIR="$(realpath "$ARTIFACT_DIR")"
 
 cd "$ROOT"
+budget="$ROOT/scripts/run-with-budget-warning.sh"
 failure=0
-FORMAL_AI_TEST_NATIVE_CLI="$BIN" node --test --test-concurrency=1 \
-  rust/tests/web/issue-1609-client-reports.test.mjs | tee "$ARTIFACT_DIR/protocol.log" || failure=1
+FORMAL_AI_TEST_NATIVE_CLI="$BIN" "$budget" 75 "Released native protocol" node --test --test-concurrency=1 \
+  rust/tests/web/issue-1609-client-reports.test.mjs 2>&1 | tee "$ARTIFACT_DIR/protocol.log" || failure=1
 
 # Use the published clients and the normal wrapper invocation. The machine has
 # no provider credentials and each client gets its own writable configuration.
@@ -41,7 +42,8 @@ for client in claude opencode codex agent gemini qwen aider grok; do
       HOME="$home" XDG_DATA_HOME="$home/data" XDG_CONFIG_HOME="$home/config" \
         XDG_CACHE_HOME="$home/cache" XDG_STATE_HOME="$home/state" \
         FORMAL_AI_MEMORY_PATH="$home/memory.lino" \
-        TERM=dumb RUST_LOG=warn "$BIN" with --port 19409 "$client" "$prompt" "${extra_args[@]}" </dev/null >"$log" 2>&1
+        TERM=dumb RUST_LOG=warn "$budget" 18 "$client $language greeting" \
+        "$BIN" with --port 19409 "$client" "$prompt" "${extra_args[@]}" </dev/null >"$log" 2>&1
       grep -Eq "$expected" "$log"
       if grep -Fq '(formal-ai-log-v1' "$log" || grep -Fq 'Cannot satisfy' "$log"; then
         exit 1
@@ -84,39 +86,38 @@ for client in claude agent codex gemini qwen aider grok; do
     export FORMAL_AI_TEST_ISSUE_BODY="$ARTIFACT_DIR/$client-issue-body.md"
     case "$client" in
       claude)
-        node "$ROOT/experiments/issue_1609_client_reports/stream-report.mjs" \
+        "$budget" 55 "$client issue report" node "$ROOT/experiments/issue_1609_client_reports/stream-report.mjs" \
           claude "$BIN" with --port 19409 claude
         ;;
       agent)
         # Let the client consume the stream from stdin directly.
-        node "$ROOT/experiments/issue_1609_client_reports/stream-report.mjs" \
+        "$budget" 55 "$client issue report" node "$ROOT/experiments/issue_1609_client_reports/stream-report.mjs" \
           agent "$BIN" with --interactive --port 19409 agent
         ;;
       codex)
-        # New CI containers can deny Bubblewrap network namespace setup. This
-        # fixture runs against loopback and uses the recording gh above.
-        # Background marketplace clones can race cleanup of the fixture home.
-        BIN="$BIN" CODEX_BIN="$(command -v codex)" CODEX_SANDBOX=danger-full-access \
+        # The fixture approves one confirmed invocation through Codex's normal
+        # app-server protocol. The only publication destination is recording gh.
+        BIN="$BIN" CODEX_BIN="$(command -v codex)" CODEX_SANDBOX=read-only \
           CODEX_EXTRA_ARGS='--disable plugins' \
           SCENARIO=report-publication SERVER_PORT=19409 PROXY_PORT=19410 \
           ARTIFACT_DIR="$ARTIFACT_DIR/codex-report" RUST_LOG=warn \
-          bash "$ROOT/experiments/issue_859_codex_e2e/run.sh"
+          "$budget" 55 "$client issue report" bash "$ROOT/experiments/issue_859_codex_e2e/run.sh"
         ;;
       gemini)
-        bash "$ROOT/experiments/issue_1609_client_reports/gemini-report.sh" \
+        "$budget" 55 "$client issue report" bash "$ROOT/experiments/issue_1609_client_reports/gemini-report.sh" \
           "$BIN" "$ARTIFACT_DIR/gemini-report" 19409
         ;;
       qwen)
-        bash "$ROOT/experiments/issue_1609_client_reports/qwen-report.sh" \
+        "$budget" 55 "$client issue report" bash "$ROOT/experiments/issue_1609_client_reports/qwen-report.sh" \
           "$ARTIFACT_DIR/qwen-report" 19409 "$BIN" serve
         ;;
       aider)
-        node "$ROOT/experiments/issue_1609_client_reports/aider-report.mjs" \
+        "$budget" 55 "$client issue report" node "$ROOT/experiments/issue_1609_client_reports/aider-report.mjs" \
           "$BIN" with --interactive --port 19409 aider
         grep -Fq '#### Report issue' "$home/.aider.chat.history.md"
         ;;
       grok)
-        RUST_LOG=warn bash "$ROOT/experiments/issue_1609_client_reports/grok-report.sh" \
+        RUST_LOG=warn "$budget" 55 "$client issue report" bash "$ROOT/experiments/issue_1609_client_reports/grok-report.sh" \
           "$BIN" "$ARTIFACT_DIR/grok-report" 19409
         ;;
     esac
@@ -138,5 +139,5 @@ done
 # Existing PTY replay exercises report selection, every export, and the final
 # URL with stock OpenCode. Only the GitHub publication boundary is replaced.
 BIN="$BIN" PORT=19409 ARTIFACT_DIR="$ARTIFACT_DIR/opencode-report" \
-  bash experiments/agent_cli_e2e/run_issue_819_report_tui.sh || failure=1
+  "$budget" 75 "opencode issue report" bash experiments/agent_cli_e2e/run_issue_819_report_tui.sh || failure=1
 exit "$failure"

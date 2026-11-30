@@ -24,8 +24,8 @@ if (mode === "code") {
   const reportRows = rows.filter((row) => {
     try {
       const request = JSON.parse(row.request_body);
-      return request.input.some(item => item.role === "user"
-        && item.content.some(part => part.text === prompt));
+      return request.input.findLast(item => item.role === "user")
+        ?.content.some(part => part.text === prompt);
     } catch {
       return false;
     }

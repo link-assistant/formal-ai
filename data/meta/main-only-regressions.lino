@@ -424,3 +424,32 @@ main-run 46255434776
       workflow .github/workflows/hive-original-delivery-finalize.yml
       check rust/tests/web/owned-hive-finalization.test.mjs
       marker "checkout materializes cleanup inputs and excludes unrelated promisor blobs"
+main-run 46354352645
+  javascript-twin
+    regression wasm-executable-mode
+      introduced-by "The selected WASM compiler outputs the same module with executable permissions"
+      failed "The WASM gate reported byte drift for a chmod-only change"
+      check rust/tests/web/issue-1569-wasm-worker-inputs.test.mjs
+      marker "the main gate ignores worker permissions and diagnoses changed bytes"
+    regression scheduled-external-benchmark-groups
+      introduced-by "The two main-only External Benchmarks jobs had no per-run concurrency policy"
+      failed "Native workflow fixtures refused the absent concurrency groups"
+      check rust/tests/web/external-benchmark-admission.test.mjs
+      marker "main ratchet and suite measurement keep every run and retry independent"
+    regression work-item-related-job-evidence
+      introduced-by "Work-item reports began checking related Actions jobs"
+      failed "The issue fixture omitted the linked job response and left a requirement unresolved"
+      check rust/tests/web/work-item-report-outcome.test.mjs
+      marker "issue 1486: a link into .github/workflows/ is read at its linked path and nothing is left unresolved"
+    regression released-codex-command-approval
+      introduced-by "Confirmed report publication requests approval and codex exec disallows approval"
+      failed "The stock release verifier could not file the issue or retain the timeout evidence"
+      check rust/tests/web/main-only-regression-ledger.test.mjs
+      marker "released Codex publication exercises a confirmed command and keeps the timeout evidence"
+  focused-native
+    regression composition-and-client-contracts
+      introduced-by "Example shape inference and client contracts changed without the full modules in pull-request checks"
+      failed "Native full shards rejected grid and prefix composition, catalog boundaries, client questions, hosted search and the Rust output recipe"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/main-only-regression-ledger.test.mjs
+      marker "main run 46354352645 replays affected native contracts before merge"

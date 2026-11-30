@@ -1306,7 +1306,7 @@ test('typed composition regressions execute with their complete source closure',
   assert.equal(admission(['rust/tests/unit/coding_discovery/unrelated.rs'])['native-type-check'], false);
   assert.match(read('rust/Cargo.toml'), /name = "coding_contracts"\npath = "tests\/unit\/coding_contracts[.]rs"/u);
   const source = read(paths[0]);
-  assert.match(source, /mod coding_discovery \{\s+mod composition;\s+mod composition_search;\s+\}/u);
+  assert.match(source, /mod coding_discovery \{[^}]*\bmod composition;[^}]*\bmod composition_search;[^}]*\}/u);
   assert(read(paths[1]).includes('mod rejected_ir;'));
   const step = Object.values(workflow('native-type-check.yml').jobs)[0].steps
     .find(step => step.name === 'Verify isolated native behavior regressions');
