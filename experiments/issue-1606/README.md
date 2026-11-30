@@ -20,4 +20,12 @@ With the same client and the JavaScript server at 0.358.0 (`f4a1b2a73b162b95f039
 
 The shell parser was consuming the interpreter as part of a tool-introduction prefix. The parser now preserves the interpreter when an option follows it. Run `bash experiments/agent_cli_e2e/run_issue_1606.sh` to replay the original syntax check and a Russian-language Bash version check against the JavaScript server. The test verifies that the actual Agent CLI executes each exact command successfully and leaves the file unchanged. The syntax-check step is verified independently.
 
-The original preflight edit request still stopped after `pwd`. A separate authoring request omitted the registry hostname, reached the unknown-response handler and left the fixture unchanged. A request to remove the workflow line containing `secrets.CARGO_REGISTRY_TOKEN || secrets.CARGO_TOKEN` reached the correct file. Its Read tool response stopped at line 829 under the client's 50 KB cap. Further calls read the same portion and no mutation took place. Both fixtures still matched the original Git blobs. Autonomous editing and generation of the complete migration are still unverified.
+The original preflight edit request still stopped after `pwd`. A separate authoring request omitted the registry hostname, reached the unknown-response handler and left the fixture unchanged.
+
+## Workflow token removal replay
+
+Give Agent CLI 0.27.0 the prompt `Delete the line containing 'secrets.CARGO_REGISTRY_TOKEN || secrets.CARGO_TOKEN' from .github/workflows/release.yml.` Start both the Formal AI JavaScript server and the client from the same isolated working directory. Use `git show f4a1b2a73:.github/workflows/release.yml` to populate the fixture. The provider model configuration used `limit.context: 262144` and `limit.output: 32768`.
+
+Formal AI read the workflow, removed just the legacy token line and verified the resulting SHA-256. An independent byte comparison against the original with that one line removed also passed. This verifies the literal removal independently of the rest of the migration.
+
+The initial 0.27.2 Read response stopped at line 829 under the client's 50 KB cap. A 96 KiB cap returned the entire file. With the shared workspace and larger context window, 0.27.2 made the same edit, but its Read output omitted the trailing newline and Formal AI rejected the resulting digest. The shared-workspace trial for the complete migration left the expected files unchanged. It wrote an unrelated `crates.io` file inside the fixture. Autonomous authorship of the preflight opt-in and complete migration remains unverified.

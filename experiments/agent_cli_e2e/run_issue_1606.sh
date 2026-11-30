@@ -40,7 +40,7 @@ run_check() {
   local prompt="$1" command="$2"
   if ! LINK_ASSISTANT_AGENT_CONFIG_CONTENT="$config" "$AGENT" --model formalai/formal-ai \
     --permission-mode auto --output-format stream-json --compact-json --disable-stdin \
-    --no-summarize-session --compaction-models '(same)' --prompt "$prompt" > "$STATE/agent.log" 2>&1; then
+    --no-summarize-session --compaction-models "(same)" --prompt "$prompt" > "$STATE/agent.log" 2>&1; then
     cat "$STATE/agent.log" >&2
     exit 1
   fi
