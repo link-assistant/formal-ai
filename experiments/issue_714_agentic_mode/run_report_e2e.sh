@@ -13,18 +13,39 @@ REPORT_PROMPT="${REPORT_PROMPT:-Report issue}"
 ARTIFACT_DIR="${ARTIFACT_DIR:-}"
 WORKDIR="$(mktemp -d)"
 SEMANTIC_LOG="$WORKDIR/formal-ai.semantic.log"
-LOG="/tmp/formal-ai-serve-$PORT.log"
-AGENT_LOG="/tmp/agent-out-$PORT.log"
+LOG="$WORKDIR/formal-ai.log"
+AGENT_LOG="$WORKDIR/agent-cli.log"
 CAPTURE="$WORKDIR/gh-invocation.txt"
 MEMORY="$WORKDIR/memory.lino"
+export XDG_DATA_HOME="$WORKDIR/data"
+export FORMAL_AI_DIALOG_LOG_DIR="$WORKDIR/dialog-logs"
 
 cleanup() {
+  local status=$?
   if [[ -n "${SERVER_PID:-}" ]]; then
     kill "$SERVER_PID" 2>/dev/null || true
+    wait "$SERVER_PID" 2>/dev/null || true
+  fi
+  if [[ -n "$ARTIFACT_DIR" ]]; then
+    mkdir -p "$ARTIFACT_DIR"
+    local file
+    for file in "$AGENT_LOG" "$LOG" "$CAPTURE" "$MEMORY"; do
+      if [[ -f "$file" ]]; then cp "$file" "$ARTIFACT_DIR/"; fi
+    done
+    if [[ -d "$FORMAL_AI_DIALOG_LOG_DIR" ]]; then
+      mkdir -p "$ARTIFACT_DIR/dialogs"
+      cp -R "$FORMAL_AI_DIALOG_LOG_DIR/." "$ARTIFACT_DIR/dialogs/"
+    fi
   fi
   rm -rf "$WORKDIR"
+  return "$status"
 }
 trap cleanup EXIT
+
+if [[ -n "$ARTIFACT_DIR" ]]; then
+  mkdir -p "$ARTIFACT_DIR"
+  ARTIFACT_DIR="$(realpath "$ARTIFACT_DIR")"
+fi
 
 FAKE_BIN="$ROOT/experiments/issue_714_agentic_mode/fixtures"
 
@@ -42,7 +63,7 @@ run_turn() {
   local prompt="$1"
   shift
   FORMAL_AI_BASE_URL="http://127.0.0.1:$PORT/v1" \
-    FORMAL_AI_DIALOG_LOG_DIR="$WORKDIR/dialog-logs" \
+    FORMAL_AI_REPORT_CLIENT=agent \
     FORMAL_AI_GH_CAPTURE="$CAPTURE" PATH="$FAKE_BIN:$BIN_DIR:$PATH" \
     LINK_ASSISTANT_AGENT_DISABLE_AUTOUPDATE=1 \
     timeout 60 "$AGENT" run \
@@ -77,17 +98,5 @@ grep -Fq 'kind "tool_call"' "$MEMORY"
 grep -Fq 'tool "bash"' "$MEMORY"
 grep -Fq 'formal-ai report create-issue' "$MEMORY"
 grep -Fq 'issues/999' "$MEMORY"
-
-if [ -n "$ARTIFACT_DIR" ]; then
-  mkdir -p "$ARTIFACT_DIR"
-  cp "$AGENT_LOG" "$ARTIFACT_DIR/agent-cli.log"
-  cp "$LOG" "$ARTIFACT_DIR/formal-ai.log"
-  cp "$CAPTURE" "$ARTIFACT_DIR/gh-invocation.txt"
-  cp "$MEMORY" "$ARTIFACT_DIR/memory.lino"
-  if [ -d "$WORKDIR/dialog-logs" ]; then
-    mkdir -p "$ARTIFACT_DIR/dialogs"
-    cp -R "$WORKDIR/dialog-logs/." "$ARTIFACT_DIR/dialogs/"
-  fi
-fi
 
 echo "Agent CLI invoked gh and retained its result as learning evidence in $posts chat rounds."

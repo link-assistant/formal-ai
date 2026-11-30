@@ -1,7 +1,7 @@
 use formal_ai::coding_task_spec::{ArtifactShape, CodingTaskSpec, Example, Parameter};
 use formal_ai::composition::{VerifiedDraft, compose};
 use formal_ai::concept_discovery::{
-    ConceptMap, ConceptRequirement, StructuralMeaning, structural_meanings,
+    ConceptMap, ConceptRequirement, StructuralMeaning, structural_meanings, structures_for,
 };
 use formal_ai::needs::NeedState;
 
@@ -97,6 +97,97 @@ fn selected(
 }
 
 #[test]
+fn rotation_period_remains_discoverable_in_all_supported_prose_languages() {
+    for (language, phrase) in [
+        ("en", "smallest rotation period"), // English
+        ("ru", "наименьший период вращения"),
+        ("hi", "न्यूनतम घुमावों की संख्या"),
+        ("zh", "最小旋转周期"),
+        ("es", "periodo de rotación mínimo"), // Spanish
+    ] {
+        let structures = structures_for(phrase);
+        let rotation = structures
+            .iter()
+            .find(|structure| structure.id == "rotation_period")
+            .unwrap_or_else(|| panic!("missing rotation period meaning in {language}"));
+        assert!(rotation.idiom.is_empty(), "unexpected answer in {language}");
+    }
+}
+
+#[test]
+fn rotation_period_absorbs_reduction_cues_in_its_name() {
+    for phrase in [
+        "return the smallest rotation period",
+        "return the minimum number of rotations",
+        "smallest rotation period smallest rotation period",
+        "наименьший период вращения",
+        "最小旋转周期",
+    ] {
+        let structures = structures_for(phrase);
+        assert!(
+            structures.iter().any(|item| item.id == "rotation_period"),
+            "{phrase}"
+        );
+        assert!(
+            !structures
+                .iter()
+                .any(|item| matches!(item.id.as_str(), "reduce_min" | "reduce_count")),
+            "{phrase}"
+        );
+    }
+    for (phrase, reduction) in [
+        (
+            "return the smallest rotation period and the smallest item",
+            "reduce_min",
+        ),
+        ("最小旋转周期和数组最小的项", "reduce_min"),
+        (
+            "return the minimum number of rotations and count the matching items",
+            "reduce_count",
+        ),
+    ] {
+        assert!(
+            structures_for(phrase)
+                .iter()
+                .any(|item| item.id == reduction),
+            "{phrase}"
+        );
+    }
+}
+
+#[test]
+fn boolean_fallback_removes_only_a_redundant_branch() {
+    for phrase in [
+        "return true when any item matches otherwise return false",
+        "верни истину если есть совпадение иначе верни ложь",
+        "सत्य लौटाएँ यदि कोई परिणाम मिले अन्यथा असत्य लौटाएँ",
+        "有匹配项时 返回真 否则返回假",
+        "有匹配项时返回真否则返回假",
+        "devuelve verdadero si hay una coincidencia de lo contrario devuelve falso",
+    ] {
+        assert!(
+            !structures_for(phrase)
+                .iter()
+                .any(|structure| structure.id == "conditional_expression"),
+            "{phrase}"
+        );
+    }
+    for phrase in [
+        "return true when any item matches otherwise return 3",
+        "return false when any item matches otherwise return true",
+        "有匹配项时返回假否则返回真",
+        "return true when any item matches otherwise raise an error otherwise return false",
+    ] {
+        assert!(
+            structures_for(phrase)
+                .iter()
+                .any(|structure| structure.id == "conditional_expression"),
+            "{phrase}"
+        );
+    }
+}
+
+#[test]
 fn held_out_arithmetic_scan_and_geometry_schemas_execute() {
     selected(
         &["arithmetic_fractional_part"],
@@ -117,7 +208,12 @@ fn held_out_arithmetic_scan_and_geometry_schemas_execute() {
         "ever_crosses_floor",
         &["changes"],
         "Whether any running total falls below zero.",
-        &[(&["[3, -1, -5]"], "True"), (&["[2, 1, 4]"], "False")],
+        &[
+            (&["[3, -1, -5]"], "True"),
+            (&["[2, 1, 4]"], "False"),
+            (&["[0.5, -1.5, 2]"], "True"),
+            (&["[]"], "False"),
+        ],
     );
     let geometry = selected(
         &["geometric_measure"],
@@ -375,11 +471,21 @@ fn held_out_filter_predicate_and_string_window_schemas_execute() {
         "Remove the first and last occurrence of the symbol.",
         &[(&["'abracadabra'", "'a'"], "'bracadabr'")],
     );
+    let rotation = structures_for("return the smallest rotation period");
+    let rotation_ids: Vec<_> = rotation
+        .iter()
+        .map(|structure| structure.id.as_str())
+        .collect();
     selected(
-        &["rotation_period"],
+        &rotation_ids,
         "cyclic_repeat_span",
         &["text"],
         "Return the smallest rotation period.",
-        &[(&["'xyxyxy'"], "2")],
+        &[
+            (&["'xyxyxy'"], "2"),
+            (&["'pqpqpq'"], "2"),
+            (&["'pqprpq'"], "6"),
+            (&["''"], "0"),
+        ],
     );
 }

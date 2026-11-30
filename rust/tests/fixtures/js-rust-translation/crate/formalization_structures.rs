@@ -1,4 +1,4 @@
-// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=a92a1c86632a5b552625bed6998ab55e0b5479c3f1510c6d10658072bcd271f7 bytes=3522
+// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=1f80248ed2dae5c106e78c903fd6c9dac84d19061fce621abb2d095cf6a5ddca bytes=5192
 // formal-ai:projection translated blocks verbatim; carried items keep their marker and refused construct (scripts/translate-js-rust.mjs)
 // formal-ai:workarounds import-pruning items=0 carried=3
 
@@ -42,6 +42,14 @@
 // formal-ai:refusal regular expression
 // formal-ai:blockers arrow callback of .some() | call of a sibling function | call of an imported function | method call .some() | method call .test() | regular expression
 
+// meta-language:carried JavaScript function_declaration (unsupported)
+// formal-ai:refusal method call .map()
+// formal-ai:blockers call of an imported function | method call .filter() | method call .map() | method call .replaceAll()
+
+// meta-language:carried JavaScript lexical_declaration (unsupported)
+// formal-ai:refusal optional chaining
+// formal-ai:blockers arrow function | field access | optional chaining
+
 // meta-language:carried JavaScript export_statement (unsupported)
 // formal-ai:refusal new expression
-// formal-ai:blockers arrow callback of .filter() | arrow callback of .map() | arrow callback of .some() | call of a sibling function | call of an imported function | field access | method call .delete() | method call .filter() | method call .has() | method call .map() | method call .some() | new Set | optional chaining
+// formal-ai:blockers arrow callback of .filter() | arrow callback of .find() | arrow callback of .map() | arrow callback of .some() | arrow function | call of a sibling function | call of an imported function | field access | imported value | method call .delete() | method call .filter() | method call .find() | method call .has() | method call .map() | method call .slice() | method call .some() | new Set

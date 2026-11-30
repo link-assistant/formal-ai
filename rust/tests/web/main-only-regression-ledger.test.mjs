@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import YAML from 'yaml';
+import { admission } from '../../../scripts/ci-pull-request-admission.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -99,4 +100,43 @@ test('the parser refuses an unknown field or kind and a repeated field', () => {
   assert.throws(() => parseLedger('main-run 1\n  native\n'), /unknown kind/u);
   assert.deepEqual(parseLedger(`# c\n${block('      check x\n      marker "m n"\n')}`),
     [{ id: 'a', 'main-run': '1', kind: 'javascript-twin', check: 'x', marker: 'm n' }]);
+});
+
+test('released Codex publication exercises a confirmed command and keeps the timeout evidence', () => {
+  const fixture = read('experiments/issue_859_codex_e2e/run.sh');
+  const driver = read('experiments/issue_859_codex_e2e/report-publication.mjs');
+  assert.match(fixture, /app-server --listen stdio:\/\//u);
+  assert.match(fixture, /install -m 755 .*fake-gh\.sh" "\$report_bin\/gh"/u);
+  assert.match(fixture, /PATH="\$report_bin:\$PATH" FORMAL_AI_TEST_ISSUE_BODY="\$issue_body"/u);
+  assert.match(driver, /approvalPolicy: 'on-request'/u);
+  assert.match(driver, /item\/commandExecution\/requestApproval/u);
+  assert.match(driver, /assert\.ok\(approved,/u);
+  const action = YAML.parse(read('.github/actions/verify-released-clients/action.yml'));
+  const smoke = action.runs.steps.find(step => step.name === 'Verify greetings and report receipts');
+  const upload = action.runs.steps.find(step => step.uses?.startsWith('actions/upload-artifact@'));
+  const budget = Number(smoke.run.match(/run-with-budget-warning\.sh (\d+)/u)?.[1]);
+  assert.ok(budget > 0);
+  assert.match(upload.if, /always\(\)/u);
+  for (const job of ['auto_verify-package', 'manual_verify-package']) {
+    const call = YAML.parse(read('.github/workflows/release-staged.yml')).jobs[job].steps.find(step =>
+      step.uses === './_protocol/.github/actions/verify-released-clients');
+    assert.ok(call['timeout-minutes'] * 60 - budget >= 105, `${job} needs setup, cleanup and upload time`);
+  }
+});
+
+test('main run 46354352645 replays affected native contracts before merge', () => {
+  for (const [family, files] of [
+    ['integration/interface_contracts', ['issue_412_oracle_languages', 'issue_746_hosted_tools', 'issue_819_report_flow']],
+    ['unit/coding_contracts', ['coding_discovery/fragment_catalog', 'coding_discovery/structural_composition']],
+    ['unit/operational_contracts', ['issue_819_followup', 'agentic-coding/work_item_report_outcome']],
+  ]) {
+    const [directory] = family.split('/');
+    const target = read(`rust/tests/${family}.rs`);
+    for (const file of files) {
+      const path = `rust/tests/${directory}/${file}.rs`;
+      assert.ok(target.includes(`mod ${file.split('/').at(-1)};`), path);
+      assert.equal(admission([path])['native-type-check'], true, path);
+    }
+  }
+  assert.equal(admission(['data/benchmarks/fixtures/work-item-1560/job-122104863176.txt'])['native-type-check'], true);
 });

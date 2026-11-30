@@ -48,14 +48,14 @@
 # field repeats by contract, not by copy.
 notation-ratchet
   scope data/meta
-    underscore-names 1937
+    underscore-names 1936
     abbreviated-names 192
     duplicated-blocks 9
     repeated-fields 73
-    characters 2032944
+    characters 2066498
   scope data/seed
-    underscore-names 9172
+    underscore-names 9171
     abbreviated-names 237
-    duplicated-blocks 26
+    duplicated-blocks 25
     repeated-fields 160
-    characters 3588802
+    characters 3625552

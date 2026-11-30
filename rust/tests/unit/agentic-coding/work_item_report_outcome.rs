@@ -221,10 +221,21 @@ fn hive_mind_sessions_read_a_repository_file_and_do_not_refuse_the_read() {
 
 #[test]
 fn issue_1486_link_into_dot_github_is_read_at_its_linked_path() {
+    const JOB: &str =
+        "https://github.com/link-assistant/formal-ai/actions/runs/40475832633/job/122104863176";
+    const JOB_PAGE: &str =
+        include_str!("../../../../data/benchmarks/fixtures/work-item-1560/job-122104863176.txt");
+    let read_issue = issue_read("1486");
     let session = drive(
         vec![ChatMessage::user(prompt(1486))],
         &TOOLS,
-        issue_read("1486"),
+        |tool, args| {
+            if tool == "webfetch" && args["url"] == JOB {
+                Some(JOB_PAGE.to_owned())
+            } else {
+                read_issue(tool, args)
+            }
+        },
     );
     assert!(
         session
@@ -235,6 +246,14 @@ fn issue_1486_link_into_dot_github_is_read_at_its_linked_path() {
         session.read
     );
     let record = reported(&session.final_answer);
+    assert!(
+        record["observations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|observation| { observation["url"] == JOB && observation["excerpt"] == JOB_PAGE }),
+        "{record}"
+    );
     assert_eq!(record["unresolved"], json!([]), "{record}");
     assert_eq!(
         record["reason"], "EvidenceCollected",

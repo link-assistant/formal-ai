@@ -65,7 +65,11 @@ fn offline_renderer_quotes_a_held_out_literal_for_each_target() {
         ),
         (
             "rust",
-            "rust\nfn main() {\n    println!(\"{}\", \"Three {plums} $4\");\n}\n",
+            concat!(
+                "rust\n// rustc main.rs -o main\n// ./main\n",
+                "// Emit the requested text followed by a newline.\n",
+                "fn main() {\n    println!(\"{}\", \"Three {plums} $4\");\n}\n"
+            ),
         ),
     ] {
         let response = solver.solve(&format!(

@@ -320,6 +320,7 @@ jobs:
         timeout-minutes: 3
         env:
           PORT: 8780
+          ARTIFACT_DIR: /tmp/formal-ai-agent-evidence-report
         run: experiments/issue_714_agentic_mode/run_report_e2e.sh
       - name: "Run agent CLI E2E — research, report, recall, and learn (issue #687)"
         if: ${{ matrix.part == 'scenarios' && (inputs.full-replay) && steps.ledger.outputs.already-green != 'true' }}

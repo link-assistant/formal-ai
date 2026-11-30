@@ -3,6 +3,8 @@
 mod coding_discovery {
     mod composition;
     mod composition_search;
+    mod fragment_catalog;
+    mod structural_composition;
 }
 
 // Preserve the existing planner and transport fixtures in the hosted coding lane.

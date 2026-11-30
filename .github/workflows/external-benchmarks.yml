@@ -52,6 +52,11 @@ on:
         required: false
         type: string
         default: ''
+      repository_trace:
+        description: 'Retain the per-case repository protocol traces for SWE-bench Lite'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -68,6 +73,9 @@ jobs:
   ratchet:
     if: github.ref == 'refs/heads/main' && !inputs.ledger-pull-request && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     name: Verify current ledger on main
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-main-ledger-ratchet-${{ github.run_id }}-${{ github.run_attempt }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -151,6 +159,9 @@ jobs:
   external-benchmarks:
     name: Run upstream suites
     if: github.ref == 'refs/heads/main' && !inputs.shard_size && !inputs.ledger-pull-request && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-upstream-suites-${{ github.run_id }}-${{ github.run_attempt }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
@@ -185,6 +196,8 @@ jobs:
 
       - name: Run the bounded upstream slice
         env:
+          # A cached binary can have a different compile-time checkout path.
+          FORMAL_AI_DATA_DIR: ${{ github.workspace }}/data/seed
           BENCHMARK_SLICE: ${{ inputs.slice || '20' }}
           SWE_BENCH_SLICE: ${{ inputs.swebench_slice || '23' }}
           BENCHMARK_SUITE: ${{ inputs.suite || 'all' }}
@@ -251,6 +264,14 @@ jobs:
           path: |
             ci-logs/external-benchmarks.log
             target/formal-ai-benchmarks/learning/*.lino
+          if-no-files-found: warn
+
+      - name: Upload repository protocol traces
+        if: always() && inputs.repository_trace && (inputs.suite == 'all' || inputs.suite == 'swebench_lite')
+        uses: actions/upload-artifact@v7
+        with:
+          name: external-benchmark-repository-traces
+          path: target/formal-ai-benchmarks/run/swebench_lite/repository-evidence/*/repository-protocol.lino
           if-no-files-found: warn
 
       - name: Prepare the reviewed ledger proposal
@@ -445,6 +466,7 @@ jobs:
 
       - name: Run the window
         env:
+          FORMAL_AI_DATA_DIR: ${{ github.workspace }}/data/seed
           SUITE: ${{ inputs.suite }}
           OFFSET: ${{ matrix.window.offset }}
           WINDOW: ${{ matrix.window.slice }}
@@ -470,6 +492,14 @@ jobs:
         with:
           name: external-benchmarks-shard-${{ matrix.window.offset }}
           path: ci-logs/shard-*.log
+          if-no-files-found: warn
+
+      - name: Upload repository protocol traces
+        if: always() && inputs.repository_trace && inputs.suite == 'swebench_lite'
+        uses: actions/upload-artifact@v7
+        with:
+          name: external-benchmark-repository-traces-${{ matrix.window.offset }}
+          path: target/formal-ai-benchmarks/run/swebench_lite/repository-evidence/*/repository-protocol.lino
           if-no-files-found: warn
 
   shard-total:

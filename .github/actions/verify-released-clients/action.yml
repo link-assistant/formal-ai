@@ -41,7 +41,10 @@ runs:
         ARTIFACT_DIR: ${{ runner.temp }}/release-client-reports
         RELEASE_BINARY: ${{ inputs.binary }}
       run: |
-        if ! bash "$GITHUB_ACTION_PATH/../../../experiments/issue_1609_client_reports/verify-release.sh" "$GITHUB_WORKSPACE/$RELEASE_BINARY"; then
+        cd "$GITHUB_ACTION_PATH/../../.."
+        # The caller's 12-minute cap also covers tool setup and artifact upload.
+        if ! bash scripts/run-with-budget-warning.sh 540 "Released CLI client verification" \
+          bash experiments/issue_1609_client_reports/verify-release.sh "$GITHUB_WORKSPACE/$RELEASE_BINARY"; then
           find "$ARTIFACT_DIR" -maxdepth 2 -name '*.log' -type f -exec tail -n 12 -- {} +
           exit 1
         fi

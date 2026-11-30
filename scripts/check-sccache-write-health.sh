@@ -35,13 +35,12 @@
 #      nobody else is writing, and report ~0%.
 #
 # Neither the counts nor job finishing order distinguish these hypotheses.
-# The evidence that separates them is the backend's own response, which sccache logs only
-# under debug logging. The shared setup filters the producer by the exact
-# `Error executing cache write:` message so large compiler arguments cannot
-# displace the backend response. That is wired to `FORMAL_AI_CI_VERBOSE`
+# The backend response and startup cache mode can distinguish these causes.
+# The shared setup selects those server messages so large compiler arguments
+# cannot displace the backend response. That is wired to `FORMAL_AI_CI_VERBOSE`
 # repository variable in `.github/actions/setup-sccache/action.yml` and is off by
 # default; set it to `true` and rerun. The EXIT diagnostic below retains a
-# bounded, URL-redacted tail in the hosted job log, including when stats fail.
+# bounded, URL-redacted startup and tail messages, including when stats fail.
 #
 # Until then this script does the one thing that was missing: it makes the
 # counter visible, with a threshold, in the run that produced it.
@@ -74,13 +73,25 @@ source="${1:-}"
 # shellcheck disable=SC2329  # invoked by the EXIT trap, including early exits
 emit_backend_diagnostics() {
   [ "${FORMAL_AI_CI_VERBOSE:-false}" = true ] || return 0
-  local backend_log="${SCCACHE_ERROR_LOG:-}" token
+  local backend_log="${SCCACHE_ERROR_LOG:-}" token bytes
   [ -n "$backend_log" ] && [ -f "$backend_log" ] && [ -r "$backend_log" ] || return 0
+  bytes="$(wc -c < "$backend_log")" || return 0
   token="$(od -An -N16 -tx1 /dev/urandom 2> /dev/null | tr -d '[:space:]')" || return 0
   [[ "$token" =~ ^[0-9a-f]{32}$ ]] || return 0
   printf '::stop-commands::%s\n' "$token" >&2
-  echo '[sccache] opt-in backend log tail (at most 64 KiB / 80 lines; URLs redacted):' >&2
-  tail -c 65536 -- "$backend_log" 2> /dev/null | tail -n 80 |
+  echo '[sccache] opt-in backend startup and recent messages (at most 64 KiB / 80 lines; URLs redacted):' >&2
+  {
+    head -c 16384 -- "$backend_log" 2> /dev/null |
+      sed -nE '/cache storage read check:|storage (init failed for:|write check failed:|check (result:|failed for:))|server has setup with/p' |
+      tail -n 16
+    if ((bytes > 49152)); then
+      # The byte limit can cut through a signed URL. Drop the first record so
+      # redaction never sees just the secret part without the URL prefix.
+      tail -c 49152 -- "$backend_log" 2> /dev/null | sed '1d'
+    else
+      head -c 49152 -- "$backend_log" 2> /dev/null
+    fi | tail -n 64
+  } |
     sed -E 's#https?://[^[:space:]]+#<cache-url-redacted>#g; s/^/[sccache] /' >&2 || true
   printf '::%s::\n' "$token" >&2
   return 0
