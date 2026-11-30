@@ -1,19 +1,19 @@
 {
   "schemaVersion": 3,
-  "collectedAt": "2026-11-30T21:57:42.461Z",
-  "issueNumber": 1677,
-  "prNumber": "1678",
+  "collectedAt": "2026-11-30T21:58:17.097Z",
+  "issueNumber": "1677",
+  "prNumber": 1678,
   "branchName": "issue-1677-e1890ab4ba96",
-  "tool": "agent",
+  "tool": null,
   "sessionId": "ses_dd18a7541ffeyfSLvnipv19px5",
-  "rawCommand": "/home/box/.nvm/versions/node/v26.13.1/bin/node /home/box/.bun/bin/solve https://github.com/link-assistant/formal-ai/issues/1677 --tool agent --model formal-ai --attach-logs --development-log --verbose --attribution formal-ai --no-auto-continue --no-auto-restart-until-mergeable --no-auto-restart-on-uncommitted-changes --log-dir /home/box/logs",
+  "rawCommand": null,
   "developmentLogDirectory": "./dev/log/issues/1677/pulls/1678",
   "caseStudyDirectory": "./docs/case-studies/issue-1677",
   "artifacts": {
     "solveLog": "./dev/log/issues/1677/pulls/1678/sessions/ses_dd18a7541ffeyfSLvnipv19px5/solve.log",
     "solveLogRange": {
       "startByte": 0,
-      "endByte": 1439592
+      "endByte": 1447070
     },
     "sessionFiles": []
   }
