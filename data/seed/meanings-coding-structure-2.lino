@@ -683,6 +683,32 @@ meanings
     lexeme es "de lo contrario"
     bootstrap true
     rediscovery_query "pick one of two values depending on a condition"
+  boolean-positive-return
+    defined-by branch
+    role branch
+    precondition "the positive result is the Boolean truth value"
+    effect "identify the true result of the predicate"
+    unit "not applicable"
+    example "return true when a match exists"
+    grounding "https://docs.python.org/3.12/library/stdtypes.html#truth-value-testing"
+    lexeme en "return true if" "return true when"
+    lexeme ru "верни истину если" "верни true если"
+    lexeme hi "सत्य लौटाएँ यदि" "true लौटाएँ यदि"
+    lexeme zh 返回真 "返回 true 当"
+    lexeme es "devuelve verdadero si" "devuelve true si"
+  boolean-negative-fallback
+    defined-by branch
+    role branch
+    precondition "the alternative result is the Boolean false value"
+    effect "identify the complementary result of the predicate"
+    unit "not applicable"
+    example "otherwise return false"
+    grounding "https://docs.python.org/3.12/library/stdtypes.html#truth-value-testing"
+    lexeme en "otherwise return false" "otherwise false"
+    lexeme ru "иначе верни ложь" "иначе верни false"
+    lexeme hi "अन्यथा असत्य लौटाएँ" "अन्यथा false लौटाएँ"
+    lexeme zh "否则返回假" "否则返回 false"
+    lexeme es "de lo contrario devuelve falso" "de lo contrario devuelve false"
   triangular-prism-volume
     defined-by geometric_measure
     role coding_structure

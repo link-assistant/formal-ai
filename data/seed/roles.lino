@@ -61,6 +61,8 @@ roles
     kind predicate
   brainstorming_request
     kind meaning
+  branch
+    kind meaning
   business-market-qualifier
     kind predicate
   cache-clearing-action

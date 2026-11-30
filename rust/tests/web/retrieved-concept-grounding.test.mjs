@@ -99,3 +99,36 @@ test('structural meaning discovery applies native quantifier and reduction prece
   assert.ok(!ids('at least one of every pair').includes('quantifier_all'));
   assert.ok(!ids('the sum of every integer').includes('quantifier_all'));
 });
+
+test('rotation period absorbs reduction cues in its name', () => {
+  const ids = prompt => structuresFor(normalizePrompt(prompt)).map(structure => structure.id);
+  for (const prompt of [
+    'Return the smallest rotation period.', 'Return the minimum number of rotations.',
+    'smallest rotation period smallest rotation period', 'наименьший период вращения', '最小旋转周期',
+  ]) {
+    assert.ok(ids(prompt).includes('rotation_period'), prompt);
+    assert.ok(!ids(prompt).some(id => id === 'reduce_min' || id === 'reduce_count'), prompt);
+  }
+  for (const [prompt, reduction] of [
+    ['return the smallest rotation period and the smallest item', 'reduce_min'],
+    ['最小旋转周期和数组最小的项', 'reduce_min'],
+    ['return the minimum number of rotations and count the matching items', 'reduce_count'],
+  ]) assert.ok(ids(prompt).includes(reduction), prompt);
+});
+
+test('boolean fallback removes only a redundant branch', () => {
+  const hasBranch = prompt => structuresFor(normalizePrompt(prompt))
+    .some(structure => structure.id === 'conditional_expression');
+  for (const prompt of [
+    'Return True when any item matches; otherwise return False.',
+    'Верни истину, если есть совпадение, иначе верни ложь.',
+    'सत्य लौटाएँ यदि कोई परिणाम मिले, अन्यथा असत्य लौटाएँ।',
+    '有匹配项时，返回真；否则返回假。',
+    'Devuelve verdadero si hay una coincidencia, de lo contrario devuelve falso.',
+  ]) assert.equal(hasBranch(prompt), false, prompt);
+  for (const prompt of [
+    'Return true when any item matches; otherwise return 3.',
+    'Return false when any item matches; otherwise return true.',
+    'Return true when any item matches; otherwise raise an error; otherwise return false.',
+  ]) assert.equal(hasBranch(prompt), true, prompt);
+});

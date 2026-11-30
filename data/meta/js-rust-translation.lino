@@ -18,7 +18,7 @@ js_rust_translation
   translated_items 347
   workaround_items 37
   inferred_signatures 3
-  carried_items 2669
+  carried_items 2671
   translated_modules 116
   fully_translated_modules 1
   refused_modules 49
@@ -66,7 +66,7 @@ module js/agentic/crate/formalization_concepts.mjs translated 0 workaround 0 inf
 module js/agentic/crate/formalization_grammar.mjs translated 1 workaround 0 inferred 0 carried 6
 module js/agentic/crate/formalization_needs.mjs translated 1 workaround 0 inferred 0 carried 10
 module js/agentic/crate/formalization_segment.mjs translated 1 workaround 0 inferred 0 carried 18
-module js/agentic/crate/formalization_structures.mjs translated 0 workaround 0 inferred 0 carried 10
+module js/agentic/crate/formalization_structures.mjs translated 0 workaround 0 inferred 0 carried 12
 module js/agentic/crate/google_trends_feed.mjs translated 2 workaround 0 inferred 0 carried 8
 module js/agentic/crate/history_context.mjs translated 5 workaround 0 inferred 0 carried 18
 module js/agentic/crate/history_github.mjs translated 1 workaround 0 inferred 0 carried 17
@@ -204,12 +204,12 @@ refusal "regular expression" 72
 refusal "method call .find()" 64
 refusal "method call .filter()" 62
 refusal "method call .split()" 62
-refusal "method call .map()" 60
+refusal "method call .map()" 61
 refusal "method call .some()" 52
 refusal "method call .slice()" 48
 refusal "Array.from" 47
 refusal "method call .push()" 38
-refusal "optional chaining" 36
+refusal "optional chaining" 37
 refusal "method call .indexOf()" 34
 refusal "field access" 32
 refusal "nullish coalescing" 31

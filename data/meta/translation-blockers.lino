@@ -11,13 +11,13 @@
 # `unlock` rows are the greedy order: lifting the constructs down to a row
 # together leaves `cumulative` items with nothing refused by this scan.
 translation_blockers
-  carried_items 2669
+  carried_items 2671
   scanned_clear 15
   blockers_per_item 0 15
   blockers_per_item 1 842
   blockers_per_item 2 265
-  blockers_per_item 3 308
-  blockers_per_item 4 226
+  blockers_per_item 3 309
+  blockers_per_item 4 227
   blockers_per_item 5 215
   blockers_per_item 6 153
   blockers_per_item 7 120
@@ -26,10 +26,10 @@ translation_blockers
   blockers_per_item 10 71
   blockers_per_item 11 49
   blockers_per_item 12 40
-  blockers_per_item 13 26
+  blockers_per_item 13 25
   blockers_per_item 14 33
   blockers_per_item 15 22
-  blockers_per_item 16 18
+  blockers_per_item 16 19
   blockers_per_item 17 14
   blockers_per_item 18 9
   blockers_per_item 19 9
@@ -48,17 +48,17 @@ translation_blockers
   blockers_per_item 35 1
   blockers_per_item 41 1
   blockers_per_item 43 1
-construct "field access" items 993 only 26
+construct "field access" items 994 only 26
 construct "call of a sibling function" items 991 only 39
-construct "call of an imported function" items 718 only 19
+construct "call of an imported function" items 719 only 19
 construct "null" items 636 only 5
 construct "object without a $ tag" items 600 only 27
-construct "arrow function" items 396 only 2
+construct "arrow function" items 398 only 2
 construct "import of names its module carries" items 364 only 364
-construct "method call .map()" items 324 only 0
+construct "method call .map()" items 325 only 0
 construct "method call .push()" items 317 only 4
-construct "method call .slice()" items 304 only 7
-construct "method call .filter()" items 286 only 0
+construct "method call .slice()" items 305 only 7
+construct "method call .filter()" items 287 only 0
 construct "arrow callback of .map()" items 278 only 0
 construct "regular expression" items 267 only 39
 construct "JSDoc type {…}" items 260 only 5
@@ -70,8 +70,8 @@ construct "import from outside the module directory" items 205 only 205
 construct "method call .some()" items 199 only 0
 construct "arrow callback of .some()" items 191 only 0
 construct "undefined" items 184 only 0
-construct "arrow callback of .find()" items 175 only 0
-construct "method call .find()" items 169 only 0
+construct "arrow callback of .find()" items 176 only 0
+construct "method call .find()" items 170 only 0
 construct "method call .split()" items 166 only 0
 construct "destructuring" items 149 only 0
 construct "assignment of a field or element" items 145 only 0
@@ -130,13 +130,13 @@ construct "in operator" items 12 only 0
 construct "arrow callback of .from()" items 11 only 0
 construct "method call .lastIndexOf()" items 11 only 0
 construct "method call .padStart()" items 11 only 0
+construct "method call .replaceAll()" items 10 only 0
 construct "method call .reverse()" items 10 only 0
 construct "method call .values()" items 10 only 0
 construct "new DispatchError" items 10 only 1
 construct "instanceof operator" items 9 only 0
 construct "method call .emit()" items 9 only 0
 construct "method call .match()" items 9 only 0
-construct "method call .replaceAll()" items 9 only 0
 construct "String.fromCodePoint" items 8 only 0
 construct "arrow callback of .replace()" items 8 only 0
 construct "method call .at()" items 8 only 0

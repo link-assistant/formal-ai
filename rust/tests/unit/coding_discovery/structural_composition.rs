@@ -115,6 +115,77 @@ fn rotation_period_remains_discoverable_in_all_supported_prose_languages() {
 }
 
 #[test]
+fn rotation_period_absorbs_reduction_cues_in_its_name() {
+    for phrase in [
+        "return the smallest rotation period",
+        "return the minimum number of rotations",
+        "smallest rotation period smallest rotation period",
+        "наименьший период вращения",
+        "最小旋转周期",
+    ] {
+        let structures = structures_for(phrase);
+        assert!(
+            structures.iter().any(|item| item.id == "rotation_period"),
+            "{phrase}"
+        );
+        assert!(
+            !structures
+                .iter()
+                .any(|item| matches!(item.id.as_str(), "reduce_min" | "reduce_count")),
+            "{phrase}"
+        );
+    }
+    for (phrase, reduction) in [
+        (
+            "return the smallest rotation period and the smallest item",
+            "reduce_min",
+        ),
+        ("最小旋转周期和数组最小的项", "reduce_min"),
+        (
+            "return the minimum number of rotations and count the matching items",
+            "reduce_count",
+        ),
+    ] {
+        assert!(
+            structures_for(phrase)
+                .iter()
+                .any(|item| item.id == reduction),
+            "{phrase}"
+        );
+    }
+}
+
+#[test]
+fn boolean_fallback_removes_only_a_redundant_branch() {
+    for phrase in [
+        "return true when any item matches otherwise return false",
+        "верни истину если есть совпадение иначе верни ложь",
+        "सत्य लौटाएँ यदि कोई परिणाम मिले अन्यथा असत्य लौटाएँ",
+        "有匹配项时 返回真 否则返回假",
+        "devuelve verdadero si hay una coincidencia de lo contrario devuelve falso",
+    ] {
+        assert!(
+            !structures_for(phrase)
+                .iter()
+                .any(|structure| structure.id == "conditional_expression"),
+            "{phrase}"
+        );
+    }
+    for phrase in [
+        "return true when any item matches otherwise return 3",
+        "return false when any item matches otherwise return true",
+        "return true when any item matches otherwise raise an error otherwise return false",
+    ] {
+        assert!(
+            structures_for(phrase)
+                .iter()
+                .any(|structure| structure.id == "conditional_expression"),
+            "{phrase}"
+        );
+    }
+}
+
+#[test]
 fn held_out_arithmetic_scan_and_geometry_schemas_execute() {
     selected(
         &["arithmetic_fractional_part"],
@@ -398,8 +469,13 @@ fn held_out_filter_predicate_and_string_window_schemas_execute() {
         "Remove the first and last occurrence of the symbol.",
         &[(&["'abracadabra'", "'a'"], "'bracadabr'")],
     );
+    let rotation = structures_for("return the smallest rotation period");
+    let rotation_ids: Vec<_> = rotation
+        .iter()
+        .map(|structure| structure.id.as_str())
+        .collect();
     selected(
-        &["rotation_period"],
+        &rotation_ids,
         "cyclic_repeat_span",
         &["text"],
         "Return the smallest rotation period.",
