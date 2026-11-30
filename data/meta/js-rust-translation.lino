@@ -14,14 +14,14 @@
 js_rust_translation
   upstream link-foundation/meta-language
   commit eb0574d5528babd3b4aadece81590d8e2230b99b
-  modules 165
+  modules 166
   translated_items 347
   workaround_items 37
   inferred_signatures 3
-  carried_items 2672
+  carried_items 2679
   translated_modules 116
   fully_translated_modules 1
-  refused_modules 49
+  refused_modules 50
 workaround array-push items 2
 workaround callback-loops items 1
 workaround import-pruning items 12
@@ -116,6 +116,7 @@ module js/agentic/crate/protocol_recording.mjs translated 0 workaround 0 inferre
 module js/agentic/crate/protocol_responses.mjs translated 5 workaround 0 inferred 0 carried 24
 module js/agentic/crate/protocol_responses_apply_patch.mjs translated 3 workaround 0 inferred 0 carried 3
 module js/agentic/crate/quoted_segments.mjs translated 1 workaround 0 inferred 0 carried 9
+module js/agentic/crate/readable_url.mjs translated 0 workaround 0 inferred 0 carried 7
 module js/agentic/crate/rebuild_plan.mjs translated 0 workaround 0 inferred 0 carried 12
 module js/agentic/crate/recursive_execution.mjs translated 1 workaround 0 inferred 0 carried 13
 module js/agentic/crate/relative_meta_logic.mjs translated 2 workaround 0 inferred 0 carried 21
@@ -199,11 +200,11 @@ refusal "arrow function" 143
 refusal "type: unknown name (a sibling item or an import)" 124
 refusal "function value …" 114
 refusal "object without a $ tag" 102
-refusal "new expression" 100
-refusal "regular expression" 72
+refusal "new expression" 101
+refusal "regular expression" 73
 refusal "method call .find()" 64
+refusal "method call .split()" 63
 refusal "method call .filter()" 62
-refusal "method call .split()" 62
 refusal "method call .map()" 61
 refusal "method call .some()" 52
 refusal "method call .slice()" 48
@@ -213,9 +214,9 @@ refusal "optional chaining" 37
 refusal "method call .indexOf()" 34
 refusal "field access" 32
 refusal "nullish coalescing" 31
-refusal "method call .replace()" 28
+refusal "method call .replace()" 30
 refusal "export …" 23
-refusal "syntax: malformed number" 22
+refusal "syntax: malformed number" 23
 refusal "method call .every()" 19
 refusal "try statement" 19
 refusal "case test" 18
@@ -229,10 +230,10 @@ refusal "namespace property …" 12
 refusal "method call .codePointAt()" 11
 refusal "object spread" 11
 refusal "method call .reduce()" 10
+refusal "syntax: unterminated string literal" 10
 refusal "array destructuring" 9
 refusal "assignment" 9
 refusal "destructured parameter" 9
-refusal "syntax: unterminated string literal" 9
 refusal "Array.isArray" 6
 refusal "Object.keys" 5
 refusal "method call .has()" 5

@@ -26,6 +26,8 @@ export function wikiHowArticleCapture(canonical) {
   return `<link rel="canonical" href="${canonical}"><ol><li>Unrelated page navigation must not become a step.</li></ol>${body}`;
 }
 
+// Issue #1668: the answer prints the source the way a reader types it —
+// decoded, not percent-escaped — and the licence URL without a trailing slash.
 export function everydayMethodReply(source) {
   return `## Как какать
 
@@ -33,5 +35,5 @@ export function everydayMethodReply(source) {
 2. Сядьте удобно и поставьте ноги на невысокую устойчивую подставку.
 
 ### Источники
-- wikihow → ${source} (CC BY-NC-SA 3.0: https://creativecommons.org/licenses/by-nc-sa/3.0/)`;
+- wikihow → ${decodeURI(source)} (CC BY-NC-SA 3.0: https://creativecommons.org/licenses/by-nc-sa/3.0)`;
 }

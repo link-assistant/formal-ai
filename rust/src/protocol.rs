@@ -33,7 +33,7 @@ pub use content::{
 };
 mod cnl;
 mod output;
-pub(crate) mod readable_url;
+pub mod readable_url;
 mod recording;
 mod request_context;
 mod responses_input;

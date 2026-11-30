@@ -278,7 +278,10 @@ fn append_citations<'a>(
         let url = crate::seed::source_record(&step.source_id)
             .and_then(|record| record.article_url(&step.source_url))
             .unwrap_or_else(|| step.source_url.clone());
-        let citation = chrome(
+        // Readers see the decoded article address and the licence deed
+        // without its trailing slash (issue #1668), whichever surface prints
+        // the guide.
+        let citation = crate::protocol::readable_url::readable_urls(&chrome(
             "how_to_guide_citation",
             language,
             &[
@@ -287,7 +290,7 @@ fn append_citations<'a>(
                 ("license", &step.license_name),
                 ("license_url", &step.license_url),
             ],
-        );
+        ));
         if !lines.contains(&citation) {
             lines.push(citation);
         }
@@ -326,7 +329,8 @@ fn word_character(character: char) -> bool {
 /// has its punctuation folded to spaces, so a heading built from it read
 /// "Как пользоваться obs для записи…" (issue #1668). This finds the task's
 /// words, in order, among the prompt's own words and returns that stretch of
-/// the prompt, so "OBS" and "Wi-Fi" keep their spelling. A task that does not
+/// the prompt, so "OBS" and "Wi-Fi" keep their spelling; any other mark between
+/// two task words folds to a space. A task that does not
 /// appear word for word (a spelling correction or an expanded contraction)
 /// is returned unchanged.
 #[must_use]
@@ -356,6 +360,27 @@ pub fn task_in_prompt_casing(prompt: &str, task: &str) -> String {
         })
         .map_or_else(
             || task.to_owned(),
-            |first| prompt[words[first].0..words[first + wanted.len() - 1].1].to_owned(),
+            |first| {
+                let matched = &words[first..first + wanted.len()];
+                let mut text = String::from(&prompt[matched[0].0..matched[0].1]);
+                for pair in matched.windows(2) {
+                    let gap = &prompt[pair[0].1..pair[1].0];
+                    text.push_str(if gap.chars().all(task_gap_character) {
+                        gap
+                    } else {
+                        " "
+                    });
+                    text.push_str(&prompt[pair[1].0..pair[1].1]);
+                }
+                text
+            },
         )
+}
+
+/// A character the prompt may keep between two task words: spacing and the
+/// joiners of one written word ("Wi-Fi", "don't", "Node.js", "TCP/IP").
+/// Anything else, such as a template brace in "how to {task} it {k}", folds
+/// to one space, as the normalized task did (issue #918).
+fn task_gap_character(character: char) -> bool {
+    character.is_whitespace() || matches!(character, '-' | '\'' | '\u{2019}' | '.' | '/')
 }

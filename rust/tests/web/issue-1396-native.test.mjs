@@ -576,7 +576,7 @@ async function assertProceduralAgentRouting(url, signal) {
   const guide = exact.flatMap(item => item.content || []).map(part => part.text || "").join("\n");
   assert.match(guide, /## Как какать/u);
   assert.match(guide, /1\. Не откладывайте/u);
-  assert.ok(guide.includes(RUSSIAN_ARTICLE), guide);
+  assert.ok(guide.includes(decodeURI(RUSSIAN_ARTICLE)), guide);
   assert.ok(!exact.some(item => item.type === "web_search_call"), JSON.stringify(exact));
   const general = await ask("How to make pancakes?");
   assert.ok(general.some(item => item.content?.some(part => /make pancakes/iu.test(part.text))), JSON.stringify(general));

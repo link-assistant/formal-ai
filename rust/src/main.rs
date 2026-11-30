@@ -171,7 +171,8 @@ enum Command {
     /// Build the issue-report document every Formal AI surface files (#839).
     Report(ReportArgs),
     /// Serve the API with request metadata by default.
-    /// Set FORMAL_AI_DIALOG_LOG_DIR to opt in to full dialog capture.
+    /// Agentic CLI sessions are captured in full to ~/.formal-ai/dialog-logs;
+    /// set FORMAL_AI_DIALOG_LOG_DIR to capture every dialog.
     /// Structured diagnostics default to debug level in ~/.formal-ai/logs.
     Serve(ServeArgs),
     /// Use the same binary as a WebSocket or WebRTC OpenAI-compatible client.

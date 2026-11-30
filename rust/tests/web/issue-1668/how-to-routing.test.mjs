@@ -68,6 +68,8 @@ test('worker guides use the verified link and keep the task in the prompt casing
   assert.equal(casing(HOW_TO[0], 'пользоваться obs'), 'пользоваться OBS');
   assert.equal(casing('How to use OBS Studio?', 'use obs studio'), 'use OBS Studio');
   assert.equal(casing('unrelated', 'use obs'), 'use obs');
+  assert.equal(casing('how to {task} it {k}', 'task it k'), 'task it k');
+  assert.equal(casing('How to set up Wi-Fi on Node.js', 'set up wi fi on node js'), 'set up Wi-Fi on Node.js');
 });
 
 test('worker answers that carry an output projection still print readable links', () => {

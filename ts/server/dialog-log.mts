@@ -21,7 +21,7 @@ import { isAutoModeClassifierBody } from './auto-mode-classifier.mjs';
 import { encodeDialogRecord } from './dialog-codec.mjs';
 import { makeRedactor, redactedBody, setDialogDiagnosticTap } from './structured-log.mjs';
 
-import { configuredDialogLogDirectory, turnsInExchange } from './conversations.mjs';
+import { configuredDialogLogDirectory, sessionDialogLogDirectory, turnsInExchange } from './conversations.mjs';
 import { summarizeProxyExchange } from './dialog-log-summary.mjs';
 import { stableId } from './ids.mjs';
 import { sortedKeys, toCompactJson } from './json.mjs';
@@ -243,9 +243,10 @@ export function writeDialogExchange(directory, method, requestPath, headers, req
 export function recordApiExchangeIfEnabled(request, response, authorized, env = process.env, logger = null) {
   try {
     if (!authorized || logger?.level === 'silent') return;
-    const directory = configuredDialogLogDirectory(env);
-    if (!directory || String(request.path).split('?')[0].includes('/conversations/')) return;
     let requestIdentifier = requestSessionIdentifier(request.headers, request.path, request.body);
+    // Mirrors rust/src/dialog_log.rs `capture_directory`: an agentic CLI session is captured by default (#1668).
+    const directory = configuredDialogLogDirectory(env) ?? (requestIdentifier === null ? null : sessionDialogLogDirectory(env));
+    if (!directory || String(request.path).split('?')[0].includes('/conversations/')) return;
     {
       const redact=makeRedactor(env,{preserveJsonNumbers:true});
       // Scrubbing credentials can change a header name such as the dialog ID header.

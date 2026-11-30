@@ -48,6 +48,16 @@ export function configuredDialogLogDirectory(env = process.env) {
   return env[DIALOG_LOG_DIRECTORY_ENV] || null;
 }
 
+/**
+ * Agentic CLI sessions are captured by default into the retained directory
+ * (issue #1668); a silent or ephemeral server captures nothing. Mirrors the
+ * session branch of rust/src/dialog_log.rs `capture_directory`.
+ */
+export function sessionDialogLogDirectory(env = process.env) {
+  if (parseBoolEnv(env.FORMAL_AI_SILENT) || parseBoolEnv(env.FORMAL_AI_EPHEMERAL)) return null;
+  return retainedDialogLogDirectory(env);
+}
+
 /** Locate existing captures without enabling new diagnostic writes. */
 export function retainedDialogLogDirectory(env = process.env) {
   const explicit = env[DIALOG_LOG_DIRECTORY_ENV];

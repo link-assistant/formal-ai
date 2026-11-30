@@ -679,15 +679,15 @@ function howToGuideChrome(intent, language, values) {
 
 /** Render the conversational or diagnostic guide using the same seeded wording as Rust. */
 function howToGuideMarkdown(guide, language, diagnostics = true) {
-  const say = (intent, values) => howToGuideChrome(intent, language, values || {});
-  const heading = say("how_to_guide_heading", { task: guide.task });
+  const say = (intent, values) => howToGuideChrome(intent, language, values || {}), heading = say("how_to_guide_heading", { task: guide.task });
   const primary = diagnostics ? null : howToSourceRegistry().filter(record => record.howToRole === "primary")
     .map(record => guide.steps.filter(step => step.sourceId === record.id))
     .find(steps => steps.length >= HOW_TO_MIN_ACCEPTED_STEPS);
   const steps = primary || guide.steps;
-  const citations = new Set(steps.map(step => say("how_to_guide_citation", {
+  const { readableUrls } = crateModule("crate/readable_url.mjs"); // Issue #1668: readable links, like Rust `append_citations`.
+  const citations = new Set(steps.map(step => readableUrls(say("how_to_guide_citation", {
     source: step.sourceId, url: sourceWalkArticleUrl(howToSourceRegistry().find((record) => record.id === step.sourceId), step.sourceUrl), license: step.licenseName, license_url: step.licenseUrl,
-  })));
+  }))));
   const sources = [say("how_to_guide_sources_heading")];
   if (!diagnostics) return [heading, steps.map((step, index) => `${index + 1}. ${step.text}`).join("\n"),
     [...sources, ...citations].join("\n")].join("\n\n");
@@ -720,10 +720,8 @@ function taskInPromptCasing(prompt, task) {
   const wanted = String(task || "").split(/\s+/u).filter(Boolean);
   const words = [...source.matchAll(/[\p{L}\p{N}\p{M}]+/gu)];
   for (let first = 0; wanted.length > 0 && first + wanted.length <= words.length; first += 1) {
-    if (wanted.every((word, offset) => words[first + offset][0].toLowerCase() === word)) {
-      const last = words[first + wanted.length - 1];
-      return source.slice(words[first].index, last.index + last[0].length);
-    }
+    if (wanted.every((word, offset) => words[first + offset][0].toLowerCase() === word)) return words.slice(first, first + wanted.length) // other marks fold to a space (#918)
+      .map((word, offset, matched) => (offset === 0 ? "" : (gap => /^[\s\-'’./]*$/u.test(gap) ? gap : " ")(source.slice(matched[offset - 1].index + matched[offset - 1][0].length, word.index))) + word[0]).join("");
   }
   return task;
 }

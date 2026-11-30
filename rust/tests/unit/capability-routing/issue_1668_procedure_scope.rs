@@ -141,4 +141,14 @@ fn a_guide_task_keeps_the_prompt_spelling_in_every_language() {
         "make tea"
     );
     assert_eq!(task_in_prompt_casing("", "make tea"), "make tea");
+    // Word joiners stay; any other mark between task words folds to a space,
+    // so a template brace is never echoed back (issue #918).
+    assert_eq!(
+        task_in_prompt_casing("how to {task} it {k}", "task it k"),
+        "task it k"
+    );
+    assert_eq!(
+        task_in_prompt_casing("How to set up Wi-Fi on Node.js", "set up wi fi on node js"),
+        "set up Wi-Fi on Node.js"
+    );
 }
