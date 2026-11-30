@@ -3,7 +3,7 @@
   "sources": [
     {"path":"rust/src/main.rs","sha256":"3a7a018af5a1d8e056fd29df80e2b3c4d01f870120102e0481c9f4e34b149074"},
     {"path":"js/server/main.mjs","sha256":"231b1356d6b71533338cc8c3b5843151fcf96b78a77e749ae5f71e1b74254b7c"},
-    {"path":"js/agentic/orchestration_cli.mjs","sha256":"bd3402be318df376589d54316a48ac5f6ba614560f47aeb24e07bd8be3b0021d"},
+    {"path":"js/agentic/orchestration_cli.mjs","sha256":"9780182114cf5d7c972e9d4aa53d29ef709de8441a3bfc4ac50a9bb53cb4a3dc"},
     {"path":"js/provenance/cli.mjs","sha256":"5f2385788ba008835e62021647b0d70355093db1819546b7d7d9cc82d91c56da"},
     {"path":"js/server/memory-upgrade.mjs","sha256":"00cc20c38809f7e81b7c4642855edd3b9896ceeacc49acad79fb60cbbe01aa3a"},
     {"path":"data/meta/server-routes.lino","sha256":"16ffc0a63bb0b64473533f86dfae41bc0a92c24d5d1050bfc563af72e6c93863"},

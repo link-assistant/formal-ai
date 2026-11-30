@@ -107,11 +107,45 @@ fn prefixed_shell_command(prompt: &str, vocab: &TerminalCommandVocabulary) -> Op
         .filter(|prefix| prefix_boundary(&lower, prefix))
         .max_by_key(|prefix| prefix.chars().count())?;
     let remainder = command_span(prompt.get(prefix.len()..)?.trim_start())?;
+    let remainder = without_prose_clause(remainder, vocab);
     let remainder = trim_command_sentence_end(strip_balanced_outer_quotes(remainder));
     if let Some(named) = command_named_in_prose(remainder, vocab) {
         return Some(named);
     }
     (!remainder.is_empty() && !reads_as_prose(remainder, vocab)).then(|| remainder.to_owned())
+}
+
+/// The command before a seeded clause joiner that opens a prose clause.
+///
+/// `Run node --test probe.test.mjs and tell me whether it passes` ran the
+/// whole line, prose included (issue #1668). An unquoted command ends at a
+/// joiner (`and`, `then`) followed by at least two prose words, the measure
+/// [`reads_as_prose`] applies to a whole remainder. A command with quotes or
+/// shell operators is left to the shell, which owns that syntax.
+fn without_prose_clause<'a>(remainder: &'a str, vocab: &TerminalCommandVocabulary) -> &'a str {
+    if remainder.contains(|character| SHELL_QUOTING_AND_METACHARACTERS.contains(&character)) {
+        return remainder;
+    }
+    let words: Vec<(usize, &str)> = remainder
+        .split_whitespace()
+        .map(|word| (word.as_ptr() as usize - remainder.as_ptr() as usize, word))
+        .collect();
+    words
+        .iter()
+        .enumerate()
+        .skip(1)
+        .find(|(index, (_, word))| {
+            vocab
+                .clause_joiners
+                .iter()
+                .any(|joiner| joiner == &word.to_lowercase())
+                && words[index + 1..]
+                    .iter()
+                    .filter(|(_, later)| is_prose_word(later))
+                    .count()
+                    >= 2
+        })
+        .map_or(remainder, |(_, (start, _))| remainder[..*start].trim_end())
 }
 
 /// The sentence's full stop and the quotes it wrapped around the command,

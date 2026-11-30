@@ -187,6 +187,25 @@ terminal_commands
       word pasó
       word por
       word favor
+  # Issue #1668: a joiner followed by a prose clause ends an unquoted command:
+  # `Run node --test probe.test.mjs and tell me whether it passes` runs
+  # `node --test probe.test.mjs`, not the request's prose as arguments.
+  clause-joiners
+    language en
+      word and
+      word then
+    language ru
+      word и
+      word затем
+      word потом
+    language hi
+      word और
+      word फिर
+    language zh
+      word 然后
+    language es
+      word y
+      word luego
   bare_shell_tokens
     token git
     token bash
