@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 
 use crate::dialog_conversation::{
-    append_with_overlap, load_conversation_records, transcript_from_records, turns_in_exchange,
+    load_conversation_records, transcript_from_chunks, transcript_from_records, turns_in_exchange,
 };
 use crate::dialog_log::DialogExchangeLog;
 use crate::memory_sync::SyncStore;
@@ -254,15 +254,10 @@ fn config(key: &str) -> String {
 }
 
 fn assemble_transcript(exchanges: &[DialogExchangeLog]) -> Vec<Value> {
-    let mut transcript = Vec::new();
-    for record in exchanges {
-        append_with_overlap(
-            &mut transcript,
-            turns_in_exchange(
-                record.exchange.request_body.as_deref(),
-                record.exchange.response_body.as_deref(),
-            ),
-        );
-    }
-    transcript
+    transcript_from_chunks(exchanges.iter().map(|record| {
+        turns_in_exchange(
+            record.exchange.request_body.as_deref(),
+            record.exchange.response_body.as_deref(),
+        )
+    }))
 }

@@ -5,7 +5,7 @@
 // `conversation_context_to_lino`, `learn_from_conversation`),
 // rust/src/dialog_log.rs (`configured_directory`, the `<id>.jsonl` trace),
 // rust/src/dialog_conversation.rs (`<id>.conversation.jsonl` records,
-// `append_with_overlap`, `turns_in_exchange`), rust/src/json_lino.rs
+// `append_with_overlap`, `transcript_from_chunks`, `turns_in_exchange`), rust/src/json_lino.rs
 // (`json_to_lino`) and rust/src/self_improvement.rs
 // (`learn_from_reported_conversation`, ported in ./self-improvement.mjs).
 
@@ -150,18 +150,73 @@ function jsonEqual(left, right) {
     && keys.every((key) => Object.prototype.hasOwnProperty.call(right, key) && jsonEqual(left[key], right[key]));
 }
 
+/** `CONFIGURATION_ROLES`. */
+export const CONFIGURATION_ROLES = Object.freeze(['system', 'developer']);
+/** `ECHOED_FIELDS`. */
+const ECHOED_FIELDS = Object.freeze(['reasoning_content', 'reasoning', 'reasoning_details', 'thinking']);
+
+/** `plain_content`. */
+function plainContent(content) {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return null;
+  const texts = content.map((part) => (part && typeof part === 'object' && typeof part.text === 'string' ? part.text : null));
+  return texts.every((text) => text !== null) ? texts.join('') : null;
+}
+
+/** `turn_signature`. */
+function turnSignature(message) {
+  if (!isObjectValue(message)) return message;
+  const signature = { ...message };
+  for (const field of ECHOED_FIELDS) delete signature[field];
+  const text = Object.prototype.hasOwnProperty.call(signature, 'content') ? plainContent(signature.content) : null;
+  if (text !== null) signature.content = text;
+  return signature;
+}
+
+/** `same_turn`. */
+export function sameTurn(left, right) {
+  return jsonEqual(left, right) || jsonEqual(turnSignature(left), turnSignature(right));
+}
+
 /** `append_with_overlap`. */
-function appendWithOverlap(transcript, incoming) {
+export function appendWithOverlap(transcript, incoming) {
   const limit = Math.min(transcript.length, incoming.length);
   let overlap = 0;
   for (let size = limit; size >= 1; size -= 1) {
     const tail = transcript.slice(transcript.length - size);
-    if (tail.every((item, index) => jsonEqual(item, incoming[index]))) {
+    if (tail.every((item, index) => sameTurn(item, incoming[index]))) {
       overlap = size;
       break;
     }
   }
   transcript.push(...incoming.slice(overlap));
+}
+
+/** `thread_key`. */
+export function threadKey(messages) {
+  const first = messages[0];
+  const role = isObjectValue(first) && typeof first.role === 'string' ? first.role.toLowerCase() : null;
+  if (role === null || !CONFIGURATION_ROLES.includes(role)) return null;
+  const text = plainContent(first.content === undefined ? null : first.content);
+  if (text === null) return null;
+  return text.split('\n').map((line) => line.trim()).find((line) => line !== '') || '';
+}
+
+/** `transcript_from_chunks`. */
+export function transcriptFromChunks(chunks) {
+  const threads = [];
+  let current = 0;
+  for (const chunk of chunks) {
+    const key = threadKey(chunk);
+    let index = key === null && threads.length > 0 ? current : threads.findIndex((thread) => thread.key === key);
+    if (index < 0) {
+      threads.push({ key, transcript: [] });
+      index = threads.length - 1;
+    }
+    appendWithOverlap(threads[index].transcript, chunk);
+    current = index;
+  }
+  return threads.flatMap((thread) => thread.transcript);
 }
 
 function parseJson(text) {
@@ -264,15 +319,10 @@ function loadConversationContextFrom(directory, dialogId) {
   if (exchanges.length === 0 && records.length === 0) {
     throw new ConversationError('not_found', serverMessage('conversation_no_exchanges'));
   }
-  const messages = [];
-  let messagesSource;
-  if (records.length === 0) {
-    for (const record of exchanges) appendWithOverlap(messages, turnsInExchange(record.request_body, record.response_body));
-    messagesSource = 'http-proxy-trace';
-  } else {
-    for (const record of records) appendWithOverlap(messages, record.messages.slice());
-    messagesSource = 'conversation-record';
-  }
+  const messages = records.length === 0
+    ? transcriptFromChunks(exchanges.map((record) => turnsInExchange(record.request_body, record.response_body)))
+    : transcriptFromChunks(records.map((record) => record.messages.slice()));
+  const messagesSource = records.length === 0 ? 'http-proxy-trace' : 'conversation-record';
   const first = exchanges.length > 0 ? exchanges[0] : records[0];
   const last = exchanges.length > 0 ? exchanges[exchanges.length - 1] : records[records.length - 1];
   return sortedKeys({

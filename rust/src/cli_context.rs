@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use clap::{Args, Subcommand, ValueEnum};
+use formal_ai::conversation_context::strip_system_reminders;
 use formal_ai::dialog_conversation::append_with_overlap;
 use serde_json::{Value, json};
 
@@ -20,6 +21,9 @@ const VARIABLE_PLACEHOLDER: &str = "{variable}";
 /// Punctuation between the two sides of a both-sources failure. Format, not
 /// prose: each side already carries its own seed-grounded sentence.
 const ERROR_JOIN: &str = "; ";
+const HARNESS_SIDE: &str = ContextSource::Harness.name();
+const SERVER_SIDE: &str = ContextSource::Server.name();
+const USER_ROLE: &str = "user";
 
 /// Session argument resolved from the harness itself rather than typed by hand.
 const LATEST_SESSION: &str = "latest";
@@ -412,8 +416,26 @@ fn merged_context(
     let mut messages = Vec::new();
     let mut harness_document = harness.as_ref().ok().cloned();
     let mut server_document = server.as_ref().ok().cloned();
-    let harness_count = take_messages(harness_document.as_mut(), &mut messages);
+    // Issue #1666: the two sides store the same turns in different shapes —
+    // the harness keeps reasoning parts, the server keeps tool calls and tool
+    // results — so no overlap was found and the reproduction told the dialog
+    // twice. When the server saw every user turn the harness did, its
+    // transcript is the complete one; the harness keeps its own turns.
+    let harness_covered =
+        server_covers_harness(harness_document.as_ref(), server_document.as_ref());
+    let harness_count = if harness_covered {
+        document_messages(harness_document.as_ref()).len()
+    } else {
+        take_messages(harness_document.as_mut(), &mut messages)
+    };
     let server_count = take_messages(server_document.as_mut(), &mut messages);
+    let transcript_sources: Vec<&str> = [
+        (HARNESS_SIDE, harness_count > 0 && !harness_covered),
+        (SERVER_SIDE, server_count > 0),
+    ]
+    .into_iter()
+    .filter_map(|(side, included)| included.then_some(side))
+    .collect();
 
     Ok(json!({
         "metadata": {
@@ -423,6 +445,7 @@ fn merged_context(
             "message_count": messages.len(),
             "harness_message_count": harness_count,
             "server_message_count": server_count,
+            "transcript_sources": transcript_sources,
             "harness_error": harness.as_ref().err().map(ToString::to_string),
             "server_error": server.as_ref().err().map(ToString::to_string),
         },
@@ -430,6 +453,37 @@ fn merged_context(
         "harness": harness_document,
         "server": server_document,
     }))
+}
+
+fn document_messages(document: Option<&Value>) -> &[Value] {
+    document
+        .and_then(|value| value.get("messages"))
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or_default()
+}
+
+/// The text of every user turn, as the person typed it.
+fn user_texts(messages: &[Value]) -> Vec<String> {
+    messages
+        .iter()
+        .filter(|message| {
+            message
+                .get("role")
+                .or_else(|| message.pointer("/data/role"))
+                .and_then(Value::as_str)
+                .is_some_and(|role| role.eq_ignore_ascii_case(USER_ROLE))
+        })
+        .map(|message| strip_system_reminders(&crate::cli_report::message_text(message)))
+        .filter(|text| !text.is_empty())
+        .collect()
+}
+
+/// Whether the server transcript already carries every user turn of the harness.
+fn server_covers_harness(harness: Option<&Value>, server: Option<&Value>) -> bool {
+    let harness_turns = user_texts(document_messages(harness));
+    let server_turns = user_texts(document_messages(server));
+    !harness_turns.is_empty() && harness_turns.iter().all(|text| server_turns.contains(text))
 }
 
 /// Move a sub-document's turns into the merged transcript, overlapping repeats.
