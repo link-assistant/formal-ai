@@ -60,12 +60,13 @@ export function scopedOpenaiPath(requestPath) {
 
 /**
  * Mirrors `opencode_affinity_session`: OpenCode sends a provider whose id does
- * not start with `opencode` its session only as `x-session-affinity` /
- * `X-Session-Id`. The names are generic, so only an OpenCode id (`ses_…`) counts.
+ * not start with `opencode` its session only as `x-session-affinity` and
+ * `X-Session-Id`, always both with the same value. Either name alone is a
+ * generic routing header, so only the matching pair declares a session.
  */
 function opencodeAffinitySession(headers) {
-  return ['x-session-affinity', 'x-session-id'].map((name) => sessionHeader(headers, name))
-    .find((value) => value?.startsWith('ses_')) ?? null;
+  const affinity = sessionHeader(headers, 'x-session-affinity');
+  return affinity !== null && sessionHeader(headers, 'x-session-id') === affinity ? affinity : null;
 }
 
 function requestSessionIdentifier(headers, requestPath, requestBody) {

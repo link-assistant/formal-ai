@@ -69,9 +69,9 @@ fn an_explicit_directory_captures_every_dialog_and_silence_captures_none() {
     }
 }
 
-/// OpenCode 1.18 sends a custom provider its session only as
-/// `x-session-affinity` / `X-Session-Id`; an OpenCode id there is a declared
-/// session, while another client's affinity token stays metadata-only. Twin of
+/// OpenCode 1.18 sends a custom provider its session only as the matching pair
+/// `x-session-affinity` and `X-Session-Id`; that pair is a declared session,
+/// while either generic header alone stays metadata-only. Twin of
 /// rust/tests/web/issue-1668/opencode-session-headers.test.mjs.
 #[test]
 fn opencode_affinity_headers_declare_the_session() {
@@ -86,12 +86,18 @@ fn opencode_affinity_headers_declare_the_session() {
         ],
         || {
             let retained = Some(scratch().join("affinity").join("dialog-logs"));
+            let session = "ses_dd32c6f92ffeP7gJRKub6W19SI";
+            let opencode = [("x-session-affinity", session), ("X-Session-Id", session)];
+            assert_eq!(capture_directory(&opencode, CHAT, BODY), retained);
             for name in ["x-session-affinity", "X-Session-Id"] {
-                let opencode = [(name, "ses_dd32c6f92ffeP7gJRKub6W19SI")];
-                assert_eq!(capture_directory(&opencode, CHAT, BODY), retained, "{name}");
-                let other = [(name, "upstream-proxy-1")];
-                assert_eq!(capture_directory(&other, CHAT, BODY), None, "{name}");
+                assert_eq!(
+                    capture_directory(&[(name, session)], CHAT, BODY),
+                    None,
+                    "{name}"
+                );
             }
+            let mismatched = [("x-session-affinity", "pool-7"), ("X-Session-Id", session)];
+            assert_eq!(capture_directory(&mismatched, CHAT, BODY), None);
         },
     );
 }
