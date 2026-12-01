@@ -556,8 +556,8 @@ true,"nativeBorrowedConstantQualified":true,"sourceSpan":{"start":998,"end":1060
 "formal_ai::conversation_context::DIALOG_LOG_DIRECTORY_ENV","canonicalPath":
 "formal_ai::conversation_context::DIALOG_LOG_DIRECTORY_ENV","kind":"nativeConstant","nativeType":"&str","returnType":
 "string","value":"FORMAL_AI_DIALOG_LOG_DIR","nativeSourceQualified":true,"nativeBorrowedConstantQualified":true,
-"sourceSpan":{"start":456,"end":526},"sourceWitnesses":[{"path":"rust/src/conversation_context.rs","sha256":
-"f0975551a1104b2c472d9020218900473b6c3284cbd3811c5e5ba80a490c4f0a"},{"path":"rust/src/lib.rs","sha256":
+"sourceSpan":{"start":459,"end":529},"sourceWitnesses":[{"path":"rust/src/conversation_context.rs","sha256":
+"18eeeeca8e360288979aa883204b0fe8315083e78aecac5774ed3f1f3f1fa68f"},{"path":"rust/src/lib.rs","sha256":
 "160cc8952e9f01127234d966df03715e5e99325872a7ddf648063e6719f71df1"}],"maintainedMeta":
 "(constant DIALOG-LOG-DIRECTORY-ENV (exported) (type string) (value (string FORMAL_AI_DIALOG_LOG_DIR)))",
 "maintainedJavaScript":"export const DIALOG_LOG_DIRECTORY_ENV = 'FORMAL_AI_DIALOG_LOG_DIR';",
@@ -646,7 +646,7 @@ true,"nativeBorrowedConstantQualified":true,"sourceSpan":{"start":3577,"end":364
 "formal_ai::dialog_conversation::CONVERSATION_LOG_SUFFIX","kind":"nativeConstant","nativeType":"&str","returnType":
 "string","value":".conversation.lino","nativeSourceQualified":true,"nativeBorrowedConstantQualified":true,"sourceSpan":{
 "start":1058,"end":1121},"sourceWitnesses":[{"path":"rust/src/dialog_conversation.rs","sha256":
-"9f79db1066832481dad224b5b7c0434a5ec372c19138d1c94d3bf9a9626ae7e9"},{"path":"rust/src/lib.rs","sha256":
+"cd8f63c923265a8ae3032baa06fc6c324d032a7d875ae6620673a9219ba69f66"},{"path":"rust/src/lib.rs","sha256":
 "160cc8952e9f01127234d966df03715e5e99325872a7ddf648063e6719f71df1"}],"maintainedMeta":
 "(constant CONVERSATION-LOG-SUFFIX (exported) (type string) (value (string .conversation.lino)))","maintainedJavaScript"
 :"export const CONVERSATION_LOG_SUFFIX = '.conversation.lino';","maintainedTranslationSha256":
@@ -760,8 +760,8 @@ true,"sourceSpan":{"start":1705,"end":1772},"sourceWitnesses":[{"path":"rust/src
 "57ee23108431c456e6576adede576aad2ecbe394b765723cba7aef24215d28de"},{"path":
 "formal_ai::how_to_guide::PRIORITY_HOW_TO_SOURCE","canonicalPath":"formal_ai::how_to_guide::PRIORITY_HOW_TO_SOURCE",
 "kind":"nativeConstant","nativeType":"&str","returnType":"string","value":"wikihow","nativeSourceQualified":true,
-"nativeBorrowedConstantQualified":true,"sourceSpan":{"start":11888,"end":11939},"sourceWitnesses":[{"path":
-"rust/src/how_to_guide.rs","sha256":"645b4db9def3e0d19b69da9ad7bd7d97252cb01d3c36b3253d1237bde3849b66"},{"path":
+"nativeBorrowedConstantQualified":true,"sourceSpan":{"start":12358,"end":12409},"sourceWitnesses":[{"path":
+"rust/src/how_to_guide.rs","sha256":"9186983d55fcd85bec9ed305a160d78ec19e94c9d5030c9a961fb6fc3ef48f5e"},{"path":
 "rust/src/lib.rs","sha256":"160cc8952e9f01127234d966df03715e5e99325872a7ddf648063e6719f71df1"}],"maintainedMeta":
 "(constant PRIORITY-HOW-TO-SOURCE (exported) (type string) (value (string wikihow)))","maintainedJavaScript":
 "export const PRIORITY_HOW_TO_SOURCE = 'wikihow';","maintainedTranslationSha256":
@@ -1111,7 +1111,7 @@ true,"nativeBorrowedConstantQualified":true,"sourceSpan":{"start":948,"end":1009
 "formal_ai::thinking::DEFAULT_THINKING_LANGUAGE","canonicalPath":"formal_ai::thinking::DEFAULT_THINKING_LANGUAGE","kind"
 :"nativeConstant","nativeType":"&str","returnType":"string","value":"en","nativeSourceQualified":true,
 "nativeBorrowedConstantQualified":true,"sourceSpan":{"start":1614,"end":1663},"sourceWitnesses":[{"path":
-"rust/src/thinking.rs","sha256":"f201388abe5b9f7198d684a392d823daafc0aa78f78848c6a48316ad4838bd3b"},{"path":
+"rust/src/thinking.rs","sha256":"379367e69d834c39b510d85324b800a74ba8b34ef4c6272ac34537e3cff52a4f"},{"path":
 "rust/src/lib.rs","sha256":"160cc8952e9f01127234d966df03715e5e99325872a7ddf648063e6719f71df1"}],"maintainedMeta":
 "(constant DEFAULT-THINKING-LANGUAGE (exported) (type string) (value (string en)))","maintainedJavaScript":
 "export const DEFAULT_THINKING_LANGUAGE = 'en';","maintainedTranslationSha256":

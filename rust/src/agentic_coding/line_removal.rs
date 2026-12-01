@@ -127,9 +127,19 @@ pub(super) fn removed_declarations(
 }
 
 /// A seeded `function_declaration_keyword`, then `name`, then `(` or `<`
-/// (mirrors `declaresFunction`). The line is read as identifier runs and
-/// single other characters, so `fn name (` and `function name<T>(` both count.
+/// (mirrors `declaresFunction`).
 fn declares_function(line: &str, name: &str, keywords: &[String]) -> bool {
+    function_declarations(line, keywords).contains(&name)
+}
+
+/// The names `line` declares as functions: each identifier after a seeded
+/// `function_declaration_keyword` that is followed by `(` or `<` (mirrors
+/// `functionDeclarations`). The line is read as identifier runs and single
+/// other characters, so `fn name (` and `function name<T>(` both count.
+pub(super) fn function_declarations<'line>(
+    line: &'line str,
+    keywords: &[String],
+) -> Vec<&'line str> {
     let is_identifier =
         |character: char| character.is_ascii_alphanumeric() || "_$".contains(character);
     let mut words: Vec<&str> = Vec::new();
@@ -155,16 +165,24 @@ fn declares_function(line: &str, name: &str, keywords: &[String]) -> bool {
         }
         at
     };
-    words.iter().enumerate().any(|(index, word)| {
+    let mut names = Vec::new();
+    for (index, word) in words.iter().enumerate() {
         if !keywords.iter().any(|keyword| keyword == word) {
-            return false;
+            continue;
         }
         let at = skip_blank(index + 1);
-        if words.get(at) != Some(&name) {
-            return false;
+        let Some(name) = words.get(at) else {
+            continue;
+        };
+        let identifier = name
+            .chars()
+            .next()
+            .is_some_and(|first| first.is_ascii_alphabetic() || "_$".contains(first));
+        if identifier && matches!(words.get(skip_blank(at + 1)), Some(&("(" | "<"))) {
+            names.push(*name);
         }
-        matches!(words.get(skip_blank(at + 1)), Some(&("(" | "<")))
-    })
+    }
+    names
 }
 
 /// The first and last line of the declaration whose header is line `header`,
@@ -172,7 +190,7 @@ fn declares_function(line: &str, name: &str, keywords: &[String]) -> bool {
 /// `declarationSpan`). A braced body ends at the first later line that closes
 /// at the header's indentation; an indented body (a header ending in `:`) at
 /// the last line indented deeper.
-fn declaration_span(lines: &[&str], header: usize) -> Option<(usize, usize)> {
+pub(super) fn declaration_span(lines: &[&str], header: usize) -> Option<(usize, usize)> {
     let indent = |line: &str| line.len() - line.trim_start_matches([' ', '\t']).len();
     let header_line = bare_line(lines[header]);
     let depth = indent(header_line);

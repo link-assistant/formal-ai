@@ -9,9 +9,11 @@ use super::{
     ROLE_ASSISTANT_MECHANISM_INQUIRY, ROLE_CAPABILITY_CONTAINER_SCOPE,
     ROLE_CAPABILITY_CONTENT_ASSIGNMENT, ROLE_CAPABILITY_CONTENT_INTRODUCER,
     ROLE_CAPABILITY_FRESHNESS_LIVE, ROLE_CAPABILITY_PRIOR_TURN_REFERENCE,
-    ROLE_CAPABILITY_SELF_SURFACE_NOUN, ROLE_CAPABILITY_WEB_HOST_SUFFIX, ROLE_CAPABILITY_WEB_SCOPE,
-    ROLE_CAPABILITY_WORKSPACE_SCOPE, ROLE_LOCAL_PATH_SCOPE_CURRENT, ROLE_LOCAL_PATH_SCOPE_DESKTOP,
-    ROLE_LOCAL_PATH_SCOPE_HOME, String, Vec, normalize_prompt, seed,
+    ROLE_CAPABILITY_QUANTITY_INTERROGATIVE, ROLE_CAPABILITY_SELF_SURFACE_NOUN,
+    ROLE_CAPABILITY_WEB_HOST_SUFFIX, ROLE_CAPABILITY_WEB_SCOPE, ROLE_CAPABILITY_WORKSPACE_SCOPE,
+    ROLE_LOCAL_PATH_SCOPE_CURRENT, ROLE_LOCAL_PATH_SCOPE_DESKTOP, ROLE_LOCAL_PATH_SCOPE_HOME,
+    ROLE_PROCEDURAL_INTERROGATIVE, ROLE_PROCEDURAL_REQUEST, ROLE_PROCEDURAL_REQUEST_ELIDED_LEAD,
+    String, Vec, normalize_prompt, seed,
 };
 
 /// Whether any surface of `role` occurs in `prompt`.
@@ -225,15 +227,41 @@ pub(super) fn has_explicit_content(prompt: &str, normalized: &str) -> bool {
 /// directory, the current directory, or the folder/file/path nouns themselves.
 /// A possessive is not consulted, which is the single change that makes
 /// `on my desktop` and `on desktop` one request.
+///
+/// A bare container noun inside a question about *how to do* something names
+/// a kind of thing, not a container on this machine: "how to convert a file
+/// to PDF?" and "как сохранить файл в Word?" ask for a procedure, and reading
+/// them as a directory listing answered with `ls` or a `list_dir` capability
+/// gap (issue #1668). The machine-wide scope ("on my computer", "на моём
+/// компьютере") is where such a procedure is carried out ("how do I install
+/// OBS on my computer?"), so it yields to the procedure too. The places that
+/// name a directory ("on my desktop", "in this folder") keep the container
+/// reading in any question.
 pub(super) fn has_container_scope(normalized: &str) -> bool {
-    [
-        ROLE_LOCAL_PATH_SCOPE_DESKTOP,
-        ROLE_LOCAL_PATH_SCOPE_HOME,
-        ROLE_LOCAL_PATH_SCOPE_CURRENT,
-        ROLE_CAPABILITY_CONTAINER_SCOPE,
-    ]
-    .iter()
-    .any(|role| evidences(role, normalized))
+    [ROLE_LOCAL_PATH_SCOPE_DESKTOP, ROLE_LOCAL_PATH_SCOPE_CURRENT]
+        .iter()
+        .any(|role| evidences(role, normalized))
+        || ([ROLE_LOCAL_PATH_SCOPE_HOME, ROLE_CAPABILITY_CONTAINER_SCOPE]
+            .iter()
+            .any(|role| evidences(role, normalized))
+            && !asks_for_a_procedure(normalized))
+}
+
+/// Whether the prompt asks how to do something: it opens with a procedural
+/// lead ("how to …", "как …", "cómo …", "如何…", "कैसे …") -- a surface of the
+/// `procedural_request` or `procedural_request_elided_lead` meaning -- or, in a
+/// language that asks "how" mid-clause, carries a `procedural_interrogative`
+/// ("कंप्यूटर पर OBS कैसे इंस्टॉल करें?"). A quantity question ("how many
+/// files …") shares the English lead but asks for a count, so it is excluded.
+pub(super) fn asks_for_a_procedure(normalized: &str) -> bool {
+    let lexicon = seed::lexicon();
+    let lead = [ROLE_PROCEDURAL_REQUEST, ROLE_PROCEDURAL_REQUEST_ELIDED_LEAD]
+        .iter()
+        .flat_map(|role| lexicon.role_word_forms(role))
+        .map(|form| form.before_slot())
+        .any(|before| !before.trim().is_empty() && normalized.starts_with(before))
+        || evidences(ROLE_PROCEDURAL_INTERROGATIVE, normalized);
+    lead && !evidences(ROLE_CAPABILITY_QUANTITY_INTERROGATIVE, normalized)
 }
 
 /// Whether the prompt scopes its effect to the machine the task is being done

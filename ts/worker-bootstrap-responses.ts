@@ -61,6 +61,16 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "zh": {"text": "已在 GitHub 上创建问题: {url}", "variants": ["已在 GitHub 上创建问题: {url}"],
       "acknowledgements": [], "followUps": []}
   },
+  "agentic-report-prefilled-form": {
+    "en": {"text": "GitHub CLI is not signed in, so the issue was not filed. Open the prefilled issue form to submit it: {url}", "variants": ["GitHub CLI is not signed in, so the issue was not filed. Open the prefilled issue form to submit it: {url}"],
+      "acknowledgements": [], "followUps": []},
+    "ru": {"text": "GitHub CLI не авторизован, поэтому задача не создана. Откройте заполненную форму задачи, чтобы отправить её: {url}", "variants": ["GitHub CLI не авторизован, поэтому задача не создана. Откройте заполненную форму задачи, чтобы отправить её: {url}"],
+      "acknowledgements": [], "followUps": []},
+    "hi": {"text": "GitHub CLI में साइन इन नहीं है, इसलिए समस्या दर्ज नहीं हुई। इसे भेजने के लिए पहले से भरा समस्या फ़ॉर्म खोलें: {url}", "variants": ["GitHub CLI में साइन इन नहीं है, इसलिए समस्या दर्ज नहीं हुई। इसे भेजने के लिए पहले से भरा समस्या फ़ॉर्म खोलें: {url}"],
+      "acknowledgements": [], "followUps": []},
+    "zh": {"text": "GitHub CLI 未登录,因此没有创建问题。打开已预填的问题表单即可提交: {url}", "variants": ["GitHub CLI 未登录,因此没有创建问题。打开已预填的问题表单即可提交: {url}"],
+      "acknowledgements": [], "followUps": []}
+  },
   "agentic-report-failed": {
     "en": {"text": "I couldn't file the issue on GitHub.", "variants": ["I couldn't file the issue on GitHub."],
       "acknowledgements": [], "followUps": []},
@@ -119,6 +129,36 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "hi": {"text": "आपकी माँगी गई रिपोर्ट भेजें: इसके लिए नेटवर्क पहुँच और Formal AI लॉग निर्देशिका में लिखना आवश्यक है।", "variants": ["आपकी माँगी गई रिपोर्ट भेजें: इसके लिए नेटवर्क पहुँच और Formal AI लॉग निर्देशिका में लिखना आवश्यक है।"],
       "acknowledgements": [], "followUps": []},
     "zh": {"text": "提交您要求的报告: 这需要网络访问并写入 Formal AI 日志目录。", "variants": ["提交您要求的报告: 这需要网络访问并写入 Formal AI 日志目录。"],
+      "acknowledgements": [], "followUps": []}
+  },
+  "agentic-report-question-header": {
+    "en": {"text": "Report", "variants": ["Report"],
+      "acknowledgements": [], "followUps": []},
+    "ru": {"text": "Отчёт", "variants": ["Отчёт"],
+      "acknowledgements": [], "followUps": []},
+    "hi": {"text": "रिपोर्ट", "variants": ["रिपोर्ट"],
+      "acknowledgements": [], "followUps": []},
+    "zh": {"text": "报告", "variants": ["报告"],
+      "acknowledgements": [], "followUps": []}
+  },
+  "context-learn-queued": {
+    "en": {"text": "Formal AI saved this conversation to its memory and queued it for learning; the next background dreaming pass will learn from it.", "variants": ["Formal AI saved this conversation to its memory and queued it for learning; the next background dreaming pass will learn from it."],
+      "acknowledgements": [], "followUps": []},
+    "ru": {"text": "Formal AI сохранил этот диалог в памяти и поставил его в очередь на обучение; следующий фоновый проход обучения разберёт его.", "variants": ["Formal AI сохранил этот диалог в памяти и поставил его в очередь на обучение; следующий фоновый проход обучения разберёт его."],
+      "acknowledgements": [], "followUps": []},
+    "hi": {"text": "Formal AI ने यह बातचीत अपनी मेमोरी में सहेज ली और सीखने की कतार में जोड़ दी; अगला पृष्ठभूमि सीखने का चरण इससे सीखेगा।", "variants": ["Formal AI ने यह बातचीत अपनी मेमोरी में सहेज ली और सीखने की कतार में जोड़ दी; अगला पृष्ठभूमि सीखने का चरण इससे सीखेगा।"],
+      "acknowledgements": [], "followUps": []},
+    "zh": {"text": "Formal AI 已将此对话保存到记忆中并加入学习队列；下一次后台学习会处理它。", "variants": ["Formal AI 已将此对话保存到记忆中并加入学习队列；下一次后台学习会处理它。"],
+      "acknowledgements": [], "followUps": []}
+  },
+  "context-learn-not-queued": {
+    "en": {"text": "Formal AI read this conversation, but this instance runs without persistent memory, so nothing was queued for learning.", "variants": ["Formal AI read this conversation, but this instance runs without persistent memory, so nothing was queued for learning."],
+      "acknowledgements": [], "followUps": []},
+    "ru": {"text": "Formal AI прочитал этот диалог, но этот экземпляр работает без постоянной памяти, поэтому ничего не поставлено в очередь на обучение.", "variants": ["Formal AI прочитал этот диалог, но этот экземпляр работает без постоянной памяти, поэтому ничего не поставлено в очередь на обучение."],
+      "acknowledgements": [], "followUps": []},
+    "hi": {"text": "Formal AI ने यह बातचीत पढ़ी, लेकिन यह इंस्टेंस स्थायी मेमोरी के बिना चलता है, इसलिए सीखने की कतार में कुछ नहीं जोड़ा गया।", "variants": ["Formal AI ने यह बातचीत पढ़ी, लेकिन यह इंस्टेंस स्थायी मेमोरी के बिना चलता है, इसलिए सीखने की कतार में कुछ नहीं जोड़ा गया।"],
+      "acknowledgements": [], "followUps": []},
+    "zh": {"text": "Formal AI 已读取此对话，但此实例没有持久记忆，因此没有加入学习队列。", "variants": ["Formal AI 已读取此对话，但此实例没有持久记忆，因此没有加入学习队列。"],
       "acknowledgements": [], "followUps": []}
   },
   "agentic-report-target-labels": {

@@ -352,6 +352,67 @@ fn report_intent_is_meanings_driven_for_the_reported_russian_phrase() {
 }
 
 #[test]
+fn report_document_phrases_ask_for_a_bug_report_in_five_languages() {
+    // Issue #1668: composing ("Составь"), naming ("Отчёт об ошибке") and
+    // sending ("Отправь") the report document all file a Formal AI bug report.
+    // Twin of rust/tests/web/issue-1668/report-intent.test.mjs.
+    for prompt in [
+        "Составь отчёт об ошибке",
+        "Отчёт об ошибке",
+        "Отправь отчёт об ошибке",
+        "Составь отчет об ошибке.",
+        "Compose a bug report",
+        "Bug report",
+        "Send a bug report",
+        "Write a bug report",
+        "बग रिपोर्ट बनाओ",
+        "बग रिपोर्ट",
+        "बग रिपोर्ट भेजो",
+        "त्रुटि रिपोर्ट",
+        "写一份错误报告",
+        "错误报告",
+        "发送错误报告",
+        "Redacta un informe de error",
+        "Informe de error",
+        "Envía un informe de error",
+        "Reporte de errores",
+    ] {
+        let call = one_call(&[ChatMessage::user(prompt)]);
+        assert_eq!(call.tool, "request_user_input", "{prompt}: {call:?}");
+    }
+}
+
+#[test]
+fn questions_about_bug_reports_are_not_report_intents() {
+    // Issue #1668: "report" inside "bug report" is a noun, not the verb.
+    for prompt in [
+        "What is a bug report?",
+        "Что такое отчёт об ошибке?",
+        "什么是错误报告？",
+        "¿Qué es un informe de error?",
+        "Read the error report in log.txt",
+        "Напиши функцию, которая разбирает отчёт об ошибке из журнала сборки",
+        // A path or an identifier is no report verb or subject.
+        "What is the value of GITHUB_URL_LIMIT in cli_report_form.rs?",
+        "Show lines 1-5 of report_issue.rs",
+        // A report verb left alone once the path is cut out asks for a file.
+        "Create sample.txt",
+        "Создай sample.txt",
+    ] {
+        let plan = plan_chat_step(
+            &[ChatMessage::user(prompt)],
+            &["request_user_input", "bash"],
+        );
+        let is_report_question = matches!(
+            &plan,
+            Some(AgenticPlan::ToolCalls(calls))
+                if calls.iter().any(|call| call.tool == "request_user_input")
+        );
+        assert!(!is_report_question, "{prompt}: {plan:?}");
+    }
+}
+
+#[test]
 fn sending_something_unrelated_is_not_a_report_intent() {
     for prompt in ["Отправь письмо маме", "Отправь отчёт начальнику"]
     {

@@ -782,6 +782,14 @@ meanings
     unit "not applicable"
     example "GitHub issue created: https://github.com/link-assistant/formal-ai/issues/1"
     grounding "data/seed/multilingual-responses.lino"
+  agentic-report-prefilled-form
+    defined-by answer
+    role localized_response_template
+    precondition "the report command could not file the issue because GitHub CLI is signed out and printed a prefilled issue form URL instead"
+    effect "say the issue was not filed and link the prefilled form that submits it"
+    unit "not applicable"
+    example "GitHub CLI is not signed in, so the issue was not filed. Open the prefilled issue form to submit it: https://github.com/link-assistant/formal-ai/issues/new?title=Report"
+    grounding "data/seed/multilingual-responses.lino"
   agentic-report-destinations-failed
     defined-by answer
     role localized_response_template
@@ -797,6 +805,30 @@ meanings
     effect "justify the sandbox escalation the report command requests"
     unit "not applicable"
     example "Send the requested report: it needs network access and writes to the Formal AI log directory."
+    grounding "data/seed/multilingual-responses.lino"
+  agentic-report-question-header
+    defined-by answer
+    role localized_response_template
+    precondition "the report flow asks a question through the client's question tool"
+    effect "label the question chip in the dialog language"
+    unit "not applicable"
+    example "Report"
+    grounding "data/seed/multilingual-responses.lino"
+  context-learn-queued
+    defined-by answer
+    role localized_response_template
+    precondition "a reported conversation was stored in memory and queued for the dreaming worker"
+    effect "confirm in the conversation language that the report will be learned from in the background"
+    unit "not applicable"
+    example "Formal AI saved this conversation to its memory and queued it for learning; the next background dreaming pass will learn from it."
+    grounding "data/seed/multilingual-responses.lino"
+  context-learn-not-queued
+    defined-by answer
+    role localized_response_template
+    precondition "a reported conversation was read by an instance without persistent memory"
+    effect "say in the conversation language that nothing was queued for learning"
+    unit "not applicable"
+    example "Formal AI read this conversation, but this instance runs without persistent memory, so nothing was queued for learning."
     grounding "data/seed/multilingual-responses.lino"
   web-research-source-label
     defined-by answer

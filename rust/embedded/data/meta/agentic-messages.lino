@@ -110,6 +110,16 @@ agentic_messages
     text "Cannot read the requested line slice from `{path}`: no selected lines are available."
   message file_read_lines
     text "Lines {first}-{last} of `{path}`:\n\n```text\n{lines}\n```"
+  message source-declaration-shown
+    text "`{name}` in `{path}` (lines {first}-{last}):\n\n```text\n{lines}\n```"
+  message source-declaration-absent
+    text "No single function `{name}` is declared in `{path}`."
+  message source-declarations-listed
+    text "Functions declared in `{path}` ({count}):\n\n{names}"
+  message source-declarations-absent
+    text "No functions are declared in `{path}`."
+  message source-occurrences-counted
+    text "`{name}` occurs {count} time(s) in `{path}`."
   message file_read_no_files_found
     text "No files found"
   message progress_rest_answer_not_issue_text
@@ -514,6 +524,8 @@ agentic_messages
     text "the argument '{flag}' cannot be used with '{other}'"
   message orchestration_cli_invalid_argv
     text "invalid type: expected a sequence of strings"
+  message orchestration-cli-json-error
+    text "{message} at line {line} column {column}"
   message orchestration_cli_subcommand_required
     text "a subcommand is required: run, dispatch, resume, synthesize, learn, replay"
   message orchestration_io_not_found

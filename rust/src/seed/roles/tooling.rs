@@ -112,6 +112,12 @@ pub const ROLE_AGENT_ACTION_FORMALIZE_VERB: &str = "agent_action_formalize_verb"
 pub const ROLE_AGENT_ACTION_REPORT_VERB: &str = "agent_action_report_verb";
 /// Semantic role: the issue/bug/repository object of a report action.
 pub const ROLE_AGENT_ACTION_REPORT_SUBJECT: &str = "agent_action_report_subject";
+/// Semantic role: a noun phrase naming the report document itself
+/// ("bug report", "отчёт об ошибке"); issue #1668.
+pub const ROLE_AGENT_ACTION_REPORT_DOCUMENT: &str = "agent_action_report_document";
+/// Semantic role: a compose verb ("compose", "составь") that files a report
+/// only when it governs a report-document phrase; issue #1668.
+pub const ROLE_AGENT_ACTION_REPORT_COMPOSE_VERB: &str = "agent_action_report_compose_verb";
 /// Semantic role: an explicit incompleteness marker collected during a bounded
 /// file analysis.
 ///

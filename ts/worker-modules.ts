@@ -75,6 +75,7 @@ self.FORMAL_AI_WORKER_MODULES = Object.freeze([
   "worker/formal_ai_worker_crate_proposition_structure.js",
   "worker/formal_ai_worker_crate_quoted_segments.js",
   "worker/formal_ai_worker_crate_raw_lowercase_span.js",
+  "worker/formal_ai_worker_crate_readable_url.js",
   "worker/formal_ai_worker_crate_recursive_execution.js",
   "worker/formal_ai_worker_crate_requirement_extraction.js",
   "worker/formal_ai_worker_crate_round_trip_translation.js",

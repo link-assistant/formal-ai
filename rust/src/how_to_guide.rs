@@ -22,6 +22,8 @@ pub(crate) mod indexed;
 mod render;
 mod wiki_how;
 
+pub use render::task_in_prompt_casing;
+
 use std::collections::BTreeMap;
 
 use crate::event_log::EventLog;
@@ -282,8 +284,20 @@ impl HowToGuide {
         render::markdown_in(self, language)
     }
 
-    pub(crate) fn answer_markdown(&self, language: &str) -> String {
-        render::answer_markdown(self, language)
+    /// The answer to `prompt`, whose heading names the task as the user spelled
+    /// it ("OBS", not the normalized "obs"; issue #1668).
+    pub(crate) fn answer_markdown(&self, prompt: &str, language: &str) -> String {
+        let task = render::task_in_prompt_casing(prompt, &self.task);
+        if task == self.task {
+            return render::answer_markdown(self, language);
+        }
+        render::answer_markdown(
+            &Self {
+                task,
+                ..self.clone()
+            },
+            language,
+        )
     }
 }
 

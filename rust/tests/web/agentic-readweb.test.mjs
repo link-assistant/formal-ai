@@ -147,6 +147,19 @@ describe('file_read (rust/tests/unit/agentic-coding/file_read_tool_calls.rs)', (
     assert.equal(final(readStep(messages, TOOLS)), 'Value of `gamma_marker` in `gamma.json`: GAMMA_33333');
   });
 
+  it('a value request reads a source declaration and drops the sentence period (issue #1668)', () => {
+    for (const [content, value] of [
+      ['/// Headroom.\nconst URL_SAFETY_MARGIN: usize = 16;\n', '16'],
+      ['export const URL_SAFETY_MARGIN = 16;\n', '16'],
+      ['URL_SAFETY_MARGIN: 16\n', '16'],
+    ]) {
+      const messages = [user('Read limits.rs and tell me the value of URL_SAFETY_MARGIN.')];
+      const read = single(readStep(messages, TOOLS));
+      answerCall(messages, read, content);
+      assert.equal(final(readStep(messages, TOOLS)), `Value of \`URL_SAFETY_MARGIN\` in \`limits.rs\`: ${value}`);
+    }
+  });
+
   it('write intent beats read intent (rust/tests/unit/agentic-coding/file_creation_writes.rs)', () => {
     assert.equal(fileReadTaskFor('create a file notes.txt with hello'), null);
   });

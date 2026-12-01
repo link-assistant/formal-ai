@@ -165,6 +165,18 @@ mod literal_content_boundary;
 mod issue_1558_reference_resolution;
 #[path = "issue_1562_cited_programs.rs"]
 mod issue_1562_cited_programs;
+#[path = "issue_1666_reproduction.rs"]
+mod issue_1666_reproduction;
+#[path = "issue_1668_markdown_headings.rs"]
+mod issue_1668_markdown_headings;
+#[path = "issue_1668_readable_url.rs"]
+mod issue_1668_readable_url;
+#[path = "issue_1668_report_signed_out.rs"]
+mod issue_1668_report_signed_out;
+#[path = "issue_1668_reported_learning.rs"]
+mod issue_1668_reported_learning;
+#[path = "issue_1668_session_capture.rs"]
+mod issue_1668_session_capture;
 #[path = "work_item_report_outcome.rs"]
 mod work_item_report_outcome;
 

@@ -392,7 +392,7 @@ test("canonical wikiHow recovery renders the other registered languages", { time
     context.__localizedGuide = guide;
     const markdown = evaluate(context, `howToGuideMarkdown(__localizedGuide, "${language}", false)`);
     assert.ok(markdown.includes(heading), markdown);
-    assert.ok(markdown.includes(article), markdown);
+    assert.ok(markdown.includes(decodeURI(article)), markdown); // Issue #1668: citations print readable links.
     const offline = await evaluate(context, `synthesizeHowToGuide(${JSON.stringify(task)}, { offline: true }, undefined, undefined, "${language}")`);
     assert.deepEqual(plain(offline.steps.map(step => step.text)), steps, language);
   }

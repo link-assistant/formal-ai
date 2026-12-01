@@ -45,6 +45,8 @@ agent_info
     value "Filed the issue on GitHub."
   field issue_report_created_with_url
     value "Filed the issue on GitHub: {url}"
+  field issue-report-prefilled-form
+    value "GitHub CLI is not signed in, so the issue was not filed. Open the prefilled issue form to submit it: {url}"
   field issue_report_failed
     value "I couldn't file the issue on GitHub."
   field issue-report-destinations-failed
@@ -101,6 +103,10 @@ agent_info
     value "Issue submission failed or is uncertain; do not retry automatically. The complete report remains at {body}. {error}"
   field issue_report_gist_failed
     value "The complete context could not be uploaded as a gist: {error}"
+  field issue-report-signed-out
+    value "GitHub CLI is not signed in, so the issue was not filed. Open the prefilled issue form printed above to submit it; the complete report is at {body}. To file issues directly, run `gh auth login` or set GH_TOKEN."
+  field issue-report-form-truncated
+    value "The rest of this report did not fit in the issue form; please attach the complete report from {body}."
   field issue_report_export_heading
     value "How this context was assembled:"
   field issue_report_version_label
