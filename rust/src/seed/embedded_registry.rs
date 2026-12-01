@@ -394,6 +394,10 @@ pub const MULTILINGUAL_RESPONSES_SYNTHESIS_RUNTIME_LINO: &str =
     include_str!("../../embedded/data/seed/multilingual-responses-synthesis-runtime.lino");
 pub const MULTILINGUAL_RESPONSES_TELEGRAM_BOT_LINO: &str =
     include_str!("../../embedded/data/seed/multilingual-responses-telegram-bot.lino");
+pub const MULTILINGUAL_RESPONSES_TELEGRAM_BOT_NOTICES_LINO: &str =
+    include_str!("../../embedded/data/seed/multilingual-responses-telegram-bot-notices.lino");
+pub const MULTILINGUAL_RESPONSES_TELEGRAM_BOT_SETTINGS_LINO: &str =
+    include_str!("../../embedded/data/seed/multilingual-responses-telegram-bot-settings.lino");
 pub const MULTILINGUAL_RESPONSES_TEXT_TRANSFORM_LINO: &str =
     include_str!("../../embedded/data/seed/multilingual-responses-text-transform.lino");
 pub const MULTILINGUAL_RESPONSES_THINKING_LINO: &str =
@@ -538,6 +542,8 @@ pub const RESPONSE_FILES: &[&str] = &[
     MULTILINGUAL_RESPONSES_SYNTHESIS_LINO,
     MULTILINGUAL_RESPONSES_SYNTHESIS_RUNTIME_LINO,
     MULTILINGUAL_RESPONSES_TELEGRAM_BOT_LINO,
+    MULTILINGUAL_RESPONSES_TELEGRAM_BOT_NOTICES_LINO,
+    MULTILINGUAL_RESPONSES_TELEGRAM_BOT_SETTINGS_LINO,
     MULTILINGUAL_RESPONSES_TEXT_TRANSFORM_LINO,
     MULTILINGUAL_RESPONSES_THINKING_LINO,
     MULTILINGUAL_RESPONSES_THINKING_NARRATIVE_LINO,

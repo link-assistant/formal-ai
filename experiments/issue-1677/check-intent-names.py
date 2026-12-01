@@ -1,5 +1,5 @@
 """Check that every Telegram bot `say("name")` call and every documented
-settings key resolves to an intent of the response shard (issue #1677).
+settings key resolves to an intent of the response shards (issue #1677).
 
 Usage: python3 -I experiments/issue-1677/check-intent-names.py [repo_root]
 """
@@ -8,8 +8,9 @@ import sys
 from pathlib import Path
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
-shard = (root / "data/seed/multilingual-responses-telegram-bot.lino").read_text(encoding="utf-8")
-intents = set(re.findall(r"(?m)^    intent (\S+)$", shard))
+intents = set()
+for shard in sorted((root / "data/seed").glob("multilingual-responses-telegram-bot*.lino")):
+    intents |= set(re.findall(r"(?m)^    intent (\S+)$", shard.read_text(encoding="utf-8")))
 full = {"id": "identifier", "ids": "identifiers", "dir": "directory", "max": "maximum"}
 missing = []
 for path in sorted((root / "rust/src/telegram_bot").glob("*.rs")):

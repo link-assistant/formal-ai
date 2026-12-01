@@ -300,3 +300,31 @@ fn attachments_are_limited_by_size_and_type() {
     assert_eq!(safe_file_name("../../etc/passwd"), "passwd");
     assert!(!safe_file_name("..").contains(".."));
 }
+
+#[test]
+fn replies_follow_the_language_of_the_message_or_the_client() {
+    use formal_ai::telegram_bot::{say, update_language, with_reply_language};
+    use serde_json::json;
+
+    let russian = json!({"update_id": 1, "message": {"text": "Привет, напиши программу на Python", "from": {"id": 7}}});
+    assert_eq!(update_language(&russian), "ru");
+    let command = json!({"update_id": 2, "message": {"text": "/help", "from": {"id": 7, "language_code": "es-ES"}}});
+    assert_eq!(update_language(&command), "es");
+    let unknown = json!({"update_id": 3, "message": {"text": "/help", "from": {"id": 7}}});
+    assert_eq!(update_language(&unknown), "en");
+
+    let english = say("get_usage", &[]);
+    for language in ["ru", "hi", "zh", "es"] {
+        let localized = with_reply_language(language, || say("get_usage", &[]));
+        assert_ne!(localized, english, "{language} reply falls back to English");
+        assert!(
+            localized.contains("`/get <path>`"),
+            "{language} reply lost the command: {localized}"
+        );
+    }
+    assert_eq!(
+        say("get_usage", &[]),
+        english,
+        "the reply language is restored after the closure"
+    );
+}

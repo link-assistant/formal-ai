@@ -59,6 +59,7 @@ self.FORMAL_AI_CRATE_RESPONSE_SEEDS = Object.freeze([
   "multilingual-responses-summarization", "multilingual-responses-summarization-quality",
   "multilingual-responses-symbolic", "multilingual-responses-synthesis",
   "multilingual-responses-synthesis-runtime", "multilingual-responses-telegram-bot",
+  "multilingual-responses-telegram-bot-notices", "multilingual-responses-telegram-bot-settings",
   "multilingual-responses-text-transform", "multilingual-responses-thinking",
   "multilingual-responses-thinking-narrative", "multilingual-responses-translate",
   "multilingual-responses-triz", "multilingual-responses-web",

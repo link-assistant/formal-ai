@@ -65,16 +65,21 @@
 # parent; it repeats by contract, not by copy. The shard's intents, record names and meanings are
 # written with `-` and full English words, so underscore-names and
 # abbreviated-names do not move.
+# The same day the shard was localized (en, ru, hi, zh, es) and split into
+# multilingual-responses-telegram-bot, -notices and -settings with each
+# intent's five languages side by side, as in the other response shards, so
+# no `language` field is shared by most siblings any more and repeated-fields
+# fell back to 160.
 notation-ratchet
   scope data/meta
     underscore-names 1936
     abbreviated-names 192
     duplicated-blocks 9
     repeated-fields 73
-    characters 2066498
+    characters 2069091
   scope data/seed
     underscore-names 9177
     abbreviated-names 237
     duplicated-blocks 25
-    repeated-fields 161
-    characters 3625552
+    repeated-fields 160
+    characters 3835558
