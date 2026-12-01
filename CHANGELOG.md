@@ -21,6 +21,11 @@ exceeds the repository's 1500-line cap (newest first):
 
 <!-- changelog-insert-here -->
 
+## [0.358.3] - 2026-12-01
+
+### Fixed
+- `Create a JavaScript file sum.mjs that exports a function sum(a, b) returning a + b.` now writes the declared function to `sum.mjs` and checks it with `node --check`, instead of ending with "Coding research remains unresolved". A program saved under any seeded suffix of the requested language (`.mjs` for JavaScript) now counts as that language's program file in the task acceptance check (issue #1668).
+
 ## [0.358.2] - 2026-12-01
 
 ### Fixed

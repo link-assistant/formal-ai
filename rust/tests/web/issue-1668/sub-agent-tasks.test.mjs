@@ -177,4 +177,47 @@ describe('issue #1668 sub-agent tasks', () => {
       assert.equal(composeGeneralChangePlan(task)?.content, content, task);
     }
   });
+  // Twin: `a_declared_module_names_the_function_it_exports` in
+  // rust/tests/unit/agentic-coding/issue_1668_declared_module.rs.
+  it('create-module (G133): a module declared before its function is written and checked', async () => {
+    const { closedArithmeticDeclaration } = await import('../../../../js/agentic/module_function.mjs');
+    const { checkTask, specifyTask } = await import('../../../../js/agentic/task_acceptance.mjs');
+    const task = 'Create a JavaScript file sum.mjs that exports a function sum(a, b) returning a + b.';
+    for (const owned of [task, task.replace('JavaScript ', ''), task.replace('Create', 'Write'),
+      task.replace('a + b', 'a * b')]) assert.equal(closedArithmeticDeclaration(owned), true, owned);
+    // Every word outside the declaration is seeded; anything else stays refused.
+    for (const refused of [task + ' Deploy it.', 'Do not write. ' + task, task.replace(/\.$/u, ' and run it.'),
+      task.replace('JavaScript', 'Python'), task.replace('file ', ''), task.replace('a + b', 'a + c'),
+      task.replace('exports', 'deletes'), task.replace('Create', 'I will create'),
+      task.replace('sum.mjs', 'sum.mjs and other.mjs'), task.replace('a + b', 'a + b quickly'), task + '"']) {
+      assert.equal(closedArithmeticDeclaration(refused), false, refused);
+      const plan = await planner.planChatStep([{ role: 'user', content: refused }], AGENT_TOOLS);
+      assert.ok(!plan?.calls?.some((call) => ['write', 'edit', 'bash'].includes(call.tool)), `${refused}: ${JSON.stringify(plan)}`);
+    }
+    // The owned flow reads the module, writes the declared function and checks it.
+    const messages = [{ role: 'user', content: task }];
+    const results = { read: 'Error: File not found: sum.mjs', write: 'Wrote file successfully.', bash: '' };
+    const called = [];
+    let plan = await planner.planChatStep(messages, AGENT_TOOLS);
+    while (plan?.kind === 'tool_calls' && called.length < 6) {
+      const call = onlyCall(plan);
+      called.push([call.tool, JSON.parse(call.arguments)]);
+      pushResult(messages, `call_${called.length}`, call, results[call.tool]);
+      plan = await planner.planChatStep(messages, AGENT_TOOLS);
+    }
+    assert.deepEqual(called.map(([tool]) => tool), ['read', 'write', 'bash']);
+    assert.equal(called[1][1].path, 'sum.mjs');
+    assert.equal(called[1][1].content, 'export function sum(a, b) {\n  return a + b;\n}\n');
+    assert.equal(called[2][1].command, 'node --check sum.mjs');
+    assert.equal(plan?.kind, 'final');
+    assert.match(plan.answer, /^Created and verified `sum\.mjs`/u);
+    assert.doesNotMatch(plan.answer, /not complete|contradicted/u);
+    // `.mjs` is a seeded JavaScript suffix, so the program file is the requested one.
+    const specification = specifyTask(task);
+    const report = checkTask(specification, { task_identity: specification.task_identity,
+      files: [{ path: 'sum.mjs', source: called[1][1].content }], program_path: 'sum.mjs' });
+    assert.deepEqual(report.verdicts.map(({ verdict, justification }) => `${verdict} ${justification}`),
+      ['discharged extension_matches']);
+    assert.equal(report.complete, true);
+  });
 });
