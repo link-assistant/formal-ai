@@ -90,7 +90,7 @@ fn conversation_settings_cannot_touch_pinned_keys_and_may_only_restrict() {
         "{text}"
     );
     assert!(
-        text.contains("`sandbox.network` may only be restricted"),
+        text.contains("`sandbox.network` is pinned globally"),
         "{text}"
     );
 
