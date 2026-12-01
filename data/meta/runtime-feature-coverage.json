@@ -1,7 +1,7 @@
 {
   "schema": "formal-ai-runtime-feature-coverage-v1",
   "sources": [
-    {"path":"rust/src/main.rs","sha256":"3a7a018af5a1d8e056fd29df80e2b3c4d01f870120102e0481c9f4e34b149074"},
+    {"path":"rust/src/main.rs","sha256":"d55c782c1b69c336e21b098be0ec46569f7f5e6e703c0055d2f177067d32785f"},
     {"path":"js/server/main.mjs","sha256":"231b1356d6b71533338cc8c3b5843151fcf96b78a77e749ae5f71e1b74254b7c"},
     {"path":"js/agentic/orchestration_cli.mjs","sha256":"9780182114cf5d7c972e9d4aa53d29ef709de8441a3bfc4ac50a9bb53cb4a3dc"},
     {"path":"js/provenance/cli.mjs","sha256":"5f2385788ba008835e62021647b0d70355093db1819546b7d7d9cc82d91c56da"},

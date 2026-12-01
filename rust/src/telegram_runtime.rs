@@ -250,7 +250,7 @@ pub fn execute_telegram_code_request_from_environment(prompt: &str) -> TelegramC
     }
 }
 
-fn requested_python(prompt: &str, language: &str) -> Option<String> {
+pub(crate) fn requested_python(prompt: &str, language: &str) -> Option<String> {
     let normalized = prompt.to_lowercase();
     let markers =
         seed::response_values_for("code_execution_request_markers", language).unwrap_or_default();
@@ -287,11 +287,11 @@ fn initial_iteration_bound(prompt: &str) -> Option<u64> {
         .max()
 }
 
-fn localized(intent: &str, language: &str) -> String {
+pub(crate) fn localized(intent: &str, language: &str) -> String {
     seed::localized_response(intent, language).unwrap_or_else(|| intent.to_owned())
 }
 
-fn render(intent: &str, language: &str, values: &[(&str, &str)]) -> String {
+pub(crate) fn render(intent: &str, language: &str, values: &[(&str, &str)]) -> String {
     let mut text = localized(intent, language);
     for (name, value) in values {
         text = text.replace(&format!("{{{name}}}"), value);
