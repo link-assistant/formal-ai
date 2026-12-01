@@ -627,3 +627,26 @@ fn question_log_is_pseudonymous_redacted_and_consent_gated() {
             .contains("secret question")
     );
 }
+
+#[test]
+fn natural_language_program_request_runs_in_the_sandbox_and_returns_the_file() {
+    let dir = TempDir::new("nl-file");
+    let mut bot = bot(&dir);
+    bot.handle_update(&private(
+        OWNER,
+        "Write a hello world program in Python and give me the file",
+    ));
+    let log = docker_log(&dir.0);
+    assert!(log.contains("python3 main.py"), "{log}");
+    assert!(log.contains("--network none"), "{log}");
+    assert!(
+        bot.api
+            .documents
+            .iter()
+            .any(|document| document.chat_id == OWNER
+                && String::from_utf8_lossy(&document.content).contains("Hello")),
+        "{:?} / {}",
+        bot.api.documents,
+        bot.api.all_text()
+    );
+}

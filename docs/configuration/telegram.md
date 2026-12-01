@@ -146,7 +146,7 @@ When `FORMAL_AI_TELEGRAM_ALLOWED_UPDATES` is empty, the bot polls `message`,
 | `/set <key> <value>` | private chat user, chat admins, owner/admins | Change a conversation setting (scoped keys only, restrict-only keys only tighter). |
 | `/set global <key> <value>` | owner, admins | Change a global setting, saved in `state_dir/settings.lino`. |
 | `/allow <id>`, `/disallow <id>` | owner, admins | Grant or revoke private access. |
-| `/admin add|remove <id>`, `/admins` | owner | Manage admins. |
+| `/admin add <id>`, `/admin remove <id>`, `/admins` | owner | Manage admins. |
 
 ### Settings
 
