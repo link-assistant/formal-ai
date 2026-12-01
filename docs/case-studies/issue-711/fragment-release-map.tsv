@@ -1121,6 +1121,11 @@ changelog.d/20261129_210000_issue_1654_exchange_diagnostics.md	0.358.0
 changelog.d/20261129_220000_issue_1654_codex_warning.md	0.358.0
 changelog.d/20261129_230000_issue_1654_hosted_search.md	0.358.0
 changelog.d/20261130_063000_restore_ci_evidence.md	0.358.1
+changelog.d/20261130_170000_issue_1668_client_detail_limit.md	0.358.2
+changelog.d/20261130_171500_issue_1668_readable_links.md	0.358.2
+changelog.d/20261130_173000_issue_1668_report_document_intent.md	0.358.2
+changelog.d/20261130_180000_issue_1668_how_to_routing.md	0.358.2
+changelog.d/20261130_230000_issue_1668_reports_learning_and_clients.md	0.358.2
 changelog.d/ci-gate-citation-fixed.md	0.355.28
 changelog.d/desktop-package-source-boundary.md	0.355.17
 changelog.d/fast-pr-offline-e2e-admission.md	0.355.15

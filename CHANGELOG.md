@@ -21,6 +21,39 @@ exceeds the repository's 1500-line cap (newest first):
 
 <!-- changelog-insert-here -->
 
+## [0.358.2] - 2026-12-01
+
+### Fixed
+- Client brevity prompts such as OpenCode's "fewer than 4 lines ... unless user asks for detail" no longer replace how-to, what-is and search answers with "Cannot satisfy output constraint". Detail cues are now recognised in all five languages (issue #1668).
+- Reasoning traces narrate client-instruction checks in the user's language instead of printing raw `request constraint: system[0]:output:...` records (issue #1668).
+
+### Fixed
+
+- Agentic answers and reasoning traces print cited links in readable form (`https://ru.wikihow.com/хорошо-покакать` instead of percent-escapes) and cite Creative Commons licence deeds without the trailing slash (`https://creativecommons.org/licenses/by-nc-sa/3.0`). Code spans, fenced blocks, and preserved bodies stay byte-exact (issue #1668).
+
+### Fixed
+
+- "Составь отчёт об ошибке", the bare "Отчёт об ошибке" and "Отправь отчёт об ошибке" (and their English, Hindi, Chinese and Spanish equivalents) now all open the Formal AI bug-report flow, while questions such as "What is a bug report?" or "Read the error report in log.txt" no longer trigger it: the report-document noun phrase is a data-owned role, cut out before the verb/subject rule (issue #1668).
+
+### Fixed
+
+- How-to questions that mention a computer ("Как пользоваться OBS для записи видео с экрана компьютера?", "How do I install OBS on my computer?") now reach the wikiHow/web procedure lane instead of a `list_dir` gap. A verified JS guide keeps its `procedural_how_to_guide` link and the task's own casing ("OBS"). Hindi and Chinese "how" in the middle of a sentence count as a procedure question (issue #1668).
+- "Write … to notes.txt" routes to `write_file` in English, Russian and Hindi, as it already did in Spanish. "Write the contents of notes.txt" still reads the file. "Escriba …" and "Quiero escribir …" are now detected as Spanish (issue #1668).
+- Capability-gap and response-language demonstrations are answered in the prompt's language (issue #1668).
+- Claude Code's session-title request (`{"title": …}`) gets a capitalized title in the requested JSON shape instead of an unsatisfiable-constraint refusal (issue #1668).
+- Answers that carry an output projection now print readable links too (issue #1668).
+
+### Fixed
+- `formal-ai context learn` and `POST /v1/conversations/{id}/learn` queue the reported conversation for dreaming. The idle dreaming thread turns it into a reviewable `reported_conversation` record. The CLI prints one localized sentence instead of a raw `formal-ai-log-v1` record and broken JSON; `--format json` keeps the record for scripts (issues #1666, #1668).
+- A report's dialog reproduction tells each turn once. Replayed reasoning, OpenCode's title request and differently shaped harness and server records no longer triple it (issue #1666).
+- Codex answers print headings as bold lines, because Codex shows the `##` markers literally. Plain-text answers flatten headings with the same fence-aware rule (issue #1668).
+- With `gh` signed out, `formal-ai report create-issue` offers GitHub's prefilled issue form, and the agentic reply says so in the dialog language. CLI errors print as plain text, not as quoted and escaped `Debug` output (issue #1668).
+- The report flow says its intro once per user turn instead of before every Codex question round. The question header is localized, and Spanish report prompts are recognised (issue #1668).
+- The JS Formal AI sub-agent answers value, show-function, list-functions, count and "which files mention" questions about source files. It runs a test command without the trailing prose, replaces every occurrence of an identifier, reads "above/below" a line, and no longer writes a described function as literal text (issue #1668).
+
+### Changed
+- Requests that declare an agentic CLI session are captured into per-session dialog logs by default; `/health` reports `logs.session_capture`. OpenCode's matching `x-session-affinity` and `X-Session-Id` headers count as a session declaration (issue #1668).
+
 ## [0.358.1] - 2026-11-30
 
 ### Fixed
