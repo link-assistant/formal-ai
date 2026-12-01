@@ -19,7 +19,14 @@ services:
     environment:
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?Set TELEGRAM_BOT_TOKEN to your Telegram bot token}
       FORMAL_AI_MEMORY_PATH: /home/box/.formal-ai/memory.lino
-      FORMAL_AI_TELEGRAM_ALLOWED_UPDATES: ${FORMAL_AI_TELEGRAM_ALLOWED_UPDATES:-message,edited_message}
+      # Empty = the bot's defaults (messages, callback_query for the terms of
+      # use buttons, guest_message for Guest Mode, inline_query).
+      FORMAL_AI_TELEGRAM_ALLOWED_UPDATES: ${FORMAL_AI_TELEGRAM_ALLOWED_UPDATES:-}
+      # Optional: pin the owner (otherwise the first private-chat user becomes
+      # the owner). Every other setting is documented in
+      # docs/configuration/telegram.md and can also live in
+      # ~/.formal-ai/telegram/settings.lino.
+      FORMAL_AI_TELEGRAM_OWNER_ID: ${FORMAL_AI_TELEGRAM_OWNER_ID:-}
       FORMAL_AI_TELEGRAM_TIMEOUT: ${FORMAL_AI_TELEGRAM_TIMEOUT:-30}
       FORMAL_AI_TELEGRAM_LIMIT: ${FORMAL_AI_TELEGRAM_LIMIT:-100}
     volumes:

@@ -9,6 +9,7 @@ dependency-direction
   surface-module "server"
   surface-module "telegram"
   surface-module "telegram_runtime"
+  surface-module "telegram_bot"
   surface-module "client_integrations"
   surface-module "client_contract_learning"
   # Measured 2026-10-08, mostly `crate::cli_env::flag_enabled` read by solver

@@ -549,9 +549,24 @@ function isVersionCommand(text) {
 
 // ---------------------------------------------------------------- reply
 
+/**
+ * `without_leading_mention` (issue #1677): drop a leading `@bot` mention so
+ * the solver sees only the question.
+ */
+function withoutLeadingMention(text, entities) {
+  if (!text.startsWith('@') || !entities.some((entity) => entity.type === 'mention' && entity.offset === 0)) {
+    return text;
+  }
+  const end = text.search(/\s/u);
+  const rest = end < 0 ? '' : text.slice(end);
+  return rest.replace(/^[,:]+/u, '').replace(/^\s+/u, '');
+}
+
 /** `compose_telegram_reply(...).reply`. */
 async function composeTelegramReply(ctx, message) {
-  const rawText = message.text ?? message.caption;
+  const rawText = message.text !== null
+    ? withoutLeadingMention(message.text, message.entities)
+    : message.caption === null ? null : withoutLeadingMention(message.caption, message.caption_entities);
   const prompt = composePromptWithAttachments(rawText, messageAttachments(message));
   let replyText = serverMessage('telegram_text_only');
   let traceId = null;
