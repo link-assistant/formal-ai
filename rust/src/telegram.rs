@@ -315,6 +315,25 @@ pub fn handle_telegram_webhook(
     Ok(Some(reply_for_message(&message)))
 }
 
+/// Drop a leading `@bot` mention (the way a group addresses the bot, issue
+/// #1677) so the solver sees only the question.
+fn without_leading_mention<'a>(
+    text: &'a str,
+    entities: &[crate::telegram_bot::access::MessageEntity],
+) -> &'a str {
+    let leading = text.trim_start();
+    if leading.starts_with('@')
+        && entities
+            .iter()
+            .any(|entity| entity.kind == "mention" && entity.offset == 0)
+        && text.len() == leading.len()
+    {
+        let end = leading.find(char::is_whitespace).unwrap_or(leading.len());
+        return leading[end..].trim_start_matches([',', ':']).trim_start();
+    }
+    text
+}
+
 fn reply_for_message(message: &TelegramMessage) -> TelegramWebhookReply {
     compose_telegram_reply(message).reply
 }
@@ -334,7 +353,16 @@ struct TelegramReplyBundle {
 }
 
 fn compose_telegram_reply(message: &TelegramMessage) -> TelegramReplyBundle {
-    let raw_text = message.text.as_deref().or(message.caption.as_deref());
+    let raw_text = message
+        .text
+        .as_deref()
+        .map(|text| without_leading_mention(text, &message.entities))
+        .or_else(|| {
+            message
+                .caption
+                .as_deref()
+                .map(|caption| without_leading_mention(caption, &message.caption_entities))
+        });
     // Fold any attached document/photo/media into the same `Attached files:`
     // context every other surface builds, so an attachment-only message (or a
     // caption plus a file) reaches the solver as a grounded prompt (issue #535).
