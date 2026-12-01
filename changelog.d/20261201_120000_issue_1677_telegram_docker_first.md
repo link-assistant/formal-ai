@@ -12,6 +12,7 @@ bump: minor
 - Inbound files are saved to the playground with `getFile` and ground the answer. "…and give me the file" sends the produced file with `sendDocument`, or the output as `result.txt`. Files above 50 MB are refused honestly.
 - Questions go to a daily log. The log records only users who accepted the terms, uses a pseudonymous chat id, redacts personal data and expires after 30 days. `--silent` or `question_log.enabled false` turns it off.
 - Settings live in scoped `.lino` files: a global file, `FORMAL_AI_TELEGRAM_*` environment variables, and per-chat files. Unsafe keys are pinned globally, and per-chat values can only tighten limits. `/set`, `/settings` and `/set global` (owner/admins only) edit them. See `docs/configuration/telegram.md`.
+- The bot's replies and settings descriptions are seed data in English, Russian, Hindi, Chinese and Spanish. The bot answers in the language of the message, falling back to the Telegram client language and then English.
 
 ### Changed
 - The chat-title heuristic that answered unaddressed group messages is removed, also from the webhook path.
