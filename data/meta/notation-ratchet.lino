@@ -56,20 +56,13 @@
 # member of those role and intent families is spelled with `_`. The meanings
 # and the 15 response records of the same change are written with `-`.
 #
-# On 2026-12-01 data/seed repeated-fields was raised from 160 to 161 for
-# issue #1677 (PR #1682). The field is `language en` on the 134 response
-# records of multilingual-responses-telegram-bot.lino, the English wording of
-# the Telegram bot. The response loaders (rust/src/seed/responses.rs and its
-# JavaScript twin js/agentic/crate/seed.mjs) read `language` from each record
-# and skip a record without it, so the field cannot be stated once on the
-# parent; it repeats by contract, not by copy. The shard's intents, record names and meanings are
-# written with `-` and full English words, so underscore-names and
-# abbreviated-names do not move.
-# The same day the shard was localized (en, ru, hi, zh, es) and split into
-# multilingual-responses-telegram-bot, -notices and -settings with each
-# intent's five languages side by side, as in the other response shards, so
-# no `language` field is shared by most siblings any more and repeated-fields
-# fell back to 160.
+# On 2026-12-01 issue #1677 added the Telegram bot replies in three shards:
+# multilingual-responses-telegram-bot, -notices and -settings. Each intent's
+# five languages (en, ru, hi, zh, es) sit side by side, as in the other
+# response shards, so no `language` field is shared by most siblings and
+# data/seed repeated-fields stays at 160. Intents, record names and meanings
+# use `-` and full English words, so underscore-names and abbreviated-names
+# do not move.
 notation-ratchet
   scope data/meta
     underscore-names 1936
