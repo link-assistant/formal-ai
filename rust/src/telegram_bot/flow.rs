@@ -473,6 +473,7 @@ impl<A: BotApi> TelegramBot<A> {
         {
             let outcome = sandbox::run(settings, &turn.conversation, &job);
             let label = outcome_label(&outcome, &mut errors, &mut produced);
+            output_as_file(turn, prompt, &outcome, &mut produced);
             return Solved {
                 intent: String::from("code_execution"),
                 markdown: execution_report(&outcome, &turn.language),
@@ -496,6 +497,7 @@ impl<A: BotApi> TelegramBot<A> {
                     },
                 };
                 label = outcome_label(&outcome, &mut errors, &mut produced);
+                output_as_file(turn, prompt, &outcome, &mut produced);
                 markdown.push_str("\n\n");
                 markdown.push_str(&execution_report(&outcome, &turn.language));
             } else if !settings.execution_enabled {
@@ -885,6 +887,34 @@ impl<A: BotApi> TelegramBot<A> {
 }
 
 /// Outcome label for the question log, collecting errors and produced files.
+/// Name of the file holding a run's output when the user asked for "the
+/// file" and the program printed its result instead of writing one.
+pub const RESULT_FILE: &str = "result.txt";
+
+/// Save a successful run's output as `result.txt` when the user asked for a
+/// file and the run produced none, so "compute X and give me the file"
+/// returns a file holding exactly what was computed.
+fn output_as_file(turn: &Turn, prompt: &str, outcome: &SandboxOutcome, produced: &mut Vec<String>) {
+    let SandboxOutcome::Finished {
+        exit_code: Some(0),
+        timed_out: false,
+        output,
+        ..
+    } = outcome
+    else {
+        return;
+    };
+    if !produced.is_empty() || !wants_file(prompt) || output.trim().is_empty() {
+        return;
+    }
+    match std::fs::write(turn.conversation.workspace.join(RESULT_FILE), output) {
+        Ok(()) => produced.push(String::from(RESULT_FILE)),
+        Err(error) => {
+            crate::diagnostic!("error"; "telegram-bot: cannot save the run output: {error}");
+        }
+    }
+}
+
 fn outcome_label(
     outcome: &SandboxOutcome,
     errors: &mut Vec<String>,

@@ -315,6 +315,24 @@ pub fn handle_telegram_webhook(
     Ok(Some(reply_for_message(&message)))
 }
 
+/// Drop a leading `@bot` mention (issue #1677) so the solver sees the question.
+fn strip_mention_entity(
+    text: &str,
+    entities: &[crate::telegram_bot::access::MessageEntity],
+) -> String {
+    let Some(entity) = entities
+        .iter()
+        .find(|entity| entity.kind == "mention" && entity.offset == 0)
+    else {
+        return text.to_owned();
+    };
+    let mention = crate::telegram_bot::access::entity_text(text, entity);
+    text.strip_prefix(mention.as_str())
+        .map_or(text, |rest| rest.trim_start_matches([',', ':']))
+        .trim()
+        .to_owned()
+}
+
 fn reply_for_message(message: &TelegramMessage) -> TelegramWebhookReply {
     compose_telegram_reply(message).reply
 }
@@ -334,7 +352,11 @@ struct TelegramReplyBundle {
 }
 
 fn compose_telegram_reply(message: &TelegramMessage) -> TelegramReplyBundle {
-    let raw_text = message.text.as_deref().or(message.caption.as_deref());
+    let stripped = message
+        .text
+        .as_deref()
+        .map(|text| strip_mention_entity(text, &message.entities));
+    let raw_text = stripped.as_deref().or(message.caption.as_deref());
     // Fold any attached document/photo/media into the same `Attached files:`
     // context every other surface builds, so an attachment-only message (or a
     // caption plus a file) reaches the solver as a grounded prompt (issue #535).

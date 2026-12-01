@@ -23,7 +23,7 @@ pub mod agreement;
 pub mod api;
 pub mod attachments;
 mod commands;
-mod flow;
+pub mod flow;
 pub mod keys;
 pub mod question_log;
 pub mod sandbox;
