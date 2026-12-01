@@ -167,6 +167,8 @@ mod issue_1558_reference_resolution;
 mod issue_1562_cited_programs;
 #[path = "issue_1666_reproduction.rs"]
 mod issue_1666_reproduction;
+#[path = "issue_1668_declared_module.rs"]
+mod issue_1668_declared_module;
 #[path = "issue_1668_markdown_headings.rs"]
 mod issue_1668_markdown_headings;
 #[path = "issue_1668_readable_url.rs"]
