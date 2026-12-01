@@ -380,7 +380,7 @@ impl<A: BotApi> TelegramBot<A> {
         let turn = Turn {
             chat_id,
             chat,
-            reply_target,
+            message_id: reply_target,
             user,
             role,
             language: crate::language::detect(&prompt).slug().to_owned(),
