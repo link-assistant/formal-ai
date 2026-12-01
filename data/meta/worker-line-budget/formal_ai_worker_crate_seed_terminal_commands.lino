@@ -1,4 +1,4 @@
 worker_module_budget
   module "formal_ai_worker_crate_seed_terminal_commands.js"
-  ceiling 45
-  rationale "Exact classic-worker projection of js/agentic/crate/seed_terminal_commands.mjs; no headroom beyond current faithful generated source."
+  ceiling 46
+  rationale "Exact classic-worker projection of js/agentic/crate/seed_terminal_commands.mjs; no headroom beyond current faithful generated source. Issue #1668 adds the seeded clause-joiners group (one line) that ends an unquoted shell command before a prose clause; the ceiling is the regenerated factory, 46 lines."

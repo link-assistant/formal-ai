@@ -66,11 +66,13 @@ meanings
     role capability_container_scope
     lexeme en
       words "folder" "directory" "directories" "desktop" "home directory" "file" "files" "the path" "path to"
-      words "workspace" "computer"
-    lexeme ru "папк" "каталог" "рабочем столе" "рабочий стол" "домашн" "файл" "путь" "машине" "компьютер"
-    lexeme hi "फ़ोल्डर" "निर्देशिका" "डायरेक्टरी" "डेस्कटॉप" "फ़ाइल" "रास्ता" "पथ" "मशीन" "कंप्यूटर"
-    lexeme zh "文件夹" "目录" "桌面" "文件" "路径" "机器" "本机" "电脑"
-    lexeme es "carpeta" "directorio" "escritorio" "archivo" "ruta" "máquina" "ordenador"
+      words "workspace" "on the computer" "on this computer" "on my computer" "in my computer"
+    lexeme ru "папк" "каталог" "рабочем столе" "рабочий стол" "домашн" "файл" "путь" "машине" "компьютере"
+    lexeme hi "फ़ोल्डर" "निर्देशिका" "डायरेक्टरी" "डेस्कटॉप" "फ़ाइल" "रास्ता" "पथ" "मशीन पर" "मशीन में"
+      words "कंप्यूटर पर" "कंप्यूटर में"
+    lexeme zh "文件夹" "目录" "桌面" "文件" "路径" "机器上" "本机" "电脑上" "电脑里" "电脑中"
+    lexeme es "carpeta" "directorio" "escritorio" "archivo" "ruta" "en la máquina" "en esta máquina"
+      words "en el ordenador" "en mi ordenador" "en este ordenador" "en la computadora" "en mi computadora"
   freshness_live
     defined-by concept
     role capability_freshness_live

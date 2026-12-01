@@ -435,7 +435,7 @@ function tryResponseLanguageDemonstration(prompt) {
   const demonstration = answerFor("greeting", target) || canonical;
   return {
     intent: "response_language_demonstration",
-    content: nativeLaneRender(answerFor("response_language_demonstration", "en"), { canonical, surface, demonstration }),
+    content: nativeLaneRender(answerFor("response_language_demonstration", detectLanguage(prompt)), { canonical, surface, demonstration }), // prompt language (#1668)
     confidence: 1.0,
     evidence: [`language_to:${target}`, "response:response_language_demonstration"],
   };

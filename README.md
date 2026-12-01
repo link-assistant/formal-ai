@@ -432,10 +432,15 @@ reported path remains available for debugging. If `FORMAL_AI_PROXY_LOG` names an
 existing proxy log, that path is included in the same final block.
 
 By default, server diagnostics record request IDs, routes, byte counts, timing,
-and status. Full dialog capture is off. Set `FORMAL_AI_DIALOG_LOG_DIR` to opt in
-to recording complete exchanges and conversation turns in Links Notation
-(`.lino`), grouped by `X-Formal-AI-Dialog-ID` or the first user prompt. Use
-`--silent` to disable server diagnostics and dialog capture. In ordinary mode,
+and status. A request that declares an agentic CLI session (the
+`X-Formal-AI-Dialog-ID` header, an OpenCode or Grok session header, a Claude
+Code transcript id or a Codex thread) is also captured in full, one file per
+session, under `~/.formal-ai/dialog-logs`, so every Claude Code, Codex or
+OpenCode session can be reported with its complete server log. Other requests
+stay metadata-only. Set `FORMAL_AI_DIALOG_LOG_DIR` to capture every dialog's
+complete exchanges and conversation turns in Links Notation (`.lino`), grouped
+by `X-Formal-AI-Dialog-ID` or the first user prompt. Use `--silent` to disable
+server diagnostics and dialog capture. In ordinary mode,
 memory and derivation recording follow their own settings.
 
 Run `formal-ai serve --ephemeral` or set `FORMAL_AI_EPHEMERAL=1` to answer using
@@ -443,7 +448,8 @@ existing memory read-only. This mode disables chat recording, background memory
 updates, server diagnostics, dialog capture, and derivation persistence, even
 when capture or trace options are set. Server-side agent execution and the
 stepping debugger require ordinary mode. `GET /health` reports `memory.mode`,
-`logs.status`, `logs.dialog_capture`, and `logs.derivation_capture`. See
+`logs.status`, `logs.dialog_capture`, `logs.session_capture`, and
+`logs.derivation_capture`. See
 [`docs/configuration/output-sessions.md`](docs/configuration/output-sessions.md)
 for capture, export, and provenance details.
 

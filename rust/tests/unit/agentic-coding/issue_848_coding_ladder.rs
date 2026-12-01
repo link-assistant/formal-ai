@@ -412,6 +412,34 @@ fn identifier_refactor_accepts_agent_cli_absolute_tool_paths() {
     assert!(answer.contains("observed"), "{answer}");
 }
 
+/// Issue #1668 sub-agent task `replace-all-identifier`: an unquoted pair of
+/// code identifiers after "every occurrence of" is a whole-word replace-all.
+/// Before, "of" stayed in the old text and the one edit found it nowhere.
+#[test]
+fn unquoted_code_identifiers_after_an_occurrence_cue_are_replaced_everywhere() {
+    let tools = ["read", "edit", "write", "bash"];
+    for task in [
+        "Replace every occurrence of CODE_FENCE with MARKDOWN_FENCE in form.rs.",
+        "Replace all occurrences of CODE_FENCE with MARKDOWN_FENCE in form.rs",
+    ] {
+        let mut messages = vec![ChatMessage::user(task)];
+        let read = only_call(plan_chat_step(&messages, &tools));
+        assert_eq!(read.tool, "read", "{task}");
+        push_result(
+            &mut messages,
+            "read_form",
+            &read,
+            "const CODE_FENCE: &str = \"```\";\nlet a = CODE_FENCE;\nlet b = CODE_FENCE;\n",
+        );
+        let rewrite = only_call(plan_chat_step(&messages, &tools));
+        assert_eq!(
+            json_arguments(&rewrite.arguments)["command"],
+            "perl -pi -e 's/\\bCODE_FENCE\\b/MARKDOWN_FENCE/g' -- form.rs",
+            "{task}"
+        );
+    }
+}
+
 #[test]
 fn composite_module_request_creates_source_and_registers_the_module() {
     const TASK: &str = "Create rust/src/ladder_units.rs with a public function \

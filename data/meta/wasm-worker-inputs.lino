@@ -9,8 +9,8 @@
 # failure with unchanged inputs names the toolchain that moved.
 wasm-worker-inputs
   worker js/formal_ai_worker.wasm
-  bytes 311893
-  sha256 ec8186543a701ccad0f8f7faa8bdf2a21b513359717230748954c6707a8b4ff2
+  bytes 311973
+  sha256 fad6e5c6ebb1678edfd0ae4a936c669005341c584776deec10d0b380d0b5f166
   compiler "rustc 1.100.0 (0ef1bc386 2026-11-09)"
   compiler-commit 0ef1bc386059596dada8fb65b50425aab2ea637a
 input js/wasm-worker/src/dialogue_rendering.rs
@@ -24,7 +24,7 @@ input js/wasm-worker/src/memory_query_worker.rs
 input js/wasm-worker/src/proof_translation_worker.rs
   sha256 2f0ae4833c006a324303a8db421744b6e1c32e2cedc03e624707280617bec832
 input rust/embedded/data/seed/language-detection.lino
-  sha256 e42032c5222221cbf426cf74b4374662a37288a13b6d872e3d039f6e4141f454
+  sha256 1f81d9759d8211df592da80e1ef7ffec292235dd013e72181ed1ea04357f8854
 input rust/embedded/data/seed/languages.lino
   sha256 8192a5af2a48fc1908656bb205d54e225b0782d261ab9afedd46e1cea9fc2f78
 input rust/embedded/data/seed/meanings-statement-merge.lino
@@ -42,7 +42,7 @@ input rust/src/arithmetic_word_tables.rs
 input rust/src/callback_values/nonempty.rs
   sha256 8095d641db17908d47b1a7add47e2678091d834543afc14f12deebc3ec41a532
 input rust/src/language.rs
-  sha256 9811e2bbb46646598cf986da89096ceacd4ac5e58fa4958e06dd02d05218e0dc
+  sha256 78f1050ce01bf65a216bf3fed670a53c9b997e25cad6e31ad0314523db8719fa
 input rust/src/memory_query_language/graphql.rs
   sha256 f5dac767c80a5c1cc5d8dbf45f5771648651df1ebd8824f5fe7bcc8ded0b66a4
 input rust/src/memory_query_language/mod.rs

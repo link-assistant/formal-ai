@@ -11,7 +11,7 @@ import { plainText, stripSystemEcho, systemPromptText, userRequestText } from '.
 import { currentDialogId } from './crate/dialog_log.mjs';
 import { normalizePrompt } from './crate/engine.mjs';
 import { issueTitle, reportTurn, titleSettingsFromSeed } from './crate/issue_report_title.mjs';
-import { detect } from './crate/language.mjs';
+import { detect, proseWords } from './crate/language.mjs';
 import { replaceAllLiteral, splitWhitespace, trim, utf8Len } from './crate/rust_str.mjs';
 import { localizedResponse, responseValuesFor } from './crate/seed.mjs';
 import { agentInfoValue } from './crate/seed_agent_info.mjs';
@@ -58,6 +58,9 @@ function markers(key) {
 
 const ROLE_AGENT_ACTION_REPORT_VERB = 'agent_action_report_verb';
 const ROLE_AGENT_ACTION_REPORT_SUBJECT = 'agent_action_report_subject';
+const ROLE_AGENT_ACTION_REPORT_DOCUMENT = 'agent_action_report_document';
+const ROLE_AGENT_ACTION_REPORT_COMPOSE_VERB = 'agent_action_report_compose_verb';
+const REPORT_DOCUMENT_GAP = 12;
 const ROLE_FILE_WRITE_ACTION_CUE = 'file_write_action_cue';
 const ROLE_FILE_WRITE_TARGET_CUE = 'file_write_target_cue';
 
@@ -188,7 +191,7 @@ function askOrRender(toolNames, language, id, questionIntent, optionsIntent, mul
     if (singleChoice) multiple = false;
     return planOne(tool, jsonText({
       questions: [{
-        header: 'Report',
+        header: localized('agentic-report-question-header', language),
         id,
         question,
         options: options.map(([label, description]) => ({ label, description })),
@@ -270,11 +273,53 @@ function optionMatcher({ message, question }, language, questionIntent, optionsI
  * @param {string} task
  */
 export function isReportIntent(task) {
-  const normalized = normalizePrompt(task);
+  const [documentIntent, residue] = reportDocumentIntent(normalizePrompt(proseWords(task)));
+  if (documentIntent) return true;
+  const normalized = normalizePrompt(residue);
   const action = mentionsRole(ROLE_AGENT_ACTION_REPORT_VERB, normalized);
-  const bareAction = wordsForRole(ROLE_AGENT_ACTION_REPORT_VERB).some((word) => normalizePrompt(word) === normalized);
+  // A bare verb counts only when it is the whole prompt: "Create sample.txt"
+  // leaves "create" once its path is cut out, yet asks for a file.
+  const whole = normalizePrompt(task);
+  const bareAction = wordsForRole(ROLE_AGENT_ACTION_REPORT_VERB).some((word) => normalizePrompt(word) === whole);
   return bareAction || (action && mentionsRole(ROLE_AGENT_ACTION_REPORT_SUBJECT, normalized)
     && reportActionGovernsSubject(normalized));
+}
+
+/**
+ * Mirrors `fn report_document_intent` (issue #1668): the report-document noun
+ * phrase is cut out (the residue) before the verb/subject rule; alone, or
+ * governed by a compose/send/report verb, it asks for a bug report.
+ * Positions are in code points, as Rust counts `chars()`.
+ */
+function reportDocumentIntent(normalized) {
+  const chars = Array.from(normalized);
+  const spaced = chars.some((character) => /\p{White_Space}/u.test(character));
+  const isSpace = (index) => /\p{White_Space}/u.test(chars[index]);
+  const occurrences = (role) => {
+    const found = [];
+    for (const raw of wordsForRole(role)) {
+      const word = Array.from(normalizePrompt(raw));
+      if (!word.length || word.length > chars.length) continue;
+      for (let start = 0; start + word.length <= chars.length; start++) {
+        const end = start + word.length;
+        const bounded = !spaced
+          || ((start === 0 || isSpace(start - 1)) && (end === chars.length || isSpace(end)));
+        if (bounded && word.every((character, offset) => chars[start + offset] === character)) found.push([start, end]);
+      }
+    }
+    return found;
+  };
+  const documents = occurrences(ROLE_AGENT_ACTION_REPORT_DOCUMENT);
+  if (!documents.length) return [false, normalized];
+  const inside = (index) => documents.some(([start, end]) => index >= start && index < end);
+  const residue = chars.map((character, index) => (inside(index) ? ' ' : character)).join('');
+  const verbs = [ROLE_AGENT_ACTION_REPORT_VERB, ROLE_AGENT_ACTION_REPORT_COMPOSE_VERB]
+    .flatMap(occurrences)
+    .filter(([start, end]) => !Array.from({ length: end - start }, (_, offset) => start + offset).some(inside));
+  const governed = documents.some(([documentStart, documentEnd]) => verbs.some(([verbStart, verbEnd]) =>
+    (verbEnd <= documentStart && documentStart - verbEnd <= REPORT_DOCUMENT_GAP)
+    || (verbStart >= documentEnd && verbStart - documentEnd <= REPORT_DOCUMENT_GAP && verbEnd === chars.length)));
+  return [governed || residue.trim() === '', residue];
 }
 
 /** An issue form for chat surfaces that do not have an exportable session. */
@@ -419,7 +464,9 @@ function reportFinished(targets, runOutputs, language) {
   let githubFailed = false;
   let sandboxBlocked = false;
   let commandMissing = false;
+  let prefilled;
   const prefix = 'https://github.com/' + formalAiRepo() + '/issues/';
+  const formPrefix = prefix + 'new?';
   ordered.forEach((target, index) => {
     if (index >= runOutputs.length) return;
     const raw = runOutputs[index];
@@ -429,6 +476,12 @@ function reportFinished(targets, runOutputs, language) {
     if (target === 'github_issue') {
       if (!failed) issueLink = splitWhitespace(payload).find(token => token.startsWith(prefix) && /^[1-9][0-9]*$/u.test(token.slice(prefix.length)));
       githubFailed = issueLink === undefined;
+      // Issue #1668: a signed-out `gh` prints the prefilled issue form.
+      const form = githubFailed ? splitWhitespace(raw).find(token => token.startsWith(formPrefix)) : undefined;
+      prefilled = form === undefined ? undefined
+        : replaceAllLiteral(localizedOrConfigured('agentic-report-prefilled-form', language,
+          'issue-report-prefilled-form'), '{url}', form);
+      if (prefilled !== undefined) return;
     }
     if (failed || (target === 'github_issue' && githubFailed)) {
       sandboxBlocked ||= markers(SANDBOX_DENIAL_MARKERS).some(marker => raw.includes(marker));
@@ -442,15 +495,16 @@ function reportFinished(targets, runOutputs, language) {
       'issue_report_created_with_url'), '{url}', issueLink);
   if (failures.length) {
     const detail = failures.map(([target, output]) => `${targetLabel(target, language)}: ${output}`).join('\n');
-    const heading = githubFailed
+    const heading = githubFailed && prefilled === undefined
       ? localizedOrConfigured('agentic-report-failed', language, 'issue_report_failed')
       : localizedOrConfigured('agentic-report-destinations-failed', language, 'issue-report-destinations-failed');
     let failure = `${heading}\n\n\`\`\`text\n${detail}\n\`\`\``;
     if (sandboxBlocked) failure += '\n\n' + localized('agentic-report-sandbox-blocked', language);
     if (commandMissing) failure += '\n\n' + localized('agentic-report-command-missing', language);
-    return [created, failure].filter(Boolean).join('\n\n');
+    return [created, prefilled, failure].filter(Boolean).join('\n\n');
   }
   if (created !== undefined) return created;
+  if (prefilled !== undefined) return prefilled;
   const trimmed = runOutputs.map(trim).filter(canonicalUnaryNonempty).join('\n');
   const exported = localized('agentic_report_exported', language);
   return trimmed === '' ? exported : `${exported}\n\n\`\`\`text\n${trimmed}\n\`\`\``;

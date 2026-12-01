@@ -266,7 +266,7 @@ test('R703-4: a compare run with no passing candidate exits non-zero with agent_
   const result = runCli(['dispatch', '--cli', 'codex', '--compare', '--target', 'vendor', '--task', 'replace README', '--workspace', workspace],
     { PATH: pathWith(bin) });
   assert.equal(result.status, 1);
-  assert.equal(result.stderr, 'Error: "agent_dispatch_failed"\n');
+  assert.equal(result.stderr, 'Error: agent_dispatch_failed\n');
   assert.equal(JSON.parse(result.stdout).ledger.winner, null);
 });
 

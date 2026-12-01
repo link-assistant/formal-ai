@@ -546,10 +546,15 @@ function groundedRewrite(task) {
   // A literal quoted whole counts even when backtick spans inside it pair
   // among themselves (PR #1188 G63).
   const isLiteral = (clause) => quoted.includes(clause) || quotesWhole(task, clause);
+  // Two unquoted code identifiers (`Replace every occurrence of CODE_FENCE
+  // with MARKDOWN_FENCE in f.rs`) are as literal as quoted ones (issue #1668).
+  const identifiers = spelledAsCode(oldClause) && spelledAsCode(newClause);
   if (isLiteral(oldClause) && isLiteral(newClause)) {
     [old, next] = [oldClause, newClause];
     const asQuoted = (text) => quotedSegments(task).find((raw) => raw !== text && unescapeProseNewlines(raw) === text) ?? text;
     if (asQuoted(old) !== old || asQuoted(next) !== next) verbatim = { pattern: asQuoted(old), replacement: asQuoted(next) };
+  } else if (identifiers) {
+    [old, next] = [oldClause.trim(), newClause.trim()];
   } else if (renaming) {
     old = identifierTokens(oldClause).pop();
     next = identifierTokens(newClause)[0];
@@ -558,7 +563,7 @@ function groundedRewrite(task) {
   // A word replaced by a longer word that contains it (`smal` -> `small`) is
   // only safe word by word: a substring rewrite would never terminate.
   const words = isIdentifierWord(old) && isIdentifierWord(next);
-  const scope = words && (renaming || next.includes(old)) ? RewriteScope.Word : RewriteScope.Substring;
+  const scope = words && (renaming || identifiers || next.includes(old)) ? RewriteScope.Word : RewriteScope.Substring;
   if (old === '' || old === next) return null;
   // A new text holding the old one (`key 3` -> `key 33`) is replaced in one
   // pass over the file, never rewritten again inside its own result (PR #1188
@@ -747,17 +752,27 @@ function removedDeclarations(source, names) {
 
 /** Mirrors `fn declares_function`: a seeded keyword, then `name`, then `(` or `<`. */
 function declaresFunction(line, name, keywords) {
+  return functionDeclarations(line, keywords).includes(name);
+}
+
+/**
+ * Mirrors `fn function_declarations`: the names `line` declares as functions,
+ * each identifier after a seeded keyword that is followed by `(` or `<`.
+ */
+export function functionDeclarations(line, keywords) {
   const words = line.split(/(?=[^A-Za-z0-9_$])|(?<=[^A-Za-z0-9_$])/u);
+  const names = [];
   for (let index = 0; index < words.length; index += 1) {
     if (!keywords.includes(words[index])) continue;
     let next = index + 1;
     while (next < words.length && trim(words[next]) === '') next += 1;
-    if (words[next] !== name) continue;
+    const name = words[next];
+    if (name === undefined || !/^[A-Za-z_$]/u.test(name)) continue;
     next += 1;
     while (next < words.length && trim(words[next]) === '') next += 1;
-    if (words[next] === '(' || words[next] === '<') return true;
+    if (words[next] === '(' || words[next] === '<') names.push(name);
   }
-  return false;
+  return names;
 }
 
 /**
@@ -767,7 +782,7 @@ function declaresFunction(line, name, keywords) {
  * header's indentation; an indented body (a header ending in `:`) at the last
  * line indented deeper.
  */
-function declarationSpan(sourceLines, header) {
+export function declarationSpan(sourceLines, header) {
   const indent = (line) => line.length - line.replace(/^[ \t]+/u, '').length;
   const headerLine = sourceLines[header].replace(/\r?\n$/u, '');
   const depth = indent(headerLine);
@@ -1120,6 +1135,16 @@ function shellSafeIdentifier(identifier) {
 
 function identifierTokens(text) {
   return text.split(/[^A-Za-z0-9_]/u).filter(validIdentifier);
+}
+
+/**
+ * Mirrors `fn spelled_as_code`: whether `clause` is one identifier spelled
+ * the way only code spells words, with an underscore, a digit or a capital
+ * after its first letter (`CODE_FENCE`, `url_fits`, `parseJson`).
+ */
+function spelledAsCode(clause) {
+  const trimmed = clause.trim();
+  return validIdentifier(trimmed) && /[_0-9A-Z]/u.test(trimmed.slice(1));
 }
 
 function validIdentifier(identifier) {

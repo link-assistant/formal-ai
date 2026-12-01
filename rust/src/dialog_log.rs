@@ -4,8 +4,9 @@
 //! explain whether an empty CLI turn originated in the planner, a protocol
 //! adapter, or the client. This module records the complete authenticated
 //! request and response together as Links Notation when
-//! `FORMAL_AI_DIALOG_LOG_DIR` is set. The wrapper supplies this directory for
-//! its temporary server. Silent and ephemeral servers skip capture.
+//! `FORMAL_AI_DIALOG_LOG_DIR` is set, and for every agentic CLI session by
+//! default (issue #1668, see [`capture_directory`]). The wrapper supplies this
+//! directory for its temporary server. Silent and ephemeral servers skip capture.
 
 #[path = "structured_log.rs"]
 pub mod structured_log;
@@ -83,6 +84,24 @@ pub fn configured_directory() -> Option<PathBuf> {
         return None;
     }
     explicit_directory()
+}
+
+/// Where one exchange is captured, if anywhere.
+///
+/// An explicit `FORMAL_AI_DIALOG_LOG_DIR` captures every dialog. Without it, an
+/// exchange that declares an agentic CLI session (the `x-formal-ai-dialog-id`
+/// header, an OpenCode or Grok session header, a Claude Code transcript id or
+/// a Codex thread) is still captured, into the retained `dialog-logs`
+/// directory, so every such session leaves its full server log on disk by
+/// default (issue #1668). A plain API request declares no session and stays
+/// metadata-only (issue #1592). Silent and ephemeral servers capture nothing.
+#[must_use]
+pub fn capture_directory(headers: &[(&str, &str)], path: &str, body: &str) -> Option<PathBuf> {
+    if !verbose_enabled() {
+        return None;
+    }
+    explicit_directory()
+        .or_else(|| request_session_identifier(headers, path, body).map(|_| retained_directory()))
 }
 
 fn explicit_directory() -> Option<PathBuf> {
@@ -277,7 +296,7 @@ pub(crate) fn record_api_exchange_if_enabled(
     {
         return;
     }
-    let Some(directory) = configured_directory() else {
+    let Some(directory) = capture_directory(headers, path, request_body) else {
         return;
     };
     match write_dialog_exchange(
@@ -489,11 +508,23 @@ pub(crate) fn scoped_openai_path(path: &str) -> Option<(&str, &str)> {
     Some((identifier, endpoint))
 }
 
+/// OpenCode sends a provider whose id does not start with `opencode` its
+/// session only as `x-session-affinity` and `X-Session-Id`, always both with
+/// the same value (OpenCode 1.18, `packages/opencode/src/session/llm/request.ts`).
+/// Either name alone is a generic routing header, so only the matching pair
+/// declares a session; another client's affinity token stays metadata-only
+/// (#1592).
+fn opencode_affinity_session(headers: &[(&str, &str)]) -> Option<String> {
+    let affinity = session_header(headers, "x-session-affinity")?;
+    (session_header(headers, "x-session-id")? == affinity).then_some(affinity)
+}
+
 fn request_session_identifier(headers: &[(&str, &str)], path: &str, body: &str) -> Option<String> {
     explicit_dialog_id(headers)
         .or_else(|| session_header(headers, "x-opencode-session-id"))
         .or_else(|| session_header(headers, "x-opencode-session"))
         .or_else(|| session_header(headers, "x-grok-session-id"))
+        .or_else(|| opencode_affinity_session(headers))
         .or_else(|| scoped_openai_path(path).map(|(identifier, _)| identifier.to_owned()))
         .or_else(|| {
             let identifier = match path.split('?').next()? {

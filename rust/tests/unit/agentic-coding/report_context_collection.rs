@@ -396,6 +396,36 @@ fn conversation_learning_endpoint_stages_structured_server_trace_for_review() {
             assert_eq!(body["rule_proposals"], 1);
             assert_eq!(body["awaiting_human_review"], true);
             assert_eq!(body["promoted"], false, "uploading must not imply approval");
+            // Issue #1668: the report is queued for the dreaming thread, which
+            // leaves a reviewable record and empties the queue.
+            assert_eq!(body["queued_for_dreaming"], true);
+            assert_eq!(body["language"], "en");
+            let queued = directory.join("memory.dreaming-queue/issue-822-learning.lino");
+            assert!(queued.is_file(), "missing {}", queued.display());
+            // `drain_reported_conversations` yields to foreground requests,
+            // which parallel tests may hold; drain without yielding here.
+            let drained = formal_ai::dreaming_runtime::reported_learning::drain(
+                &directory.join("memory.lino"),
+                || false,
+            )
+            .expect("drain the dreaming queue");
+            assert_eq!(
+                drained,
+                formal_ai::dreaming_runtime::reported_learning::DrainOutcome {
+                    processed: 1,
+                    rule_proposals: 1,
+                    rejected: 0,
+                }
+            );
+            assert!(!queued.exists());
+            let record = fs::read_to_string(directory.join("memory.reported-learning.lino"))
+                .expect("reported learning record");
+            assert!(
+                record.starts_with(
+                    "reported_conversation\n  dialog \"issue-822-learning\"\n  learning_trace_found \"true\"\n  self_improvement_run\n"
+                ),
+                "{record}"
+            );
 
             fs::remove_dir_all(&directory).expect("remove test directory");
         },

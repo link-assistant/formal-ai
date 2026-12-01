@@ -9,6 +9,7 @@ import os from 'node:os';
 import { parentPort, workerData } from 'node:worker_threads';
 
 import { runCoreDreamingOnce } from './dreaming-runtime.mjs';
+import { drainReportedConversations } from './reported-learning.mjs';
 
 if (process.platform === 'linux') {
   try {
@@ -19,10 +20,11 @@ if (process.platform === 'linux') {
 }
 
 try {
-  const outcome = runCoreDreamingOnce(workerData.memoryPath, {
-    env: workerData.env,
-    foreground: new Int32Array(workerData.foreground),
-  });
+  const foreground = new Int32Array(workerData.foreground);
+  // `drain` mode is the idle-window pass between full runs (issue #1668).
+  const outcome = workerData.mode === 'drain'
+    ? drainReportedConversations(workerData.memoryPath, () => Atomics.load(foreground, 0) !== 0)
+    : runCoreDreamingOnce(workerData.memoryPath, { env: workerData.env, foreground });
   parentPort.postMessage({ outcome });
 } catch (error) {
   parentPort.postMessage({ error: String(error?.message || error) });

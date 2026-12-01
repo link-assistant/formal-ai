@@ -169,22 +169,124 @@ fn last_record_timestamp(path: &Path) -> Option<u128> {
 /// cumulative history each request resends.
 #[must_use]
 pub fn transcript_from_records(records: &[DialogConversationLog]) -> Vec<Value> {
-    let mut transcript = Vec::new();
-    for record in records {
-        append_with_overlap(&mut transcript, record.messages.clone());
-    }
-    transcript
+    transcript_from_chunks(records.iter().map(|record| record.messages.clone()))
 }
+
+/// Merge the turns of successive requests thread by thread.
+///
+/// Issue #1666: OpenCode sends a title-generation side request with its own
+/// system prompt between two turns of the conversation. Overlapping it with
+/// the main history found no shared suffix, so every later request appended
+/// the whole cumulative history again. A request opening with a system prompt
+/// joins the thread of that prompt's first line; one without a system prompt
+/// continues the thread of the previous request. Threads keep the order in
+/// which they first appeared, so the conversation itself comes first and each
+/// side thread still opens with its own system prompt.
+#[must_use]
+pub fn transcript_from_chunks(chunks: impl IntoIterator<Item = Vec<Value>>) -> Vec<Value> {
+    let mut threads: Vec<(Option<String>, Vec<Value>)> = Vec::new();
+    let mut current = 0;
+    for chunk in chunks {
+        let key = thread_key(&chunk);
+        let index = if key.is_none() && !threads.is_empty() {
+            current
+        } else if let Some(position) = threads.iter().position(|(known, _)| *known == key) {
+            position
+        } else {
+            threads.push((key, Vec::new()));
+            threads.len() - 1
+        };
+        append_with_overlap(&mut threads[index].1, chunk);
+        current = index;
+    }
+    threads
+        .into_iter()
+        .flat_map(|(_, transcript)| transcript)
+        .collect()
+}
+
+/// The first line of the system prompt that opens a request, if any.
+#[must_use]
+pub fn thread_key(messages: &[Value]) -> Option<String> {
+    let first = messages.first()?;
+    let role = first.get("role").and_then(Value::as_str)?;
+    if !CONFIGURATION_ROLES
+        .iter()
+        .any(|configuration| role.eq_ignore_ascii_case(configuration))
+    {
+        return None;
+    }
+    let text = plain_content(first.get("content").unwrap_or(&Value::Null))?;
+    Some(
+        text.lines()
+            .map(str::trim)
+            .find(|line| !line.is_empty())
+            .unwrap_or_default()
+            .to_owned(),
+    )
+}
+
+/// Roles that configure the agent rather than speak in the dialog.
+pub const CONFIGURATION_ROLES: [&str; 2] = ["system", "developer"];
 
 /// Append `incoming` after removing the longest suffix of `transcript` it
 /// repeats, so cumulative and incremental clients both round-trip exactly once.
+///
+/// Turns are compared as turns, not as envelopes (issue #1666): a client that
+/// replays an assistant turn echoes the `reasoning_content` the stored reply
+/// never carried, or sends the text as content parts instead of a string.
 pub fn append_with_overlap(transcript: &mut Vec<Value>, incoming: Vec<Value>) {
     let limit = transcript.len().min(incoming.len());
     let overlap = (1..=limit)
         .rev()
-        .find(|size| transcript[transcript.len() - size..] == incoming[..*size])
+        .find(|size| {
+            transcript[transcript.len() - size..]
+                .iter()
+                .zip(&incoming[..*size])
+                .all(|(known, repeated)| same_turn(known, repeated))
+        })
         .unwrap_or(0);
     transcript.extend(incoming.into_iter().skip(overlap));
+}
+
+/// Fields a replayed turn may add or drop without being a different turn.
+const ECHOED_FIELDS: [&str; 4] = [
+    "reasoning_content",
+    "reasoning",
+    "reasoning_details",
+    "thinking",
+];
+
+/// Whether two stored turns are the same turn of the dialog.
+#[must_use]
+pub fn same_turn(left: &Value, right: &Value) -> bool {
+    left == right || turn_signature(left) == turn_signature(right)
+}
+
+fn turn_signature(message: &Value) -> Value {
+    let Some(object) = message.as_object() else {
+        return message.clone();
+    };
+    let mut signature = object.clone();
+    for field in ECHOED_FIELDS {
+        signature.remove(field);
+    }
+    if let Some(text) = signature.get("content").and_then(plain_content) {
+        signature.insert("content".to_owned(), Value::String(text));
+    }
+    Value::Object(signature)
+}
+
+/// The text of a string content or of content parts that are all text.
+fn plain_content(content: &Value) -> Option<String> {
+    match content {
+        Value::String(text) => Some(text.clone()),
+        Value::Array(parts) => parts
+            .iter()
+            .map(|part| part.get("text").and_then(Value::as_str))
+            .collect::<Option<String>>(),
+        _ => None,
+    }
 }
 
 /// Read the request turns of any supported protocol envelope.

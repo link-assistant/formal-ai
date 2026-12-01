@@ -1,0 +1,688 @@
+conversation f5941f06-faf0-403f-85cc-b127f24bfabc
+  source
+    tool claude
+    storage native
+  session
+    id f5941f06-faf0-403f-85cc-b127f24bfabc
+  message_count 27
+  messages
+    message
+      role user
+      content "Привет"
+    message
+      id msg_bfe0a55493a814c6
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "Здравствуйте! Чем могу помочь?"
+      stop_reason end_turn
+      stop_sequence null
+      context
+        context_window_tokens 4254109696
+        context_used_tokens 15185787
+        context_used_fraction 0.003569674523033268
+        disk_free_bytes 8508219392
+        memory_used_bytes 30371574
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 17959
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 30
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content "Как какать?"
+    message
+      id msg_d38a7458e9391e19
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "## Как какать\n\n1. Прислушивайтесь к своему организму. Старайтесь всегда обращать внимание на сигналы, посылаемые вашим организмом, и реагировать на них должным образом.\n2. Сделайте так, чтобы в своей домашней уборной вы могли расслабиться.\n3. Расслабьтесь, сидя на унитазе. Постарайтесь расслабиться и ровно дышать, сидя в уборной.\n\n### Источники\n- wikihow → https://ru.wikihow.com/%D1%85%D0%BE%D1%80%D0%BE%D1%88%D0%BE-%D0%BF%D0%BE%D0%BA%D0%B0%D0%BA%D0%B0%D1%82%D1%8C (CC BY-NC-SA 3.0: https://creativecommons.org/licenses/by-nc-sa/3.0/)"
+      stop_reason end_turn
+      stop_sequence null
+      context
+        context_window_tokens 4253741056
+        context_used_tokens 15187009
+        context_used_fraction 0.0035702711566277345
+        disk_free_bytes 8507482112
+        memory_used_bytes 30374018
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 18000
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 537
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content "Как разгладить мятую бумагу?"
+    message
+      id msg_38044785739681e1
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "## Как разгладить мятую бумагу\n\n1. Слегка увлажните бумагу дистиллированной водой.\n2. Поместите намоченную бумагу между слоями абсорбирующего материала.\n3. Поместите получившуюся стопку между тяжелыми предметами.\n4. Дождитесь, пока бумага высохнет, ежедневно проверяя ее.\n\n### Источники\n- wikihow → https://ru.wikihow.com/%D1%80%D0%B0%D0%B7%D0%B3%D0%BB%D0%B0%D0%B4%D0%B8%D1%82%D1%8C-%D0%BC%D1%8F%D1%82%D1%83%D1%8E-%D0%B1%D1%83%D0%BC%D0%B0%D0%B3%D1%83 (CC BY-NC-SA 3.0: https://creativecommons.org/licenses/by-nc-sa/3.0/)"
+      stop_reason end_turn
+      stop_sequence null
+      context
+        context_window_tokens 3996536832
+        context_used_tokens 15187797
+        context_used_fraction 0.003800239466928551
+        disk_free_bytes 7993073664
+        memory_used_bytes 30375595
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 18565
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 520
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content "Как пользоваться OBS для записи видео с экрана компьютера?"
+    message
+      id msg_f261cbdf750a8b88
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "This request routes to the `list_dir` capability, but this chat surface does not expose the required `shell` tool. Use an agent client that advertises it."
+      stop_reason end_turn
+      stop_sequence null
+      context
+        context_window_tokens 3993786368
+        context_used_tokens 15188607
+        context_used_fraction 0.0038030594529787328
+        disk_free_bytes 7987572736
+        memory_used_bytes 30377215
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 19143
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 154
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content "Составь отчёт об ошибке"
+    message
+      id msg_951034e37257882f
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "Это запрос на создание документа. Я детерминированный символьный решатель: у меня нет доступа к произвольным актуальным данным в вебе и я не рендерю бинарные файлы напрямую, поэтому я раскладываю задачу на формальный план по универсальному алгоритму (декомпозиция → проверки → черновики → композиция):\n\n1. Уточнить объём и критерии документа: какие элементы включать и по каким признакам их различать.\n2. Собрать список элементов из проверяемых источников и зафиксировать ссылки на эти источники.\n3. Классифицировать каждый элемент по заявленным критериям.\n4. Собрать структуру документа: заголовок, разделы и таблицу или список.\n5. Экспортировать готовую структуру в запрошенный формат.\n\nПодтвердите план или уточните критерии и источники — и я продолжу с конкретными шагами. Если нужны фактические данные, которых нет в локальной памяти Links Notation, укажите источник, и я добавлю его как правило связей."
+      stop_reason end_turn
+      stop_sequence null
+      context
+        context_window_tokens 3985385472
+        context_used_tokens 15188689
+        context_used_fraction 0.0038110965944726564
+        disk_free_bytes 7970770944
+        memory_used_bytes 30377378
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 19320
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 908
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content "Отчёт об ошибке"
+    message
+      id msg_4b52895f626c6fab
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "Объединено утверждений: 3; захваченных источников: 10; запрос: `отчёт об ошибке`:\n\n1. [ 2 ] [ 3 ] Этот продукт имеет большое значение, так как это первая мультиплатформенная утилита с открытым исходным кодом, предназначенная для отправки отчётов об ошибках.\n   `posterior=0.800000 source_count=1 source_tier=independent_corroboration`\n   - [Отчёт об ошибке (программирование) — Википедия](https://ru.wikipedia.org/wiki/%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BE%D0%B1_%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B5_(%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5))\n     > [ 2 ] [ 3 ] Этот продукт имеет большое значение, так как это первая мультиплатформенная утилита с открытым исходным кодом, предназначенная для отправки отчётов об ошибках.\n     [Читать дальше](https://ru.wikipedia.org/wiki/%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BE%D0%B1_%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B5_(%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5))\n\n2. Популярная ошибка tracВ число основных инструментов входят Jira, Linear, Azure DevOps, ошибка Zoho Tracкер и BugzillaКаждая из них интегрируется с конвейерами CI/CD, поддерживает пользовательские рабочие процессы и теперь предлагает автоматическую связь между дефектами, спринтами и версиями релизов.\n   `posterior=0.800000 source_count=1 source_tier=independent_corroboration`\n   - [Как написать отчет об ошибках с примерами](https://www.guru99.com/ru/how-to-write-a-bug-report.html)\n     > Популярная ошибка tracВ число основных инструментов входят Jira, Linear, Azure DevOps, ошибка Zoho Tracкер и BugzillaКаждая из них интегрируется с конвейерами CI/CD, поддерживает пользовательские рабочие процессы и теперь предлагает автоматическую связь между дефектами, спринтами и версиями релизов.\n     [Читать дальше](https://www.guru99.com/ru/how-to-write-a-bug-report.html)\n\n3. CrashRpt перехватывает необработанные исключения, создаёт файл-минидамп, строит описатель ошибки в формате XML , предоставляет интерфейс с пользователем, и, наконец, сжимает отчёт и отправляет его группе поддержки приложения.\n   `posterior=0.800000 source_count=1 source_tier=independent_corroboration`\n   - [Отчёт об ошибке (программирование) — Википедия](https://ru.wikipedia.org/wiki/%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BE%D0%B1_%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B5_(%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5))\n     > CrashRpt перехватывает необработанные исключения, создаёт файл-минидамп, строит описатель ошибки в формате XML , предоставляет интерфейс с пользователем, и, наконец, сжимает отчёт и отправляет его группе поддержки приложения.\n     [Читать дальше](https://ru.wikipedia.org/wiki/%D0%9E%D1%82%D1%87%D1%91%D1%82_%D0%BE%D0%B1_%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B5_(%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5))"
+      stop_reason end_turn
+      stop_sequence null
+      context
+        context_window_tokens 3983634432
+        context_used_tokens 15189886
+        context_used_fraction 0.0038130722733947893
+        disk_free_bytes 7967268864
+        memory_used_bytes 30379772
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 20243
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 2923
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content "Отправь отчёт об ошибке"
+    message
+      id msg_bb8ebdf468536076
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "Задам пару коротких вопросов, чтобы всё сделать правильно."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 3985272832
+        context_used_tokens 15192601
+        context_used_fraction 0.003812185925643547
+        disk_free_bytes 7970545664
+        memory_used_bytes 30385202
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 23189
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 578
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      id msg_bb8ebdf468536076
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type tool_use
+          id call_a128dd009afd3ff3
+          name AskUserQuestion
+          input
+            questions
+              question
+                question "Что вы хотите отправить? Выберите один или несколько вариантов."
+                header Report
+                options
+                  option
+                    label "Журнал агента"
+                    description "Экспортировать полный журнал агентного клиента."
+                  option
+                    label "Журнал сервера"
+                    description "Экспортировать соответствующий журнал сервера Formal AI."
+                  option
+                    label "Задача GitHub"
+                    description "Создать задачу с полным контекстом."
+                  option
+                    label "Сообщить Formal AI"
+                    description "Сохранить отчёт для обучения этого экземпляра."
+                multiSelect true
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 3985272832
+        context_used_tokens 15192601
+        context_used_fraction 0.003812185925643547
+        disk_free_bytes 7970545664
+        memory_used_bytes 30385202
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 23189
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 578
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content
+        content_item
+          type tool_result
+          content 'Your questions have been answered: "Что вы хотите отправить? Выберите один или несколько вариантов."="Журнал агента, Журнал сервера, Сообщить Formal AI, Задача GitHub". You can now continue with these answers in mind.'
+          tool_use_id call_a128dd009afd3ff3
+    message
+      id msg_06725ca26173ce28
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "Выгружу журнал диалога из клиента."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 3987150848
+        context_used_tokens 15189314
+        context_used_fraction 0.0038095659228993385
+        disk_free_bytes 7974301696
+        memory_used_bytes 30378628
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 23464
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 200
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      id msg_06725ca26173ce28
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type tool_use
+          id call_690e14c6ac5b4f1f
+          name Bash
+          input
+            command "formal-ai context export --session 'f5941f06-faf0-403f-85cc-b127f24bfabc' --source harness --save"
+            description "Выгружу журнал диалога из клиента."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 3987150848
+        context_used_tokens 15189314
+        context_used_fraction 0.0038095659228993385
+        disk_free_bytes 7974301696
+        memory_used_bytes 30378628
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 23464
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 200
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content
+        content_item
+          tool_use_id call_690e14c6ac5b4f1f
+          type tool_result
+          content /var/folders/cl/831lqjgd58v5mb_m74cfdfcw0000gn/T/formal-ai-export.a853b1e56a00/formal-ai-harness-f5941f06-faf0-403f-85cc-b127f24bfabc.lino
+          is_error false
+    message
+      id msg_03b584385107f2ac
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "Выгружу серверный журнал Formal AI для этого диалога."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 3986841600
+        context_used_tokens 15190755
+        context_used_fraction 0.0038102228591173526
+        disk_free_bytes 7973683200
+        memory_used_bytes 30381510
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 23636
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 237
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      id msg_03b584385107f2ac
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type tool_use
+          id call_0a4370f71a0e30f9
+          name Bash
+          input
+            command "formal-ai context export --session 'f5941f06-faf0-403f-85cc-b127f24bfabc' --source server --save"
+            description "Выгружу серверный журнал Formal AI для этого диалога."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 3986841600
+        context_used_tokens 15190755
+        context_used_fraction 0.0038102228591173526
+        disk_free_bytes 7973683200
+        memory_used_bytes 30381510
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 23636
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 237
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content
+        content_item
+          tool_use_id call_0a4370f71a0e30f9
+          type tool_result
+          content /var/folders/cl/831lqjgd58v5mb_m74cfdfcw0000gn/T/formal-ai-export.abc31ba70300/formal-ai-server-f5941f06-faf0-403f-85cc-b127f24bfabc.lino
+          is_error false
+    message
+      id msg_17d455b1e806f213
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "Передам этот диалог Formal AI для обучения."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 3985747968
+        context_used_tokens 15191825
+        context_used_fraction 0.0038115367860610296
+        disk_free_bytes 7971495936
+        memory_used_bytes 30383651
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 23826
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 193
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      id msg_17d455b1e806f213
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type tool_use
+          id call_91700831b2ba979f
+          name Bash
+          input
+            command "formal-ai context learn --session 'f5941f06-faf0-403f-85cc-b127f24bfabc'"
+            description "Передам этот диалог Formal AI для обучения."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 3985747968
+        context_used_tokens 15191825
+        context_used_fraction 0.0038115367860610296
+        disk_free_bytes 7971495936
+        memory_used_bytes 30383651
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 23826
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 193
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      role user
+      content
+        content_item
+          tool_use_id call_91700831b2ba979f
+          type tool_result
+          content '(formal-ai-log-v1 (object (field component (string web_search)) (field dialog_id (null)) (field kind (string native_diagnostic)) (field level (string warn)) (field message (string web_search%3Afailed)) (field metadata (object (field detail (object (field error (object (field bytes (number 332)) (field sha256 (string 5187d0ec094202438c4e0a45b021358ab4539368f7e8aaaaba5b4bdbc67c5673)))) (field error_kind (string transport)) (field query (object (field bytes (number 51)) (field sha256 (string eb13689a2e1fed11a02a65f47e36754a00b2400e968c8271809c06542919a1e0)))))))) (field pid (number 2883)) (field schema (string %5BREDACTED%5D-diagnostic-v1)) (field sequence (number 1)) (field timestamp (string 2026-11-30T16%3A26%3A57.716847000Z)) (field timestamp_precision (string nanoseconds))))\n{\n  "dialog_id": "f5941f06-faf0-403f-85cc-b127f24bfabc",\n  "learned": true,\n  "events_recorded": 3,\n  "learning_trace_found": false,\n  "rule_proposals": 0,\n  "awaiting_human_review": false,\n  "promoted": false\n}'
+          is_error false
+    message
+      id msg_1b230be0025de03c
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type text
+          text "Создам отчёт в репозитории Formal AI на GitHub."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 3983228928
+        context_used_tokens 16098796
+        context_used_fraction 0.004041644678475282
+        disk_free_bytes 7966457856
+        memory_used_bytes 32197593
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 24867
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 352
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null
+    message
+      id msg_1b230be0025de03c
+      type message
+      role assistant
+      model formal-ai
+      content
+        content_item
+          type tool_use
+          id call_0f51ebc797cbac66
+          name Bash
+          input
+            command "formal-ai report create-issue --session 'f5941f06-faf0-403f-85cc-b127f24bfabc' --source both --surface agentic-cli --repo 'link-assistant/formal-ai' --title 'Formal AI: `Привет` + `Отчёт об ошибке`' --separate-context-links"
+            description "Создам отчёт в репозитории Formal AI на GitHub."
+      stop_reason tool_use
+      stop_sequence null
+      context
+        context_window_tokens 3983228928
+        context_used_tokens 16098796
+        context_used_fraction 0.004041644678475282
+        disk_free_bytes 7966457856
+        memory_used_bytes 32197593
+        avg_utf8_bytes_per_char 2
+      usage
+        input_tokens 24867
+        cache_creation_input_tokens 0
+        cache_read_input_tokens 0
+        output_tokens 352
+        output_tokens_details
+          thinking_tokens 0
+        server_tool_use
+          web_search_requests 0
+          web_fetch_requests 0
+        service_tier standard
+        cache_creation
+          ephemeral_1h_input_tokens 0
+          ephemeral_5m_input_tokens 0
+        inference_geo ""
+        iterations ()
+        speed standard
+        fallback_credit null
+      stop_details null

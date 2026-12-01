@@ -510,8 +510,9 @@ function parseWriteRequestBound(request, toks, binding) {
       const markerSpan = slice(request, markerEnd, payloadEnd);
       if (!markerLeads || firstActionCueEnd(toks) !== null) {
         const content = markerSpan === null ? null : cleanContent(markerSpan);
+        // "with a function sum that returns …" describes code; "with the text a function …" stores it.
         if (content !== null && isLiteralContent(content, markerSpan, mentionsRole('file_write_content_qualifier', normalizePrompt(request.slice(lead[0], markerEnd))))
-          && (!namesDeferredWorkProduct(content)
+          && (!(namesDeferredWorkProduct(content) || describesCodeConstruct(request.slice(lead[0], payloadEnd)))
             || firstPrefixLeadEnd(lowered, 'file_write_authoritative_content_lead') !== null
             || literalPayload(request) !== null)) {
           return writeContract(request, toks, binding, content, markerEnd, payloadEnd);
@@ -551,7 +552,8 @@ function parseWriteRequestBound(request, toks, binding) {
   if (contentSpan === null) return null;
   const content = cleanContent(contentSpan);
   if (content === null) return null;
-  if (isNonReferentialContent(content) || namesDeferredWorkProduct(content) || !isLiteralContent(content, contentSpan)) return null;
+  if (isNonReferentialContent(content) || namesDeferredWorkProduct(content) || describesCodeConstruct(contentSpan)
+    || !isLiteralContent(content, contentSpan)) return null;
   return writeContract(request, toks, binding, content, contentStart, contentEnd);
 }
 
@@ -592,6 +594,29 @@ function namesDeferredWorkProduct(content) {
     if (form.slot === 'suffix') return endsWithHeadNoun(lowered, trimStart(form.after));
     return false;
   });
+}
+
+/**
+ * Mirrors `fn describes_code_construct`: unquoted content whose first word past
+ * the seeded function words is a code construct (`a function sum that returns
+ * …`) describes code still to be written, not the bytes to store (issue #1668).
+ */
+function describesCodeConstruct(raw) {
+  const fillers = new Set(bareSurfaces('request_function_word'));
+  // A requested artifact noun, or a program kind other than script/code ("with the
+  // code ABC123" can be literal text); the general kinds carry inflections such as "функцией".
+  const scriptOrCode = new Set(bareSurfaces('script_or_code_artifact'));
+  const constructs = new Set([...bareSurfaces('coding_request_object'),
+    ...bareSurfaces('program_kind').filter((surface) => !scriptOrCode.has(surface))]);
+  const quoted = quotedSegmentSpans(raw);
+  for (const match of raw.matchAll(/\S+/gu)) {
+    const word = match[0].toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+    if (word === '' || fillers.has(word)) continue;
+    // A quoted payload ("Write 'function f() {}' to f.js") is the text to store.
+    if (quoted.some((segment) => segment.start <= match.index && match.index < segment.end)) return false;
+    return constructs.has(word);
+  }
+  return false;
 }
 
 function endsWithHeadNoun(content, noun) {

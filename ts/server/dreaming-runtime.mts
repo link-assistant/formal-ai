@@ -24,6 +24,7 @@ import { loadDataDocument } from './dreaming-support.mjs';
 import { googleTrendsLearningCycle, learningCycleLinksNotation } from './learning-cycle.mjs';
 import { SyncStore, parseBoolEnv, writeAtomic } from './memory-store.mjs';
 import { serverMessage } from './messages.mjs';
+import { drainReportedConversations, queuedItems } from './reported-learning.mjs';
 import { retainedAmendments } from './standing-requirements.mjs';
 import { autoFreeSpaceEnabled, planForRealStorage } from './storage-policy.mjs';
 
@@ -99,11 +100,13 @@ const emptyOutcome = () => ({
  * plan, the run anticipates the next requests (js/server/anticipation.mjs,
  * writing `<memory>.anticipation.lino`) and leaves the proposal-only
  * learning-cycle record (`<memory>.learning-cycle.lino`). `classify` is the
- * offline solver's intent for a prompt.
+ * offline solver's intent for a prompt. The run first drains the
+ * reported-conversation queue (js/server/reported-learning.mjs, issue #1668).
  */
 export function runCoreDreamingOnce(memoryPath, {
   env = process.env, replay = memoizedReplay(), foreground = FOREGROUND, classify = solveIntent,
 } = {}) {
+  drainReportedConversations(memoryPath, () => Atomics.load(foreground, 0) !== 0);
   const store = fs.existsSync(memoryPath) ? SyncStore.open({ ...env, FORMAL_AI_MEMORY_PATH: memoryPath }, memoryPath) : null;
   if (store && !store.compatible) throw new Error(serverMessage('memory_schema_write_refused'));
   let events = store ? store.events : [];
@@ -148,11 +151,15 @@ export function writeLearningCycleRecord(memoryPath) {
   writeAtomic(learningCycleRecordPath(memoryPath), `${learningCycleLinksNotation(googleTrendsLearningCycle(document))}\n`);
 }
 
-/** Run one pass on the dreaming thread; resolves with its outcome or rejects with its error. */
-export function runOnDreamingThread(memoryPath, env = process.env) {
+/**
+ * Run one pass on the dreaming thread; resolves with its outcome or rejects
+ * with its error. `mode` `drain` only drains the reported-conversation queue
+ * (Rust `drain_reported_conversations`).
+ */
+export function runOnDreamingThread(memoryPath, env = process.env, mode = 'full') {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./dreaming-runtime-worker.mjs', import.meta.url), {
-      workerData: { memoryPath, env, foreground: FOREGROUND.buffer },
+      workerData: { memoryPath, env, foreground: FOREGROUND.buffer, mode },
     });
     worker.unref();
     worker.once('message', (message) => (message.error === undefined ? resolve(message.outcome) : reject(new Error(message.error))));
@@ -161,20 +168,32 @@ export function runOnDreamingThread(memoryPath, env = process.env) {
 }
 
 /**
+ * Drain the reported-conversation queue on the dreaming thread. An empty
+ * queue (one directory read) starts no thread, so idle ticks stay cheap.
+ */
+export async function drainOnDreamingThread(memoryPath, env = process.env) {
+  if (queuedItems(memoryPath).length === 0) return { processed: 0, rule_proposals: 0, rejected: 0 };
+  return runOnDreamingThread(memoryPath, env, 'drain');
+}
+
+/**
  * Mirrors `start_core_dreaming` in rust/src/dreaming_runtime.rs: unless
  * FORMAL_AI_DREAMING is an explicit false spelling, check every idle period
- * and, once idle, run one pass, then rest for the interval. Every timer is
- * unrefed, so dreaming never keeps the server process alive. Returns the
+ * and, once idle, run one full pass when the interval since the last one has
+ * passed; on the idle windows in between, only drain the reported-conversation
+ * queue (issue #1668), so a report is learned from within minutes. Every timer
+ * is unrefed, so dreaming never keeps the server process alive. Returns the
  * handle whose `stop()` ends the loop, or null when dreaming is off.
  */
 export function startCoreDreaming({
   env = process.env, memoryPath, idleSeconds = DEFAULT_IDLE_SECONDS, intervalSeconds = DEFAULT_INTERVAL_SECONDS,
-  run = runOnDreamingThread, afterRun,
+  run = runOnDreamingThread, drain = drainOnDreamingThread, afterRun,
 } = {}) {
   if (dreamingDisabled(env)) return null;
   lastForegroundMs = Date.now();
   let timer = null;
   let stopped = false;
+  let nextFullRunMs = Date.now();
   const schedule = (seconds) => {
     if (stopped) return;
     timer = setTimeout(tick, seconds * 1000);
@@ -186,14 +205,19 @@ export function startCoreDreaming({
       return;
     }
     try {
-      await run(memoryPath, env);
-      if (!stopped && coreIsIdle(idleSeconds)) await afterRun?.();
+      if (Date.now() >= nextFullRunMs) {
+        nextFullRunMs = Date.now() + intervalSeconds * 1000;
+        await run(memoryPath, env);
+        if (!stopped && coreIsIdle(idleSeconds)) await afterRun?.();
+      } else {
+        await drain(memoryPath, env);
+      }
     } catch (error) {
       if (parseBoolEnv(env.FORMAL_AI_DREAMING_DEBUG) === true) {
         process.stderr.write(`${serverMessage('dreaming_background_failed', { error: error?.message || error })}\n`);
       }
     }
-    schedule(intervalSeconds);
+    schedule(Math.max(idleSeconds, 1));
   }
   schedule(idleSeconds);
   return {
