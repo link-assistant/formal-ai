@@ -176,7 +176,8 @@ pub fn inbox_path(conversation: &Conversation, name: &str) -> PathBuf {
 #[must_use]
 pub fn looks_textual(mime: &str, bytes: &[u8]) -> bool {
     let mime = mime.to_ascii_lowercase();
-    let declared = mime.starts_with("text/")
+    let top_level = mime.split('/').next().unwrap_or_default();
+    let declared = top_level == "text"
         || [
             "json",
             "xml",
@@ -197,7 +198,7 @@ pub fn looks_textual(mime: &str, bytes: &[u8]) -> bool {
         Ok(_) => true,
         Err(error) => error.error_len().is_none(),
     };
-    utf8 && !sample.contains(&0) && (declared || !mime.starts_with("image/"))
+    utf8 && !sample.contains(&0) && (declared || top_level != "image")
 }
 
 /// Build the solver attachment, with a text excerpt for text-like files.

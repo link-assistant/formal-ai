@@ -70,7 +70,7 @@ impl ConsentStore {
         };
         for line in text.lines() {
             let fields = quoted_fields(line);
-            if line.trim_start().starts_with("consent") && fields.len() == 4 {
+            if line.split_whitespace().next() == Some("consent") && fields.len() == 4 {
                 store.entries.insert(
                     fields[0].clone(),
                     Consent {

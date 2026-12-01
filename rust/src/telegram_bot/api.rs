@@ -35,15 +35,15 @@ impl ApiError {
     }
 
     /// Whether Telegram rejected the message formatting (HTML parse error).
+    /// Every such rejection is a `Bad Request: can't parse entities: …`
+    /// description, whatever the tag problem it goes on to name.
     #[must_use]
     pub fn is_formatting_error(&self) -> bool {
-        let lower = self.description.to_ascii_lowercase();
         self.from_telegram
-            && (lower.contains("can't parse entities")
-                || lower.contains("can't find end")
-                || lower.contains("unsupported start tag")
-                || lower.contains("unexpected end tag")
-                || lower.contains("entity"))
+            && self
+                .description
+                .to_ascii_lowercase()
+                .contains("can't parse entities")
     }
 }
 
