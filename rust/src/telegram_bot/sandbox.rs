@@ -13,7 +13,7 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 
 use super::settings::{BotSettings, SandboxRunner};
-use super::workspace::{Conversation, SNIPPET_DIR};
+use super::workspace::{Conversation, SNIPPET_FOLDER};
 
 /// Container path of the playground mount.
 pub const CONTAINER_WORKSPACE: &str = "/workspace";
@@ -119,11 +119,20 @@ pub fn container_name(scope: &str, nonce: u64) -> String {
 
 fn shell_line(job: &SandboxJob) -> String {
     match job {
-        SandboxJob::Snippet { language, .. } => format!(
-            "cd {CONTAINER_WORKSPACE} && exec {} {CONTAINER_WORKSPACE}/{SNIPPET_DIR}/snippet.{}",
+        // A shell line, not prose: assembled from parts.
+        SandboxJob::Snippet { language, .. } => [
+            "cd ",
+            CONTAINER_WORKSPACE,
+            " && exec ",
             language.interpreter(),
-            language.extension()
-        ),
+            " ",
+            CONTAINER_WORKSPACE,
+            "/",
+            SNIPPET_FOLDER,
+            "/snippet.",
+            language.extension(),
+        ]
+        .concat(),
         SandboxJob::Command(command) => format!("cd {CONTAINER_WORKSPACE} && {command}"),
     }
 }
@@ -154,10 +163,7 @@ pub fn plan(
     if !settings.image_allowed(&settings.sandbox_image) {
         return Err((
             backend,
-            format!(
-                "image `{}` is not in `sandbox.allowed_images`",
-                settings.sandbox_image
-            ),
+            super::say("image_not_allowed", &[("image", &settings.sandbox_image)]),
         ));
     }
     let workspace = conversation.workspace.display().to_string();
@@ -296,7 +302,7 @@ pub fn run(
     ) {
         return SandboxOutcome::Refused {
             backend: invocation.backend,
-            reason: format!("the Docker daemon is not reachable: {reason}"),
+            reason: super::say("docker_unreachable", &[("reason", &reason)]),
         };
     }
     if probe(
@@ -313,9 +319,9 @@ pub fn run(
     {
         return SandboxOutcome::Refused {
             backend: invocation.backend,
-            reason: format!(
-                "the image `{}` could not be pulled: {reason}",
-                settings.sandbox_image
+            reason: super::say(
+                "image_pull_failed",
+                &[("image", &settings.sandbox_image), ("reason", &reason)],
             ),
         };
     }
@@ -324,7 +330,7 @@ pub fn run(
     {
         return SandboxOutcome::Refused {
             backend: invocation.backend,
-            reason: format!("the snippet could not be written to the playground: {error}"),
+            reason: super::say("snippet_write_failed", &[("error", &error.to_string())]),
         };
     }
     let before = conversation.snapshot();
@@ -378,9 +384,12 @@ pub fn run(
 }
 
 fn write_snippet(workspace: &Path, language: SnippetLanguage, code: &str) -> std::io::Result<()> {
-    let dir = workspace.join(SNIPPET_DIR);
-    std::fs::create_dir_all(&dir)?;
-    std::fs::write(dir.join(format!("snippet.{}", language.extension())), code)
+    let snippet_folder = workspace.join(SNIPPET_FOLDER);
+    std::fs::create_dir_all(&snippet_folder)?;
+    std::fs::write(
+        snippet_folder.join(format!("snippet.{}", language.extension())),
+        code,
+    )
 }
 
 /// Remove lingering containers of one conversation (idle reset, `/reset`).
@@ -404,15 +413,15 @@ pub fn remove_scope_containers(settings: &BotSettings, scope: &str) {
     ) else {
         return;
     };
-    let ids: Vec<String> = String::from_utf8_lossy(&output.stdout)
+    let containers: Vec<String> = String::from_utf8_lossy(&output.stdout)
         .split_whitespace()
         .map(str::to_owned)
         .collect();
-    if ids.is_empty() {
+    if containers.is_empty() {
         return;
     }
     let mut remove = Command::new(&settings.sandbox_docker);
-    remove.arg("rm").arg("--force").args(&ids);
+    remove.arg("rm").arg("--force").args(&containers);
     let _ = crate::bounded_process::command_output(
         remove,
         Duration::from_secs(60),

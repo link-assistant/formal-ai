@@ -23,7 +23,9 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-pub use super::keys::{DEFAULT_SANDBOX_IMAGE, KEYS, KeyScope, KeySpec, env_name, key_spec};
+pub use super::keys::{
+    DEFAULT_SANDBOX_IMAGE, KEYS, KeyScope, KeySpec, environment_name, key_specification,
+};
 
 /// Raw resolved values keyed by settings key; list keys hold every repeat.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -45,11 +47,16 @@ impl RawSettings {
                 continue;
             }
             let Some((key, value)) = parse_doublet(trimmed) else {
-                problems.push(format!("line {}: expected `key \"value\"`", index + 1));
+                let line = (index + 1).to_string();
+                problems.push(super::say("settings_line_malformed", &[("line", &line)]));
                 continue;
             };
-            if key_spec(&key).is_none() {
-                problems.push(format!("line {}: unknown key `{key}`", index + 1));
+            if key_specification(&key).is_none() {
+                let line = (index + 1).to_string();
+                problems.push(super::say(
+                    "settings_line_unknown_key",
+                    &[("line", &line), ("key", &key)],
+                ));
                 continue;
             }
             if key == "triggers" {
@@ -222,9 +229,9 @@ pub struct BotSettings {
 }
 
 /// Telegram's own `sendDocument` ceiling.
-pub const TELEGRAM_MAX_OUTBOUND_BYTES: u64 = 50 * 1024 * 1024;
+pub const TELEGRAM_OUTBOUND_LIMIT_BYTES: u64 = 50 * 1024 * 1024;
 /// Telegram's own `getFile` ceiling.
-pub const TELEGRAM_MAX_INBOUND_BYTES: u64 = 20 * 1024 * 1024;
+pub const TELEGRAM_INBOUND_LIMIT_BYTES: u64 = 20 * 1024 * 1024;
 
 impl BotSettings {
     /// Built-in defaults with the given state folder.
@@ -276,10 +283,10 @@ impl BotSettings {
             idle_reset_minutes: 60,
             retention_days: 7,
             inbound_attachments: true,
-            max_inbound_bytes: TELEGRAM_MAX_INBOUND_BYTES,
+            max_inbound_bytes: TELEGRAM_INBOUND_LIMIT_BYTES,
             allowed_types: Vec::new(),
             outbound_attachments: true,
-            max_outbound_bytes: TELEGRAM_MAX_OUTBOUND_BYTES,
+            max_outbound_bytes: TELEGRAM_OUTBOUND_LIMIT_BYTES,
             auto_send_produced: false,
             question_log: true,
             question_log_lino: false,
@@ -296,24 +303,24 @@ impl BotSettings {
     /// `lookup` abstracts `std::env::var` so tests stay hermetic.
     #[must_use]
     pub fn global(lookup: &dyn Fn(&str) -> Option<String>) -> Self {
-        let state_dir = lookup(&env_name("state_dir"))
+        let state_directory = lookup(&environment_name("state_dir"))
             .filter(|value| !value.trim().is_empty())
-            .map_or_else(default_state_dir, |value| expand_home(&value));
-        let mut settings = Self::defaults(state_dir.clone());
-        let config_path = lookup("FORMAL_AI_TELEGRAM_CONFIG")
+            .map_or_else(default_state_directory, |value| expand_home(&value));
+        let mut settings = Self::defaults(state_directory.clone());
+        let configuration_path = lookup("FORMAL_AI_TELEGRAM_CONFIG")
             .filter(|value| !value.trim().is_empty())
             .map_or_else(
-                || state_dir.join("settings.lino"),
+                || state_directory.join("settings.lino"),
                 |value| expand_home(&value),
             );
-        let (file, problems) = RawSettings::load(&config_path);
+        let (file, problems) = RawSettings::load(&configuration_path);
         settings.problems.extend(problems);
         settings.apply_layer(&file, None);
         for spec in KEYS {
             if spec.key == "state_dir" {
                 continue;
             }
-            if let Some(value) = lookup(&env_name(spec.key)) {
+            if let Some(value) = lookup(&environment_name(spec.key)) {
                 let values = if spec.key == "triggers" {
                     value
                         .split('\n')
@@ -360,13 +367,14 @@ impl BotSettings {
 
     fn apply_layer(&mut self, layer: &RawSettings, global: Option<&Self>) {
         for (key, values) in &layer.values {
-            let Some(spec) = key_spec(key) else { continue };
+            let Some(spec) = key_specification(key) else {
+                continue;
+            };
             if let Some(global) = global {
                 match spec.scope {
                     KeyScope::Global => {
-                        self.problems.push(format!(
-                            "`{key}` is pinned globally; the conversation value was ignored"
-                        ));
+                        self.problems
+                            .push(super::say("settings_pinned_ignored", &[("key", key)]));
                         continue;
                     }
                     KeyScope::RestrictOnly => {
@@ -376,9 +384,8 @@ impl BotSettings {
                             continue;
                         }
                         if candidate.relaxes(global, key) {
-                            self.problems.push(format!(
-                                "`{key}` may only be restricted in a conversation; the value was ignored"
-                            ));
+                            self.problems
+                                .push(super::say("settings_restrict_only", &[("key", key)]));
                             continue;
                         }
                     }
@@ -414,7 +421,7 @@ impl BotSettings {
     /// Returns a human-readable problem for an unknown key or invalid value.
     pub fn apply(&mut self, key: &str, values: &[String]) -> Result<(), String> {
         let value = values.last().map_or("", |value| value.trim());
-        let invalid = || format!("`{key}`: invalid value `{value}`");
+        let invalid = || super::say("settings_invalid_value", &[("key", key), ("value", value)]);
         match key {
             "state_dir" => self.state_dir = expand_home(value),
             "owner_id" => {
@@ -438,7 +445,10 @@ impl BotSettings {
             "triggers" => {
                 for pattern in values {
                     regex::Regex::new(pattern).map_err(|error| {
-                        format!("`triggers`: invalid pattern `{pattern}`: {error}")
+                        super::say(
+                            "settings_invalid_trigger",
+                            &[("pattern", pattern), ("error", &error.to_string())],
+                        )
                     })?;
                 }
                 self.triggers = values.iter().filter(|v| !v.is_empty()).cloned().collect();
@@ -512,7 +522,7 @@ impl BotSettings {
                 self.max_inbound_bytes = value
                     .parse::<u64>()
                     .map_err(|_| invalid())?
-                    .min(TELEGRAM_MAX_INBOUND_BYTES);
+                    .min(TELEGRAM_INBOUND_LIMIT_BYTES);
             }
             "attachments.allowed_types" => self.allowed_types = split_list(value),
             "attachments.outbound" => {
@@ -522,7 +532,7 @@ impl BotSettings {
                 self.max_outbound_bytes = value
                     .parse::<u64>()
                     .map_err(|_| invalid())?
-                    .min(TELEGRAM_MAX_OUTBOUND_BYTES);
+                    .min(TELEGRAM_OUTBOUND_LIMIT_BYTES);
             }
             "attachments.auto_send_produced" => {
                 self.auto_send_produced = parse_bool(value).ok_or_else(invalid)?;
@@ -559,7 +569,7 @@ impl BotSettings {
             "thinking.max_edits" => {
                 self.thinking_max_edits = value.parse().map_err(|_| invalid())?
             }
-            _ => return Err(format!("unknown key `{key}`")),
+            _ => return Err(super::say("settings_unknown_key", &[("key", key)])),
         }
         Ok(())
     }
@@ -719,7 +729,7 @@ fn program(value: &str, slot: &mut String) -> Option<()> {
     Some(())
 }
 
-fn default_state_dir() -> PathBuf {
+fn default_state_directory() -> PathBuf {
     std::env::var_os("HOME")
         .map_or_else(
             || PathBuf::from(".formal-ai"),

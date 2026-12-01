@@ -25,9 +25,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use sha2::{Digest, Sha256};
 
 /// Folder inside the playground for snippets the bot writes before running them.
-pub const SNIPPET_DIR: &str = ".formal-ai";
+pub const SNIPPET_FOLDER: &str = ".formal-ai";
 /// Folder inside the playground for downloaded attachments.
-pub const INBOX_DIR: &str = "inbox";
+pub const INBOX_FOLDER: &str = "inbox";
 /// Cap on files inspected by a snapshot, so a runaway program cannot make the
 /// bot walk millions of entries.
 const SNAPSHOT_LIMIT: usize = 5_000;
@@ -42,7 +42,7 @@ pub fn now_unix() -> u64 {
 
 /// Stable pseudonym for a conversation scope.
 #[must_use]
-pub fn scope_id(chat_id: i64) -> String {
+pub fn scope_identifier(chat_id: i64) -> String {
     let digest = Sha256::digest(format!("formal-ai-telegram-chat:{chat_id}").as_bytes());
     digest
         .iter()
@@ -68,8 +68,8 @@ impl Conversation {
     /// # Errors
     /// Returns the I/O error when the folders cannot be created.
     pub fn open(state_dir: &Path, chat_id: i64) -> std::io::Result<Self> {
-        let scope = scope_id(chat_id);
-        let root = conversations_dir(state_dir).join(&scope);
+        let scope = scope_identifier(chat_id);
+        let root = conversations_directory(state_dir).join(&scope);
         let workspace = root.join("workspace");
         std::fs::create_dir_all(&workspace)?;
         Ok(Self {
@@ -183,7 +183,7 @@ impl Conversation {
         after
             .iter()
             .filter(|(path, meta)| {
-                !path.starts_with(&format!("{SNIPPET_DIR}/")) && before.get(*path) != Some(*meta)
+                !path.starts_with(&format!("{SNIPPET_FOLDER}/")) && before.get(*path) != Some(*meta)
             })
             .map(|(path, _)| path.clone())
             .collect()
@@ -243,7 +243,7 @@ fn walk(root: &Path, dir: &Path, files: &mut Snapshot) {
 
 /// `<state_dir>/conversations`.
 #[must_use]
-pub fn conversations_dir(state_dir: &Path) -> PathBuf {
+pub fn conversations_directory(state_dir: &Path) -> PathBuf {
     state_dir.join("conversations")
 }
 
@@ -263,7 +263,7 @@ pub fn cleanup_expired(state_dir: &Path, retention_days: u64, now: u64) -> Vec<S
         return removed;
     }
     let limit = retention_days.saturating_mul(86_400);
-    let Ok(entries) = std::fs::read_dir(conversations_dir(state_dir)) else {
+    let Ok(entries) = std::fs::read_dir(conversations_directory(state_dir)) else {
         return removed;
     };
     for entry in entries.flatten() {

@@ -11,8 +11,8 @@ use std::path::{Path, PathBuf};
 
 use crate::attachment_context::Attachment;
 
-use super::settings::{BotSettings, TELEGRAM_MAX_INBOUND_BYTES, TELEGRAM_MAX_OUTBOUND_BYTES};
-use super::workspace::{Conversation, INBOX_DIR};
+use super::settings::{BotSettings, TELEGRAM_INBOUND_LIMIT_BYTES, TELEGRAM_OUTBOUND_LIMIT_BYTES};
+use super::workspace::{Conversation, INBOX_FOLDER};
 
 /// Bytes of a text file put into the solver prompt.
 pub const EXCERPT_BYTES: usize = 16 * 1024;
@@ -31,7 +31,7 @@ impl InboundFile {
     /// `voice`, `video`).
     #[must_use]
     pub fn from_message(message: &serde_json::Value) -> Vec<Self> {
-        let message_id = message
+        let message_number = message
             .get("message_id")
             .and_then(serde_json::Value::as_i64)
             .unwrap_or_default();
@@ -46,7 +46,7 @@ impl InboundFile {
                 files.extend(Self::from_object(
                     object,
                     kind,
-                    message_id,
+                    message_number,
                     fallback_mime,
                     extension,
                 ));
@@ -66,7 +66,7 @@ impl InboundFile {
             files.extend(Self::from_object(
                 largest,
                 "photo",
-                message_id,
+                message_number,
                 "image/jpeg",
                 ".jpg",
             ));
@@ -125,24 +125,29 @@ pub fn safe_file_name(name: &str) -> String {
 #[must_use]
 pub fn inbound_refusal(settings: &BotSettings, file: &InboundFile) -> Option<String> {
     if !settings.inbound_attachments {
-        return Some(format!(
-            "`{}` was not downloaded: inbound attachments are disabled (`attachments.inbound false`).",
-            file.name
-        ));
+        return Some(super::say("inbound_disabled", &[("name", &file.name)]));
     }
     if !settings.type_allowed(&file.mime_type) {
-        return Some(format!(
-            "`{}` was not downloaded: type `{}` is not in `attachments.allowed_types`.",
-            file.name, file.mime_type
+        return Some(super::say(
+            "inbound_type_refused",
+            &[("name", &file.name), ("type", &file.mime_type)],
         ));
     }
-    let limit = settings.max_inbound_bytes.min(TELEGRAM_MAX_INBOUND_BYTES);
+    let limit = settings.max_inbound_bytes.min(TELEGRAM_INBOUND_LIMIT_BYTES);
     match file.size {
-        Some(size) if size > limit => Some(format!(
-            "`{}` was not downloaded: {} exceeds the {} inbound limit.",
-            file.name,
-            crate::attachment_context::human_readable_size(size),
-            crate::attachment_context::human_readable_size(limit)
+        Some(size) if size > limit => Some(super::say(
+            "inbound_too_large",
+            &[
+                ("name", &file.name),
+                (
+                    "size",
+                    &crate::attachment_context::human_readable_size(size),
+                ),
+                (
+                    "limit",
+                    &crate::attachment_context::human_readable_size(limit),
+                ),
+            ],
         )),
         _ => None,
     }
@@ -151,9 +156,9 @@ pub fn inbound_refusal(settings: &BotSettings, file: &InboundFile) -> Option<Str
 /// Target path for an inbound file (unique within the inbox).
 #[must_use]
 pub fn inbox_path(conversation: &Conversation, name: &str) -> PathBuf {
-    let dir = conversation.workspace.join(INBOX_DIR);
+    let inbox = conversation.workspace.join(INBOX_FOLDER);
     let name = safe_file_name(name);
-    let mut candidate = dir.join(&name);
+    let mut candidate = inbox.join(&name);
     let mut counter = 1;
     while candidate.exists() {
         let (stem, extension) = name
@@ -161,7 +166,7 @@ pub fn inbox_path(conversation: &Conversation, name: &str) -> PathBuf {
             .map_or((name.as_str(), String::new()), |(stem, ext)| {
                 (stem, format!(".{ext}"))
             });
-        candidate = dir.join(format!("{stem}-{counter}{extension}"));
+        candidate = inbox.join(format!("{stem}-{counter}{extension}"));
         counter += 1;
     }
     candidate
@@ -219,19 +224,28 @@ pub fn grounded_attachment(file: &InboundFile, stored: &Path) -> Attachment {
 #[must_use]
 pub fn outbound_refusal(settings: &BotSettings, path: &Path, shown: &str) -> Option<String> {
     if !settings.outbound_attachments {
-        return Some(format!(
-            "`{shown}` was not sent: outbound attachments are disabled (`attachments.outbound false`)."
-        ));
+        return Some(super::say("outbound_disabled", &[("name", shown)]));
     }
     let size = std::fs::metadata(path)
         .map(|meta| meta.len())
         .unwrap_or_default();
-    let limit = settings.max_outbound_bytes.min(TELEGRAM_MAX_OUTBOUND_BYTES);
+    let limit = settings
+        .max_outbound_bytes
+        .min(TELEGRAM_OUTBOUND_LIMIT_BYTES);
     (size > limit).then(|| {
-        format!(
-            "`{shown}` was not sent: {} exceeds the {} limit for documents Telegram bots can send. The file is still in the playground.",
-            crate::attachment_context::human_readable_size(size),
-            crate::attachment_context::human_readable_size(limit)
+        super::say(
+            "outbound_too_large",
+            &[
+                ("name", shown),
+                (
+                    "size",
+                    &crate::attachment_context::human_readable_size(size),
+                ),
+                (
+                    "limit",
+                    &crate::attachment_context::human_readable_size(limit),
+                ),
+            ],
         )
     })
 }

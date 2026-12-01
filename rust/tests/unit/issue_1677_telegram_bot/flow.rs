@@ -2,7 +2,7 @@
 //! (issue #1677): gating, access, agreement, execution, attachments, reset.
 
 use formal_ai::telegram_bot::flow::RESULT_FILE;
-use formal_ai::telegram_bot::workspace::{Conversation, scope_id};
+use formal_ai::telegram_bot::workspace::{Conversation, scope_identifier};
 use serde_json::json;
 
 use super::support::{
@@ -434,7 +434,7 @@ fn idle_reset_removes_containers_but_keeps_the_folder() {
     assert!(
         log.contains(&format!(
             "label=formal-ai.telegram.scope={}",
-            scope_id(OWNER)
+            scope_identifier(OWNER)
         )) || log.contains("ps --all")
     );
     assert_eq!(log.matches("rm --force").count(), before + 1, "{log}");
@@ -550,8 +550,8 @@ fn guest_messages_are_answered_with_answer_guest_query_and_a_handoff() {
     );
     // The guest's conversation folder is scoped to that chat.
     assert!(
-        formal_ai::telegram_bot::workspace::conversations_dir(&dir.0.join("state"))
-            .join(scope_id(-100_999))
+        formal_ai::telegram_bot::workspace::conversations_directory(&dir.0.join("state"))
+            .join(scope_identifier(-100_999))
             .exists()
     );
 }
@@ -611,7 +611,7 @@ fn question_log_is_pseudonymous_redacted_and_consent_gated() {
     ));
     let path = question_log::log_file(&bot.settings, 1_000_000);
     let log = std::fs::read_to_string(&path).expect("question log");
-    assert!(log.contains(&scope_id(OWNER)));
+    assert!(log.contains(&scope_identifier(OWNER)));
     assert!(log.contains("[email]"));
     assert!(!log.contains("someone@example.org"));
     assert!(!log.contains(&format!("\"{OWNER}\"")));

@@ -231,8 +231,8 @@ pub fn mention(user: i64, question: &str) -> Value {
 }
 
 pub fn scoped_file(dir: &TempDir, chat: i64, text: &str) {
-    let path = formal_ai::telegram_bot::workspace::conversations_dir(&dir.0.join("state"))
-        .join(formal_ai::telegram_bot::workspace::scope_id(chat))
+    let path = formal_ai::telegram_bot::workspace::conversations_directory(&dir.0.join("state"))
+        .join(formal_ai::telegram_bot::workspace::scope_identifier(chat))
         .join("settings.lino");
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     let (raw, problems) = RawSettings::parse(text);
