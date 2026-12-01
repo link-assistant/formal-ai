@@ -32,12 +32,12 @@ lines = [
     "meanings",
 ]
 for intent, raw in records:
-    if intent.startswith("telegram_setting_"):
-        key = intent[len("telegram_setting_"):]
+    if intent.startswith("telegram-setting-"):
+        key = intent[len("telegram-setting-"):]
         pre = f"the Telegram bot documents or lists its setting {key}"
         eff = "the setting description is shown in the reply or the settings table"
     else:
-        name = intent[len("telegram_bot_"):].replace("_", " ")
+        name = intent[len("telegram-bot-"):].replace("-", " ")
         pre = f"the Telegram bot reaches the {name} reply of a command, refusal or attachment event"
         eff = "the reply states the outcome in the template wording with its slots filled"
     lines += [

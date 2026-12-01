@@ -2,7 +2,7 @@
 # Each intent below names one localized reply of the Docker-first Telegram
 # coding assistant, rendered from multilingual-responses-telegram-bot.
 meanings
-  telegram_bot_help
+  telegram-bot-help
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the help reply of a command, refusal or attachment event"
@@ -10,7 +10,7 @@ meanings
     unit "not applicable"
     example "**formal-ai coding assistant**"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_version
+  telegram-bot-version
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the version reply of a command, refusal or attachment event"
@@ -18,7 +18,7 @@ meanings
     unit "not applicable"
     example "formal-ai {version}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_reset_done
+  telegram-bot-reset-done
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the reset done reply of a command, refusal or attachment event"
@@ -26,7 +26,7 @@ meanings
     unit "not applicable"
     example "The playground folder is empty again and its containers were removed."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_reset_failed
+  telegram-bot-reset-failed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the reset failed reply of a command, refusal or attachment event"
@@ -34,7 +34,7 @@ meanings
     unit "not applicable"
     example "The playground could not be reset: {error}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_forget_done
+  telegram-bot-forget-done
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the forget done reply of a command, refusal or attachment event"
@@ -42,7 +42,7 @@ meanings
     unit "not applicable"
     example "Everything stored for this conversation (playground, settings, activity) was deleted."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_forget_failed
+  telegram-bot-forget-failed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the forget failed reply of a command, refusal or attachment event"
@@ -50,7 +50,7 @@ meanings
     unit "not applicable"
     example "The conversation folder could not be deleted: {error}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_get_usage
+  telegram-bot-get-usage
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the get usage reply of a command, refusal or attachment event"
@@ -58,7 +58,7 @@ meanings
     unit "not applicable"
     example "Usage: `/get <path>` (see `/files`)."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_trace_unavailable
+  telegram-bot-trace-unavailable
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the trace unavailable reply of a command, refusal or attachment event"
@@ -66,7 +66,7 @@ meanings
     unit "not applicable"
     example "Traces are served by the formal-ai web app; this bot does not keep them."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_unknown_command
+  telegram-bot-unknown-command
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the unknown command reply of a command, refusal or attachment event"
@@ -74,7 +74,7 @@ meanings
     unit "not applicable"
     example "Unknown command `/{name}`. Send /help for the list."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_guest_handoff_welcome
+  telegram-bot-guest-handoff-welcome
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the guest handoff welcome reply of a command, refusal or attachment event"
@@ -82,7 +82,7 @@ meanings
     unit "not applicable"
     example "Welcome! This private chat continues the request you started with a mention: send your follow-up here and I can run code and exchange files."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_set_usage
+  telegram-bot-set-usage
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the set usage reply of a command, refusal or attachment event"
@@ -90,7 +90,7 @@ meanings
     unit "not applicable"
     example "Usage: `/set [global] <key> <value>` (an empty value clears a conversation override). Send /settings for the keys."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_set_global_forbidden
+  telegram-bot-set-global-forbidden
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the set global forbidden reply of a command, refusal or attachment event"
@@ -98,7 +98,7 @@ meanings
     unit "not applicable"
     example "Only the owner and admins can change global settings."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_set_restart_only
+  telegram-bot-set-restart-only
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the set restart only reply of a command, refusal or attachment event"
@@ -106,7 +106,7 @@ meanings
     unit "not applicable"
     example "`{key}` can only be changed in the global file or the environment, followed by a restart."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_not_changed
+  telegram-bot-not-changed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the not changed reply of a command, refusal or attachment event"
@@ -114,7 +114,7 @@ meanings
     unit "not applicable"
     example "Not changed: {problem}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_set_global_write_failed
+  telegram-bot-set-global-write-failed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the set global write failed reply of a command, refusal or attachment event"
@@ -122,7 +122,7 @@ meanings
     unit "not applicable"
     example "Not changed: the global file could not be written: {error}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_set_global_done
+  telegram-bot-set-global-done
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the set global done reply of a command, refusal or attachment event"
@@ -130,7 +130,7 @@ meanings
     unit "not applicable"
     example "Global `{key}` is now `{value}`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_set_pinned_globally
+  telegram-bot-set-pinned-globally
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the set pinned globally reply of a command, refusal or attachment event"
@@ -138,7 +138,7 @@ meanings
     unit "not applicable"
     example "`{key}` is pinned globally. The owner or an admin can use `/set global {key} <value>`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_set_chat_forbidden
+  telegram-bot-set-chat-forbidden
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the set chat forbidden reply of a command, refusal or attachment event"
@@ -146,7 +146,7 @@ meanings
     unit "not applicable"
     example "Only the chat's administrators, the owner and admins can change this conversation's settings."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_set_write_failed
+  telegram-bot-set-write-failed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the set write failed reply of a command, refusal or attachment event"
@@ -154,7 +154,7 @@ meanings
     unit "not applicable"
     example "Not changed: the settings file could not be written: {error}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_set_done
+  telegram-bot-set-done
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the set done reply of a command, refusal or attachment event"
@@ -162,7 +162,7 @@ meanings
     unit "not applicable"
     example "`{key}` is now `{value}` in this conversation."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_admin_forbidden
+  telegram-bot-admin-forbidden
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the admin forbidden reply of a command, refusal or attachment event"
@@ -170,7 +170,7 @@ meanings
     unit "not applicable"
     example "Only the owner can grant or revoke admin rights."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_admin_usage
+  telegram-bot-admin-usage
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the admin usage reply of a command, refusal or attachment event"
@@ -178,7 +178,7 @@ meanings
     unit "not applicable"
     example "Usage: `/admin add <user id>` or `/admin remove <user id>`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_admin_added
+  telegram-bot-admin-added
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the admin added reply of a command, refusal or attachment event"
@@ -186,7 +186,7 @@ meanings
     unit "not applicable"
     example "`{id}` is now an admin."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_admin_removed
+  telegram-bot-admin-removed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the admin removed reply of a command, refusal or attachment event"
@@ -194,7 +194,7 @@ meanings
     unit "not applicable"
     example "`{id}` is no longer an admin."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_admin_from_settings
+  telegram-bot-admin-from-settings
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the admin from settings reply of a command, refusal or attachment event"
@@ -202,7 +202,7 @@ meanings
     unit "not applicable"
     example "`{id}` is an admin through the `admin_ids` setting; change the global configuration to revoke it."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_admin_not_admin
+  telegram-bot-admin-not-admin
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the admin not admin reply of a command, refusal or attachment event"
@@ -210,7 +210,7 @@ meanings
     unit "not applicable"
     example "`{id}` was not an admin."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_role_save_failed
+  telegram-bot-role-save-failed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the role save failed reply of a command, refusal or attachment event"
@@ -218,7 +218,7 @@ meanings
     unit "not applicable"
     example "The role change could not be saved: {error}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_admins_forbidden
+  telegram-bot-admins-forbidden
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the admins forbidden reply of a command, refusal or attachment event"
@@ -226,7 +226,7 @@ meanings
     unit "not applicable"
     example "Only the owner and admins can list roles."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_roles_summary
+  telegram-bot-roles-summary
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the roles summary reply of a command, refusal or attachment event"
@@ -234,7 +234,7 @@ meanings
     unit "not applicable"
     example "Owner: {owner}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_allow_forbidden
+  telegram-bot-allow-forbidden
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the allow forbidden reply of a command, refusal or attachment event"
@@ -242,7 +242,7 @@ meanings
     unit "not applicable"
     example "Only the owner and admins can allow private access."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_allow_usage
+  telegram-bot-allow-usage
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the allow usage reply of a command, refusal or attachment event"
@@ -250,7 +250,7 @@ meanings
     unit "not applicable"
     example "Usage: `/allow <user id>` or `/disallow <user id>`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_allow_done
+  telegram-bot-allow-done
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the allow done reply of a command, refusal or attachment event"
@@ -258,7 +258,7 @@ meanings
     unit "not applicable"
     example "`{id}` may now use the bot in a private chat."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_disallow_done
+  telegram-bot-disallow-done
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the disallow done reply of a command, refusal or attachment event"
@@ -266,7 +266,7 @@ meanings
     unit "not applicable"
     example "`{id}` may no longer use the bot in a private chat."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_change_save_failed
+  telegram-bot-change-save-failed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the change save failed reply of a command, refusal or attachment event"
@@ -274,7 +274,7 @@ meanings
     unit "not applicable"
     example "The change could not be saved: {error}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_files_empty
+  telegram-bot-files-empty
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the files empty reply of a command, refusal or attachment event"
@@ -282,7 +282,7 @@ meanings
     unit "not applicable"
     example "The playground folder is empty."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_files_list
+  telegram-bot-files-list
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the files list reply of a command, refusal or attachment event"
@@ -290,7 +290,7 @@ meanings
     unit "not applicable"
     example "**Playground files**"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_files_more
+  telegram-bot-files-more
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the files more reply of a command, refusal or attachment event"
@@ -298,7 +298,7 @@ meanings
     unit "not applicable"
     example "\n…and {count} more"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_run_disabled
+  telegram-bot-run-disabled
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the run disabled reply of a command, refusal or attachment event"
@@ -306,7 +306,7 @@ meanings
     unit "not applicable"
     example "Code execution was refused by `{backend}`: it is disabled here (`execution.enabled false`). Nothing ran."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_run_usage
+  telegram-bot-run-usage
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the run usage reply of a command, refusal or attachment event"
@@ -314,7 +314,7 @@ meanings
     unit "not applicable"
     example "Usage: `/run` followed by a fenced code block (python, js or sh) or a shell command."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_run_unsupported_language
+  telegram-bot-run-unsupported-language
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the run unsupported language reply of a command, refusal or attachment event"
@@ -322,7 +322,7 @@ meanings
     unit "not applicable"
     example "`{tag}` blocks cannot be run directly; use python, js or sh, or give a shell command such as `/run rustc main.rs && ./main`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_guest_mode_off
+  telegram-bot-guest-mode-off
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the guest mode off reply of a command, refusal or attachment event"
@@ -330,7 +330,7 @@ meanings
     unit "not applicable"
     example "telegram-bot: Guest Mode is off for this bot (getMe supports_guest_queries=false); mentions in chats the bot has not joined are not delivered. Enable it in BotF"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_api_invalid_response
+  telegram-bot-api-invalid-response
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the api invalid response reply of a command, refusal or attachment event"
@@ -338,7 +338,7 @@ meanings
     unit "not applicable"
     example "invalid Bot API response: {error}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_api_curl_failed
+  telegram-bot-api-curl-failed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the api curl failed reply of a command, refusal or attachment event"
@@ -346,7 +346,7 @@ meanings
     unit "not applicable"
     example "curl exited with {status}: {stderr}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_inbound_disabled
+  telegram-bot-inbound-disabled
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the inbound disabled reply of a command, refusal or attachment event"
@@ -354,7 +354,7 @@ meanings
     unit "not applicable"
     example "`{name}` was not downloaded: inbound attachments are disabled (`attachments.inbound false`)."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_inbound_type_refused
+  telegram-bot-inbound-type-refused
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the inbound type refused reply of a command, refusal or attachment event"
@@ -362,7 +362,7 @@ meanings
     unit "not applicable"
     example "`{name}` was not downloaded: type `{type}` is not in `attachments.allowed_types`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_inbound_too_large
+  telegram-bot-inbound-too-large
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the inbound too large reply of a command, refusal or attachment event"
@@ -370,7 +370,7 @@ meanings
     unit "not applicable"
     example "`{name}` was not downloaded: {size} exceeds the {limit} inbound limit."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_outbound_disabled
+  telegram-bot-outbound-disabled
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the outbound disabled reply of a command, refusal or attachment event"
@@ -378,7 +378,7 @@ meanings
     unit "not applicable"
     example "`{name}` was not sent: outbound attachments are disabled (`attachments.outbound false`)."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_outbound_too_large
+  telegram-bot-outbound-too-large
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the outbound too large reply of a command, refusal or attachment event"
@@ -386,7 +386,7 @@ meanings
     unit "not applicable"
     example "`{name}` was not sent: {size} exceeds the {limit} limit for documents Telegram bots can send. The file is still in the playground."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_image_not_allowed
+  telegram-bot-image-not-allowed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the image not allowed reply of a command, refusal or attachment event"
@@ -394,7 +394,7 @@ meanings
     unit "not applicable"
     example "image `{image}` is not in `sandbox.allowed_images`"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_docker_unreachable
+  telegram-bot-docker-unreachable
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the docker unreachable reply of a command, refusal or attachment event"
@@ -402,7 +402,7 @@ meanings
     unit "not applicable"
     example "the Docker daemon is not reachable: {reason}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_image_pull_failed
+  telegram-bot-image-pull-failed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the image pull failed reply of a command, refusal or attachment event"
@@ -410,7 +410,7 @@ meanings
     unit "not applicable"
     example "the image `{image}` could not be pulled: {reason}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_snippet_write_failed
+  telegram-bot-snippet-write-failed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the snippet write failed reply of a command, refusal or attachment event"
@@ -418,7 +418,7 @@ meanings
     unit "not applicable"
     example "the snippet could not be written to the playground: {error}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_settings_line_malformed
+  telegram-bot-settings-line-malformed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the settings line malformed reply of a command, refusal or attachment event"
@@ -426,7 +426,7 @@ meanings
     unit "not applicable"
     example "line {line}: expected `key \"value\"`"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_settings_line_unknown_key
+  telegram-bot-settings-line-unknown-key
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the settings line unknown key reply of a command, refusal or attachment event"
@@ -434,7 +434,7 @@ meanings
     unit "not applicable"
     example "line {line}: unknown key `{key}`"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_settings_pinned_ignored
+  telegram-bot-settings-pinned-ignored
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the settings pinned ignored reply of a command, refusal or attachment event"
@@ -442,7 +442,7 @@ meanings
     unit "not applicable"
     example "`{key}` is pinned globally; the conversation value was ignored"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_settings_restrict_only
+  telegram-bot-settings-restrict-only
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the settings restrict only reply of a command, refusal or attachment event"
@@ -450,7 +450,7 @@ meanings
     unit "not applicable"
     example "`{key}` may only be restricted in a conversation; the value was ignored"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_settings_invalid_value
+  telegram-bot-settings-invalid-value
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the settings invalid value reply of a command, refusal or attachment event"
@@ -458,7 +458,7 @@ meanings
     unit "not applicable"
     example "`{key}`: invalid value `{value}`"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_settings_invalid_trigger
+  telegram-bot-settings-invalid-trigger
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the settings invalid trigger reply of a command, refusal or attachment event"
@@ -466,7 +466,7 @@ meanings
     unit "not applicable"
     example "`triggers`: invalid pattern `{pattern}`: {error}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_settings_unknown_key
+  telegram-bot-settings-unknown-key
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the settings unknown key reply of a command, refusal or attachment event"
@@ -474,7 +474,7 @@ meanings
     unit "not applicable"
     example "unknown key `{key}`"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_output_truncated
+  telegram-bot-output-truncated
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the output truncated reply of a command, refusal or attachment event"
@@ -482,7 +482,7 @@ meanings
     unit "not applicable"
     example "\n…(output truncated; the full log is not kept)"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_no_output
+  telegram-bot-no-output
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the no output reply of a command, refusal or attachment event"
@@ -490,7 +490,7 @@ meanings
     unit "not applicable"
     example "(no output)"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_execution_refused
+  telegram-bot-execution-refused
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the execution refused reply of a command, refusal or attachment event"
@@ -498,7 +498,7 @@ meanings
     unit "not applicable"
     example "Code execution was refused by `{backend}`: {reason}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_timed_out
+  telegram-bot-timed-out
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the timed out reply of a command, refusal or attachment event"
@@ -506,7 +506,7 @@ meanings
     unit "not applicable"
     example "timed out after {deadline_ms} ms"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_path_outside_playground
+  telegram-bot-path-outside-playground
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the path outside playground reply of a command, refusal or attachment event"
@@ -514,7 +514,7 @@ meanings
     unit "not applicable"
     example "refusing path `{path}` outside the playground"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_no_run_command
+  telegram-bot-no-run-command
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the no run command reply of a command, refusal or attachment event"
@@ -522,7 +522,7 @@ meanings
     unit "not applicable"
     example "no run command for `{language}` programs"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_private_denied
+  telegram-bot-private-denied
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the private denied reply of a command, refusal or attachment event"
@@ -530,7 +530,7 @@ meanings
     unit "not applicable"
     example "This bot answers private messages only for allowed users. Ask the owner to run /allow {id}."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_became_owner
+  telegram-bot-became-owner
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the became owner reply of a command, refusal or attachment event"
@@ -538,7 +538,7 @@ meanings
     unit "not applicable"
     example "You are now the owner of this bot: you were the first person to message it privately and no owner was configured. Set FORMAL_AI_TELEGRAM_OWNER_ID to pin the own"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_declined_notice
+  telegram-bot-declined-notice
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the declined notice reply of a command, refusal or attachment event"
@@ -546,7 +546,7 @@ meanings
     unit "not applicable"
     example "You declined the terms of use, so this bot does not process your messages. Send /terms to review and accept them."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_conversation_unavailable
+  telegram-bot-conversation-unavailable
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the conversation unavailable reply of a command, refusal or attachment event"
@@ -554,7 +554,7 @@ meanings
     unit "not applicable"
     example "The conversation folder could not be created on the bot's host, so this message was not processed."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_inbound_saved
+  telegram-bot-inbound-saved
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the inbound saved reply of a command, refusal or attachment event"
@@ -562,7 +562,7 @@ meanings
     unit "not applicable"
     example "Saved `{name}` to the playground as `{path}`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_execution_disabled_note
+  telegram-bot-execution-disabled-note
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the execution disabled note reply of a command, refusal or attachment event"
@@ -570,7 +570,7 @@ meanings
     unit "not applicable"
     example "\n\nNot executed: code execution is disabled here (`execution.enabled false`). Nothing is reported as verified."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_files_listed
+  telegram-bot-files-listed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the files listed reply of a command, refusal or attachment event"
@@ -578,7 +578,7 @@ meanings
     unit "not applicable"
     example "Files in the playground: {files}. Send `/get <path>` to receive one."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_files_more_produced
+  telegram-bot-files-more-produced
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the files more produced reply of a command, refusal or attachment event"
@@ -586,7 +586,7 @@ meanings
     unit "not applicable"
     example "{count} more files were produced; use `/files` and `/get <path>`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_not_a_playground_file
+  telegram-bot-not-a-playground-file
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the not a playground file reply of a command, refusal or attachment event"
@@ -594,7 +594,7 @@ meanings
     unit "not applicable"
     example "`{path}` is not a file in this conversation's playground."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_send_failed
+  telegram-bot-send-failed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the send failed reply of a command, refusal or attachment event"
@@ -602,7 +602,7 @@ meanings
     unit "not applicable"
     example "`{path}` could not be sent: {error}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_fetch_failed
+  telegram-bot-fetch-failed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the fetch failed reply of a command, refusal or attachment event"
@@ -610,7 +610,7 @@ meanings
     unit "not applicable"
     example "`{name}` could not be fetched: {error}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_fetch_no_path
+  telegram-bot-fetch-no-path
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the fetch no path reply of a command, refusal or attachment event"
@@ -618,7 +618,7 @@ meanings
     unit "not applicable"
     example "`{name}` could not be fetched: Telegram returned no file path."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_store_failed
+  telegram-bot-store-failed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the store failed reply of a command, refusal or attachment event"
@@ -626,7 +626,7 @@ meanings
     unit "not applicable"
     example "`{name}` could not be stored: {error}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_download_failed
+  telegram-bot-download-failed
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the download failed reply of a command, refusal or attachment event"
@@ -634,7 +634,7 @@ meanings
     unit "not applicable"
     example "`{name}` could not be downloaded: {error}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_terms_updated
+  telegram-bot-terms-updated
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the terms updated reply of a command, refusal or attachment event"
@@ -642,7 +642,7 @@ meanings
     unit "not applicable"
     example "These terms were updated; please review the new version."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_accepted_toast
+  telegram-bot-accepted-toast
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the accepted toast reply of a command, refusal or attachment event"
@@ -650,7 +650,7 @@ meanings
     unit "not applicable"
     example "Accepted"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_accepted_notice
+  telegram-bot-accepted-notice
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the accepted notice reply of a command, refusal or attachment event"
@@ -658,7 +658,7 @@ meanings
     unit "not applicable"
     example "Thank you. The terms are accepted and I will now answer your messages. Send /terms to review or withdraw consent at any time."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_declined_toast
+  telegram-bot-declined-toast
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the declined toast reply of a command, refusal or attachment event"
@@ -666,7 +666,7 @@ meanings
     unit "not applicable"
     example "Declined"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_declined_reply
+  telegram-bot-declined-reply
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the declined reply reply of a command, refusal or attachment event"
@@ -674,7 +674,7 @@ meanings
     unit "not applicable"
     example "You declined the terms, so I will not process your messages or log your questions. Send /terms if you change your mind."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_handoff_button
+  telegram-bot-handoff-button
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the handoff button reply of a command, refusal or attachment event"
@@ -682,7 +682,7 @@ meanings
     unit "not applicable"
     example "Continue in private chat"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_guest_needs_consent
+  telegram-bot-guest-needs-consent
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the guest needs consent reply of a command, refusal or attachment event"
@@ -690,7 +690,7 @@ meanings
     unit "not applicable"
     example "Before I can answer, please open a private chat with me (button below) and accept the terms of use."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_guest_files_note
+  telegram-bot-guest-files-note
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the guest files note reply of a command, refusal or attachment event"
@@ -698,7 +698,7 @@ meanings
     unit "not applicable"
     example "\n\nFiles were produced in the playground; continue in a private chat and use `/get <path>` to receive them."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_guest_conversation_unavailable
+  telegram-bot-guest-conversation-unavailable
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the guest conversation unavailable reply of a command, refusal or attachment event"
@@ -706,7 +706,7 @@ meanings
     unit "not applicable"
     example "The conversation folder could not be created on the bot's host, so this request was not processed."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_bot_inline_needs_consent
+  telegram-bot-inline-needs-consent
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot reaches the inline needs consent reply of a command, refusal or attachment event"
@@ -714,63 +714,63 @@ meanings
     unit "not applicable"
     example "Open a private chat with the bot and accept the terms of use first."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_state_dir
+  telegram-setting-state-directory
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting state_dir"
+    precondition "the Telegram bot documents or lists its setting state-directory"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Root folder for roles, consent, conversation folders and logs."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_owner_id
+  telegram-setting-owner-identifier
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting owner_id"
+    precondition "the Telegram bot documents or lists its setting owner-identifier"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Telegram user id of the owner. Empty: the first private-chat user becomes the owner when `owner.bootstrap` is on."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_owner_bootstrap
+  telegram-setting-owner-bootstrap
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting owner_bootstrap"
+    precondition "the Telegram bot documents or lists its setting owner-bootstrap"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Let the first private-chat user claim ownership when no owner is configured."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_admin_ids
+  telegram-setting-admin-identifiers
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting admin_ids"
+    precondition "the Telegram bot documents or lists its setting admin-identifiers"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Comma-separated admin user ids added to those granted with `/admin add`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_access_private
+  telegram-setting-access-private
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting access_private"
+    precondition "the Telegram bot documents or lists its setting access-private"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`deny`: only the owner, admins and `/allow`-ed users get private replies; `allow`: everyone."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_access_deny_notice
+  telegram-setting-access-deny-notice
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting access_deny_notice"
+    precondition "the Telegram bot documents or lists its setting access-deny-notice"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Answer a denied private message with a one-line notice carrying the sender's id (for `/allow`); off: stay silent."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_access_public
+  telegram-setting-access-public
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting access_public"
+    precondition "the Telegram bot documents or lists its setting access-public"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`allow` or `deny` replies in groups, supergroups and channels."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_triggers
+  telegram-setting-triggers
     defined-by answer
     role localized_response_template
     precondition "the Telegram bot documents or lists its setting triggers"
@@ -778,298 +778,298 @@ meanings
     unit "not applicable"
     example "Extra regular expressions that address the bot in a public chat (repeatable; empty by default)."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_guest_enabled
+  telegram-setting-guest-enabled
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting guest_enabled"
+    precondition "the Telegram bot documents or lists its setting guest-enabled"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Answer `guest_message` updates with `answerGuestQuery`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_inline_enabled
+  telegram-setting-inline-enabled
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting inline_enabled"
+    precondition "the Telegram bot documents or lists its setting inline-enabled"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Answer `inline_query` updates with one article result."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_agreement_enabled
+  telegram-setting-agreement-enabled
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting agreement_enabled"
+    precondition "the Telegram bot documents or lists its setting agreement-enabled"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Ask for terms/privacy consent before processing anything."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_agreement_version
+  telegram-setting-agreement-version
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting agreement_version"
+    precondition "the Telegram bot documents or lists its setting agreement-version"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Consent version; changing it asks everybody again."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_agreement_file
+  telegram-setting-agreement-file
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting agreement_file"
+    precondition "the Telegram bot documents or lists its setting agreement-file"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Optional file with a custom agreement text (`{operator}`, `{contact}`, `{retention_days}`, `{log_retention_days}` placeholders)."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_agreement_operator
+  telegram-setting-agreement-operator
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting agreement_operator"
+    precondition "the Telegram bot documents or lists its setting agreement-operator"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Neutral operator name used in the agreement template."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_agreement_contact
+  telegram-setting-agreement-contact
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting agreement_contact"
+    precondition "the Telegram bot documents or lists its setting agreement-contact"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Optional contact line used in the agreement template."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_execution_enabled
+  telegram-setting-execution-enabled
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting execution_enabled"
+    precondition "the Telegram bot documents or lists its setting execution-enabled"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Run code in the per-conversation sandbox."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_execution_auto_run
+  telegram-setting-execution-auto-run
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting execution_auto_run"
+    precondition "the Telegram bot documents or lists its setting execution-auto-run"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Run generated programs (and fenced snippets the user asks to run) in the sandbox and attach the observed output; `/run` works either way."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_sandbox_runner
+  telegram-setting-sandbox-runner
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting sandbox_runner"
+    precondition "the Telegram bot documents or lists its setting sandbox-runner"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`docker` (resource-limited `docker run`), `start` (link-foundation/start `$ --isolated docker`) or `disabled`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_sandbox_image
+  telegram-setting-sandbox-image
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting sandbox_image"
+    precondition "the Telegram bot documents or lists its setting sandbox-image"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Image for every per-command container; must be in `sandbox.allowed_images`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_sandbox_allowed_images
+  telegram-setting-sandbox-allowed-images
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting sandbox_allowed_images"
+    precondition "the Telegram bot documents or lists its setting sandbox-allowed-images"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Comma-separated image allowlist."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_sandbox_network
+  telegram-setting-sandbox-network
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting sandbox_network"
+    precondition "the Telegram bot documents or lists its setting sandbox-network"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`none` (no network) or `bridge`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_sandbox_memory
+  telegram-setting-sandbox-memory
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting sandbox_memory"
+    precondition "the Telegram bot documents or lists its setting sandbox-memory"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`docker run --memory`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_sandbox_cpus
+  telegram-setting-sandbox-cpus
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting sandbox_cpus"
+    precondition "the Telegram bot documents or lists its setting sandbox-cpus"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`docker run --cpus`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_sandbox_pids
+  telegram-setting-sandbox-pids
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting sandbox_pids"
+    precondition "the Telegram bot documents or lists its setting sandbox-pids"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`docker run --pids-limit`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_sandbox_timeout_seconds
+  telegram-setting-sandbox-timeout-seconds
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting sandbox_timeout_seconds"
+    precondition "the Telegram bot documents or lists its setting sandbox-timeout-seconds"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Wall-clock limit per command."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_sandbox_pull_timeout_seconds
+  telegram-setting-sandbox-pull-timeout-seconds
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting sandbox_pull_timeout_seconds"
+    precondition "the Telegram bot documents or lists its setting sandbox-pull-timeout-seconds"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Limit for the first pull of the sandbox image."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_sandbox_docker
+  telegram-setting-sandbox-docker
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting sandbox_docker"
+    precondition "the Telegram bot documents or lists its setting sandbox-docker"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Docker CLI program."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_sandbox_start
+  telegram-setting-sandbox-start
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting sandbox_start"
+    precondition "the Telegram bot documents or lists its setting sandbox-start"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "link-foundation/start CLI program."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_workspace_idle_reset
+  telegram-setting-workspace-idle-reset
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting workspace_idle_reset"
+    precondition "the Telegram bot documents or lists its setting workspace-idle-reset"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "After `workspace.idle_reset_minutes` of inactivity remove the conversation's execution containers; the playground folder stays and the next turn resumes in it ("
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_workspace_idle_reset_minutes
+  telegram-setting-workspace-idle-reset-minutes
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting workspace_idle_reset_minutes"
+    precondition "the Telegram bot documents or lists its setting workspace-idle-reset-minutes"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Idle time before the playground is reset."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_workspace_retention_days
+  telegram-setting-workspace-retention-days
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting workspace_retention_days"
+    precondition "the Telegram bot documents or lists its setting workspace-retention-days"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Delete a conversation folder after this many days without activity (0 keeps forever)."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_attachments_inbound
+  telegram-setting-attachments-inbound
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting attachments_inbound"
+    precondition "the Telegram bot documents or lists its setting attachments-inbound"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Download incoming files into the playground."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_attachments_max_inbound_bytes
+  telegram-setting-attachments-maximum-inbound-bytes
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting attachments_max_inbound_bytes"
+    precondition "the Telegram bot documents or lists its setting attachments-maximum-inbound-bytes"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Largest accepted incoming file (Telegram `getFile` allows 20 MB)."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_attachments_allowed_types
+  telegram-setting-attachments-allowed-types
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting attachments_allowed_types"
+    precondition "the Telegram bot documents or lists its setting attachments-allowed-types"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Comma-separated MIME allowlist (`*` suffix wildcards)."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_attachments_outbound
+  telegram-setting-attachments-outbound
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting attachments_outbound"
+    precondition "the Telegram bot documents or lists its setting attachments-outbound"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Allow `/get <path>` to send playground files with `sendDocument`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_attachments_max_outbound_bytes
+  telegram-setting-attachments-maximum-outbound-bytes
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting attachments_max_outbound_bytes"
+    precondition "the Telegram bot documents or lists its setting attachments-maximum-outbound-bytes"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Largest file sent back (Telegram `sendDocument` allows 50 MB)."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_attachments_auto_send_produced
+  telegram-setting-attachments-auto-send-produced
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting attachments_auto_send_produced"
+    precondition "the Telegram bot documents or lists its setting attachments-auto-send-produced"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Send files a run created or changed without waiting for `/get`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_question_log_enabled
+  telegram-setting-question-log-enabled
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting question_log_enabled"
+    precondition "the Telegram bot documents or lists its setting question-log-enabled"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Record question log entries (also off under `--silent`)."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_question_log_format
+  telegram-setting-question-log-format
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting question_log_format"
+    precondition "the Telegram bot documents or lists its setting question-log-format"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`jsonl` or `lino`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_question_log_dir
+  telegram-setting-question-log-directory
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting question_log_dir"
+    precondition "the Telegram bot documents or lists its setting question-log-directory"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Question log folder."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_question_log_retention_days
+  telegram-setting-question-log-retention-days
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting question_log_retention_days"
+    precondition "the Telegram bot documents or lists its setting question-log-retention-days"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Delete daily log files older than this (0 keeps forever)."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_question_log_redact
+  telegram-setting-question-log-redact
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting question_log_redact"
+    precondition "the Telegram bot documents or lists its setting question-log-redact"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Mask e-mail addresses, phone numbers, URLs with credentials and token-like strings."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_render_parse_mode
+  telegram-setting-render-parse-mode
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting render_parse_mode"
+    precondition "the Telegram bot documents or lists its setting render-parse-mode"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`HTML` (rendered Markdown) or `plain`."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_thinking_animation
+  telegram-setting-thinking-animation
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting thinking_animation"
+    precondition "the Telegram bot documents or lists its setting thinking-animation"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Stream progressive thinking edits before the answer."
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
-  telegram_setting_thinking_max_edits
+  telegram-setting-thinking-maximum-edits
     defined-by answer
     role localized_response_template
-    precondition "the Telegram bot documents or lists its setting thinking_max_edits"
+    precondition "the Telegram bot documents or lists its setting thinking-maximum-edits"
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Cap on intermediate thinking edits."

@@ -26,9 +26,24 @@ pub struct KeySpec {
 impl KeySpec {
     /// The seed intent that carries this key's description
     /// (`data/seed/multilingual-responses-telegram-bot.lino`, R379).
+    ///
+    /// The key's words are joined with `-` and its short words are spelled out
+    /// (`owner.id` -> `telegram-setting-owner-identifier`), as the notation
+    /// style asks of seed names.
     #[must_use]
     pub fn description_intent(&self) -> String {
-        format!("telegram_setting_{}", self.key.replace('.', "_"))
+        let words: Vec<&str> = self
+            .key
+            .split(['.', '_'])
+            .map(|word| match word {
+                "id" => "identifier",
+                "ids" => "identifiers",
+                "dir" => "directory",
+                "max" => "maximum",
+                other => other,
+            })
+            .collect();
+        format!("telegram-setting-{}", words.join("-"))
     }
 
     /// The English description of the key, read from the response seed.

@@ -40,13 +40,14 @@ pub use api::{ApiError, BotApi, CurlBotApi};
 
 use access::{BotIdentity, RoleStore};
 
-/// Render the bot's English template `telegram_bot_<name>` from the response
+/// Render the bot's English template `telegram-bot-<name>` (underscores in
+/// `name` become dashes) from the response
 /// seed (`data/seed/multilingual-responses-telegram-bot.lino`), filling each
 /// `{slot}` from `values`. User-facing wording lives in the seed, not in Rust
 /// (R379).
 #[must_use]
 pub fn say(name: &str, values: &[(&str, &str)]) -> String {
-    crate::seed::report_text(&format!("telegram_bot_{name}"), values)
+    crate::seed::report_text(&format!("telegram-bot-{}", name.replace('_', "-")), values)
 }
 use agreement::ConsentStore;
 use settings::{BotSettings, RawSettings};

@@ -1,544 +1,544 @@
 # English wording of the Docker-first Telegram bot (issue #1677): command
 # replies, refusals, attachment notes, agreement notices and the descriptions
 # of the documented settings keys. The bot renders these through
-# `telegram_bot::say` (`telegram_bot_<name>` intents) and
-# `KeySpec::description` (`telegram_setting_<key>` intents, dots as
-# underscores) instead of typing prose into Rust (R379). `{slot}` names are
+# `telegram_bot::say` (`telegram-bot-<name>` intents) and
+# `KeySpec::description` (`telegram-setting-<key>` intents, dots and
+# underscores as dashes) instead of typing prose into Rust (R379). `{slot}` names are
 # filled in one pass by `seed::report_text`.
 multilingual_responses
-  response response_telegram_bot_help_en
-    intent telegram_bot_help
+  response response-telegram-bot-help-en
+    intent telegram-bot-help
     language en
     text "**formal-ai coding assistant**\n\nAsk a question, or ask me to write and run code. In groups, mention me, reply to my message or use a command.\n\n**Playground**\n• Every conversation has its own folder; each command runs in a fresh, resource-limited container with no network that sees only that folder.\n• `/run` followed by a fenced code block or a shell command runs it now.\n• `/files` lists the folder, `/get <path>` sends a file, `/reset` empties the folder, `/forget` deletes everything stored for this conversation.\n• Send a file to put it in `inbox/`; ask for \"the file\" to get produced files back.\n\n**Settings and access**\n• `/settings` shows this conversation's settings, `/set <key> <value>` changes a conversation setting, `/set global <key> <value>` changes a global one (owner/admins).\n• `/admin add|remove <id>`, `/admins`, `/allow <id>`, `/disallow <id>` (owner/admins).\n• `/terms` shows the terms of use and privacy notice; `/version` shows the version."
-  response response_telegram_bot_version_en
-    intent telegram_bot_version
+  response response-telegram-bot-version-en
+    intent telegram-bot-version
     language en
     text "formal-ai {version}"
-  response response_telegram_bot_reset_done_en
-    intent telegram_bot_reset_done
+  response response-telegram-bot-reset-done-en
+    intent telegram-bot-reset-done
     language en
     text "The playground folder is empty again and its containers were removed."
-  response response_telegram_bot_reset_failed_en
-    intent telegram_bot_reset_failed
+  response response-telegram-bot-reset-failed-en
+    intent telegram-bot-reset-failed
     language en
     text "The playground could not be reset: {error}"
-  response response_telegram_bot_forget_done_en
-    intent telegram_bot_forget_done
+  response response-telegram-bot-forget-done-en
+    intent telegram-bot-forget-done
     language en
     text "Everything stored for this conversation (playground, settings, activity) was deleted."
-  response response_telegram_bot_forget_failed_en
-    intent telegram_bot_forget_failed
+  response response-telegram-bot-forget-failed-en
+    intent telegram-bot-forget-failed
     language en
     text "The conversation folder could not be deleted: {error}"
-  response response_telegram_bot_get_usage_en
-    intent telegram_bot_get_usage
+  response response-telegram-bot-get-usage-en
+    intent telegram-bot-get-usage
     language en
     text "Usage: `/get <path>` (see `/files`)."
-  response response_telegram_bot_trace_unavailable_en
-    intent telegram_bot_trace_unavailable
+  response response-telegram-bot-trace-unavailable-en
+    intent telegram-bot-trace-unavailable
     language en
     text "Traces are served by the formal-ai web app; this bot does not keep them."
-  response response_telegram_bot_unknown_command_en
-    intent telegram_bot_unknown_command
+  response response-telegram-bot-unknown-command-en
+    intent telegram-bot-unknown-command
     language en
     text "Unknown command `/{name}`. Send /help for the list."
-  response response_telegram_bot_guest_handoff_welcome_en
-    intent telegram_bot_guest_handoff_welcome
+  response response-telegram-bot-guest-handoff-welcome-en
+    intent telegram-bot-guest-handoff-welcome
     language en
     text "Welcome! This private chat continues the request you started with a mention: send your follow-up here and I can run code and exchange files.\n\n{help}"
-  response response_telegram_bot_set_usage_en
-    intent telegram_bot_set_usage
+  response response-telegram-bot-set-usage-en
+    intent telegram-bot-set-usage
     language en
     text "Usage: `/set [global] <key> <value>` (an empty value clears a conversation override). Send /settings for the keys."
-  response response_telegram_bot_set_global_forbidden_en
-    intent telegram_bot_set_global_forbidden
+  response response-telegram-bot-set-global-forbidden-en
+    intent telegram-bot-set-global-forbidden
     language en
     text "Only the owner and admins can change global settings."
-  response response_telegram_bot_set_restart_only_en
-    intent telegram_bot_set_restart_only
+  response response-telegram-bot-set-restart-only-en
+    intent telegram-bot-set-restart-only
     language en
     text "`{key}` can only be changed in the global file or the environment, followed by a restart."
-  response response_telegram_bot_not_changed_en
-    intent telegram_bot_not_changed
+  response response-telegram-bot-not-changed-en
+    intent telegram-bot-not-changed
     language en
     text "Not changed: {problem}"
-  response response_telegram_bot_set_global_write_failed_en
-    intent telegram_bot_set_global_write_failed
+  response response-telegram-bot-set-global-write-failed-en
+    intent telegram-bot-set-global-write-failed
     language en
     text "Not changed: the global file could not be written: {error}"
-  response response_telegram_bot_set_global_done_en
-    intent telegram_bot_set_global_done
+  response response-telegram-bot-set-global-done-en
+    intent telegram-bot-set-global-done
     language en
     text "Global `{key}` is now `{value}`."
-  response response_telegram_bot_set_pinned_globally_en
-    intent telegram_bot_set_pinned_globally
+  response response-telegram-bot-set-pinned-globally-en
+    intent telegram-bot-set-pinned-globally
     language en
     text "`{key}` is pinned globally. The owner or an admin can use `/set global {key} <value>`."
-  response response_telegram_bot_set_chat_forbidden_en
-    intent telegram_bot_set_chat_forbidden
+  response response-telegram-bot-set-chat-forbidden-en
+    intent telegram-bot-set-chat-forbidden
     language en
     text "Only the chat's administrators, the owner and admins can change this conversation's settings."
-  response response_telegram_bot_set_write_failed_en
-    intent telegram_bot_set_write_failed
+  response response-telegram-bot-set-write-failed-en
+    intent telegram-bot-set-write-failed
     language en
     text "Not changed: the settings file could not be written: {error}"
-  response response_telegram_bot_set_done_en
-    intent telegram_bot_set_done
+  response response-telegram-bot-set-done-en
+    intent telegram-bot-set-done
     language en
     text "`{key}` is now `{value}` in this conversation."
-  response response_telegram_bot_admin_forbidden_en
-    intent telegram_bot_admin_forbidden
+  response response-telegram-bot-admin-forbidden-en
+    intent telegram-bot-admin-forbidden
     language en
     text "Only the owner can grant or revoke admin rights."
-  response response_telegram_bot_admin_usage_en
-    intent telegram_bot_admin_usage
+  response response-telegram-bot-admin-usage-en
+    intent telegram-bot-admin-usage
     language en
     text "Usage: `/admin add <user id>` or `/admin remove <user id>`."
-  response response_telegram_bot_admin_added_en
-    intent telegram_bot_admin_added
+  response response-telegram-bot-admin-added-en
+    intent telegram-bot-admin-added
     language en
     text "`{id}` is now an admin."
-  response response_telegram_bot_admin_removed_en
-    intent telegram_bot_admin_removed
+  response response-telegram-bot-admin-removed-en
+    intent telegram-bot-admin-removed
     language en
     text "`{id}` is no longer an admin."
-  response response_telegram_bot_admin_from_settings_en
-    intent telegram_bot_admin_from_settings
+  response response-telegram-bot-admin-from-settings-en
+    intent telegram-bot-admin-from-settings
     language en
     text "`{id}` is an admin through the `admin_ids` setting; change the global configuration to revoke it."
-  response response_telegram_bot_admin_not_admin_en
-    intent telegram_bot_admin_not_admin
+  response response-telegram-bot-admin-not-admin-en
+    intent telegram-bot-admin-not-admin
     language en
     text "`{id}` was not an admin."
-  response response_telegram_bot_role_save_failed_en
-    intent telegram_bot_role_save_failed
+  response response-telegram-bot-role-save-failed-en
+    intent telegram-bot-role-save-failed
     language en
     text "The role change could not be saved: {error}"
-  response response_telegram_bot_admins_forbidden_en
-    intent telegram_bot_admins_forbidden
+  response response-telegram-bot-admins-forbidden-en
+    intent telegram-bot-admins-forbidden
     language en
     text "Only the owner and admins can list roles."
-  response response_telegram_bot_roles_summary_en
-    intent telegram_bot_roles_summary
+  response response-telegram-bot-roles-summary-en
+    intent telegram-bot-roles-summary
     language en
     text "Owner: {owner}\nAdmins: {admins}\nAllowed private users: {allowed}"
-  response response_telegram_bot_allow_forbidden_en
-    intent telegram_bot_allow_forbidden
+  response response-telegram-bot-allow-forbidden-en
+    intent telegram-bot-allow-forbidden
     language en
     text "Only the owner and admins can allow private access."
-  response response_telegram_bot_allow_usage_en
-    intent telegram_bot_allow_usage
+  response response-telegram-bot-allow-usage-en
+    intent telegram-bot-allow-usage
     language en
     text "Usage: `/allow <user id>` or `/disallow <user id>`."
-  response response_telegram_bot_allow_done_en
-    intent telegram_bot_allow_done
+  response response-telegram-bot-allow-done-en
+    intent telegram-bot-allow-done
     language en
     text "`{id}` may now use the bot in a private chat."
-  response response_telegram_bot_disallow_done_en
-    intent telegram_bot_disallow_done
+  response response-telegram-bot-disallow-done-en
+    intent telegram-bot-disallow-done
     language en
     text "`{id}` may no longer use the bot in a private chat."
-  response response_telegram_bot_change_save_failed_en
-    intent telegram_bot_change_save_failed
+  response response-telegram-bot-change-save-failed-en
+    intent telegram-bot-change-save-failed
     language en
     text "The change could not be saved: {error}"
-  response response_telegram_bot_files_empty_en
-    intent telegram_bot_files_empty
+  response response-telegram-bot-files-empty-en
+    intent telegram-bot-files-empty
     language en
     text "The playground folder is empty."
-  response response_telegram_bot_files_list_en
-    intent telegram_bot_files_list
+  response response-telegram-bot-files-list-en
+    intent telegram-bot-files-list
     language en
     text "**Playground files**\n{files}"
-  response response_telegram_bot_files_more_en
-    intent telegram_bot_files_more
+  response response-telegram-bot-files-more-en
+    intent telegram-bot-files-more
     language en
     text "\n…and {count} more"
-  response response_telegram_bot_run_disabled_en
-    intent telegram_bot_run_disabled
+  response response-telegram-bot-run-disabled-en
+    intent telegram-bot-run-disabled
     language en
     text "Code execution was refused by `{backend}`: it is disabled here (`execution.enabled false`). Nothing ran."
-  response response_telegram_bot_run_usage_en
-    intent telegram_bot_run_usage
+  response response-telegram-bot-run-usage-en
+    intent telegram-bot-run-usage
     language en
     text "Usage: `/run` followed by a fenced code block (python, js or sh) or a shell command."
-  response response_telegram_bot_run_unsupported_language_en
-    intent telegram_bot_run_unsupported_language
+  response response-telegram-bot-run-unsupported-language-en
+    intent telegram-bot-run-unsupported-language
     language en
     text "`{tag}` blocks cannot be run directly; use python, js or sh, or give a shell command such as `/run rustc main.rs && ./main`."
-  response response_telegram_bot_guest_mode_off_en
-    intent telegram_bot_guest_mode_off
+  response response-telegram-bot-guest-mode-off-en
+    intent telegram-bot-guest-mode-off
     language en
     text "telegram-bot: Guest Mode is off for this bot (getMe supports_guest_queries=false); mentions in chats the bot has not joined are not delivered. Enable it in BotFather. Falling back to the membership flow."
-  response response_telegram_bot_api_invalid_response_en
-    intent telegram_bot_api_invalid_response
+  response response-telegram-bot-api-invalid-response-en
+    intent telegram-bot-api-invalid-response
     language en
     text "invalid Bot API response: {error}"
-  response response_telegram_bot_api_curl_failed_en
-    intent telegram_bot_api_curl_failed
+  response response-telegram-bot-api-curl-failed-en
+    intent telegram-bot-api-curl-failed
     language en
     text "curl exited with {status}: {stderr}"
-  response response_telegram_bot_inbound_disabled_en
-    intent telegram_bot_inbound_disabled
+  response response-telegram-bot-inbound-disabled-en
+    intent telegram-bot-inbound-disabled
     language en
     text "`{name}` was not downloaded: inbound attachments are disabled (`attachments.inbound false`)."
-  response response_telegram_bot_inbound_type_refused_en
-    intent telegram_bot_inbound_type_refused
+  response response-telegram-bot-inbound-type-refused-en
+    intent telegram-bot-inbound-type-refused
     language en
     text "`{name}` was not downloaded: type `{type}` is not in `attachments.allowed_types`."
-  response response_telegram_bot_inbound_too_large_en
-    intent telegram_bot_inbound_too_large
+  response response-telegram-bot-inbound-too-large-en
+    intent telegram-bot-inbound-too-large
     language en
     text "`{name}` was not downloaded: {size} exceeds the {limit} inbound limit."
-  response response_telegram_bot_outbound_disabled_en
-    intent telegram_bot_outbound_disabled
+  response response-telegram-bot-outbound-disabled-en
+    intent telegram-bot-outbound-disabled
     language en
     text "`{name}` was not sent: outbound attachments are disabled (`attachments.outbound false`)."
-  response response_telegram_bot_outbound_too_large_en
-    intent telegram_bot_outbound_too_large
+  response response-telegram-bot-outbound-too-large-en
+    intent telegram-bot-outbound-too-large
     language en
     text "`{name}` was not sent: {size} exceeds the {limit} limit for documents Telegram bots can send. The file is still in the playground."
-  response response_telegram_bot_image_not_allowed_en
-    intent telegram_bot_image_not_allowed
+  response response-telegram-bot-image-not-allowed-en
+    intent telegram-bot-image-not-allowed
     language en
     text "image `{image}` is not in `sandbox.allowed_images`"
-  response response_telegram_bot_docker_unreachable_en
-    intent telegram_bot_docker_unreachable
+  response response-telegram-bot-docker-unreachable-en
+    intent telegram-bot-docker-unreachable
     language en
     text "the Docker daemon is not reachable: {reason}"
-  response response_telegram_bot_image_pull_failed_en
-    intent telegram_bot_image_pull_failed
+  response response-telegram-bot-image-pull-failed-en
+    intent telegram-bot-image-pull-failed
     language en
     text "the image `{image}` could not be pulled: {reason}"
-  response response_telegram_bot_snippet_write_failed_en
-    intent telegram_bot_snippet_write_failed
+  response response-telegram-bot-snippet-write-failed-en
+    intent telegram-bot-snippet-write-failed
     language en
     text "the snippet could not be written to the playground: {error}"
-  response response_telegram_bot_settings_line_malformed_en
-    intent telegram_bot_settings_line_malformed
+  response response-telegram-bot-settings-line-malformed-en
+    intent telegram-bot-settings-line-malformed
     language en
     text "line {line}: expected `key \"value\"`"
-  response response_telegram_bot_settings_line_unknown_key_en
-    intent telegram_bot_settings_line_unknown_key
+  response response-telegram-bot-settings-line-unknown-key-en
+    intent telegram-bot-settings-line-unknown-key
     language en
     text "line {line}: unknown key `{key}`"
-  response response_telegram_bot_settings_pinned_ignored_en
-    intent telegram_bot_settings_pinned_ignored
+  response response-telegram-bot-settings-pinned-ignored-en
+    intent telegram-bot-settings-pinned-ignored
     language en
     text "`{key}` is pinned globally; the conversation value was ignored"
-  response response_telegram_bot_settings_restrict_only_en
-    intent telegram_bot_settings_restrict_only
+  response response-telegram-bot-settings-restrict-only-en
+    intent telegram-bot-settings-restrict-only
     language en
     text "`{key}` may only be restricted in a conversation; the value was ignored"
-  response response_telegram_bot_settings_invalid_value_en
-    intent telegram_bot_settings_invalid_value
+  response response-telegram-bot-settings-invalid-value-en
+    intent telegram-bot-settings-invalid-value
     language en
     text "`{key}`: invalid value `{value}`"
-  response response_telegram_bot_settings_invalid_trigger_en
-    intent telegram_bot_settings_invalid_trigger
+  response response-telegram-bot-settings-invalid-trigger-en
+    intent telegram-bot-settings-invalid-trigger
     language en
     text "`triggers`: invalid pattern `{pattern}`: {error}"
-  response response_telegram_bot_settings_unknown_key_en
-    intent telegram_bot_settings_unknown_key
+  response response-telegram-bot-settings-unknown-key-en
+    intent telegram-bot-settings-unknown-key
     language en
     text "unknown key `{key}`"
-  response response_telegram_bot_output_truncated_en
-    intent telegram_bot_output_truncated
+  response response-telegram-bot-output-truncated-en
+    intent telegram-bot-output-truncated
     language en
     text "\n…(output truncated; the full log is not kept)"
-  response response_telegram_bot_no_output_en
-    intent telegram_bot_no_output
+  response response-telegram-bot-no-output-en
+    intent telegram-bot-no-output
     language en
     text "(no output)"
-  response response_telegram_bot_execution_refused_en
-    intent telegram_bot_execution_refused
+  response response-telegram-bot-execution-refused-en
+    intent telegram-bot-execution-refused
     language en
     text "Code execution was refused by `{backend}`: {reason}\n\nNothing ran, so no output is reported."
-  response response_telegram_bot_timed_out_en
-    intent telegram_bot_timed_out
+  response response-telegram-bot-timed-out-en
+    intent telegram-bot-timed-out
     language en
     text "timed out after {deadline_ms} ms"
-  response response_telegram_bot_path_outside_playground_en
-    intent telegram_bot_path_outside_playground
+  response response-telegram-bot-path-outside-playground-en
+    intent telegram-bot-path-outside-playground
     language en
     text "refusing path `{path}` outside the playground"
-  response response_telegram_bot_no_run_command_en
-    intent telegram_bot_no_run_command
+  response response-telegram-bot-no-run-command-en
+    intent telegram-bot-no-run-command
     language en
     text "no run command for `{language}` programs"
-  response response_telegram_bot_private_denied_en
-    intent telegram_bot_private_denied
+  response response-telegram-bot-private-denied-en
+    intent telegram-bot-private-denied
     language en
     text "This bot answers private messages only for allowed users. Ask the owner to run /allow {id}."
-  response response_telegram_bot_became_owner_en
-    intent telegram_bot_became_owner
+  response response-telegram-bot-became-owner-en
+    intent telegram-bot-became-owner
     language en
     text "You are now the owner of this bot: you were the first person to message it privately and no owner was configured. Set FORMAL_AI_TELEGRAM_OWNER_ID to pin the owner explicitly."
-  response response_telegram_bot_declined_notice_en
-    intent telegram_bot_declined_notice
+  response response-telegram-bot-declined-notice-en
+    intent telegram-bot-declined-notice
     language en
     text "You declined the terms of use, so this bot does not process your messages. Send /terms to review and accept them."
-  response response_telegram_bot_conversation_unavailable_en
-    intent telegram_bot_conversation_unavailable
+  response response-telegram-bot-conversation-unavailable-en
+    intent telegram-bot-conversation-unavailable
     language en
     text "The conversation folder could not be created on the bot's host, so this message was not processed."
-  response response_telegram_bot_inbound_saved_en
-    intent telegram_bot_inbound_saved
+  response response-telegram-bot-inbound-saved-en
+    intent telegram-bot-inbound-saved
     language en
     text "Saved `{name}` to the playground as `{path}`."
-  response response_telegram_bot_execution_disabled_note_en
-    intent telegram_bot_execution_disabled_note
+  response response-telegram-bot-execution-disabled-note-en
+    intent telegram-bot-execution-disabled-note
     language en
     text "\n\nNot executed: code execution is disabled here (`execution.enabled false`). Nothing is reported as verified."
-  response response_telegram_bot_files_listed_en
-    intent telegram_bot_files_listed
+  response response-telegram-bot-files-listed-en
+    intent telegram-bot-files-listed
     language en
     text "Files in the playground: {files}. Send `/get <path>` to receive one."
-  response response_telegram_bot_files_more_produced_en
-    intent telegram_bot_files_more_produced
+  response response-telegram-bot-files-more-produced-en
+    intent telegram-bot-files-more-produced
     language en
     text "{count} more files were produced; use `/files` and `/get <path>`."
-  response response_telegram_bot_not_a_playground_file_en
-    intent telegram_bot_not_a_playground_file
+  response response-telegram-bot-not-a-playground-file-en
+    intent telegram-bot-not-a-playground-file
     language en
     text "`{path}` is not a file in this conversation's playground."
-  response response_telegram_bot_send_failed_en
-    intent telegram_bot_send_failed
+  response response-telegram-bot-send-failed-en
+    intent telegram-bot-send-failed
     language en
     text "`{path}` could not be sent: {error}"
-  response response_telegram_bot_fetch_failed_en
-    intent telegram_bot_fetch_failed
+  response response-telegram-bot-fetch-failed-en
+    intent telegram-bot-fetch-failed
     language en
     text "`{name}` could not be fetched: {error}"
-  response response_telegram_bot_fetch_no_path_en
-    intent telegram_bot_fetch_no_path
+  response response-telegram-bot-fetch-no-path-en
+    intent telegram-bot-fetch-no-path
     language en
     text "`{name}` could not be fetched: Telegram returned no file path."
-  response response_telegram_bot_store_failed_en
-    intent telegram_bot_store_failed
+  response response-telegram-bot-store-failed-en
+    intent telegram-bot-store-failed
     language en
     text "`{name}` could not be stored: {error}"
-  response response_telegram_bot_download_failed_en
-    intent telegram_bot_download_failed
+  response response-telegram-bot-download-failed-en
+    intent telegram-bot-download-failed
     language en
     text "`{name}` could not be downloaded: {error}"
-  response response_telegram_bot_terms_updated_en
-    intent telegram_bot_terms_updated
+  response response-telegram-bot-terms-updated-en
+    intent telegram-bot-terms-updated
     language en
     text "These terms were updated; please review the new version."
-  response response_telegram_bot_accepted_toast_en
-    intent telegram_bot_accepted_toast
+  response response-telegram-bot-accepted-toast-en
+    intent telegram-bot-accepted-toast
     language en
     text "Accepted"
-  response response_telegram_bot_accepted_notice_en
-    intent telegram_bot_accepted_notice
+  response response-telegram-bot-accepted-notice-en
+    intent telegram-bot-accepted-notice
     language en
     text "Thank you. The terms are accepted and I will now answer your messages. Send /terms to review or withdraw consent at any time."
-  response response_telegram_bot_declined_toast_en
-    intent telegram_bot_declined_toast
+  response response-telegram-bot-declined-toast-en
+    intent telegram-bot-declined-toast
     language en
     text "Declined"
-  response response_telegram_bot_declined_reply_en
-    intent telegram_bot_declined_reply
+  response response-telegram-bot-declined-reply-en
+    intent telegram-bot-declined-reply
     language en
     text "You declined the terms, so I will not process your messages or log your questions. Send /terms if you change your mind."
-  response response_telegram_bot_handoff_button_en
-    intent telegram_bot_handoff_button
+  response response-telegram-bot-handoff-button-en
+    intent telegram-bot-handoff-button
     language en
     text "Continue in private chat"
-  response response_telegram_bot_guest_needs_consent_en
-    intent telegram_bot_guest_needs_consent
+  response response-telegram-bot-guest-needs-consent-en
+    intent telegram-bot-guest-needs-consent
     language en
     text "Before I can answer, please open a private chat with me (button below) and accept the terms of use."
-  response response_telegram_bot_guest_files_note_en
-    intent telegram_bot_guest_files_note
+  response response-telegram-bot-guest-files-note-en
+    intent telegram-bot-guest-files-note
     language en
     text "\n\nFiles were produced in the playground; continue in a private chat and use `/get <path>` to receive them."
-  response response_telegram_bot_guest_conversation_unavailable_en
-    intent telegram_bot_guest_conversation_unavailable
+  response response-telegram-bot-guest-conversation-unavailable-en
+    intent telegram-bot-guest-conversation-unavailable
     language en
     text "The conversation folder could not be created on the bot's host, so this request was not processed."
-  response response_telegram_bot_inline_needs_consent_en
-    intent telegram_bot_inline_needs_consent
+  response response-telegram-bot-inline-needs-consent-en
+    intent telegram-bot-inline-needs-consent
     language en
     text "Open a private chat with the bot and accept the terms of use first."
-  response response_telegram_setting_state_dir_en
-    intent telegram_setting_state_dir
+  response response-telegram-setting-state-directory-en
+    intent telegram-setting-state-directory
     language en
     text "Root folder for roles, consent, conversation folders and logs."
-  response response_telegram_setting_owner_id_en
-    intent telegram_setting_owner_id
+  response response-telegram-setting-owner-identifier-en
+    intent telegram-setting-owner-identifier
     language en
     text "Telegram user id of the owner. Empty: the first private-chat user becomes the owner when `owner.bootstrap` is on."
-  response response_telegram_setting_owner_bootstrap_en
-    intent telegram_setting_owner_bootstrap
+  response response-telegram-setting-owner-bootstrap-en
+    intent telegram-setting-owner-bootstrap
     language en
     text "Let the first private-chat user claim ownership when no owner is configured."
-  response response_telegram_setting_admin_ids_en
-    intent telegram_setting_admin_ids
+  response response-telegram-setting-admin-identifiers-en
+    intent telegram-setting-admin-identifiers
     language en
     text "Comma-separated admin user ids added to those granted with `/admin add`."
-  response response_telegram_setting_access_private_en
-    intent telegram_setting_access_private
+  response response-telegram-setting-access-private-en
+    intent telegram-setting-access-private
     language en
     text "`deny`: only the owner, admins and `/allow`-ed users get private replies; `allow`: everyone."
-  response response_telegram_setting_access_deny_notice_en
-    intent telegram_setting_access_deny_notice
+  response response-telegram-setting-access-deny-notice-en
+    intent telegram-setting-access-deny-notice
     language en
     text "Answer a denied private message with a one-line notice carrying the sender's id (for `/allow`); off: stay silent."
-  response response_telegram_setting_access_public_en
-    intent telegram_setting_access_public
+  response response-telegram-setting-access-public-en
+    intent telegram-setting-access-public
     language en
     text "`allow` or `deny` replies in groups, supergroups and channels."
-  response response_telegram_setting_triggers_en
-    intent telegram_setting_triggers
+  response response-telegram-setting-triggers-en
+    intent telegram-setting-triggers
     language en
     text "Extra regular expressions that address the bot in a public chat (repeatable; empty by default)."
-  response response_telegram_setting_guest_enabled_en
-    intent telegram_setting_guest_enabled
+  response response-telegram-setting-guest-enabled-en
+    intent telegram-setting-guest-enabled
     language en
     text "Answer `guest_message` updates with `answerGuestQuery`."
-  response response_telegram_setting_inline_enabled_en
-    intent telegram_setting_inline_enabled
+  response response-telegram-setting-inline-enabled-en
+    intent telegram-setting-inline-enabled
     language en
     text "Answer `inline_query` updates with one article result."
-  response response_telegram_setting_agreement_enabled_en
-    intent telegram_setting_agreement_enabled
+  response response-telegram-setting-agreement-enabled-en
+    intent telegram-setting-agreement-enabled
     language en
     text "Ask for terms/privacy consent before processing anything."
-  response response_telegram_setting_agreement_version_en
-    intent telegram_setting_agreement_version
+  response response-telegram-setting-agreement-version-en
+    intent telegram-setting-agreement-version
     language en
     text "Consent version; changing it asks everybody again."
-  response response_telegram_setting_agreement_file_en
-    intent telegram_setting_agreement_file
+  response response-telegram-setting-agreement-file-en
+    intent telegram-setting-agreement-file
     language en
     text "Optional file with a custom agreement text (`{operator}`, `{contact}`, `{retention_days}`, `{log_retention_days}` placeholders)."
-  response response_telegram_setting_agreement_operator_en
-    intent telegram_setting_agreement_operator
+  response response-telegram-setting-agreement-operator-en
+    intent telegram-setting-agreement-operator
     language en
     text "Neutral operator name used in the agreement template."
-  response response_telegram_setting_agreement_contact_en
-    intent telegram_setting_agreement_contact
+  response response-telegram-setting-agreement-contact-en
+    intent telegram-setting-agreement-contact
     language en
     text "Optional contact line used in the agreement template."
-  response response_telegram_setting_execution_enabled_en
-    intent telegram_setting_execution_enabled
+  response response-telegram-setting-execution-enabled-en
+    intent telegram-setting-execution-enabled
     language en
     text "Run code in the per-conversation sandbox."
-  response response_telegram_setting_execution_auto_run_en
-    intent telegram_setting_execution_auto_run
+  response response-telegram-setting-execution-auto-run-en
+    intent telegram-setting-execution-auto-run
     language en
     text "Run generated programs (and fenced snippets the user asks to run) in the sandbox and attach the observed output; `/run` works either way."
-  response response_telegram_setting_sandbox_runner_en
-    intent telegram_setting_sandbox_runner
+  response response-telegram-setting-sandbox-runner-en
+    intent telegram-setting-sandbox-runner
     language en
     text "`docker` (resource-limited `docker run`), `start` (link-foundation/start `$ --isolated docker`) or `disabled`."
-  response response_telegram_setting_sandbox_image_en
-    intent telegram_setting_sandbox_image
+  response response-telegram-setting-sandbox-image-en
+    intent telegram-setting-sandbox-image
     language en
     text "Image for every per-command container; must be in `sandbox.allowed_images`."
-  response response_telegram_setting_sandbox_allowed_images_en
-    intent telegram_setting_sandbox_allowed_images
+  response response-telegram-setting-sandbox-allowed-images-en
+    intent telegram-setting-sandbox-allowed-images
     language en
     text "Comma-separated image allowlist."
-  response response_telegram_setting_sandbox_network_en
-    intent telegram_setting_sandbox_network
+  response response-telegram-setting-sandbox-network-en
+    intent telegram-setting-sandbox-network
     language en
     text "`none` (no network) or `bridge`."
-  response response_telegram_setting_sandbox_memory_en
-    intent telegram_setting_sandbox_memory
+  response response-telegram-setting-sandbox-memory-en
+    intent telegram-setting-sandbox-memory
     language en
     text "`docker run --memory`."
-  response response_telegram_setting_sandbox_cpus_en
-    intent telegram_setting_sandbox_cpus
+  response response-telegram-setting-sandbox-cpus-en
+    intent telegram-setting-sandbox-cpus
     language en
     text "`docker run --cpus`."
-  response response_telegram_setting_sandbox_pids_en
-    intent telegram_setting_sandbox_pids
+  response response-telegram-setting-sandbox-pids-en
+    intent telegram-setting-sandbox-pids
     language en
     text "`docker run --pids-limit`."
-  response response_telegram_setting_sandbox_timeout_seconds_en
-    intent telegram_setting_sandbox_timeout_seconds
+  response response-telegram-setting-sandbox-timeout-seconds-en
+    intent telegram-setting-sandbox-timeout-seconds
     language en
     text "Wall-clock limit per command."
-  response response_telegram_setting_sandbox_pull_timeout_seconds_en
-    intent telegram_setting_sandbox_pull_timeout_seconds
+  response response-telegram-setting-sandbox-pull-timeout-seconds-en
+    intent telegram-setting-sandbox-pull-timeout-seconds
     language en
     text "Limit for the first pull of the sandbox image."
-  response response_telegram_setting_sandbox_docker_en
-    intent telegram_setting_sandbox_docker
+  response response-telegram-setting-sandbox-docker-en
+    intent telegram-setting-sandbox-docker
     language en
     text "Docker CLI program."
-  response response_telegram_setting_sandbox_start_en
-    intent telegram_setting_sandbox_start
+  response response-telegram-setting-sandbox-start-en
+    intent telegram-setting-sandbox-start
     language en
     text "link-foundation/start CLI program."
-  response response_telegram_setting_workspace_idle_reset_en
-    intent telegram_setting_workspace_idle_reset
+  response response-telegram-setting-workspace-idle-reset-en
+    intent telegram-setting-workspace-idle-reset
     language en
     text "After `workspace.idle_reset_minutes` of inactivity remove the conversation's execution containers; the playground folder stays and the next turn resumes in it (`/reset` empties it)."
-  response response_telegram_setting_workspace_idle_reset_minutes_en
-    intent telegram_setting_workspace_idle_reset_minutes
+  response response-telegram-setting-workspace-idle-reset-minutes-en
+    intent telegram-setting-workspace-idle-reset-minutes
     language en
     text "Idle time before the playground is reset."
-  response response_telegram_setting_workspace_retention_days_en
-    intent telegram_setting_workspace_retention_days
+  response response-telegram-setting-workspace-retention-days-en
+    intent telegram-setting-workspace-retention-days
     language en
     text "Delete a conversation folder after this many days without activity (0 keeps forever)."
-  response response_telegram_setting_attachments_inbound_en
-    intent telegram_setting_attachments_inbound
+  response response-telegram-setting-attachments-inbound-en
+    intent telegram-setting-attachments-inbound
     language en
     text "Download incoming files into the playground."
-  response response_telegram_setting_attachments_max_inbound_bytes_en
-    intent telegram_setting_attachments_max_inbound_bytes
+  response response-telegram-setting-attachments-maximum-inbound-bytes-en
+    intent telegram-setting-attachments-maximum-inbound-bytes
     language en
     text "Largest accepted incoming file (Telegram `getFile` allows 20 MB)."
-  response response_telegram_setting_attachments_allowed_types_en
-    intent telegram_setting_attachments_allowed_types
+  response response-telegram-setting-attachments-allowed-types-en
+    intent telegram-setting-attachments-allowed-types
     language en
     text "Comma-separated MIME allowlist (`*` suffix wildcards)."
-  response response_telegram_setting_attachments_outbound_en
-    intent telegram_setting_attachments_outbound
+  response response-telegram-setting-attachments-outbound-en
+    intent telegram-setting-attachments-outbound
     language en
     text "Allow `/get <path>` to send playground files with `sendDocument`."
-  response response_telegram_setting_attachments_max_outbound_bytes_en
-    intent telegram_setting_attachments_max_outbound_bytes
+  response response-telegram-setting-attachments-maximum-outbound-bytes-en
+    intent telegram-setting-attachments-maximum-outbound-bytes
     language en
     text "Largest file sent back (Telegram `sendDocument` allows 50 MB)."
-  response response_telegram_setting_attachments_auto_send_produced_en
-    intent telegram_setting_attachments_auto_send_produced
+  response response-telegram-setting-attachments-auto-send-produced-en
+    intent telegram-setting-attachments-auto-send-produced
     language en
     text "Send files a run created or changed without waiting for `/get`."
-  response response_telegram_setting_question_log_enabled_en
-    intent telegram_setting_question_log_enabled
+  response response-telegram-setting-question-log-enabled-en
+    intent telegram-setting-question-log-enabled
     language en
     text "Record question log entries (also off under `--silent`)."
-  response response_telegram_setting_question_log_format_en
-    intent telegram_setting_question_log_format
+  response response-telegram-setting-question-log-format-en
+    intent telegram-setting-question-log-format
     language en
     text "`jsonl` or `lino`."
-  response response_telegram_setting_question_log_dir_en
-    intent telegram_setting_question_log_dir
+  response response-telegram-setting-question-log-directory-en
+    intent telegram-setting-question-log-directory
     language en
     text "Question log folder."
-  response response_telegram_setting_question_log_retention_days_en
-    intent telegram_setting_question_log_retention_days
+  response response-telegram-setting-question-log-retention-days-en
+    intent telegram-setting-question-log-retention-days
     language en
     text "Delete daily log files older than this (0 keeps forever)."
-  response response_telegram_setting_question_log_redact_en
-    intent telegram_setting_question_log_redact
+  response response-telegram-setting-question-log-redact-en
+    intent telegram-setting-question-log-redact
     language en
     text "Mask e-mail addresses, phone numbers, URLs with credentials and token-like strings."
-  response response_telegram_setting_render_parse_mode_en
-    intent telegram_setting_render_parse_mode
+  response response-telegram-setting-render-parse-mode-en
+    intent telegram-setting-render-parse-mode
     language en
     text "`HTML` (rendered Markdown) or `plain`."
-  response response_telegram_setting_thinking_animation_en
-    intent telegram_setting_thinking_animation
+  response response-telegram-setting-thinking-animation-en
+    intent telegram-setting-thinking-animation
     language en
     text "Stream progressive thinking edits before the answer."
-  response response_telegram_setting_thinking_max_edits_en
-    intent telegram_setting_thinking_max_edits
+  response response-telegram-setting-thinking-maximum-edits-en
+    intent telegram-setting-thinking-maximum-edits
     language en
     text "Cap on intermediate thinking edits."

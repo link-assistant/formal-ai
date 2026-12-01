@@ -55,6 +55,16 @@
 # thinking_step_request_constraint_applied, _unmet and _superseded. Every
 # member of those role and intent families is spelled with `_`. The meanings
 # and the 15 response records of the same change are written with `-`.
+#
+# On 2026-12-01 data/seed repeated-fields was raised from 160 to 161 for
+# issue #1677 (PR #1682). The field is `language en` on the 134 response
+# records of multilingual-responses-telegram-bot.lino, the English wording of
+# the Telegram bot. The response loaders (rust/src/seed/responses.rs and its
+# JavaScript twin js/agentic/crate/seed.mjs) read `language` from each record
+# and skip a record without it, so the field cannot be stated once on the
+# parent; it repeats by contract, not by copy. The shard's intents, record names and meanings are
+# written with `-` and full English words, so underscore-names and
+# abbreviated-names do not move.
 notation-ratchet
   scope data/meta
     underscore-names 1936
@@ -66,5 +76,5 @@ notation-ratchet
     underscore-names 9177
     abbreviated-names 237
     duplicated-blocks 25
-    repeated-fields 160
+    repeated-fields 161
     characters 3625552
