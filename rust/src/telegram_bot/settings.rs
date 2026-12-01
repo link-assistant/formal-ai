@@ -24,6 +24,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 pub use super::keys::{DEFAULT_SANDBOX_IMAGE, KEYS, KeyScope, KeySpec, env_name, key_spec};
+use super::text;
 
 /// Raw resolved values keyed by settings key; list keys hold every repeat.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -45,11 +46,17 @@ impl RawSettings {
                 continue;
             }
             let Some((key, value)) = parse_doublet(trimmed) else {
-                problems.push(format!("line {}: expected `key \"value\"`", index + 1));
+                problems.push(text::fill(
+                    "settings_line_syntax",
+                    &[("line", &(index + 1).to_string())],
+                ));
                 continue;
             };
             if key_spec(&key).is_none() {
-                problems.push(format!("line {}: unknown key `{key}`", index + 1));
+                problems.push(text::fill(
+                    "settings_line_unknown_key",
+                    &[("line", &(index + 1).to_string()), ("key", &key)],
+                ));
                 continue;
             }
             if key == "triggers" {
@@ -313,7 +320,9 @@ impl BotSettings {
             if spec.key == "state_dir" {
                 continue;
             }
-            if let Some(value) = lookup(&env_name(spec.key)) {
+            // An empty variable counts as unset, so `compose.yaml` can pass
+            // `${VAR:-}` without clobbering the settings file.
+            if let Some(value) = lookup(&env_name(spec.key)).filter(|v| !v.trim().is_empty()) {
                 let values = if spec.key == "triggers" {
                     value
                         .split('\n')
@@ -364,9 +373,8 @@ impl BotSettings {
             if let Some(global) = global {
                 match spec.scope {
                     KeyScope::Global => {
-                        self.problems.push(format!(
-                            "`{key}` is pinned globally; the conversation value was ignored"
-                        ));
+                        self.problems
+                            .push(text::fill("pinned_ignored", &[("key", key)]));
                         continue;
                     }
                     KeyScope::RestrictOnly => {
@@ -376,9 +384,8 @@ impl BotSettings {
                             continue;
                         }
                         if candidate.relaxes(global, key) {
-                            self.problems.push(format!(
-                                "`{key}` may only be restricted in a conversation; the value was ignored"
-                            ));
+                            self.problems
+                                .push(text::fill("restrict_only_ignored", &[("key", key)]));
                             continue;
                         }
                     }
@@ -414,7 +421,7 @@ impl BotSettings {
     /// Returns a human-readable problem for an unknown key or invalid value.
     pub fn apply(&mut self, key: &str, values: &[String]) -> Result<(), String> {
         let value = values.last().map_or("", |value| value.trim());
-        let invalid = || format!("`{key}`: invalid value `{value}`");
+        let invalid = || text::fill("invalid_value", &[("key", key), ("value", value)]);
         match key {
             "state_dir" => self.state_dir = expand_home(value),
             "owner_id" => {
@@ -438,7 +445,10 @@ impl BotSettings {
             "triggers" => {
                 for pattern in values {
                     regex::Regex::new(pattern).map_err(|error| {
-                        format!("`triggers`: invalid pattern `{pattern}`: {error}")
+                        text::fill(
+                            "invalid_trigger",
+                            &[("pattern", pattern), ("error", &error.to_string())],
+                        )
                     })?;
                 }
                 self.triggers = values.iter().filter(|v| !v.is_empty()).cloned().collect();
@@ -559,7 +569,7 @@ impl BotSettings {
             "thinking.max_edits" => {
                 self.thinking_max_edits = value.parse().map_err(|_| invalid())?
             }
-            _ => return Err(format!("unknown key `{key}`")),
+            _ => return Err(text::fill("unknown_key", &[("key", key)])),
         }
         Ok(())
     }

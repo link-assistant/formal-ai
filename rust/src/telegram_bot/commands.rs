@@ -4,23 +4,7 @@ use serde_json::{Value, json};
 
 use super::flow::{GUEST_HANDOFF_PAYLOAD, Turn, execution_report};
 use super::settings::{KEYS, KeyScope, RawSettings, key_spec};
-use super::{BotApi, TelegramBot, sandbox};
-
-/// `/help` text (Markdown).
-pub const HELP: &str = "**formal-ai coding assistant**
-
-Ask a question, or ask me to write and run code. In groups, mention me, reply to my message or use a command.
-
-**Playground**
-• Every conversation has its own folder; each command runs in a fresh, resource-limited container with no network that sees only that folder.
-• `/run` followed by a fenced code block or a shell command runs it now.
-• `/files` lists the folder, `/get <path>` sends a file, `/reset` empties the folder, `/forget` deletes everything stored for this conversation.
-• Send a file to put it in `inbox/`; ask for \"the file\" to get produced files back.
-
-**Settings and access**
-• `/settings` shows this conversation's settings, `/set <key> <value>` changes a conversation setting, `/set global <key> <value>` changes a global one (owner/admins).
-• `/admin add|remove <id>`, `/admins`, `/allow <id>`, `/disallow <id>` (owner/admins).
-• `/terms` shows the terms of use and privacy notice; `/version` shows the version.";
+use super::{BotApi, TelegramBot, sandbox, text};
 
 fn is_chat_admin_status(status: &str) -> bool {
     matches!(status, "creator" | "administrator")
@@ -64,9 +48,9 @@ impl<A: BotApi> TelegramBot<A> {
     pub(crate) fn handle_command(&mut self, turn: &Turn, name: &str, arguments: &str) {
         match name {
             "start" => self.command_start(turn, arguments),
-            "help" => self.reply(turn, HELP),
+            "help" => self.reply(turn, &text::get("help")),
             "version" => {
-                let text = format!("formal-ai {}", env!("CARGO_PKG_VERSION"));
+                let text = text::fill("version", &[("version", env!("CARGO_PKG_VERSION"))]);
                 self.reply(turn, &text);
             }
             "terms" | "privacy" => {
@@ -80,20 +64,16 @@ impl<A: BotApi> TelegramBot<A> {
             "reset" => {
                 sandbox::remove_scope_containers(&turn.settings, &turn.conversation.scope);
                 let text = match turn.conversation.reset_workspace() {
-                    Ok(()) => String::from(
-                        "The playground folder is empty again and its containers were removed.",
-                    ),
-                    Err(error) => format!("The playground could not be reset: {error}"),
+                    Ok(()) => text::get("reset_done"),
+                    Err(error) => text::fill("reset_failed", &[("error", &error.to_string())]),
                 };
                 self.reply(turn, &text);
             }
             "forget" => {
                 sandbox::remove_scope_containers(&turn.settings, &turn.conversation.scope);
                 let text = match turn.conversation.forget() {
-                    Ok(()) => String::from(
-                        "Everything stored for this conversation (playground, settings, activity) was deleted.",
-                    ),
-                    Err(error) => format!("The conversation folder could not be deleted: {error}"),
+                    Ok(()) => text::get("forget_done"),
+                    Err(error) => text::fill("forget_failed", &[("error", &error.to_string())]),
                 };
                 self.reply(turn, &text);
             }
@@ -101,26 +81,20 @@ impl<A: BotApi> TelegramBot<A> {
             "get" => {
                 let path = arguments.trim();
                 if path.is_empty() {
-                    self.reply(turn, "Usage: `/get <path>` (see `/files`).");
+                    self.reply(turn, &text::get("get_usage"));
                 } else if let Some(note) = self.send_workspace_file(turn, path) {
                     self.reply(turn, &note);
                 }
             }
             "run" => self.command_run(turn, arguments),
-            "trace" => self.reply(
-                turn,
-                "Traces are served by the formal-ai web app; this bot does not keep them.",
-            ),
+            "trace" => self.reply(turn, &text::get("trace_unavailable")),
             _ => {
                 if turn.chat.is_public() {
                     // Another bot's command in a shared chat: stay quiet unless
                     // it was explicitly suffixed with our name (the gate let it
                     // through), in which case point to /help.
                 }
-                self.reply(
-                    turn,
-                    &format!("Unknown command `/{name}`. Send /help for the list."),
-                );
+                self.reply(turn, &text::fill("unknown_command", &[("name", name)]));
             }
         }
     }
@@ -130,13 +104,13 @@ impl<A: BotApi> TelegramBot<A> {
             self.send_agreement(turn.chat_id, turn.message_id, &turn.settings);
             return;
         }
-        let mut text = String::from(HELP);
-        if payload.trim() == GUEST_HANDOFF_PAYLOAD {
-            text = format!(
-                "Welcome! This private chat continues the request you started with a mention: send your follow-up here and I can run code and exchange files.\n\n{text}"
-            );
-        }
-        self.reply(turn, &text);
+        let help = text::get("help");
+        let reply = if payload.trim() == GUEST_HANDOFF_PAYLOAD {
+            text::fill("guest_welcome", &[("help", &help)])
+        } else {
+            help
+        };
+        self.reply(turn, &reply);
     }
 
     fn command_settings(&mut self, turn: &Turn) {
@@ -188,30 +162,21 @@ impl<A: BotApi> TelegramBot<A> {
             .map_or((words, ""), |(key, value)| (key, value.trim()));
         let value = value.trim_matches('"');
         let Some(spec) = key_spec(key) else {
-            self.reply(
-                turn,
-                "Usage: `/set [global] <key> <value>` (an empty value clears a conversation override). Send /settings for the keys.",
-            );
+            self.reply(turn, &text::get("set_usage"));
             return;
         };
         if global {
             if !turn.role.is_privileged() {
-                self.reply(
-                    turn,
-                    "Only the owner and admins can change global settings.",
-                );
+                self.reply(turn, &text::get("global_settings_denied"));
                 return;
             }
             if key == "state_dir" || key == "owner_id" {
-                self.reply(
-                    turn,
-                    &format!("`{key}` can only be changed in the global file or the environment, followed by a restart."),
-                );
+                self.reply(turn, &text::fill("restart_only_key", &[("key", key)]));
                 return;
             }
             let mut candidate = self.settings.clone();
             if let Err(problem) = candidate.apply(key, &[value.to_owned()]) {
-                self.reply(turn, &format!("Not changed: {problem}"));
+                self.reply(turn, &text::fill("not_changed", &[("problem", &problem)]));
                 return;
             }
             let path = self.settings.global_file();
@@ -220,29 +185,26 @@ impl<A: BotApi> TelegramBot<A> {
             if let Err(error) = raw.save(&path) {
                 self.reply(
                     turn,
-                    &format!("Not changed: the global file could not be written: {error}"),
+                    &text::fill("global_file_unwritable", &[("error", &error.to_string())]),
                 );
                 return;
             }
             self.settings = candidate;
             self.reply(
                 turn,
-                &format!("Global `{key}` is now `{}`.", self.settings.display(key)),
+                &text::fill(
+                    "global_set",
+                    &[("key", key), ("value", &self.settings.display(key))],
+                ),
             );
             return;
         }
         if spec.scope == KeyScope::Global {
-            self.reply(
-                turn,
-                &format!("`{key}` is pinned globally. The owner or an admin can use `/set global {key} <value>`."),
-            );
+            self.reply(turn, &text::fill("pinned_globally", &[("key", key)]));
             return;
         }
         if !self.may_configure_chat(turn) {
-            self.reply(
-                turn,
-                "Only the chat's administrators, the owner and admins can change this conversation's settings.",
-            );
+            self.reply(turn, &text::get("chat_settings_denied"));
             return;
         }
         let path = turn.conversation.settings_file();
@@ -255,21 +217,24 @@ impl<A: BotApi> TelegramBot<A> {
             .filter(|problem| problem.contains(&format!("`{key}`")))
             .collect();
         if let Some(problem) = rejected.first() {
-            self.reply(turn, &format!("Not changed: {problem}"));
+            self.reply(
+                turn,
+                &text::fill("not_changed", &[("problem", problem.as_str())]),
+            );
             return;
         }
         if let Err(error) = raw.save(&path) {
             self.reply(
                 turn,
-                &format!("Not changed: the settings file could not be written: {error}"),
+                &text::fill("settings_file_unwritable", &[("error", &error.to_string())]),
             );
             return;
         }
         self.reply(
             turn,
-            &format!(
-                "`{key}` is now `{}` in this conversation.",
-                applied.display(key)
+            &text::fill(
+                "scoped_set",
+                &[("key", key), ("value", &applied.display(key))],
             ),
         );
     }
@@ -280,50 +245,46 @@ impl<A: BotApi> TelegramBot<A> {
 
     fn command_admin(&mut self, turn: &Turn, arguments: &str) {
         if turn.role != super::access::Role::Owner {
-            self.reply(turn, "Only the owner can grant or revoke admin rights.");
+            self.reply(turn, &text::get("admin_owner_only"));
             return;
         }
         let mut words = arguments.split_whitespace();
         let action = words.next().unwrap_or_default();
         let id = words.next().and_then(|id| id.parse::<i64>().ok());
         let Some(id) = id else {
-            self.reply(
-                turn,
-                "Usage: `/admin add <user id>` or `/admin remove <user id>`.",
-            );
+            self.reply(turn, &text::get("admin_usage"));
             return;
         };
-        let text = match action {
+        let shown = id.to_string();
+        let reply = match action {
             "add" | "grant" => {
                 self.roles.admins.insert(id);
-                format!("`{id}` is now an admin.")
+                text::fill("admin_added", &[("id", &shown)])
             }
             "remove" | "revoke" => {
                 if self.roles.admins.remove(&id) {
-                    format!("`{id}` is no longer an admin.")
+                    text::fill("admin_removed", &[("id", &shown)])
                 } else if self.settings.admin_ids.contains(&id) {
-                    format!(
-                        "`{id}` is an admin through the `admin_ids` setting; change the global configuration to revoke it."
-                    )
+                    text::fill("admin_from_setting", &[("id", &shown)])
                 } else {
-                    format!("`{id}` was not an admin.")
+                    text::fill("admin_not_found", &[("id", &shown)])
                 }
             }
-            _ => String::from("Usage: `/admin add <user id>` or `/admin remove <user id>`."),
+            _ => text::get("admin_usage"),
         };
         if let Err(error) = self.roles.save() {
             self.reply(
                 turn,
-                &format!("The role change could not be saved: {error}"),
+                &text::fill("role_save_failed", &[("error", &error.to_string())]),
             );
             return;
         }
-        self.reply(turn, &text);
+        self.reply(turn, &reply);
     }
 
     fn command_admins(&mut self, turn: &Turn) {
         if !turn.role.is_privileged() {
-            self.reply(turn, "Only the owner and admins can list roles.");
+            self.reply(turn, &text::get("roles_denied"));
             return;
         }
         let owner = self
@@ -345,21 +306,24 @@ impl<A: BotApi> TelegramBot<A> {
         admins.sort_unstable();
         admins.dedup();
         let allowed: Vec<i64> = self.roles.allowed.iter().copied().collect();
-        let text = format!(
-            "Owner: {owner}\nAdmins: {}\nAllowed private users: {}",
-            list(admins),
-            list(allowed)
+        let reply = text::fill(
+            "roles_list",
+            &[
+                ("owner", &owner),
+                ("admins", &list(admins)),
+                ("allowed", &list(allowed)),
+            ],
         );
-        self.reply(turn, &text);
+        self.reply(turn, &reply);
     }
 
     fn command_allow(&mut self, turn: &Turn, allow: bool, arguments: &str) {
         if !turn.role.is_privileged() {
-            self.reply(turn, "Only the owner and admins can allow private access.");
+            self.reply(turn, &text::get("allow_denied"));
             return;
         }
         let Some(id) = Self::parse_id(arguments) else {
-            self.reply(turn, "Usage: `/allow <user id>` or `/disallow <user id>`.");
+            self.reply(turn, &text::get("allow_usage"));
             return;
         };
         if allow {
@@ -367,12 +331,13 @@ impl<A: BotApi> TelegramBot<A> {
         } else {
             self.roles.allowed.remove(&id);
         }
-        let text = match self.roles.save() {
-            Ok(()) if allow => format!("`{id}` may now use the bot in a private chat."),
-            Ok(()) => format!("`{id}` may no longer use the bot in a private chat."),
-            Err(error) => format!("The change could not be saved: {error}"),
+        let shown = id.to_string();
+        let reply = match self.roles.save() {
+            Ok(()) if allow => text::fill("allowed", &[("id", &shown)]),
+            Ok(()) => text::fill("disallowed", &[("id", &shown)]),
+            Err(error) => text::fill("change_save_failed", &[("error", &error.to_string())]),
         };
-        self.reply(turn, &text);
+        self.reply(turn, &reply);
     }
 
     fn command_files(&mut self, turn: &Turn) {
@@ -387,42 +352,37 @@ impl<A: BotApi> TelegramBot<A> {
                 )
             })
             .collect();
-        let text = if files.is_empty() {
-            String::from("The playground folder is empty.")
+        let reply = if files.is_empty() {
+            text::get("files_empty")
         } else {
             let shown = files.len().min(50);
-            let mut text = format!("**Playground files**\n{}", files[..shown].join("\n"));
+            let mut reply = text::fill("files_list", &[("files", &files[..shown].join("\n"))]);
             if files.len() > shown {
-                text.push_str(&format!("\n…and {} more", files.len() - shown));
+                let more = (files.len() - shown).to_string();
+                reply.push_str(&text::fill("files_more", &[("count", &more)]));
             }
-            text
+            reply
         };
-        self.reply(turn, &text);
+        self.reply(turn, &reply);
     }
 
     fn command_run(&mut self, turn: &Turn, arguments: &str) {
         if !turn.settings.execution_enabled {
-            let text = format!(
-                "Code execution was refused by `{}`: it is disabled here (`execution.enabled false`). Nothing ran.",
-                sandbox::backend_label(&turn.settings)
+            let reply = text::fill(
+                "run_disabled",
+                &[("backend", &sandbox::backend_label(&turn.settings))],
             );
-            self.reply(turn, &text);
+            self.reply(turn, &reply);
             return;
         }
         let job = match sandbox::job_from_run_arguments(arguments) {
             Ok(Some(job)) => job,
             Ok(None) => {
-                self.reply(
-                    turn,
-                    "Usage: `/run` followed by a fenced code block (python, js or sh) or a shell command.",
-                );
+                self.reply(turn, &text::get("run_usage"));
                 return;
             }
             Err(tag) => {
-                self.reply(
-                    turn,
-                    &format!("`{tag}` blocks cannot be run directly; use python, js or sh, or give a shell command such as `/run rustc main.rs && ./main`."),
-                );
+                self.reply(turn, &text::fill("run_unsupported", &[("tag", &tag)]));
                 return;
             }
         };

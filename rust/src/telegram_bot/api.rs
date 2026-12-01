@@ -15,6 +15,8 @@ use std::time::Duration;
 
 use serde_json::Value;
 
+use super::text;
+
 /// Error returned by the Bot API or the transport.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ApiError {
@@ -60,8 +62,12 @@ impl std::error::Error for ApiError {}
 /// # Errors
 /// Returns Telegram's description for `ok: false`, or a parse failure.
 pub fn parse_response(body: &str) -> Result<Value, ApiError> {
-    let value: Value = serde_json::from_str(body)
-        .map_err(|error| ApiError::transport(format!("invalid Bot API response: {error}")))?;
+    let value: Value = serde_json::from_str(body).map_err(|error| {
+        ApiError::transport(text::fill(
+            "invalid_response",
+            &[("error", &error.to_string())],
+        ))
+    })?;
     if value.get("ok").and_then(Value::as_bool) == Some(true) {
         return Ok(value.get("result").cloned().unwrap_or(Value::Null));
     }
@@ -164,7 +170,13 @@ impl CurlBotApi {
             let stderr = String::from_utf8_lossy(&output.stderr);
             Ok((
                 false,
-                format!("curl exited with {}: {}", output.status, stderr.trim()),
+                text::fill(
+                    "curl_failed",
+                    &[
+                        ("status", &output.status.to_string()),
+                        ("stderr", stderr.trim()),
+                    ],
+                ),
             ))
         }
     }

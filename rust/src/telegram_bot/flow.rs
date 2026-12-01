@@ -13,7 +13,7 @@ use super::question_log::{self, QuestionRecord};
 use super::sandbox::{self, SandboxJob, SandboxOutcome, SnippetLanguage};
 use super::settings::BotSettings;
 use super::workspace::Conversation;
-use super::{BotApi, TelegramBot};
+use super::{BotApi, TelegramBot, text};
 
 /// Commands that work before the agreement is accepted.
 const CONSENT_EXEMPT: &[&str] = &["start", "help", "terms", "privacy", "version"];
@@ -120,14 +120,19 @@ pub fn requested_snippet(prompt: &str, language: &str) -> Option<SandboxJob> {
     })
 }
 
+/// `"`name` could not be …: error"` for one inbound file.
+fn failure(id: &str, name: &str, error: &dyn std::fmt::Display) -> String {
+    text::fill(id, &[("name", name), ("error", &error.to_string())])
+}
+
 fn quote_output(output: &str) -> String {
     let trimmed = output.trim_end();
     let mut quoted: String = trimmed.chars().take(OUTPUT_QUOTE_CHARS).collect();
     if quoted.len() < trimmed.len() {
-        quoted.push_str("\n…(output truncated; the full log is not kept)");
+        quoted.push_str(&text::get("output_truncated"));
     }
     if quoted.is_empty() {
-        quoted.push_str("(no output)");
+        quoted.push_str(&text::get("no_output"));
     }
     quoted.replace("```", "`\u{200b}``")
 }
@@ -137,8 +142,9 @@ fn quote_output(output: &str) -> String {
 #[must_use]
 pub fn execution_report(outcome: &SandboxOutcome, language: &str) -> String {
     match outcome {
-        SandboxOutcome::Refused { backend, reason } => format!(
-            "Code execution was refused by `{backend}`: {reason}\n\nNothing ran, so no output is reported."
+        SandboxOutcome::Refused { backend, reason } => text::fill(
+            "execution_refused",
+            &[("backend", backend), ("reason", reason)],
         ),
         SandboxOutcome::Finished {
             backend,
@@ -169,7 +175,7 @@ pub fn execution_report(outcome: &SandboxOutcome, language: &str) -> String {
                 )
             } else {
                 let status = if *timed_out {
-                    format!("timed out after {} ms", deadline.as_millis())
+                    text::fill("timed_out", &[("ms", &deadline.as_millis().to_string())])
                 } else {
                     format!("exit {exit}")
                 };
@@ -195,7 +201,7 @@ fn write_inside(workspace: &Path, relative: &str, source: &str) -> std::io::Resu
     {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
-            format!("refusing path `{relative}` outside the playground"),
+            text::fill("path_outside", &[("relative", relative)]),
         ));
     }
     let target = workspace.join(candidate);
@@ -221,7 +227,7 @@ pub fn prepare_recipe(
     }
     if recipe.commands.is_empty() {
         let language = SnippetLanguage::from_tag(&recipe.language)
-            .ok_or_else(|| format!("no run command for `{}` programs", recipe.language))?;
+            .ok_or_else(|| text::fill("no_run_command", &[("language", &recipe.language)]))?;
         return Ok(SandboxJob::Command(format!(
             "{} {}",
             language.interpreter(),
@@ -303,7 +309,7 @@ impl<A: BotApi> TelegramBot<A> {
                         let id = user.map_or_else(|| String::from("unknown"), |id| id.to_string());
                         self.send_text(
                             chat_id,
-                            &format!("This bot answers private messages only for allowed users. Ask the owner to run /allow {id}."),
+                            &text::fill("private_denied", &[("id", &id)]),
                             false,
                             message_id,
                             None,
@@ -315,7 +321,7 @@ impl<A: BotApi> TelegramBot<A> {
                     role = Role::Owner;
                     self.send_text(
                         chat_id,
-                        "You are now the owner of this bot: you were the first person to message it privately and no owner was configured. Set FORMAL_AI_TELEGRAM_OWNER_ID to pin the owner explicitly.",
+                        &text::get("owner_bootstrapped"),
                         false,
                         message_id,
                         None,
@@ -337,7 +343,7 @@ impl<A: BotApi> TelegramBot<A> {
                 ConsentState::Declined => {
                     self.send_text(
                         chat_id,
-                        "You declined the terms of use, so this bot does not process your messages. Send /terms to review and accept them.",
+                        &text::get("declined_blocked"),
                         false,
                         message_id,
                         None,
@@ -358,7 +364,7 @@ impl<A: BotApi> TelegramBot<A> {
                 crate::diagnostic!("error"; "telegram-bot: cannot open conversation folder: {error}");
                 self.send_text(
                     chat_id,
-                    "The conversation folder could not be created on the bot's host, so this message was not processed.",
+                    &text::get("folder_unavailable_message"),
                     false,
                     message_id,
                     None,
@@ -416,9 +422,9 @@ impl<A: BotApi> TelegramBot<A> {
         for file in InboundFile::from_message(message) {
             match self.receive_file(turn, &file) {
                 Ok((attachment, shown)) => {
-                    notes.push(format!(
-                        "Saved `{}` to the playground as `{shown}`.",
-                        file.name
+                    notes.push(text::fill(
+                        "inbound_saved",
+                        &[("name", &file.name), ("shown", &shown)],
                     ));
                     grounded.push(attachment);
                 }
@@ -499,9 +505,7 @@ impl<A: BotApi> TelegramBot<A> {
                 markdown.push_str("\n\n");
                 markdown.push_str(&execution_report(&outcome, &turn.language));
             } else if !settings.execution_enabled {
-                markdown.push_str(
-                    "\n\nNot executed: code execution is disabled here (`execution.enabled false`). Nothing is reported as verified.",
-                );
+                markdown.push_str(&text::get("execution_disabled_note"));
             }
         }
         Solved {
@@ -532,9 +536,9 @@ impl<A: BotApi> TelegramBot<A> {
                 .take(MAX_SENT_FILES)
                 .map(|path| format!("`{path}`"))
                 .collect();
-            notes.push(format!(
-                "Files in the playground: {}. Send `/get <path>` to receive one.",
-                listed.join(", ")
+            notes.push(text::fill(
+                "produced_files",
+                &[("files", &listed.join(", "))],
             ));
             return notes;
         }
@@ -544,10 +548,8 @@ impl<A: BotApi> TelegramBot<A> {
             }
         }
         if produced.len() > MAX_SENT_FILES {
-            notes.push(format!(
-                "{} more files were produced; use `/files` and `/get <path>`.",
-                produced.len() - MAX_SENT_FILES
-            ));
+            let more = (produced.len() - MAX_SENT_FILES).to_string();
+            notes.push(text::fill("produced_more", &[("count", &more)]));
         }
         notes
     }
@@ -555,8 +557,9 @@ impl<A: BotApi> TelegramBot<A> {
     /// Send one playground file; returns a note when it could not be sent.
     pub(crate) fn send_workspace_file(&mut self, turn: &Turn, relative: &str) -> Option<String> {
         let Some(path) = turn.conversation.resolve(relative) else {
-            return Some(format!(
-                "`{relative}` is not a file in this conversation's playground."
+            return Some(text::fill(
+                "not_a_playground_file",
+                &[("relative", relative)],
             ));
         };
         if let Some(refusal) = attachments::outbound_refusal(&turn.settings, &path, relative) {
@@ -571,7 +574,10 @@ impl<A: BotApi> TelegramBot<A> {
             .send_document(turn.chat_id, &path, &name, relative, turn.message_id)
         {
             Ok(()) => None,
-            Err(error) => Some(format!("`{relative}` could not be sent: {error}")),
+            Err(error) => Some(text::fill(
+                "send_failed",
+                &[("relative", relative), ("error", &error.to_string())],
+            )),
         }
     }
 
@@ -587,20 +593,15 @@ impl<A: BotApi> TelegramBot<A> {
         let result = self
             .api
             .call("getFile", &json!({"file_id": file.file_id}))
-            .map_err(|error| format!("`{}` could not be fetched: {error}", file.name))?;
+            .map_err(|error| failure("fetch_failed", &file.name, &error))?;
         let file_path = result
             .get("file_path")
             .and_then(Value::as_str)
-            .ok_or_else(|| {
-                format!(
-                    "`{}` could not be fetched: Telegram returned no file path.",
-                    file.name
-                )
-            })?;
+            .ok_or_else(|| text::fill("no_file_path", &[("name", &file.name)]))?;
         let target = attachments::inbox_path(&turn.conversation, &file.name);
         if let Some(parent) = target.parent() {
             std::fs::create_dir_all(parent)
-                .map_err(|error| format!("`{}` could not be stored: {error}", file.name))?;
+                .map_err(|error| failure("store_failed", &file.name, &error))?;
         }
         let limit = turn
             .settings
@@ -608,7 +609,7 @@ impl<A: BotApi> TelegramBot<A> {
             .min(super::settings::TELEGRAM_MAX_INBOUND_BYTES);
         self.api
             .download(file_path, &target, limit)
-            .map_err(|error| format!("`{}` could not be downloaded: {error}", file.name))?;
+            .map_err(|error| failure("download_failed", &file.name, &error))?;
         let shown = target
             .strip_prefix(&turn.conversation.workspace)
             .map_or_else(
@@ -669,7 +670,7 @@ impl<A: BotApi> TelegramBot<A> {
         if version != settings.agreement_version {
             self.call_logged(
                 "answerCallbackQuery",
-                &json!({"callback_query_id": id, "text": "These terms were updated; please review the new version.", "show_alert": true}),
+                &json!({"callback_query_id": id, "text": text::get("terms_updated"), "show_alert": true}),
             );
             self.send_agreement(chat_id, None, &settings);
             return;
@@ -680,16 +681,10 @@ impl<A: BotApi> TelegramBot<A> {
         if let Err(error) = self.consent.save() {
             crate::diagnostic!("error"; "telegram-bot: cannot persist consent: {error}");
         }
-        let (toast, text) = if accepted {
-            (
-                "Accepted",
-                "Thank you. The terms are accepted and I will now answer your messages. Send /terms to review or withdraw consent at any time.",
-            )
+        let (toast, reply) = if accepted {
+            ("Accepted", text::get("terms_accepted"))
         } else {
-            (
-                "Declined",
-                "You declined the terms, so I will not process your messages or log your questions. Send /terms if you change your mind.",
-            )
+            ("Declined", text::get("terms_declined"))
         };
         self.call_logged(
             "answerCallbackQuery",
@@ -701,7 +696,7 @@ impl<A: BotApi> TelegramBot<A> {
                 &json!({"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}}),
             );
         }
-        self.send_text(chat_id, text, false, None, None);
+        self.send_text(chat_id, &reply, false, None, None);
     }
 
     fn handoff_markup(&self) -> Option<Value> {
@@ -753,9 +748,7 @@ impl<A: BotApi> TelegramBot<A> {
                 &settings.agreement_version,
             ) == ConsentState::Accepted;
         let markdown = if !consented {
-            String::from(
-                "Before I can answer, please open a private chat with me (button below) and accept the terms of use.",
-            )
+            text::get("guest_consent_needed")
         } else {
             match Conversation::open(&settings.state_dir, chat_id) {
                 Ok(conversation) => {
@@ -784,15 +777,13 @@ impl<A: BotApi> TelegramBot<A> {
                     );
                     let mut markdown = solved.markdown;
                     if !solved.produced.is_empty() {
-                        markdown.push_str("\n\nFiles were produced in the playground; continue in a private chat and use `/get <path>` to receive them.");
+                        markdown.push_str(&text::get("guest_files_note"));
                     }
                     markdown
                 }
                 Err(error) => {
                     crate::diagnostic!("error"; "telegram-bot: cannot open guest conversation folder: {error}");
-                    String::from(
-                        "The conversation folder could not be created on the bot's host, so this request was not processed.",
-                    )
+                    text::get("folder_unavailable_request")
                 }
             }
         };
@@ -860,7 +851,7 @@ impl<A: BotApi> TelegramBot<A> {
         let markdown = if consented {
             crate::telegram::solve_for_bot(&text, Some(&text)).markdown
         } else {
-            String::from("Open a private chat with the bot and accept the terms of use first.")
+            text::get("inline_consent_needed")
         };
         let message_text = crate::telegram::render_bot_reply(&markdown, None, &[], true)
             .into_iter()

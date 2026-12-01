@@ -854,6 +854,8 @@ seed_registry
   seed summary-topics
     bundle true
     web true
+  seed telegram-bot-messages
+    bundle true
   seed telemetry-consent
     bundle true
   seed terminal-commands

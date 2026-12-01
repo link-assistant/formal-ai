@@ -373,6 +373,7 @@ pub fn seed_files() -> Vec<(&'static str, &'static str)> {
         ("data/seed/sources-registry.lino", SOURCES_REGISTRY_LINO),
         ("data/seed/statement-audit-exclusions.lino", STATEMENT_AUDIT_EXCLUSIONS_LINO),
         ("data/seed/summary-topics.lino", SUMMARY_TOPICS_LINO),
+        ("data/seed/telegram-bot-messages.lino", TELEGRAM_BOT_MESSAGES_LINO),
         ("data/seed/telemetry-consent.lino", TELEMETRY_CONSENT_LINO),
         ("data/seed/terminal-commands.lino", TERMINAL_COMMANDS_LINO),
         ("data/seed/text-formalization.lino", TEXT_FORMALIZATION_LINO),

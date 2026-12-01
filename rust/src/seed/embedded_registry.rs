@@ -460,6 +460,8 @@ pub const SOURCES_REGISTRY_LINO: &str =
 pub const STATEMENT_AUDIT_EXCLUSIONS_LINO: &str =
     include_str!("../../embedded/data/seed/statement-audit-exclusions.lino");
 pub const SUMMARY_TOPICS_LINO: &str = include_str!("../../embedded/data/seed/summary-topics.lino");
+pub const TELEGRAM_BOT_MESSAGES_LINO: &str =
+    include_str!("../../embedded/data/seed/telegram-bot-messages.lino");
 pub const TELEMETRY_CONSENT_LINO: &str =
     include_str!("../../embedded/data/seed/telemetry-consent.lino");
 pub const TERMINAL_COMMANDS_LINO: &str =

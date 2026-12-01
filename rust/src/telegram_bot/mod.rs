@@ -28,6 +28,7 @@ mod keys;
 pub mod question_log;
 pub mod sandbox;
 pub mod settings;
+pub mod text;
 pub mod workspace;
 
 use std::sync::Arc;
@@ -101,10 +102,7 @@ impl<A: BotApi> TelegramBot<A> {
         let body = json!({"ok": true, "result": result}).to_string();
         self.identity = BotIdentity::from_get_me(&body).unwrap_or_default();
         if self.settings.guest_enabled && !self.identity.supports_guest_queries {
-            crate::diagnostic!("error";
-                "telegram-bot: Guest Mode is off for this bot (getMe supports_guest_queries=false); \
-                 mentions in chats the bot has not joined are not delivered. Enable it in BotFather. \
-                 Falling back to the membership flow.");
+            crate::diagnostic!("error"; "{}", text::get("guest_mode_off"));
         }
         Ok(())
     }

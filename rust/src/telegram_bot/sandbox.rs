@@ -13,6 +13,7 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 
 use super::settings::{BotSettings, SandboxRunner};
+use super::text;
 use super::workspace::{Conversation, SNIPPET_DIR};
 
 /// Container path of the playground mount.
@@ -119,11 +120,21 @@ pub fn container_name(scope: &str, nonce: u64) -> String {
 
 fn shell_line(job: &SandboxJob) -> String {
     match job {
-        SandboxJob::Snippet { language, .. } => format!(
-            "cd {CONTAINER_WORKSPACE} && exec {} {CONTAINER_WORKSPACE}/{SNIPPET_DIR}/snippet.{}",
-            language.interpreter(),
-            language.extension()
-        ),
+        SandboxJob::Snippet { language, .. } => {
+            let snippet = format!(
+                "{CONTAINER_WORKSPACE}/{SNIPPET_DIR}/snippet.{}",
+                language.extension()
+            );
+            [
+                "cd",
+                CONTAINER_WORKSPACE,
+                "&&",
+                "exec",
+                language.interpreter(),
+                &snippet,
+            ]
+            .join(" ")
+        }
         SandboxJob::Command(command) => format!("cd {CONTAINER_WORKSPACE} && {command}"),
     }
 }
@@ -140,32 +151,20 @@ pub fn plan(
 ) -> Result<SandboxInvocation, (String, String)> {
     let backend = backend_label(settings);
     if !settings.execution_enabled {
-        return Err((
-            backend,
-            String::from("code execution is disabled (`execution.enabled false`)"),
-        ));
+        return Err((backend, text::get("execution_disabled_reason")));
     }
     if settings.sandbox_runner == SandboxRunner::Disabled {
-        return Err((
-            backend,
-            String::from("the sandbox runner is disabled (`sandbox.runner disabled`)"),
-        ));
+        return Err((backend, text::get("runner_disabled_reason")));
     }
     if !settings.image_allowed(&settings.sandbox_image) {
         return Err((
             backend,
-            format!(
-                "image `{}` is not in `sandbox.allowed_images`",
-                settings.sandbox_image
-            ),
+            text::fill("image_not_allowed", &[("image", &settings.sandbox_image)]),
         ));
     }
     let workspace = conversation.workspace.display().to_string();
     if workspace.contains(':') || workspace.contains(',') {
-        return Err((
-            backend,
-            String::from("the playground path cannot be mounted safely"),
-        ));
+        return Err((backend, text::get("unsafe_mount_reason")));
     }
     let name = container_name(&conversation.scope, nonce);
     let mount = format!("{workspace}:{CONTAINER_WORKSPACE}");
@@ -296,7 +295,7 @@ pub fn run(
     ) {
         return SandboxOutcome::Refused {
             backend: invocation.backend,
-            reason: format!("the Docker daemon is not reachable: {reason}"),
+            reason: text::fill("docker_unreachable", &[("reason", &reason)]),
         };
     }
     if probe(
@@ -313,9 +312,9 @@ pub fn run(
     {
         return SandboxOutcome::Refused {
             backend: invocation.backend,
-            reason: format!(
-                "the image `{}` could not be pulled: {reason}",
-                settings.sandbox_image
+            reason: text::fill(
+                "image_pull_failed",
+                &[("image", &settings.sandbox_image), ("reason", &reason)],
             ),
         };
     }
@@ -324,7 +323,7 @@ pub fn run(
     {
         return SandboxOutcome::Refused {
             backend: invocation.backend,
-            reason: format!("the snippet could not be written to the playground: {error}"),
+            reason: text::fill("snippet_unwritable", &[("error", &error.to_string())]),
         };
     }
     let before = conversation.snapshot();
