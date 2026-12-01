@@ -601,8 +601,8 @@ pub fn render_bot_reply(
     };
     let footer = trace.map(|trace| format!("\n\n/trace {trace}"));
     if html && let Some(thinking) = telegram_thinking_blockquote(steps) {
-        let footer_len = footer.as_deref().map_or(0, str::len);
-        if text.len() + 2 + thinking.len() + footer_len <= TELEGRAM_MAX_MESSAGE_LEN {
+        let footer_length = footer.as_deref().map_or(0, str::len);
+        if text.len() + 2 + thinking.len() + footer_length <= TELEGRAM_MAX_MESSAGE_LEN {
             text.push_str("\n\n");
             text.push_str(&thinking);
         }

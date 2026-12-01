@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use formal_ai::telegram_bot::sandbox::{SandboxJob, SnippetLanguage, job_from_run_arguments, plan};
 use formal_ai::telegram_bot::settings::{BotSettings, RawSettings, SandboxRunner};
-use formal_ai::telegram_bot::workspace::{Conversation, cleanup_expired, scope_id};
+use formal_ai::telegram_bot::workspace::{Conversation, cleanup_expired, scope_identifier};
 
 use super::support::TempDir;
 
@@ -135,7 +135,10 @@ fn the_plan_mounts_only_the_playground_without_network_and_with_limits() {
     assert!(args.contains("--security-opt no-new-privileges"));
     assert!(args.contains("--pids-limit 256"));
     assert!(args.contains("--memory"));
-    assert!(args.contains(&format!("formal-ai.telegram.scope={}", scope_id(42))));
+    assert!(args.contains(&format!(
+        "formal-ai.telegram.scope={}",
+        scope_identifier(42)
+    )));
     assert_eq!(
         invocation.backend,
         format!("docker:{}", settings.sandbox_image)
@@ -247,7 +250,7 @@ fn conversations_idle_seven_days_are_deleted() {
     old.touch(now - 8 * 86_400);
     fresh.touch(now - 6 * 86_400);
     let removed = cleanup_expired(&state, 7, now);
-    assert_eq!(removed, vec![scope_id(1)]);
+    assert_eq!(removed, vec![scope_identifier(1)]);
     assert!(!old.root.exists());
     assert!(fresh.root.exists());
     assert!(

@@ -14,6 +14,8 @@ import { executeTelegramCodeRequestFromEnvironment } from './telegram-execution.
 import { naturalizeThinkingStep, thinkingAnswerLanguage } from './thinking.mjs';
 
 const TELEGRAM_MAX_MESSAGE_LEN = 4096;
+/** `TELEGRAM_SPLIT_TAG_RESERVE`: room for tags reopened across a split. */
+const TELEGRAM_SPLIT_TAG_RESERVE = 160;
 const PUBLIC_CHATS = ['group', 'supergroup', 'channel'];
 
 const byteLength = (text) => Buffer.byteLength(text, 'utf8');
@@ -70,6 +72,17 @@ function asDocument(value) {
   };
 }
 
+/** `telegram_bot::access::MessageEntity`. */
+function asEntity(value) {
+  const object = checkStruct(value, 'MessageEntity');
+  return {
+    type: required(object, 'type', asString),
+    offset: defaulted(object, 'offset', asU64, 0),
+    length: defaulted(object, 'length', asU64, 0),
+    user: optional(object, 'user', (user) => ({ id: required(checkStruct(user, 'EntityUser'), 'id', asI64) })),
+  };
+}
+
 function asMessage(value) {
   const object = checkStruct(value, 'TelegramMessage');
   const message = {
@@ -79,18 +92,20 @@ function asMessage(value) {
       return {
         id: required(fields, 'id', asI64),
         type: optional(fields, 'type', asString),
-        title: optional(fields, 'title', asString),
       };
     }),
     text: optional(object, 'text', asString),
     caption: optional(object, 'caption', asString),
-    entities: defaulted(object, 'entities', asArray((entity) => ({
-      type: required(checkStruct(entity, 'TelegramEntity'), 'type', asString),
-    })), []),
+    entities: defaulted(object, 'entities', asArray(asEntity), []),
+    caption_entities: defaulted(object, 'caption_entities', asArray(asEntity), []),
     reply_to_message: optional(object, 'reply_to_message', asMessage),
-    from: optional(object, 'from', (user) => ({
-      is_bot: defaulted(checkStruct(user, 'TelegramUser'), 'is_bot', asBool, false),
-    })),
+    from: optional(object, 'from', (user) => {
+      const fields = checkStruct(user, 'TelegramUser');
+      return {
+        id: optional(fields, 'id', asI64),
+        is_bot: defaulted(fields, 'is_bot', asBool, false),
+      };
+    }),
     document: optional(object, 'document', asDocument),
     photo: defaulted(object, 'photo', asArray((size) => ({
       file_size: optional(checkStruct(size, 'TelegramPhotoSize'), 'file_size', asU64),
@@ -117,13 +132,48 @@ function parseUpdate(body) {
   return candidates.find((message) => message !== null) ?? null;
 }
 
+/** `telegram_bot::access::entity_text`: slice by UTF-16 offsets. */
+function entityText(text, entity) {
+  const start = Math.min(entity.offset, text.length);
+  const end = Math.min(entity.offset + entity.length, text.length);
+  return text.slice(start, end);
+}
+
+/** `strip_mention_entity` (issue #1677): drop a leading `@bot` mention. */
+function stripMentionEntity(text, entities) {
+  const entity = entities.find((candidate) => candidate.type === 'mention' && candidate.offset === 0);
+  if (!entity) return text;
+  const mention = entityText(text, entity);
+  if (!text.startsWith(mention)) return text.trim();
+  return text.slice(mention.length).replace(/^[,:]+/, '').trim();
+}
+
+/**
+ * `message_addresses_bot` (issue #1677): a mention, a reply to a bot message
+ * or a bot command; `FORMAL_AI_TELEGRAM_BOT_USERNAME` narrows mentions and
+ * `/cmd@name` to this bot. The chat-title heuristic is gone.
+ */
 function messageAddressesBot(message) {
-  if (message.entities.some((entity) => entity.type === 'mention' || entity.type === 'bot_command')) return true;
-  if (message.reply_to_message?.from?.is_bot) return true;
-  if (message.chat.title !== null) {
-    const lower = message.chat.title.toLowerCase();
-    if (lower.includes('formal')) return true;
+  if (message.chat.type === null || !PUBLIC_CHATS.includes(message.chat.type)) return true;
+  const configured = (process.env.FORMAL_AI_TELEGRAM_BOT_USERNAME ?? '').trim().replace(/^@+/, '');
+  const username = configured ? configured.toLowerCase() : null;
+  const [text, entities] = message.text !== null
+    ? [message.text, message.entities]
+    : [message.caption ?? '', message.caption_entities];
+  for (const entity of entities) {
+    if (entity.type === 'mention') {
+      const name = entityText(text, entity).replace(/^@+/, '').toLowerCase();
+      if (username === null || username === name) return true;
+    } else if (entity.type === 'text_mention') {
+      return true;
+    } else if (entity.type === 'bot_command') {
+      const command = entityText(text, entity);
+      const at = command.indexOf('@');
+      if (at < 0) return true;
+      if (username === null || username === command.slice(at + 1).toLowerCase()) return true;
+    }
   }
+  if (message.reply_to_message?.from?.is_bot) return true;
   return false;
 }
 
@@ -193,16 +243,45 @@ function htmlEscape(text) {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/** `is_word_character`: Rust `char::is_alphanumeric`. */
+function isWordCharacter(character) {
+  return character !== null && character !== undefined && /^[\p{Alphabetic}\p{Nd}\p{Nl}\p{No}]$/u.test(character);
+}
+
+/** `emphasis_end`: closing single-character emphasis marker index. */
+function emphasisEnd(inner, marker) {
+  const characters = [...inner];
+  if (!characters.length) return null;
+  const first = characters[0];
+  if (/^\s$/u.test(first) || first === marker) return null;
+  let previous = first;
+  let index = first.length;
+  for (const character of characters.slice(1)) {
+    if (character === marker && !/^\s$/u.test(previous)) {
+      const after = inner.slice(index + character.length);
+      const next = after ? String.fromCodePoint(after.codePointAt(0)) : null;
+      if (!isWordCharacter(next)) return index;
+    }
+    previous = character;
+    index += character.length;
+  }
+  return null;
+}
+
 function telegramInlineHtml(markdown) {
   let rendered = '';
   let rest = markdown;
-  while (rest) {
-    if (rest.startsWith('**')) {
-      const end = rest.indexOf('**', 2);
-      if (end >= 0) {
-        rendered += `<b>${telegramInlineHtml(rest.slice(2, end))}</b>`;
-        rest = rest.slice(end + 2);
-        continue;
+  let previous = null;
+  outer: while (rest) {
+    for (const [delimiter, tag] of [['**', 'b'], ['__', 'u'], ['~~', 's'], ['||', 'tg-spoiler']]) {
+      if (rest.startsWith(delimiter)) {
+        const end = rest.indexOf(delimiter, delimiter.length);
+        if (end > delimiter.length) {
+          rendered += `<${tag}>${telegramInlineHtml(rest.slice(delimiter.length, end))}</${tag}>`;
+          rest = rest.slice(end + delimiter.length);
+          previous = delimiter[delimiter.length - 1];
+          continue outer;
+        }
       }
     }
     if (rest.startsWith('`')) {
@@ -210,6 +289,7 @@ function telegramInlineHtml(markdown) {
       if (end >= 0) {
         rendered += `<code>${htmlEscape(rest.slice(1, end))}</code>`;
         rest = rest.slice(end + 1);
+        previous = '`';
         continue;
       }
     }
@@ -223,14 +303,28 @@ function telegramInlineHtml(markdown) {
           if (url.startsWith('https://') || url.startsWith('http://')) {
             rendered += `<a href="${htmlEscape(url)}">${htmlEscape(rest.slice(1, labelEnd))}</a>`;
             rest = afterLabel.slice(urlEnd + 1);
+            previous = ')';
             continue;
           }
+        }
+      }
+    }
+    for (const marker of ['*', '_']) {
+      if (!isWordCharacter(previous) && rest.startsWith(marker)) {
+        const inner = rest.slice(1);
+        const end = emphasisEnd(inner, marker);
+        if (end !== null) {
+          rendered += `<i>${telegramInlineHtml(inner.slice(0, end))}</i>`;
+          rest = inner.slice(end + 1);
+          previous = marker;
+          continue outer;
         }
       }
     }
     const character = String.fromCodePoint(rest.codePointAt(0));
     rendered += htmlEscape(character);
     rest = rest.slice(character.length);
+    previous = character;
   }
   return rendered;
 }
@@ -241,12 +335,93 @@ function openPreCodeTag(language) {
 
 
 
+/** Quotes with more lines than this render as `<blockquote expandable>`. */
+const EXPANDABLE_QUOTE_LINES = 4;
+
+function flushQuote(quote) {
+  if (!quote.length) return '';
+  const open = quote.length > EXPANDABLE_QUOTE_LINES ? '<blockquote expandable>' : '<blockquote>';
+  const body = quote.map((line) => telegramInlineHtml(line)).join('\n');
+  quote.length = 0;
+  return `${open}${body}</blockquote>\n`;
+}
+
+function isTableRow(trimmed) {
+  return trimmed.length > 1 && trimmed.startsWith('|') && trimmed.trimEnd().endsWith('|');
+}
+
+function tableCells(row) {
+  const inner = row.trim();
+  return inner.slice(1, inner.length - 1).split('|').map((cell) => cell.trim());
+}
+
+function isSeparatorRow(cells) {
+  return cells.every((cell) => cell !== '' && /^[-: ]+$/.test(cell));
+}
+
+const charCount = (text) => [...text].length;
+
+function flushTable(table) {
+  if (!table.length) return '';
+  if (table.length < 2) {
+    const single = table.map((row) => `${telegramInlineHtml(row)}\n`).join('');
+    table.length = 0;
+    return single;
+  }
+  const rows = table.map(tableCells).filter((cells) => !isSeparatorRow(cells));
+  table.length = 0;
+  const columns = Math.max(0, ...rows.map((row) => row.length));
+  const widths = new Array(columns).fill(0);
+  for (const row of rows) row.forEach((cell, index) => { widths[index] = Math.max(widths[index], charCount(cell)); });
+  const lines = rows.map((row) => {
+    const cells = widths.map((width, index) => {
+      const cell = row[index] ?? '';
+      return cell + ' '.repeat(width - charCount(cell));
+    });
+    return htmlEscape(cells.join(' | ').trimEnd());
+  });
+  return `<pre>${lines.join('\n')}</pre>\n`;
+}
+
+function headingText(trimmed) {
+  const hashes = trimmed.match(/^#*/)[0].length;
+  if (hashes < 1 || hashes > 6) return null;
+  const rest = trimmed.slice(hashes);
+  if (!rest.startsWith(' ')) return null;
+  return rest.slice(1).trim().replace(/#+$/, '').trimEnd();
+}
+
+function bulletItem(line) {
+  const trimmed = line.trimStart();
+  const indent = line.slice(0, line.length - trimmed.length);
+  for (const prefix of ['- ', '* ', '+ ']) {
+    if (trimmed.startsWith(prefix)) return [indent, trimmed.slice(prefix.length)];
+  }
+  return null;
+}
+
 /** `telegram_html_from_markdown`. */
 export function telegramHtmlFromMarkdown(markdown) {
   let rendered = '';
   let inCodeBlock = false;
+  const quote = [];
+  const table = [];
   for (const line of (markdown ? rustLines(markdown) : [])) {
     const trimmed = line.trimStart();
+    if (!inCodeBlock) {
+      if (trimmed.startsWith('>')) {
+        rendered += flushTable(table);
+        const rest = trimmed.slice(1);
+        quote.push(rest.startsWith(' ') ? rest.slice(1) : rest);
+        continue;
+      }
+      rendered += flushQuote(quote);
+      if (isTableRow(trimmed)) {
+        table.push(trimmed);
+        continue;
+      }
+      rendered += flushTable(table);
+    }
     if (trimmed.startsWith('```')) {
       if (inCodeBlock) {
         rendered += '</code></pre>\n';
@@ -259,14 +434,70 @@ export function telegramHtmlFromMarkdown(markdown) {
     }
     if (inCodeBlock) {
       rendered += `${htmlEscape(line)}\n`;
-    } else if (trimmed.startsWith('>')) {
-      rendered += `<blockquote>${telegramInlineHtml(trimmed.slice(1).trimStart())}</blockquote>\n`;
+      continue;
+    }
+    const heading = headingText(trimmed);
+    const bullet = heading === null ? bulletItem(line) : null;
+    if (heading !== null) {
+      rendered += `<b>${telegramInlineHtml(heading)}</b>\n`;
+    } else if (bullet !== null) {
+      rendered += `${bullet[0]}• ${telegramInlineHtml(bullet[1])}\n`;
     } else {
       rendered += `${telegramInlineHtml(line)}\n`;
     }
   }
+  rendered += flushQuote(quote);
+  rendered += flushTable(table);
   if (inCodeBlock) rendered += '</code></pre>\n';
   return rendered.trimEnd();
+}
+
+/** `tag_name`. */
+function tagName(tag) {
+  return tag.split(/\s/u)[0] ?? '';
+}
+
+/** `balance_telegram_html_parts`: close tags at each split, reopen them after. */
+function balanceTelegramHtmlParts(parts) {
+  const balanced = [];
+  let carried = [];
+  for (const part of parts) {
+    let text = carried.join('') + part;
+    const stack = [];
+    let rest = text;
+    for (;;) {
+      const open = rest.indexOf('<');
+      if (open < 0) break;
+      const close = rest.indexOf('>', open);
+      if (close < 0) break;
+      const tag = rest.slice(open + 1, close);
+      if (tag.startsWith('/')) {
+        const name = tag.slice(1).trim();
+        let position = -1;
+        stack.forEach((opened, index) => { if (tagName(opened.slice(1, -1)) === name) position = index; });
+        if (position >= 0) stack.length = position;
+      } else {
+        stack.push(`<${tag}>`);
+      }
+      rest = rest.slice(close + 1);
+    }
+    for (const opened of [...stack].reverse()) text += `</${tagName(opened.slice(1, -1))}>`;
+    carried = stack;
+    balanced.push(text);
+  }
+  return balanced;
+}
+
+/** `avoid_splitting_markup` over a byte budget (`end` is a JS index here). */
+function avoidSplittingMarkup(text, end) {
+  const head = text.slice(0, end);
+  const tagOpen = head.lastIndexOf('<');
+  const entityOpen = head.lastIndexOf('&');
+  const candidates = [];
+  if (tagOpen >= 0 && !head.slice(tagOpen).includes('>')) candidates.push(tagOpen);
+  if (entityOpen >= 0 && !head.slice(entityOpen).includes(';') && byteLength(head.slice(entityOpen)) < 8) candidates.push(entityOpen);
+  const cut = candidates.length ? Math.min(...candidates) : -1;
+  return cut > 0 ? cut : end;
 }
 
 /** `split_telegram_reply_parts`: byte-budgeted, line-preferring split. */
@@ -290,8 +521,8 @@ function splitTelegramReplyParts(text, limit) {
           taken += character;
           budget -= size;
         }
-        current = taken;
-        rest = rest.slice(taken.length);
+        current = taken.slice(0, avoidSplittingMarkup(taken, taken.length));
+        rest = rest.slice(current.length);
       }
       parts.push(current);
       current = '';
@@ -306,7 +537,9 @@ export function telegramFirstReplyPart(text) {
   const bytes = byteLength(text);
   if (bytes <= TELEGRAM_MAX_MESSAGE_LEN) return text;
   const labelBytes = '\n\n[part /]'.length + 2 * String(bytes).length;
-  const parts = splitTelegramReplyParts(text, TELEGRAM_MAX_MESSAGE_LEN - labelBytes);
+  const parts = balanceTelegramHtmlParts(
+    splitTelegramReplyParts(text, TELEGRAM_MAX_MESSAGE_LEN - labelBytes - TELEGRAM_SPLIT_TAG_RESERVE),
+  );
   return `${parts[0]}\n\n[part 1/${parts.length}]`;
 }
 
@@ -327,7 +560,9 @@ function isVersionCommand(text) {
 
 /** `compose_telegram_reply(...).reply`. */
 async function composeTelegramReply(ctx, message) {
-  const rawText = message.text ?? message.caption;
+  const rawText = message.text !== null
+    ? stripMentionEntity(message.text, message.entities)
+    : message.caption;
   const prompt = composePromptWithAttachments(rawText, messageAttachments(message));
   let replyText = serverMessage('telegram_text_only');
   let traceId = null;

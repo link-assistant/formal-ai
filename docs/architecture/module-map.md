@@ -197,6 +197,7 @@ new module fails CI until this map documents it.
 | `source_fetch` | Cached, content-addressed retrieval for external evidence. | §13 |
 | `summarization` | Formalize-summarize-deformalize pipeline for project descriptions, README. | §13 |
 | `telegram` | Telegram bot surface: prompt composition and reply formatting. | §13 |
+| `telegram_bot` | Docker-first Telegram coding assistant (issue #1677). | §13 |
 | `telegram_runtime` | Long-poll runtime that keeps the Telegram surface alive. | §13 |
 | `web_engine_core` | Shared symbolic engine primitives reused by the CLI, the HTTP server,. | §13 |
 | `web_formalize` | The internet as formal knowledge (issue #1163, E128). | §13 |

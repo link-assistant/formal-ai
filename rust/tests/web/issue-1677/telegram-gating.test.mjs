@@ -3,7 +3,7 @@
 // chat-title heuristic is gone; a leading mention is stripped before solving.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handleTelegramWebhook } from '../../../js/server/telegram.mjs';
+import { handleTelegramWebhook } from '../../../../js/server/telegram.mjs';
 
 const group = (text, entities = [], extra = {}) => ({ body: JSON.stringify({ update_id: 1, message: {
   message_id: 1, chat: { id: -100, type: 'supergroup', title: 'formal-ai fans' },

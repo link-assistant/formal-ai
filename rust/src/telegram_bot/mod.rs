@@ -39,9 +39,18 @@ use serde_json::{Value, json};
 pub use api::{ApiError, BotApi, CurlBotApi};
 
 use access::{BotIdentity, RoleStore};
+
+/// Render the bot's English template `telegram_bot_<name>` from the response
+/// seed (`data/seed/multilingual-responses-telegram-bot.lino`), filling each
+/// `{slot}` from `values`. User-facing wording lives in the seed, not in Rust
+/// (R379).
+#[must_use]
+pub fn say(name: &str, values: &[(&str, &str)]) -> String {
+    crate::seed::report_text(&format!("telegram_bot_{name}"), values)
+}
 use agreement::ConsentStore;
 use settings::{BotSettings, RawSettings};
-use workspace::{Conversation, now_unix, scope_id};
+use workspace::{Conversation, now_unix, scope_identifier};
 
 /// Update types the bot asks for when the operator did not choose a list.
 pub const DEFAULT_ALLOWED_UPDATES: &[&str] = &[
@@ -101,10 +110,7 @@ impl<A: BotApi> TelegramBot<A> {
         let body = json!({"ok": true, "result": result}).to_string();
         self.identity = BotIdentity::from_get_me(&body).unwrap_or_default();
         if self.settings.guest_enabled && !self.identity.supports_guest_queries {
-            crate::diagnostic!("error";
-                "telegram-bot: Guest Mode is off for this bot (getMe supports_guest_queries=false); \
-                 mentions in chats the bot has not joined are not delivered. Enable it in BotFather. \
-                 Falling back to the membership flow.");
+            crate::diagnostic!("error"; "{}", say("guest_mode_off", &[]));
         }
         Ok(())
     }
@@ -113,8 +119,8 @@ impl<A: BotApi> TelegramBot<A> {
     /// file, without creating the conversation folder.
     #[must_use]
     pub fn settings_for_chat(&self, chat_id: i64) -> BotSettings {
-        let path = workspace::conversations_dir(&self.settings.state_dir)
-            .join(scope_id(chat_id))
+        let path = workspace::conversations_directory(&self.settings.state_dir)
+            .join(scope_identifier(chat_id))
             .join("settings.lino");
         let (raw, problems) = RawSettings::load(&path);
         let mut scoped = self.settings.scoped(&raw);
@@ -189,8 +195,8 @@ impl<A: BotApi> TelegramBot<A> {
     /// so a later turn resumes in the same playground); retention cleanup
     /// deletes conversation folders and question-log files that expired.
     pub fn maintenance(&mut self, now: u64) {
-        let dir = workspace::conversations_dir(&self.settings.state_dir);
-        if let Ok(entries) = std::fs::read_dir(&dir) {
+        let conversations = workspace::conversations_directory(&self.settings.state_dir);
+        if let Ok(entries) = std::fs::read_dir(&conversations) {
             for entry in entries.flatten() {
                 let root = entry.path();
                 if !root.is_dir() {
