@@ -60,7 +60,7 @@ test('actual cache ambiguity and explain failure expose the seeded English diagn
     assert.equal(result.stdout, '');
     const message = 'derivation_record_missing:answer_ffffffffffffffff; directory='
       + path.join(directory, 'derivations');
-    assert.equal(result.stderr, 'Error: ' + JSON.stringify(message) + '\n');
+    assert.equal(result.stderr, 'Error: ' + message + '\n');
   } finally {
     fs.rmSync(directory, {recursive: true, force: true});
   }

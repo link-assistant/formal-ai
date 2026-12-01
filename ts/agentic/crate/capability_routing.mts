@@ -11,7 +11,7 @@ import { callbackValue as canonicalUnaryValue } from '../callback_values.mjs';
 import { callbackNonempty as canonicalUnaryNonempty } from '../callback_values.mjs';
 import { cached, readText } from '../host.mjs';
 import { normalizePrompt } from './web_engine_core.mjs';
-import { mentionsRole, mentionsRoleRaw, wordsForRole } from './seed_meanings.mjs';
+import { beforeSlot, mentionsRole, mentionsRoleRaw, roleWordForms, wordsForRole } from './seed_meanings.mjs';
 import { agenticToolCapabilities } from './seed_agentic_tool_capabilities.mjs';
 import { extractConceptQuery } from './concepts_lookup.mjs';
 import { detectResponseLanguage } from './translation_language_markers.mjs';
@@ -71,6 +71,9 @@ const ROLE = {
   freshnessLive: 'capability_freshness_live',
   languageReference: 'capability_language_reference',
   priorTurnReference: 'capability_prior_turn_reference',
+  proceduralInterrogative: 'procedural_interrogative',
+  proceduralRequest: 'procedural_request',
+  proceduralRequestElidedLead: 'procedural_request_elided_lead',
   quantityInterrogative: 'capability_quantity_interrogative',
   selfSurfaceNoun: 'capability_self_surface_noun',
   taskListNoun: 'capability_task_list_noun',
@@ -430,10 +433,24 @@ export function hasExplicitContent(prompt, normalized) {
   return hasQuotedSpan(prompt) || evidences(ROLE.contentIntroducer, normalized);
 }
 
-/** Mirrors `fn has_container_scope`. */
+/**
+ * Mirrors `fn has_container_scope`: a bare container noun or the machine-wide
+ * scope inside a how-to question names a kind of thing or where the procedure
+ * runs, not a container to list (issue #1668).
+ */
 export function hasContainerScope(normalized) {
-  return [ROLE.scopeDesktop, ROLE.scopeHome, ROLE.scopeCurrent, ROLE.containerScope]
-    .some((role) => evidences(role, normalized));
+  return [ROLE.scopeDesktop, ROLE.scopeCurrent].some((role) => evidences(role, normalized))
+    || ([ROLE.scopeHome, ROLE.containerScope].some((role) => evidences(role, normalized)) && !asksForAProcedure(normalized));
+}
+
+/** Mirrors `fn asks_for_a_procedure`. */
+export function asksForAProcedure(normalized) {
+  const lead = [ROLE.proceduralRequest, ROLE.proceduralRequestElidedLead]
+    .flatMap((role) => roleWordForms(role))
+    .map(beforeSlot)
+    .some((before) => before.trim() !== '' && normalized.startsWith(before))
+    || evidences(ROLE.proceduralInterrogative, normalized);
+  return lead && !evidences(ROLE.quantityInterrogative, normalized);
 }
 
 /** Mirrors `fn has_workspace_scope`. */

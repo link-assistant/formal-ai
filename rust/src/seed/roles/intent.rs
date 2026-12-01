@@ -281,6 +281,11 @@ pub const ROLE_PROCEDURAL_REQUEST: &str = "procedural_request";
 /// such as "how order X" recover as procedures while arbitrary "how `<word>`"
 /// questions keep flowing to their more specific handlers or to unknown.
 pub const ROLE_PROCEDURAL_REQUEST_ELIDED_LEAD: &str = "procedural_request_elided_lead";
+/// Semantic role: the "how" interrogative of a language that asks it in the
+/// middle of the clause ("कंप्यूटर पर OBS कैसे इंस्टॉल करें?",
+/// "在电脑上如何安装OBS？"), where no [`ROLE_PROCEDURAL_REQUEST`] lead opens the
+/// prompt (issue #1668).
+pub const ROLE_PROCEDURAL_INTERROGATIVE: &str = "procedural_interrogative";
 /// Semantic role: a procedural action verb that may follow an elided
 /// [`ROLE_PROCEDURAL_REQUEST_ELIDED_LEAD`] prefix.
 ///

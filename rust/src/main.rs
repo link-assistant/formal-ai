@@ -12,6 +12,7 @@ mod cli_coding;
 mod cli_computer_use;
 mod cli_context;
 mod cli_environments;
+mod cli_error;
 mod cli_explain;
 mod cli_file_legality;
 mod cli_github_logs;
@@ -26,6 +27,7 @@ mod cli_paths;
 mod cli_procedure;
 mod cli_provenance;
 mod cli_report;
+mod cli_report_form;
 mod cli_repository_history;
 mod cli_shared_dialog;
 mod cli_solver;
@@ -171,7 +173,8 @@ enum Command {
     /// Build the issue-report document every Formal AI surface files (#839).
     Report(ReportArgs),
     /// Serve the API with request metadata by default.
-    /// Set FORMAL_AI_DIALOG_LOG_DIR to opt in to full dialog capture.
+    /// Agentic CLI sessions are captured in full to ~/.formal-ai/dialog-logs;
+    /// set FORMAL_AI_DIALOG_LOG_DIR to capture every dialog.
     /// Structured diagnostics default to debug level in ~/.formal-ai/logs.
     Serve(ServeArgs),
     /// Use the same binary as a WebSocket or WebRTC OpenAI-compatible client.
@@ -661,7 +664,7 @@ impl std::fmt::Display for TelegramMode {
     }
 }
 
-fn main() -> Result<(), Box<dyn Error>> {
+fn main() -> Result<(), cli_error::CliError> {
     lino_arguments::init();
     // `formal-ai with <tool> …` hands everything after the tool name to that
     // tool, including flags this command also defines globally.
@@ -685,8 +688,16 @@ fn main() -> Result<(), Box<dyn Error>> {
     formal_ai::dialog_log::configure_verbose(!arguments.silent);
     // Keep the default chat verbosity while the wrapper's normal diagnostics
     // stay in the log files. Explicit wrapper verbosity still mirrors them.
-    let terminal_verbose =
-        verbose && (explicit_verbose || !matches!(&arguments.command, Some(Command::With(_))));
+    // `context` and `report` are run by agents through a shell tool, which
+    // merges stderr into the tool result, so their diagnostics also stay in
+    // the log files unless `--verbose` is explicit (issue #1666: a
+    // `web_search:failed` record printed above the `context learn` result).
+    let terminal_verbose = verbose
+        && (explicit_verbose
+            || !matches!(
+                &arguments.command,
+                Some(Command::With(_) | Command::Context(_) | Command::Report(_))
+            ));
     formal_ai::dialog_log::structured_log::configure_terminal(terminal_verbose);
     formal_ai::dialog_log::structured_log::configure(
         arguments.silent,

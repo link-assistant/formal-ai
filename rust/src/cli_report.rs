@@ -15,6 +15,7 @@ use std::process::Command;
 
 use clap::{Args, Subcommand, ValueEnum};
 use formal_ai::conversation_context::conversation_context_to_lino;
+use formal_ai::dialog_conversation::{CONFIGURATION_ROLES, thread_key};
 use formal_ai::issue_report::{
     COUNT_PLACEHOLDER, ReportAttachment, ReportBody, ReportField, ReportLabels, ReportTurn,
     truncate_records,
@@ -58,8 +59,6 @@ const ERROR_PLACEHOLDER: &str = "{error}";
 const SESSION_PLACEHOLDER: &str = "{session}";
 const SOURCE_PLACEHOLDER: &str = "{source}";
 const URL_PLACEHOLDER: &str = "{url}";
-/// Chat roles that configure the agent rather than speak in the dialog.
-const CONFIGURATION_ROLES: [&str; 2] = ["system", "developer"];
 
 #[derive(Debug, Args)]
 pub struct ReportArgs {
@@ -231,6 +230,13 @@ fn create_report_issue(
             &[("error", &error.to_string())],
         )
     })?;
+    // Issue #1668: a signed-out `gh` cannot upload a gist or file the issue,
+    // so the body keeps an inline excerpt and the prefilled form is offered.
+    let signed_in = crate::cli_report_form::gh_signed_in();
+    if !signed_in {
+        options.oversize = OversizeContext::Excerpt;
+        options.separate_context_links = false;
+    }
     let directory = create_report_directory()?;
     if options.output == Path::new("-") {
         options.output = directory.join("body.md");
@@ -240,6 +246,23 @@ fn create_report_issue(
     }
     let body = options.output.clone();
     run_report_body(options)?;
+    if !signed_in {
+        let location = body.display().to_string();
+        let note = formal_ai::seed::fill_template_once(
+            &config("issue-report-form-truncated"),
+            &[("body", &location)],
+        );
+        let rendered = std::fs::read_to_string(&body)?;
+        println!(
+            "{}",
+            crate::cli_report_form::prefilled_issue_url(repo, title, &rendered, &note)
+        );
+        return Err(formal_ai::seed::fill_template_once(
+            &config("issue-report-signed-out"),
+            &[("body", &location)],
+        )
+        .into());
+    }
     let mut command = Command::new("gh");
     command
         .args([
@@ -486,12 +509,28 @@ fn export_trace(context: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// The dialog's turns, without the client's side requests (issue #1666).
+///
+/// OpenCode asks the model for a conversation title in a request with its own
+/// system prompt; that request rendered as `U: Generate a title for this
+/// conversation:` in the middle of the reproduction. The first system prompt
+/// names the conversation's thread, and every turn after a system prompt of
+/// another thread is left to the attached context.
 fn report_turns(context: &Value) -> Vec<ReportTurn> {
-    context
-        .get("messages")
-        .and_then(Value::as_array)
-        .map(|messages| messages.iter().filter_map(report_turn).collect())
-        .unwrap_or_default()
+    let Some(messages) = context.get("messages").and_then(Value::as_array) else {
+        return Vec::new();
+    };
+    let mut primary: Option<String> = None;
+    let mut side_thread = false;
+    let mut turns = Vec::new();
+    for message in messages {
+        if let Some(key) = thread_key(std::slice::from_ref(message)) {
+            side_thread = *primary.get_or_insert_with(|| key.clone()) != key;
+        } else if !side_thread && let Some(turn) = report_turn(message) {
+            turns.push(turn);
+        }
+    }
+    turns
 }
 
 fn report_turn(message: &Value) -> Option<ReportTurn> {

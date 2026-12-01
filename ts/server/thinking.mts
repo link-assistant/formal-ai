@@ -7,6 +7,7 @@
 // read the way the native index reads it: `(intent, language) -> text`, with
 // English as the fallback language.
 
+import { readableUrls } from './readable-url.mjs';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 
@@ -188,11 +189,17 @@ function genericSentence(language, canonical, trimmed, hasDetail) {
 /** `naturalize_thinking_step_in`. */
 export function naturalizeThinkingStep(language, step, detail) {
   const canonical = stripAgentSubstepPrefix(step);
-  const trimmed = truncateDetail(detail);
+  const trimmed = readableUrls(truncateDetail(detail));
   const hasDetail = trimmed.length > 0;
   if (canonical === 'detect_language' || canonical === 'resolve_response_language') {
     const text = thinkingProse(`${STEP_INTENT_PREFIX}${canonical}`, language, [['language', languageLabel(language, detail)]]);
     if (text !== null) return text;
+  }
+  if (canonical === 'request_constraint') {
+    // `role[index]:kind:status:text` is protocol state; narrate it as a check of the client instruction.
+    const match = /^[^:]*:[^:]*:(applied|unmet|superseded):(.*)$/su.exec(trimmed);
+    const text = match && thinkingProse(`${STEP_INTENT_PREFIX}${canonical}_${match[1]}`, language, [['constraint', match[2].trim()]]);
+    if (text) return text;
   }
   const detailStep = DETAIL_STEPS.find(([kind]) => kind === canonical);
   if (detailStep) {

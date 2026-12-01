@@ -254,3 +254,94 @@ fn plural_nouns_do_not_request_a_shell_listing() {
             .is_some_and(|command| command.starts_with("find . -maxdepth 1 -type f"))
     );
 }
+
+/// Issue #1668: Formal AI, asked as a subagent for a constant in a Rust file,
+/// kept the sentence period in the key and answered with the whole file.
+/// Twin of the readweb case in `rust/tests/web/agentic-readweb.test.mjs`.
+#[test]
+fn value_request_reads_a_source_declaration_without_the_sentence_period() {
+    for content in [
+        "/// Headroom.\nconst URL_SAFETY_MARGIN: usize = 16;\n",
+        "export const URL_SAFETY_MARGIN = 16;\n",
+        "URL_SAFETY_MARGIN: 16\n",
+    ] {
+        let mut messages = vec![ChatMessage::user(
+            "Read limits.rs and tell me the value of URL_SAFETY_MARGIN.",
+        )];
+        let read = expect_single_call(&messages);
+        answer_tool_call(&mut messages, &read, content);
+        match plan_chat_step(&messages, &TOOLS) {
+            Some(AgenticPlan::Final(answer)) => assert_eq!(
+                answer, "Value of `URL_SAFETY_MARGIN` in `limits.rs`: 16",
+                "{content:?}"
+            ),
+            other => panic!("expected the extracted value, got {other:?}"),
+        }
+    }
+}
+
+/// Issue #1668: questions about one source file, given to Formal AI as a
+/// subagent, read the file and answer about its source. Before, showing a
+/// function was taken for a program to write, listing the functions for a web
+/// search, and a count of occurrences got no answer. Twin of the source-query
+/// cases in `rust/tests/web/issue-1668/sub-agent-tasks.test.mjs`.
+#[test]
+fn source_questions_read_the_file_and_answer_about_its_source() {
+    const SOURCE: &str = concat!(
+        "use std::process::Command;\n",
+        "\n",
+        "// fn commented_out(x: u8) {}\n",
+        "\n",
+        "/// Whether a URL fits.\n",
+        "fn url_fits(url: &str) -> bool {\n",
+        "    url.len() <= LIMIT\n",
+        "}\n",
+        "\n",
+        "pub fn form_url(body: &str) -> String {\n",
+        "    let form_urls = vec![body];\n",
+        "    form_url_base(form_urls)\n",
+        "}\n",
+    );
+    for (prompt, expected) in [
+        (
+            "Show the function url_fits from form.rs.",
+            "`url_fits` in `form.rs` (lines 5-8):\n\n```text\n/// Whether a URL fits.\n\
+             fn url_fits(url: &str) -> bool {\n    url.len() <= LIMIT\n}\n```",
+        ),
+        (
+            "Покажи функцию url_fits из form.rs",
+            "`url_fits` in `form.rs` (lines 5-8):\n\n```text\n/// Whether a URL fits.\n\
+             fn url_fits(url: &str) -> bool {\n    url.len() <= LIMIT\n}\n```",
+        ),
+        (
+            "List the functions defined in form.rs.",
+            "Functions declared in `form.rs` (2):\n\n- `url_fits`\n- `form_url`",
+        ),
+        (
+            "How many times does form_url appear in form.rs?",
+            "`form_url` occurs 1 time(s) in `form.rs`.",
+        ),
+        (
+            "¿Cuántas veces aparece url_fits en form.rs?",
+            "`url_fits` occurs 1 time(s) in `form.rs`.",
+        ),
+        (
+            "How many times does 'form_url' appear in form.rs?",
+            "`form_url` occurs 1 time(s) in `form.rs`.",
+        ),
+        (
+            "Show the function missing_one from form.rs.",
+            "No single function `missing_one` is declared in `form.rs`.",
+        ),
+    ] {
+        let mut messages = vec![ChatMessage::user(prompt)];
+        let read = expect_single_call(&messages);
+        assert_eq!(read.tool, "read", "{prompt}");
+        assert_eq!(arguments(&read)["path"], "form.rs", "{prompt}");
+        answer_tool_call(&mut messages, &read, SOURCE);
+        match plan_chat_step(&messages, &TOOLS) {
+            Some(AgenticPlan::Final(answer)) => assert_eq!(answer, expected, "{prompt}"),
+            other => panic!("expected an answer about the source for {prompt}, got {other:?}"),
+        }
+    }
+}

@@ -19,6 +19,10 @@ roles
     kind predicate
   agent_action_formalize_verb
     kind predicate
+  agent_action_report_compose_verb
+    kind predicate
+  agent_action_report_document
+    kind predicate
   agent_action_report_subject
     kind predicate
   agent_action_report_verb
@@ -817,6 +821,8 @@ roles
     kind predicate
   procedural_elaboration
     kind meaning
+  procedural_interrogative
+    kind predicate
   procedural_request
     kind meaning
   procedural_request_elided_lead
@@ -1111,8 +1117,14 @@ roles
     kind meaning
   source-contract-diagnostic
     kind meaning
+  source-declaration-show-cue
+    kind predicate
+  source-declarations-list-cue
+    kind predicate
   source-links-report-cue
     kind meaning
+  source-occurrence-count-cue
+    kind predicate
   source-owned-read-form
     kind meaning
   source-projection-format

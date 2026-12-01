@@ -6,7 +6,7 @@ multilingual_responses
   response response_capability_gap_ru
     intent capability_gap
     language ru
-    text "Этот запрос направляется к возможности `{needed}`, но эта чат-поверхность не предоставляет нужный инструмент `{missing}`. Используйте агентский клиент, который его объявляет."
+    text "Этот запрос относится к возможности `{needed}`, но этот чат-интерфейс не предоставляет нужный инструмент `{missing}`. Используйте агентский клиент, в котором он есть."
   response response_capability_gap_hi
     intent capability_gap
     language hi

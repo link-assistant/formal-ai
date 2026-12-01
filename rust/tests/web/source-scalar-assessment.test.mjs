@@ -107,10 +107,10 @@ test('owned request spans preserve Unicode and reject quoted examples',()=>{
 });
 
 test('ordinary extraction keeps its actual Read value answer without claim framing',async()=>{
- // Preserve the historical terminal-period key limitation; this only fixes claim admission.
+ // A sentence-final period is not part of the key (issue #1668).
  for(const [question,expected] of [
   ['Read facts.json. What is the value of enabled?','Value of `enabled` in `facts.json`: true'],
-  ['Read facts.json and tell me the value of enabled.','Value of `enabled.` in `facts.json`: {"enabled":true}'],
+  ['Read facts.json and tell me the value of enabled.','Value of `enabled` in `facts.json`: true'],
  ]){
   const {final}=await observe(question,'{"enabled":true}');
   assert.equal(final.answer,expected);

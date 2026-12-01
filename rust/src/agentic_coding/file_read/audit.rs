@@ -41,6 +41,11 @@ pub(super) fn file_read_final_answer(
             lines.join("\n")
         }
         FileReadMode::Audit => bounded_audit_answer(files, request),
+        FileReadMode::Source(query) => files
+            .iter()
+            .map(|(path, content)| super::source_query::source_query_answer(query, path, content))
+            .collect::<Vec<_>>()
+            .join("\n\n"),
         FileReadMode::LineSlice(slice) => files
             .iter()
             .map(|(path, content)| {

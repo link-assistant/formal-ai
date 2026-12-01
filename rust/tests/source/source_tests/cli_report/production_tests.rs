@@ -37,3 +37,53 @@ fn report_turns_leave_out_the_client_system_prompt() {
     let roles: Vec<&str> = turns.iter().map(|turn| turn.role.as_str()).collect();
     assert_eq!(roles, ["user", "assistant"]);
 }
+
+/// The body the prefilled issue form opens with (issue #1668).
+fn form_body(url: &str) -> String {
+    url::Url::parse(url)
+        .expect("prefilled form URL")
+        .query_pairs()
+        .find(|(key, _)| key == "body")
+        .map(|(_, value)| value.into_owned())
+        .expect("body parameter")
+}
+
+#[test]
+fn signed_out_report_prefills_the_whole_body_when_it_fits() {
+    let body = "## Request\n\nОтчёт об ошибке\n";
+    let url = crate::cli_report_form::prefilled_issue_url(
+        "link-assistant/formal-ai",
+        "Report",
+        body,
+        "note",
+    );
+    assert!(
+        url.starts_with(
+            "https://github.com/link-assistant/formal-ai/issues/new?title=Report&body="
+        )
+    );
+    assert_eq!(form_body(&url), body);
+}
+
+#[test]
+fn signed_out_report_cuts_a_long_body_at_a_line_and_closes_its_fence() {
+    // Issue #1668: the form URL must stay inside GitHub's 8192-character limit.
+    let body = format!(
+        "## Context\n\n```lino\n{}```\n",
+        "(record \"текст\")\n".repeat(2000)
+    );
+    let url = crate::cli_report_form::prefilled_issue_url(
+        "link-assistant/formal-ai",
+        "Report",
+        &body,
+        "The rest is in body.md",
+    );
+    assert!(url.chars().count() <= 8192 - 16, "{}", url.len());
+    let prefilled = form_body(&url);
+    assert!(prefilled.starts_with("## Context\n\n```lino\n(record"));
+    assert!(
+        prefilled.ends_with("```\n\nThe rest is in body.md"),
+        "{prefilled}"
+    );
+    assert!(prefilled.len() > 1000, "the cut keeps as much as fits");
+}

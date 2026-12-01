@@ -15,7 +15,8 @@ meanings
     defined-by action
     role capability_act_retrieve
     lexeme en "find" "search" "look for" "fetch" "get" "read" "open" "download" "locate" "where"
-    lexeme ru "найд" "ищи" "поищ" "загруз" "скачай" "прочит" "откро" "где"
+      words "write the contents of" "write out the contents of"
+    lexeme ru "найд" "ищи" "поищ" "загруз" "скачай" "прочит" "откро" "где" "напиши содержимое"
     lexeme hi "खोज" "ढूँढ" "ढूंढ" "लाइए" "पढ़" "कहाँ"
     lexeme zh "查找" "寻找" "找" "获取" "读取" "打开" "哪里"
     lexeme es "busca" "encuentra" "descarga" "abre" "lee" "dónde" "escribe el contenido de"
@@ -45,12 +46,12 @@ meanings
     lexeme en
       words "essay" "write me" "draft" "long-form" "written piece" "put together" "pages" "several pages" "a few pages"
       words "piece" "text" "article" "write up" "account" "long form" "written" "compose" "extended" "containing"
-      words "with the text" "set the contents of"
+      words "with the text" "set the contents of" "write"
     lexeme ru
       words "эссе" "напиши мне" "наброса" "составь" "сочинени" "развёрнут" "страниц" "текст" "стать" "изложени"
-      words "рассказ" "письменн" "с текстом"
-    lexeme hi "निबंध" "लेख" "पन्ने" "लिखित" "रचना" "पाठ" "विवरण" "व्याख्या" "वृत्तांत" "विस्तृत" "सामग्री के साथ"
-    lexeme zh "文章" "写一篇" "长文" "一篇" "几页" "详细写" "书面" "内容为"
+      words "рассказ" "письменн" "с текстом" "напиш"
+    lexeme hi "निबंध" "लेख" "पन्ने" "लिखित" "रचना" "पाठ" "विवरण" "व्याख्या" "वृत्तांत" "विस्तृत" "सामग्री के साथ" "लिखो" "लिख दो" "लिख दें"
+    lexeme zh "文章" "写一篇" "长文" "一篇" "几页" "详细写" "书面" "内容为" "写"
     lexeme es
       words "ensayo" "escríbeme" "escrib" "texto largo" "texto" "páginas" "redacta" "artículo" "desarrollo completo"
       words "elabora" "relato" "con el texto" "pon el contenido de"
