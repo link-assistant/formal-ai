@@ -79,7 +79,7 @@ All raw material is stored next to this file:
 
 ## Formal AI as a sub-agent
 
-[`experiments/formal_ai_subagent/issue-1668-tasks.mjs`](../../../experiments/formal_ai_subagent/issue-1668-tasks.mjs) gives the JS Formal AI 23 small coding tasks in a sandbox, through the dogfood driver `experiments/js_dogfood/drive.mjs`. The sandbox holds a copy of the `cli_report_form.rs` written for R7. Each task checks the file system or the answer, not just the exit code. A run on the final commit passes 22 of 23.
+[`experiments/formal_ai_subagent/issue-1668-tasks.mjs`](../../../experiments/formal_ai_subagent/issue-1668-tasks.mjs) gives the JS Formal AI 23 small coding tasks in a sandbox, through the dogfood driver `experiments/js_dogfood/drive.mjs`. The sandbox holds a copy of the `cli_report_form.rs` written for R7. Each task checks the file system or the answer, not just the exit code. A run on the final commit passes all 23.
 
 | Task | Prompt | First run | Fixed by |
 | --- | --- | --- | --- |
@@ -94,14 +94,14 @@ All raw material is stored next to this file:
 | list-files | List the files in this folder. | "The command failed: cli_error.rs" | 1b1dbc77d |
 | grep-folder | Which files in this folder mention gh_signed_in? | listed the directory | 1b1dbc77d |
 | related-files | Which files are related to gh_signed_in? | listed the directory | 1b1dbc77d |
-| create-module | Create a JavaScript file sum.mjs that exports a function sum(a, b) returning a + b. | `IndependentVerificationRequired` | **open (G133)** |
+| create-module | Create a JavaScript file sum.mjs that exports a function sum(a, b) returning a + b. | `IndependentVerificationRequired` | ff9e70d64 |
 
 The other 11 tasks passed from the start: first-line, line-slice, find-usages, replace-literal, create-file, append-gap, count-lines, insert-after-line, rename-function, set-value and delete-line. They guard against regressions.
 
 Two gaps are recorded in [`experiments/formal_ai_subagent/gaps.md`](../../../experiments/formal_ai_subagent/gaps.md):
 
 - **G134 (fixed, be336289a).** `Create a file sum.mjs with a function sum that returns the sum of a and b.` wrote the sentence itself into `sum.mjs` and reported success. A content lead whose first word is a seeded `coding_request_object` now describes code still to be written.
-- **G133 (open).** The dogfood driver refuses a source file built from prose unless the request carries a test or a declared literal. So the fix needs a verification contract for a stated arithmetic body, not just a wider parser. The same request with the code quoted passes.
+- **G133 (fixed, ff9e70d64).** `Create a JavaScript file sum.mjs that exports a function sum(a, b) returning a + b.` wrote nothing: the closed arithmetic declaration only knew the module named last. It now also owns the module named first, after a declared file noun and the language name, so the planner reads `sum.mjs`, writes `export function sum(a, b) { return a + b; }` and runs `node --check sum.mjs`. The acceptance check treats any seeded suffix of the requested language (`.mjs` for JavaScript) as the program file. Requests with unconsumed scope (`Deploy it.`, `Do not write.`, another language) still write nothing.
 
 ## Online research and existing components
 
@@ -117,7 +117,6 @@ Two gaps are recorded in [`experiments/formal_ai_subagent/gaps.md`](../../../exp
 
 ## Remaining findings
 
-- **G133**, described above.
 - **A path glued to Chinese text on both sides.** In `在notes.txt中写一句问候` the whitespace token `在notes.txt中写一句问候` is not a path, because its "extension" `txt中写一句问候` is longer than five characters. The request routes to web search. `把你好写入notes.txt` (glued on one side) and `在 notes.txt 中写一句问候` route to `write_file`. A fix means splitting Latin runs out of CJK tokens in the shared tokenizer (`capability_routing` `is_path`, `path_token_count`, `first_path` in JS and Rust), so it is left for a separate change.
 - **Rust is verified by CI only.** The Rust crate does not build within the memory of the development machine. Rust changes were checked with `rustfmt --edition 2024 --check` and are compiled and tested by the pull request's CI. The browser WASM worker was rebuilt with rustc 1.100.0.
 
@@ -125,7 +124,7 @@ Two gaps are recorded in [`experiments/formal_ai_subagent/gaps.md`](../../../exp
 
 ```bash
 for test in rust/tests/web/issue-1668/*.test.mjs; do node --test --test-concurrency=1 "$test"; done
-node experiments/formal_ai_subagent/issue-1668-tasks.mjs          # 22 of 23 pass; create-module is G133
+node experiments/formal_ai_subagent/issue-1668-tasks.mjs          # 23 of 23 pass
 node experiments/issue-1668/route-probe.mjs 'Как пользоваться OBS для записи видео с экрана компьютера?'
 ```
 

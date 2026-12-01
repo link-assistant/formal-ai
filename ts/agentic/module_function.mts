@@ -152,7 +152,14 @@ export function pathsIn(text) {
     .filter((path) => looksLikeFilePath(path) && safeRelativePath(path)))];
 }
 
-/** A finite declaration frame consumes its source operands before literal routing. */
+/**
+ * A finite declaration frame consumes its source operands before literal
+ * routing. The module is named last ("Add a function f(a, b) that returns
+ * a - b to m.mjs.") or first, after a declared file noun ("Create a
+ * JavaScript file m.mjs that exports a function f(a, b) returning a + b.",
+ * G133). Every other word is a seeded function word, the request verb, the
+ * code object, the export relation or the module's own language name.
+ */
 export function closedArithmeticDeclaration(request) {
   if (/[^\x00-\x7f]/u.test(request) || quoteFault(request) !== null) return false;
   const declaration = moduleFunctionRequest(request);
@@ -162,32 +169,60 @@ export function closedArithmeticDeclaration(request) {
   const pathTokens = unquotedPathTokens(request).filter(token => looksLikeFilePath(cleanPathToken(token.text)));
   if (pathTokens.length !== 1 || cleanPathToken(pathTokens[0].text) !== declaration.module) return false;
   const pathStart = request.indexOf(declaration.module, pathTokens[0].start);
-  if (pathStart < 0 || !/^[\s.!?;]*$/u.test(request.slice(pathStart + declaration.module.length))) return false;
+  if (pathStart < 0) return false;
+  const pathEnd = pathStart + declaration.module.length;
   const opening = request.indexOf('(', declaration.at);
   const closing = request.indexOf(')', opening);
-  if (opening < 0 || closing < 0 || closing >= pathStart) return false;
-  const prefix = request.slice(0, declaration.at), prefixTokens = tokens(prefix);
-  const actionStart = firstActionCueStart(prefixTokens), actionEnd = firstActionCueEnd(prefixTokens);
-  if (actionStart !== 0 || actionEnd === null) return false;
-  const action = normalizePrompt(prefix.slice(actionStart, actionEnd));
-  if (!['coding_request_verb', 'coding_member_add_action'].some(role =>
-    bareSurfaces(role).some(surface => normalizePrompt(surface) === action))) return false;
+  if (opening < 0 || closing < 0) return false;
+  const surfaceWords = roles => new Set(roles.flatMap(role => bareSurfaces(role)
+    .flatMap(surface => normalizePrompt(surface).split(/\s+/u))));
   const coveredWords = (text, roles) => {
-    const allowed = new Set(roles.flatMap(role => bareSurfaces(role)
-      .flatMap(surface => normalizePrompt(surface).split(/\s+/u))));
+    const allowed = surfaceWords(roles);
     return tokens(text).every(token => allowed.has(normalizePrompt(token.text)));
   };
-  if (!mentionsRole('coding_request_object', prefix)
-    || !coveredWords(prefix.slice(actionEnd), ['request_function_word', 'coding_request_object'])) return false;
-  const suffix = request.slice(closing + 1, pathStart), suffixTokens = tokens(suffix);
-  const returned = suffixTokens.find(token => bareSurfaces('coding_return_action')
-    .some(surface => normalizePrompt(surface) === normalizePrompt(token.text)));
-  if (returned === undefined || !coveredWords(suffix.slice(0, returned.start), ['request_function_word'])) return false;
-  const expression = suffix.slice(returned.end).match(/^\s*([A-Za-z_$][\w$]*)\s*([+*/%-])\s*([A-Za-z_$][\w$]*)\s+(.+?)\s*$/u);
-  if (expression === null || !declaration.parameters.includes(expression[1])
-    || !declaration.parameters.includes(expression[3])) return false;
-  return ['file_edit_target_cue', 'file_write_destination_cue'].flatMap(role => bareSurfaces(role)).some(surface =>
-    normalizePrompt(surface) === normalizePrompt(expression[4]));
+  // The end of the leading request verb, or null.
+  const actionEnd = (text) => {
+    const textTokens = tokens(text);
+    const start = firstActionCueStart(textTokens), end = firstActionCueEnd(textTokens);
+    if (start !== 0 || end === null) return null;
+    const action = normalizePrompt(text.slice(start, end));
+    return ['coding_request_verb', 'coding_member_add_action'].some(role =>
+      bareSurfaces(role).some(surface => normalizePrompt(surface) === action)) ? end : null;
+  };
+  // The returned `left op right` over both parameters, and the words after it.
+  const returned = (text) => {
+    const returnedToken = tokens(text).find(token => bareSurfaces('coding_return_action')
+      .some(surface => normalizePrompt(surface) === normalizePrompt(token.text)));
+    if (returnedToken === undefined || !coveredWords(text.slice(0, returnedToken.start), ['request_function_word'])) return null;
+    const expression = text.slice(returnedToken.end)
+      .match(/^\s*([A-Za-z_$][\w$]*)\s*([+*/%-])\s*([A-Za-z_$][\w$]*)(?:\s+(.+?))?\s*$/u);
+    if (expression === null || !declaration.parameters.includes(expression[1])
+      || !declaration.parameters.includes(expression[3])) return null;
+    return expression[4] ?? '';
+  };
+  if (closing < pathStart) {
+    if (!/^[\s.!?;]*$/u.test(request.slice(pathEnd))) return false;
+    const prefix = request.slice(0, declaration.at);
+    const end = actionEnd(prefix);
+    if (end === null || !mentionsRole('coding_request_object', prefix)
+      || !coveredWords(prefix.slice(end), ['request_function_word', 'coding_request_object'])) return false;
+    const destination = returned(request.slice(closing + 1, pathStart));
+    return destination !== null && ['file_edit_target_cue', 'file_write_destination_cue']
+      .flatMap(role => bareSurfaces(role)).some(surface => normalizePrompt(surface) === normalizePrompt(destination));
+  }
+  if (pathEnd > declaration.at) return false;
+  const head = request.slice(0, pathStart), link = request.slice(pathEnd, declaration.at);
+  const end = actionEnd(head);
+  const headTokens = tokens(head.slice(end ?? 0));
+  const language = programLanguageBySlug(declaration.language)?.name ?? '';
+  const headWords = surfaceWords(['request_function_word']);
+  for (const word of normalizePrompt(language).split(/\s+/u).filter(Boolean)) headWords.add(word);
+  if (end === null || headTokens.length === 0
+    || !surfaceWords(['file_declared_noun']).has(normalizePrompt(headTokens.at(-1).text))
+    || !headTokens.slice(0, -1).every(token => headWords.has(normalizePrompt(token.text)))
+    || !mentionsRole('coding_request_object', link)
+    || !coveredWords(link, ['request_function_word', 'module_export_question', 'coding_request_object'])) return false;
+  return returned(request.slice(closing + 1).replace(/[\s.!?;]+$/u, '')) === '';
 }
 
 /**
