@@ -60,7 +60,8 @@ fn public_supergroup_code_answer_remains_in_html_format() {
             "message_id": 3,
             "date": 0,
             "chat": {"id": -100_555, "type": "supergroup", "title": "formal-ai"},
-            "text": "Write me hello world program in Rust"
+            "text": "@formal_ai_bot Write me hello world program in Rust",
+            "entities": [{"type": "mention", "offset": 0, "length": 14}]
         }
     }));
     let text = json["text"].as_str().unwrap();

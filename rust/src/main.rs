@@ -355,7 +355,7 @@ enum Command {
         #[arg(long, env = "FORMAL_AI_TELEGRAM_LIMIT", default_value_t = 100)]
         limit: u32,
 
-        /// Comma-separated allowed update types (for example `message,edited_message`).
+        /// Comma-separated allowed update types; empty requests the bot defaults (messages, callback_query, guest_message, inline_query).
         #[arg(long, env = "FORMAL_AI_TELEGRAM_ALLOWED_UPDATES", default_value = "")]
         allowed_updates: String,
 
