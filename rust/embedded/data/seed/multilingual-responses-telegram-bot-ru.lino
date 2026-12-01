@@ -1,0 +1,540 @@
+# Russian wording of the Docker-first Telegram bot (issue #1677), one
+# row per intent of multilingual-responses-telegram-bot. The bot picks the
+# language of the message, falling back to the Telegram client language.
+multilingual_responses
+  response response_telegram_bot_help_ru
+    intent telegram_bot_help
+    language ru
+    text "**Ассистент по программированию formal-ai**\n\nЗадайте вопрос или попросите меня написать и запустить код. В группах упомяните меня, ответьте на моё сообщение или используйте команду.\n\n**Песочница**\n• У каждого диалога своя папка; каждая команда выполняется в новом контейнере с ограничением ресурсов и без сети, который видит только эту папку.\n• `/run` с блоком кода или командой оболочки запускает его сразу.\n• `/files` показывает содержимое папки, `/get <path>` отправляет файл, `/reset` очищает папку, `/forget` удаляет всё, что хранится об этом диалоге.\n• Отправьте файл, чтобы положить его в `inbox/`; попросите «файл», чтобы получить созданные файлы обратно.\n\n**Настройки и доступ**\n• `/settings` показывает настройки этого диалога, `/set <key> <value>` меняет настройку диалога, `/set global <key> <value>` меняет глобальную (владелец/администраторы).\n• `/admin add|remove <id>`, `/admins`, `/allow <id>`, `/disallow <id>` (владелец/администраторы).\n• `/terms` показывает условия использования и уведомление о конфиденциальности; `/version` показывает версию."
+  response response_telegram_bot_version_ru
+    intent telegram_bot_version
+    language ru
+    text "formal-ai {version}"
+  response response_telegram_bot_reset_done_ru
+    intent telegram_bot_reset_done
+    language ru
+    text "Папка песочницы снова пуста, а её контейнеры удалены."
+  response response_telegram_bot_reset_failed_ru
+    intent telegram_bot_reset_failed
+    language ru
+    text "Не удалось сбросить песочницу: {error}"
+  response response_telegram_bot_forget_done_ru
+    intent telegram_bot_forget_done
+    language ru
+    text "Всё, что хранилось об этом диалоге (песочница, настройки, активность), удалено."
+  response response_telegram_bot_forget_failed_ru
+    intent telegram_bot_forget_failed
+    language ru
+    text "Не удалось удалить папку диалога: {error}"
+  response response_telegram_bot_get_usage_ru
+    intent telegram_bot_get_usage
+    language ru
+    text "Использование: `/get <path>` (см. `/files`)."
+  response response_telegram_bot_trace_unavailable_ru
+    intent telegram_bot_trace_unavailable
+    language ru
+    text "Трассировки предоставляет веб-приложение formal-ai; этот бот их не хранит."
+  response response_telegram_bot_unknown_command_ru
+    intent telegram_bot_unknown_command
+    language ru
+    text "Неизвестная команда `/{name}`. Отправьте /help, чтобы увидеть список."
+  response response_telegram_bot_guest_handoff_welcome_ru
+    intent telegram_bot_guest_handoff_welcome
+    language ru
+    text "Добро пожаловать! Этот личный чат продолжает запрос, который вы начали с упоминания: отправьте уточнение здесь, и я смогу запускать код и обмениваться файлами.\n\n{help}"
+  response response_telegram_bot_set_usage_ru
+    intent telegram_bot_set_usage
+    language ru
+    text "Использование: `/set [global] <key> <value>` (пустое значение сбрасывает переопределение диалога). Отправьте /settings, чтобы увидеть ключи."
+  response response_telegram_bot_set_global_forbidden_ru
+    intent telegram_bot_set_global_forbidden
+    language ru
+    text "Менять глобальные настройки могут только владелец и администраторы."
+  response response_telegram_bot_set_restart_only_ru
+    intent telegram_bot_set_restart_only
+    language ru
+    text "`{key}` можно изменить только в глобальном файле или через окружение с последующим перезапуском."
+  response response_telegram_bot_not_changed_ru
+    intent telegram_bot_not_changed
+    language ru
+    text "Не изменено: {problem}"
+  response response_telegram_bot_set_global_write_failed_ru
+    intent telegram_bot_set_global_write_failed
+    language ru
+    text "Не изменено: не удалось записать глобальный файл: {error}"
+  response response_telegram_bot_set_global_done_ru
+    intent telegram_bot_set_global_done
+    language ru
+    text "Глобальное значение `{key}` теперь `{value}`."
+  response response_telegram_bot_set_pinned_globally_ru
+    intent telegram_bot_set_pinned_globally
+    language ru
+    text "`{key}` закреплён глобально. Владелец или администратор может использовать `/set global {key} <value>`."
+  response response_telegram_bot_set_chat_forbidden_ru
+    intent telegram_bot_set_chat_forbidden
+    language ru
+    text "Менять настройки этого диалога могут только администраторы чата, владелец и администраторы бота."
+  response response_telegram_bot_set_write_failed_ru
+    intent telegram_bot_set_write_failed
+    language ru
+    text "Не изменено: не удалось записать файл настроек: {error}"
+  response response_telegram_bot_set_done_ru
+    intent telegram_bot_set_done
+    language ru
+    text "`{key}` теперь `{value}` в этом диалоге."
+  response response_telegram_bot_admin_forbidden_ru
+    intent telegram_bot_admin_forbidden
+    language ru
+    text "Только владелец может выдавать и отзывать права администратора."
+  response response_telegram_bot_admin_usage_ru
+    intent telegram_bot_admin_usage
+    language ru
+    text "Использование: `/admin add <user id>` или `/admin remove <user id>`."
+  response response_telegram_bot_admin_added_ru
+    intent telegram_bot_admin_added
+    language ru
+    text "`{id}` теперь администратор."
+  response response_telegram_bot_admin_removed_ru
+    intent telegram_bot_admin_removed
+    language ru
+    text "`{id}` больше не администратор."
+  response response_telegram_bot_admin_from_settings_ru
+    intent telegram_bot_admin_from_settings
+    language ru
+    text "`{id}` является администратором через настройку `admin_ids`; чтобы отозвать права, измените глобальную конфигурацию."
+  response response_telegram_bot_admin_not_admin_ru
+    intent telegram_bot_admin_not_admin
+    language ru
+    text "`{id}` не был администратором."
+  response response_telegram_bot_role_save_failed_ru
+    intent telegram_bot_role_save_failed
+    language ru
+    text "Не удалось сохранить изменение роли: {error}"
+  response response_telegram_bot_admins_forbidden_ru
+    intent telegram_bot_admins_forbidden
+    language ru
+    text "Просматривать роли могут только владелец и администраторы."
+  response response_telegram_bot_roles_summary_ru
+    intent telegram_bot_roles_summary
+    language ru
+    text "Владелец: {owner}\nАдминистраторы: {admins}\nРазрешённые пользователи личных чатов: {allowed}"
+  response response_telegram_bot_allow_forbidden_ru
+    intent telegram_bot_allow_forbidden
+    language ru
+    text "Разрешать личный доступ могут только владелец и администраторы."
+  response response_telegram_bot_allow_usage_ru
+    intent telegram_bot_allow_usage
+    language ru
+    text "Использование: `/allow <user id>` или `/disallow <user id>`."
+  response response_telegram_bot_allow_done_ru
+    intent telegram_bot_allow_done
+    language ru
+    text "`{id}` теперь может пользоваться ботом в личном чате."
+  response response_telegram_bot_disallow_done_ru
+    intent telegram_bot_disallow_done
+    language ru
+    text "`{id}` больше не может пользоваться ботом в личном чате."
+  response response_telegram_bot_change_save_failed_ru
+    intent telegram_bot_change_save_failed
+    language ru
+    text "Не удалось сохранить изменение: {error}"
+  response response_telegram_bot_files_empty_ru
+    intent telegram_bot_files_empty
+    language ru
+    text "Папка песочницы пуста."
+  response response_telegram_bot_files_list_ru
+    intent telegram_bot_files_list
+    language ru
+    text "**Файлы песочницы**\n{files}"
+  response response_telegram_bot_files_more_ru
+    intent telegram_bot_files_more
+    language ru
+    text "\n…и ещё {count}"
+  response response_telegram_bot_run_disabled_ru
+    intent telegram_bot_run_disabled
+    language ru
+    text "Запуск кода отклонён `{backend}`: он здесь отключён (`execution.enabled false`). Ничего не запускалось."
+  response response_telegram_bot_run_usage_ru
+    intent telegram_bot_run_usage
+    language ru
+    text "Использование: `/run` с блоком кода (python, js или sh) или командой оболочки."
+  response response_telegram_bot_run_unsupported_language_ru
+    intent telegram_bot_run_unsupported_language
+    language ru
+    text "Блоки `{tag}` нельзя запускать напрямую; используйте python, js или sh либо укажите команду оболочки, например `/run rustc main.rs && ./main`."
+  response response_telegram_bot_guest_mode_off_ru
+    intent telegram_bot_guest_mode_off
+    language ru
+    text "telegram-bot: режим гостя (Guest Mode) отключён для этого бота (getMe supports_guest_queries=false); упоминания в чатах, в которые бот не добавлен, не доставляются. Включите его в BotFather. Переключаюсь на сценарий с членством."
+  response response_telegram_bot_api_invalid_response_ru
+    intent telegram_bot_api_invalid_response
+    language ru
+    text "некорректный ответ Bot API: {error}"
+  response response_telegram_bot_api_curl_failed_ru
+    intent telegram_bot_api_curl_failed
+    language ru
+    text "curl завершился с кодом {status}: {stderr}"
+  response response_telegram_bot_inbound_disabled_ru
+    intent telegram_bot_inbound_disabled
+    language ru
+    text "`{name}` не загружен: входящие вложения отключены (`attachments.inbound false`)."
+  response response_telegram_bot_inbound_type_refused_ru
+    intent telegram_bot_inbound_type_refused
+    language ru
+    text "`{name}` не загружен: тип `{type}` отсутствует в `attachments.allowed_types`."
+  response response_telegram_bot_inbound_too_large_ru
+    intent telegram_bot_inbound_too_large
+    language ru
+    text "`{name}` не загружен: {size} превышает лимит входящих файлов {limit}."
+  response response_telegram_bot_outbound_disabled_ru
+    intent telegram_bot_outbound_disabled
+    language ru
+    text "`{name}` не отправлен: исходящие вложения отключены (`attachments.outbound false`)."
+  response response_telegram_bot_outbound_too_large_ru
+    intent telegram_bot_outbound_too_large
+    language ru
+    text "`{name}` не отправлен: {size} превышает лимит {limit} для документов, которые могут отправлять боты Telegram. Файл по-прежнему находится в песочнице."
+  response response_telegram_bot_image_not_allowed_ru
+    intent telegram_bot_image_not_allowed
+    language ru
+    text "образ `{image}` отсутствует в `sandbox.allowed_images`"
+  response response_telegram_bot_docker_unreachable_ru
+    intent telegram_bot_docker_unreachable
+    language ru
+    text "демон Docker недоступен: {reason}"
+  response response_telegram_bot_image_pull_failed_ru
+    intent telegram_bot_image_pull_failed
+    language ru
+    text "не удалось загрузить образ `{image}`: {reason}"
+  response response_telegram_bot_snippet_write_failed_ru
+    intent telegram_bot_snippet_write_failed
+    language ru
+    text "не удалось записать фрагмент в песочницу: {error}"
+  response response_telegram_bot_settings_line_malformed_ru
+    intent telegram_bot_settings_line_malformed
+    language ru
+    text "строка {line}: ожидалось `key \"value\"`"
+  response response_telegram_bot_settings_line_unknown_key_ru
+    intent telegram_bot_settings_line_unknown_key
+    language ru
+    text "строка {line}: неизвестный ключ `{key}`"
+  response response_telegram_bot_settings_pinned_ignored_ru
+    intent telegram_bot_settings_pinned_ignored
+    language ru
+    text "`{key}` закреплён глобально; значение диалога проигнорировано"
+  response response_telegram_bot_settings_restrict_only_ru
+    intent telegram_bot_settings_restrict_only
+    language ru
+    text "`{key}` можно только ужесточать в диалоге; значение проигнорировано"
+  response response_telegram_bot_settings_invalid_value_ru
+    intent telegram_bot_settings_invalid_value
+    language ru
+    text "`{key}`: недопустимое значение `{value}`"
+  response response_telegram_bot_settings_invalid_trigger_ru
+    intent telegram_bot_settings_invalid_trigger
+    language ru
+    text "`triggers`: недопустимый шаблон `{pattern}`: {error}"
+  response response_telegram_bot_settings_unknown_key_ru
+    intent telegram_bot_settings_unknown_key
+    language ru
+    text "неизвестный ключ `{key}`"
+  response response_telegram_bot_output_truncated_ru
+    intent telegram_bot_output_truncated
+    language ru
+    text "\n…(вывод усечён; полный журнал не сохраняется)"
+  response response_telegram_bot_no_output_ru
+    intent telegram_bot_no_output
+    language ru
+    text "(нет вывода)"
+  response response_telegram_bot_execution_refused_ru
+    intent telegram_bot_execution_refused
+    language ru
+    text "Запуск кода отклонён `{backend}`: {reason}\n\nНичего не запускалось, поэтому вывода нет."
+  response response_telegram_bot_timed_out_ru
+    intent telegram_bot_timed_out
+    language ru
+    text "превышено время ожидания: {deadline_ms} мс"
+  response response_telegram_bot_path_outside_playground_ru
+    intent telegram_bot_path_outside_playground
+    language ru
+    text "путь `{path}` вне песочницы отклонён"
+  response response_telegram_bot_no_run_command_ru
+    intent telegram_bot_no_run_command
+    language ru
+    text "нет команды запуска для программ на `{language}`"
+  response response_telegram_bot_private_denied_ru
+    intent telegram_bot_private_denied
+    language ru
+    text "Этот бот отвечает на личные сообщения только разрешённым пользователям. Попросите владельца выполнить /allow {id}."
+  response response_telegram_bot_became_owner_ru
+    intent telegram_bot_became_owner
+    language ru
+    text "Теперь вы владелец этого бота: вы первым написали ему в личные сообщения, а владелец не был настроен. Задайте FORMAL_AI_TELEGRAM_OWNER_ID, чтобы закрепить владельца явно."
+  response response_telegram_bot_declined_notice_ru
+    intent telegram_bot_declined_notice
+    language ru
+    text "Вы отклонили условия использования, поэтому бот не обрабатывает ваши сообщения. Отправьте /terms, чтобы просмотреть и принять их."
+  response response_telegram_bot_conversation_unavailable_ru
+    intent telegram_bot_conversation_unavailable
+    language ru
+    text "Не удалось создать папку диалога на хосте бота, поэтому сообщение не было обработано."
+  response response_telegram_bot_inbound_saved_ru
+    intent telegram_bot_inbound_saved
+    language ru
+    text "Файл `{name}` сохранён в песочнице как `{path}`."
+  response response_telegram_bot_execution_disabled_note_ru
+    intent telegram_bot_execution_disabled_note
+    language ru
+    text "\n\nНе выполнено: запуск кода здесь отключён (`execution.enabled false`). Ничто не считается проверенным."
+  response response_telegram_bot_files_listed_ru
+    intent telegram_bot_files_listed
+    language ru
+    text "Файлы в песочнице: {files}. Отправьте `/get <path>`, чтобы получить нужный."
+  response response_telegram_bot_files_more_produced_ru
+    intent telegram_bot_files_more_produced
+    language ru
+    text "Создано ещё файлов: {count}; используйте `/files` и `/get <path>`."
+  response response_telegram_bot_not_a_playground_file_ru
+    intent telegram_bot_not_a_playground_file
+    language ru
+    text "`{path}` не является файлом в песочнице этого диалога."
+  response response_telegram_bot_send_failed_ru
+    intent telegram_bot_send_failed
+    language ru
+    text "Не удалось отправить `{path}`: {error}"
+  response response_telegram_bot_fetch_failed_ru
+    intent telegram_bot_fetch_failed
+    language ru
+    text "Не удалось получить `{name}`: {error}"
+  response response_telegram_bot_fetch_no_path_ru
+    intent telegram_bot_fetch_no_path
+    language ru
+    text "Не удалось получить `{name}`: Telegram не вернул путь к файлу."
+  response response_telegram_bot_store_failed_ru
+    intent telegram_bot_store_failed
+    language ru
+    text "Не удалось сохранить `{name}`: {error}"
+  response response_telegram_bot_download_failed_ru
+    intent telegram_bot_download_failed
+    language ru
+    text "Не удалось загрузить `{name}`: {error}"
+  response response_telegram_bot_terms_updated_ru
+    intent telegram_bot_terms_updated
+    language ru
+    text "Условия обновлены; пожалуйста, ознакомьтесь с новой версией."
+  response response_telegram_bot_accepted_toast_ru
+    intent telegram_bot_accepted_toast
+    language ru
+    text "Принято"
+  response response_telegram_bot_accepted_notice_ru
+    intent telegram_bot_accepted_notice
+    language ru
+    text "Спасибо. Условия приняты, и теперь я буду отвечать на ваши сообщения. Отправьте /terms, чтобы просмотреть условия или отозвать согласие в любой момент."
+  response response_telegram_bot_declined_toast_ru
+    intent telegram_bot_declined_toast
+    language ru
+    text "Отклонено"
+  response response_telegram_bot_declined_reply_ru
+    intent telegram_bot_declined_reply
+    language ru
+    text "Вы отклонили условия, поэтому я не буду обрабатывать ваши сообщения и записывать ваши вопросы. Отправьте /terms, если передумаете."
+  response response_telegram_bot_handoff_button_ru
+    intent telegram_bot_handoff_button
+    language ru
+    text "Продолжить в личном чате"
+  response response_telegram_bot_guest_needs_consent_ru
+    intent telegram_bot_guest_needs_consent
+    language ru
+    text "Чтобы я мог ответить, откройте личный чат со мной (кнопка ниже) и примите условия использования."
+  response response_telegram_bot_guest_files_note_ru
+    intent telegram_bot_guest_files_note
+    language ru
+    text "\n\nФайлы созданы в песочнице; продолжите в личном чате и используйте `/get <path>`, чтобы получить их."
+  response response_telegram_bot_guest_conversation_unavailable_ru
+    intent telegram_bot_guest_conversation_unavailable
+    language ru
+    text "Не удалось создать папку диалога на хосте бота, поэтому запрос не был обработан."
+  response response_telegram_bot_inline_needs_consent_ru
+    intent telegram_bot_inline_needs_consent
+    language ru
+    text "Сначала откройте личный чат с ботом и примите условия использования."
+  response response_telegram_setting_state_dir_ru
+    intent telegram_setting_state_dir
+    language ru
+    text "Корневая папка для ролей, согласий, папок диалогов и журналов."
+  response response_telegram_setting_owner_id_ru
+    intent telegram_setting_owner_id
+    language ru
+    text "Идентификатор пользователя Telegram владельца. Пусто: первый пользователь личного чата становится владельцем, если включён `owner.bootstrap`."
+  response response_telegram_setting_owner_bootstrap_ru
+    intent telegram_setting_owner_bootstrap
+    language ru
+    text "Позволить первому пользователю личного чата стать владельцем, если владелец не настроен."
+  response response_telegram_setting_admin_ids_ru
+    intent telegram_setting_admin_ids
+    language ru
+    text "Идентификаторы администраторов через запятую; добавляются к выданным через `/admin add`."
+  response response_telegram_setting_access_private_ru
+    intent telegram_setting_access_private
+    language ru
+    text "`deny`: личные ответы получают только владелец, администраторы и пользователи из `/allow`; `allow`: все."
+  response response_telegram_setting_access_deny_notice_ru
+    intent telegram_setting_access_deny_notice
+    language ru
+    text "Отвечать на отклонённое личное сообщение однострочным уведомлением с идентификатором отправителя (для `/allow`); выключено: молчать."
+  response response_telegram_setting_access_public_ru
+    intent telegram_setting_access_public
+    language ru
+    text "`allow` или `deny` ответы в группах, супергруппах и каналах."
+  response response_telegram_setting_triggers_ru
+    intent telegram_setting_triggers
+    language ru
+    text "Дополнительные регулярные выражения, обращающие к боту в публичном чате (можно повторять; по умолчанию пусто)."
+  response response_telegram_setting_guest_enabled_ru
+    intent telegram_setting_guest_enabled
+    language ru
+    text "Отвечать на обновления `guest_message` через `answerGuestQuery`."
+  response response_telegram_setting_inline_enabled_ru
+    intent telegram_setting_inline_enabled
+    language ru
+    text "Отвечать на обновления `inline_query` одним результатом-статьёй."
+  response response_telegram_setting_agreement_enabled_ru
+    intent telegram_setting_agreement_enabled
+    language ru
+    text "Запрашивать согласие с условиями и политикой конфиденциальности перед любой обработкой."
+  response response_telegram_setting_agreement_version_ru
+    intent telegram_setting_agreement_version
+    language ru
+    text "Версия согласия; при её изменении согласие запрашивается у всех заново."
+  response response_telegram_setting_agreement_file_ru
+    intent telegram_setting_agreement_file
+    language ru
+    text "Необязательный файл с собственным текстом соглашения (поля `{operator}`, `{contact}`, `{retention_days}`, `{log_retention_days}`)."
+  response response_telegram_setting_agreement_operator_ru
+    intent telegram_setting_agreement_operator
+    language ru
+    text "Нейтральное имя оператора, используемое в шаблоне соглашения."
+  response response_telegram_setting_agreement_contact_ru
+    intent telegram_setting_agreement_contact
+    language ru
+    text "Необязательная строка с контактами, используемая в шаблоне соглашения."
+  response response_telegram_setting_execution_enabled_ru
+    intent telegram_setting_execution_enabled
+    language ru
+    text "Запускать код в песочнице отдельного диалога."
+  response response_telegram_setting_execution_auto_run_ru
+    intent telegram_setting_execution_auto_run
+    language ru
+    text "Запускать сгенерированные программы (и фрагменты кода, которые просит запустить пользователь) в песочнице и прикладывать полученный вывод; `/run` работает в любом случае."
+  response response_telegram_setting_sandbox_runner_ru
+    intent telegram_setting_sandbox_runner
+    language ru
+    text "`docker` (`docker run` с ограничением ресурсов), `start` (link-foundation/start `$ --isolated docker`) или `disabled`."
+  response response_telegram_setting_sandbox_image_ru
+    intent telegram_setting_sandbox_image
+    language ru
+    text "Образ для каждого контейнера отдельной команды; должен быть в `sandbox.allowed_images`."
+  response response_telegram_setting_sandbox_allowed_images_ru
+    intent telegram_setting_sandbox_allowed_images
+    language ru
+    text "Список разрешённых образов через запятую."
+  response response_telegram_setting_sandbox_network_ru
+    intent telegram_setting_sandbox_network
+    language ru
+    text "`none` (без сети) или `bridge`."
+  response response_telegram_setting_sandbox_memory_ru
+    intent telegram_setting_sandbox_memory
+    language ru
+    text "`docker run --memory`."
+  response response_telegram_setting_sandbox_cpus_ru
+    intent telegram_setting_sandbox_cpus
+    language ru
+    text "`docker run --cpus`."
+  response response_telegram_setting_sandbox_pids_ru
+    intent telegram_setting_sandbox_pids
+    language ru
+    text "`docker run --pids-limit`."
+  response response_telegram_setting_sandbox_timeout_seconds_ru
+    intent telegram_setting_sandbox_timeout_seconds
+    language ru
+    text "Ограничение по реальному времени на одну команду."
+  response response_telegram_setting_sandbox_pull_timeout_seconds_ru
+    intent telegram_setting_sandbox_pull_timeout_seconds
+    language ru
+    text "Ограничение на первую загрузку образа песочницы."
+  response response_telegram_setting_sandbox_docker_ru
+    intent telegram_setting_sandbox_docker
+    language ru
+    text "Программа Docker CLI."
+  response response_telegram_setting_sandbox_start_ru
+    intent telegram_setting_sandbox_start
+    language ru
+    text "Программа link-foundation/start CLI."
+  response response_telegram_setting_workspace_idle_reset_ru
+    intent telegram_setting_workspace_idle_reset
+    language ru
+    text "После `workspace.idle_reset_minutes` бездействия удалять контейнеры выполнения диалога; папка песочницы сохраняется, и следующий ход продолжится в ней (`/reset` очищает её)."
+  response response_telegram_setting_workspace_idle_reset_minutes_ru
+    intent telegram_setting_workspace_idle_reset_minutes
+    language ru
+    text "Время простоя до сброса песочницы."
+  response response_telegram_setting_workspace_retention_days_ru
+    intent telegram_setting_workspace_retention_days
+    language ru
+    text "Удалять папку диалога через указанное число дней без активности (0 — хранить бессрочно)."
+  response response_telegram_setting_attachments_inbound_ru
+    intent telegram_setting_attachments_inbound
+    language ru
+    text "Загружать входящие файлы в песочницу."
+  response response_telegram_setting_attachments_max_inbound_bytes_ru
+    intent telegram_setting_attachments_max_inbound_bytes
+    language ru
+    text "Наибольший принимаемый входящий файл (Telegram `getFile` допускает 20 МБ)."
+  response response_telegram_setting_attachments_allowed_types_ru
+    intent telegram_setting_attachments_allowed_types
+    language ru
+    text "Список разрешённых MIME-типов через запятую (поддерживаются подстановки с суффиксом `*`)."
+  response response_telegram_setting_attachments_outbound_ru
+    intent telegram_setting_attachments_outbound
+    language ru
+    text "Разрешить `/get <path>` отправлять файлы песочницы через `sendDocument`."
+  response response_telegram_setting_attachments_max_outbound_bytes_ru
+    intent telegram_setting_attachments_max_outbound_bytes
+    language ru
+    text "Наибольший отправляемый обратно файл (Telegram `sendDocument` допускает 50 МБ)."
+  response response_telegram_setting_attachments_auto_send_produced_ru
+    intent telegram_setting_attachments_auto_send_produced
+    language ru
+    text "Отправлять файлы, созданные или изменённые запуском, не дожидаясь `/get`."
+  response response_telegram_setting_question_log_enabled_ru
+    intent telegram_setting_question_log_enabled
+    language ru
+    text "Записывать журнал вопросов (также отключён при `--silent`)."
+  response response_telegram_setting_question_log_format_ru
+    intent telegram_setting_question_log_format
+    language ru
+    text "`jsonl` или `lino`."
+  response response_telegram_setting_question_log_dir_ru
+    intent telegram_setting_question_log_dir
+    language ru
+    text "Папка журнала вопросов."
+  response response_telegram_setting_question_log_retention_days_ru
+    intent telegram_setting_question_log_retention_days
+    language ru
+    text "Удалять ежедневные файлы журнала старше указанного числа дней (0 — хранить бессрочно)."
+  response response_telegram_setting_question_log_redact_ru
+    intent telegram_setting_question_log_redact
+    language ru
+    text "Маскировать адреса электронной почты, номера телефонов, URL с учётными данными и строки, похожие на токены."
+  response response_telegram_setting_render_parse_mode_ru
+    intent telegram_setting_render_parse_mode
+    language ru
+    text "`HTML` (отрисованный Markdown) или `plain`."
+  response response_telegram_setting_thinking_animation_ru
+    intent telegram_setting_thinking_animation
+    language ru
+    text "Показывать поэтапные правки «размышления» перед ответом."
+  response response_telegram_setting_thinking_max_edits_ru
+    intent telegram_setting_thinking_max_edits
+    language ru
+    text "Ограничение числа промежуточных правок «размышления»."

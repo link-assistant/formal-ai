@@ -332,6 +332,22 @@ pub fn seed_files() -> Vec<(&'static str, &'static str)> {
             MULTILINGUAL_RESPONSES_TELEGRAM_BOT_LINO,
         ),
         (
+            "data/seed/multilingual-responses-telegram-bot-es.lino",
+            MULTILINGUAL_RESPONSES_TELEGRAM_BOT_ES_LINO,
+        ),
+        (
+            "data/seed/multilingual-responses-telegram-bot-hi.lino",
+            MULTILINGUAL_RESPONSES_TELEGRAM_BOT_HI_LINO,
+        ),
+        (
+            "data/seed/multilingual-responses-telegram-bot-ru.lino",
+            MULTILINGUAL_RESPONSES_TELEGRAM_BOT_RU_LINO,
+        ),
+        (
+            "data/seed/multilingual-responses-telegram-bot-zh.lino",
+            MULTILINGUAL_RESPONSES_TELEGRAM_BOT_ZH_LINO,
+        ),
+        (
             "data/seed/multilingual-responses-text-transform.lino",
             MULTILINGUAL_RESPONSES_TEXT_TRANSFORM_LINO,
         ),

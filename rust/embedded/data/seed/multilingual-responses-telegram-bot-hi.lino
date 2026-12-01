@@ -1,0 +1,540 @@
+# Hindi wording of the Docker-first Telegram bot (issue #1677), one
+# row per intent of multilingual-responses-telegram-bot. The bot picks the
+# language of the message, falling back to the Telegram client language.
+multilingual_responses
+  response response_telegram_bot_help_hi
+    intent telegram_bot_help
+    language hi
+    text "**formal-ai कोडिंग सहायक**\n\nकोई प्रश्न पूछें, या मुझसे कोड लिखने और चलाने के लिए कहें। समूहों में मुझे मेंशन करें, मेरे संदेश का उत्तर दें या कमांड का उपयोग करें।\n\n**प्लेग्राउंड**\n• हर बातचीत का अपना फ़ोल्डर होता है; हर कमांड एक नए, संसाधन-सीमित और नेटवर्क-रहित कंटेनर में चलती है, जो केवल उसी फ़ोल्डर को देख सकता है।\n• `/run` के बाद कोड ब्लॉक या शेल कमांड देने पर वह तुरंत चलता है।\n• `/files` फ़ोल्डर की सूची दिखाता है, `/get <path>` फ़ाइल भेजता है, `/reset` फ़ोल्डर खाली करता है, `/forget` इस बातचीत के लिए सहेजा गया सब कुछ हटा देता है।\n• फ़ाइल भेजने पर वह `inbox/` में रखी जाती है; बनाई गई फ़ाइलें वापस पाने के लिए “the file” माँगें।\n\n**सेटिंग्स और अनुमतियाँ**\n• `/settings` इस बातचीत की सेटिंग्स दिखाता है, `/set <key> <value>` बातचीत की सेटिंग बदलता है, `/set global <key> <value>` वैश्विक सेटिंग बदलता है (स्वामी/एडमिन)।\n• `/admin add|remove <id>`, `/admins`, `/allow <id>`, `/disallow <id>` (स्वामी/एडमिन)।\n• `/terms` उपयोग की शर्तें और गोपनीयता सूचना दिखाता है; `/version` संस्करण दिखाता है।"
+  response response_telegram_bot_version_hi
+    intent telegram_bot_version
+    language hi
+    text "formal-ai {version}"
+  response response_telegram_bot_reset_done_hi
+    intent telegram_bot_reset_done
+    language hi
+    text "प्लेग्राउंड फ़ोल्डर फिर से खाली है और उसके कंटेनर हटा दिए गए हैं।"
+  response response_telegram_bot_reset_failed_hi
+    intent telegram_bot_reset_failed
+    language hi
+    text "प्लेग्राउंड रीसेट नहीं हो सका: {error}"
+  response response_telegram_bot_forget_done_hi
+    intent telegram_bot_forget_done
+    language hi
+    text "इस बातचीत के लिए सहेजा गया सब कुछ (प्लेग्राउंड, सेटिंग्स, गतिविधि) हटा दिया गया।"
+  response response_telegram_bot_forget_failed_hi
+    intent telegram_bot_forget_failed
+    language hi
+    text "बातचीत का फ़ोल्डर हटाया नहीं जा सका: {error}"
+  response response_telegram_bot_get_usage_hi
+    intent telegram_bot_get_usage
+    language hi
+    text "उपयोग: `/get <path>` (देखें `/files`)।"
+  response response_telegram_bot_trace_unavailable_hi
+    intent telegram_bot_trace_unavailable
+    language hi
+    text "ट्रेस formal-ai वेब ऐप से मिलते हैं; यह बॉट उन्हें नहीं रखता।"
+  response response_telegram_bot_unknown_command_hi
+    intent telegram_bot_unknown_command
+    language hi
+    text "अज्ञात कमांड `/{name}`। सूची के लिए /help भेजें।"
+  response response_telegram_bot_guest_handoff_welcome_hi
+    intent telegram_bot_guest_handoff_welcome
+    language hi
+    text "स्वागत है! यह निजी चैट उस अनुरोध को आगे बढ़ाती है जो आपने मेंशन के साथ शुरू किया था: अपना अगला संदेश यहाँ भेजें, मैं कोड चला सकता हूँ और फ़ाइलों का आदान-प्रदान कर सकता हूँ।\n\n{help}"
+  response response_telegram_bot_set_usage_hi
+    intent telegram_bot_set_usage
+    language hi
+    text "उपयोग: `/set [global] <key> <value>` (खाली मान बातचीत का ओवरराइड हटा देता है)। कुंजियों के लिए /settings भेजें।"
+  response response_telegram_bot_set_global_forbidden_hi
+    intent telegram_bot_set_global_forbidden
+    language hi
+    text "वैश्विक सेटिंग्स केवल स्वामी और एडमिन बदल सकते हैं।"
+  response response_telegram_bot_set_restart_only_hi
+    intent telegram_bot_set_restart_only
+    language hi
+    text "`{key}` को केवल वैश्विक फ़ाइल या एनवायरनमेंट में बदला जा सकता है, उसके बाद रीस्टार्ट करना होगा।"
+  response response_telegram_bot_not_changed_hi
+    intent telegram_bot_not_changed
+    language hi
+    text "बदला नहीं गया: {problem}"
+  response response_telegram_bot_set_global_write_failed_hi
+    intent telegram_bot_set_global_write_failed
+    language hi
+    text "बदला नहीं गया: वैश्विक फ़ाइल नहीं लिखी जा सकी: {error}"
+  response response_telegram_bot_set_global_done_hi
+    intent telegram_bot_set_global_done
+    language hi
+    text "वैश्विक `{key}` अब `{value}` है।"
+  response response_telegram_bot_set_pinned_globally_hi
+    intent telegram_bot_set_pinned_globally
+    language hi
+    text "`{key}` वैश्विक रूप से तय है। स्वामी या कोई एडमिन `/set global {key} <value>` का उपयोग कर सकता है।"
+  response response_telegram_bot_set_chat_forbidden_hi
+    intent telegram_bot_set_chat_forbidden
+    language hi
+    text "इस बातचीत की सेटिंग्स केवल चैट के एडमिन, स्वामी और एडमिन बदल सकते हैं।"
+  response response_telegram_bot_set_write_failed_hi
+    intent telegram_bot_set_write_failed
+    language hi
+    text "बदला नहीं गया: सेटिंग्स फ़ाइल नहीं लिखी जा सकी: {error}"
+  response response_telegram_bot_set_done_hi
+    intent telegram_bot_set_done
+    language hi
+    text "इस बातचीत में `{key}` अब `{value}` है।"
+  response response_telegram_bot_admin_forbidden_hi
+    intent telegram_bot_admin_forbidden
+    language hi
+    text "एडमिन अधिकार केवल स्वामी दे या हटा सकता है।"
+  response response_telegram_bot_admin_usage_hi
+    intent telegram_bot_admin_usage
+    language hi
+    text "उपयोग: `/admin add <user id>` या `/admin remove <user id>`।"
+  response response_telegram_bot_admin_added_hi
+    intent telegram_bot_admin_added
+    language hi
+    text "`{id}` अब एडमिन है।"
+  response response_telegram_bot_admin_removed_hi
+    intent telegram_bot_admin_removed
+    language hi
+    text "`{id}` अब एडमिन नहीं है।"
+  response response_telegram_bot_admin_from_settings_hi
+    intent telegram_bot_admin_from_settings
+    language hi
+    text "`{id}` `admin_ids` सेटिंग के ज़रिए एडमिन है; इसे हटाने के लिए वैश्विक कॉन्फ़िगरेशन बदलें।"
+  response response_telegram_bot_admin_not_admin_hi
+    intent telegram_bot_admin_not_admin
+    language hi
+    text "`{id}` एडमिन नहीं था।"
+  response response_telegram_bot_role_save_failed_hi
+    intent telegram_bot_role_save_failed
+    language hi
+    text "भूमिका का बदलाव सहेजा नहीं जा सका: {error}"
+  response response_telegram_bot_admins_forbidden_hi
+    intent telegram_bot_admins_forbidden
+    language hi
+    text "भूमिकाओं की सूची केवल स्वामी और एडमिन देख सकते हैं।"
+  response response_telegram_bot_roles_summary_hi
+    intent telegram_bot_roles_summary
+    language hi
+    text "स्वामी: {owner}\nएडमिन: {admins}\nअनुमति प्राप्त निजी उपयोगकर्ता: {allowed}"
+  response response_telegram_bot_allow_forbidden_hi
+    intent telegram_bot_allow_forbidden
+    language hi
+    text "निजी पहुँच की अनुमति केवल स्वामी और एडमिन दे सकते हैं।"
+  response response_telegram_bot_allow_usage_hi
+    intent telegram_bot_allow_usage
+    language hi
+    text "उपयोग: `/allow <user id>` या `/disallow <user id>`।"
+  response response_telegram_bot_allow_done_hi
+    intent telegram_bot_allow_done
+    language hi
+    text "`{id}` अब निजी चैट में बॉट का उपयोग कर सकता है।"
+  response response_telegram_bot_disallow_done_hi
+    intent telegram_bot_disallow_done
+    language hi
+    text "`{id}` अब निजी चैट में बॉट का उपयोग नहीं कर सकता।"
+  response response_telegram_bot_change_save_failed_hi
+    intent telegram_bot_change_save_failed
+    language hi
+    text "बदलाव सहेजा नहीं जा सका: {error}"
+  response response_telegram_bot_files_empty_hi
+    intent telegram_bot_files_empty
+    language hi
+    text "प्लेग्राउंड फ़ोल्डर खाली है।"
+  response response_telegram_bot_files_list_hi
+    intent telegram_bot_files_list
+    language hi
+    text "**प्लेग्राउंड फ़ाइलें**\n{files}"
+  response response_telegram_bot_files_more_hi
+    intent telegram_bot_files_more
+    language hi
+    text "\n…और {count} अन्य"
+  response response_telegram_bot_run_disabled_hi
+    intent telegram_bot_run_disabled
+    language hi
+    text "`{backend}` ने कोड चलाने से मना कर दिया: यहाँ यह अक्षम है (`execution.enabled false`)। कुछ नहीं चला।"
+  response response_telegram_bot_run_usage_hi
+    intent telegram_bot_run_usage
+    language hi
+    text "उपयोग: `/run` के बाद कोड ब्लॉक (python, js या sh) या शेल कमांड दें।"
+  response response_telegram_bot_run_unsupported_language_hi
+    intent telegram_bot_run_unsupported_language
+    language hi
+    text "`{tag}` ब्लॉक सीधे नहीं चलाए जा सकते; python, js या sh का उपयोग करें, या `/run rustc main.rs && ./main` जैसी शेल कमांड दें।"
+  response response_telegram_bot_guest_mode_off_hi
+    intent telegram_bot_guest_mode_off
+    language hi
+    text "telegram-bot: इस बॉट के लिए Guest Mode बंद है (getMe supports_guest_queries=false); जिन चैट में बॉट शामिल नहीं हुआ है, वहाँ के मेंशन डिलीवर नहीं होते। इसे BotFather में चालू करें। सदस्यता वाले तरीके पर लौट रहा हूँ।"
+  response response_telegram_bot_api_invalid_response_hi
+    intent telegram_bot_api_invalid_response
+    language hi
+    text "अमान्य Bot API प्रतिक्रिया: {error}"
+  response response_telegram_bot_api_curl_failed_hi
+    intent telegram_bot_api_curl_failed
+    language hi
+    text "curl {status} के साथ समाप्त हुआ: {stderr}"
+  response response_telegram_bot_inbound_disabled_hi
+    intent telegram_bot_inbound_disabled
+    language hi
+    text "`{name}` डाउनलोड नहीं हुई: आने वाले अटैचमेंट अक्षम हैं (`attachments.inbound false`)।"
+  response response_telegram_bot_inbound_type_refused_hi
+    intent telegram_bot_inbound_type_refused
+    language hi
+    text "`{name}` डाउनलोड नहीं हुई: प्रकार `{type}` `attachments.allowed_types` में नहीं है।"
+  response response_telegram_bot_inbound_too_large_hi
+    intent telegram_bot_inbound_too_large
+    language hi
+    text "`{name}` डाउनलोड नहीं हुई: {size} आने वाली फ़ाइलों की {limit} सीमा से अधिक है।"
+  response response_telegram_bot_outbound_disabled_hi
+    intent telegram_bot_outbound_disabled
+    language hi
+    text "`{name}` भेजी नहीं गई: बाहर जाने वाले अटैचमेंट अक्षम हैं (`attachments.outbound false`)।"
+  response response_telegram_bot_outbound_too_large_hi
+    intent telegram_bot_outbound_too_large
+    language hi
+    text "`{name}` भेजी नहीं गई: {size} उस सीमा {limit} से अधिक है जो Telegram बॉट के भेजे जाने वाले दस्तावेज़ों के लिए है। फ़ाइल अब भी प्लेग्राउंड में है।"
+  response response_telegram_bot_image_not_allowed_hi
+    intent telegram_bot_image_not_allowed
+    language hi
+    text "इमेज `{image}` `sandbox.allowed_images` में नहीं है"
+  response response_telegram_bot_docker_unreachable_hi
+    intent telegram_bot_docker_unreachable
+    language hi
+    text "Docker डेमन तक पहुँचा नहीं जा सकता: {reason}"
+  response response_telegram_bot_image_pull_failed_hi
+    intent telegram_bot_image_pull_failed
+    language hi
+    text "इमेज `{image}` पुल नहीं की जा सकी: {reason}"
+  response response_telegram_bot_snippet_write_failed_hi
+    intent telegram_bot_snippet_write_failed
+    language hi
+    text "स्निपेट प्लेग्राउंड में नहीं लिखा जा सका: {error}"
+  response response_telegram_bot_settings_line_malformed_hi
+    intent telegram_bot_settings_line_malformed
+    language hi
+    text "पंक्ति {line}: `key \"value\"` अपेक्षित था"
+  response response_telegram_bot_settings_line_unknown_key_hi
+    intent telegram_bot_settings_line_unknown_key
+    language hi
+    text "पंक्ति {line}: अज्ञात कुंजी `{key}`"
+  response response_telegram_bot_settings_pinned_ignored_hi
+    intent telegram_bot_settings_pinned_ignored
+    language hi
+    text "`{key}` वैश्विक रूप से तय है; बातचीत का मान अनदेखा किया गया"
+  response response_telegram_bot_settings_restrict_only_hi
+    intent telegram_bot_settings_restrict_only
+    language hi
+    text "`{key}` को बातचीत में केवल सीमित किया जा सकता है; मान अनदेखा किया गया"
+  response response_telegram_bot_settings_invalid_value_hi
+    intent telegram_bot_settings_invalid_value
+    language hi
+    text "`{key}`: अमान्य मान `{value}`"
+  response response_telegram_bot_settings_invalid_trigger_hi
+    intent telegram_bot_settings_invalid_trigger
+    language hi
+    text "`triggers`: अमान्य पैटर्न `{pattern}`: {error}"
+  response response_telegram_bot_settings_unknown_key_hi
+    intent telegram_bot_settings_unknown_key
+    language hi
+    text "अज्ञात कुंजी `{key}`"
+  response response_telegram_bot_output_truncated_hi
+    intent telegram_bot_output_truncated
+    language hi
+    text "\n…(आउटपुट छोटा किया गया; पूरा लॉग नहीं रखा जाता)"
+  response response_telegram_bot_no_output_hi
+    intent telegram_bot_no_output
+    language hi
+    text "(कोई आउटपुट नहीं)"
+  response response_telegram_bot_execution_refused_hi
+    intent telegram_bot_execution_refused
+    language hi
+    text "`{backend}` ने कोड चलाने से मना कर दिया: {reason}\n\nकुछ नहीं चला, इसलिए कोई आउटपुट नहीं है।"
+  response response_telegram_bot_timed_out_hi
+    intent telegram_bot_timed_out
+    language hi
+    text "{deadline_ms} ms बाद समय समाप्त हो गया"
+  response response_telegram_bot_path_outside_playground_hi
+    intent telegram_bot_path_outside_playground
+    language hi
+    text "प्लेग्राउंड के बाहर का पाथ `{path}` अस्वीकार किया गया"
+  response response_telegram_bot_no_run_command_hi
+    intent telegram_bot_no_run_command
+    language hi
+    text "`{language}` प्रोग्राम के लिए कोई रन कमांड नहीं है"
+  response response_telegram_bot_private_denied_hi
+    intent telegram_bot_private_denied
+    language hi
+    text "यह बॉट निजी संदेशों का उत्तर केवल अनुमति प्राप्त उपयोगकर्ताओं को देता है। स्वामी से /allow {id} चलाने के लिए कहें।"
+  response response_telegram_bot_became_owner_hi
+    intent telegram_bot_became_owner
+    language hi
+    text "अब आप इस बॉट के स्वामी हैं: आप इसे निजी तौर पर संदेश भेजने वाले पहले व्यक्ति थे और कोई स्वामी तय नहीं था। स्वामी को स्पष्ट रूप से तय करने के लिए FORMAL_AI_TELEGRAM_OWNER_ID सेट करें।"
+  response response_telegram_bot_declined_notice_hi
+    intent telegram_bot_declined_notice
+    language hi
+    text "आपने उपयोग की शर्तें अस्वीकार कर दी हैं, इसलिए यह बॉट आपके संदेश संसाधित नहीं करता। उन्हें देखने और स्वीकार करने के लिए /terms भेजें।"
+  response response_telegram_bot_conversation_unavailable_hi
+    intent telegram_bot_conversation_unavailable
+    language hi
+    text "बॉट के होस्ट पर बातचीत का फ़ोल्डर नहीं बनाया जा सका, इसलिए यह संदेश संसाधित नहीं हुआ।"
+  response response_telegram_bot_inbound_saved_hi
+    intent telegram_bot_inbound_saved
+    language hi
+    text "`{name}` को प्लेग्राउंड में `{path}` के रूप में सहेजा गया।"
+  response response_telegram_bot_execution_disabled_note_hi
+    intent telegram_bot_execution_disabled_note
+    language hi
+    text "\n\nचलाया नहीं गया: यहाँ कोड चलाना अक्षम है (`execution.enabled false`)। कुछ भी सत्यापित के रूप में रिपोर्ट नहीं किया गया।"
+  response response_telegram_bot_files_listed_hi
+    intent telegram_bot_files_listed
+    language hi
+    text "प्लेग्राउंड में फ़ाइलें: {files}। कोई फ़ाइल पाने के लिए `/get <path>` भेजें।"
+  response response_telegram_bot_files_more_produced_hi
+    intent telegram_bot_files_more_produced
+    language hi
+    text "{count} और फ़ाइलें बनाई गईं; `/files` और `/get <path>` का उपयोग करें।"
+  response response_telegram_bot_not_a_playground_file_hi
+    intent telegram_bot_not_a_playground_file
+    language hi
+    text "`{path}` इस बातचीत के प्लेग्राउंड की फ़ाइल नहीं है।"
+  response response_telegram_bot_send_failed_hi
+    intent telegram_bot_send_failed
+    language hi
+    text "`{path}` भेजी नहीं जा सकी: {error}"
+  response response_telegram_bot_fetch_failed_hi
+    intent telegram_bot_fetch_failed
+    language hi
+    text "`{name}` प्राप्त नहीं की जा सकी: {error}"
+  response response_telegram_bot_fetch_no_path_hi
+    intent telegram_bot_fetch_no_path
+    language hi
+    text "`{name}` प्राप्त नहीं की जा सकी: Telegram ने कोई फ़ाइल पाथ नहीं लौटाया।"
+  response response_telegram_bot_store_failed_hi
+    intent telegram_bot_store_failed
+    language hi
+    text "`{name}` सहेजी नहीं जा सकी: {error}"
+  response response_telegram_bot_download_failed_hi
+    intent telegram_bot_download_failed
+    language hi
+    text "`{name}` डाउनलोड नहीं की जा सकी: {error}"
+  response response_telegram_bot_terms_updated_hi
+    intent telegram_bot_terms_updated
+    language hi
+    text "ये शर्तें अपडेट की गई हैं; कृपया नया संस्करण देखें।"
+  response response_telegram_bot_accepted_toast_hi
+    intent telegram_bot_accepted_toast
+    language hi
+    text "स्वीकार किया गया"
+  response response_telegram_bot_accepted_notice_hi
+    intent telegram_bot_accepted_notice
+    language hi
+    text "धन्यवाद। शर्तें स्वीकार हो गई हैं और अब मैं आपके संदेशों का उत्तर दूँगा। समीक्षा करने या सहमति वापस लेने के लिए कभी भी /terms भेजें।"
+  response response_telegram_bot_declined_toast_hi
+    intent telegram_bot_declined_toast
+    language hi
+    text "अस्वीकार किया गया"
+  response response_telegram_bot_declined_reply_hi
+    intent telegram_bot_declined_reply
+    language hi
+    text "आपने शर्तें अस्वीकार कर दी हैं, इसलिए मैं आपके संदेश संसाधित नहीं करूँगा और आपके प्रश्न लॉग नहीं करूँगा। मन बदलने पर /terms भेजें।"
+  response response_telegram_bot_handoff_button_hi
+    intent telegram_bot_handoff_button
+    language hi
+    text "निजी चैट में जारी रखें"
+  response response_telegram_bot_guest_needs_consent_hi
+    intent telegram_bot_guest_needs_consent
+    language hi
+    text "उत्तर देने से पहले, कृपया मेरे साथ निजी चैट खोलें (नीचे दिया बटन) और उपयोग की शर्तें स्वीकार करें।"
+  response response_telegram_bot_guest_files_note_hi
+    intent telegram_bot_guest_files_note
+    language hi
+    text "\n\nप्लेग्राउंड में फ़ाइलें बनाई गईं; निजी चैट में जारी रखें और उन्हें पाने के लिए `/get <path>` का उपयोग करें।"
+  response response_telegram_bot_guest_conversation_unavailable_hi
+    intent telegram_bot_guest_conversation_unavailable
+    language hi
+    text "बॉट के होस्ट पर बातचीत का फ़ोल्डर नहीं बनाया जा सका, इसलिए यह अनुरोध संसाधित नहीं हुआ।"
+  response response_telegram_bot_inline_needs_consent_hi
+    intent telegram_bot_inline_needs_consent
+    language hi
+    text "पहले बॉट के साथ निजी चैट खोलें और उपयोग की शर्तें स्वीकार करें।"
+  response response_telegram_setting_state_dir_hi
+    intent telegram_setting_state_dir
+    language hi
+    text "भूमिकाओं, सहमति, बातचीत के फ़ोल्डरों और लॉग का रूट फ़ोल्डर।"
+  response response_telegram_setting_owner_id_hi
+    intent telegram_setting_owner_id
+    language hi
+    text "स्वामी का Telegram उपयोगकर्ता आईडी। खाली होने पर: `owner.bootstrap` चालू होने की स्थिति में निजी चैट का पहला उपयोगकर्ता स्वामी बन जाता है।"
+  response response_telegram_setting_owner_bootstrap_hi
+    intent telegram_setting_owner_bootstrap
+    language hi
+    text "कोई स्वामी तय न होने पर निजी चैट के पहले उपयोगकर्ता को स्वामित्व लेने दें।"
+  response response_telegram_setting_admin_ids_hi
+    intent telegram_setting_admin_ids
+    language hi
+    text "`/admin add` से दिए गए एडमिन के अलावा जोड़े जाने वाले, अल्पविराम से अलग एडमिन उपयोगकर्ता आईडी।"
+  response response_telegram_setting_access_private_hi
+    intent telegram_setting_access_private
+    language hi
+    text "`deny`: निजी उत्तर केवल स्वामी, एडमिन और `/allow` किए गए उपयोगकर्ताओं को मिलते हैं; `allow`: सभी को।"
+  response response_telegram_setting_access_deny_notice_hi
+    intent telegram_setting_access_deny_notice
+    language hi
+    text "अस्वीकृत निजी संदेश का उत्तर भेजने वाले की आईडी (`/allow` के लिए) सहित एक पंक्ति की सूचना से दें; बंद होने पर: चुप रहें।"
+  response response_telegram_setting_access_public_hi
+    intent telegram_setting_access_public
+    language hi
+    text "समूहों, सुपरग्रुप और चैनलों में उत्तर `allow` या `deny` करें।"
+  response response_telegram_setting_triggers_hi
+    intent telegram_setting_triggers
+    language hi
+    text "सार्वजनिक चैट में बॉट को संबोधित करने वाली अतिरिक्त रेगुलर एक्सप्रेशन (दोहराई जा सकती हैं; डिफ़ॉल्ट रूप से खाली)।"
+  response response_telegram_setting_guest_enabled_hi
+    intent telegram_setting_guest_enabled
+    language hi
+    text "`guest_message` अपडेट का उत्तर `answerGuestQuery` से दें।"
+  response response_telegram_setting_inline_enabled_hi
+    intent telegram_setting_inline_enabled
+    language hi
+    text "`inline_query` अपडेट का उत्तर एक आर्टिकल परिणाम से दें।"
+  response response_telegram_setting_agreement_enabled_hi
+    intent telegram_setting_agreement_enabled
+    language hi
+    text "कुछ भी संसाधित करने से पहले शर्तों/गोपनीयता की सहमति माँगें।"
+  response response_telegram_setting_agreement_version_hi
+    intent telegram_setting_agreement_version
+    language hi
+    text "सहमति का संस्करण; इसे बदलने पर सभी से दोबारा पूछा जाता है।"
+  response response_telegram_setting_agreement_file_hi
+    intent telegram_setting_agreement_file
+    language hi
+    text "कस्टम अनुबंध पाठ वाली वैकल्पिक फ़ाइल (`{operator}`, `{contact}`, `{retention_days}`, `{log_retention_days}` प्लेसहोल्डर)।"
+  response response_telegram_setting_agreement_operator_hi
+    intent telegram_setting_agreement_operator
+    language hi
+    text "अनुबंध टेम्पलेट में उपयोग होने वाला तटस्थ ऑपरेटर नाम।"
+  response response_telegram_setting_agreement_contact_hi
+    intent telegram_setting_agreement_contact
+    language hi
+    text "अनुबंध टेम्पलेट में उपयोग होने वाली वैकल्पिक संपर्क पंक्ति।"
+  response response_telegram_setting_execution_enabled_hi
+    intent telegram_setting_execution_enabled
+    language hi
+    text "प्रति-बातचीत सैंडबॉक्स में कोड चलाएँ।"
+  response response_telegram_setting_execution_auto_run_hi
+    intent telegram_setting_execution_auto_run
+    language hi
+    text "बनाए गए प्रोग्राम (और वे कोड स्निपेट जिन्हें उपयोगकर्ता चलाने को कहे) सैंडबॉक्स में चलाएँ और देखा गया आउटपुट जोड़ें; `/run` दोनों स्थितियों में काम करता है।"
+  response response_telegram_setting_sandbox_runner_hi
+    intent telegram_setting_sandbox_runner
+    language hi
+    text "`docker` (संसाधन-सीमित `docker run`), `start` (link-foundation/start `$ --isolated docker`) या `disabled`।"
+  response response_telegram_setting_sandbox_image_hi
+    intent telegram_setting_sandbox_image
+    language hi
+    text "हर कमांड-कंटेनर के लिए इमेज; `sandbox.allowed_images` में होनी चाहिए।"
+  response response_telegram_setting_sandbox_allowed_images_hi
+    intent telegram_setting_sandbox_allowed_images
+    language hi
+    text "अल्पविराम से अलग अनुमत इमेज की सूची।"
+  response response_telegram_setting_sandbox_network_hi
+    intent telegram_setting_sandbox_network
+    language hi
+    text "`none` (नेटवर्क नहीं) या `bridge`।"
+  response response_telegram_setting_sandbox_memory_hi
+    intent telegram_setting_sandbox_memory
+    language hi
+    text "`docker run --memory`।"
+  response response_telegram_setting_sandbox_cpus_hi
+    intent telegram_setting_sandbox_cpus
+    language hi
+    text "`docker run --cpus`।"
+  response response_telegram_setting_sandbox_pids_hi
+    intent telegram_setting_sandbox_pids
+    language hi
+    text "`docker run --pids-limit`।"
+  response response_telegram_setting_sandbox_timeout_seconds_hi
+    intent telegram_setting_sandbox_timeout_seconds
+    language hi
+    text "प्रति कमांड वास्तविक समय की सीमा।"
+  response response_telegram_setting_sandbox_pull_timeout_seconds_hi
+    intent telegram_setting_sandbox_pull_timeout_seconds
+    language hi
+    text "सैंडबॉक्स इमेज के पहले पुल की सीमा।"
+  response response_telegram_setting_sandbox_docker_hi
+    intent telegram_setting_sandbox_docker
+    language hi
+    text "Docker CLI प्रोग्राम।"
+  response response_telegram_setting_sandbox_start_hi
+    intent telegram_setting_sandbox_start
+    language hi
+    text "link-foundation/start CLI प्रोग्राम।"
+  response response_telegram_setting_workspace_idle_reset_hi
+    intent telegram_setting_workspace_idle_reset
+    language hi
+    text "`workspace.idle_reset_minutes` तक निष्क्रिय रहने पर बातचीत के एक्ज़ीक्यूशन कंटेनर हटा दें; प्लेग्राउंड फ़ोल्डर बना रहता है और अगली बारी उसी में जारी रहती है (`/reset` उसे खाली करता है)।"
+  response response_telegram_setting_workspace_idle_reset_minutes_hi
+    intent telegram_setting_workspace_idle_reset_minutes
+    language hi
+    text "प्लेग्राउंड रीसेट होने से पहले का निष्क्रिय समय।"
+  response response_telegram_setting_workspace_retention_days_hi
+    intent telegram_setting_workspace_retention_days
+    language hi
+    text "इतने दिन गतिविधि न होने पर बातचीत का फ़ोल्डर हटा दें (0 का अर्थ हमेशा रखना)।"
+  response response_telegram_setting_attachments_inbound_hi
+    intent telegram_setting_attachments_inbound
+    language hi
+    text "आने वाली फ़ाइलें प्लेग्राउंड में डाउनलोड करें।"
+  response response_telegram_setting_attachments_max_inbound_bytes_hi
+    intent telegram_setting_attachments_max_inbound_bytes
+    language hi
+    text "स्वीकार की जाने वाली सबसे बड़ी आने वाली फ़ाइल (Telegram `getFile` 20 MB की अनुमति देता है)।"
+  response response_telegram_setting_attachments_allowed_types_hi
+    intent telegram_setting_attachments_allowed_types
+    language hi
+    text "अल्पविराम से अलग अनुमत MIME सूची (`*` प्रत्यय वाइल्डकार्ड)।"
+  response response_telegram_setting_attachments_outbound_hi
+    intent telegram_setting_attachments_outbound
+    language hi
+    text "`/get <path>` को `sendDocument` से प्लेग्राउंड फ़ाइलें भेजने दें।"
+  response response_telegram_setting_attachments_max_outbound_bytes_hi
+    intent telegram_setting_attachments_max_outbound_bytes
+    language hi
+    text "वापस भेजी जाने वाली सबसे बड़ी फ़ाइल (Telegram `sendDocument` 50 MB की अनुमति देता है)।"
+  response response_telegram_setting_attachments_auto_send_produced_hi
+    intent telegram_setting_attachments_auto_send_produced
+    language hi
+    text "रन में बनी या बदली फ़ाइलें `/get` की प्रतीक्षा किए बिना भेजें।"
+  response response_telegram_setting_question_log_enabled_hi
+    intent telegram_setting_question_log_enabled
+    language hi
+    text "प्रश्न लॉग प्रविष्टियाँ दर्ज करें (`--silent` में भी बंद)।"
+  response response_telegram_setting_question_log_format_hi
+    intent telegram_setting_question_log_format
+    language hi
+    text "`jsonl` या `lino`।"
+  response response_telegram_setting_question_log_dir_hi
+    intent telegram_setting_question_log_dir
+    language hi
+    text "प्रश्न लॉग का फ़ोल्डर।"
+  response response_telegram_setting_question_log_retention_days_hi
+    intent telegram_setting_question_log_retention_days
+    language hi
+    text "इससे पुरानी दैनिक लॉग फ़ाइलें हटा दें (0 का अर्थ हमेशा रखना)।"
+  response response_telegram_setting_question_log_redact_hi
+    intent telegram_setting_question_log_redact
+    language hi
+    text "ई-मेल पते, फ़ोन नंबर, क्रेडेंशियल वाले URL और टोकन जैसी स्ट्रिंग छिपाएँ।"
+  response response_telegram_setting_render_parse_mode_hi
+    intent telegram_setting_render_parse_mode
+    language hi
+    text "`HTML` (रेंडर किया गया Markdown) या `plain`।"
+  response response_telegram_setting_thinking_animation_hi
+    intent telegram_setting_thinking_animation
+    language hi
+    text "उत्तर से पहले क्रमिक सोच के संपादन स्ट्रीम करें।"
+  response response_telegram_setting_thinking_max_edits_hi
+    intent telegram_setting_thinking_max_edits
+    language hi
+    text "बीच के सोच संपादनों की अधिकतम संख्या।"

@@ -40,13 +40,70 @@ pub use api::{ApiError, BotApi, CurlBotApi};
 
 use access::{BotIdentity, RoleStore};
 
-/// Render the bot's English template `telegram_bot_<name>` from the response
-/// seed (`data/seed/multilingual-responses-telegram-bot.lino`), filling each
-/// `{slot}` from `values`. User-facing wording lives in the seed, not in Rust
-/// (R379).
+thread_local! {
+    /// Language of the update being handled (a `crate::language` slug);
+    /// [`say`] and [`localized`] render in it. Set per update by
+    /// [`TelegramBot::handle_update`], English otherwise.
+    static REPLY_LANGUAGE: std::cell::RefCell<String> = std::cell::RefCell::new(String::from("en"));
+}
+
+/// The language the bot answers an update in: the language of its prose
+/// when it has any (a command such as `/help` has none), otherwise the
+/// sender's Telegram `language_code` when the seed knows it, otherwise
+/// English. The solver's own answer still follows the prompt.
+#[must_use]
+pub fn update_language(update: &Value) -> String {
+    let Some(payload) = update
+        .as_object()
+        .and_then(|object| object.values().find(|value| value.is_object()))
+    else {
+        return String::from("en");
+    };
+    let prose = ["text", "caption", "query"]
+        .iter()
+        .find_map(|field| payload.get(*field).and_then(Value::as_str))
+        .filter(|text| !text.trim_start().starts_with('/'))
+        .and_then(crate::language::detect_prose);
+    let client = payload
+        .pointer("/from/language_code")
+        .and_then(Value::as_str)
+        .and_then(|code| code.split(['-', '_']).next())
+        .map(str::to_ascii_lowercase)
+        .and_then(|code| crate::language::from_slug(&code));
+    prose
+        .or(client)
+        .map_or_else(|| String::from("en"), |language| language.slug().to_owned())
+}
+
+/// Run `body` with replies rendered in `language`, restoring the previous
+/// language afterwards.
+pub fn with_reply_language<T>(language: &str, body: impl FnOnce() -> T) -> T {
+    let previous = REPLY_LANGUAGE.with(|current| current.replace(language.to_owned()));
+    let result = body();
+    REPLY_LANGUAGE.with(|current| *current.borrow_mut() = previous);
+    result
+}
+
+/// Render the response `intent` in the current reply language, filling each
+/// `{slot}` from `values` in one pass. A language the seed has no row for
+/// falls back to the English template (and a missing intent to its id).
+#[must_use]
+pub fn localized(intent: &str, values: &[(&str, &str)]) -> String {
+    REPLY_LANGUAGE.with(|language| {
+        crate::seed::response_for(intent, &language.borrow()).map_or_else(
+            || crate::seed::report_text(intent, values),
+            |template| crate::seed::fill_template_once(&template, values),
+        )
+    })
+}
+
+/// Render the bot's template `telegram_bot_<name>` from the response seed
+/// (`data/seed/multilingual-responses-telegram-bot.lino`) in the current
+/// reply language, filling each `{slot}` from `values`. User-facing wording
+/// lives in the seed, not in Rust (R379).
 #[must_use]
 pub fn say(name: &str, values: &[(&str, &str)]) -> String {
-    crate::seed::report_text(&format!("telegram_bot_{name}"), values)
+    localized(&format!("telegram_bot_{name}"), values)
 }
 use agreement::ConsentStore;
 use settings::{BotSettings, RawSettings};
@@ -167,8 +224,14 @@ impl<A: BotApi> TelegramBot<A> {
         Ok(next)
     }
 
-    /// Handle one update of any supported kind.
+    /// Handle one update of any supported kind, replying in the update's
+    /// language ([`update_language`]).
     pub fn handle_update(&mut self, update: &Value) {
+        let language = update_language(update);
+        with_reply_language(&language, || self.dispatch_update(update));
+    }
+
+    fn dispatch_update(&mut self, update: &Value) {
         for kind in [
             "message",
             "edited_message",

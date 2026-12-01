@@ -31,10 +31,11 @@ impl KeySpec {
         format!("telegram_setting_{}", self.key.replace('.', "_"))
     }
 
-    /// The English description of the key, read from the response seed.
+    /// The description of the key in the current reply language, read from
+    /// the response seed.
     #[must_use]
     pub fn description(&self) -> String {
-        crate::seed::report_text(&self.description_intent(), &[])
+        super::localized(&self.description_intent(), &[])
     }
 }
 

@@ -33,18 +33,6 @@ impl ApiError {
             from_telegram: false,
         }
     }
-
-    /// Whether Telegram rejected the message formatting (HTML parse error).
-    #[must_use]
-    pub fn is_formatting_error(&self) -> bool {
-        let lower = self.description.to_ascii_lowercase();
-        self.from_telegram
-            && (lower.contains("can't parse entities")
-                || lower.contains("can't find end")
-                || lower.contains("unsupported start tag")
-                || lower.contains("unexpected end tag")
-                || lower.contains("entity"))
-    }
 }
 
 impl std::fmt::Display for ApiError {
