@@ -538,3 +538,23 @@ telegram_bot_setting_thinking_max_edits
   record_type "telegram_bot_setting_description"
   id "thinking.max_edits"
   en "Cap on intermediate thinking edits."
+telegram_bot_formatting_error_cant_parse_entities
+  record_type "telegram_bot_formatting_error_marker"
+  id "cant_parse_entities"
+  en "can't parse entities"
+telegram_bot_formatting_error_cant_find_end
+  record_type "telegram_bot_formatting_error_marker"
+  id "cant_find_end"
+  en "can't find end"
+telegram_bot_formatting_error_unsupported_start_tag
+  record_type "telegram_bot_formatting_error_marker"
+  id "unsupported_start_tag"
+  en "unsupported start tag"
+telegram_bot_formatting_error_unexpected_end_tag
+  record_type "telegram_bot_formatting_error_marker"
+  id "unexpected_end_tag"
+  en "unexpected end tag"
+telegram_bot_formatting_error_entity
+  record_type "telegram_bot_formatting_error_marker"
+  id "entity"
+  en "entity"

@@ -331,7 +331,7 @@ pub fn telegram_plain_from_html(html: &str) -> String {
             {
                 plain.push_str(&format!(" ({href})"));
             }
-        } else if tag == "a" || tag.starts_with("a ") {
+        } else if tag.split(' ').next() == Some("a") {
             let href = tag
                 .split_once("href=\"")
                 .and_then(|(_, after)| after.split_once('"'))

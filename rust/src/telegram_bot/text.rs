@@ -14,6 +14,8 @@ use crate::seed::{TELEGRAM_BOT_MESSAGES_LINO, fill_template_once, parse_lino};
 const RECORD_TEXT: &str = "telegram_bot_text";
 /// Record type of one settings-key description.
 const RECORD_SETTING: &str = "telegram_bot_setting_description";
+/// Record type of one lowercase fragment of a Telegram HTML parse error.
+const RECORD_FORMATTING_ERROR: &str = "telegram_bot_formatting_error_marker";
 
 fn table() -> &'static HashMap<(String, String), String> {
     static TABLE: OnceLock<HashMap<(String, String), String>> = OnceLock::new();
@@ -23,12 +25,14 @@ fn table() -> &'static HashMap<(String, String), String> {
             .iter()
             .filter_map(|record| {
                 let kind = record.find_child_value("record_type");
-                (kind == RECORD_TEXT || kind == RECORD_SETTING).then(|| {
-                    (
-                        (kind.to_owned(), record.find_child_value("id").to_owned()),
-                        record.find_child_value("en").to_owned(),
-                    )
-                })
+                [RECORD_TEXT, RECORD_SETTING, RECORD_FORMATTING_ERROR]
+                    .contains(&kind)
+                    .then(|| {
+                        (
+                            (kind.to_owned(), record.find_child_value("id").to_owned()),
+                            record.find_child_value("en").to_owned(),
+                        )
+                    })
             })
             .collect()
     })
@@ -63,4 +67,17 @@ pub fn fill(id: &str, values: &[(&str, &str)]) -> String {
 #[must_use]
 pub fn setting_description(key: &str) -> String {
     lookup(RECORD_SETTING, key).cloned().unwrap_or_default()
+}
+
+/// Lowercase fragments of the errors Telegram returns when it cannot parse a
+/// message's HTML, which trigger the plain-text resend.
+#[must_use]
+pub fn formatting_error_markers() -> Vec<String> {
+    let mut markers: Vec<String> = table()
+        .iter()
+        .filter(|((kind, _), _)| kind == RECORD_FORMATTING_ERROR)
+        .map(|(_, marker)| marker.clone())
+        .collect();
+    markers.sort();
+    markers
 }
