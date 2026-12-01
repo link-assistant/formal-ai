@@ -745,19 +745,11 @@ seed_registry
     bundle true
     lexicon response
     web true
-  seed multilingual-responses-telegram-bot-es
+  seed multilingual-responses-telegram-bot-notices
     bundle true
     lexicon response
     web true
-  seed multilingual-responses-telegram-bot-hi
-    bundle true
-    lexicon response
-    web true
-  seed multilingual-responses-telegram-bot-ru
-    bundle true
-    lexicon response
-    web true
-  seed multilingual-responses-telegram-bot-zh
+  seed multilingual-responses-telegram-bot-settings
     bundle true
     lexicon response
     web true

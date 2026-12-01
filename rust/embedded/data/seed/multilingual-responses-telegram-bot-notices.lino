@@ -1,0 +1,986 @@
+# The Docker-first Telegram bot (issue #1677): runtime notices: Bot API and sandbox failures, settings problems, execution results, attachments, the agreement and Guest Mode.
+# The bot renders these through `telegram_bot::say` and `KeySpec::description`
+# in the language of the message (falling back to the Telegram client
+# language, then English) instead of typing prose into Rust (R379). `{slot}`
+# names are filled in one pass.
+multilingual_responses
+  response response-telegram-bot-guest-mode-off-en
+    intent telegram_bot_guest_mode_off
+    language en
+    text "telegram-bot: Guest Mode is off for this bot (getMe supports_guest_queries=false); mentions in chats the bot has not joined are not delivered. Enable it in BotFather. Falling back to the membership flow."
+  response response-telegram-bot-guest-mode-off-ru
+    intent telegram_bot_guest_mode_off
+    language ru
+    text "telegram-bot: режим гостя (Guest Mode) отключён для этого бота (getMe supports_guest_queries=false); упоминания в чатах, в которые бот не добавлен, не доставляются. Включите его в BotFather. Переключаюсь на сценарий с членством."
+  response response-telegram-bot-guest-mode-off-hi
+    intent telegram_bot_guest_mode_off
+    language hi
+    text "telegram-bot: इस बॉट के लिए Guest Mode बंद है (getMe supports_guest_queries=false); जिन चैट में बॉट शामिल नहीं हुआ है, वहाँ के मेंशन डिलीवर नहीं होते। इसे BotFather में चालू करें। सदस्यता वाले तरीके पर लौट रहा हूँ।"
+  response response-telegram-bot-guest-mode-off-zh
+    intent telegram_bot_guest_mode_off
+    language zh
+    text "telegram-bot：此机器人未开启访客模式（getMe supports_guest_queries=false）；在机器人未加入的聊天中的@提及不会送达。请在 BotFather 中启用。已回退到成员流程。"
+  response response-telegram-bot-guest-mode-off-es
+    intent telegram_bot_guest_mode_off
+    language es
+    text "telegram-bot: el modo invitado está desactivado para este bot (getMe supports_guest_queries=false); las menciones en chats a los que el bot no se ha unido no se entregan. Actívalo en BotFather. Se usará el flujo de membresía."
+  response response-telegram-bot-api-invalid-response-en
+    intent telegram_bot_api_invalid_response
+    language en
+    text "invalid Bot API response: {error}"
+  response response-telegram-bot-api-invalid-response-ru
+    intent telegram_bot_api_invalid_response
+    language ru
+    text "некорректный ответ Bot API: {error}"
+  response response-telegram-bot-api-invalid-response-hi
+    intent telegram_bot_api_invalid_response
+    language hi
+    text "अमान्य Bot API प्रतिक्रिया: {error}"
+  response response-telegram-bot-api-invalid-response-zh
+    intent telegram_bot_api_invalid_response
+    language zh
+    text "Bot API 响应无效：{error}"
+  response response-telegram-bot-api-invalid-response-es
+    intent telegram_bot_api_invalid_response
+    language es
+    text "respuesta de la Bot API no válida: {error}"
+  response response-telegram-bot-api-curl-failed-en
+    intent telegram_bot_api_curl_failed
+    language en
+    text "curl exited with {status}: {stderr}"
+  response response-telegram-bot-api-curl-failed-ru
+    intent telegram_bot_api_curl_failed
+    language ru
+    text "curl завершился с кодом {status}: {stderr}"
+  response response-telegram-bot-api-curl-failed-hi
+    intent telegram_bot_api_curl_failed
+    language hi
+    text "curl {status} के साथ समाप्त हुआ: {stderr}"
+  response response-telegram-bot-api-curl-failed-zh
+    intent telegram_bot_api_curl_failed
+    language zh
+    text "curl 退出，状态 {status}：{stderr}"
+  response response-telegram-bot-api-curl-failed-es
+    intent telegram_bot_api_curl_failed
+    language es
+    text "curl terminó con {status}: {stderr}"
+  response response-telegram-bot-inbound-disabled-en
+    intent telegram_bot_inbound_disabled
+    language en
+    text "`{name}` was not downloaded: inbound attachments are disabled (`attachments.inbound false`)."
+  response response-telegram-bot-inbound-disabled-ru
+    intent telegram_bot_inbound_disabled
+    language ru
+    text "`{name}` не загружен: входящие вложения отключены (`attachments.inbound false`)."
+  response response-telegram-bot-inbound-disabled-hi
+    intent telegram_bot_inbound_disabled
+    language hi
+    text "`{name}` डाउनलोड नहीं हुई: आने वाले अटैचमेंट अक्षम हैं (`attachments.inbound false`)।"
+  response response-telegram-bot-inbound-disabled-zh
+    intent telegram_bot_inbound_disabled
+    language zh
+    text "未下载 `{name}`：已禁用接收附件（`attachments.inbound false`）。"
+  response response-telegram-bot-inbound-disabled-es
+    intent telegram_bot_inbound_disabled
+    language es
+    text "`{name}` no se descargó: los archivos adjuntos entrantes están desactivados (`attachments.inbound false`)."
+  response response-telegram-bot-inbound-type-refused-en
+    intent telegram_bot_inbound_type_refused
+    language en
+    text "`{name}` was not downloaded: type `{type}` is not in `attachments.allowed_types`."
+  response response-telegram-bot-inbound-type-refused-ru
+    intent telegram_bot_inbound_type_refused
+    language ru
+    text "`{name}` не загружен: тип `{type}` отсутствует в `attachments.allowed_types`."
+  response response-telegram-bot-inbound-type-refused-hi
+    intent telegram_bot_inbound_type_refused
+    language hi
+    text "`{name}` डाउनलोड नहीं हुई: प्रकार `{type}` `attachments.allowed_types` में नहीं है।"
+  response response-telegram-bot-inbound-type-refused-zh
+    intent telegram_bot_inbound_type_refused
+    language zh
+    text "未下载 `{name}`：类型 `{type}` 不在 `attachments.allowed_types` 中。"
+  response response-telegram-bot-inbound-type-refused-es
+    intent telegram_bot_inbound_type_refused
+    language es
+    text "`{name}` no se descargó: el tipo `{type}` no está en `attachments.allowed_types`."
+  response response-telegram-bot-inbound-too-large-en
+    intent telegram_bot_inbound_too_large
+    language en
+    text "`{name}` was not downloaded: {size} exceeds the {limit} inbound limit."
+  response response-telegram-bot-inbound-too-large-ru
+    intent telegram_bot_inbound_too_large
+    language ru
+    text "`{name}` не загружен: {size} превышает лимит входящих файлов {limit}."
+  response response-telegram-bot-inbound-too-large-hi
+    intent telegram_bot_inbound_too_large
+    language hi
+    text "`{name}` डाउनलोड नहीं हुई: {size} आने वाली फ़ाइलों की {limit} सीमा से अधिक है।"
+  response response-telegram-bot-inbound-too-large-zh
+    intent telegram_bot_inbound_too_large
+    language zh
+    text "未下载 `{name}`：{size} 超过接收上限 {limit}。"
+  response response-telegram-bot-inbound-too-large-es
+    intent telegram_bot_inbound_too_large
+    language es
+    text "`{name}` no se descargó: {size} supera el límite de entrada de {limit}."
+  response response-telegram-bot-outbound-disabled-en
+    intent telegram_bot_outbound_disabled
+    language en
+    text "`{name}` was not sent: outbound attachments are disabled (`attachments.outbound false`)."
+  response response-telegram-bot-outbound-disabled-ru
+    intent telegram_bot_outbound_disabled
+    language ru
+    text "`{name}` не отправлен: исходящие вложения отключены (`attachments.outbound false`)."
+  response response-telegram-bot-outbound-disabled-hi
+    intent telegram_bot_outbound_disabled
+    language hi
+    text "`{name}` भेजी नहीं गई: बाहर जाने वाले अटैचमेंट अक्षम हैं (`attachments.outbound false`)।"
+  response response-telegram-bot-outbound-disabled-zh
+    intent telegram_bot_outbound_disabled
+    language zh
+    text "未发送 `{name}`：已禁用发送附件（`attachments.outbound false`）。"
+  response response-telegram-bot-outbound-disabled-es
+    intent telegram_bot_outbound_disabled
+    language es
+    text "`{name}` no se envió: los archivos adjuntos salientes están desactivados (`attachments.outbound false`)."
+  response response-telegram-bot-outbound-too-large-en
+    intent telegram_bot_outbound_too_large
+    language en
+    text "`{name}` was not sent: {size} exceeds the {limit} limit for documents Telegram bots can send. The file is still in the playground."
+  response response-telegram-bot-outbound-too-large-ru
+    intent telegram_bot_outbound_too_large
+    language ru
+    text "`{name}` не отправлен: {size} превышает лимит {limit} для документов, которые могут отправлять боты Telegram. Файл по-прежнему находится в песочнице."
+  response response-telegram-bot-outbound-too-large-hi
+    intent telegram_bot_outbound_too_large
+    language hi
+    text "`{name}` भेजी नहीं गई: {size} उस सीमा {limit} से अधिक है जो Telegram बॉट के भेजे जाने वाले दस्तावेज़ों के लिए है। फ़ाइल अब भी प्लेग्राउंड में है।"
+  response response-telegram-bot-outbound-too-large-zh
+    intent telegram_bot_outbound_too_large
+    language zh
+    text "未发送 `{name}`：{size} 超过 Telegram 机器人可发送文档的上限 {limit}。文件仍保留在演练场中。"
+  response response-telegram-bot-outbound-too-large-es
+    intent telegram_bot_outbound_too_large
+    language es
+    text "`{name}` no se envió: {size} supera el límite de {limit} para los documentos que pueden enviar los bots de Telegram. El archivo sigue en el playground."
+  response response-telegram-bot-image-not-allowed-en
+    intent telegram_bot_image_not_allowed
+    language en
+    text "image `{image}` is not in `sandbox.allowed_images`"
+  response response-telegram-bot-image-not-allowed-ru
+    intent telegram_bot_image_not_allowed
+    language ru
+    text "образ `{image}` отсутствует в `sandbox.allowed_images`"
+  response response-telegram-bot-image-not-allowed-hi
+    intent telegram_bot_image_not_allowed
+    language hi
+    text "इमेज `{image}` `sandbox.allowed_images` में नहीं है"
+  response response-telegram-bot-image-not-allowed-zh
+    intent telegram_bot_image_not_allowed
+    language zh
+    text "镜像 `{image}` 不在 `sandbox.allowed_images` 中"
+  response response-telegram-bot-image-not-allowed-es
+    intent telegram_bot_image_not_allowed
+    language es
+    text "la imagen `{image}` no está en `sandbox.allowed_images`"
+  response response-telegram-bot-docker-unreachable-en
+    intent telegram_bot_docker_unreachable
+    language en
+    text "the Docker daemon is not reachable: {reason}"
+  response response-telegram-bot-docker-unreachable-ru
+    intent telegram_bot_docker_unreachable
+    language ru
+    text "демон Docker недоступен: {reason}"
+  response response-telegram-bot-docker-unreachable-hi
+    intent telegram_bot_docker_unreachable
+    language hi
+    text "Docker डेमन तक पहुँचा नहीं जा सकता: {reason}"
+  response response-telegram-bot-docker-unreachable-zh
+    intent telegram_bot_docker_unreachable
+    language zh
+    text "无法连接 Docker 守护进程：{reason}"
+  response response-telegram-bot-docker-unreachable-es
+    intent telegram_bot_docker_unreachable
+    language es
+    text "no se puede acceder al demonio de Docker: {reason}"
+  response response-telegram-bot-image-pull-failed-en
+    intent telegram_bot_image_pull_failed
+    language en
+    text "the image `{image}` could not be pulled: {reason}"
+  response response-telegram-bot-image-pull-failed-ru
+    intent telegram_bot_image_pull_failed
+    language ru
+    text "не удалось загрузить образ `{image}`: {reason}"
+  response response-telegram-bot-image-pull-failed-hi
+    intent telegram_bot_image_pull_failed
+    language hi
+    text "इमेज `{image}` पुल नहीं की जा सकी: {reason}"
+  response response-telegram-bot-image-pull-failed-zh
+    intent telegram_bot_image_pull_failed
+    language zh
+    text "无法拉取镜像 `{image}`：{reason}"
+  response response-telegram-bot-image-pull-failed-es
+    intent telegram_bot_image_pull_failed
+    language es
+    text "no se pudo descargar la imagen `{image}`: {reason}"
+  response response-telegram-bot-snippet-write-failed-en
+    intent telegram_bot_snippet_write_failed
+    language en
+    text "the snippet could not be written to the playground: {error}"
+  response response-telegram-bot-snippet-write-failed-ru
+    intent telegram_bot_snippet_write_failed
+    language ru
+    text "не удалось записать фрагмент в песочницу: {error}"
+  response response-telegram-bot-snippet-write-failed-hi
+    intent telegram_bot_snippet_write_failed
+    language hi
+    text "स्निपेट प्लेग्राउंड में नहीं लिखा जा सका: {error}"
+  response response-telegram-bot-snippet-write-failed-zh
+    intent telegram_bot_snippet_write_failed
+    language zh
+    text "无法将代码片段写入演练场：{error}"
+  response response-telegram-bot-snippet-write-failed-es
+    intent telegram_bot_snippet_write_failed
+    language es
+    text "no se pudo escribir el fragmento en el playground: {error}"
+  response response-telegram-bot-settings-line-malformed-en
+    intent telegram_bot_settings_line_malformed
+    language en
+    text "line {line}: expected `key \"value\"`"
+  response response-telegram-bot-settings-line-malformed-ru
+    intent telegram_bot_settings_line_malformed
+    language ru
+    text "строка {line}: ожидалось `key \"value\"`"
+  response response-telegram-bot-settings-line-malformed-hi
+    intent telegram_bot_settings_line_malformed
+    language hi
+    text "पंक्ति {line}: `key \"value\"` अपेक्षित था"
+  response response-telegram-bot-settings-line-malformed-zh
+    intent telegram_bot_settings_line_malformed
+    language zh
+    text "第 {line} 行：应为 `key \"value\"`"
+  response response-telegram-bot-settings-line-malformed-es
+    intent telegram_bot_settings_line_malformed
+    language es
+    text "línea {line}: se esperaba `key \"value\"`"
+  response response-telegram-bot-settings-line-unknown-key-en
+    intent telegram_bot_settings_line_unknown_key
+    language en
+    text "line {line}: unknown key `{key}`"
+  response response-telegram-bot-settings-line-unknown-key-ru
+    intent telegram_bot_settings_line_unknown_key
+    language ru
+    text "строка {line}: неизвестный ключ `{key}`"
+  response response-telegram-bot-settings-line-unknown-key-hi
+    intent telegram_bot_settings_line_unknown_key
+    language hi
+    text "पंक्ति {line}: अज्ञात कुंजी `{key}`"
+  response response-telegram-bot-settings-line-unknown-key-zh
+    intent telegram_bot_settings_line_unknown_key
+    language zh
+    text "第 {line} 行：未知键 `{key}`"
+  response response-telegram-bot-settings-line-unknown-key-es
+    intent telegram_bot_settings_line_unknown_key
+    language es
+    text "línea {line}: clave desconocida `{key}`"
+  response response-telegram-bot-settings-pinned-ignored-en
+    intent telegram_bot_settings_pinned_ignored
+    language en
+    text "`{key}` is pinned globally; the conversation value was ignored"
+  response response-telegram-bot-settings-pinned-ignored-ru
+    intent telegram_bot_settings_pinned_ignored
+    language ru
+    text "`{key}` закреплён глобально; значение диалога проигнорировано"
+  response response-telegram-bot-settings-pinned-ignored-hi
+    intent telegram_bot_settings_pinned_ignored
+    language hi
+    text "`{key}` वैश्विक रूप से तय है; बातचीत का मान अनदेखा किया गया"
+  response response-telegram-bot-settings-pinned-ignored-zh
+    intent telegram_bot_settings_pinned_ignored
+    language zh
+    text "`{key}` 已被全局固定；对话中的值已被忽略"
+  response response-telegram-bot-settings-pinned-ignored-es
+    intent telegram_bot_settings_pinned_ignored
+    language es
+    text "`{key}` está fijado globalmente; se ignoró el valor de la conversación"
+  response response-telegram-bot-settings-restrict-only-en
+    intent telegram_bot_settings_restrict_only
+    language en
+    text "`{key}` may only be restricted in a conversation; the value was ignored"
+  response response-telegram-bot-settings-restrict-only-ru
+    intent telegram_bot_settings_restrict_only
+    language ru
+    text "`{key}` можно только ужесточать в диалоге; значение проигнорировано"
+  response response-telegram-bot-settings-restrict-only-hi
+    intent telegram_bot_settings_restrict_only
+    language hi
+    text "`{key}` को बातचीत में केवल सीमित किया जा सकता है; मान अनदेखा किया गया"
+  response response-telegram-bot-settings-restrict-only-zh
+    intent telegram_bot_settings_restrict_only
+    language zh
+    text "`{key}` 在对话中只能收紧限制；该值已被忽略"
+  response response-telegram-bot-settings-restrict-only-es
+    intent telegram_bot_settings_restrict_only
+    language es
+    text "`{key}` solo se puede restringir en una conversación; se ignoró el valor"
+  response response-telegram-bot-settings-invalid-value-en
+    intent telegram_bot_settings_invalid_value
+    language en
+    text "`{key}`: invalid value `{value}`"
+  response response-telegram-bot-settings-invalid-value-ru
+    intent telegram_bot_settings_invalid_value
+    language ru
+    text "`{key}`: недопустимое значение `{value}`"
+  response response-telegram-bot-settings-invalid-value-hi
+    intent telegram_bot_settings_invalid_value
+    language hi
+    text "`{key}`: अमान्य मान `{value}`"
+  response response-telegram-bot-settings-invalid-value-zh
+    intent telegram_bot_settings_invalid_value
+    language zh
+    text "`{key}`：无效值 `{value}`"
+  response response-telegram-bot-settings-invalid-value-es
+    intent telegram_bot_settings_invalid_value
+    language es
+    text "`{key}`: valor no válido `{value}`"
+  response response-telegram-bot-settings-invalid-trigger-en
+    intent telegram_bot_settings_invalid_trigger
+    language en
+    text "`triggers`: invalid pattern `{pattern}`: {error}"
+  response response-telegram-bot-settings-invalid-trigger-ru
+    intent telegram_bot_settings_invalid_trigger
+    language ru
+    text "`triggers`: недопустимый шаблон `{pattern}`: {error}"
+  response response-telegram-bot-settings-invalid-trigger-hi
+    intent telegram_bot_settings_invalid_trigger
+    language hi
+    text "`triggers`: अमान्य पैटर्न `{pattern}`: {error}"
+  response response-telegram-bot-settings-invalid-trigger-zh
+    intent telegram_bot_settings_invalid_trigger
+    language zh
+    text "`triggers`：无效模式 `{pattern}`：{error}"
+  response response-telegram-bot-settings-invalid-trigger-es
+    intent telegram_bot_settings_invalid_trigger
+    language es
+    text "`triggers`: patrón no válido `{pattern}`: {error}"
+  response response-telegram-bot-settings-unknown-key-en
+    intent telegram_bot_settings_unknown_key
+    language en
+    text "unknown key `{key}`"
+  response response-telegram-bot-settings-unknown-key-ru
+    intent telegram_bot_settings_unknown_key
+    language ru
+    text "неизвестный ключ `{key}`"
+  response response-telegram-bot-settings-unknown-key-hi
+    intent telegram_bot_settings_unknown_key
+    language hi
+    text "अज्ञात कुंजी `{key}`"
+  response response-telegram-bot-settings-unknown-key-zh
+    intent telegram_bot_settings_unknown_key
+    language zh
+    text "未知键 `{key}`"
+  response response-telegram-bot-settings-unknown-key-es
+    intent telegram_bot_settings_unknown_key
+    language es
+    text "clave desconocida `{key}`"
+  response response-telegram-bot-output-truncated-en
+    intent telegram_bot_output_truncated
+    language en
+    text "\n…(output truncated; the full log is not kept)"
+  response response-telegram-bot-output-truncated-ru
+    intent telegram_bot_output_truncated
+    language ru
+    text "\n…(вывод усечён; полный журнал не сохраняется)"
+  response response-telegram-bot-output-truncated-hi
+    intent telegram_bot_output_truncated
+    language hi
+    text "\n…(आउटपुट छोटा किया गया; पूरा लॉग नहीं रखा जाता)"
+  response response-telegram-bot-output-truncated-zh
+    intent telegram_bot_output_truncated
+    language zh
+    text "\n…（输出已截断；不保留完整日志）"
+  response response-telegram-bot-output-truncated-es
+    intent telegram_bot_output_truncated
+    language es
+    text "\n…(salida truncada; el registro completo no se conserva)"
+  response response-telegram-bot-no-output-en
+    intent telegram_bot_no_output
+    language en
+    text "(no output)"
+  response response-telegram-bot-no-output-ru
+    intent telegram_bot_no_output
+    language ru
+    text "(нет вывода)"
+  response response-telegram-bot-no-output-hi
+    intent telegram_bot_no_output
+    language hi
+    text "(कोई आउटपुट नहीं)"
+  response response-telegram-bot-no-output-zh
+    intent telegram_bot_no_output
+    language zh
+    text "（无输出）"
+  response response-telegram-bot-no-output-es
+    intent telegram_bot_no_output
+    language es
+    text "(sin salida)"
+  response response-telegram-bot-execution-refused-en
+    intent telegram_bot_execution_refused
+    language en
+    text "Code execution was refused by `{backend}`: {reason}\n\nNothing ran, so no output is reported."
+  response response-telegram-bot-execution-refused-ru
+    intent telegram_bot_execution_refused
+    language ru
+    text "Запуск кода отклонён `{backend}`: {reason}\n\nНичего не запускалось, поэтому вывода нет."
+  response response-telegram-bot-execution-refused-hi
+    intent telegram_bot_execution_refused
+    language hi
+    text "`{backend}` ने कोड चलाने से मना कर दिया: {reason}\n\nकुछ नहीं चला, इसलिए कोई आउटपुट नहीं है।"
+  response response-telegram-bot-execution-refused-zh
+    intent telegram_bot_execution_refused
+    language zh
+    text "`{backend}` 拒绝了代码执行：{reason}\n\n未运行任何内容，因此没有输出可报告。"
+  response response-telegram-bot-execution-refused-es
+    intent telegram_bot_execution_refused
+    language es
+    text "`{backend}` rechazó la ejecución de código: {reason}\n\nNo se ejecutó nada, por lo que no se informa de ninguna salida."
+  response response-telegram-bot-timed-out-en
+    intent telegram_bot_timed_out
+    language en
+    text "timed out after {deadline_ms} ms"
+  response response-telegram-bot-timed-out-ru
+    intent telegram_bot_timed_out
+    language ru
+    text "превышено время ожидания: {deadline_ms} мс"
+  response response-telegram-bot-timed-out-hi
+    intent telegram_bot_timed_out
+    language hi
+    text "{deadline_ms} ms बाद समय समाप्त हो गया"
+  response response-telegram-bot-timed-out-zh
+    intent telegram_bot_timed_out
+    language zh
+    text "{deadline_ms} 毫秒后超时"
+  response response-telegram-bot-timed-out-es
+    intent telegram_bot_timed_out
+    language es
+    text "tiempo agotado tras {deadline_ms} ms"
+  response response-telegram-bot-path-outside-playground-en
+    intent telegram_bot_path_outside_playground
+    language en
+    text "refusing path `{path}` outside the playground"
+  response response-telegram-bot-path-outside-playground-ru
+    intent telegram_bot_path_outside_playground
+    language ru
+    text "путь `{path}` вне песочницы отклонён"
+  response response-telegram-bot-path-outside-playground-hi
+    intent telegram_bot_path_outside_playground
+    language hi
+    text "प्लेग्राउंड के बाहर का पाथ `{path}` अस्वीकार किया गया"
+  response response-telegram-bot-path-outside-playground-zh
+    intent telegram_bot_path_outside_playground
+    language zh
+    text "拒绝演练场之外的路径 `{path}`"
+  response response-telegram-bot-path-outside-playground-es
+    intent telegram_bot_path_outside_playground
+    language es
+    text "se rechaza la ruta `{path}` fuera del playground"
+  response response-telegram-bot-no-run-command-en
+    intent telegram_bot_no_run_command
+    language en
+    text "no run command for `{language}` programs"
+  response response-telegram-bot-no-run-command-ru
+    intent telegram_bot_no_run_command
+    language ru
+    text "нет команды запуска для программ на `{language}`"
+  response response-telegram-bot-no-run-command-hi
+    intent telegram_bot_no_run_command
+    language hi
+    text "`{language}` प्रोग्राम के लिए कोई रन कमांड नहीं है"
+  response response-telegram-bot-no-run-command-zh
+    intent telegram_bot_no_run_command
+    language zh
+    text "`{language}` 程序没有运行命令"
+  response response-telegram-bot-no-run-command-es
+    intent telegram_bot_no_run_command
+    language es
+    text "no hay comando de ejecución para programas en `{language}`"
+  response response-telegram-bot-private-denied-en
+    intent telegram_bot_private_denied
+    language en
+    text "This bot answers private messages only for allowed users. Ask the owner to run /allow {id}."
+  response response-telegram-bot-private-denied-ru
+    intent telegram_bot_private_denied
+    language ru
+    text "Этот бот отвечает на личные сообщения только разрешённым пользователям. Попросите владельца выполнить /allow {id}."
+  response response-telegram-bot-private-denied-hi
+    intent telegram_bot_private_denied
+    language hi
+    text "यह बॉट निजी संदेशों का उत्तर केवल अनुमति प्राप्त उपयोगकर्ताओं को देता है। स्वामी से /allow {id} चलाने के लिए कहें।"
+  response response-telegram-bot-private-denied-zh
+    intent telegram_bot_private_denied
+    language zh
+    text "此机器人仅对允许的用户回复私信。请让所有者运行 /allow {id}。"
+  response response-telegram-bot-private-denied-es
+    intent telegram_bot_private_denied
+    language es
+    text "Este bot solo responde a mensajes privados de usuarios permitidos. Pide al propietario que ejecute /allow {id}."
+  response response-telegram-bot-became-owner-en
+    intent telegram_bot_became_owner
+    language en
+    text "You are now the owner of this bot: you were the first person to message it privately and no owner was configured. Set FORMAL_AI_TELEGRAM_OWNER_ID to pin the owner explicitly."
+  response response-telegram-bot-became-owner-ru
+    intent telegram_bot_became_owner
+    language ru
+    text "Теперь вы владелец этого бота: вы первым написали ему в личные сообщения, а владелец не был настроен. Задайте FORMAL_AI_TELEGRAM_OWNER_ID, чтобы закрепить владельца явно."
+  response response-telegram-bot-became-owner-hi
+    intent telegram_bot_became_owner
+    language hi
+    text "अब आप इस बॉट के स्वामी हैं: आप इसे निजी तौर पर संदेश भेजने वाले पहले व्यक्ति थे और कोई स्वामी तय नहीं था। स्वामी को स्पष्ट रूप से तय करने के लिए FORMAL_AI_TELEGRAM_OWNER_ID सेट करें।"
+  response response-telegram-bot-became-owner-zh
+    intent telegram_bot_became_owner
+    language zh
+    text "您现在是此机器人的所有者：您是第一个私信它的人，且未配置所有者。请设置 FORMAL_AI_TELEGRAM_OWNER_ID 以明确指定所有者。"
+  response response-telegram-bot-became-owner-es
+    intent telegram_bot_became_owner
+    language es
+    text "Ahora eres el propietario de este bot: fuiste la primera persona que le escribió en privado y no había ningún propietario configurado. Define FORMAL_AI_TELEGRAM_OWNER_ID para fijar el propietario de forma explícita."
+  response response-telegram-bot-declined-notice-en
+    intent telegram_bot_declined_notice
+    language en
+    text "You declined the terms of use, so this bot does not process your messages. Send /terms to review and accept them."
+  response response-telegram-bot-declined-notice-ru
+    intent telegram_bot_declined_notice
+    language ru
+    text "Вы отклонили условия использования, поэтому бот не обрабатывает ваши сообщения. Отправьте /terms, чтобы просмотреть и принять их."
+  response response-telegram-bot-declined-notice-hi
+    intent telegram_bot_declined_notice
+    language hi
+    text "आपने उपयोग की शर्तें अस्वीकार कर दी हैं, इसलिए यह बॉट आपके संदेश संसाधित नहीं करता। उन्हें देखने और स्वीकार करने के लिए /terms भेजें।"
+  response response-telegram-bot-declined-notice-zh
+    intent telegram_bot_declined_notice
+    language zh
+    text "您已拒绝使用条款，因此此机器人不会处理您的消息。发送 /terms 可查看并接受条款。"
+  response response-telegram-bot-declined-notice-es
+    intent telegram_bot_declined_notice
+    language es
+    text "Rechazaste las condiciones de uso, así que este bot no procesa tus mensajes. Envía /terms para revisarlas y aceptarlas."
+  response response-telegram-bot-conversation-unavailable-en
+    intent telegram_bot_conversation_unavailable
+    language en
+    text "The conversation folder could not be created on the bot's host, so this message was not processed."
+  response response-telegram-bot-conversation-unavailable-ru
+    intent telegram_bot_conversation_unavailable
+    language ru
+    text "Не удалось создать папку диалога на хосте бота, поэтому сообщение не было обработано."
+  response response-telegram-bot-conversation-unavailable-hi
+    intent telegram_bot_conversation_unavailable
+    language hi
+    text "बॉट के होस्ट पर बातचीत का फ़ोल्डर नहीं बनाया जा सका, इसलिए यह संदेश संसाधित नहीं हुआ।"
+  response response-telegram-bot-conversation-unavailable-zh
+    intent telegram_bot_conversation_unavailable
+    language zh
+    text "无法在机器人主机上创建对话文件夹，因此此消息未被处理。"
+  response response-telegram-bot-conversation-unavailable-es
+    intent telegram_bot_conversation_unavailable
+    language es
+    text "No se pudo crear la carpeta de la conversación en el host del bot, así que este mensaje no se procesó."
+  response response-telegram-bot-inbound-saved-en
+    intent telegram_bot_inbound_saved
+    language en
+    text "Saved `{name}` to the playground as `{path}`."
+  response response-telegram-bot-inbound-saved-ru
+    intent telegram_bot_inbound_saved
+    language ru
+    text "Файл `{name}` сохранён в песочнице как `{path}`."
+  response response-telegram-bot-inbound-saved-hi
+    intent telegram_bot_inbound_saved
+    language hi
+    text "`{name}` को प्लेग्राउंड में `{path}` के रूप में सहेजा गया।"
+  response response-telegram-bot-inbound-saved-zh
+    intent telegram_bot_inbound_saved
+    language zh
+    text "已将 `{name}` 保存到演练场，路径为 `{path}`。"
+  response response-telegram-bot-inbound-saved-es
+    intent telegram_bot_inbound_saved
+    language es
+    text "`{name}` se guardó en el playground como `{path}`."
+  response response-telegram-bot-execution-disabled-note-en
+    intent telegram_bot_execution_disabled_note
+    language en
+    text "\n\nNot executed: code execution is disabled here (`execution.enabled false`). Nothing is reported as verified."
+  response response-telegram-bot-execution-disabled-note-ru
+    intent telegram_bot_execution_disabled_note
+    language ru
+    text "\n\nНе выполнено: запуск кода здесь отключён (`execution.enabled false`). Ничто не считается проверенным."
+  response response-telegram-bot-execution-disabled-note-hi
+    intent telegram_bot_execution_disabled_note
+    language hi
+    text "\n\nचलाया नहीं गया: यहाँ कोड चलाना अक्षम है (`execution.enabled false`)। कुछ भी सत्यापित के रूप में रिपोर्ट नहीं किया गया।"
+  response response-telegram-bot-execution-disabled-note-zh
+    intent telegram_bot_execution_disabled_note
+    language zh
+    text "\n\n未执行：此处已禁用代码执行（`execution.enabled false`）。没有任何内容被报告为已验证。"
+  response response-telegram-bot-execution-disabled-note-es
+    intent telegram_bot_execution_disabled_note
+    language es
+    text "\n\nNo se ejecutó: la ejecución de código está desactivada aquí (`execution.enabled false`). Nada se da por verificado."
+  response response-telegram-bot-files-listed-en
+    intent telegram_bot_files_listed
+    language en
+    text "Files in the playground: {files}. Send `/get <path>` to receive one."
+  response response-telegram-bot-files-listed-ru
+    intent telegram_bot_files_listed
+    language ru
+    text "Файлы в песочнице: {files}. Отправьте `/get <path>`, чтобы получить нужный."
+  response response-telegram-bot-files-listed-hi
+    intent telegram_bot_files_listed
+    language hi
+    text "प्लेग्राउंड में फ़ाइलें: {files}। कोई फ़ाइल पाने के लिए `/get <path>` भेजें।"
+  response response-telegram-bot-files-listed-zh
+    intent telegram_bot_files_listed
+    language zh
+    text "演练场中的文件：{files}。发送 `/get <path>` 即可接收。"
+  response response-telegram-bot-files-listed-es
+    intent telegram_bot_files_listed
+    language es
+    text "Archivos del playground: {files}. Envía `/get <path>` para recibir uno."
+  response response-telegram-bot-files-more-produced-en
+    intent telegram_bot_files_more_produced
+    language en
+    text "{count} more files were produced; use `/files` and `/get <path>`."
+  response response-telegram-bot-files-more-produced-ru
+    intent telegram_bot_files_more_produced
+    language ru
+    text "Создано ещё файлов: {count}; используйте `/files` и `/get <path>`."
+  response response-telegram-bot-files-more-produced-hi
+    intent telegram_bot_files_more_produced
+    language hi
+    text "{count} और फ़ाइलें बनाई गईं; `/files` और `/get <path>` का उपयोग करें।"
+  response response-telegram-bot-files-more-produced-zh
+    intent telegram_bot_files_more_produced
+    language zh
+    text "另外生成了 {count} 个文件；请使用 `/files` 和 `/get <path>`。"
+  response response-telegram-bot-files-more-produced-es
+    intent telegram_bot_files_more_produced
+    language es
+    text "Se generaron {count} archivos más; usa `/files` y `/get <path>`."
+  response response-telegram-bot-not-a-playground-file-en
+    intent telegram_bot_not_a_playground_file
+    language en
+    text "`{path}` is not a file in this conversation's playground."
+  response response-telegram-bot-not-a-playground-file-ru
+    intent telegram_bot_not_a_playground_file
+    language ru
+    text "`{path}` не является файлом в песочнице этого диалога."
+  response response-telegram-bot-not-a-playground-file-hi
+    intent telegram_bot_not_a_playground_file
+    language hi
+    text "`{path}` इस बातचीत के प्लेग्राउंड की फ़ाइल नहीं है।"
+  response response-telegram-bot-not-a-playground-file-zh
+    intent telegram_bot_not_a_playground_file
+    language zh
+    text "`{path}` 不是此对话演练场中的文件。"
+  response response-telegram-bot-not-a-playground-file-es
+    intent telegram_bot_not_a_playground_file
+    language es
+    text "`{path}` no es un archivo del playground de esta conversación."
+  response response-telegram-bot-send-failed-en
+    intent telegram_bot_send_failed
+    language en
+    text "`{path}` could not be sent: {error}"
+  response response-telegram-bot-send-failed-ru
+    intent telegram_bot_send_failed
+    language ru
+    text "Не удалось отправить `{path}`: {error}"
+  response response-telegram-bot-send-failed-hi
+    intent telegram_bot_send_failed
+    language hi
+    text "`{path}` भेजी नहीं जा सकी: {error}"
+  response response-telegram-bot-send-failed-zh
+    intent telegram_bot_send_failed
+    language zh
+    text "无法发送 `{path}`：{error}"
+  response response-telegram-bot-send-failed-es
+    intent telegram_bot_send_failed
+    language es
+    text "No se pudo enviar `{path}`: {error}"
+  response response-telegram-bot-fetch-failed-en
+    intent telegram_bot_fetch_failed
+    language en
+    text "`{name}` could not be fetched: {error}"
+  response response-telegram-bot-fetch-failed-ru
+    intent telegram_bot_fetch_failed
+    language ru
+    text "Не удалось получить `{name}`: {error}"
+  response response-telegram-bot-fetch-failed-hi
+    intent telegram_bot_fetch_failed
+    language hi
+    text "`{name}` प्राप्त नहीं की जा सकी: {error}"
+  response response-telegram-bot-fetch-failed-zh
+    intent telegram_bot_fetch_failed
+    language zh
+    text "无法获取 `{name}`：{error}"
+  response response-telegram-bot-fetch-failed-es
+    intent telegram_bot_fetch_failed
+    language es
+    text "No se pudo obtener `{name}`: {error}"
+  response response-telegram-bot-fetch-no-path-en
+    intent telegram_bot_fetch_no_path
+    language en
+    text "`{name}` could not be fetched: Telegram returned no file path."
+  response response-telegram-bot-fetch-no-path-ru
+    intent telegram_bot_fetch_no_path
+    language ru
+    text "Не удалось получить `{name}`: Telegram не вернул путь к файлу."
+  response response-telegram-bot-fetch-no-path-hi
+    intent telegram_bot_fetch_no_path
+    language hi
+    text "`{name}` प्राप्त नहीं की जा सकी: Telegram ने कोई फ़ाइल पाथ नहीं लौटाया।"
+  response response-telegram-bot-fetch-no-path-zh
+    intent telegram_bot_fetch_no_path
+    language zh
+    text "无法获取 `{name}`：Telegram 未返回文件路径。"
+  response response-telegram-bot-fetch-no-path-es
+    intent telegram_bot_fetch_no_path
+    language es
+    text "No se pudo obtener `{name}`: Telegram no devolvió ninguna ruta de archivo."
+  response response-telegram-bot-store-failed-en
+    intent telegram_bot_store_failed
+    language en
+    text "`{name}` could not be stored: {error}"
+  response response-telegram-bot-store-failed-ru
+    intent telegram_bot_store_failed
+    language ru
+    text "Не удалось сохранить `{name}`: {error}"
+  response response-telegram-bot-store-failed-hi
+    intent telegram_bot_store_failed
+    language hi
+    text "`{name}` सहेजी नहीं जा सकी: {error}"
+  response response-telegram-bot-store-failed-zh
+    intent telegram_bot_store_failed
+    language zh
+    text "无法存储 `{name}`：{error}"
+  response response-telegram-bot-store-failed-es
+    intent telegram_bot_store_failed
+    language es
+    text "No se pudo almacenar `{name}`: {error}"
+  response response-telegram-bot-download-failed-en
+    intent telegram_bot_download_failed
+    language en
+    text "`{name}` could not be downloaded: {error}"
+  response response-telegram-bot-download-failed-ru
+    intent telegram_bot_download_failed
+    language ru
+    text "Не удалось загрузить `{name}`: {error}"
+  response response-telegram-bot-download-failed-hi
+    intent telegram_bot_download_failed
+    language hi
+    text "`{name}` डाउनलोड नहीं की जा सकी: {error}"
+  response response-telegram-bot-download-failed-zh
+    intent telegram_bot_download_failed
+    language zh
+    text "无法下载 `{name}`：{error}"
+  response response-telegram-bot-download-failed-es
+    intent telegram_bot_download_failed
+    language es
+    text "No se pudo descargar `{name}`: {error}"
+  response response-telegram-bot-terms-updated-en
+    intent telegram_bot_terms_updated
+    language en
+    text "These terms were updated; please review the new version."
+  response response-telegram-bot-terms-updated-ru
+    intent telegram_bot_terms_updated
+    language ru
+    text "Условия обновлены; пожалуйста, ознакомьтесь с новой версией."
+  response response-telegram-bot-terms-updated-hi
+    intent telegram_bot_terms_updated
+    language hi
+    text "ये शर्तें अपडेट की गई हैं; कृपया नया संस्करण देखें।"
+  response response-telegram-bot-terms-updated-zh
+    intent telegram_bot_terms_updated
+    language zh
+    text "这些条款已更新；请查看新版本。"
+  response response-telegram-bot-terms-updated-es
+    intent telegram_bot_terms_updated
+    language es
+    text "Estas condiciones se actualizaron; revisa la nueva versión."
+  response response-telegram-bot-accepted-toast-en
+    intent telegram_bot_accepted_toast
+    language en
+    text "Accepted"
+  response response-telegram-bot-accepted-toast-ru
+    intent telegram_bot_accepted_toast
+    language ru
+    text "Принято"
+  response response-telegram-bot-accepted-toast-hi
+    intent telegram_bot_accepted_toast
+    language hi
+    text "स्वीकार किया गया"
+  response response-telegram-bot-accepted-toast-zh
+    intent telegram_bot_accepted_toast
+    language zh
+    text "已接受"
+  response response-telegram-bot-accepted-toast-es
+    intent telegram_bot_accepted_toast
+    language es
+    text "Aceptado"
+  response response-telegram-bot-accepted-notice-en
+    intent telegram_bot_accepted_notice
+    language en
+    text "Thank you. The terms are accepted and I will now answer your messages. Send /terms to review or withdraw consent at any time."
+  response response-telegram-bot-accepted-notice-ru
+    intent telegram_bot_accepted_notice
+    language ru
+    text "Спасибо. Условия приняты, и теперь я буду отвечать на ваши сообщения. Отправьте /terms, чтобы просмотреть условия или отозвать согласие в любой момент."
+  response response-telegram-bot-accepted-notice-hi
+    intent telegram_bot_accepted_notice
+    language hi
+    text "धन्यवाद। शर्तें स्वीकार हो गई हैं और अब मैं आपके संदेशों का उत्तर दूँगा। समीक्षा करने या सहमति वापस लेने के लिए कभी भी /terms भेजें।"
+  response response-telegram-bot-accepted-notice-zh
+    intent telegram_bot_accepted_notice
+    language zh
+    text "谢谢。条款已接受，我现在会回复您的消息。发送 /terms 可随时查看或撤回同意。"
+  response response-telegram-bot-accepted-notice-es
+    intent telegram_bot_accepted_notice
+    language es
+    text "Gracias. Las condiciones están aceptadas y ahora responderé a tus mensajes. Envía /terms para revisarlas o retirar tu consentimiento en cualquier momento."
+  response response-telegram-bot-declined-toast-en
+    intent telegram_bot_declined_toast
+    language en
+    text "Declined"
+  response response-telegram-bot-declined-toast-ru
+    intent telegram_bot_declined_toast
+    language ru
+    text "Отклонено"
+  response response-telegram-bot-declined-toast-hi
+    intent telegram_bot_declined_toast
+    language hi
+    text "अस्वीकार किया गया"
+  response response-telegram-bot-declined-toast-zh
+    intent telegram_bot_declined_toast
+    language zh
+    text "已拒绝"
+  response response-telegram-bot-declined-toast-es
+    intent telegram_bot_declined_toast
+    language es
+    text "Rechazado"
+  response response-telegram-bot-declined-reply-en
+    intent telegram_bot_declined_reply
+    language en
+    text "You declined the terms, so I will not process your messages or log your questions. Send /terms if you change your mind."
+  response response-telegram-bot-declined-reply-ru
+    intent telegram_bot_declined_reply
+    language ru
+    text "Вы отклонили условия, поэтому я не буду обрабатывать ваши сообщения и записывать ваши вопросы. Отправьте /terms, если передумаете."
+  response response-telegram-bot-declined-reply-hi
+    intent telegram_bot_declined_reply
+    language hi
+    text "आपने शर्तें अस्वीकार कर दी हैं, इसलिए मैं आपके संदेश संसाधित नहीं करूँगा और आपके प्रश्न लॉग नहीं करूँगा। मन बदलने पर /terms भेजें।"
+  response response-telegram-bot-declined-reply-zh
+    intent telegram_bot_declined_reply
+    language zh
+    text "您已拒绝条款，因此我不会处理您的消息，也不会记录您的问题。如改变主意，请发送 /terms。"
+  response response-telegram-bot-declined-reply-es
+    intent telegram_bot_declined_reply
+    language es
+    text "Rechazaste las condiciones, así que no procesaré tus mensajes ni registraré tus preguntas. Envía /terms si cambias de opinión."
+  response response-telegram-bot-handoff-button-en
+    intent telegram_bot_handoff_button
+    language en
+    text "Continue in private chat"
+  response response-telegram-bot-handoff-button-ru
+    intent telegram_bot_handoff_button
+    language ru
+    text "Продолжить в личном чате"
+  response response-telegram-bot-handoff-button-hi
+    intent telegram_bot_handoff_button
+    language hi
+    text "निजी चैट में जारी रखें"
+  response response-telegram-bot-handoff-button-zh
+    intent telegram_bot_handoff_button
+    language zh
+    text "在私聊中继续"
+  response response-telegram-bot-handoff-button-es
+    intent telegram_bot_handoff_button
+    language es
+    text "Continuar en el chat privado"
+  response response-telegram-bot-guest-needs-consent-en
+    intent telegram_bot_guest_needs_consent
+    language en
+    text "Before I can answer, please open a private chat with me (button below) and accept the terms of use."
+  response response-telegram-bot-guest-needs-consent-ru
+    intent telegram_bot_guest_needs_consent
+    language ru
+    text "Чтобы я мог ответить, откройте личный чат со мной (кнопка ниже) и примите условия использования."
+  response response-telegram-bot-guest-needs-consent-hi
+    intent telegram_bot_guest_needs_consent
+    language hi
+    text "उत्तर देने से पहले, कृपया मेरे साथ निजी चैट खोलें (नीचे दिया बटन) और उपयोग की शर्तें स्वीकार करें।"
+  response response-telegram-bot-guest-needs-consent-zh
+    intent telegram_bot_guest_needs_consent
+    language zh
+    text "在我回答之前，请与我开启私聊（下方按钮）并接受使用条款。"
+  response response-telegram-bot-guest-needs-consent-es
+    intent telegram_bot_guest_needs_consent
+    language es
+    text "Antes de poder responder, abre un chat privado conmigo (botón de abajo) y acepta las condiciones de uso."
+  response response-telegram-bot-guest-files-note-en
+    intent telegram_bot_guest_files_note
+    language en
+    text "\n\nFiles were produced in the playground; continue in a private chat and use `/get <path>` to receive them."
+  response response-telegram-bot-guest-files-note-ru
+    intent telegram_bot_guest_files_note
+    language ru
+    text "\n\nФайлы созданы в песочнице; продолжите в личном чате и используйте `/get <path>`, чтобы получить их."
+  response response-telegram-bot-guest-files-note-hi
+    intent telegram_bot_guest_files_note
+    language hi
+    text "\n\nप्लेग्राउंड में फ़ाइलें बनाई गईं; निजी चैट में जारी रखें और उन्हें पाने के लिए `/get <path>` का उपयोग करें।"
+  response response-telegram-bot-guest-files-note-zh
+    intent telegram_bot_guest_files_note
+    language zh
+    text "\n\n演练场中已生成文件；请在私聊中继续，并使用 `/get <path>` 接收。"
+  response response-telegram-bot-guest-files-note-es
+    intent telegram_bot_guest_files_note
+    language es
+    text "\n\nSe generaron archivos en el playground; continúa en un chat privado y usa `/get <path>` para recibirlos."
+  response response-telegram-bot-guest-conversation-unavailable-en
+    intent telegram_bot_guest_conversation_unavailable
+    language en
+    text "The conversation folder could not be created on the bot's host, so this request was not processed."
+  response response-telegram-bot-guest-conversation-unavailable-ru
+    intent telegram_bot_guest_conversation_unavailable
+    language ru
+    text "Не удалось создать папку диалога на хосте бота, поэтому запрос не был обработан."
+  response response-telegram-bot-guest-conversation-unavailable-hi
+    intent telegram_bot_guest_conversation_unavailable
+    language hi
+    text "बॉट के होस्ट पर बातचीत का फ़ोल्डर नहीं बनाया जा सका, इसलिए यह अनुरोध संसाधित नहीं हुआ।"
+  response response-telegram-bot-guest-conversation-unavailable-zh
+    intent telegram_bot_guest_conversation_unavailable
+    language zh
+    text "无法在机器人主机上创建对话文件夹，因此此请求未被处理。"
+  response response-telegram-bot-guest-conversation-unavailable-es
+    intent telegram_bot_guest_conversation_unavailable
+    language es
+    text "No se pudo crear la carpeta de la conversación en el host del bot, así que esta solicitud no se procesó."
+  response response-telegram-bot-inline-needs-consent-en
+    intent telegram_bot_inline_needs_consent
+    language en
+    text "Open a private chat with the bot and accept the terms of use first."
+  response response-telegram-bot-inline-needs-consent-ru
+    intent telegram_bot_inline_needs_consent
+    language ru
+    text "Сначала откройте личный чат с ботом и примите условия использования."
+  response response-telegram-bot-inline-needs-consent-hi
+    intent telegram_bot_inline_needs_consent
+    language hi
+    text "पहले बॉट के साथ निजी चैट खोलें और उपयोग की शर्तें स्वीकार करें।"
+  response response-telegram-bot-inline-needs-consent-zh
+    intent telegram_bot_inline_needs_consent
+    language zh
+    text "请先与机器人开启私聊并接受使用条款。"
+  response response-telegram-bot-inline-needs-consent-es
+    intent telegram_bot_inline_needs_consent
+    language es
+    text "Primero abre un chat privado con el bot y acepta las condiciones de uso."

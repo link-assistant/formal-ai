@@ -1,6 +1,6 @@
 # Meanings of the Telegram bot reply templates added for issue 1677.
 # Each intent below names one localized reply of the Docker-first Telegram
-# coding assistant, rendered from multilingual-responses-telegram-bot.
+# coding assistant, rendered from the multilingual-responses-telegram-bot shards.
 meanings
   telegram_bot_help
     defined-by answer
@@ -329,7 +329,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "telegram-bot: Guest Mode is off for this bot (getMe supports_guest_queries=false); mentions in chats the bot has not joined are not delivered. Enable it in BotF"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_api_invalid_response
     defined-by answer
     role localized_response_template
@@ -337,7 +337,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "invalid Bot API response: {error}"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_api_curl_failed
     defined-by answer
     role localized_response_template
@@ -345,7 +345,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "curl exited with {status}: {stderr}"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_inbound_disabled
     defined-by answer
     role localized_response_template
@@ -353,7 +353,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`{name}` was not downloaded: inbound attachments are disabled (`attachments.inbound false`)."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_inbound_type_refused
     defined-by answer
     role localized_response_template
@@ -361,7 +361,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`{name}` was not downloaded: type `{type}` is not in `attachments.allowed_types`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_inbound_too_large
     defined-by answer
     role localized_response_template
@@ -369,7 +369,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`{name}` was not downloaded: {size} exceeds the {limit} inbound limit."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_outbound_disabled
     defined-by answer
     role localized_response_template
@@ -377,7 +377,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`{name}` was not sent: outbound attachments are disabled (`attachments.outbound false`)."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_outbound_too_large
     defined-by answer
     role localized_response_template
@@ -385,7 +385,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`{name}` was not sent: {size} exceeds the {limit} limit for documents Telegram bots can send. The file is still in the playground."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_image_not_allowed
     defined-by answer
     role localized_response_template
@@ -393,7 +393,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "image `{image}` is not in `sandbox.allowed_images`"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_docker_unreachable
     defined-by answer
     role localized_response_template
@@ -401,7 +401,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "the Docker daemon is not reachable: {reason}"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_image_pull_failed
     defined-by answer
     role localized_response_template
@@ -409,7 +409,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "the image `{image}` could not be pulled: {reason}"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_snippet_write_failed
     defined-by answer
     role localized_response_template
@@ -417,7 +417,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "the snippet could not be written to the playground: {error}"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_settings_line_malformed
     defined-by answer
     role localized_response_template
@@ -425,7 +425,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "line {line}: expected `key \"value\"`"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_settings_line_unknown_key
     defined-by answer
     role localized_response_template
@@ -433,7 +433,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "line {line}: unknown key `{key}`"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_settings_pinned_ignored
     defined-by answer
     role localized_response_template
@@ -441,7 +441,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`{key}` is pinned globally; the conversation value was ignored"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_settings_restrict_only
     defined-by answer
     role localized_response_template
@@ -449,7 +449,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`{key}` may only be restricted in a conversation; the value was ignored"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_settings_invalid_value
     defined-by answer
     role localized_response_template
@@ -457,7 +457,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`{key}`: invalid value `{value}`"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_settings_invalid_trigger
     defined-by answer
     role localized_response_template
@@ -465,7 +465,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`triggers`: invalid pattern `{pattern}`: {error}"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_settings_unknown_key
     defined-by answer
     role localized_response_template
@@ -473,7 +473,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "unknown key `{key}`"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_output_truncated
     defined-by answer
     role localized_response_template
@@ -481,7 +481,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "\n…(output truncated; the full log is not kept)"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_no_output
     defined-by answer
     role localized_response_template
@@ -489,7 +489,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "(no output)"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_execution_refused
     defined-by answer
     role localized_response_template
@@ -497,7 +497,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "Code execution was refused by `{backend}`: {reason}"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_timed_out
     defined-by answer
     role localized_response_template
@@ -505,7 +505,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "timed out after {deadline_ms} ms"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_path_outside_playground
     defined-by answer
     role localized_response_template
@@ -513,7 +513,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "refusing path `{path}` outside the playground"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_no_run_command
     defined-by answer
     role localized_response_template
@@ -521,7 +521,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "no run command for `{language}` programs"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_private_denied
     defined-by answer
     role localized_response_template
@@ -529,7 +529,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "This bot answers private messages only for allowed users. Ask the owner to run /allow {id}."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_became_owner
     defined-by answer
     role localized_response_template
@@ -537,7 +537,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "You are now the owner of this bot: you were the first person to message it privately and no owner was configured. Set FORMAL_AI_TELEGRAM_OWNER_ID to pin the own"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_declined_notice
     defined-by answer
     role localized_response_template
@@ -545,7 +545,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "You declined the terms of use, so this bot does not process your messages. Send /terms to review and accept them."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_conversation_unavailable
     defined-by answer
     role localized_response_template
@@ -553,7 +553,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "The conversation folder could not be created on the bot's host, so this message was not processed."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_inbound_saved
     defined-by answer
     role localized_response_template
@@ -561,7 +561,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "Saved `{name}` to the playground as `{path}`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_execution_disabled_note
     defined-by answer
     role localized_response_template
@@ -569,7 +569,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "\n\nNot executed: code execution is disabled here (`execution.enabled false`). Nothing is reported as verified."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_files_listed
     defined-by answer
     role localized_response_template
@@ -577,7 +577,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "Files in the playground: {files}. Send `/get <path>` to receive one."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_files_more_produced
     defined-by answer
     role localized_response_template
@@ -585,7 +585,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "{count} more files were produced; use `/files` and `/get <path>`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_not_a_playground_file
     defined-by answer
     role localized_response_template
@@ -593,7 +593,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`{path}` is not a file in this conversation's playground."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_send_failed
     defined-by answer
     role localized_response_template
@@ -601,7 +601,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`{path}` could not be sent: {error}"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_fetch_failed
     defined-by answer
     role localized_response_template
@@ -609,7 +609,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`{name}` could not be fetched: {error}"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_fetch_no_path
     defined-by answer
     role localized_response_template
@@ -617,7 +617,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`{name}` could not be fetched: Telegram returned no file path."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_store_failed
     defined-by answer
     role localized_response_template
@@ -625,7 +625,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`{name}` could not be stored: {error}"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_download_failed
     defined-by answer
     role localized_response_template
@@ -633,7 +633,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "`{name}` could not be downloaded: {error}"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_terms_updated
     defined-by answer
     role localized_response_template
@@ -641,7 +641,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "These terms were updated; please review the new version."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_accepted_toast
     defined-by answer
     role localized_response_template
@@ -649,7 +649,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "Accepted"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_accepted_notice
     defined-by answer
     role localized_response_template
@@ -657,7 +657,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "Thank you. The terms are accepted and I will now answer your messages. Send /terms to review or withdraw consent at any time."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_declined_toast
     defined-by answer
     role localized_response_template
@@ -665,7 +665,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "Declined"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_declined_reply
     defined-by answer
     role localized_response_template
@@ -673,7 +673,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "You declined the terms, so I will not process your messages or log your questions. Send /terms if you change your mind."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_handoff_button
     defined-by answer
     role localized_response_template
@@ -681,7 +681,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "Continue in private chat"
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_guest_needs_consent
     defined-by answer
     role localized_response_template
@@ -689,7 +689,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "Before I can answer, please open a private chat with me (button below) and accept the terms of use."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_guest_files_note
     defined-by answer
     role localized_response_template
@@ -697,7 +697,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "\n\nFiles were produced in the playground; continue in a private chat and use `/get <path>` to receive them."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_guest_conversation_unavailable
     defined-by answer
     role localized_response_template
@@ -705,7 +705,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "The conversation folder could not be created on the bot's host, so this request was not processed."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_bot_inline_needs_consent
     defined-by answer
     role localized_response_template
@@ -713,7 +713,7 @@ meanings
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
     example "Open a private chat with the bot and accept the terms of use first."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram_setting_state_dir
     defined-by answer
     role localized_response_template
@@ -721,7 +721,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Root folder for roles, consent, conversation folders and logs."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_owner_id
     defined-by answer
     role localized_response_template
@@ -729,7 +729,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Telegram user id of the owner. Empty: the first private-chat user becomes the owner when `owner.bootstrap` is on."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_owner_bootstrap
     defined-by answer
     role localized_response_template
@@ -737,7 +737,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Let the first private-chat user claim ownership when no owner is configured."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_admin_ids
     defined-by answer
     role localized_response_template
@@ -745,7 +745,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Comma-separated admin user ids added to those granted with `/admin add`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_access_private
     defined-by answer
     role localized_response_template
@@ -753,7 +753,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`deny`: only the owner, admins and `/allow`-ed users get private replies; `allow`: everyone."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_access_deny_notice
     defined-by answer
     role localized_response_template
@@ -761,7 +761,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Answer a denied private message with a one-line notice carrying the sender's id (for `/allow`); off: stay silent."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_access_public
     defined-by answer
     role localized_response_template
@@ -769,7 +769,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`allow` or `deny` replies in groups, supergroups and channels."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_triggers
     defined-by answer
     role localized_response_template
@@ -777,7 +777,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Extra regular expressions that address the bot in a public chat (repeatable; empty by default)."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_guest_enabled
     defined-by answer
     role localized_response_template
@@ -785,7 +785,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Answer `guest_message` updates with `answerGuestQuery`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_inline_enabled
     defined-by answer
     role localized_response_template
@@ -793,7 +793,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Answer `inline_query` updates with one article result."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_agreement_enabled
     defined-by answer
     role localized_response_template
@@ -801,7 +801,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Ask for terms/privacy consent before processing anything."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_agreement_version
     defined-by answer
     role localized_response_template
@@ -809,7 +809,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Consent version; changing it asks everybody again."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_agreement_file
     defined-by answer
     role localized_response_template
@@ -817,7 +817,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Optional file with a custom agreement text (`{operator}`, `{contact}`, `{retention_days}`, `{log_retention_days}` placeholders)."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_agreement_operator
     defined-by answer
     role localized_response_template
@@ -825,7 +825,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Neutral operator name used in the agreement template."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_agreement_contact
     defined-by answer
     role localized_response_template
@@ -833,7 +833,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Optional contact line used in the agreement template."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_execution_enabled
     defined-by answer
     role localized_response_template
@@ -841,7 +841,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Run code in the per-conversation sandbox."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_execution_auto_run
     defined-by answer
     role localized_response_template
@@ -849,7 +849,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Run generated programs (and fenced snippets the user asks to run) in the sandbox and attach the observed output; `/run` works either way."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_sandbox_runner
     defined-by answer
     role localized_response_template
@@ -857,7 +857,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`docker` (resource-limited `docker run`), `start` (link-foundation/start `$ --isolated docker`) or `disabled`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_sandbox_image
     defined-by answer
     role localized_response_template
@@ -865,7 +865,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Image for every per-command container; must be in `sandbox.allowed_images`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_sandbox_allowed_images
     defined-by answer
     role localized_response_template
@@ -873,7 +873,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Comma-separated image allowlist."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_sandbox_network
     defined-by answer
     role localized_response_template
@@ -881,7 +881,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`none` (no network) or `bridge`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_sandbox_memory
     defined-by answer
     role localized_response_template
@@ -889,7 +889,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`docker run --memory`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_sandbox_cpus
     defined-by answer
     role localized_response_template
@@ -897,7 +897,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`docker run --cpus`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_sandbox_pids
     defined-by answer
     role localized_response_template
@@ -905,7 +905,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`docker run --pids-limit`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_sandbox_timeout_seconds
     defined-by answer
     role localized_response_template
@@ -913,7 +913,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Wall-clock limit per command."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_sandbox_pull_timeout_seconds
     defined-by answer
     role localized_response_template
@@ -921,7 +921,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Limit for the first pull of the sandbox image."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_sandbox_docker
     defined-by answer
     role localized_response_template
@@ -929,7 +929,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Docker CLI program."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_sandbox_start
     defined-by answer
     role localized_response_template
@@ -937,7 +937,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "link-foundation/start CLI program."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_workspace_idle_reset
     defined-by answer
     role localized_response_template
@@ -945,7 +945,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "After `workspace.idle_reset_minutes` of inactivity remove the conversation's execution containers; the playground folder stays and the next turn resumes in it ("
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_workspace_idle_reset_minutes
     defined-by answer
     role localized_response_template
@@ -953,7 +953,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Idle time before the playground is reset."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_workspace_retention_days
     defined-by answer
     role localized_response_template
@@ -961,7 +961,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Delete a conversation folder after this many days without activity (0 keeps forever)."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_attachments_inbound
     defined-by answer
     role localized_response_template
@@ -969,7 +969,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Download incoming files into the playground."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_attachments_max_inbound_bytes
     defined-by answer
     role localized_response_template
@@ -977,7 +977,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Largest accepted incoming file (Telegram `getFile` allows 20 MB)."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_attachments_allowed_types
     defined-by answer
     role localized_response_template
@@ -985,7 +985,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Comma-separated MIME allowlist (`*` suffix wildcards)."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_attachments_outbound
     defined-by answer
     role localized_response_template
@@ -993,7 +993,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Allow `/get <path>` to send playground files with `sendDocument`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_attachments_max_outbound_bytes
     defined-by answer
     role localized_response_template
@@ -1001,7 +1001,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Largest file sent back (Telegram `sendDocument` allows 50 MB)."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_attachments_auto_send_produced
     defined-by answer
     role localized_response_template
@@ -1009,7 +1009,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Send files a run created or changed without waiting for `/get`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_question_log_enabled
     defined-by answer
     role localized_response_template
@@ -1017,7 +1017,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Record question log entries (also off under `--silent`)."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_question_log_format
     defined-by answer
     role localized_response_template
@@ -1025,7 +1025,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`jsonl` or `lino`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_question_log_dir
     defined-by answer
     role localized_response_template
@@ -1033,7 +1033,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Question log folder."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_question_log_retention_days
     defined-by answer
     role localized_response_template
@@ -1041,7 +1041,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Delete daily log files older than this (0 keeps forever)."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_question_log_redact
     defined-by answer
     role localized_response_template
@@ -1049,7 +1049,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Mask e-mail addresses, phone numbers, URLs with credentials and token-like strings."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_render_parse_mode
     defined-by answer
     role localized_response_template
@@ -1057,7 +1057,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "`HTML` (rendered Markdown) or `plain`."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_thinking_animation
     defined-by answer
     role localized_response_template
@@ -1065,7 +1065,7 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Stream progressive thinking edits before the answer."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
   telegram_setting_thinking_max_edits
     defined-by answer
     role localized_response_template
@@ -1073,4 +1073,4 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Cap on intermediate thinking edits."
-    grounding "data/seed/multilingual-responses-telegram-bot.lino"
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
