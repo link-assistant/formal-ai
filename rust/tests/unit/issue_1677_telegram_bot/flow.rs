@@ -425,7 +425,9 @@ fn idle_reset_removes_containers_but_keeps_the_folder() {
     bot.handle_update(&private(OWNER, "/run echo kept > keep.txt"));
     let conversation = Conversation::open(&dir.0.join("state"), OWNER).unwrap();
     assert!(conversation.workspace.join("keep.txt").exists());
-    let before = docker_log(&dir.0).matches("rm --force").count();
+    let before = docker_log(&dir.0)
+        .matches("rm --force fake-container-1")
+        .count();
 
     // 61 minutes later (default timeout: 60).
     bot.clock = Box::new(|| 1_000_000 + 61 * 60);
@@ -437,7 +439,13 @@ fn idle_reset_removes_containers_but_keeps_the_folder() {
             scope_identifier(OWNER)
         )) || log.contains("ps --all")
     );
-    assert_eq!(log.matches("rm --force").count(), before + 1, "{log}");
+    // Each run removes its own named container; the idle reset additionally
+    // removes every container still labelled with this conversation's scope.
+    assert_eq!(
+        log.matches("rm --force fake-container-1").count(),
+        before + 1,
+        "{log}"
+    );
     assert!(
         bot.api.all_text().contains("kept"),
         "the next turn resumes in the folder"
