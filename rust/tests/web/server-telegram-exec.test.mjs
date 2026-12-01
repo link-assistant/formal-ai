@@ -22,6 +22,8 @@ import {
   executeTelegramCodeRequestFromEnvironment,
   localizedResponse,
 } from '../../../js/server/telegram-execution.mjs';
+// Issue #1677: webhook reply gating (mention, reply, command; no title heuristic).
+import './issue-1677/telegram-gating.test.mjs';
 
 const PROMPTS = [
   ['en', 'Run this and tell me exactly what it prints: print(sum(range(1, 11)))'],
