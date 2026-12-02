@@ -53,6 +53,11 @@ so Docker initializes it from the image's writable directory. The Compose
 instructions preserve the shared host path and describe its permissions.
 The quick-start regression failed with the earlier Compose-only instructions
 and passed after the standalone command was added.
+The Telegram landing page now shows the same command in four languages and
+in its HTML fallback. The browser check exercises the copy button and checks
+that setup controls fit at mobile and desktop widths.
+[Before](../issue-1677/raw-data/telegram-setup-before.png)
+[After](../issue-1677/raw-data/telegram-setup-after.png)
 
 The production CodeQL run reported four hard-coded nonce warnings in Telegram
 tests. The scanner treated the Docker run naming parameter `nonce` as a
@@ -60,6 +65,9 @@ cryptographic input. Renaming it to `run_identifier` keeps the container name
 format and removes the heuristic match. The fast pull-request test failed on
 the previous parameter and passed after the rename.
 [Production Security run](https://github.com/link-assistant/formal-ai/actions/runs/46730431834)
+The read-only replay found zero unresolved findings in Rust and Actions.
+GitHub returned “The server is busy” during the Rust report upload.
+[Read-only Security run](https://github.com/link-assistant/formal-ai/actions/runs/46976265776)
 
 The [issue case study](../issue-1677/README.md) records the requirement-by-requirement
 verification, including live Telegram steps that require a test bot and account.

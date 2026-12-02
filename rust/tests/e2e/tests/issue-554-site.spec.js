@@ -5,7 +5,7 @@
 //
 //   /vscode/     VS Code extension — manual .vsix / one-liner / desktop one-click
 //   /cli/        the command-line tool — Cargo / installer / usage
-//   /telegram/   the Telegram bot — install / run / webhook
+//   /telegram/   the Telegram bot — Docker / host CLI / webhook
 //
 // All three are rendered by the shared js/site-chrome.js, the same module
 // the #479 landing/docs pages use. These specs prove each page boots, renders
@@ -217,13 +217,20 @@ test.describe('Issue #554 — Telegram bot page (/telegram/)', () => {
     });
   });
 
-  test('renders the heading and install/run/webhook sections', async ({ page }) => {
+  test('starts with Docker and offers host CLI and webhook setup', async ({ page }) => {
     await expect(page.locator('.hero h1')).toHaveText('formal-ai Telegram bot');
     await expect(page.locator('[data-testid="info-sections"]')).toBeVisible();
 
-    for (const id of ['install', 'run', 'webhook']) {
+    for (const id of ['run', 'install', 'webhook']) {
       await expect(page.locator(`[data-testid="section-${id}"]`)).toBeVisible();
     }
+
+    const firstSection = page.getByTestId('info-sections').locator('section').first();
+    await expect(firstSection).toHaveAttribute('data-testid', 'section-run');
+    await expect(firstSection.getByTestId('command-telegram-docker')).toContainText(
+      'TELEGRAM_BOT_TOKEN=123:abc',
+    );
+    await expect(firstSection.getByTestId('copy-telegram-docker')).toBeVisible();
 
     await expect(page.locator('[data-testid="command-telegram-cargo"]')).toContainText('cargo install');
     // The installer one-liner uses the dedicated `telegram` target (it installs
@@ -244,6 +251,17 @@ test.describe('Issue #554 — Telegram bot page (/telegram/)', () => {
       'href',
       'https://raw.githubusercontent.com/link-assistant/formal-ai/main/scripts/install.sh',
     );
+  });
+
+  test('keeps every setup command and clipboard button within the mobile viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const controlsFit = await page.getByTestId('info-sections').evaluate((sections) => {
+      return [...sections.querySelectorAll('.command-row')].every((row) => {
+        const { left, right } = row.getBoundingClientRect();
+        return left >= 0 && right <= document.documentElement.clientWidth;
+      });
+    });
+    expect(controlsFit).toBe(true);
   });
 
   test('renders the cross-link nav cards with in-site relative hrefs', async ({ page }) => {

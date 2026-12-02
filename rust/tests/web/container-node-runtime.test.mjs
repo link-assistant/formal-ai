@@ -5,6 +5,7 @@ import {test} from 'node:test';
 import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
+import {runInNewContext} from 'node:vm';
 const source=readFileSync(fileURLToPath(new URL('../../../Dockerfile',import.meta.url)),'utf8');
 const slimSource=readFileSync(fileURLToPath(new URL('../../../Dockerfile.slim',import.meta.url)),'utf8');
 function contract(text,slim=false){
@@ -63,6 +64,17 @@ test('Telegram quick start uses Docker-initialized state and only needs the bot 
  assert.ok(command, 'the quick start needs a standalone Docker command for a fresh host');
  const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
  assert.ok(readme.includes(command), 'the README and setup guide should use the same command');
+ for (const landingPath of ['../../../js/telegram/telegram.js', '../../../ts/telegram/telegram.ts']) {
+  const landing = readFileSync(new URL(landingPath, import.meta.url), 'utf8');
+  const siteChrome = {
+   createChooser({ sections }) {
+    assert.equal(sections[0].commands[0].command, command, landingPath);
+   },
+  };
+  runInNewContext(landing, { FormalAiSiteChrome: siteChrome });
+ }
+ const landingHtml = readFileSync(new URL('../../../js/telegram/index.html', import.meta.url), 'utf8');
+ assert.equal(landingHtml.match(/<pre class="command-pre"><code>([^]*?)<\/code><\/pre>/u)?.[1], command);
  const args = command.replace(/\\\n\s*/gu, ' ').split(/\s+/u);
  assert.deepEqual(args.slice(0, 3), ['docker', 'run', '-d']);
  assert.deepEqual(args.flatMap((arg, index) => arg === '-e' ? [args[index + 1]] : []), [
