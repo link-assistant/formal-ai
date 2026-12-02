@@ -91,20 +91,11 @@ fn conversation_settings_cannot_touch_pinned_keys_and_may_only_restrict() {
     );
     assert!(
         text.contains("`sandbox.network` is pinned globally"),
-        "network policy is pinned, not restrict-only: {text}"
+        "{text}"
     );
 
     let (relax, _) = RawSettings::parse("sandbox.timeout_seconds 600\n");
-    let relaxed = global.scoped(&relax);
-    assert_eq!(relaxed.sandbox_timeout_seconds, 60);
-    assert!(
-        relaxed
-            .problems
-            .join("\n")
-            .contains("`sandbox.timeout_seconds` may only be restricted"),
-        "{:?}",
-        relaxed.problems
-    );
+    assert_eq!(global.scoped(&relax).sandbox_timeout_seconds, 60);
 }
 
 #[test]

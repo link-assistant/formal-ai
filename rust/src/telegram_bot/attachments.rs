@@ -176,7 +176,7 @@ pub fn inbox_path(conversation: &Conversation, name: &str) -> PathBuf {
 #[must_use]
 pub fn looks_textual(mime: &str, bytes: &[u8]) -> bool {
     let mime = mime.to_ascii_lowercase();
-    let top_level = mime.split_once('/').map_or(mime.as_str(), |(top, _)| top);
+    let top_level = mime.split('/').next().unwrap_or_default();
     let declared = top_level == "text"
         || [
             "json",

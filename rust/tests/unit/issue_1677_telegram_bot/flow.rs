@@ -425,27 +425,24 @@ fn idle_reset_removes_containers_but_keeps_the_folder() {
     bot.handle_update(&private(OWNER, "/run echo kept > keep.txt"));
     let conversation = Conversation::open(&dir.0.join("state"), OWNER).unwrap();
     assert!(conversation.workspace.join("keep.txt").exists());
-    let before = docker_log(&dir.0)
-        .matches("rm --force fake-container-1")
-        .count();
+    // Every run removes its own container afterwards; the idle reset is the
+    // removal of the scope's listed containers (the fake `ps` lists one).
+    let idle_removal = "rm --force fake-container-1";
+    assert!(!docker_log(&dir.0).contains(idle_removal));
 
     // 61 minutes later (default timeout: 60).
     bot.clock = Box::new(|| 1_000_000 + 61 * 60);
     bot.handle_update(&private(OWNER, "/run cat keep.txt"));
     let log = docker_log(&dir.0);
-    assert!(
-        log.contains(&format!(
-            "label=formal-ai.telegram.scope={}",
-            scope_identifier(OWNER)
-        )) || log.contains("ps --all")
+    let listing = format!(
+        "ps --all --quiet --filter label=formal-ai.telegram.scope={}",
+        scope_identifier(OWNER)
     );
-    // Each run removes its own named container; the idle reset additionally
-    // removes every container still labelled with this conversation's scope.
-    assert_eq!(
-        log.matches("rm --force fake-container-1").count(),
-        before + 1,
-        "{log}"
-    );
+    let listed = log.find(&listing).expect(&log);
+    let removed = log.find(idle_removal).expect(&log);
+    let second_run = log.rfind("run --rm").expect(&log);
+    assert!(listed < removed && removed < second_run, "{log}");
+    assert_eq!(log.matches(idle_removal).count(), 1, "{log}");
     assert!(
         bot.api.all_text().contains("kept"),
         "the next turn resumes in the folder"

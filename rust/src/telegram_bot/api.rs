@@ -33,6 +33,18 @@ impl ApiError {
             from_telegram: false,
         }
     }
+
+    /// Whether Telegram rejected the message formatting (HTML parse error).
+    /// Every such rejection is a `Bad Request: can't parse entities: …`
+    /// description, whatever the tag problem it goes on to name.
+    #[must_use]
+    pub fn is_formatting_error(&self) -> bool {
+        self.from_telegram
+            && self
+                .description
+                .to_ascii_lowercase()
+                .contains("can't parse entities")
+    }
 }
 
 impl std::fmt::Display for ApiError {

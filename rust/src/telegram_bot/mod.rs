@@ -97,13 +97,14 @@ pub fn localized(intent: &str, values: &[(&str, &str)]) -> String {
     })
 }
 
-/// Render the bot's template `telegram_bot_<name>` from the response seed
-/// (`data/seed/multilingual-responses-telegram-bot.lino`) in the current
+/// Render the bot's template `telegram-bot-<name>` (underscores in `name`
+/// become dashes) from the response seed
+/// (`data/seed/multilingual-responses-telegram-bot*.lino`) in the current
 /// reply language, filling each `{slot}` from `values`. User-facing wording
 /// lives in the seed, not in Rust (R379).
 #[must_use]
 pub fn say(name: &str, values: &[(&str, &str)]) -> String {
-    localized(&format!("telegram_bot_{name}"), values)
+    localized(&format!("telegram-bot-{}", name.replace('_', "-")), values)
 }
 use agreement::ConsentStore;
 use settings::{BotSettings, RawSettings};
@@ -224,11 +225,10 @@ impl<A: BotApi> TelegramBot<A> {
         Ok(next)
     }
 
-    /// Handle one update of any supported kind, replying in the update's
-    /// language ([`update_language`]).
+    /// Handle one update of any supported kind, replying in the language
+    /// of the update ([`update_language`]).
     pub fn handle_update(&mut self, update: &Value) {
-        let language = update_language(update);
-        with_reply_language(&language, || self.dispatch_update(update));
+        with_reply_language(&update_language(update), || self.dispatch_update(update));
     }
 
     fn dispatch_update(&mut self, update: &Value) {

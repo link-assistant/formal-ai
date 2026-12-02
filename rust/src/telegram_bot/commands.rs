@@ -156,9 +156,10 @@ impl<A: BotApi> TelegramBot<A> {
 
     fn command_set(&mut self, turn: &Turn, arguments: &str) {
         let words = arguments.trim();
-        let (global, words) = words
-            .strip_prefix("global ")
-            .map_or((false, words), |rest| (true, rest.trim_start()));
+        let (global, words) = match words.strip_prefix("global ") {
+            Some(rest) => (true, rest.trim_start()),
+            None => (false, words),
+        };
         let (key, value) = words
             .split_once(char::is_whitespace)
             .map_or((words, ""), |(key, value)| (key, value.trim()));

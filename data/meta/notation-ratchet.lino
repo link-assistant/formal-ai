@@ -56,30 +56,23 @@
 # member of those role and intent families is spelled with `_`. The meanings
 # and the 15 response records of the same change are written with `-`.
 #
-# On 2026-12-01 two data/seed ceilings were raised for issue #1677 (PR #1685),
-# the Docker-first Telegram bot. underscore-names went from 9177 to 9311 for
-# its 134 reply intents (telegram_bot_help ... telegram_setting_state_dir):
-# intents are identifiers both runtimes and the response API read, and their
-# family is spelled with `_` until the intents-and-roles pass converts it with
-# its readers. abbreviated-names went from 237 to 244 for seven of them,
-# telegram_setting_admin_ids, _owner_id, _state_dir, _question_log_dir,
-# _thinking_max_edits, _attachments_max_inbound_bytes and
-# _attachments_max_outbound_bytes: each is derived from a documented settings
-# key (admin_ids, owner_id, state_dir, thinking.max_edits, ...) that
-# operators already write in settings.lino and environment names, so the
-# intent keeps the key's spelling. The 670 response records of the change
-# are written with `-` and full words, and keep the five languages of each
-# intent together, so no field repeats.
+# On 2026-12-01 issue #1677 added the Telegram bot replies in three shards:
+# multilingual-responses-telegram-bot, -notices and -settings. Each intent's
+# five languages (en, ru, hi, zh, es) sit side by side, as in the other
+# response shards, so no `language` field is shared by most siblings and
+# data/seed repeated-fields stays at 160. Intents, record names and meanings
+# use `-` and full English words, so underscore-names and abbreviated-names
+# do not move.
 notation-ratchet
   scope data/meta
     underscore-names 1936
     abbreviated-names 192
     duplicated-blocks 9
     repeated-fields 73
-    characters 2066498
+    characters 2069091
   scope data/seed
-    underscore-names 9311
-    abbreviated-names 244
+    underscore-names 9177
+    abbreviated-names 237
     duplicated-blocks 25
     repeated-fields 160
-    characters 3625552
+    characters 3835558
