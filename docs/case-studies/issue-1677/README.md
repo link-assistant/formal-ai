@@ -20,7 +20,7 @@ execution containers behind when idle reset was disabled.
 
 | Requirement | Implementation and verification |
 | --- | --- |
-| Docker with DinD and token-only startup | The default Compose profile runs `telegram-bot` with its own DinD storage and no host Docker socket. `docker compose config --services` with a placeholder token returned `telegram-bot`. Live Telegram startup and reply still require a test bot token. |
+| Docker with DinD and token-only startup | The quick-start command uses named state and Docker volumes initialized by the image. A regression checks that the command needs only the bot token. The Compose profile selects `telegram-bot` and shares host state when its directory is writable by the image's `box` user. Live Telegram startup and reply still require a test bot token. |
 | Real code execution by default | `/run` and recognized coding prompts invoke resource-limited Docker in the polling bot. The operational tests execute the mounted program via a fake Docker CLI and check observed results. Real execution with the default Box image through a live bot remains unverified. |
 | Workspace isolation and idle reset | The Docker plan mounts one workspace and uses an allowlisted image, no network by default and resource limits. The unit tests assert the invocation and idle cleanup, file reuse, reset and forget. Bot writes use anchored paths on Unix. Uploads read the anchored file and stage a size-limited copy before using Telegram. |
 | Public, private and guest gating | Tests cover mentions, replies, commands, address triggers, private default-deny and guest capability fallback. Guest acceptance is bound to the requester and guest scope. The real no-invite client interaction and guest callbacks remain unverified. |
@@ -43,6 +43,16 @@ A local Docker smoke test with a small Alpine image stopped before executing
 the program. The daemon could pull the image, but its runtime reported an
 invalid cgroup v2 domain when it tried to start the resource-limited container.
 [Docker runtime output](raw-data/docker-smoke.log)
+
+The Compose service binds a host directory owned by the operator. Docker
+creates a missing bind source with the daemon's ownership, and Box hands off
+the bot process to the `box` user. The standalone command uses the image's
+owned state directory to initialize a named volume on a fresh machine.
+[Docker bind mount behavior](https://docs.docker.com/engine/storage/bind-mounts/#syntax)
+[Pinned Box entrypoint](https://github.com/link-foundation/box/blob/v2.10.2/ubuntu/24.04/dind/dind-entrypoint.sh)
+The Docker image check on `main` built that directory with `box` ownership
+and ran a nested container that printed `formal-ai-dind-ok`.
+[Default-branch Docker runtime check](https://github.com/link-assistant/formal-ai/actions/runs/46730432658/job/142953914259)
 
 The [reference agreement and Telegram Markdown flow](https://github.com/deep-assistant/telegram-bot)
 informed the interaction. The polling bot uses Telegram HTML with fallback

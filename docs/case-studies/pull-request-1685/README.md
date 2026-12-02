@@ -40,6 +40,20 @@ pass the audit.
 [Default-branch JavaScript audit](https://github.com/link-assistant/formal-ai/actions/runs/46730432658/job/142940901841)
 [Node Gyp's upstream Tar upgrade](https://github.com/nodejs/node-gyp/pull/3396)
 
+Three JavaScript shards rejected the desktop manifest embedded in the
+governed specification witness. The normal reviewed generator refreshed the
+exact manifest bytes and SHA-256 in three desktop cases. A complete comparison
+accounted for those six fields across 224 cases, 968 unsupported entries and
+141 native source records. Both governed fixture suites exercise the refreshed
+witness.
+[Layered CI run](https://github.com/link-assistant/formal-ai/actions/runs/46976230946)
+
+The fresh-install instructions now use a named volume for Telegram state,
+so Docker initializes it from the image's writable directory. The Compose
+instructions preserve the shared host path and describe its permissions.
+The quick-start regression failed with the earlier Compose-only instructions
+and passed after the standalone command was added.
+
 The production CodeQL run reported four hard-coded nonce warnings in Telegram
 tests. The scanner treated the Docker run naming parameter `nonce` as a
 cryptographic input. Renaming it to `run_identifier` keeps the container name

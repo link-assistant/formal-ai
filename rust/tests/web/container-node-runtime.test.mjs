@@ -56,6 +56,24 @@ test('DinD memory path from main run 45001543202 is writable by the box runtime 
   Array(3).fill(directory));
  assert.equal(desktop.match(/const CONTAINER_MEMORY_DIRECTORY = "(.+)"/)?.[1], directory);
 });
+test('Telegram quick start uses Docker-initialized state and only needs the bot token', () => {
+ const guide = readFileSync(new URL('../../../docs/configuration/telegram.md', import.meta.url), 'utf8');
+ const quickStart = guide.split('### Quick start\n')[1]?.split('\n### ')[0] ?? '';
+ const command = quickStart.match(/```bash\n(docker run[^]*?)\n```/u)?.[1];
+ assert.ok(command, 'the quick start needs a standalone Docker command for a fresh host');
+ const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
+ assert.ok(readme.includes(command), 'the README and setup guide should use the same command');
+ const args = command.replace(/\\\n\s*/gu, ' ').split(/\s+/u);
+ assert.deepEqual(args.slice(0, 3), ['docker', 'run', '-d']);
+ assert.deepEqual(args.flatMap((arg, index) => arg === '-e' ? [args[index + 1]] : []), [
+  'TELEGRAM_BOT_TOKEN=123:abc',
+ ]);
+ assert.deepEqual(args.flatMap((arg, index) => arg === '-v' ? [args[index + 1]] : []), [
+  'formal-ai-telegram-state:/home/box/.formal-ai',
+  'formal-ai-telegram-docker:/var/lib/docker',
+ ]);
+ assert.equal(args.at(-1), 'ghcr.io/link-assistant/formal-ai:latest');
+});
 test('Node18 regression is rejected in both images',()=>{
  for(const [text,slim] of [[source,false],[slimSource,true]])assert.throws(()=>contract(text.replace('node:26.12.0-bookworm-slim','node:18.19.1-bookworm-slim'),slim));
 });

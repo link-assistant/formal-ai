@@ -4,20 +4,30 @@
 
 ### Quick start
 
-Create a bot with `@BotFather`. From the directory containing the repository's
-`compose.yaml`, start the bot with its token. Keep the token out of Git.
+Create a bot with `@BotFather` and start it with its token. Keep the token out
+of Git.
 
 ```bash
-TELEGRAM_BOT_TOKEN=123:abc docker compose up -d
+docker run -d --name formal-ai-telegram --restart unless-stopped --privileged \
+  -e TELEGRAM_BOT_TOKEN=123:abc \
+  -v formal-ai-telegram-state:/home/box/.formal-ai \
+  -v formal-ai-telegram-docker:/var/lib/docker \
+  ghcr.io/link-assistant/formal-ai:latest
 ```
 
 The prepared image is based on `konard/box-dind`, which has its own Docker
-daemon inside (Docker-in-Docker, kept in the `formal-ai-telegram-docker`
-volume). The host's `docker.sock` is never mounted. Compose mounts
-`~/.formal-ai` at `/home/box/.formal-ai`, and the default bot state directory
-is `telegram/` inside that mount. The first private chat with the bot makes
-that user the owner unless `FORMAL_AI_TELEGRAM_OWNER_ID` is set. Send `/start`,
-accept the agreement and send a short prompt to verify polling.
+daemon inside. The two volumes persist the bot state and inner Docker data.
+Docker initializes the state volume from the image's writable
+`/home/box/.formal-ai` directory. The daemon uses its own socket.
+The first private chat makes that user the owner unless
+`FORMAL_AI_TELEGRAM_OWNER_ID` is set. Send `/start`, accept the agreement and
+send a short prompt to verify polling.
+
+To share the host memory store with the other Compose services, run
+`TELEGRAM_BOT_TOKEN=123:abc docker compose up -d` from the directory containing
+`compose.yaml`. The host's `~/.formal-ai` must exist and be writable by the
+image's `box` user. On Linux, Docker creates a missing bind source as root.
+The default bot state directory is `telegram/` inside the mounted directory.
 
 ### How a turn runs
 

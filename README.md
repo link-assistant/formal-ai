@@ -774,28 +774,33 @@ curl -s http://127.0.0.1:8080/telegram/webhook \
   -d '{"update_id":1,"message":{"message_id":7,"date":1,"chat":{"id":42,"type":"private"},"text":"Write me hello world program in Rust"}}'
 ```
 
-Docker-in-Docker Telegram bot image:
+Start the prepared Docker-in-Docker Telegram bot with its BotFather token.
 
 ```bash
-TELEGRAM_BOT_TOKEN=123:abc docker compose up
-
-docker run --rm --privileged \
+docker run -d --name formal-ai-telegram --restart unless-stopped --privileged \
   -e TELEGRAM_BOT_TOKEN=123:abc \
-  -e FORMAL_AI_MEMORY_PATH=/home/box/.formal-ai/memory.lino \
-  -v "$HOME/.formal-ai:/home/box/.formal-ai" \
+  -v formal-ai-telegram-state:/home/box/.formal-ai \
   -v formal-ai-telegram-docker:/var/lib/docker \
   ghcr.io/link-assistant/formal-ai:latest
+```
 
+The two named volumes persist the bot state and inner Docker data. See the
+[Telegram setup guide](docs/configuration/telegram.md) for private-chat setup,
+Guest Mode and Compose deployments that share a host memory store.
+
+```bash
 # Local build fallback:
 docker build -t formal-ai .
 docker run --rm --privileged \
   -e TELEGRAM_BOT_TOKEN=123:abc \
+  -v formal-ai-telegram-state:/home/box/.formal-ai \
   -v formal-ai-telegram-docker:/var/lib/docker \
   formal-ai
 
 # Preferred when Sysbox is available:
 docker run --rm --runtime=sysbox-runc \
   -e TELEGRAM_BOT_TOKEN=123:abc \
+  -v formal-ai-telegram-state:/home/box/.formal-ai \
   -v formal-ai-telegram-docker:/var/lib/docker \
   formal-ai
 ```
