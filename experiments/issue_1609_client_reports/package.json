@@ -14,7 +14,8 @@
     "minimatch": "11.0.9",
     "seroval": "1.8.2",
     "seroval-plugins": "1.8.0",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "cross-spawn": "7.1.0"
   },
   "trustedDependencies": ["@anthropic-ai/claude-code", "opencode-ai"]
 }

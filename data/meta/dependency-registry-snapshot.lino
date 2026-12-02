@@ -306,9 +306,13 @@ registry_entry npm/yaml
   latest "2.9.1"
   source_url "https://registry.npmjs.org/yaml/latest"
 registry_entry npm/minimatch
-  latest "11.0.3"
+  latest "11.0.10"
   source_url "https://registry.npmjs.org/minimatch"
-  observed_at "2026-10-31"
+  observed_at "2026-12-02"
+registry_entry npm/tar
+  latest "8.1.0"
+  source_url "https://registry.npmjs.org/tar"
+  observed_at "2026-12-02"
 
 # Issue #1637: dependencies absent from the snapshot, observed 2026-11-25; every older answer and the cohort refresh time are unchanged.
 registry_entry crates_io/syn
