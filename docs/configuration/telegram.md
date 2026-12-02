@@ -1,38 +1,11 @@
 # Telegram setup
 
-Create a bot with `@BotFather`, then install and run polling mode:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/link-assistant/formal-ai/main/scripts/install.sh | sh -s -- telegram
-TELEGRAM_BOT_TOKEN=123:abc formal-ai telegram
-```
-
-Polling is the default. For a public HTTPS reverse proxy or test harness, use
-webhook mode:
-
-```bash
-TELEGRAM_BOT_TOKEN=123:abc formal-ai telegram \
-  --mode webhook --host 127.0.0.1 --port 8080
-```
-
-On Windows PowerShell set `$env:TELEGRAM_BOT_TOKEN='123:abc'` before the same
-command. Never commit the token.
-
-The native bot resolves the shared memory file, so a bot started alongside the
-Desktop/API with the same environment sees the same append-only history at
-`~/.formal-ai/memory.lino` or `%APPDATA%\formal-ai\memory.lino`. Docker must
-mount that directory as described on the [Docker page](docker.md).
-
-Send `/start` and a short prompt to verify polling. For webhook debugging, POST
-a fixture update to `/telegram/webhook` and inspect the HTTP status and bot log.
-
-
 ## Docker-first coding assistant (issue #1677)
 
-The bot is a coding assistant that runs code for real. It refuses honestly when
-it cannot run something, and it never reports success it did not observe.
-
 ### Quick start
+
+Create a bot with `@BotFather`. From the directory containing the repository's
+`compose.yaml`, start the bot with its token. Keep the token out of Git.
 
 ```bash
 TELEGRAM_BOT_TOKEN=123:abc docker compose up -d
@@ -40,10 +13,11 @@ TELEGRAM_BOT_TOKEN=123:abc docker compose up -d
 
 The prepared image is based on `konard/box-dind`, which has its own Docker
 daemon inside (Docker-in-Docker, kept in the `formal-ai-telegram-docker`
-volume). The host's `docker.sock` is never mounted. Bot state lives in
-`~/.formal-ai/telegram` on the host, which is mounted at
-`/home/box/.formal-ai`. The first private chat with the bot makes that user the
-owner unless `FORMAL_AI_TELEGRAM_OWNER_ID` is set.
+volume). The host's `docker.sock` is never mounted. Compose mounts
+`~/.formal-ai` at `/home/box/.formal-ai`, and the default bot state directory
+is `telegram/` inside that mount. The first private chat with the bot makes
+that user the owner unless `FORMAL_AI_TELEGRAM_OWNER_ID` is set. Send `/start`,
+accept the agreement and send a short prompt to verify polling.
 
 ### How a turn runs
 
@@ -297,3 +271,27 @@ These answer the open questions of issue #1677:
     plain text is the fallback.
 12. **Attachments.** Consent is required by default. Telegram supports
     20 MB inbound through `getFile` and 50 MB outbound through `sendDocument`.
+
+## Host installation and webhook mode
+
+Install the CLI to run the bot directly on a host with Docker available.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/link-assistant/formal-ai/main/scripts/install.sh | sh -s -- telegram
+TELEGRAM_BOT_TOKEN=123:abc formal-ai telegram
+```
+
+On Windows PowerShell, set `$env:TELEGRAM_BOT_TOKEN='123:abc'` before running
+`formal-ai telegram`. The native bot shares the append-only memory history
+with the Desktop app and HTTP API when they use the same path. The default is
+`~/.formal-ai/memory.lino` or `%APPDATA%\formal-ai\memory.lino`.
+
+For a public HTTPS reverse proxy or a test harness, select webhook mode.
+
+```bash
+TELEGRAM_BOT_TOKEN=123:abc formal-ai telegram \
+  --mode webhook --host 127.0.0.1 --port 8080
+```
+
+To debug a webhook, POST a fixture update to `/telegram/webhook` and inspect
+the HTTP status and bot log.

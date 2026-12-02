@@ -57,9 +57,9 @@ curl -fsSL https://raw.githubusercontent.com/link-assistant/formal-ai/main/scrip
 curl -fsSL https://raw.githubusercontent.com/link-assistant/formal-ai/main/scripts/install.sh | sh -s -- all
 ```
 
-The Telegram bot ships inside the CLI, so the `telegram` target installs the CLI;
-then run `formal-ai telegram` with a `@BotFather` token (see the
-[Telegram page](https://link-assistant.github.io/formal-ai/telegram/)).
+The Telegram bot's default deployment uses Docker Compose and a `@BotFather`
+token. The `telegram` installer target provides the CLI for host deployments.
+See the [Telegram setup guide](docs/configuration/telegram.md).
 
 ```powershell
 # Windows PowerShell (set FORMAL_AI_INSTALL_TARGET to pick a target):
@@ -71,7 +71,7 @@ $env:FORMAL_AI_INSTALL_TARGET='vscode'; irm https://raw.githubusercontent.com/li
 | Desktop app | [`/download/`](https://link-assistant.github.io/formal-ai/download/) | Electron shell with one-click services and a one-click VS Code extension install in Settings. |
 | VS Code extension | [`/vscode/`](https://link-assistant.github.io/formal-ai/vscode/) | Not on the Marketplace yet, so install it manually — the one-liner above, a downloaded `.vsix` ("VS Code Extension only" mode), or one click from the desktop app. |
 | CLI | [`/cli/`](https://link-assistant.github.io/formal-ai/cli/) | `cargo install formal-ai` or the universal installer. |
-| Telegram bot | [`/telegram/`](https://link-assistant.github.io/formal-ai/telegram/) | `telegram` installer target (installs the CLI that powers the bot); needs a `@BotFather` token. |
+| Telegram bot | [`/telegram/`](https://link-assistant.github.io/formal-ai/telegram/) | Docker Compose with a `@BotFather` token. Use the `telegram` installer target for a host deployment. |
 
 ## Universal Problem-Solving Algorithm
 
@@ -1023,6 +1023,13 @@ When I say `Какая у тебя модель личности?`, answer `У �
 `List behavior rules` shows the current built-in routing rules, grouped by topic (Greetings, Farewells, Identity, Capabilities, Hello-world programs, Unknown fallback) and rendered as `When X then Y` statements. `Show behavior rule unknown` renders one rule as Links Notation with its topic, intent, match condition, response, source, and the canonical `when_then` statement. The `When X then Y` and `When X do Y` forms (and the explicit `When I say ... answer ...` form) record an append-only, dialog-local override, so the same prompt can answer differently in that conversation. The grammar is recognized in English (`When ... then ...`, `When ... do ...`, `If I ask ... reply ...`), Russian (`Когда ... тогда ...`, `Когда ... делай ...`, `Если ... то ...`), Hindi (`जब ... तब ...`, `जब ... तो ...`), and Chinese (`当 ... 时 ...`, `当 ... 则 ...`). Use **Export memory** to preserve that rule message with the session, or **Report issue** when the fact or rule should become part of the built-in seed.
 
 ## Telegram Bot
+
+Start the prepared Docker-in-Docker image from the repository directory with
+only a `@BotFather` token. [Telegram setup guide](docs/configuration/telegram.md)
+
+```bash
+TELEGRAM_BOT_TOKEN=123:abc docker compose up -d
+```
 
 The `formal-ai telegram` subcommand defaults to long polling and keeps the webhook server available as an opt-in mode. The CLI is configured through [`lino-arguments`](https://github.com/link-foundation/lino-arguments) (a clap-compatible derive), so every flag also reads from the matching environment variable and from `.lenv`/`.env` files in the working directory.
 
