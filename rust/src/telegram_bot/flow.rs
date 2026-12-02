@@ -1,7 +1,8 @@
 //! Message flow of the stateful bot: gating, access, agreement, attachments,
 //! execution and answers (issue #1677).
 
-use std::path::{Component, Path};
+use std::io::{self, Read};
+use std::path::Path;
 
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -12,7 +13,7 @@ use super::attachments::{self, InboundFile};
 use super::question_log::{self, QuestionRecord};
 use super::sandbox::{self, SandboxJob, SandboxOutcome, SnippetLanguage};
 use super::settings::BotSettings;
-use super::workspace::Conversation;
+use super::workspace::{Conversation, guest_scope_identifier};
 use super::{BotApi, TelegramBot, say};
 
 /// Commands that work before the agreement is accepted.
@@ -35,6 +36,7 @@ pub(crate) struct Turn {
     pub conversation: Conversation,
     pub language: String,
     pub consent_given: bool,
+    pub log_consent: bool,
 }
 
 /// Result of solving one turn.
@@ -186,27 +188,6 @@ pub fn execution_report(outcome: &SandboxOutcome, language: &str) -> String {
     }
 }
 
-/// Write a relative file inside the playground, refusing escapes.
-fn write_inside(workspace: &Path, relative: &str, source: &str) -> std::io::Result<()> {
-    let candidate = Path::new(relative);
-    if relative.trim().is_empty()
-        || candidate.is_absolute()
-        || candidate
-            .components()
-            .any(|component| !matches!(component, Component::Normal(_) | Component::CurDir))
-    {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            say("path_outside_playground", &[("path", relative)]),
-        ));
-    }
-    let target = workspace.join(candidate);
-    if let Some(parent) = target.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    std::fs::write(target, source)
-}
-
 /// Turn a solver execution recipe into a sandbox job, writing its files.
 ///
 /// # Errors
@@ -215,10 +196,12 @@ pub fn prepare_recipe(
     conversation: &Conversation,
     recipe: &crate::engine::ExecutionRecipe,
 ) -> Result<SandboxJob, String> {
-    write_inside(&conversation.workspace, &recipe.path, &recipe.source)
+    conversation
+        .write_file(Path::new(&recipe.path), &recipe.source)
         .map_err(|error| error.to_string())?;
     for file in &recipe.supporting_files {
-        write_inside(&conversation.workspace, &file.path, &file.source)
+        conversation
+            .write_file(Path::new(&file.path), &file.source)
             .map_err(|error| error.to_string())?;
     }
     if recipe.commands.is_empty() {
@@ -241,22 +224,32 @@ fn entities_of(message: &Value) -> Vec<MessageEntity> {
         .unwrap_or_default()
 }
 
+fn replied_sender(message: &Value) -> Option<(Option<i64>, bool)> {
+    let sender = message.pointer("/reply_to_message/from")?;
+    Some((
+        sender.get("id").and_then(Value::as_i64),
+        sender
+            .get("is_bot")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+    ))
+}
+
 impl<A: BotApi> TelegramBot<A> {
     /// Handle a message, edited message or channel post.
     pub(crate) fn handle_message(&mut self, message: &Value) {
         let Some(chat_id) = message.pointer("/chat/id").and_then(Value::as_i64) else {
             return;
         };
-        let from = message.get("from");
-        if from
-            .and_then(|from| from.get("is_bot"))
-            .and_then(Value::as_bool)
-            .unwrap_or(false)
-        {
-            return;
-        }
-        let user = from.and_then(|from| from.get("id")).and_then(Value::as_i64);
         let chat = ChatKind::parse(message.pointer("/chat/type").and_then(Value::as_str));
+        let user = if chat == ChatKind::Channel {
+            None
+        } else {
+            if message.pointer("/from/is_bot").and_then(Value::as_bool) == Some(true) {
+                return;
+            }
+            message.pointer("/from/id").and_then(Value::as_i64)
+        };
         let text = message
             .get("text")
             .or_else(|| message.get("caption"))
@@ -264,25 +257,13 @@ impl<A: BotApi> TelegramBot<A> {
             .unwrap_or_default()
             .to_owned();
         let entities = entities_of(message);
-        let reply_to = message.get("reply_to_message").map(|replied| {
-            let sender = replied.get("from");
-            (
-                sender
-                    .and_then(|from| from.get("id"))
-                    .and_then(Value::as_i64),
-                sender
-                    .and_then(|from| from.get("is_bot"))
-                    .and_then(Value::as_bool)
-                    .unwrap_or(false),
-            )
-        });
         let settings = self.settings_for_chat(chat_id);
         let gate = access::addressed(
             &GateInput {
                 chat,
                 text: &text,
                 entities: &entities,
-                reply_to,
+                reply_to: replied_sender(message),
             },
             &self.identity,
             &settings.triggers,
@@ -328,15 +309,21 @@ impl<A: BotApi> TelegramBot<A> {
             }
         }
         let command = parse_command(&text);
+        let subject = agreement::subject(user, chat_id);
+        let state = self.consent_state(&subject, &settings);
         let consent_given = if settings.agreement_enabled {
-            let subject = agreement::subject(user, chat_id);
-            let state = self.consent.state(&subject, &settings.agreement_version);
             let exempt = command
                 .as_ref()
                 .is_some_and(|(name, _)| CONSENT_EXEMPT.contains(&name.as_str()));
             match state {
                 ConsentState::Accepted => true,
                 _ if exempt => false,
+                ConsentState::Pending
+                    if !settings.attachments_require_agreement
+                        && !InboundFile::from_message(message).is_empty() =>
+                {
+                    false
+                }
                 ConsentState::Declined => {
                     self.send_text(
                         chat_id,
@@ -369,13 +356,7 @@ impl<A: BotApi> TelegramBot<A> {
                 return;
             }
         };
-        let now = self.now();
-        if settings.idle_reset && conversation.idle_reset_pending(now, settings.idle_reset_minutes)
-        {
-            sandbox::remove_scope_containers(&settings, &conversation.scope);
-            conversation.mark_idle_reset(now);
-        }
-        conversation.touch(now);
+        self.touch_conversation(&settings, &conversation);
         let prompt = access::strip_leading_mention(&text, &self.identity);
         let turn = Turn {
             chat_id,
@@ -387,47 +368,52 @@ impl<A: BotApi> TelegramBot<A> {
             settings,
             conversation,
             consent_given,
+            log_consent: state == ConsentState::Accepted,
         };
         if let Some((name, arguments)) = command {
             self.handle_command(&turn, &name, &arguments);
-        } else {
+        } else if consent_given {
             self.answer(&turn, &prompt, message);
+        } else {
+            let (notes, _) = self.receive_attachments(&turn, message);
+            self.send_markdown(
+                chat_id,
+                &notes.join("\n"),
+                &turn.settings,
+                reply_target,
+                None,
+            );
+            self.send_agreement(chat_id, reply_target, &turn.settings);
         }
     }
 
-    /// Send the agreement with its Accept/Decline keyboard.
-    pub(crate) fn send_agreement(
+    fn receive_attachments(
         &mut self,
-        chat_id: i64,
-        reply_to: Option<i64>,
-        settings: &BotSettings,
-    ) {
-        let text = agreement::agreement_text(settings);
-        let markup = agreement::keyboard(&settings.agreement_version);
-        let rendered = if settings.html {
-            crate::telegram::telegram_html_from_markdown(&text)
-        } else {
-            text
-        };
-        self.send_text(chat_id, &rendered, settings.html, reply_to, Some(&markup));
-    }
-
-    /// Answer a free-text turn (with optional attachments).
-    pub(crate) fn answer(&mut self, turn: &Turn, prompt: &str, message: &Value) {
+        turn: &Turn,
+        message: &Value,
+    ) -> (Vec<String>, Vec<crate::attachment_context::Attachment>) {
         let mut notes = Vec::new();
         let mut grounded = Vec::new();
         for file in InboundFile::from_message(message) {
             match self.receive_file(turn, &file) {
                 Ok((attachment, shown)) => {
-                    notes.push(say(
-                        "inbound_saved",
-                        &[("name", &file.name), ("path", &shown)],
-                    ));
+                    let notice = if attachments::textual_type(&file.mime_type) {
+                        "inbound_saved"
+                    } else {
+                        "inbound_binary_saved"
+                    };
+                    notes.push(say(notice, &[("name", &file.name), ("path", &shown)]));
                     grounded.push(attachment);
                 }
                 Err(reason) => notes.push(reason),
             }
         }
+        (notes, grounded)
+    }
+
+    /// Answer a free-text turn (with optional attachments).
+    pub(crate) fn answer(&mut self, turn: &Turn, prompt: &str, message: &Value) {
+        let (notes, grounded) = self.receive_attachments(turn, message);
         let full_prompt =
             crate::attachment_context::compose_prompt_with_attachments(Some(prompt), &grounded)
                 .unwrap_or_default();
@@ -555,23 +541,42 @@ impl<A: BotApi> TelegramBot<A> {
         let Some(path) = turn.conversation.resolve(relative) else {
             return Some(say("not_a_playground_file", &[("path", relative)]));
         };
-        if let Some(refusal) = attachments::outbound_refusal(&turn.settings, &path, relative) {
+        let Ok(file) = turn.conversation.open_resolved_file(&path) else {
+            return Some(say("not_a_playground_file", &[("path", relative)]));
+        };
+        let Ok(metadata) = file.metadata() else {
+            return Some(say("not_a_playground_file", &[("path", relative)]));
+        };
+        if let Some(refusal) =
+            attachments::outbound_refusal(&turn.settings, metadata.len(), relative)
+        {
             return Some(refusal);
         }
         let name = path.file_name().map_or_else(
             || String::from("file"),
             |name| name.to_string_lossy().into_owned(),
         );
-        match self
-            .api
-            .send_document(turn.chat_id, &path, &name, relative, turn.message_id)
-        {
-            Ok(()) => None,
-            Err(error) => Some(say(
+        let limit = turn
+            .settings
+            .max_outbound_bytes
+            .min(super::settings::TELEGRAM_OUTBOUND_LIMIT_BYTES);
+        let result = turn.conversation.with_staged_file(|staged| {
+            let mut destination = std::fs::File::create(staged)?;
+            let bytes = io::copy(&mut file.take(limit.saturating_add(1)), &mut destination)?;
+            if let Some(refusal) = attachments::outbound_refusal(&turn.settings, bytes, relative) {
+                return Ok(Some(refusal));
+            }
+            self.api
+                .send_document(turn.chat_id, staged, &name, relative, turn.message_id)
+                .map_err(io::Error::other)?;
+            Ok(None)
+        });
+        result.unwrap_or_else(|error| {
+            Some(say(
                 "send_failed",
                 &[("path", relative), ("error", &error.to_string())],
-            )),
-        }
+            ))
+        })
     }
 
     /// Download one inbound file into the playground inbox.
@@ -597,33 +602,29 @@ impl<A: BotApi> TelegramBot<A> {
             .and_then(Value::as_str)
             .ok_or_else(|| say("fetch_no_path", &[("name", &file.name)]))?;
         let target = attachments::inbox_path(&turn.conversation, &file.name);
-        if let Some(parent) = target.parent() {
-            std::fs::create_dir_all(parent).map_err(|error| {
-                say(
-                    "store_failed",
-                    &[("name", &file.name), ("error", &error.to_string())],
-                )
-            })?;
-        }
+        let relative = target
+            .strip_prefix(&turn.conversation.workspace)
+            .map_err(|error| error.to_string())?;
         let limit = turn
             .settings
             .max_inbound_bytes
             .min(super::settings::TELEGRAM_INBOUND_LIMIT_BYTES);
-        self.api
-            .download(file_path, &target, limit)
+        let attachment = turn
+            .conversation
+            .store_file(relative, |staged| {
+                self.api
+                    .download(file_path, staged, limit)
+                    .map_err(std::io::Error::other)?;
+                attachments::grounded_attachment(file, staged)
+            })
             .map_err(|error| {
                 say(
                     "download_failed",
                     &[("name", &file.name), ("error", &error.to_string())],
                 )
             })?;
-        let shown = target
-            .strip_prefix(&turn.conversation.workspace)
-            .map_or_else(
-                |_| file.name.clone(),
-                |relative| relative.to_string_lossy().replace('\\', "/"),
-            );
-        Ok((attachments::grounded_attachment(file, &target), shown))
+        let shown = relative.to_string_lossy().replace('\\', "/");
+        Ok((attachment, shown))
     }
 
     /// Append the pseudonymous question record (consent-gated).
@@ -635,7 +636,7 @@ impl<A: BotApi> TelegramBot<A> {
         outcome: &str,
         errors: &[String],
     ) {
-        if !turn.consent_given {
+        if !turn.log_consent {
             return;
         }
         let _ = question_log::append(
@@ -650,66 +651,6 @@ impl<A: BotApi> TelegramBot<A> {
                 errors,
             },
         );
-    }
-
-    /// Accept/Decline buttons.
-    pub(crate) fn handle_callback(&mut self, query: &Value) {
-        let query_identifier = query
-            .get("id")
-            .and_then(Value::as_str)
-            .unwrap_or_default()
-            .to_owned();
-        let data = query
-            .get("data")
-            .and_then(Value::as_str)
-            .unwrap_or_default();
-        let user = query.pointer("/from/id").and_then(Value::as_i64);
-        let chat = query.pointer("/message/chat/id").and_then(Value::as_i64);
-        let Some((version, accepted)) = agreement::parse_callback(data) else {
-            self.call_logged(
-                "answerCallbackQuery",
-                &json!({"callback_query_id": query_identifier}),
-            );
-            return;
-        };
-        let Some(chat) = chat.or(user) else {
-            self.call_logged(
-                "answerCallbackQuery",
-                &json!({"callback_query_id": query_identifier}),
-            );
-            return;
-        };
-        let settings = self.settings_for_chat(chat);
-        if version != settings.agreement_version {
-            self.call_logged(
-                "answerCallbackQuery",
-                &json!({"callback_query_id": query_identifier, "text": say("terms_updated", &[]), "show_alert": true}),
-            );
-            self.send_agreement(chat, None, &settings);
-            return;
-        }
-        let subject = agreement::subject(user, chat);
-        let now = self.now();
-        self.consent.record(&subject, &version, accepted, now);
-        if let Err(error) = self.consent.save() {
-            crate::diagnostic!("error"; "telegram-bot: cannot persist consent: {error}");
-        }
-        let (toast, text) = if accepted {
-            (say("accepted_toast", &[]), say("accepted_notice", &[]))
-        } else {
-            (say("declined_toast", &[]), say("declined_reply", &[]))
-        };
-        self.call_logged(
-            "answerCallbackQuery",
-            &json!({"callback_query_id": query_identifier, "text": toast}),
-        );
-        if let Some(message_id) = query.pointer("/message/message_id").and_then(Value::as_i64) {
-            self.call_logged(
-                "editMessageReplyMarkup",
-                &json!({"chat_id": chat, "message_id": message_id, "reply_markup": {"inline_keyboard": []}}),
-            );
-        }
-        self.send_text(chat, &text, false, None, None);
     }
 
     fn handoff_markup(&self) -> Option<Value> {
@@ -728,25 +669,23 @@ impl<A: BotApi> TelegramBot<A> {
     /// conversation folder. Guest answers carry no attachments; a deep-link
     /// button hands follow-ups over to a private chat.
     pub(crate) fn handle_guest_message(&mut self, message: &Value) {
-        let Some(query_id) = message
-            .get("guest_query_id")
-            .and_then(Value::as_str)
-            .map(str::to_owned)
-        else {
+        let Some(query_id) = message.get("guest_query_id").and_then(Value::as_str) else {
             return;
         };
-        let user = message.pointer("/from/id").and_then(Value::as_i64);
-        let Some(chat_id) = message.pointer("/chat/id").and_then(Value::as_i64).or(user) else {
+        let Some(user) = message.pointer("/from/id").and_then(Value::as_i64) else {
             return;
         };
-        let settings = self.settings_for_chat(chat_id);
-        if !settings.guest_enabled {
+        let Some(chat_id) = message.pointer("/chat/id").and_then(Value::as_i64) else {
+            return;
+        };
+        if message.pointer("/from/is_bot").and_then(Value::as_bool) == Some(true) {
             return;
         }
+        let settings = self.settings_for_guest(chat_id);
         let role = self
             .roles
-            .role(user, settings.owner_id, &settings.admin_ids);
-        if !settings.public_allowed && !role.is_privileged() {
+            .role(Some(user), settings.owner_id, &settings.admin_ids);
+        if !settings.guest_enabled || (!settings.public_allowed && !role.is_privileged()) {
             return;
         }
         let text = message
@@ -754,33 +693,82 @@ impl<A: BotApi> TelegramBot<A> {
             .or_else(|| message.get("caption"))
             .and_then(Value::as_str)
             .unwrap_or_default();
+        let entities = entities_of(message);
+        let gate = access::addressed(
+            &GateInput {
+                chat: ChatKind::Group,
+                text,
+                entities: &entities,
+                reply_to: replied_sender(message),
+            },
+            &self.identity,
+            &settings.triggers,
+        );
+        if !gate.is_addressed() {
+            return;
+        }
+        let html = settings.html;
+        let handoff = self.handoff_markup();
+        let mut markup = handoff;
+        let subject = agreement::guest_subject(user, chat_id);
+        let consent = self.consent_state(&subject, &settings);
+        let accepted = consent == ConsentState::Accepted;
+        let consented = !settings.agreement_enabled || accepted;
         let prompt = access::strip_leading_mention(text, &self.identity);
-        let consented = !settings.agreement_enabled
-            || self.consent.state(
-                &agreement::subject(user, chat_id),
-                &settings.agreement_version,
-            ) == ConsentState::Accepted;
-        let markdown = if !consented {
-            say("guest_needs_consent", &[])
+        let requests_policy = parse_command(&prompt)
+            .is_some_and(|(name, _)| matches!(name.as_str(), "terms" | "privacy"));
+        let markdown = if settings.agreement_enabled
+            && consent == ConsentState::Declined
+            && !requests_policy
+        {
+            say("declined_notice", &[])
+        } else if settings.agreement_enabled && (!consented || requests_policy) {
+            let policy = agreement::agreement_text(&settings);
+            let revision = agreement::revision(&settings, &policy);
+            if crate::telegram::render_bot_reply(&policy, None, &[], html).len() == 1 {
+                let mut keyboard = self.guest_agreement_markup(query_id, user, chat_id, revision);
+                if let Some(handoff) = markup.take()
+                    && let Some(rows) = keyboard["inline_keyboard"].as_array_mut()
+                {
+                    rows.extend(
+                        handoff["inline_keyboard"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .cloned(),
+                    );
+                }
+                markup = Some(keyboard);
+                policy
+            } else {
+                say("guest_needs_consent", &[])
+            }
         } else {
-            match Conversation::open(&settings.state_dir, chat_id) {
+            let scope = guest_scope_identifier(chat_id);
+            match Conversation::open_scope(&settings.state_dir, scope) {
                 Ok(conversation) => {
-                    let now = self.now();
-                    conversation.touch(now);
+                    self.touch_conversation(&settings, &conversation);
                     let turn = Turn {
                         chat_id,
                         chat: ChatKind::parse(
                             message.pointer("/chat/type").and_then(Value::as_str),
                         ),
                         message_id: None,
-                        user,
+                        user: Some(user),
                         role,
                         language: crate::language::detect(&prompt).slug().to_owned(),
                         settings,
                         conversation,
                         consent_given: true,
+                        log_consent: accepted,
                     };
-                    let solved = self.solve_turn(&turn, &prompt, &prompt);
+                    let (notes, grounded) = self.receive_attachments(&turn, message);
+                    let full_prompt = crate::attachment_context::compose_prompt_with_attachments(
+                        Some(&prompt),
+                        &grounded,
+                    )
+                    .unwrap_or_default();
+                    let solved = self.solve_turn(&turn, &prompt, &full_prompt);
                     self.log_question(
                         &turn,
                         &prompt,
@@ -788,7 +776,11 @@ impl<A: BotApi> TelegramBot<A> {
                         &solved.outcome,
                         &solved.errors,
                     );
-                    let mut markdown = solved.markdown;
+                    let mut markdown = if notes.is_empty() {
+                        solved.markdown
+                    } else {
+                        format!("{}\n\n{}", notes.join("\n"), solved.markdown)
+                    };
                     if !solved.produced.is_empty() {
                         markdown.push_str(&say("guest_files_note", &[]));
                     }
@@ -800,7 +792,7 @@ impl<A: BotApi> TelegramBot<A> {
                 }
             }
         };
-        let message_text = crate::telegram::render_bot_reply(&markdown, None, &[], true)
+        let message_text = crate::telegram::render_bot_reply(&markdown, None, &[], html)
             .into_iter()
             .next()
             .unwrap_or_default();
@@ -808,22 +800,29 @@ impl<A: BotApi> TelegramBot<A> {
             "type": "article",
             "id": "answer",
             "title": "formal-ai",
-            "input_message_content": {"message_text": message_text, "parse_mode": "HTML", "link_preview_options": {"is_disabled": true}},
+            "input_message_content": {
+                "message_text": message_text,
+                "link_preview_options": {"is_disabled": true},
+            },
         });
-        if let Some(markup) = self.handoff_markup() {
+        if html {
+            result["input_message_content"]["parse_mode"] = json!("HTML");
+        }
+        if let Some(markup) = markup {
             result["reply_markup"] = markup;
         }
         if let Err(error) = self.api.call(
             "answerGuestQuery",
             &json!({"guest_query_id": query_id, "result": result}),
         ) {
-            if !error.from_telegram {
+            if !html || !error.is_formatting_error() {
                 crate::diagnostic!("error"; "telegram-bot: answerGuestQuery failed: {error}");
                 return;
             }
-            // Plain-text retry: Telegram rejected the formatting.
-            let plain = crate::telegram::telegram_plain_from_html(&message_text);
-            result["input_message_content"] = json!({"message_text": plain});
+            result["input_message_content"] = json!({
+                "message_text": crate::telegram::telegram_plain_from_html(&message_text),
+                "link_preview_options": {"is_disabled": true},
+            });
             self.call_logged(
                 "answerGuestQuery",
                 &json!({"guest_query_id": query_id, "result": result}),
@@ -854,19 +853,18 @@ impl<A: BotApi> TelegramBot<A> {
         }
         let user = query.pointer("/from/id").and_then(Value::as_i64);
         // Inline queries have no chat; consent is the private-chat one.
-        let consented = !self.settings.agreement_enabled
+        let settings = user.map_or_else(|| self.settings.clone(), |id| self.settings_for_chat(id));
+        let consented = !settings.agreement_enabled
             || user.is_some_and(|user| {
-                self.consent.state(
-                    &agreement::subject(Some(user), user),
-                    &self.settings.agreement_version,
-                ) == ConsentState::Accepted
+                self.consent_state(&agreement::subject(Some(user), user), &settings)
+                    == ConsentState::Accepted
             });
         let markdown = if consented {
             crate::telegram::solve_for_bot(&text, Some(&text)).markdown
         } else {
             say("inline_needs_consent", &[])
         };
-        let message_text = crate::telegram::render_bot_reply(&markdown, None, &[], true)
+        let message_text = crate::telegram::render_bot_reply(&markdown, None, &[], settings.html)
             .into_iter()
             .next()
             .unwrap_or_default();
@@ -876,15 +874,25 @@ impl<A: BotApi> TelegramBot<A> {
             "id": "answer",
             "title": "formal-ai answer",
             "description": description,
-            "input_message_content": {"message_text": message_text, "parse_mode": "HTML"},
+            "input_message_content": {"message_text": message_text},
         });
+        if settings.html {
+            result["input_message_content"]["parse_mode"] = json!("HTML");
+        }
         if let Some(markup) = self.handoff_markup() {
             result["reply_markup"] = markup;
         }
-        self.call_logged(
-            "answerInlineQuery",
-            &json!({"inline_query_id": id, "results": [result], "cache_time": 0, "is_personal": true}),
-        );
+        let mut body = json!({"inline_query_id": id, "results": [result], "cache_time": 0, "is_personal": true});
+        if let Err(error) = self.api.call("answerInlineQuery", &body) {
+            if settings.html && error.is_formatting_error() {
+                body["results"][0]["input_message_content"] = json!({
+                    "message_text": crate::telegram::telegram_plain_from_html(&message_text)
+                });
+                self.call_logged("answerInlineQuery", &body);
+            } else {
+                crate::diagnostic!("error"; "telegram-bot: answerInlineQuery failed: {error}");
+            }
+        }
     }
 }
 
@@ -909,7 +917,7 @@ fn output_as_file(turn: &Turn, prompt: &str, outcome: &SandboxOutcome, produced:
     if !produced.is_empty() || !wants_file(prompt) || output.trim().is_empty() {
         return;
     }
-    match std::fs::write(turn.conversation.workspace.join(RESULT_FILE), output) {
+    match turn.conversation.write_file(Path::new(RESULT_FILE), output) {
         Ok(()) => produced.push(String::from(RESULT_FILE)),
         Err(error) => {
             crate::diagnostic!("error"; "telegram-bot: cannot save the run output: {error}");

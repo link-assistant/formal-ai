@@ -187,23 +187,23 @@ multilingual_responses
   response response-telegram-bot-guest-handoff-welcome-en
     intent telegram-bot-guest-handoff-welcome
     language en
-    text "Welcome! This private chat continues the request you started with a mention: send your follow-up here and I can run code and exchange files.\n\n{help}"
+    text "Send the request and any files here to continue privately.\n\n{help}"
   response response-telegram-bot-guest-handoff-welcome-ru
     intent telegram-bot-guest-handoff-welcome
     language ru
-    text "Добро пожаловать! Этот личный чат продолжает запрос, который вы начали с упоминания: отправьте уточнение здесь, и я смогу запускать код и обмениваться файлами.\n\n{help}"
+    text "Отправьте сюда запрос и файлы, чтобы продолжить в личном чате.\n\n{help}"
   response response-telegram-bot-guest-handoff-welcome-hi
     intent telegram-bot-guest-handoff-welcome
     language hi
-    text "स्वागत है! यह निजी चैट उस अनुरोध को आगे बढ़ाती है जो आपने मेंशन के साथ शुरू किया था: अपना अगला संदेश यहाँ भेजें, मैं कोड चला सकता हूँ और फ़ाइलों का आदान-प्रदान कर सकता हूँ।\n\n{help}"
+    text "निजी रूप से जारी रखने के लिए यहाँ अनुरोध और फ़ाइलें भेजें।\n\n{help}"
   response response-telegram-bot-guest-handoff-welcome-zh
     intent telegram-bot-guest-handoff-welcome
     language zh
-    text "欢迎！此私聊将继续您通过@提及发起的请求：请在这里发送后续内容，我可以运行代码并交换文件。\n\n{help}"
+    text "请在此发送请求和相关文件，以在私聊中继续。\n\n{help}"
   response response-telegram-bot-guest-handoff-welcome-es
     intent telegram-bot-guest-handoff-welcome
     language es
-    text "¡Te damos la bienvenida! Este chat privado continúa la solicitud que iniciaste con una mención: envía aquí tu siguiente mensaje y podré ejecutar código e intercambiar archivos.\n\n{help}"
+    text "Envía aquí la solicitud y los archivos para continuar en privado.\n\n{help}"
   response response-telegram-bot-set-usage-en
     intent telegram-bot-set-usage
     language en

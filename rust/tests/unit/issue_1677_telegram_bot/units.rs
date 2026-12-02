@@ -95,7 +95,45 @@ fn conversation_settings_cannot_touch_pinned_keys_and_may_only_restrict() {
     );
 
     let (relax, _) = RawSettings::parse("sandbox.timeout_seconds 600\n");
-    assert_eq!(global.scoped(&relax).sandbox_timeout_seconds, 60);
+    let relaxed = global.scoped(&relax);
+    assert_eq!(relaxed.sandbox_timeout_seconds, 60);
+    assert!(
+        relaxed
+            .problems
+            .join("\n")
+            .contains("`sandbox.timeout_seconds` may only be restricted"),
+        "{:?}",
+        relaxed.problems
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn bot_writes_stay_in_the_workspace_when_paths_are_symbolic_links() {
+    use std::os::unix::fs::symlink;
+    use std::path::Path;
+
+    let dir = TempDir::new("workspace-writes");
+    let workspace = Conversation::open(&dir.0, 1).unwrap();
+    let sibling = Conversation::open(&dir.0, 2).unwrap();
+    let original = sibling.workspace.join("notes.txt");
+    std::fs::write(&original, "sibling data").unwrap();
+    symlink(&sibling.workspace, workspace.workspace.join("inbox")).unwrap();
+    symlink(&original, workspace.workspace.join("result.txt")).unwrap();
+
+    assert!(
+        workspace
+            .write_file(Path::new("inbox/notes.txt"), "new")
+            .is_err()
+    );
+    workspace
+        .write_file(Path::new("result.txt"), "local result")
+        .unwrap();
+    assert_eq!(std::fs::read_to_string(&original).unwrap(), "sibling data");
+    assert_eq!(
+        std::fs::read_to_string(workspace.workspace.join("result.txt")).unwrap(),
+        "local result"
+    );
 }
 
 #[test]
@@ -261,20 +299,38 @@ fn conversations_idle_seven_days_are_deleted() {
 
 #[test]
 fn question_logs_expire_and_redact() {
-    use formal_ai::telegram_bot::question_log::{cleanup, day_stamp, redact_text};
+    use formal_ai::telegram_bot::question_log::{cleanup, day_stamp, log_file, redact_text};
     let dir = TempDir::new("qlog-clean");
     let now = 400 * 86_400;
+    let old_day = now - 31 * 86_400;
     let old = dir
         .0
-        .join(format!("questions-{}.jsonl", day_stamp(now - 31 * 86_400)));
+        .join(format!("questions-{}.jsonl", day_stamp(old_day)));
     let fresh = dir
         .0
         .join(format!("questions-{}.jsonl", day_stamp(now - 86_400)));
+    let unrelated = dir.0.join("questions-backup2026.jsonl");
+    let mut settings = BotSettings::defaults(dir.0.clone());
+    settings.question_log_dir = dir.0.clone();
+    settings.question_log_lino = true;
+    settings
+        .apply("question_log.rotation", &["hourly".into()])
+        .unwrap();
+    let hourly = log_file(&settings, old_day + 7_200);
+    assert_eq!(
+        hourly,
+        dir.0
+            .join(format!("questions-{}-02.lino", day_stamp(old_day)))
+    );
     std::fs::write(&old, "{}\n").unwrap();
+    std::fs::write(&hourly, "{}\n").unwrap();
     std::fs::write(&fresh, "{}\n").unwrap();
+    std::fs::write(&unrelated, "{}\n").unwrap();
     let removed = cleanup(&dir.0, 30, now);
-    assert_eq!(removed, vec![old.clone()]);
+    assert_eq!(removed.len(), 2);
+    assert!(removed.contains(&old) && removed.contains(&hourly));
     assert!(fresh.exists());
+    assert!(unrelated.exists());
     let redacted = redact_text(
         "mail a@b.org, call +1 555 123 4567, token 123456:ABCdefGhIJKlmNoPQRstuVWxyz012345678",
     );

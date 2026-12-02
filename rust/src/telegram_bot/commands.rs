@@ -33,12 +33,13 @@ impl<A: BotApi> TelegramBot<A> {
         if !turn.chat.is_public() || turn.role.is_privileged() {
             return true;
         }
-        let Some(user) = turn.user else { return false };
+        turn.user
+            .is_some_and(|user| self.is_chat_admin(turn.chat_id, user))
+    }
+
+    pub(super) fn is_chat_admin(&mut self, chat: i64, user: i64) -> bool {
         self.api
-            .call(
-                "getChatMember",
-                &json!({"chat_id": turn.chat_id, "user_id": user}),
-            )
+            .call("getChatMember", &json!({"chat_id": chat, "user_id": user}))
             .ok()
             .and_then(|member| {
                 member
@@ -67,18 +68,30 @@ impl<A: BotApi> TelegramBot<A> {
             "admins" => self.command_admins(turn),
             "allow" | "disallow" => self.command_allow(turn, name == "allow", arguments),
             "reset" => {
-                sandbox::remove_scope_containers(&turn.settings, &turn.conversation.scope);
-                let text = match turn.conversation.reset_workspace() {
+                let result =
+                    sandbox::remove_scope_containers(&turn.settings, &turn.conversation.scope)
+                        .and_then(|()| {
+                            turn.conversation
+                                .reset_workspace()
+                                .map_err(|error| error.to_string())
+                        });
+                let text = match result {
                     Ok(()) => say("reset_done", &[]),
-                    Err(error) => say("reset_failed", &[("error", &error.to_string())]),
+                    Err(error) => say("reset_failed", &[("error", &error)]),
                 };
                 self.reply(turn, &text);
             }
             "forget" => {
-                sandbox::remove_scope_containers(&turn.settings, &turn.conversation.scope);
-                let text = match turn.conversation.forget() {
+                let result =
+                    sandbox::remove_scope_containers(&turn.settings, &turn.conversation.scope)
+                        .and_then(|()| {
+                            turn.conversation
+                                .forget()
+                                .map_err(|error| error.to_string())
+                        });
+                let text = match result {
                     Ok(()) => say("forget_done", &[]),
-                    Err(error) => say("forget_failed", &[("error", &error.to_string())]),
+                    Err(error) => say("forget_failed", &[("error", &error)]),
                 };
                 self.reply(turn, &text);
             }
@@ -173,7 +186,7 @@ impl<A: BotApi> TelegramBot<A> {
                 self.reply(turn, &say("set_global_forbidden", &[]));
                 return;
             }
-            if key == "state_dir" || key == "owner_id" {
+            if matches!(key, "state_dir" | "owner_id" | "agreement.store") {
                 self.reply(turn, &say("set_restart_only", &[("key", key)]));
                 return;
             }

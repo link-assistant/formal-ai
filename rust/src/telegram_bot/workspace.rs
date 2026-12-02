@@ -19,7 +19,9 @@
 //! reveal Telegram ids.
 
 use std::collections::BTreeMap;
+use std::io;
 use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use sha2::{Digest, Sha256};
@@ -31,6 +33,7 @@ pub const INBOX_FOLDER: &str = "inbox";
 /// Cap on files inspected by a snapshot, so a runaway program cannot make the
 /// bot walk millions of entries.
 const SNAPSHOT_LIMIT: usize = 5_000;
+static STAGED_FILE_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
 /// Current Unix time in seconds.
 #[must_use]
@@ -43,7 +46,17 @@ pub fn now_unix() -> u64 {
 /// Stable pseudonym for a conversation scope.
 #[must_use]
 pub fn scope_identifier(chat_id: i64) -> String {
-    let digest = Sha256::digest(format!("formal-ai-telegram-chat:{chat_id}").as_bytes());
+    scoped_identifier("formal-ai-telegram-chat", chat_id)
+}
+
+/// Guest chat IDs may overlap with membership chat IDs.
+#[must_use]
+pub fn guest_scope_identifier(chat_id: i64) -> String {
+    scoped_identifier("formal-ai-telegram-guest", chat_id)
+}
+
+fn scoped_identifier(namespace: &str, chat_id: i64) -> String {
+    let digest = Sha256::digest(format!("{namespace}:{chat_id}").as_bytes());
     digest
         .iter()
         .take(12)
@@ -68,7 +81,10 @@ impl Conversation {
     /// # Errors
     /// Returns the I/O error when the folders cannot be created.
     pub fn open(state_dir: &Path, chat_id: i64) -> std::io::Result<Self> {
-        let scope = scope_identifier(chat_id);
+        Self::open_scope(state_dir, scope_identifier(chat_id))
+    }
+
+    pub(super) fn open_scope(state_dir: &Path, scope: String) -> io::Result<Self> {
         let root = conversations_directory(state_dir).join(&scope);
         let workspace = root.join("workspace");
         std::fs::create_dir_all(&workspace)?;
@@ -105,6 +121,25 @@ impl Conversation {
     #[must_use]
     pub fn last_activity(&self) -> Option<u64> {
         read_activity(&self.root)
+    }
+
+    /// A configured retention period includes folders created by a settings
+    /// command or an interrupted turn, before the first activity stamp.
+    #[must_use]
+    pub fn retention_due(&self, now: u64, days: u64) -> bool {
+        days != 0
+            && self
+                .last_activity()
+                .or_else(|| {
+                    std::fs::metadata(&self.root)
+                        .ok()?
+                        .modified()
+                        .ok()?
+                        .duration_since(UNIX_EPOCH)
+                        .ok()
+                        .map(|elapsed| elapsed.as_secs())
+                })
+                .is_some_and(|last| now.saturating_sub(last) >= days.saturating_mul(86_400))
     }
 
     /// Record activity at `now`.
@@ -189,6 +224,69 @@ impl Conversation {
             .collect()
     }
 
+    /// Stage a bot-written file outside the mounted directory, then replace
+    /// the destination within the playground without following a symlink.
+    ///
+    /// # Errors
+    /// Returns an error for an invalid path, failed write or failed install.
+    pub fn store_file<T>(
+        &self,
+        relative: &Path,
+        write: impl FnOnce(&Path) -> io::Result<T>,
+    ) -> io::Result<T> {
+        let parts: Vec<_> = relative
+            .components()
+            .map(|component| match component {
+                Component::Normal(name) => Ok(name),
+                _ => Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "workspace_path",
+                )),
+            })
+            .collect::<io::Result<_>>()?;
+        let (name, parents) = parts
+            .split_last()
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "workspace_path"))?;
+        self.with_staged_file(|staged| {
+            let value = write(staged)?;
+            install_file(&self.workspace, parents, name, staged)?;
+            Ok(value)
+        })
+    }
+
+    pub(super) fn with_staged_file<T>(
+        &self,
+        use_file: impl FnOnce(&Path) -> io::Result<T>,
+    ) -> io::Result<T> {
+        let sequence = STAGED_FILE_SEQUENCE.fetch_add(1, Ordering::Relaxed);
+        let staging = self
+            .root
+            .join(format!(".stage-{}-{sequence}", std::process::id()));
+        std::fs::create_dir(&staging)?;
+        let result = use_file(&staging.join("file"));
+        let _ = std::fs::remove_dir_all(staging);
+        result
+    }
+
+    /// Open a previously resolved file within the workspace.
+    pub(super) fn open_resolved_file(&self, path: &Path) -> io::Result<std::fs::File> {
+        let root = self.workspace.canonicalize()?;
+        let relative = path.strip_prefix(root).map_err(io::Error::other)?;
+        let parts: Vec<_> = relative.iter().collect();
+        let (name, parents) = parts.split_last().ok_or_else(|| {
+            io::Error::new(io::ErrorKind::InvalidInput, "expected a workspace file")
+        })?;
+        open_file(&self.workspace, parents, name)
+    }
+
+    /// Write generated content into the playground.
+    ///
+    /// # Errors
+    /// Returns the underlying staging or installation error.
+    pub fn write_file(&self, relative: &Path, contents: &str) -> io::Result<()> {
+        self.store_file(relative, |staged| std::fs::write(staged, contents))
+    }
+
     /// Resolve a user-supplied relative path inside the playground, refusing
     /// absolute paths, `..` and symlinks that lead outside.
     #[must_use]
@@ -208,6 +306,97 @@ impl Conversation {
         let root = self.workspace.canonicalize().ok()?;
         (canonical.starts_with(&root) && canonical.is_file()).then_some(canonical)
     }
+}
+
+#[cfg(unix)]
+fn open_file(
+    workspace: &Path,
+    parents: &[&std::ffi::OsStr],
+    name: &std::ffi::OsStr,
+) -> io::Result<std::fs::File> {
+    use rustix::fs::{Mode, OFlags, open, openat};
+
+    let flags = OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
+    let mut directory = open(workspace, flags, Mode::empty())?;
+    for &parent in parents {
+        directory = openat(&directory, parent, flags, Mode::empty())?;
+    }
+    let file_flags = OFlags::RDONLY | OFlags::NONBLOCK | OFlags::NOFOLLOW | OFlags::CLOEXEC;
+    let file = std::fs::File::from(openat(&directory, name, file_flags, Mode::empty())?);
+    if !file.metadata()?.is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "expected a workspace file",
+        ));
+    }
+    Ok(file)
+}
+
+#[cfg(not(unix))]
+fn open_file(
+    workspace: &Path,
+    parents: &[&std::ffi::OsStr],
+    name: &std::ffi::OsStr,
+) -> io::Result<std::fs::File> {
+    let path = parents
+        .iter()
+        .fold(workspace.to_path_buf(), |path, parent| path.join(parent))
+        .join(name);
+    let canonical = path.canonicalize()?;
+    if canonical.starts_with(workspace.canonicalize()?) && canonical.is_file() {
+        return std::fs::File::open(canonical);
+    }
+    Err(io::Error::new(
+        io::ErrorKind::InvalidInput,
+        "expected a workspace file",
+    ))
+}
+
+#[cfg(unix)]
+fn install_file(
+    workspace: &Path,
+    parents: &[&std::ffi::OsStr],
+    name: &std::ffi::OsStr,
+    staged: &Path,
+) -> io::Result<()> {
+    use rustix::fs::{CWD, Mode, OFlags, mkdirat, open, openat, renameat};
+
+    let flags = OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
+    let mut directory = open(workspace, flags, Mode::empty())?;
+    for &parent in parents {
+        match mkdirat(&directory, parent, Mode::from_bits_truncate(0o777)) {
+            Ok(()) | Err(rustix::io::Errno::EXIST) => {}
+            Err(error) => return Err(error.into()),
+        }
+        directory = openat(&directory, parent, flags, Mode::empty())?;
+    }
+    renameat(CWD, staged, &directory, name)?;
+    Ok(())
+}
+
+#[cfg(not(unix))]
+fn install_file(
+    workspace: &Path,
+    parents: &[&std::ffi::OsStr],
+    name: &std::ffi::OsStr,
+    staged: &Path,
+) -> io::Result<()> {
+    let mut directory = workspace.to_path_buf();
+    for &parent in parents {
+        directory.push(parent);
+        match std::fs::create_dir(&directory) {
+            Ok(()) => {}
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+            Err(error) => return Err(error),
+        }
+        if !std::fs::symlink_metadata(&directory)?.file_type().is_dir() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "workspace_path",
+            ));
+        }
+    }
+    std::fs::rename(staged, directory.join(name))
 }
 
 fn walk(root: &Path, dir: &Path, files: &mut Snapshot) {
@@ -253,37 +442,19 @@ fn read_activity(root: &Path) -> Option<u64> {
         .and_then(|text| text.trim().parse().ok())
 }
 
-/// Delete conversation folders idle for at least `retention_days` days.
-/// A folder without an activity stamp falls back to its modification time.
-/// `retention_days == 0` keeps everything. Returns the removed scopes.
+/// Delete expired conversation folders using a uniform retention period.
 #[must_use]
 pub fn cleanup_expired(state_dir: &Path, retention_days: u64, now: u64) -> Vec<String> {
-    let mut removed = Vec::new();
-    if retention_days == 0 {
-        return removed;
-    }
-    let limit = retention_days.saturating_mul(86_400);
     let Ok(entries) = std::fs::read_dir(conversations_directory(state_dir)) else {
-        return removed;
+        return Vec::new();
     };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if !path.is_dir() {
-            continue;
-        }
-        let last = read_activity(&path).or_else(|| {
-            entry
-                .metadata()
-                .ok()
-                .and_then(|meta| meta.modified().ok())
-                .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
-                .map(|elapsed| elapsed.as_secs())
-        });
-        if last.is_some_and(|last| now.saturating_sub(last) >= limit)
-            && std::fs::remove_dir_all(&path).is_ok()
-        {
-            removed.push(entry.file_name().to_string_lossy().into_owned());
-        }
-    }
-    removed
+    entries
+        .flatten()
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .map(|entry| Conversation::at(&entry.path()))
+        .filter(|conversation| {
+            conversation.retention_due(now, retention_days) && conversation.forget().is_ok()
+        })
+        .map(|conversation| conversation.scope)
+        .collect()
 }

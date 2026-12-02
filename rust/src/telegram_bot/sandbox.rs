@@ -326,7 +326,7 @@ pub fn run(
         };
     }
     if let SandboxJob::Snippet { language, code } = job
-        && let Err(error) = write_snippet(&conversation.workspace, *language, code)
+        && let Err(error) = write_snippet(conversation, *language, code)
     {
         return SandboxOutcome::Refused {
             backend: invocation.backend,
@@ -383,19 +383,22 @@ pub fn run(
     }
 }
 
-fn write_snippet(workspace: &Path, language: SnippetLanguage, code: &str) -> std::io::Result<()> {
-    let snippet_folder = workspace.join(SNIPPET_FOLDER);
-    std::fs::create_dir_all(&snippet_folder)?;
-    std::fs::write(
-        snippet_folder.join(format!("snippet.{}", language.extension())),
-        code,
-    )
+fn write_snippet(
+    conversation: &Conversation,
+    language: SnippetLanguage,
+    code: &str,
+) -> std::io::Result<()> {
+    let path = Path::new(SNIPPET_FOLDER).join(format!("snippet.{}", language.extension()));
+    conversation.write_file(&path, code)
 }
 
 /// Remove lingering containers of one conversation (idle reset, `/reset`).
-pub fn remove_scope_containers(settings: &BotSettings, scope: &str) {
+///
+/// # Errors
+/// Returns the Docker command error when cleanup cannot be confirmed.
+pub fn remove_scope_containers(settings: &BotSettings, scope: &str) -> Result<(), String> {
     if settings.sandbox_runner == SandboxRunner::Disabled {
-        return;
+        return Ok(());
     }
     let mut command = Command::new(&settings.sandbox_docker);
     command.args([
@@ -405,29 +408,27 @@ pub fn remove_scope_containers(settings: &BotSettings, scope: &str) {
         "--filter",
         &format!("label={SCOPE_LABEL}={scope}"),
     ]);
-    let Ok(output) = crate::bounded_process::command_output(
+    let output = crate::bounded_process::command_output(
         command,
         Duration::from_secs(15),
         64 * 1024,
         16 * 1024,
-    ) else {
-        return;
-    };
-    let containers: Vec<String> = String::from_utf8_lossy(&output.stdout)
-        .split_whitespace()
-        .map(str::to_owned)
-        .collect();
-    if containers.is_empty() {
-        return;
+    )
+    .map_err(|error| error.to_string())?;
+    if !output.status.success() {
+        return Err(String::from_utf8_lossy(&output.stderr).trim().to_owned());
     }
-    let mut remove = Command::new(&settings.sandbox_docker);
-    remove.arg("rm").arg("--force").args(&containers);
-    let _ = crate::bounded_process::command_output(
-        remove,
+    let output = String::from_utf8_lossy(&output.stdout);
+    let mut containers = output.split_whitespace().peekable();
+    if containers.peek().is_none() {
+        return Ok(());
+    }
+    let arguments: Vec<_> = ["rm", "--force"].into_iter().chain(containers).collect();
+    probe(
+        &settings.sandbox_docker,
+        &arguments,
         Duration::from_secs(60),
-        16 * 1024,
-        16 * 1024,
-    );
+    )
 }
 
 /// Extract the job from `/run` arguments: a fenced block (language from the

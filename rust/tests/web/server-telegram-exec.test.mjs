@@ -4,8 +4,10 @@
 // rust/tests/unit/issue_1138_telegram_execution.rs.
 
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { parseRegisteredLanguages } from '../e2e/scripts/lino-seed-parser.mjs';
 
 import {
   BoxError,
@@ -33,6 +35,33 @@ const PROMPTS = [
 
 const HAS_PYTHON = !spawnSync('python3', ['-c', 'pass'], { stdio: 'ignore' }).error;
 const HOST = { kind: 'host_sandbox' };
+
+test('stateful Telegram settings are documented and seeded in every reply language', () => {
+  const sources = new URL('../../src/telegram_bot/', import.meta.url);
+  const keys = readFileSync(new URL('keys.rs', sources), 'utf8');
+  const docs = readFileSync(new URL('../../../docs/configuration/telegram.md', import.meta.url), 'utf8');
+  const seeds = readFileSync(
+    new URL('../../../data/seed/multilingual-responses-telegram-bot-settings.lino', import.meta.url),
+    'utf8',
+  );
+  const languages = parseRegisteredLanguages(readFileSync(
+    new URL('../../../data/seed/languages.lino', import.meta.url),
+    'utf8',
+  ));
+  assert.ok(languages.length > 0);
+  const abbreviations = { id: 'identifier', ids: 'identifiers', dir: 'directory', max: 'maximum' };
+  const declared = Array.from(keys.matchAll(/key: "([a-z._]+)",\s+scope: KeyScope::(\w+),/gu));
+  assert.ok(declared.length > 40);
+  for (const [, key, scope] of declared) {
+    const environment = `FORMAL_AI_TELEGRAM_${key.toUpperCase().replaceAll('.', '_')}`;
+    assert.ok(docs.includes(`| \`${key}\` | \`${environment}\` | ${scope} |`), key);
+    const intent = key.split(/[._]/u).map((word) => abbreviations[word] ?? word).join('-');
+    for (const language of languages) {
+      assert.ok(seeds.includes(`response response-telegram-setting-${intent}-${language}\n`),
+        `${key} lacks a ${language} description`);
+    }
+  }
+});
 
 test('the Telegram webhook budgets its continuation label and preserves short replies', () => {
   const short = 'é'.repeat(2048);

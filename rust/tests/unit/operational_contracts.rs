@@ -28,3 +28,6 @@ mod issue_819_followup;
 mod issue_918_handler_rules_batch;
 #[path = "agentic-coding/work_item_report_outcome.rs"]
 mod work_item_report_outcome;
+
+// The stateful Telegram bot uses a fake Bot API and Docker by default in these tests.
+mod issue_1677_telegram_bot;

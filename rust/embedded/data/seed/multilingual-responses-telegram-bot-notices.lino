@@ -907,43 +907,43 @@ multilingual_responses
   response response-telegram-bot-guest-needs-consent-en
     intent telegram-bot-guest-needs-consent
     language en
-    text "Before I can answer, please open a private chat with me (button below) and accept the terms of use."
+    text "The full terms do not fit in one guest reply. Use the private chat button to read the terms and continue there."
   response response-telegram-bot-guest-needs-consent-ru
     intent telegram-bot-guest-needs-consent
     language ru
-    text "Чтобы я мог ответить, откройте личный чат со мной (кнопка ниже) и примите условия использования."
+    text "Полный текст условий не помещается в один гостевой ответ. Откройте личный чат кнопкой, чтобы прочитать условия и продолжить там."
   response response-telegram-bot-guest-needs-consent-hi
     intent telegram-bot-guest-needs-consent
     language hi
-    text "उत्तर देने से पहले, कृपया मेरे साथ निजी चैट खोलें (नीचे दिया बटन) और उपयोग की शर्तें स्वीकार करें।"
+    text "पूरी शर्तें एक अतिथि जवाब में नहीं समातीं। शर्तें पढ़ने और आगे बढ़ने के लिए निजी चैट का बटन दबाएँ।"
   response response-telegram-bot-guest-needs-consent-zh
     intent telegram-bot-guest-needs-consent
     language zh
-    text "在我回答之前，请与我开启私聊（下方按钮）并接受使用条款。"
+    text "完整条款超出单条访客回复的长度。请点击私聊按钮阅读条款并继续。"
   response response-telegram-bot-guest-needs-consent-es
     intent telegram-bot-guest-needs-consent
     language es
-    text "Antes de poder responder, abre un chat privado conmigo (botón de abajo) y acepta las condiciones de uso."
+    text "Las condiciones completas no caben en una respuesta de invitado. Abre el chat privado con el botón para leerlas y continuar allí."
   response response-telegram-bot-guest-files-note-en
     intent telegram-bot-guest-files-note
     language en
-    text "\n\nFiles were produced in the playground; continue in a private chat and use `/get <path>` to receive them."
+    text "\n\nFiles were produced in this guest playground. To receive files, repeat the task in the private chat."
   response response-telegram-bot-guest-files-note-ru
     intent telegram-bot-guest-files-note
     language ru
-    text "\n\nФайлы созданы в песочнице; продолжите в личном чате и используйте `/get <path>`, чтобы получить их."
+    text "\n\nФайлы созданы в этой гостевой песочнице. Чтобы получить файлы, повторите задание в личном чате."
   response response-telegram-bot-guest-files-note-hi
     intent telegram-bot-guest-files-note
     language hi
-    text "\n\nप्लेग्राउंड में फ़ाइलें बनाई गईं; निजी चैट में जारी रखें और उन्हें पाने के लिए `/get <path>` का उपयोग करें।"
+    text "\n\nफ़ाइलें इस अतिथि प्लेग्राउंड में बनीं। फ़ाइलें पाने के लिए निजी चैट में काम दोहराएँ।"
   response response-telegram-bot-guest-files-note-zh
     intent telegram-bot-guest-files-note
     language zh
-    text "\n\n演练场中已生成文件；请在私聊中继续，并使用 `/get <path>` 接收。"
+    text "\n\n文件已在此访客演练场生成。要接收文件，请在私聊中重新执行任务。"
   response response-telegram-bot-guest-files-note-es
     intent telegram-bot-guest-files-note
     language es
-    text "\n\nSe generaron archivos en el playground; continúa en un chat privado y usa `/get <path>` para recibirlos."
+    text "\n\nLos archivos se crearon en el playground de invitado. Para recibirlos, repite la tarea en el chat privado."
   response response-telegram-bot-guest-conversation-unavailable-en
     intent telegram-bot-guest-conversation-unavailable
     language en
@@ -984,3 +984,23 @@ multilingual_responses
     intent telegram-bot-inline-needs-consent
     language es
     text "Primero abre un chat privado con el bot y acepta las condiciones de uso."
+  response response-telegram-bot-inbound-binary-saved-en
+    intent telegram-bot-inbound-binary-saved
+    language en
+    text "Saved `{name}` to the playground as `{path}`. Its content is available as a file."
+  response response-telegram-bot-inbound-binary-saved-ru
+    intent telegram-bot-inbound-binary-saved
+    language ru
+    text "Файл `{name}` сохранён в песочнице как `{path}`. Содержимое доступно как файл."
+  response response-telegram-bot-inbound-binary-saved-hi
+    intent telegram-bot-inbound-binary-saved
+    language hi
+    text "`{name}` को प्लेग्राउंड में `{path}` के रूप में सहेजा गया। उसकी सामग्री फ़ाइल में उपलब्ध है।"
+  response response-telegram-bot-inbound-binary-saved-zh
+    intent telegram-bot-inbound-binary-saved
+    language zh
+    text "已将 `{name}` 保存到演练场，路径为 `{path}`。可通过该文件获取内容。"
+  response response-telegram-bot-inbound-binary-saved-es
+    intent telegram-bot-inbound-binary-saved
+    language es
+    text "Se guardó `{name}` en el playground como `{path}`. El contenido está disponible como archivo."

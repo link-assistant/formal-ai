@@ -103,7 +103,7 @@ pub const KEYS: &[KeySpec] = &[
     },
     KeySpec {
         key: "guest.enabled",
-        scope: KeyScope::Global,
+        scope: KeyScope::RestrictOnly,
         default: "true",
     },
     KeySpec {
@@ -135,6 +135,26 @@ pub const KEYS: &[KeySpec] = &[
         key: "agreement.contact",
         scope: KeyScope::Global,
         default: "",
+    },
+    KeySpec {
+        key: "agreement.terms_url",
+        scope: KeyScope::Global,
+        default: "",
+    },
+    KeySpec {
+        key: "agreement.privacy_url",
+        scope: KeyScope::Global,
+        default: "",
+    },
+    KeySpec {
+        key: "agreement.reconsent_on_text_change",
+        scope: KeyScope::Global,
+        default: "true",
+    },
+    KeySpec {
+        key: "agreement.store",
+        scope: KeyScope::Global,
+        default: "<state_dir>/consent.lino",
     },
     KeySpec {
         key: "execution.enabled",
@@ -213,11 +233,16 @@ pub const KEYS: &[KeySpec] = &[
     },
     KeySpec {
         key: "workspace.retention_days",
-        scope: KeyScope::Global,
+        scope: KeyScope::RestrictOnly,
         default: "7",
     },
     KeySpec {
         key: "attachments.inbound",
+        scope: KeyScope::RestrictOnly,
+        default: "true",
+    },
+    KeySpec {
+        key: "attachments.require_agreement",
         scope: KeyScope::RestrictOnly,
         default: "true",
     },
@@ -229,7 +254,7 @@ pub const KEYS: &[KeySpec] = &[
     KeySpec {
         key: "attachments.allowed_types",
         scope: KeyScope::Global,
-        default: "text/*,application/json,application/xml,application/pdf,application/zip,application/gzip,application/x-tar,application/x-yaml,application/toml,application/octet-stream,image/*",
+        default: "text/*,application/json,application/xml,application/x-yaml,application/toml,image/jpeg,image/png,image/webp,image/gif",
     },
     KeySpec {
         key: "attachments.outbound",
@@ -260,6 +285,11 @@ pub const KEYS: &[KeySpec] = &[
         key: "question_log.dir",
         scope: KeyScope::Global,
         default: "<state_dir>/logs",
+    },
+    KeySpec {
+        key: "question_log.rotation",
+        scope: KeyScope::Global,
+        default: "daily",
     },
     KeySpec {
         key: "question_log.retention_days",

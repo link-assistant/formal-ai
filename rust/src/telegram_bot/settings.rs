@@ -193,6 +193,10 @@ pub struct BotSettings {
     pub agreement_file: Option<PathBuf>,
     pub agreement_operator: String,
     pub agreement_contact: String,
+    pub agreement_terms_url: String,
+    pub agreement_privacy_url: String,
+    pub agreement_reconsent_on_text_change: bool,
+    pub agreement_store: Option<PathBuf>,
     pub execution_enabled: bool,
     pub execution_auto_run: bool,
     pub sandbox_runner: SandboxRunner,
@@ -210,6 +214,7 @@ pub struct BotSettings {
     pub idle_reset_minutes: u64,
     pub retention_days: u64,
     pub inbound_attachments: bool,
+    pub attachments_require_agreement: bool,
     pub max_inbound_bytes: u64,
     pub allowed_types: Vec<String>,
     pub outbound_attachments: bool,
@@ -217,6 +222,7 @@ pub struct BotSettings {
     pub auto_send_produced: bool,
     pub question_log: bool,
     pub question_log_lino: bool,
+    pub question_log_hourly: bool,
     pub question_log_dir: PathBuf,
     pub question_log_retention_days: u64,
     pub question_log_redact: bool,
@@ -266,6 +272,10 @@ impl BotSettings {
             agreement_file: None,
             agreement_operator: String::new(),
             agreement_contact: String::new(),
+            agreement_terms_url: String::new(),
+            agreement_privacy_url: String::new(),
+            agreement_reconsent_on_text_change: true,
+            agreement_store: None,
             execution_enabled: true,
             execution_auto_run: true,
             sandbox_runner: SandboxRunner::Docker,
@@ -283,6 +293,7 @@ impl BotSettings {
             idle_reset_minutes: 60,
             retention_days: 7,
             inbound_attachments: true,
+            attachments_require_agreement: true,
             max_inbound_bytes: TELEGRAM_INBOUND_LIMIT_BYTES,
             allowed_types: Vec::new(),
             outbound_attachments: true,
@@ -290,6 +301,7 @@ impl BotSettings {
             auto_send_produced: false,
             question_log: true,
             question_log_lino: false,
+            question_log_hourly: false,
             question_log_redact: true,
             question_log_retention_days: 30,
             html: true,
@@ -401,10 +413,18 @@ impl BotSettings {
     /// Whether `self` is more permissive than `global` for a restrict-only key.
     fn relaxes(&self, global: &Self, key: &str) -> bool {
         match key {
+            "guest.enabled" => self.guest_enabled && !global.guest_enabled,
+            "attachments.require_agreement" => {
+                global.attachments_require_agreement && !self.attachments_require_agreement
+            }
             "execution.enabled" => self.execution_enabled && !global.execution_enabled,
             "execution.auto_run" => self.execution_auto_run && !global.execution_auto_run,
             "sandbox.timeout_seconds" => {
                 self.sandbox_timeout_seconds > global.sandbox_timeout_seconds
+            }
+            "workspace.retention_days" => {
+                global.retention_days != 0
+                    && (self.retention_days == 0 || self.retention_days > global.retention_days)
             }
             "attachments.inbound" => self.inbound_attachments && !global.inbound_attachments,
             "attachments.max_inbound_bytes" => self.max_inbound_bytes > global.max_inbound_bytes,
@@ -469,6 +489,33 @@ impl BotSettings {
             }
             "agreement.operator" => value.clone_into(&mut self.agreement_operator),
             "agreement.contact" => value.clone_into(&mut self.agreement_contact),
+            "agreement.terms_url" | "agreement.privacy_url" => {
+                if !value.is_empty()
+                    && (!url::Url::parse(value).is_ok_and(|url| {
+                        url.scheme() == "https"
+                            && url.has_host()
+                            && url.username().is_empty()
+                            && url.password().is_none()
+                    }) || value.chars().any(|character| {
+                        character.is_whitespace()
+                            || matches!(character, '<' | '>' | '(' | ')' | '[' | ']' | '"' | '\\')
+                    }))
+                {
+                    return Err(invalid());
+                }
+                if key == "agreement.terms_url" {
+                    value.clone_into(&mut self.agreement_terms_url);
+                } else {
+                    value.clone_into(&mut self.agreement_privacy_url);
+                }
+            }
+            "agreement.reconsent_on_text_change" => {
+                self.agreement_reconsent_on_text_change = parse_bool(value).ok_or_else(invalid)?;
+            }
+            "agreement.store" => {
+                self.agreement_store = (!value.is_empty() && value != "<state_dir>/consent.lino")
+                    .then(|| expand_home(value));
+            }
             "execution.enabled" => {
                 self.execution_enabled = parse_bool(value).ok_or_else(invalid)?
             }
@@ -518,6 +565,9 @@ impl BotSettings {
             "attachments.inbound" => {
                 self.inbound_attachments = parse_bool(value).ok_or_else(invalid)?
             }
+            "attachments.require_agreement" => {
+                self.attachments_require_agreement = parse_bool(value).ok_or_else(invalid)?;
+            }
             "attachments.max_inbound_bytes" => {
                 self.max_inbound_bytes = value
                     .parse::<u64>()
@@ -550,6 +600,13 @@ impl BotSettings {
                     self.question_log_dir = expand_home(value);
                 }
             }
+            "question_log.rotation" => {
+                self.question_log_hourly = match value {
+                    "hourly" => true,
+                    "daily" => false,
+                    _ => return Err(invalid()),
+                };
+            }
             "question_log.retention_days" => {
                 self.question_log_retention_days = value.parse().map_err(|_| invalid())?;
             }
@@ -580,6 +637,14 @@ impl BotSettings {
         self.sandbox_allowed_images
             .iter()
             .any(|allowed| allowed == image)
+    }
+
+    /// Location of the agreement decisions.
+    #[must_use]
+    pub fn consent_file(&self) -> PathBuf {
+        self.agreement_store
+            .clone()
+            .unwrap_or_else(|| self.state_dir.join("consent.lino"))
     }
 
     /// Whether a MIME type is in the inbound allowlist.
@@ -619,6 +684,12 @@ impl BotSettings {
                 .unwrap_or_default(),
             "agreement.operator" => self.agreement_operator.clone(),
             "agreement.contact" => self.agreement_contact.clone(),
+            "agreement.terms_url" => self.agreement_terms_url.clone(),
+            "agreement.privacy_url" => self.agreement_privacy_url.clone(),
+            "agreement.reconsent_on_text_change" => {
+                self.agreement_reconsent_on_text_change.to_string()
+            }
+            "agreement.store" => self.consent_file().display().to_string(),
             "execution.enabled" => self.execution_enabled.to_string(),
             "execution.auto_run" => self.execution_auto_run.to_string(),
             "sandbox.runner" => match self.sandbox_runner {
@@ -646,6 +717,7 @@ impl BotSettings {
             "workspace.idle_reset_minutes" => self.idle_reset_minutes.to_string(),
             "workspace.retention_days" => self.retention_days.to_string(),
             "attachments.inbound" => self.inbound_attachments.to_string(),
+            "attachments.require_agreement" => self.attachments_require_agreement.to_string(),
             "attachments.max_inbound_bytes" => self.max_inbound_bytes.to_string(),
             "attachments.allowed_types" => self.allowed_types.join(","),
             "attachments.outbound" => self.outbound_attachments.to_string(),
@@ -659,6 +731,12 @@ impl BotSettings {
             }
             .to_owned(),
             "question_log.dir" => self.question_log_dir.display().to_string(),
+            "question_log.rotation" => if self.question_log_hourly {
+                "hourly"
+            } else {
+                "daily"
+            }
+            .to_owned(),
             "question_log.retention_days" => self.question_log_retention_days.to_string(),
             "question_log.redact" => self.question_log_redact.to_string(),
             "render.parse_mode" => if self.html { "HTML" } else { "plain" }.to_owned(),

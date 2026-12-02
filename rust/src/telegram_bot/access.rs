@@ -193,6 +193,9 @@ pub fn strip_leading_mention(text: &str, bot: &BotIdentity) -> String {
         if trimmed.len() >= mention.len()
             && trimmed.is_char_boundary(mention.len())
             && trimmed[..mention.len()].eq_ignore_ascii_case(&mention)
+            && !trimmed[mention.len()..].starts_with(|character: char| {
+                character.is_ascii_alphanumeric() || character == '_'
+            })
         {
             return trimmed[mention.len()..]
                 .trim_start_matches([',', ':'])
