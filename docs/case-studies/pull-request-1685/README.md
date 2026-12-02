@@ -21,7 +21,31 @@ seed coverage. Its equivalent here also checks that the documented scoping
 matches the implementation and that each setting has a seed in every supported
 reply language. #1685's stronger scoped-setting restriction assertion was
 preserved. The tests now enter the branch's existing operational contract
-pipeline.
+pipeline. All 50 Telegram tests in the three operational shards passed on
+`f5233531b`.
+[Integration CI run](https://github.com/link-assistant/formal-ai/actions/runs/46970757059)
+
+After the integration push, Cargo Audit reported that the `pin-project-lite`
+versions in the three tracked Rust lockfiles had been yanked. A targeted
+update to `0.2.19` passed the same audit locally.
+[Pull request Security run](https://github.com/link-assistant/formal-ai/actions/runs/46970755698)
+
+The default-branch JavaScript audit also reported vulnerable versions of
+`cross-spawn`, `minimatch`, `glob`, `tar` and `ws`. The updated lockfiles keep
+the callable CommonJS matcher facade and the existing `command-stream` pin.
+The desktop archive adapter keeps `node-gyp`'s streamed header extraction
+working with the patched `tar` release. The archive test covers both the
+downloaded stream and the local-file call. All tracked JavaScript lockfiles
+pass the audit.
+[Default-branch JavaScript audit](https://github.com/link-assistant/formal-ai/actions/runs/46730432658/job/142940901841)
+[Node Gyp's upstream Tar upgrade](https://github.com/nodejs/node-gyp/pull/3396)
+
+The production CodeQL run reported four hard-coded nonce warnings in Telegram
+tests. The scanner treated the Docker run naming parameter `nonce` as a
+cryptographic input. Renaming it to `run_identifier` keeps the container name
+format and removes the heuristic match. The fast pull-request test failed on
+the previous parameter and passed after the rename.
+[Production Security run](https://github.com/link-assistant/formal-ai/actions/runs/46730431834)
 
 The [issue case study](../issue-1677/README.md) records the requirement-by-requirement
 verification, including live Telegram steps that require a test bot and account.
