@@ -113,8 +113,8 @@ pub fn backend_label(settings: &BotSettings) -> String {
 
 /// Deterministic container name for one run.
 #[must_use]
-pub fn container_name(scope: &str, nonce: u64) -> String {
-    format!("formal-ai-tg-{scope}-{nonce:x}")
+pub fn container_name(scope: &str, run_identifier: u64) -> String {
+    format!("formal-ai-tg-{scope}-{run_identifier:x}")
 }
 
 fn shell_line(job: &SandboxJob) -> String {
@@ -145,7 +145,7 @@ pub fn plan(
     settings: &BotSettings,
     conversation: &Conversation,
     job: &SandboxJob,
-    nonce: u64,
+    run_identifier: u64,
 ) -> Result<SandboxInvocation, (String, String)> {
     let backend = backend_label(settings);
     if !settings.execution_enabled {
@@ -173,7 +173,7 @@ pub fn plan(
             String::from("the playground path cannot be mounted safely"),
         ));
     }
-    let name = container_name(&conversation.scope, nonce);
+    let name = container_name(&conversation.scope, run_identifier);
     let mount = format!("{workspace}:{CONTAINER_WORKSPACE}");
     let label = format!("{SCOPE_LABEL}={}", conversation.scope);
     let network = if settings.sandbox_network_enabled {
@@ -283,14 +283,14 @@ pub fn run(
     conversation: &Conversation,
     job: &SandboxJob,
 ) -> SandboxOutcome {
-    let nonce = u64::try_from(
+    let run_identifier = u64::try_from(
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |elapsed| elapsed.as_nanos())
             & u128::from(u64::MAX),
     )
     .unwrap_or_default();
-    let invocation = match plan(settings, conversation, job, nonce) {
+    let invocation = match plan(settings, conversation, job, run_identifier) {
         Ok(invocation) => invocation,
         Err((backend, reason)) => return SandboxOutcome::Refused { backend, reason },
     };
