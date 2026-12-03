@@ -460,3 +460,10 @@ main-run 46730431834
       failed "CodeQL reported four test run IDs as hard-coded cryptographic nonces because the Docker naming parameter was called nonce"
       check rust/tests/web/security-codeql-results.test.mjs
       marker "the Telegram Docker run ID avoids the cryptographic nonce heuristic"
+main-run 47064598212
+  javascript-twin
+    regression release-client-report-fixture-authentication
+      introduced-by "PR #1680, merged as 24464fc31"
+      failed "Release clients could not publish an issue because their GitHub CLI fixture rejected the auth token probe"
+      check rust/tests/web/issue-1609-client-reports.test.mjs
+      marker "release report authentication replays main run 47064598212 without publishing"

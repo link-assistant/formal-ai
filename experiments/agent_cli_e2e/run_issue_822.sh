@@ -58,6 +58,11 @@ cat > "$FAKE_BIN/gh" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ "$*" == 'auth token --hostname github.com' ]]; then
+  printf '%s\n' 'formal-ai-report-fixture-token'
+  exit 0
+fi
+
 if [[ "${1:-} ${2:-}" == "gist create" ]]; then
   filename=''
   source_file=''

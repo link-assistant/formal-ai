@@ -99,6 +99,17 @@ Docker runner remains the default. Start's attached output includes wrapper
 diagnostics, and host installations may only have Docker available.
 [Start CLI runtime options](https://github.com/link-foundation/start/blob/main/js/src/lib/usage.js)
 
+The v0.359.1 package verification failed when the release's recording GitHub
+CLI rejected `gh auth token --hostname github.com`. The report command then
+returned a prefilled issue URL, which left the client verifiers without a
+publication receipt. The fixtures now model successful authentication without
+recording it as a publication. The release fixture regression fails against
+the previous recorder. The Agent CLI and Codex publication replays passed
+against the staged v0.359.1 binary and the updated fixtures. The separate
+OpenCode replay also passed against that binary using its existing fixture.
+[Default-branch package verification](https://github.com/link-assistant/formal-ai/actions/runs/47064598212/job/144122010649)
+[Agent CLI replay failure](https://github.com/link-assistant/formal-ai/actions/runs/47064598212/job/144117502122)
+
 A bounded Formal AI JavaScript edit probe on a temporary copy returned its
 unknown-task response and produced zero changed bytes. The follow-up edits
 carry zero autonomous authorship credit.
