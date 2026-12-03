@@ -5,6 +5,7 @@ import {test} from 'node:test';
 import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
+import {runInNewContext} from 'node:vm';
 const source=readFileSync(fileURLToPath(new URL('../../../Dockerfile',import.meta.url)),'utf8');
 const slimSource=readFileSync(fileURLToPath(new URL('../../../Dockerfile.slim',import.meta.url)),'utf8');
 function contract(text,slim=false){
@@ -55,6 +56,35 @@ test('DinD memory path from main run 45001543202 is writable by the box runtime 
  assert.deepEqual([...compose.matchAll(/\$\{HOME\}\/\.formal-ai:(.+)/g)].map(match => match[1]),
   Array(3).fill(directory));
  assert.equal(desktop.match(/const CONTAINER_MEMORY_DIRECTORY = "(.+)"/)?.[1], directory);
+});
+test('Telegram quick start uses Docker-initialized state and only needs the bot token', () => {
+ const guide = readFileSync(new URL('../../../docs/configuration/telegram.md', import.meta.url), 'utf8');
+ const quickStart = guide.split('### Quick start\n')[1]?.split('\n### ')[0] ?? '';
+ const command = quickStart.match(/```bash\n(docker run[^]*?)\n```/u)?.[1];
+ assert.ok(command, 'the quick start needs a standalone Docker command for a fresh host');
+ const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
+ assert.ok(readme.includes(command), 'the README and setup guide should use the same command');
+ for (const landingPath of ['../../../js/telegram/telegram.js', '../../../ts/telegram/telegram.ts']) {
+  const landing = readFileSync(new URL(landingPath, import.meta.url), 'utf8');
+  const siteChrome = {
+   createChooser({ sections }) {
+    assert.equal(sections[0].commands[0].command, command, landingPath);
+   },
+  };
+  runInNewContext(landing, { FormalAiSiteChrome: siteChrome });
+ }
+ const landingHtml = readFileSync(new URL('../../../js/telegram/index.html', import.meta.url), 'utf8');
+ assert.equal(landingHtml.match(/<pre class="command-pre"><code>([^]*?)<\/code><\/pre>/u)?.[1], command);
+ const args = command.replace(/\\\n\s*/gu, ' ').split(/\s+/u);
+ assert.deepEqual(args.slice(0, 3), ['docker', 'run', '-d']);
+ assert.deepEqual(args.flatMap((arg, index) => arg === '-e' ? [args[index + 1]] : []), [
+  'TELEGRAM_BOT_TOKEN=123:abc',
+ ]);
+ assert.deepEqual(args.flatMap((arg, index) => arg === '-v' ? [args[index + 1]] : []), [
+  'formal-ai-telegram-state:/home/box/.formal-ai',
+  'formal-ai-telegram-docker:/var/lib/docker',
+ ]);
+ assert.equal(args.at(-1), 'ghcr.io/link-assistant/formal-ai:latest');
 });
 test('Node18 regression is rejected in both images',()=>{
  for(const [text,slim] of [[source,false],[slimSource,true]])assert.throws(()=>contract(text.replace('node:26.12.0-bookworm-slim','node:18.19.1-bookworm-slim'),slim));

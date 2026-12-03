@@ -87,16 +87,24 @@ impl FakeApi {
 impl BotApi for FakeApi {
     fn call(&mut self, method: &str, body: &Value) -> Result<Value, ApiError> {
         self.calls.push((method.to_owned(), body.clone()));
+        if self.reject_html
+            && [
+                "/parse_mode",
+                "/result/input_message_content/parse_mode",
+                "/results/0/input_message_content/parse_mode",
+            ]
+            .iter()
+            .any(|path| body.pointer(path).is_some())
+        {
+            return Err(ApiError {
+                description: String::from(
+                    "Bad Request: can't parse entities: unsupported start tag",
+                ),
+                from_telegram: true,
+            });
+        }
         match method {
             "sendMessage" | "editMessageText" => {
-                if self.reject_html && body.get("parse_mode").is_some() {
-                    return Err(ApiError {
-                        description: String::from(
-                            "Bad Request: can't parse entities: unsupported start tag",
-                        ),
-                        from_telegram: true,
-                    });
-                }
                 self.next_message_id += 1;
                 Ok(json!({"message_id": 1000 + self.next_message_id}))
             }
@@ -188,7 +196,7 @@ pub fn docker_log(dir: &Path) -> String {
 }
 
 /// Defaults over `dir/state`, with the fake docker, an owner and the
-/// agreement already accepted by `OWNER` unless `consent` is false.
+/// agreement already accepted by `OWNER` in the fixture's membership chats.
 pub fn bot(dir: &TempDir) -> TelegramBot<FakeApi> {
     let mut settings = BotSettings::defaults(dir.0.join("state"));
     settings.sandbox_docker = fake_docker(&dir.0).display().to_string();
@@ -197,9 +205,18 @@ pub fn bot(dir: &TempDir) -> TelegramBot<FakeApi> {
     let mut bot = TelegramBot::new(FakeApi::default(), settings);
     bot.clock = Box::new(|| 1_000_000);
     bot.connect().expect("getMe");
-    bot.consent.record(&format!("user:{OWNER}"), "1", true, 1);
+    set_consent(&mut bot, OWNER, OWNER, true);
+    set_consent(&mut bot, GROUP, OWNER, true);
     bot.api.calls.clear();
     bot
+}
+
+pub fn set_consent(bot: &mut TelegramBot<FakeApi>, chat: i64, user: i64, accepted: bool) {
+    use formal_ai::telegram_bot::agreement::{agreement_text, revision, subject};
+    let settings = bot.settings_for_chat(chat);
+    let version = revision(&settings, &agreement_text(&settings));
+    bot.consent
+        .record(&subject(Some(user), chat), &version, accepted, 1);
 }
 
 pub fn private(user: i64, text: &str) -> Value {

@@ -106,6 +106,17 @@ test('SARIF collects malformed items, diagnostics and findings across files with
 
 const security = () => YAML.parse(readFileSync('.github/workflows/security.yml', 'utf8')).jobs.codeql;
 
+test('the Telegram Docker run ID avoids the cryptographic nonce heuristic', () => {
+  // Main run 46730431834. HardcodedCryptographicValue matches the formal
+  // parameter name `nonce` when a caller supplies a literal argument.
+  const sandbox = readFileSync(new URL('../../src/telegram_bot/sandbox.rs', import.meta.url), 'utf8');
+  for (const name of ['plan', 'container_name']) {
+    const parameters = sandbox.match(new RegExp(`\\bfn ${name}\\(([^)]*)\\)`, 'u'))?.[1];
+    assert.match(parameters ?? '', /\brun_identifier: u64\b/u, name);
+    assert.doesNotMatch(parameters, /\bnonce\s*:/u, name);
+  }
+});
+
 test('the CodeQL job checks and preserves the exact reports produced by analysis', () => {
   const job = security();
   const analysis = job.steps.find(step => step.uses?.startsWith('github/codeql-action/analyze@'));

@@ -80,7 +80,7 @@ meanings
     precondition "the Telegram bot reaches the guest handoff welcome reply of a command, refusal or attachment event"
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
-    example "Welcome! This private chat continues the request you started with a mention: send your follow-up here and I can run code and exchange files."
+    example "Send the request and any files here to continue privately.\n\n{help}"
     grounding "data/seed/multilingual-responses-telegram-bot.lino"
   telegram-bot-set-usage
     defined-by answer
@@ -688,7 +688,7 @@ meanings
     precondition "the Telegram bot reaches the guest needs consent reply of a command, refusal or attachment event"
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
-    example "Before I can answer, please open a private chat with me (button below) and accept the terms of use."
+    example "The full terms do not fit in one guest reply. Use the private chat button to read the terms and continue there."
     grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram-bot-guest-files-note
     defined-by answer
@@ -696,7 +696,7 @@ meanings
     precondition "the Telegram bot reaches the guest files note reply of a command, refusal or attachment event"
     effect "the reply states the outcome in the template wording with its slots filled"
     unit "not applicable"
-    example "\n\nFiles were produced in the playground; continue in a private chat and use `/get <path>` to receive them."
+    example "\n\nFiles were produced in this guest playground. To receive files, repeat the task in the private chat."
     grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
   telegram-bot-guest-conversation-unavailable
     defined-by answer
@@ -1073,4 +1073,60 @@ meanings
     effect "the setting description is shown in the reply or the settings table"
     unit "not applicable"
     example "Cap on intermediate thinking edits."
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
+  telegram-setting-agreement-terms-url
+    defined-by answer
+    role localized_response_template
+    precondition "the Telegram bot documents or lists its setting agreement-terms-url"
+    effect "the setting description is shown in the reply or the settings table"
+    unit "not applicable"
+    example "HTTPS URL for the full terms of use."
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
+  telegram-setting-agreement-privacy-url
+    defined-by answer
+    role localized_response_template
+    precondition "the Telegram bot documents or lists its setting agreement-privacy-url"
+    effect "the setting description is shown in the reply or the settings table"
+    unit "not applicable"
+    example "HTTPS URL for the full privacy policy."
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
+  telegram-setting-agreement-reconsent-on-text-change
+    defined-by answer
+    role localized_response_template
+    precondition "the Telegram bot documents or lists its setting agreement-reconsent-on-text-change"
+    effect "the setting description is shown in the reply or the settings table"
+    unit "not applicable"
+    example "Request consent again when the agreement text changes."
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
+  telegram-setting-agreement-store
+    defined-by answer
+    role localized_response_template
+    precondition "the Telegram bot documents or lists its setting agreement-store"
+    effect "the setting description is shown in the reply or the settings table"
+    unit "not applicable"
+    example "File that stores the consent decisions. A change requires restarting the bot."
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
+  telegram-setting-attachments-require-agreement
+    defined-by answer
+    role localized_response_template
+    precondition "the Telegram bot documents or lists its setting attachments-require-agreement"
+    effect "the setting description is shown in the reply or the settings table"
+    unit "not applicable"
+    example "Require consent before downloading attachments."
+    grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"
+  telegram-bot-inbound-binary-saved
+    defined-by answer
+    role localized_response_template
+    precondition "the Telegram bot saves an attachment whose content is supplied as a file"
+    effect "the reply states the outcome in the template wording with its slots filled"
+    unit "not applicable"
+    example "Saved `{name}` to the playground as `{path}`. Its content is available as a file."
+    grounding "data/seed/multilingual-responses-telegram-bot-notices.lino"
+  telegram-setting-question-log-rotation
+    defined-by answer
+    role localized_response_template
+    precondition "the Telegram bot documents or lists its setting question-log-rotation"
+    effect "the setting description is shown in the reply or the settings table"
+    unit "not applicable"
+    example "Rotate the question log once a day or once an hour, in UTC."
     grounding "data/seed/multilingual-responses-telegram-bot-settings.lino"

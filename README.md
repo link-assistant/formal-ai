@@ -57,9 +57,9 @@ curl -fsSL https://raw.githubusercontent.com/link-assistant/formal-ai/main/scrip
 curl -fsSL https://raw.githubusercontent.com/link-assistant/formal-ai/main/scripts/install.sh | sh -s -- all
 ```
 
-The Telegram bot ships inside the CLI, so the `telegram` target installs the CLI;
-then run `formal-ai telegram` with a `@BotFather` token (see the
-[Telegram page](https://link-assistant.github.io/formal-ai/telegram/)).
+The Telegram bot's default deployment uses the published Docker image and a
+`@BotFather` token. The `telegram` installer target provides the CLI for host deployments.
+See the [Telegram setup guide](docs/configuration/telegram.md).
 
 ```powershell
 # Windows PowerShell (set FORMAL_AI_INSTALL_TARGET to pick a target):
@@ -71,7 +71,7 @@ $env:FORMAL_AI_INSTALL_TARGET='vscode'; irm https://raw.githubusercontent.com/li
 | Desktop app | [`/download/`](https://link-assistant.github.io/formal-ai/download/) | Electron shell with one-click services and a one-click VS Code extension install in Settings. |
 | VS Code extension | [`/vscode/`](https://link-assistant.github.io/formal-ai/vscode/) | Not on the Marketplace yet, so install it manually — the one-liner above, a downloaded `.vsix` ("VS Code Extension only" mode), or one click from the desktop app. |
 | CLI | [`/cli/`](https://link-assistant.github.io/formal-ai/cli/) | `cargo install formal-ai` or the universal installer. |
-| Telegram bot | [`/telegram/`](https://link-assistant.github.io/formal-ai/telegram/) | `telegram` installer target (installs the CLI that powers the bot); needs a `@BotFather` token. |
+| Telegram bot | [`/telegram/`](https://link-assistant.github.io/formal-ai/telegram/) | Published Docker image with a `@BotFather` token. Use the `telegram` installer target for a host deployment. |
 
 ## Universal Problem-Solving Algorithm
 
@@ -774,28 +774,33 @@ curl -s http://127.0.0.1:8080/telegram/webhook \
   -d '{"update_id":1,"message":{"message_id":7,"date":1,"chat":{"id":42,"type":"private"},"text":"Write me hello world program in Rust"}}'
 ```
 
-Docker-in-Docker Telegram bot image:
+Start the prepared Docker-in-Docker Telegram bot with its BotFather token.
 
 ```bash
-TELEGRAM_BOT_TOKEN=123:abc docker compose up
-
-docker run --rm --privileged \
+docker run -d --name formal-ai-telegram --restart unless-stopped --privileged \
   -e TELEGRAM_BOT_TOKEN=123:abc \
-  -e FORMAL_AI_MEMORY_PATH=/home/box/.formal-ai/memory.lino \
-  -v "$HOME/.formal-ai:/home/box/.formal-ai" \
+  -v formal-ai-telegram-state:/home/box/.formal-ai \
   -v formal-ai-telegram-docker:/var/lib/docker \
   ghcr.io/link-assistant/formal-ai:latest
+```
 
+The two named volumes persist the bot state and inner Docker data. See the
+[Telegram setup guide](docs/configuration/telegram.md) for private-chat setup,
+Guest Mode and Compose deployments that share a host memory store.
+
+```bash
 # Local build fallback:
 docker build -t formal-ai .
 docker run --rm --privileged \
   -e TELEGRAM_BOT_TOKEN=123:abc \
+  -v formal-ai-telegram-state:/home/box/.formal-ai \
   -v formal-ai-telegram-docker:/var/lib/docker \
   formal-ai
 
 # Preferred when Sysbox is available:
 docker run --rm --runtime=sysbox-runc \
   -e TELEGRAM_BOT_TOKEN=123:abc \
+  -v formal-ai-telegram-state:/home/box/.formal-ai \
   -v formal-ai-telegram-docker:/var/lib/docker \
   formal-ai
 ```
@@ -1024,6 +1029,9 @@ When I say `Какая у тебя модель личности?`, answer `У �
 
 ## Telegram Bot
 
+Start the prepared Docker-in-Docker image with a `@BotFather` token using the
+[Docker quick start](docs/configuration/telegram.md#quick-start).
+
 The `formal-ai telegram` subcommand defaults to long polling and keeps the webhook server available as an opt-in mode. The CLI is configured through [`lino-arguments`](https://github.com/link-foundation/lino-arguments) (a clap-compatible derive), so every flag also reads from the matching environment variable and from `.lenv`/`.env` files in the working directory.
 
 ### Long polling (default)
@@ -1038,12 +1046,10 @@ cargo run --manifest-path rust/Cargo.toml -- telegram --mode polling \
 
 The polling client shells out to `curl`, calls Telegram's `getUpdates`, advances the offset after each batch, and replies through `sendMessage` with HTML formatting. The same `FormalAiEngine` used by the library, HTTP API, and web demo is reused, so polling answers match the other surfaces.
 
-The Docker image uses this polling command as its default `CMD`, so the
-container starts the bot as soon as `TELEGRAM_BOT_TOKEN` is set. Commands that
-need nested containers should run through the bundled `$` wrapper with
-`--isolated docker`; `start-command` records command output and metadata under
-`/tmp/start-command/logs/`. Issue #195 called this `--isolation docker`; the
-current Link Foundation Start CLI documents the flag as `--isolated docker`.
+The image starts long polling when `TELEGRAM_BOT_TOKEN` is set. The bot runs
+each approved command in a disposable container using the image's inner Docker
+daemon. The [Telegram setup guide](docs/configuration/telegram.md) covers
+consent, workspace storage, and the optional Start backend.
 
 ### Webhook (opt-in)
 

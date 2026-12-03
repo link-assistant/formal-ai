@@ -108,7 +108,7 @@ pub fn say(name: &str, values: &[(&str, &str)]) -> String {
 }
 use agreement::ConsentStore;
 use settings::{BotSettings, RawSettings};
-use workspace::{Conversation, now_unix, scope_identifier};
+use workspace::{Conversation, guest_scope_identifier, now_unix, scope_identifier};
 
 /// Update types the bot asks for when the operator did not choose a list.
 pub const DEFAULT_ALLOWED_UPDATES: &[&str] = &[
@@ -132,6 +132,7 @@ pub struct TelegramBot<A: BotApi> {
     pub identity: BotIdentity,
     pub roles: RoleStore,
     pub consent: ConsentStore,
+    guest_consent: std::collections::BTreeMap<String, agreement::GuestConsent>,
     /// Clock in Unix seconds (tests inject a fixed clock).
     pub clock: Box<dyn Fn() -> u64 + Send>,
     next_maintenance: u64,
@@ -143,13 +144,14 @@ impl<A: BotApi> TelegramBot<A> {
     #[must_use]
     pub fn new(api: A, settings: BotSettings) -> Self {
         let roles = RoleStore::load(&settings.state_dir.join("roles.lino"));
-        let consent = ConsentStore::load(&settings.state_dir.join("consent.lino"));
+        let consent = ConsentStore::load(&settings.consent_file());
         Self {
             api,
             settings,
             identity: BotIdentity::default(),
             roles,
             consent,
+            guest_consent: std::collections::BTreeMap::new(),
             clock: Box::new(now_unix),
             next_maintenance: 0,
         }
@@ -177,8 +179,16 @@ impl<A: BotApi> TelegramBot<A> {
     /// file, without creating the conversation folder.
     #[must_use]
     pub fn settings_for_chat(&self, chat_id: i64) -> BotSettings {
+        self.settings_for_scope(&scope_identifier(chat_id))
+    }
+
+    pub(super) fn settings_for_guest(&self, chat_id: i64) -> BotSettings {
+        self.settings_for_scope(&guest_scope_identifier(chat_id))
+    }
+
+    fn settings_for_scope(&self, scope: &str) -> BotSettings {
         let path = workspace::conversations_directory(&self.settings.state_dir)
-            .join(scope_identifier(chat_id))
+            .join(scope)
             .join("settings.lino");
         let (raw, problems) = RawSettings::load(&path);
         let mut scoped = self.settings.scoped(&raw);
@@ -200,6 +210,10 @@ impl<A: BotApi> TelegramBot<A> {
         let allowed: Vec<String> = if allowed_updates.is_empty() {
             DEFAULT_ALLOWED_UPDATES
                 .iter()
+                .filter(|&&kind| {
+                    kind != "guest_message"
+                        || (self.settings.guest_enabled && self.identity.supports_guest_queries)
+                })
                 .map(|kind| (*kind).to_owned())
                 .collect()
         } else {
@@ -262,30 +276,46 @@ impl<A: BotApi> TelegramBot<A> {
         if let Ok(entries) = std::fs::read_dir(&conversations) {
             for entry in entries.flatten() {
                 let root = entry.path();
-                if !root.is_dir() {
+                if !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
                     continue;
                 }
                 let conversation = Conversation::at(&root);
                 let (raw, _) = RawSettings::load(&conversation.settings_file());
                 let settings = self.settings.scoped(&raw);
-                if settings.idle_reset
-                    && conversation.idle_reset_pending(now, settings.idle_reset_minutes)
-                {
-                    sandbox::remove_scope_containers(&settings, &conversation.scope);
-                    conversation.mark_idle_reset(now);
+                if conversation.retention_due(now, settings.retention_days) {
+                    let result = sandbox::remove_scope_containers(&settings, &conversation.scope)
+                        .and_then(|()| conversation.forget().map_err(|error| error.to_string()));
+                    if let Err(error) = result {
+                        crate::diagnostic!("error"; "telegram-bot: cannot remove expired conversation: {error}");
+                    }
+                } else {
+                    Self::reset_idle(&settings, &conversation, now);
                 }
             }
-        }
-        for scope in
-            workspace::cleanup_expired(&self.settings.state_dir, self.settings.retention_days, now)
-        {
-            crate::diagnostic!("error"; "telegram-bot: removed expired conversation folder {scope}");
         }
         let _ = question_log::cleanup(
             &self.settings.question_log_dir,
             self.settings.question_log_retention_days,
             now,
         );
+    }
+
+    fn reset_idle(settings: &BotSettings, conversation: &Conversation, now: u64) {
+        if settings.idle_reset && conversation.idle_reset_pending(now, settings.idle_reset_minutes)
+        {
+            match sandbox::remove_scope_containers(settings, &conversation.scope) {
+                Ok(()) => conversation.mark_idle_reset(now),
+                Err(error) => {
+                    crate::diagnostic!("error"; "telegram-bot: cannot reset idle execution containers: {error}")
+                }
+            }
+        }
+    }
+
+    pub(super) fn touch_conversation(&self, settings: &BotSettings, conversation: &Conversation) {
+        let now = self.now();
+        Self::reset_idle(settings, conversation, now);
+        conversation.touch(now);
     }
 
     /// Call a Bot API method, logging (not propagating) failures.
@@ -323,7 +353,7 @@ impl<A: BotApi> TelegramBot<A> {
         }
         match self.api.call("sendMessage", &body) {
             Ok(result) => result.get("message_id").and_then(Value::as_i64),
-            Err(error) if html && error.from_telegram => {
+            Err(error) if html && error.is_formatting_error() => {
                 crate::diagnostic!("error";
                     "telegram-bot: HTML rejected ({error}); resending as plain text");
                 body["text"] = json!(crate::telegram::telegram_plain_from_html(text));
@@ -354,7 +384,7 @@ impl<A: BotApi> TelegramBot<A> {
         }
         match self.api.call("editMessageText", &body) {
             Ok(_) => true,
-            Err(error) if html && error.from_telegram => {
+            Err(error) if html && error.is_formatting_error() => {
                 body["text"] = json!(crate::telegram::telegram_plain_from_html(text));
                 body.as_object_mut()
                     .map(|object| object.remove("parse_mode"));

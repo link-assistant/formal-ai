@@ -904,3 +904,123 @@ multilingual_responses
     intent telegram-setting-thinking-maximum-edits
     language es
     text "Límite de ediciones intermedias de razonamiento."
+  response response-telegram-setting-agreement-terms-url-en
+    intent telegram-setting-agreement-terms-url
+    language en
+    text "HTTPS URL for the full terms of use."
+  response response-telegram-setting-agreement-terms-url-ru
+    intent telegram-setting-agreement-terms-url
+    language ru
+    text "Адрес HTTPS полных условий использования."
+  response response-telegram-setting-agreement-terms-url-hi
+    intent telegram-setting-agreement-terms-url
+    language hi
+    text "उपयोग की पूरी शर्तों का HTTPS पता।"
+  response response-telegram-setting-agreement-terms-url-zh
+    intent telegram-setting-agreement-terms-url
+    language zh
+    text "完整使用条款的 HTTPS 网址。"
+  response response-telegram-setting-agreement-terms-url-es
+    intent telegram-setting-agreement-terms-url
+    language es
+    text "URL HTTPS de las condiciones de uso completas."
+  response response-telegram-setting-agreement-privacy-url-en
+    intent telegram-setting-agreement-privacy-url
+    language en
+    text "HTTPS URL for the full privacy policy."
+  response response-telegram-setting-agreement-privacy-url-ru
+    intent telegram-setting-agreement-privacy-url
+    language ru
+    text "Адрес HTTPS полной политики конфиденциальности."
+  response response-telegram-setting-agreement-privacy-url-hi
+    intent telegram-setting-agreement-privacy-url
+    language hi
+    text "पूरी गोपनीयता नीति का HTTPS पता।"
+  response response-telegram-setting-agreement-privacy-url-zh
+    intent telegram-setting-agreement-privacy-url
+    language zh
+    text "完整隐私政策的 HTTPS 网址。"
+  response response-telegram-setting-agreement-privacy-url-es
+    intent telegram-setting-agreement-privacy-url
+    language es
+    text "URL HTTPS de la política de privacidad completa."
+  response response-telegram-setting-agreement-reconsent-on-text-change-en
+    intent telegram-setting-agreement-reconsent-on-text-change
+    language en
+    text "Request consent again when the agreement text changes."
+  response response-telegram-setting-agreement-reconsent-on-text-change-ru
+    intent telegram-setting-agreement-reconsent-on-text-change
+    language ru
+    text "Повторно запрашивать согласие при изменении текста соглашения."
+  response response-telegram-setting-agreement-reconsent-on-text-change-hi
+    intent telegram-setting-agreement-reconsent-on-text-change
+    language hi
+    text "समझौते का पाठ बदलने पर फिर सहमति माँगें।"
+  response response-telegram-setting-agreement-reconsent-on-text-change-zh
+    intent telegram-setting-agreement-reconsent-on-text-change
+    language zh
+    text "协议文本变更时重新征得同意。"
+  response response-telegram-setting-agreement-reconsent-on-text-change-es
+    intent telegram-setting-agreement-reconsent-on-text-change
+    language es
+    text "Solicitar consentimiento de nuevo cuando cambie el texto del acuerdo."
+  response response-telegram-setting-agreement-store-en
+    intent telegram-setting-agreement-store
+    language en
+    text "File that stores the consent decisions. A change requires restarting the bot."
+  response response-telegram-setting-agreement-store-ru
+    intent telegram-setting-agreement-store
+    language ru
+    text "Файл для хранения решений о согласии. Для смены файла перезапустите бота."
+  response response-telegram-setting-agreement-store-hi
+    intent telegram-setting-agreement-store
+    language hi
+    text "सहमति के निर्णयों की फ़ाइल। इसे बदलने पर बॉट को फिर शुरू करें।"
+  response response-telegram-setting-agreement-store-zh
+    intent telegram-setting-agreement-store
+    language zh
+    text "保存同意决定的文件。更改后须重启机器人。"
+  response response-telegram-setting-agreement-store-es
+    intent telegram-setting-agreement-store
+    language es
+    text "Archivo de decisiones de consentimiento. Para cambiarlo, reinicia el bot."
+  response response-telegram-setting-attachments-require-agreement-en
+    intent telegram-setting-attachments-require-agreement
+    language en
+    text "Require consent before downloading attachments."
+  response response-telegram-setting-attachments-require-agreement-ru
+    intent telegram-setting-attachments-require-agreement
+    language ru
+    text "Требовать согласие перед скачиванием вложений."
+  response response-telegram-setting-attachments-require-agreement-hi
+    intent telegram-setting-attachments-require-agreement
+    language hi
+    text "अटैचमेंट डाउनलोड करने से पहले सहमति लें।"
+  response response-telegram-setting-attachments-require-agreement-zh
+    intent telegram-setting-attachments-require-agreement
+    language zh
+    text "下载附件前须获得同意。"
+  response response-telegram-setting-attachments-require-agreement-es
+    intent telegram-setting-attachments-require-agreement
+    language es
+    text "Exigir el consentimiento antes de descargar archivos adjuntos."
+  response response-telegram-setting-question-log-rotation-en
+    intent telegram-setting-question-log-rotation
+    language en
+    text "Rotate the question log once a day or once an hour, in UTC."
+  response response-telegram-setting-question-log-rotation-ru
+    intent telegram-setting-question-log-rotation
+    language ru
+    text "Начинать новый файл журнала вопросов каждый день или час по UTC."
+  response response-telegram-setting-question-log-rotation-hi
+    intent telegram-setting-question-log-rotation
+    language hi
+    text "प्रश्न लॉग की फ़ाइल UTC में हर दिन या हर घंटे बदलें।"
+  response response-telegram-setting-question-log-rotation-zh
+    intent telegram-setting-question-log-rotation
+    language zh
+    text "按 UTC 每天或每小时更换提问日志文件。"
+  response response-telegram-setting-question-log-rotation-es
+    intent telegram-setting-question-log-rotation
+    language es
+    text "Rotar el registro de preguntas cada día o cada hora, en UTC."

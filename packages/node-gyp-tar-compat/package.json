@@ -1,0 +1,11 @@
+{
+  "name": "@formal-ai/node-gyp-tar-compat",
+  "version": "8.1.0",
+  "private": true,
+  "description": "Tar stream adapter for node-gyp's header installer",
+  "main": "index.cjs",
+  "files": ["index.cjs"],
+  "dependencies": {
+    "tar-modern": "npm:tar@8.1.0"
+  }
+}

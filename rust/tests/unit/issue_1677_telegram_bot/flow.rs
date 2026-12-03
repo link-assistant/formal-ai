@@ -2,11 +2,12 @@
 //! (issue #1677): gating, access, agreement, execution, attachments, reset.
 
 use formal_ai::telegram_bot::flow::RESULT_FILE;
-use formal_ai::telegram_bot::workspace::{Conversation, scope_identifier};
+use formal_ai::telegram_bot::workspace::{Conversation, guest_scope_identifier, scope_identifier};
 use serde_json::json;
 
 use super::support::{
     GROUP, OWNER, STRANGER, TempDir, bot, docker_log, group, mention, private, scoped_file,
+    set_consent,
 };
 
 // ---- gating matrix -------------------------------------------------------
@@ -108,8 +109,7 @@ fn public_access_can_be_turned_off_except_for_privileged_users() {
     let dir = TempDir::new("gate-public-off");
     let mut bot = bot(&dir);
     bot.settings.public_allowed = false;
-    bot.consent
-        .record(&format!("user:{STRANGER}"), "1", true, 1);
+    set_consent(&mut bot, GROUP, STRANGER, true);
     bot.handle_update(&mention(STRANGER, "What is 2 + 2?"));
     assert!(bot.api.calls.is_empty());
     bot.handle_update(&mention(OWNER, "What is 2 + 2?"));
@@ -174,7 +174,7 @@ fn admins_are_granted_and_revoked_by_the_owner_only() {
     assert!(bot.roles.admins.contains(&5));
     bot.handle_update(&private(OWNER, "/admins"));
     assert!(bot.api.all_text().contains("`5`") || bot.api.all_text().contains('5'));
-    bot.consent.record("user:5", "1", true, 1);
+    set_consent(&mut bot, 5, 5, true);
     bot.handle_update(&private(5, "/admin add 6"));
     assert!(!bot.roles.admins.contains(&6), "admins cannot grant admin");
     bot.handle_update(&private(OWNER, "/admin remove 5"));
@@ -188,8 +188,7 @@ fn global_settings_are_owner_or_admin_only_and_unsafe_keys_stay_pinned() {
     let dir = TempDir::new("set");
     let mut bot = bot(&dir);
     bot.settings.private_allowed = true;
-    bot.consent
-        .record(&format!("user:{STRANGER}"), "1", true, 1);
+    set_consent(&mut bot, STRANGER, STRANGER, true);
     bot.handle_update(&private(STRANGER, "/set global sandbox.timeout_seconds 5"));
     assert_eq!(bot.settings.sandbox_timeout_seconds, 60);
     assert!(bot.api.all_text().contains("Only the owner"));
@@ -210,8 +209,7 @@ fn global_settings_are_owner_or_admin_only_and_unsafe_keys_stay_pinned() {
 fn group_members_need_chat_admin_rights_to_change_chat_settings() {
     let dir = TempDir::new("set-group");
     let mut bot = bot(&dir);
-    bot.consent
-        .record(&format!("user:{STRANGER}"), "1", true, 1);
+    set_consent(&mut bot, GROUP, STRANGER, true);
     let command = |user| {
         group(
             user,
@@ -240,45 +238,139 @@ fn callback(user: i64, data: &str) -> serde_json::Value {
 
 #[test]
 fn agreement_accept_decline_and_versioning() {
-    use formal_ai::telegram_bot::agreement::{ConsentState, callback_data};
+    use formal_ai::telegram_bot::agreement::{ConsentState, agreement_text, revision, subject};
     let dir = TempDir::new("agreement");
     let mut bot = bot(&dir);
     bot.settings.private_allowed = true;
-    let subject = format!("user:{STRANGER}");
+    let key = subject(Some(STRANGER), STRANGER);
+    let first_revision = revision(&bot.settings, &agreement_text(&bot.settings));
 
-    // Pending: the question is not processed; the agreement is sent.
     bot.handle_update(&private(STRANGER, "What is 2 + 2?"));
     let sent = bot.api.find("sendMessage").unwrap().clone();
-    assert!(sent["reply_markup"]["inline_keyboard"][0].is_array());
+    let buttons = &sent["reply_markup"]["inline_keyboard"][0];
+    let accept = buttons[0]["callback_data"].as_str().unwrap();
+    let decline = buttons[1]["callback_data"].as_str().unwrap();
     assert!(!bot.api.all_text().contains("= 4"));
 
-    // Decline: processing is refused.
-    bot.handle_update(&callback(STRANGER, &callback_data("1", false)));
-    assert_eq!(bot.consent.state(&subject, "1"), ConsentState::Declined);
+    bot.handle_update(&callback(STRANGER, decline));
+    assert_eq!(
+        bot.consent.state(&key, &first_revision),
+        ConsentState::Declined
+    );
     bot.api.calls.clear();
     bot.handle_update(&private(STRANGER, "What is 2 + 2?"));
     assert!(bot.api.all_text().contains("declined"));
 
-    // Accept: processed, and persisted.
-    bot.handle_update(&callback(STRANGER, &callback_data("1", true)));
-    assert_eq!(bot.consent.state(&subject, "1"), ConsentState::Accepted);
+    bot.handle_update(&callback(STRANGER, accept));
+    assert_eq!(
+        bot.consent.state(&key, &first_revision),
+        ConsentState::Accepted
+    );
     assert!(bot.api.methods().contains(&"editMessageReplyMarkup"));
     bot.api.calls.clear();
     bot.handle_update(&private(STRANGER, "What is 2 + 2?"));
     assert!(bot.api.find("sendMessage").unwrap()["reply_markup"].is_null());
-
-    // A new version asks again; a stale button is rejected.
-    bot.settings.agreement_version = String::from("2");
-    assert_eq!(bot.consent.state(&subject, "2"), ConsentState::Pending);
     bot.api.calls.clear();
-    bot.handle_update(&callback(STRANGER, &callback_data("1", true)));
-    assert_eq!(bot.consent.state(&subject, "2"), ConsentState::Pending);
-    let alert = bot.api.find("answerCallbackQuery").unwrap();
-    assert_eq!(alert["show_alert"], json!(true));
-    let reloaded = formal_ai::telegram_bot::agreement::ConsentStore::load(
-        &dir.0.join("state").join("consent.lino"),
+    bot.handle_update(&mention(STRANGER, "What is 2 + 2?"));
+    assert!(bot.api.find("sendMessage").unwrap()["reply_markup"]["inline_keyboard"].is_array());
+
+    // A changed custom agreement asks again even at the same operator version.
+    let path = dir.0.join("policy.md");
+    std::fs::write(&path, "New policy").unwrap();
+    bot.settings.agreement_file = Some(path.clone());
+    let custom_revision = revision(&bot.settings, &agreement_text(&bot.settings));
+    assert_eq!(
+        bot.consent.state(&key, &custom_revision),
+        ConsentState::Pending
     );
-    assert_eq!(reloaded.state(&subject, "1"), ConsentState::Accepted);
+    bot.api.calls.clear();
+    bot.handle_update(&callback(STRANGER, accept));
+    assert_eq!(
+        bot.api.find("answerCallbackQuery").unwrap()["show_alert"],
+        true
+    );
+    let updated = bot.api.find("sendMessage").unwrap().clone();
+    let accept_updated = updated["reply_markup"]["inline_keyboard"][0][0]["callback_data"]
+        .as_str()
+        .unwrap();
+    bot.handle_update(&callback(STRANGER, accept_updated));
+    assert_eq!(
+        bot.consent.state(&key, &custom_revision),
+        ConsentState::Accepted
+    );
+    std::fs::write(&path, "Another new policy").unwrap();
+    bot.api.calls.clear();
+    bot.handle_update(&private(STRANGER, "What is 2 + 2?"));
+    assert!(bot.api.all_text().contains("Another new policy"));
+    bot.settings.agreement_reconsent_on_text_change = false;
+    let base = revision(&bot.settings, &agreement_text(&bot.settings));
+    std::fs::write(&path, "Changed again").unwrap();
+    assert_eq!(
+        revision(&bot.settings, &agreement_text(&bot.settings)),
+        base
+    );
+    bot.settings.agreement_version = String::from("2");
+    assert_ne!(
+        revision(&bot.settings, &agreement_text(&bot.settings)),
+        base
+    );
+
+    let reloaded =
+        formal_ai::telegram_bot::agreement::ConsentStore::load(&bot.settings.consent_file());
+    assert_eq!(
+        reloaded.state(&key, &custom_revision),
+        ConsentState::Accepted
+    );
+}
+
+#[test]
+fn a_public_decision_leaves_the_keyboard_for_other_users() {
+    let dir = TempDir::new("agreement-public");
+    let mut bot = bot(&dir);
+    bot.handle_update(&mention(STRANGER, "What is 2 + 2?"));
+    let sent = bot.api.find("sendMessage").unwrap().clone();
+    let accept = sent["reply_markup"]["inline_keyboard"][0][0]["callback_data"]
+        .as_str()
+        .unwrap();
+    let mut decision = callback(STRANGER, accept);
+    decision["callback_query"]["message"]["chat"] = json!({"id": GROUP, "type": "group"});
+    bot.handle_update(&decision);
+    assert!(!bot.api.methods().contains(&"editMessageReplyMarkup"));
+    bot.api.calls.clear();
+    bot.handle_update(&mention(STRANGER, "What is 2 + 2?"));
+    assert!(bot.api.find("sendMessage").unwrap()["reply_markup"].is_null());
+    bot.api.calls.clear();
+    bot.handle_update(&mention(STRANGER + 1, "What is 2 + 2?"));
+    assert!(bot.api.find("sendMessage").unwrap()["reply_markup"]["inline_keyboard"].is_array());
+}
+
+#[test]
+fn an_anonymous_channel_uses_the_channels_authorized_agreement() {
+    let dir = TempDir::new("agreement-channel");
+    let mut bot = bot(&dir);
+    let mut update = mention(OWNER, "What is 2 + 2?");
+    let mut message = update.as_object_mut().unwrap().remove("message").unwrap();
+    message["chat"]["type"] = json!("channel");
+    message.as_object_mut().unwrap().remove("from");
+    update["channel_post"] = message;
+    bot.handle_update(&update);
+    let sent = bot.api.find("sendMessage").unwrap().clone();
+    let accept = sent["reply_markup"]["inline_keyboard"][0][0]["callback_data"]
+        .as_str()
+        .unwrap();
+    let decide = |user| {
+        let mut decision = callback(user, accept);
+        decision["callback_query"]["message"]["chat"] = json!({"id": GROUP, "type": "channel"});
+        decision
+    };
+    bot.handle_update(&decide(STRANGER));
+    bot.api.calls.clear();
+    bot.handle_update(&update);
+    assert!(bot.api.find("sendMessage").unwrap()["reply_markup"]["inline_keyboard"].is_array());
+    bot.handle_update(&decide(OWNER));
+    bot.api.calls.clear();
+    bot.handle_update(&update);
+    assert!(bot.api.find("sendMessage").unwrap()["reply_markup"].is_null());
 }
 
 // ---- execution in Docker ---------------------------------------------------
@@ -394,6 +486,15 @@ fn inbound_attachments_land_in_the_playground_and_ground_the_answer() {
         .workspace;
     let stored = std::fs::read(workspace.join("inbox").join("data.csv")).unwrap();
     assert_eq!(stored, b"alpha,beta\n1,2\n");
+    let file = formal_ai::telegram_bot::attachments::InboundFile::from_message(&update["message"])
+        .pop()
+        .unwrap();
+    let grounded = formal_ai::telegram_bot::attachments::grounded_attachment(
+        &file,
+        &workspace.join("inbox/data.csv"),
+    )
+    .unwrap();
+    assert_eq!(grounded.text_excerpt.as_deref(), Some("alpha,beta\n1,2\n"));
     assert!(
         bot.api.all_text().contains("data.csv"),
         "{}",
@@ -414,6 +515,53 @@ fn inbound_attachments_land_in_the_playground_and_ground_the_answer() {
     bot.handle_update(&update);
     assert!(!bot.api.methods().contains(&"getFile"));
     assert!(bot.api.all_text().contains("20"), "{}", bot.api.all_text());
+}
+
+#[test]
+fn an_attachment_can_be_stored_before_consent_when_enabled_but_a_decline_still_blocks_it() {
+    let dir = TempDir::new("upload-consent");
+    let mut bot = bot(&dir);
+    bot.settings.private_allowed = true;
+    bot.api.download_bytes = b"sample contents".to_vec();
+    let mut update = private(STRANGER, "");
+    update["message"]["document"] = json!({
+        "file_id": "F1", "file_name": "document.txt", "mime_type": "text/plain", "file_size": 15
+    });
+    bot.handle_update(&update);
+    assert!(!bot.api.methods().contains(&"getFile"));
+    bot.settings.attachments_require_agreement = false;
+    bot.api.calls.clear();
+    bot.handle_update(&update);
+    assert!(bot.api.methods().contains(&"getFile"));
+    assert!(bot.api.find("sendMessage").unwrap()["reply_markup"]["inline_keyboard"].is_array());
+    let conversation = Conversation::open(&bot.settings.state_dir, STRANGER).unwrap();
+    assert!(conversation.workspace.join("inbox/document.txt").is_file());
+    set_consent(&mut bot, STRANGER, STRANGER, false);
+    bot.api.calls.clear();
+    bot.handle_update(&update);
+    assert!(!bot.api.methods().contains(&"getFile"));
+}
+
+#[test]
+fn unsupported_documents_are_refused_and_binary_disguised_as_text_is_not_published() {
+    let dir = TempDir::new("upload-binary");
+    let mut bot = bot(&dir);
+    bot.api.download_bytes = vec![0, 159, 146, 150];
+    let mut update = private(OWNER, "");
+    update["message"]["document"] = json!({
+        "file_id": "F1", "file_name": "binary.txt", "mime_type": "application/octet-stream", "file_size": 4
+    });
+    bot.handle_update(&update);
+    assert!(!bot.api.methods().contains(&"getFile"));
+    bot.api.calls.clear();
+    update["message"]["document"]["mime_type"] = json!("text/plain");
+    bot.handle_update(&update);
+    assert!(bot.api.methods().contains(&"getFile"));
+    assert!(bot.api.all_text().contains("binary"));
+    let workspace = Conversation::open(&bot.settings.state_dir, OWNER)
+        .unwrap()
+        .workspace;
+    assert!(!workspace.join("inbox/binary.txt").exists());
 }
 
 // ---- playground reset ----------------------------------------------------
@@ -502,10 +650,25 @@ fn retention_cleanup_runs_from_maintenance() {
     let mut bot = bot(&dir);
     bot.handle_update(&private(OWNER, "/files"));
     let conversation = Conversation::open(&dir.0.join("state"), OWNER).unwrap();
+    let global = bot.settings.state_dir.join("global.txt");
+    std::fs::write(&global, "global data").unwrap();
+    let scoped = Conversation::open(&bot.settings.state_dir, GROUP).unwrap();
+    scoped.touch(1_000_000);
+    scoped_file(
+        &dir,
+        GROUP,
+        "workspace.retention_days \"1\"\nworkspace.idle_reset \"false\"\n",
+    );
+    bot.maintenance(1_000_000 + 86_400);
+    assert!(!scoped.root.exists());
+    assert!(
+        docker_log(&dir.0).contains(&format!("label=formal-ai.telegram.scope={}", scoped.scope))
+    );
     bot.maintenance(1_000_000 + 6 * 86_400);
     assert!(conversation.root.exists());
     bot.maintenance(1_000_000 + 7 * 86_400);
     assert!(!conversation.root.exists());
+    assert_eq!(std::fs::read_to_string(global).unwrap(), "global data");
 }
 
 // ---- rendering -------------------------------------------------------------
@@ -529,20 +692,59 @@ fn html_rejections_fall_back_to_plain_text() {
 
 // ---- Guest Mode and inline mode -------------------------------------------
 
+fn guest(user: i64, question: &str) -> serde_json::Value {
+    let mut update = mention(user, question);
+    let message = update.as_object_mut().unwrap().remove("message").unwrap();
+    update["guest_message"] = message;
+    update["guest_message"]["guest_query_id"] = json!("GQ1");
+    update
+}
+
 #[test]
-fn guest_messages_are_answered_with_answer_guest_query_and_a_handoff() {
-    let dir = TempDir::new("guest");
+fn guest_consent_is_bound_to_the_requester_and_separate_from_membership() {
+    let dir = TempDir::new("guest-consent");
     let mut bot = bot(&dir);
-    bot.handle_update(&json!({"update_id": 3, "guest_message": {
-        "message_id": 1, "date": 0, "guest_query_id": "GQ1",
-        "chat": {"id": -100_999, "type": "group"},
-        "from": {"id": OWNER, "is_bot": false},
-        "text": "@formal_ai_bot What is 2 + 2?"
-    }}));
-    let call = bot.api.find("answerGuestQuery").expect("answerGuestQuery");
+    let guest_dir = dir
+        .0
+        .join("state")
+        .join("conversations")
+        .join(guest_scope_identifier(GROUP));
+    let update = guest(OWNER, "What is 2 + 2?");
+    bot.handle_update(&update);
+    let call = bot.api.find("answerGuestQuery").unwrap().clone();
     assert_eq!(call["guest_query_id"], "GQ1");
-    let result = &call["result"];
+    let buttons = &call["result"]["reply_markup"]["inline_keyboard"][0];
+    let accept = buttons[0]["callback_data"].as_str().unwrap();
+    let decline = buttons[1]["callback_data"].as_str().unwrap();
+    let decide = |user, data| {
+        json!({"update_id": 9, "callback_query": {
+            "id": "cb-guest", "from": {"id": user, "is_bot": false}, "data": data,
+            "inline_message_id": "inline-guest"
+        }})
+    };
+    bot.handle_update(&decide(STRANGER, accept));
+    assert!(
+        bot.api
+            .find("answerCallbackQuery")
+            .unwrap()
+            .get("text")
+            .is_none()
+    );
+    bot.handle_update(&decide(OWNER, decline));
+    bot.api.calls.clear();
+    bot.handle_update(&update);
+    assert_eq!(bot.api.methods(), ["answerGuestQuery"]);
+    assert!(bot.api.find("answerGuestQuery").unwrap()["result"]["input_message_content"]
+        ["message_text"].as_str().unwrap().contains("/terms"));
+    assert!(!guest_dir.exists());
+    bot.handle_update(&decide(OWNER, accept));
+    bot.api.calls.clear();
+    bot.api.reject_html = true;
+    bot.handle_update(&update);
+    assert_eq!(bot.api.methods(), ["answerGuestQuery", "answerGuestQuery"]);
+    let result = &bot.api.find("answerGuestQuery").unwrap()["result"];
     assert_eq!(result["type"], "article");
+    assert!(result["input_message_content"]["parse_mode"].is_null());
     assert!(
         result["input_message_content"]["message_text"]
             .as_str()
@@ -553,32 +755,33 @@ fn guest_messages_are_answered_with_answer_guest_query_and_a_handoff() {
         result["reply_markup"]["inline_keyboard"][0][0]["url"],
         "https://t.me/formal_ai_bot?start=guest"
     );
-    // The guest's conversation folder is scoped to that chat.
-    assert!(
-        formal_ai::telegram_bot::workspace::conversations_directory(&dir.0.join("state"))
-            .join(scope_identifier(-100_999))
-            .exists()
-    );
+    assert!(guest_dir.join("workspace").is_dir());
+    bot.handle_update(&private(OWNER, "/start guest"));
+    assert!(bot.api.all_text().contains("Send the request"));
 }
 
 #[test]
-fn guest_messages_without_consent_point_to_the_private_chat() {
-    let dir = TempDir::new("guest-consent");
+fn guest_addressing_and_disabled_mode_preserve_membership_behavior() {
+    let dir = TempDir::new("guest-gate");
     let mut bot = bot(&dir);
-    bot.handle_update(&json!({"update_id": 3, "guest_message": {
-        "message_id": 1, "date": 0, "guest_query_id": "GQ2",
-        "chat": {"id": -100_999, "type": "group"},
-        "from": {"id": STRANGER, "is_bot": false},
-        "text": "@formal_ai_bot What is 2 + 2?"
-    }}));
-    let call = bot.api.find("answerGuestQuery").unwrap();
-    let text = call["result"]["input_message_content"]["message_text"]
-        .as_str()
+    let mut update = guest(OWNER, "What is 2 + 2?");
+    update["guest_message"]["entities"] = json!([]);
+    bot.handle_update(&update);
+    assert!(bot.api.calls.is_empty());
+    bot.settings.guest_enabled = false;
+    bot.handle_update(&guest(OWNER, "What is 2 + 2?"));
+    assert!(bot.api.calls.is_empty());
+    bot.handle_update(&mention(OWNER, "What is 2 + 2?"));
+    assert!(bot.api.methods().contains(&"sendMessage"));
+
+    bot.settings.guest_enabled = true;
+    bot.identity.supports_guest_queries = false;
+    bot.poll_once(None, 0, 1, &[]).unwrap();
+    let updates = bot.api.find("getUpdates").unwrap()["allowed_updates"]
+        .as_array()
         .unwrap();
-    assert!(text.contains("accept the terms"), "{text}");
-    // The handoff deep link opens /start guest in private.
-    bot.handle_update(&private(OWNER, "/start guest"));
-    assert!(bot.api.all_text().contains("continues the request"));
+    assert!(!updates.contains(&json!("guest_message")));
+    assert!(updates.contains(&json!("message")));
 }
 
 #[test]
@@ -623,8 +826,7 @@ fn question_log_is_pseudonymous_redacted_and_consent_gated() {
 
     // Declined users are never logged.
     bot.settings.private_allowed = true;
-    bot.consent
-        .record(&format!("user:{STRANGER}"), "1", false, 1);
+    set_consent(&mut bot, STRANGER, STRANGER, false);
     bot.handle_update(&private(STRANGER, "secret question"));
     assert!(
         !std::fs::read_to_string(&path)

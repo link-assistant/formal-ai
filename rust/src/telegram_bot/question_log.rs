@@ -6,7 +6,7 @@
 //! scope is the SHA-256 pseudonym used for the conversation folder. Text is
 //! redacted (configured secrets, e-mail addresses, phone numbers, token-like
 //! strings, Telegram bot tokens) before it touches the disk. Files rotate per
-//! UTC day and are deleted after `question_log.retention_days`.
+//! UTC day or hour and are deleted after `question_log.retention_days`.
 //!
 //! Opt-outs: the global `--silent` flag (or `FORMAL_AI_SILENT`), the
 //! `question_log.enabled false` setting, and declining the agreement.
@@ -92,9 +92,16 @@ pub fn log_file(settings: &BotSettings, unix: u64) -> PathBuf {
     } else {
         "jsonl"
     };
+    let day = day_stamp(unix);
+    let stamp = if settings.question_log_hourly {
+        let hour = (unix / 3_600) % 24;
+        format!("{day}-{hour:02}")
+    } else {
+        day
+    };
     settings
         .question_log_dir
-        .join(format!("questions-{}.{extension}", day_stamp(unix)))
+        .join(format!("questions-{stamp}.{extension}"))
 }
 
 /// Format one record (without the trailing newline).
@@ -160,16 +167,29 @@ pub fn cleanup(dir: &Path, retention_days: u64, now: u64) -> Vec<PathBuf> {
     };
     for entry in entries.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
-        let Some(stamp) = name
+        let Some((stamp, extension)) = name
             .strip_prefix("questions-")
-            .and_then(|rest| rest.split('.').next())
+            .and_then(|rest| rest.rsplit_once('.'))
         else {
             continue;
         };
-        if stamp.len() == 10
-            && stamp < oldest_kept.as_str()
-            && std::fs::remove_file(entry.path()).is_ok()
-        {
+        let Some(day) = stamp.get(..10) else { continue };
+        if !day.bytes().enumerate().all(|(index, byte)| {
+            if matches!(index, 4 | 7) {
+                byte == b'-'
+            } else {
+                byte.is_ascii_digit()
+            }
+        }) {
+            continue;
+        }
+        let suffix = &stamp[10..];
+        let supported = matches!(extension, "jsonl" | "lino")
+            && (suffix.is_empty()
+                || suffix.strip_prefix('-').is_some_and(|hour| {
+                    hour.len() == 2 && hour.parse::<u8>().is_ok_and(|value| value < 24)
+                }));
+        if supported && day < oldest_kept.as_str() && std::fs::remove_file(entry.path()).is_ok() {
             removed.push(entry.path());
         }
     }

@@ -7,6 +7,8 @@
 //! playground for `/run` commands. Outbound files go out with `sendDocument`;
 //! anything above 50 MB (or the configured limit) is refused honestly.
 
+use std::fs::File;
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
 use crate::attachment_context::Attachment;
@@ -172,12 +174,13 @@ pub fn inbox_path(conversation: &Conversation, name: &str) -> PathBuf {
     candidate
 }
 
-/// Whether a file's bytes look like text worth excerpting.
-#[must_use]
-pub fn looks_textual(mime: &str, bytes: &[u8]) -> bool {
-    let mime = mime.to_ascii_lowercase();
-    let top_level = mime.split('/').next().unwrap_or_default();
-    let declared = top_level == "text"
+/// MIME types for which the solver can extract a text excerpt.
+pub(super) fn textual_type(mime: &str) -> bool {
+    let essence = mime.split(';').next().unwrap_or(mime).trim();
+    let Some((kind, subtype)) = essence.split_once('/') else {
+        return false;
+    };
+    kind.eq_ignore_ascii_case("text")
         || [
             "json",
             "xml",
@@ -191,45 +194,69 @@ pub fn looks_textual(mime: &str, bytes: &[u8]) -> bool {
             "x-rust",
         ]
         .iter()
-        .any(|kind| mime.contains(kind));
-    let sample = &bytes[..bytes.len().min(4096)];
-    // A sample cut inside a multi-byte character still counts as UTF-8.
-    let utf8 = match std::str::from_utf8(sample) {
-        Ok(_) => true,
-        Err(error) => error.error_len().is_none(),
-    };
-    utf8 && !sample.contains(&0) && (declared || top_level != "image")
+        .any(|format| subtype.eq_ignore_ascii_case(format))
+        || subtype.rsplit_once('+').is_some_and(|(_, format)| {
+            ["json", "xml", "yaml"]
+                .iter()
+                .any(|name| format.eq_ignore_ascii_case(name))
+        })
 }
 
-/// Build the solver attachment, with a text excerpt for text-like files.
-#[must_use]
-pub fn grounded_attachment(file: &InboundFile, stored: &Path) -> Attachment {
-    let bytes = std::fs::read(stored).unwrap_or_default();
-    let mut attachment = Attachment::new(file.name.clone(), file.mime_type.clone())
-        .with_size(u64::try_from(bytes.len()).unwrap_or(u64::MAX));
-    if !bytes.is_empty() && looks_textual(&file.mime_type, &bytes) {
-        let mut end = bytes.len().min(EXCERPT_BYTES);
-        while end > 0 && std::str::from_utf8(&bytes[..end]).is_err() {
-            end -= 1;
+/// Read a bounded excerpt from a downloaded attachment. A binary file
+/// labeled as text is rejected before it is moved into the workspace.
+///
+/// # Errors
+/// Returns an error if the file cannot be read or its declared text is binary.
+pub fn grounded_attachment(file: &InboundFile, stored: &Path) -> io::Result<Attachment> {
+    let content = File::open(stored)?;
+    let size = content.metadata()?.len();
+    let mut attachment = Attachment::new(file.name.clone(), file.mime_type.clone()).with_size(size);
+    if textual_type(&file.mime_type) {
+        let mut bytes = Vec::new();
+        content.take(EXCERPT_BYTES as u64).read_to_end(&mut bytes)?;
+        let truncated = size > bytes.len() as u64;
+        let excerpt = match std::str::from_utf8(&bytes) {
+            Ok(text) => text,
+            Err(error) if truncated && error.error_len().is_none() => {
+                std::str::from_utf8(&bytes[..error.valid_up_to()]).map_err(io::Error::other)?
+            }
+            Err(_) => {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    super::say(
+                        "inbound_type_refused",
+                        &[("name", &file.name), ("type", "binary")],
+                    ),
+                ));
+            }
+        };
+        if excerpt
+            .chars()
+            .any(|character| character.is_control() && !matches!(character, '\n' | '\r' | '\t'))
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                super::say(
+                    "inbound_type_refused",
+                    &[("name", &file.name), ("type", "binary")],
+                ),
+            ));
         }
-        let mut excerpt = String::from_utf8_lossy(&bytes[..end]).into_owned();
-        if end < bytes.len() {
+        let mut excerpt = excerpt.to_owned();
+        if truncated {
             excerpt.push_str("\n…");
         }
         attachment = attachment.with_excerpt(excerpt);
     }
-    attachment
+    Ok(attachment)
 }
 
 /// Why an outbound file cannot be sent.
 #[must_use]
-pub fn outbound_refusal(settings: &BotSettings, path: &Path, shown: &str) -> Option<String> {
+pub fn outbound_refusal(settings: &BotSettings, size: u64, shown: &str) -> Option<String> {
     if !settings.outbound_attachments {
         return Some(super::say("outbound_disabled", &[("name", shown)]));
     }
-    let size = std::fs::metadata(path)
-        .map(|meta| meta.len())
-        .unwrap_or_default();
     let limit = settings
         .max_outbound_bytes
         .min(TELEGRAM_OUTBOUND_LIMIT_BYTES);
