@@ -8,6 +8,8 @@
 //! Nothing else from the bot's file system is visible, so files persist
 //! between commands of one conversation and never leak to another.
 
+#[cfg(unix)]
+use std::os::unix::fs::DirBuilderExt;
 use std::path::Path;
 use std::process::Command;
 use std::time::{Duration, Instant};
@@ -160,7 +162,13 @@ pub fn plan(
             String::from("the sandbox runner is disabled (`sandbox.runner disabled`)"),
         ));
     }
-    if !settings.image_allowed(&settings.sandbox_image) {
+    if !settings.image_allowed(&settings.sandbox_image)
+        || !settings
+            .sandbox_image
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"._:/@-".contains(&byte))
+        || settings.sandbox_image.starts_with('-')
+    {
         return Err((
             backend,
             super::say("image_not_allowed", &[("image", &settings.sandbox_image)]),
@@ -182,82 +190,82 @@ pub fn plan(
         "none"
     };
     let line = shell_line(job);
-    let (program, arguments) = match settings.sandbox_runner {
+    let (program, mut arguments): (_, Vec<String>) = match settings.sandbox_runner {
         SandboxRunner::Docker => {
-            let mut arguments: Vec<String> = [
+            let arguments = [
                 "run",
                 "--rm",
-                "--init",
                 "--name",
                 &name,
-                "--label",
-                &label,
-                "--network",
-                network,
-                "--security-opt",
-                "no-new-privileges",
-                "--cap-drop",
-                "ALL",
+                "--workdir",
+                CONTAINER_WORKSPACE,
             ]
-            .iter()
-            .map(|value| (*value).to_owned())
-            .collect();
-            if !settings.sandbox_memory.is_empty() {
-                arguments.extend([
-                    String::from("--memory"),
-                    settings.sandbox_memory.clone(),
-                    String::from("--memory-swap"),
-                    settings.sandbox_memory.clone(),
-                ]);
-            }
-            if !settings.sandbox_cpus.is_empty() {
-                arguments.extend([String::from("--cpus"), settings.sandbox_cpus.clone()]);
-            }
-            if settings.sandbox_pids > 0 {
-                arguments.extend([
-                    String::from("--pids-limit"),
-                    settings.sandbox_pids.to_string(),
-                ]);
-            }
-            arguments.extend([
-                String::from("--volume"),
-                mount,
-                String::from("--workdir"),
-                String::from(CONTAINER_WORKSPACE),
-                settings.sandbox_image.clone(),
-                String::from("bash"),
-                String::from("-lc"),
-                line,
-            ]);
+            .map(str::to_owned)
+            .to_vec();
             (settings.sandbox_docker.clone(), arguments)
         }
         SandboxRunner::Start => {
-            // link-foundation/start has no --memory/--cpus/--pids-limit or
-            // --workdir options (v0.39); the docker runner is the default
-            // because only it enforces the resource limits.
-            let arguments = vec![
-                String::from("--isolated"),
-                String::from("docker"),
-                String::from("--image"),
-                settings.sandbox_image.clone(),
-                String::from("--volume"),
-                mount,
-                String::from("--network"),
-                network.to_owned(),
-                String::from("--label"),
-                label,
-                String::from("--session"),
-                name.clone(),
-                String::from("--auto-remove-docker-container"),
-                String::from("--"),
-                String::from("bash"),
-                String::from("-lc"),
-                line,
-            ];
+            // An explicit shell skips Start's extra Docker runs to discover one.
+            let arguments = [
+                "--isolated",
+                "docker",
+                "--attached",
+                "--shell",
+                "bash",
+                "--session",
+                &name,
+                "--auto-remove-docker-container",
+                "--image",
+                &settings.sandbox_image,
+            ]
+            .map(str::to_owned)
+            .to_vec();
             (settings.sandbox_start.clone(), arguments)
         }
         SandboxRunner::Disabled => unreachable!("handled above"),
     };
+    arguments.extend(
+        [
+            "--init",
+            "--label",
+            &label,
+            "--network",
+            network,
+            "--security-opt",
+            "no-new-privileges",
+            "--cap-drop",
+            "ALL",
+            "--volume",
+            &mount,
+        ]
+        .map(str::to_owned),
+    );
+    if !settings.sandbox_memory.is_empty() {
+        arguments.extend(
+            [
+                "--memory",
+                &settings.sandbox_memory,
+                "--memory-swap",
+                &settings.sandbox_memory,
+            ]
+            .map(str::to_owned),
+        );
+    }
+    if !settings.sandbox_cpus.is_empty() {
+        arguments.extend(["--cpus", &settings.sandbox_cpus].map(str::to_owned));
+    }
+    if settings.sandbox_pids > 0 {
+        arguments.extend([
+            String::from("--pids-limit"),
+            settings.sandbox_pids.to_string(),
+        ]);
+    }
+    if settings.sandbox_runner == SandboxRunner::Start {
+        arguments.push(String::from("--"));
+    } else {
+        arguments.push(settings.sandbox_image.clone());
+    }
+    arguments.extend(["bash", "-l", "-c", &line].map(str::to_owned));
     Ok(SandboxInvocation {
         program,
         arguments,
@@ -337,6 +345,29 @@ pub fn run(
     let deadline = Duration::from_secs(settings.sandbox_timeout_seconds);
     let mut command = Command::new(&invocation.program);
     command.args(&invocation.arguments);
+    let start_logs = if settings.sandbox_runner == SandboxRunner::Start {
+        let directory = conversation.root.join(&invocation.container_name);
+        let mut builder = std::fs::DirBuilder::new();
+        #[cfg(unix)]
+        builder.mode(0o700);
+        if let Err(error) = builder.create(&directory) {
+            return SandboxOutcome::Refused {
+                backend: invocation.backend,
+                reason: error.to_string(),
+            };
+        }
+        command
+            .env("START_DOCKER_BIN", docker)
+            .env("START_TEMP_ROOT", &directory)
+            .env("START_LOG_DIR", directory.join("logs"))
+            .env("START_DISABLE_TRACKING", "true")
+            .env("START_DISABLE_AUTO_ISSUE", "true")
+            .env("START_DISABLE_LOG_UPLOAD", "true")
+            .env("START_DISABLE_SUBSTITUTIONS", "true");
+        Some(directory)
+    } else {
+        None
+    };
     let started = Instant::now();
     let (exit_code, timed_out, stdout, stderr) =
         match crate::bounded_process::command_output(command, deadline, OUTPUT_LIMIT, OUTPUT_LIMIT)
@@ -359,6 +390,9 @@ pub fn run(
         &["rm", "--force", &invocation.container_name],
         Duration::from_secs(30),
     );
+    if let Some(directory) = start_logs {
+        let _ = std::fs::remove_dir_all(directory);
+    }
     let after = conversation.snapshot();
     let mut output = String::from_utf8_lossy(&stdout).into_owned();
     let stderr = String::from_utf8_lossy(&stderr);

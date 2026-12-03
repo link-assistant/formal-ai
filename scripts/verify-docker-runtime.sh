@@ -53,5 +53,17 @@ if ! docker info >/tmp/formal-ai-docker-info.txt 2>&1; then
   exit 1
 fi
 
-"$" --isolated docker --auto-remove-docker-container -- echo formal-ai-dind-ok
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+mkdir "$scratch/workspace"
+START_TEMP_ROOT="$scratch/start" START_LOG_DIR="$scratch/start/logs" \
+  START_DISABLE_TRACKING=true START_DISABLE_AUTO_ISSUE=true START_DISABLE_LOG_UPLOAD=true \
+  "$" --isolated docker --attached --shell bash --auto-remove-docker-container \
+  --image konard/box-python:2.10.2 \
+  --init --network none --security-opt no-new-privileges --cap-drop ALL \
+  --memory 512m --memory-swap 512m --cpus 1 --pids-limit 256 \
+  --volume "$scratch/workspace:/workspace" \
+  -- bash -l -c 'cd /workspace && printf "%s\n" formal-ai-dind-ok > marker'
+[[ $(cat "$scratch/workspace/marker") == formal-ai-dind-ok ]]
+cat "$scratch/workspace/marker"
 verify-formal-ai-slim
