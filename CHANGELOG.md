@@ -21,6 +21,14 @@ exceeds the repository's 1500-line cap (newest first):
 
 <!-- changelog-insert-here -->
 
+## [0.359.1] - 2026-12-03
+
+### Fixed
+
+- Scope Telegram agreement decisions to each user and conversation, request fresh consent when the policy changes, and show consent buttons in guest replies.
+- Keep Telegram uploads, downloads and generated artifacts inside the conversation playground and enforce supported types and size limits.
+- Apply shorter scoped retention limits and remove a conversation's execution containers when its playground expires.
+
 ## [0.359.0] - 2026-12-01
 
 ### Added
