@@ -506,6 +506,9 @@ seed_registry
     bundle true
     lexicon meaning
     web true
+  seed meanings-telegram-bot-intents
+    bundle true
+    lexicon meaning
   seed meanings-text-transform
     bundle true
     lexicon meaning
@@ -738,6 +741,18 @@ seed_registry
     bundle true
     lexicon response
     web true
+  seed multilingual-responses-telegram-bot
+    bundle true
+    lexicon response
+    web true
+  seed multilingual-responses-telegram-bot-notices
+    bundle true
+    lexicon response
+    web true
+  seed multilingual-responses-telegram-bot-settings
+    bundle true
+    lexicon response
+    web true
   seed multilingual-responses-text-transform
     bundle true
     lexicon response
@@ -854,8 +869,6 @@ seed_registry
   seed summary-topics
     bundle true
     web true
-  seed telegram-bot-messages
-    bundle true
   seed telemetry-consent
     bundle true
   seed terminal-commands

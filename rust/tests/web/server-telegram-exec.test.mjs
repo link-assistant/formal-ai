@@ -4,8 +4,10 @@
 // rust/tests/unit/issue_1138_telegram_execution.rs.
 
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { parseRegisteredLanguages } from '../e2e/scripts/lino-seed-parser.mjs';
 
 import {
   BoxError,
@@ -15,7 +17,7 @@ import {
 } from '../../../js/server/execution-box.mjs';
 import { observedEvidence, sha256Hex } from '../../../js/server/execution-evidence.mjs';
 import { stableId } from '../../../js/server/ids.mjs';
-import { telegramFirstReplyPart } from '../../../js/server/telegram.mjs';
+import { handleTelegramWebhook, telegramFirstReplyPart } from '../../../js/server/telegram.mjs';
 import {
   TELEGRAM_EXECUTION_HARD_LIMIT_MS,
   executeTelegramCodeRequest,
@@ -33,6 +35,33 @@ const PROMPTS = [
 
 const HAS_PYTHON = !spawnSync('python3', ['-c', 'pass'], { stdio: 'ignore' }).error;
 const HOST = { kind: 'host_sandbox' };
+
+test('stateful Telegram settings are documented and seeded in every reply language', () => {
+  const sources = new URL('../../src/telegram_bot/', import.meta.url);
+  const keys = readFileSync(new URL('keys.rs', sources), 'utf8');
+  const docs = readFileSync(new URL('../../../docs/configuration/telegram.md', import.meta.url), 'utf8');
+  const seeds = readFileSync(
+    new URL('../../../data/seed/multilingual-responses-telegram-bot-settings.lino', import.meta.url),
+    'utf8',
+  );
+  const languages = parseRegisteredLanguages(readFileSync(
+    new URL('../../../data/seed/languages.lino', import.meta.url),
+    'utf8',
+  ));
+  assert.ok(languages.length > 0);
+  const abbreviations = { id: 'identifier', ids: 'identifiers', dir: 'directory', max: 'maximum' };
+  const declared = Array.from(keys.matchAll(/key: "([a-z._]+)",\s+scope: KeyScope::(\w+),/gu));
+  assert.ok(declared.length > 40);
+  for (const [, key, scope] of declared) {
+    const environment = `FORMAL_AI_TELEGRAM_${key.toUpperCase().replaceAll('.', '_')}`;
+    assert.ok(docs.includes(`| \`${key}\` | \`${environment}\` | ${scope} |`), key);
+    const intent = key.split(/[._]/u).map((word) => abbreviations[word] ?? word).join('-');
+    for (const language of languages) {
+      assert.ok(seeds.includes(`response response-telegram-setting-${intent}-${language}\n`),
+        `${key} lacks a ${language} description`);
+    }
+  }
+});
 
 test('the Telegram webhook budgets its continuation label and preserves short replies', () => {
   const short = 'é'.repeat(2048);
@@ -206,4 +235,44 @@ test('the {N} ladder records each rung before the plain run', { skip: !HAS_PYTHO
   assert.match(outcome.ladder.verbose_log, /^N=8 timed_out=false elapsed_ms=\d+ deadline_ms=5000 exit=Some\(0\) output="8\\n"\n$/);
   // As natively, the unsubstituted source then runs once more and is what the answer shows.
   assert.ok(outcome.answer.includes('```text\n{N}\n```'));
+});
+
+// Issue #1677: the JS webhook mirrors the Rust reply gating. Public chats are
+// answered only when addressed (mention, reply to a bot, own command); the
+// chat-title heuristic is gone; a leading mention is stripped before solving.
+
+const group = (text, entities = [], extra = {}) => ({ body: JSON.stringify({ update_id: 1, message: {
+  message_id: 1, chat: { id: -100, type: 'supergroup', title: 'formal-ai fans' },
+  from: { id: 5, is_bot: false }, text, entities, ...extra } }) });
+const mention = (name) => [{ type: 'mention', offset: 0, length: name.length + 1 }];
+const silent = (response) => response.statusCode === 200 && String(response.body) === '';
+
+test('unaddressed group messages stay silent even when the title matches', { timeout: 30_000 }, async () => {
+  assert.ok(silent(await handleTelegramWebhook({}, group('formal-ai what is 2 + 2?'))));
+  const replyToHuman = group('and 3 + 3?', [], { reply_to_message: {
+    message_id: 2, chat: { id: -100, type: 'supergroup' }, from: { id: 6, is_bot: false } } });
+  assert.ok(silent(await handleTelegramWebhook({}, replyToHuman)));
+});
+
+test('a leading mention addresses the bot and is stripped before solving', { timeout: 30_000 }, async () => {
+  const response = await handleTelegramWebhook({}, group('@formal_ai_bot /version', mention('formal_ai_bot')));
+  assert.equal(response.statusCode, 200);
+  const reply = JSON.parse(String(response.body));
+  assert.equal(reply.method, 'sendMessage');
+  assert.match(reply.text, /^formal-ai \d/);
+});
+
+test('FORMAL_AI_TELEGRAM_BOT_USERNAME narrows mentions and commands to this bot', { timeout: 30_000 }, async () => {
+  const previous = process.env.FORMAL_AI_TELEGRAM_BOT_USERNAME;
+  process.env.FORMAL_AI_TELEGRAM_BOT_USERNAME = 'formal_ai_bot';
+  try {
+    assert.ok(silent(await handleTelegramWebhook({}, group('@other_bot /version', mention('other_bot')))));
+    const other = group('/version@other_bot', [{ type: 'bot_command', offset: 0, length: 18 }]);
+    assert.ok(silent(await handleTelegramWebhook({}, other)));
+    const own = group('/version@formal_ai_bot', [{ type: 'bot_command', offset: 0, length: 22 }]);
+    assert.match(JSON.parse(String((await handleTelegramWebhook({}, own)).body)).text, /^formal-ai /);
+  } finally {
+    if (previous === undefined) delete process.env.FORMAL_AI_TELEGRAM_BOT_USERNAME;
+    else process.env.FORMAL_AI_TELEGRAM_BOT_USERNAME = previous;
+  }
 });

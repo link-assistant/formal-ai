@@ -453,3 +453,10 @@ main-run 46354352645
       workflow .github/workflows/native-type-check.yml
       check rust/tests/web/main-only-regression-ledger.test.mjs
       marker "main run 46354352645 replays affected native contracts before merge"
+main-run 46730431834
+  javascript-twin
+    regression telegram-container-name-security-scan
+      introduced-by "PR #1686, merged as 895152a0a"
+      failed "CodeQL reported four test run IDs as hard-coded cryptographic nonces because the Docker naming parameter was called nonce"
+      check rust/tests/web/security-codeql-results.test.mjs
+      marker "the Telegram Docker run ID avoids the cryptographic nonce heuristic"

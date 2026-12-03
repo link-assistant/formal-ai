@@ -1,4 +1,6 @@
-//! Documented settings keys of the Telegram bot (issue #1677 §12).
+//! The documented settings keys of the Telegram bot (issue #1677 §6, §12).
+//!
+//! Split from `settings.rs` to keep both files under the size limit.
 
 /// Who may change a key and where.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -22,10 +24,33 @@ pub struct KeySpec {
 }
 
 impl KeySpec {
-    /// The documented meaning of the key, read from the seed (R379).
+    /// The seed intent that carries this key's description
+    /// (`data/seed/multilingual-responses-telegram-bot.lino`, R379).
+    ///
+    /// The key's words are joined with `-` and its short words are spelled out
+    /// (`owner.id` -> `telegram-setting-owner-identifier`), as the notation
+    /// style asks of seed names.
+    #[must_use]
+    pub fn description_intent(&self) -> String {
+        let words: Vec<&str> = self
+            .key
+            .split(['.', '_'])
+            .map(|word| match word {
+                "id" => "identifier",
+                "ids" => "identifiers",
+                "dir" => "directory",
+                "max" => "maximum",
+                other => other,
+            })
+            .collect();
+        format!("telegram-setting-{}", words.join("-"))
+    }
+
+    /// The description of the key in the current reply language, read from
+    /// the response seed.
     #[must_use]
     pub fn description(&self) -> String {
-        super::text::setting_description(self.key)
+        super::localized(&self.description_intent(), &[])
     }
 }
 
@@ -78,7 +103,7 @@ pub const KEYS: &[KeySpec] = &[
     },
     KeySpec {
         key: "guest.enabled",
-        scope: KeyScope::Global,
+        scope: KeyScope::RestrictOnly,
         default: "true",
     },
     KeySpec {
@@ -110,6 +135,26 @@ pub const KEYS: &[KeySpec] = &[
         key: "agreement.contact",
         scope: KeyScope::Global,
         default: "",
+    },
+    KeySpec {
+        key: "agreement.terms_url",
+        scope: KeyScope::Global,
+        default: "",
+    },
+    KeySpec {
+        key: "agreement.privacy_url",
+        scope: KeyScope::Global,
+        default: "",
+    },
+    KeySpec {
+        key: "agreement.reconsent_on_text_change",
+        scope: KeyScope::Global,
+        default: "true",
+    },
+    KeySpec {
+        key: "agreement.store",
+        scope: KeyScope::Global,
+        default: "<state_dir>/consent.lino",
     },
     KeySpec {
         key: "execution.enabled",
@@ -188,11 +233,16 @@ pub const KEYS: &[KeySpec] = &[
     },
     KeySpec {
         key: "workspace.retention_days",
-        scope: KeyScope::Global,
+        scope: KeyScope::RestrictOnly,
         default: "7",
     },
     KeySpec {
         key: "attachments.inbound",
+        scope: KeyScope::RestrictOnly,
+        default: "true",
+    },
+    KeySpec {
+        key: "attachments.require_agreement",
         scope: KeyScope::RestrictOnly,
         default: "true",
     },
@@ -204,7 +254,7 @@ pub const KEYS: &[KeySpec] = &[
     KeySpec {
         key: "attachments.allowed_types",
         scope: KeyScope::Global,
-        default: "text/*,application/json,application/xml,application/pdf,application/zip,application/gzip,application/x-tar,application/x-yaml,application/toml,application/octet-stream,image/*",
+        default: "text/*,application/json,application/xml,application/x-yaml,application/toml,image/jpeg,image/png,image/webp,image/gif",
     },
     KeySpec {
         key: "attachments.outbound",
@@ -237,6 +287,11 @@ pub const KEYS: &[KeySpec] = &[
         default: "<state_dir>/logs",
     },
     KeySpec {
+        key: "question_log.rotation",
+        scope: KeyScope::Global,
+        default: "daily",
+    },
+    KeySpec {
         key: "question_log.retention_days",
         scope: KeyScope::Global,
         default: "30",
@@ -265,13 +320,13 @@ pub const KEYS: &[KeySpec] = &[
 
 /// Look up a key's specification.
 #[must_use]
-pub fn key_spec(key: &str) -> Option<&'static KeySpec> {
+pub fn key_specification(key: &str) -> Option<&'static KeySpec> {
     KEYS.iter().find(|spec| spec.key == key)
 }
 
 /// Environment variable name for a key: `sandbox.image` → `FORMAL_AI_TELEGRAM_SANDBOX_IMAGE`.
 #[must_use]
-pub fn env_name(key: &str) -> String {
+pub fn environment_name(key: &str) -> String {
     format!(
         "FORMAL_AI_TELEGRAM_{}",
         key.replace('.', "_").to_ascii_uppercase()

@@ -172,13 +172,13 @@ fn heading_text(trimmed: &str) -> Option<&str> {
 }
 
 fn bullet_item(line: &str) -> Option<(&str, &str)> {
-    let indent_len = line.len() - line.trim_start().len();
-    let rest = &line[indent_len..];
+    let indent_length = line.len() - line.trim_start().len();
+    let rest = &line[indent_length..];
     let item = rest
         .strip_prefix("- ")
         .or_else(|| rest.strip_prefix("* "))
         .or_else(|| rest.strip_prefix("+ "))?;
-    Some((&line[..indent_len], item))
+    Some((&line[..indent_length], item))
 }
 
 fn is_word_character(character: Option<char>) -> bool {
@@ -331,7 +331,7 @@ pub fn telegram_plain_from_html(html: &str) -> String {
             {
                 plain.push_str(&format!(" ({href})"));
             }
-        } else if tag == "a" || tag.starts_with("a ") {
+        } else if tag.split_whitespace().next() == Some("a") {
             let href = tag
                 .split_once("href=\"")
                 .and_then(|(_, after)| after.split_once('"'))

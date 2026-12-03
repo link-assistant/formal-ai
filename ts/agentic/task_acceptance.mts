@@ -25,6 +25,7 @@ import { workItemRequirements } from './work_item_requirements.mjs';
 import { fill, template } from './work_item_steps.mjs';
 import { meaningEvidencedIn, mentionsRole } from './write_lexicon.mjs';
 import { findChildValue, parseLinoRoot } from './write_lino.mjs';
+import { extensionLanguage } from './module_function.mjs';
 import { programLanguageBySlug } from './crate/coding_catalog.mjs';
 import { normalizePrompt } from './crate/engine.mjs';
 import { stableId } from './crate/engine_stable_identifier.mjs';
@@ -319,7 +320,10 @@ function checkOne(check, specification, candidate) {
     case 'program_file': {
       if (program === null) return ['unresolved', 'program_unobserved'];
       if (language === null) return ['unresolved', 'language_unread'];
-      return extension(program.path) === extension(language.save_as) ? ['discharged', 'extension_matches'] : ['contradicted', 'extension_differs'];
+      // A program saved under any suffix the seeded extension table assigns to
+      // the requested language (`sum.mjs` for JavaScript) is that language's file.
+      return extension(program.path) === extension(language.save_as) || extensionLanguage(program.path) === specification.language
+        ? ['discharged', 'extension_matches'] : ['contradicted', 'extension_differs'];
     }
     case 'comments':
     case 'run_instructions': {

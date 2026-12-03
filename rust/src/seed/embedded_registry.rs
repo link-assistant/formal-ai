@@ -271,6 +271,8 @@ pub const MEANINGS_SUMMARIZATION_LINO: &str =
     include_str!("../../embedded/data/seed/meanings-summarization.lino");
 pub const MEANINGS_SUMMARY_LINO: &str =
     include_str!("../../embedded/data/seed/meanings-summary.lino");
+pub const MEANINGS_TELEGRAM_BOT_INTENTS_LINO: &str =
+    include_str!("../../embedded/data/seed/meanings-telegram-bot-intents.lino");
 pub const MEANINGS_TEXT_TRANSFORM_LINO: &str =
     include_str!("../../embedded/data/seed/meanings-text-transform.lino");
 pub const MEANINGS_TOOL_ACCESS_LINO: &str =
@@ -390,6 +392,12 @@ pub const MULTILINGUAL_RESPONSES_SYNTHESIS_LINO: &str =
     include_str!("../../embedded/data/seed/multilingual-responses-synthesis.lino");
 pub const MULTILINGUAL_RESPONSES_SYNTHESIS_RUNTIME_LINO: &str =
     include_str!("../../embedded/data/seed/multilingual-responses-synthesis-runtime.lino");
+pub const MULTILINGUAL_RESPONSES_TELEGRAM_BOT_LINO: &str =
+    include_str!("../../embedded/data/seed/multilingual-responses-telegram-bot.lino");
+pub const MULTILINGUAL_RESPONSES_TELEGRAM_BOT_NOTICES_LINO: &str =
+    include_str!("../../embedded/data/seed/multilingual-responses-telegram-bot-notices.lino");
+pub const MULTILINGUAL_RESPONSES_TELEGRAM_BOT_SETTINGS_LINO: &str =
+    include_str!("../../embedded/data/seed/multilingual-responses-telegram-bot-settings.lino");
 pub const MULTILINGUAL_RESPONSES_TEXT_TRANSFORM_LINO: &str =
     include_str!("../../embedded/data/seed/multilingual-responses-text-transform.lino");
 pub const MULTILINGUAL_RESPONSES_THINKING_LINO: &str =
@@ -460,8 +468,6 @@ pub const SOURCES_REGISTRY_LINO: &str =
 pub const STATEMENT_AUDIT_EXCLUSIONS_LINO: &str =
     include_str!("../../embedded/data/seed/statement-audit-exclusions.lino");
 pub const SUMMARY_TOPICS_LINO: &str = include_str!("../../embedded/data/seed/summary-topics.lino");
-pub const TELEGRAM_BOT_MESSAGES_LINO: &str =
-    include_str!("../../embedded/data/seed/telegram-bot-messages.lino");
 pub const TELEMETRY_CONSENT_LINO: &str =
     include_str!("../../embedded/data/seed/telemetry-consent.lino");
 pub const TERMINAL_COMMANDS_LINO: &str =
@@ -535,6 +541,9 @@ pub const RESPONSE_FILES: &[&str] = &[
     MULTILINGUAL_RESPONSES_SYMBOLIC_LINO,
     MULTILINGUAL_RESPONSES_SYNTHESIS_LINO,
     MULTILINGUAL_RESPONSES_SYNTHESIS_RUNTIME_LINO,
+    MULTILINGUAL_RESPONSES_TELEGRAM_BOT_LINO,
+    MULTILINGUAL_RESPONSES_TELEGRAM_BOT_NOTICES_LINO,
+    MULTILINGUAL_RESPONSES_TELEGRAM_BOT_SETTINGS_LINO,
     MULTILINGUAL_RESPONSES_TEXT_TRANSFORM_LINO,
     MULTILINGUAL_RESPONSES_THINKING_LINO,
     MULTILINGUAL_RESPONSES_THINKING_NARRATIVE_LINO,
@@ -631,6 +640,7 @@ pub const MEANING_FILES: &[&str] = &[
     MEANINGS_SUBSTITUTION_COMPILER_LINO,
     MEANINGS_SUMMARIZATION_LINO,
     MEANINGS_SUMMARY_LINO,
+    MEANINGS_TELEGRAM_BOT_INTENTS_LINO,
     MEANINGS_TEXT_TRANSFORM_LINO,
     MEANINGS_TOOL_ACCESS_LINO,
     MEANINGS_TRANSLATE_CYCLE_LINO,

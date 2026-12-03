@@ -315,23 +315,22 @@ pub fn handle_telegram_webhook(
     Ok(Some(reply_for_message(&message)))
 }
 
-/// Drop a leading `@bot` mention (the way a group addresses the bot, issue
-/// #1677) so the solver sees only the question.
-fn without_leading_mention<'a>(
-    text: &'a str,
+/// Drop a leading `@bot` mention (issue #1677) so the solver sees the question.
+fn strip_mention_entity(
+    text: &str,
     entities: &[crate::telegram_bot::access::MessageEntity],
-) -> &'a str {
-    let leading = text.trim_start();
-    if leading.starts_with('@')
-        && entities
-            .iter()
-            .any(|entity| entity.kind == "mention" && entity.offset == 0)
-        && text.len() == leading.len()
-    {
-        let end = leading.find(char::is_whitespace).unwrap_or(leading.len());
-        return leading[end..].trim_start_matches([',', ':']).trim_start();
-    }
-    text
+) -> String {
+    let Some(entity) = entities
+        .iter()
+        .find(|entity| entity.kind == "mention" && entity.offset == 0)
+    else {
+        return text.to_owned();
+    };
+    let mention = crate::telegram_bot::access::entity_text(text, entity);
+    text.strip_prefix(mention.as_str())
+        .map_or(text, |rest| rest.trim_start_matches([',', ':']))
+        .trim()
+        .to_owned()
 }
 
 fn reply_for_message(message: &TelegramMessage) -> TelegramWebhookReply {
@@ -353,16 +352,11 @@ struct TelegramReplyBundle {
 }
 
 fn compose_telegram_reply(message: &TelegramMessage) -> TelegramReplyBundle {
-    let raw_text = message
+    let stripped = message
         .text
         .as_deref()
-        .map(|text| without_leading_mention(text, &message.entities))
-        .or_else(|| {
-            message
-                .caption
-                .as_deref()
-                .map(|caption| without_leading_mention(caption, &message.caption_entities))
-        });
+        .map(|text| strip_mention_entity(text, &message.entities));
+    let raw_text = stripped.as_deref().or(message.caption.as_deref());
     // Fold any attached document/photo/media into the same `Attached files:`
     // context every other surface builds, so an attachment-only message (or a
     // caption plus a file) reaches the solver as a grounded prompt (issue #535).
@@ -607,8 +601,8 @@ pub fn render_bot_reply(
     };
     let footer = trace.map(|trace| format!("\n\n/trace {trace}"));
     if html && let Some(thinking) = telegram_thinking_blockquote(steps) {
-        let footer_len = footer.as_deref().map_or(0, str::len);
-        if text.len() + 2 + thinking.len() + footer_len <= TELEGRAM_MAX_MESSAGE_LEN {
+        let footer_length = footer.as_deref().map_or(0, str::len);
+        if text.len() + 2 + thinking.len() + footer_length <= TELEGRAM_MAX_MESSAGE_LEN {
             text.push_str("\n\n");
             text.push_str(&thinking);
         }

@@ -15,8 +15,6 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-use super::text;
-
 /// Error returned by the Bot API or the transport.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ApiError {
@@ -37,15 +35,15 @@ impl ApiError {
     }
 
     /// Whether Telegram rejected the message formatting (HTML parse error).
+    /// Every such rejection is a `Bad Request: can't parse entities: …`
+    /// description, whatever the tag problem it goes on to name.
     #[must_use]
     pub fn is_formatting_error(&self) -> bool {
-        let lower = self.description.to_ascii_lowercase();
         self.from_telegram
-            && (lower.contains("can't parse entities")
-                || lower.contains("can't find end")
-                || lower.contains("unsupported start tag")
-                || lower.contains("unexpected end tag")
-                || lower.contains("entity"))
+            && self
+                .description
+                .to_ascii_lowercase()
+                .contains("can't parse entities")
     }
 }
 
@@ -63,8 +61,8 @@ impl std::error::Error for ApiError {}
 /// Returns Telegram's description for `ok: false`, or a parse failure.
 pub fn parse_response(body: &str) -> Result<Value, ApiError> {
     let value: Value = serde_json::from_str(body).map_err(|error| {
-        ApiError::transport(text::fill(
-            "invalid_response",
+        ApiError::transport(super::say(
+            "api_invalid_response",
             &[("error", &error.to_string())],
         ))
     })?;
@@ -170,8 +168,8 @@ impl CurlBotApi {
             let stderr = String::from_utf8_lossy(&output.stderr);
             Ok((
                 false,
-                text::fill(
-                    "curl_failed",
+                super::say(
+                    "api_curl_failed",
                     &[
                         ("status", &output.status.to_string()),
                         ("stderr", stderr.trim()),

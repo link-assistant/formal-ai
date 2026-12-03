@@ -3,8 +3,13 @@
 use serde_json::{Value, json};
 
 use super::flow::{GUEST_HANDOFF_PAYLOAD, Turn, execution_report};
-use super::settings::{KEYS, KeyScope, RawSettings, key_spec};
-use super::{BotApi, TelegramBot, sandbox, text};
+use super::settings::{KEYS, KeyScope, RawSettings, key_specification};
+use super::{BotApi, TelegramBot, sandbox, say};
+
+/// `/help` text (Markdown), read from the response seed (R379).
+fn help() -> String {
+    say("help", &[])
+}
 
 fn is_chat_admin_status(status: &str) -> bool {
     matches!(status, "creator" | "administrator")
@@ -28,12 +33,13 @@ impl<A: BotApi> TelegramBot<A> {
         if !turn.chat.is_public() || turn.role.is_privileged() {
             return true;
         }
-        let Some(user) = turn.user else { return false };
+        turn.user
+            .is_some_and(|user| self.is_chat_admin(turn.chat_id, user))
+    }
+
+    pub(super) fn is_chat_admin(&mut self, chat: i64, user: i64) -> bool {
         self.api
-            .call(
-                "getChatMember",
-                &json!({"chat_id": turn.chat_id, "user_id": user}),
-            )
+            .call("getChatMember", &json!({"chat_id": chat, "user_id": user}))
             .ok()
             .and_then(|member| {
                 member
@@ -48,9 +54,9 @@ impl<A: BotApi> TelegramBot<A> {
     pub(crate) fn handle_command(&mut self, turn: &Turn, name: &str, arguments: &str) {
         match name {
             "start" => self.command_start(turn, arguments),
-            "help" => self.reply(turn, &text::get("help")),
+            "help" => self.reply(turn, &help()),
             "version" => {
-                let text = text::fill("version", &[("version", env!("CARGO_PKG_VERSION"))]);
+                let text = say("version", &[("version", env!("CARGO_PKG_VERSION"))]);
                 self.reply(turn, &text);
             }
             "terms" | "privacy" => {
@@ -62,18 +68,30 @@ impl<A: BotApi> TelegramBot<A> {
             "admins" => self.command_admins(turn),
             "allow" | "disallow" => self.command_allow(turn, name == "allow", arguments),
             "reset" => {
-                sandbox::remove_scope_containers(&turn.settings, &turn.conversation.scope);
-                let text = match turn.conversation.reset_workspace() {
-                    Ok(()) => text::get("reset_done"),
-                    Err(error) => text::fill("reset_failed", &[("error", &error.to_string())]),
+                let result =
+                    sandbox::remove_scope_containers(&turn.settings, &turn.conversation.scope)
+                        .and_then(|()| {
+                            turn.conversation
+                                .reset_workspace()
+                                .map_err(|error| error.to_string())
+                        });
+                let text = match result {
+                    Ok(()) => say("reset_done", &[]),
+                    Err(error) => say("reset_failed", &[("error", &error)]),
                 };
                 self.reply(turn, &text);
             }
             "forget" => {
-                sandbox::remove_scope_containers(&turn.settings, &turn.conversation.scope);
-                let text = match turn.conversation.forget() {
-                    Ok(()) => text::get("forget_done"),
-                    Err(error) => text::fill("forget_failed", &[("error", &error.to_string())]),
+                let result =
+                    sandbox::remove_scope_containers(&turn.settings, &turn.conversation.scope)
+                        .and_then(|()| {
+                            turn.conversation
+                                .forget()
+                                .map_err(|error| error.to_string())
+                        });
+                let text = match result {
+                    Ok(()) => say("forget_done", &[]),
+                    Err(error) => say("forget_failed", &[("error", &error)]),
                 };
                 self.reply(turn, &text);
             }
@@ -81,20 +99,20 @@ impl<A: BotApi> TelegramBot<A> {
             "get" => {
                 let path = arguments.trim();
                 if path.is_empty() {
-                    self.reply(turn, &text::get("get_usage"));
+                    self.reply(turn, &say("get_usage", &[]));
                 } else if let Some(note) = self.send_workspace_file(turn, path) {
                     self.reply(turn, &note);
                 }
             }
             "run" => self.command_run(turn, arguments),
-            "trace" => self.reply(turn, &text::get("trace_unavailable")),
+            "trace" => self.reply(turn, &say("trace_unavailable", &[])),
             _ => {
                 if turn.chat.is_public() {
                     // Another bot's command in a shared chat: stay quiet unless
                     // it was explicitly suffixed with our name (the gate let it
                     // through), in which case point to /help.
                 }
-                self.reply(turn, &text::fill("unknown_command", &[("name", name)]));
+                self.reply(turn, &say("unknown_command", &[("name", name)]));
             }
         }
     }
@@ -104,13 +122,11 @@ impl<A: BotApi> TelegramBot<A> {
             self.send_agreement(turn.chat_id, turn.message_id, &turn.settings);
             return;
         }
-        let help = text::get("help");
-        let reply = if payload.trim() == GUEST_HANDOFF_PAYLOAD {
-            text::fill("guest_welcome", &[("help", &help)])
-        } else {
-            help
-        };
-        self.reply(turn, &reply);
+        let mut text = help();
+        if payload.trim() == GUEST_HANDOFF_PAYLOAD {
+            text = say("guest_handoff_welcome", &[("help", &text)]);
+        }
+        self.reply(turn, &text);
     }
 
     fn command_settings(&mut self, turn: &Turn) {
@@ -152,31 +168,31 @@ impl<A: BotApi> TelegramBot<A> {
     }
 
     fn command_set(&mut self, turn: &Turn, arguments: &str) {
-        let mut words = arguments.trim();
-        let global = words.starts_with("global ");
-        if global {
-            words = words["global ".len()..].trim_start();
-        }
+        let words = arguments.trim();
+        let (global, words) = match words.strip_prefix("global ") {
+            Some(rest) => (true, rest.trim_start()),
+            None => (false, words),
+        };
         let (key, value) = words
             .split_once(char::is_whitespace)
             .map_or((words, ""), |(key, value)| (key, value.trim()));
         let value = value.trim_matches('"');
-        let Some(spec) = key_spec(key) else {
-            self.reply(turn, &text::get("set_usage"));
+        let Some(spec) = key_specification(key) else {
+            self.reply(turn, &say("set_usage", &[]));
             return;
         };
         if global {
             if !turn.role.is_privileged() {
-                self.reply(turn, &text::get("global_settings_denied"));
+                self.reply(turn, &say("set_global_forbidden", &[]));
                 return;
             }
-            if key == "state_dir" || key == "owner_id" {
-                self.reply(turn, &text::fill("restart_only_key", &[("key", key)]));
+            if matches!(key, "state_dir" | "owner_id" | "agreement.store") {
+                self.reply(turn, &say("set_restart_only", &[("key", key)]));
                 return;
             }
             let mut candidate = self.settings.clone();
             if let Err(problem) = candidate.apply(key, &[value.to_owned()]) {
-                self.reply(turn, &text::fill("not_changed", &[("problem", &problem)]));
+                self.reply(turn, &say("not_changed", &[("problem", &problem)]));
                 return;
             }
             let path = self.settings.global_file();
@@ -185,26 +201,26 @@ impl<A: BotApi> TelegramBot<A> {
             if let Err(error) = raw.save(&path) {
                 self.reply(
                     turn,
-                    &text::fill("global_file_unwritable", &[("error", &error.to_string())]),
+                    &say("set_global_write_failed", &[("error", &error.to_string())]),
                 );
                 return;
             }
             self.settings = candidate;
             self.reply(
                 turn,
-                &text::fill(
-                    "global_set",
+                &say(
+                    "set_global_done",
                     &[("key", key), ("value", &self.settings.display(key))],
                 ),
             );
             return;
         }
         if spec.scope == KeyScope::Global {
-            self.reply(turn, &text::fill("pinned_globally", &[("key", key)]));
+            self.reply(turn, &say("set_pinned_globally", &[("key", key)]));
             return;
         }
         if !self.may_configure_chat(turn) {
-            self.reply(turn, &text::get("chat_settings_denied"));
+            self.reply(turn, &say("set_chat_forbidden", &[]));
             return;
         }
         let path = turn.conversation.settings_file();
@@ -217,74 +233,74 @@ impl<A: BotApi> TelegramBot<A> {
             .filter(|problem| problem.contains(&format!("`{key}`")))
             .collect();
         if let Some(problem) = rejected.first() {
-            self.reply(
-                turn,
-                &text::fill("not_changed", &[("problem", problem.as_str())]),
-            );
+            self.reply(turn, &say("not_changed", &[("problem", problem.as_str())]));
             return;
         }
         if let Err(error) = raw.save(&path) {
             self.reply(
                 turn,
-                &text::fill("settings_file_unwritable", &[("error", &error.to_string())]),
+                &say("set_write_failed", &[("error", &error.to_string())]),
             );
             return;
         }
         self.reply(
             turn,
-            &text::fill(
-                "scoped_set",
+            &say(
+                "set_done",
                 &[("key", key), ("value", &applied.display(key))],
             ),
         );
     }
 
-    fn parse_id(arguments: &str) -> Option<i64> {
+    fn parse_identifier(arguments: &str) -> Option<i64> {
         arguments.split_whitespace().next()?.parse().ok()
     }
 
     fn command_admin(&mut self, turn: &Turn, arguments: &str) {
         if turn.role != super::access::Role::Owner {
-            self.reply(turn, &text::get("admin_owner_only"));
+            self.reply(turn, &say("admin_forbidden", &[]));
             return;
         }
         let mut words = arguments.split_whitespace();
         let action = words.next().unwrap_or_default();
-        let id = words.next().and_then(|id| id.parse::<i64>().ok());
-        let Some(id) = id else {
-            self.reply(turn, &text::get("admin_usage"));
+        let identifier = words
+            .next()
+            .and_then(|identifier| identifier.parse::<i64>().ok());
+        let Some(identifier) = identifier else {
+            self.reply(turn, &say("admin_usage", &[]));
             return;
         };
-        let shown = id.to_string();
-        let reply = match action {
+        let shown = identifier.to_string();
+        let slots = [("id", shown.as_str())];
+        let text = match action {
             "add" | "grant" => {
-                self.roles.admins.insert(id);
-                text::fill("admin_added", &[("id", &shown)])
+                self.roles.admins.insert(identifier);
+                say("admin_added", &slots)
             }
             "remove" | "revoke" => {
-                if self.roles.admins.remove(&id) {
-                    text::fill("admin_removed", &[("id", &shown)])
-                } else if self.settings.admin_ids.contains(&id) {
-                    text::fill("admin_from_setting", &[("id", &shown)])
+                if self.roles.admins.remove(&identifier) {
+                    say("admin_removed", &slots)
+                } else if self.settings.admin_ids.contains(&identifier) {
+                    say("admin_from_settings", &slots)
                 } else {
-                    text::fill("admin_not_found", &[("id", &shown)])
+                    say("admin_not_admin", &slots)
                 }
             }
-            _ => text::get("admin_usage"),
+            _ => say("admin_usage", &[]),
         };
         if let Err(error) = self.roles.save() {
             self.reply(
                 turn,
-                &text::fill("role_save_failed", &[("error", &error.to_string())]),
+                &say("role_save_failed", &[("error", &error.to_string())]),
             );
             return;
         }
-        self.reply(turn, &reply);
+        self.reply(turn, &text);
     }
 
     fn command_admins(&mut self, turn: &Turn) {
         if !turn.role.is_privileged() {
-            self.reply(turn, &text::get("roles_denied"));
+            self.reply(turn, &say("admins_forbidden", &[]));
             return;
         }
         let owner = self
@@ -306,24 +322,24 @@ impl<A: BotApi> TelegramBot<A> {
         admins.sort_unstable();
         admins.dedup();
         let allowed: Vec<i64> = self.roles.allowed.iter().copied().collect();
-        let reply = text::fill(
-            "roles_list",
+        let text = say(
+            "roles_summary",
             &[
                 ("owner", &owner),
                 ("admins", &list(admins)),
                 ("allowed", &list(allowed)),
             ],
         );
-        self.reply(turn, &reply);
+        self.reply(turn, &text);
     }
 
     fn command_allow(&mut self, turn: &Turn, allow: bool, arguments: &str) {
         if !turn.role.is_privileged() {
-            self.reply(turn, &text::get("allow_denied"));
+            self.reply(turn, &say("allow_forbidden", &[]));
             return;
         }
-        let Some(id) = Self::parse_id(arguments) else {
-            self.reply(turn, &text::get("allow_usage"));
+        let Some(id) = Self::parse_identifier(arguments) else {
+            self.reply(turn, &say("allow_usage", &[]));
             return;
         };
         if allow {
@@ -332,19 +348,21 @@ impl<A: BotApi> TelegramBot<A> {
             self.roles.allowed.remove(&id);
         }
         let shown = id.to_string();
-        let reply = match self.roles.save() {
-            Ok(()) if allow => text::fill("allowed", &[("id", &shown)]),
-            Ok(()) => text::fill("disallowed", &[("id", &shown)]),
-            Err(error) => text::fill("change_save_failed", &[("error", &error.to_string())]),
+        let text = match self.roles.save() {
+            Ok(()) if allow => say("allow_done", &[("id", &shown)]),
+            Ok(()) => say("disallow_done", &[("id", &shown)]),
+            Err(error) => say("change_save_failed", &[("error", &error.to_string())]),
         };
-        self.reply(turn, &reply);
+        self.reply(turn, &text);
     }
 
     fn command_files(&mut self, turn: &Turn) {
         let snapshot = turn.conversation.snapshot();
         let files: Vec<String> = snapshot
             .iter()
-            .filter(|(path, _)| !path.starts_with(&format!("{}/", super::workspace::SNIPPET_DIR)))
+            .filter(|(path, _)| {
+                !path.starts_with(&format!("{}/", super::workspace::SNIPPET_FOLDER))
+            })
             .map(|(path, (size, _))| {
                 format!(
                     "• `{path}` ({})",
@@ -352,37 +370,37 @@ impl<A: BotApi> TelegramBot<A> {
                 )
             })
             .collect();
-        let reply = if files.is_empty() {
-            text::get("files_empty")
+        let text = if files.is_empty() {
+            say("files_empty", &[])
         } else {
             let shown = files.len().min(50);
-            let mut reply = text::fill("files_list", &[("files", &files[..shown].join("\n"))]);
+            let mut text = say("files_list", &[("files", &files[..shown].join("\n"))]);
             if files.len() > shown {
                 let more = (files.len() - shown).to_string();
-                reply.push_str(&text::fill("files_more", &[("count", &more)]));
+                text.push_str(&say("files_more", &[("count", &more)]));
             }
-            reply
+            text
         };
-        self.reply(turn, &reply);
+        self.reply(turn, &text);
     }
 
     fn command_run(&mut self, turn: &Turn, arguments: &str) {
         if !turn.settings.execution_enabled {
-            let reply = text::fill(
+            let text = say(
                 "run_disabled",
                 &[("backend", &sandbox::backend_label(&turn.settings))],
             );
-            self.reply(turn, &reply);
+            self.reply(turn, &text);
             return;
         }
         let job = match sandbox::job_from_run_arguments(arguments) {
             Ok(Some(job)) => job,
             Ok(None) => {
-                self.reply(turn, &text::get("run_usage"));
+                self.reply(turn, &say("run_usage", &[]));
                 return;
             }
             Err(tag) => {
-                self.reply(turn, &text::fill("run_unsupported", &[("tag", &tag)]));
+                self.reply(turn, &say("run_unsupported_language", &[("tag", &tag)]));
                 return;
             }
         };

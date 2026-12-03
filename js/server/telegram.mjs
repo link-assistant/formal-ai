@@ -139,6 +139,15 @@ function entityText(text, entity) {
   return text.slice(start, end);
 }
 
+/** `strip_mention_entity` (issue #1677): drop a leading `@bot` mention. */
+function stripMentionEntity(text, entities) {
+  const entity = entities.find((candidate) => candidate.type === 'mention' && candidate.offset === 0);
+  if (!entity) return text;
+  const mention = entityText(text, entity);
+  if (!text.startsWith(mention)) return text.trim();
+  return text.slice(mention.length).replace(/^[,:]+/, '').trim();
+}
+
 /**
  * `message_addresses_bot` (issue #1677): a mention, a reply to a bot message
  * or a bot command; `FORMAL_AI_TELEGRAM_BOT_USERNAME` narrows mentions and
@@ -549,24 +558,11 @@ function isVersionCommand(text) {
 
 // ---------------------------------------------------------------- reply
 
-/**
- * `without_leading_mention` (issue #1677): drop a leading `@bot` mention so
- * the solver sees only the question.
- */
-function withoutLeadingMention(text, entities) {
-  if (!text.startsWith('@') || !entities.some((entity) => entity.type === 'mention' && entity.offset === 0)) {
-    return text;
-  }
-  const end = text.search(/\s/u);
-  const rest = end < 0 ? '' : text.slice(end);
-  return rest.replace(/^[,:]+/u, '').replace(/^\s+/u, '');
-}
-
 /** `compose_telegram_reply(...).reply`. */
 async function composeTelegramReply(ctx, message) {
   const rawText = message.text !== null
-    ? withoutLeadingMention(message.text, message.entities)
-    : message.caption === null ? null : withoutLeadingMention(message.caption, message.caption_entities);
+    ? stripMentionEntity(message.text, message.entities)
+    : message.caption;
   const prompt = composePromptWithAttachments(rawText, messageAttachments(message));
   let replyText = serverMessage('telegram_text_only');
   let traceId = null;

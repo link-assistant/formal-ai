@@ -9,6 +9,7 @@ dependency-direction
   surface-module "server"
   surface-module "telegram"
   surface-module "telegram_runtime"
+  # The long-polling Telegram bot runtime of issue 1677, a surface over the solver.
   surface-module "telegram_bot"
   surface-module "client_integrations"
   surface-module "client_contract_learning"

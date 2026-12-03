@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {createReadStream, readFileSync} from 'node:fs';
+import * as fs from 'node:fs/promises';
 import {createRequire} from 'node:module';
+import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {pipeline} from 'node:stream/promises';
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 
@@ -50,5 +53,32 @@ test('installed electron-builder rejects captured paths while retaining runtime 
   }
   for (const relative of retained.filter(file => file.startsWith('node_modules/'))) {
     assert.equal(filter(path.join(desktop, relative), {moduleFullFilePath: relative, isDirectory: () => false}), true, relative);
+  }
+});
+
+test('installed node-gyp can extract headers from a downloaded stream and a local archive', {
+  skip: !builder && 'node-gyp is checked with the installed desktop packager',
+}, async t => {
+  const builderRequire = createRequire(builder);
+  const buildTool = createRequire(builderRequire.resolve('node-gyp/package.json'));
+  const archive = builderRequire('tar');
+  const installer = buildTool('tar');
+  const root = await fs.mkdtemp(path.join(tmpdir(), 'formal-ai-build-headers-'));
+  t.after(() => fs.rm(root, {recursive: true, force: true}));
+  const files = ['headers/test.h', 'headers/notes.txt'];
+  await fs.mkdir(path.join(root, 'headers'));
+  await Promise.all(files.map(file => fs.writeFile(path.join(root, file), 'test data\n')));
+  const file = path.join(root, 'headers.tgz');
+  await archive.create({file, cwd: root, gzip: true}, files);
+
+  const local = path.join(root, 'local');
+  const downloaded = path.join(root, 'downloaded');
+  await Promise.all([fs.mkdir(local), fs.mkdir(downloaded)]);
+  const options = {strip: 1, filter: entry => entry.endsWith('.h')};
+  await installer.extract({...options, cwd: local, file});
+  await pipeline(createReadStream(file), installer.extract({...options, cwd: downloaded}));
+  for (const directory of [local, downloaded]) {
+    assert.deepEqual(await fs.readdir(directory), ['test.h']);
+    assert.equal(await fs.readFile(path.join(directory, 'test.h'), 'utf8'), 'test data\n');
   }
 });

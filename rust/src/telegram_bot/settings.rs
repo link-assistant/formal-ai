@@ -23,8 +23,9 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-pub use super::keys::{DEFAULT_SANDBOX_IMAGE, KEYS, KeyScope, KeySpec, env_name, key_spec};
-use super::text;
+pub use super::keys::{
+    DEFAULT_SANDBOX_IMAGE, KEYS, KeyScope, KeySpec, environment_name, key_specification,
+};
 
 /// Raw resolved values keyed by settings key; list keys hold every repeat.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -46,16 +47,15 @@ impl RawSettings {
                 continue;
             }
             let Some((key, value)) = parse_doublet(trimmed) else {
-                problems.push(text::fill(
-                    "settings_line_syntax",
-                    &[("line", &(index + 1).to_string())],
-                ));
+                let line = (index + 1).to_string();
+                problems.push(super::say("settings_line_malformed", &[("line", &line)]));
                 continue;
             };
-            if key_spec(&key).is_none() {
-                problems.push(text::fill(
+            if key_specification(&key).is_none() {
+                let line = (index + 1).to_string();
+                problems.push(super::say(
                     "settings_line_unknown_key",
-                    &[("line", &(index + 1).to_string()), ("key", &key)],
+                    &[("line", &line), ("key", &key)],
                 ));
                 continue;
             }
@@ -193,6 +193,10 @@ pub struct BotSettings {
     pub agreement_file: Option<PathBuf>,
     pub agreement_operator: String,
     pub agreement_contact: String,
+    pub agreement_terms_url: String,
+    pub agreement_privacy_url: String,
+    pub agreement_reconsent_on_text_change: bool,
+    pub agreement_store: Option<PathBuf>,
     pub execution_enabled: bool,
     pub execution_auto_run: bool,
     pub sandbox_runner: SandboxRunner,
@@ -210,6 +214,7 @@ pub struct BotSettings {
     pub idle_reset_minutes: u64,
     pub retention_days: u64,
     pub inbound_attachments: bool,
+    pub attachments_require_agreement: bool,
     pub max_inbound_bytes: u64,
     pub allowed_types: Vec<String>,
     pub outbound_attachments: bool,
@@ -217,6 +222,7 @@ pub struct BotSettings {
     pub auto_send_produced: bool,
     pub question_log: bool,
     pub question_log_lino: bool,
+    pub question_log_hourly: bool,
     pub question_log_dir: PathBuf,
     pub question_log_retention_days: u64,
     pub question_log_redact: bool,
@@ -229,9 +235,9 @@ pub struct BotSettings {
 }
 
 /// Telegram's own `sendDocument` ceiling.
-pub const TELEGRAM_MAX_OUTBOUND_BYTES: u64 = 50 * 1024 * 1024;
+pub const TELEGRAM_OUTBOUND_LIMIT_BYTES: u64 = 50 * 1024 * 1024;
 /// Telegram's own `getFile` ceiling.
-pub const TELEGRAM_MAX_INBOUND_BYTES: u64 = 20 * 1024 * 1024;
+pub const TELEGRAM_INBOUND_LIMIT_BYTES: u64 = 20 * 1024 * 1024;
 
 impl BotSettings {
     /// Built-in defaults with the given state folder.
@@ -266,6 +272,10 @@ impl BotSettings {
             agreement_file: None,
             agreement_operator: String::new(),
             agreement_contact: String::new(),
+            agreement_terms_url: String::new(),
+            agreement_privacy_url: String::new(),
+            agreement_reconsent_on_text_change: true,
+            agreement_store: None,
             execution_enabled: true,
             execution_auto_run: true,
             sandbox_runner: SandboxRunner::Docker,
@@ -283,13 +293,15 @@ impl BotSettings {
             idle_reset_minutes: 60,
             retention_days: 7,
             inbound_attachments: true,
-            max_inbound_bytes: TELEGRAM_MAX_INBOUND_BYTES,
+            attachments_require_agreement: true,
+            max_inbound_bytes: TELEGRAM_INBOUND_LIMIT_BYTES,
             allowed_types: Vec::new(),
             outbound_attachments: true,
-            max_outbound_bytes: TELEGRAM_MAX_OUTBOUND_BYTES,
+            max_outbound_bytes: TELEGRAM_OUTBOUND_LIMIT_BYTES,
             auto_send_produced: false,
             question_log: true,
             question_log_lino: false,
+            question_log_hourly: false,
             question_log_redact: true,
             question_log_retention_days: 30,
             html: true,
@@ -303,26 +315,24 @@ impl BotSettings {
     /// `lookup` abstracts `std::env::var` so tests stay hermetic.
     #[must_use]
     pub fn global(lookup: &dyn Fn(&str) -> Option<String>) -> Self {
-        let state_dir = lookup(&env_name("state_dir"))
+        let state_directory = lookup(&environment_name("state_dir"))
             .filter(|value| !value.trim().is_empty())
-            .map_or_else(default_state_dir, |value| expand_home(&value));
-        let mut settings = Self::defaults(state_dir.clone());
-        let config_path = lookup("FORMAL_AI_TELEGRAM_CONFIG")
+            .map_or_else(default_state_directory, |value| expand_home(&value));
+        let mut settings = Self::defaults(state_directory.clone());
+        let configuration_path = lookup("FORMAL_AI_TELEGRAM_CONFIG")
             .filter(|value| !value.trim().is_empty())
             .map_or_else(
-                || state_dir.join("settings.lino"),
+                || state_directory.join("settings.lino"),
                 |value| expand_home(&value),
             );
-        let (file, problems) = RawSettings::load(&config_path);
+        let (file, problems) = RawSettings::load(&configuration_path);
         settings.problems.extend(problems);
         settings.apply_layer(&file, None);
         for spec in KEYS {
             if spec.key == "state_dir" {
                 continue;
             }
-            // An empty variable counts as unset, so `compose.yaml` can pass
-            // `${VAR:-}` without clobbering the settings file.
-            if let Some(value) = lookup(&env_name(spec.key)).filter(|v| !v.trim().is_empty()) {
+            if let Some(value) = lookup(&environment_name(spec.key)) {
                 let values = if spec.key == "triggers" {
                     value
                         .split('\n')
@@ -369,12 +379,14 @@ impl BotSettings {
 
     fn apply_layer(&mut self, layer: &RawSettings, global: Option<&Self>) {
         for (key, values) in &layer.values {
-            let Some(spec) = key_spec(key) else { continue };
+            let Some(spec) = key_specification(key) else {
+                continue;
+            };
             if let Some(global) = global {
                 match spec.scope {
                     KeyScope::Global => {
                         self.problems
-                            .push(text::fill("pinned_ignored", &[("key", key)]));
+                            .push(super::say("settings_pinned_ignored", &[("key", key)]));
                         continue;
                     }
                     KeyScope::RestrictOnly => {
@@ -385,7 +397,7 @@ impl BotSettings {
                         }
                         if candidate.relaxes(global, key) {
                             self.problems
-                                .push(text::fill("restrict_only_ignored", &[("key", key)]));
+                                .push(super::say("settings_restrict_only", &[("key", key)]));
                             continue;
                         }
                     }
@@ -401,10 +413,18 @@ impl BotSettings {
     /// Whether `self` is more permissive than `global` for a restrict-only key.
     fn relaxes(&self, global: &Self, key: &str) -> bool {
         match key {
+            "guest.enabled" => self.guest_enabled && !global.guest_enabled,
+            "attachments.require_agreement" => {
+                global.attachments_require_agreement && !self.attachments_require_agreement
+            }
             "execution.enabled" => self.execution_enabled && !global.execution_enabled,
             "execution.auto_run" => self.execution_auto_run && !global.execution_auto_run,
             "sandbox.timeout_seconds" => {
                 self.sandbox_timeout_seconds > global.sandbox_timeout_seconds
+            }
+            "workspace.retention_days" => {
+                global.retention_days != 0
+                    && (self.retention_days == 0 || self.retention_days > global.retention_days)
             }
             "attachments.inbound" => self.inbound_attachments && !global.inbound_attachments,
             "attachments.max_inbound_bytes" => self.max_inbound_bytes > global.max_inbound_bytes,
@@ -421,7 +441,7 @@ impl BotSettings {
     /// Returns a human-readable problem for an unknown key or invalid value.
     pub fn apply(&mut self, key: &str, values: &[String]) -> Result<(), String> {
         let value = values.last().map_or("", |value| value.trim());
-        let invalid = || text::fill("invalid_value", &[("key", key), ("value", value)]);
+        let invalid = || super::say("settings_invalid_value", &[("key", key), ("value", value)]);
         match key {
             "state_dir" => self.state_dir = expand_home(value),
             "owner_id" => {
@@ -445,8 +465,8 @@ impl BotSettings {
             "triggers" => {
                 for pattern in values {
                     regex::Regex::new(pattern).map_err(|error| {
-                        text::fill(
-                            "invalid_trigger",
+                        super::say(
+                            "settings_invalid_trigger",
                             &[("pattern", pattern), ("error", &error.to_string())],
                         )
                     })?;
@@ -469,6 +489,33 @@ impl BotSettings {
             }
             "agreement.operator" => value.clone_into(&mut self.agreement_operator),
             "agreement.contact" => value.clone_into(&mut self.agreement_contact),
+            "agreement.terms_url" | "agreement.privacy_url" => {
+                if !value.is_empty()
+                    && (!url::Url::parse(value).is_ok_and(|url| {
+                        url.scheme() == "https"
+                            && url.has_host()
+                            && url.username().is_empty()
+                            && url.password().is_none()
+                    }) || value.chars().any(|character| {
+                        character.is_whitespace()
+                            || matches!(character, '<' | '>' | '(' | ')' | '[' | ']' | '"' | '\\')
+                    }))
+                {
+                    return Err(invalid());
+                }
+                if key == "agreement.terms_url" {
+                    value.clone_into(&mut self.agreement_terms_url);
+                } else {
+                    value.clone_into(&mut self.agreement_privacy_url);
+                }
+            }
+            "agreement.reconsent_on_text_change" => {
+                self.agreement_reconsent_on_text_change = parse_bool(value).ok_or_else(invalid)?;
+            }
+            "agreement.store" => {
+                self.agreement_store = (!value.is_empty() && value != "<state_dir>/consent.lino")
+                    .then(|| expand_home(value));
+            }
             "execution.enabled" => {
                 self.execution_enabled = parse_bool(value).ok_or_else(invalid)?
             }
@@ -518,11 +565,14 @@ impl BotSettings {
             "attachments.inbound" => {
                 self.inbound_attachments = parse_bool(value).ok_or_else(invalid)?
             }
+            "attachments.require_agreement" => {
+                self.attachments_require_agreement = parse_bool(value).ok_or_else(invalid)?;
+            }
             "attachments.max_inbound_bytes" => {
                 self.max_inbound_bytes = value
                     .parse::<u64>()
                     .map_err(|_| invalid())?
-                    .min(TELEGRAM_MAX_INBOUND_BYTES);
+                    .min(TELEGRAM_INBOUND_LIMIT_BYTES);
             }
             "attachments.allowed_types" => self.allowed_types = split_list(value),
             "attachments.outbound" => {
@@ -532,7 +582,7 @@ impl BotSettings {
                 self.max_outbound_bytes = value
                     .parse::<u64>()
                     .map_err(|_| invalid())?
-                    .min(TELEGRAM_MAX_OUTBOUND_BYTES);
+                    .min(TELEGRAM_OUTBOUND_LIMIT_BYTES);
             }
             "attachments.auto_send_produced" => {
                 self.auto_send_produced = parse_bool(value).ok_or_else(invalid)?;
@@ -549,6 +599,13 @@ impl BotSettings {
                 if !value.is_empty() && value != "<state_dir>/logs" {
                     self.question_log_dir = expand_home(value);
                 }
+            }
+            "question_log.rotation" => {
+                self.question_log_hourly = match value {
+                    "hourly" => true,
+                    "daily" => false,
+                    _ => return Err(invalid()),
+                };
             }
             "question_log.retention_days" => {
                 self.question_log_retention_days = value.parse().map_err(|_| invalid())?;
@@ -569,7 +626,7 @@ impl BotSettings {
             "thinking.max_edits" => {
                 self.thinking_max_edits = value.parse().map_err(|_| invalid())?
             }
-            _ => return Err(text::fill("unknown_key", &[("key", key)])),
+            _ => return Err(super::say("settings_unknown_key", &[("key", key)])),
         }
         Ok(())
     }
@@ -580,6 +637,14 @@ impl BotSettings {
         self.sandbox_allowed_images
             .iter()
             .any(|allowed| allowed == image)
+    }
+
+    /// Location of the agreement decisions.
+    #[must_use]
+    pub fn consent_file(&self) -> PathBuf {
+        self.agreement_store
+            .clone()
+            .unwrap_or_else(|| self.state_dir.join("consent.lino"))
     }
 
     /// Whether a MIME type is in the inbound allowlist.
@@ -619,6 +684,12 @@ impl BotSettings {
                 .unwrap_or_default(),
             "agreement.operator" => self.agreement_operator.clone(),
             "agreement.contact" => self.agreement_contact.clone(),
+            "agreement.terms_url" => self.agreement_terms_url.clone(),
+            "agreement.privacy_url" => self.agreement_privacy_url.clone(),
+            "agreement.reconsent_on_text_change" => {
+                self.agreement_reconsent_on_text_change.to_string()
+            }
+            "agreement.store" => self.consent_file().display().to_string(),
             "execution.enabled" => self.execution_enabled.to_string(),
             "execution.auto_run" => self.execution_auto_run.to_string(),
             "sandbox.runner" => match self.sandbox_runner {
@@ -646,6 +717,7 @@ impl BotSettings {
             "workspace.idle_reset_minutes" => self.idle_reset_minutes.to_string(),
             "workspace.retention_days" => self.retention_days.to_string(),
             "attachments.inbound" => self.inbound_attachments.to_string(),
+            "attachments.require_agreement" => self.attachments_require_agreement.to_string(),
             "attachments.max_inbound_bytes" => self.max_inbound_bytes.to_string(),
             "attachments.allowed_types" => self.allowed_types.join(","),
             "attachments.outbound" => self.outbound_attachments.to_string(),
@@ -659,6 +731,12 @@ impl BotSettings {
             }
             .to_owned(),
             "question_log.dir" => self.question_log_dir.display().to_string(),
+            "question_log.rotation" => if self.question_log_hourly {
+                "hourly"
+            } else {
+                "daily"
+            }
+            .to_owned(),
             "question_log.retention_days" => self.question_log_retention_days.to_string(),
             "question_log.redact" => self.question_log_redact.to_string(),
             "render.parse_mode" => if self.html { "HTML" } else { "plain" }.to_owned(),
@@ -729,7 +807,7 @@ fn program(value: &str, slot: &mut String) -> Option<()> {
     Some(())
 }
 
-fn default_state_dir() -> PathBuf {
+fn default_state_directory() -> PathBuf {
     std::env::var_os("HOME")
         .map_or_else(
             || PathBuf::from(".formal-ai"),

@@ -179,6 +179,7 @@ pub fn seed_files() -> Vec<(&'static str, &'static str)> {
         ("data/seed/meanings-substitution-compiler.lino", MEANINGS_SUBSTITUTION_COMPILER_LINO),
         ("data/seed/meanings-summarization.lino", MEANINGS_SUMMARIZATION_LINO),
         ("data/seed/meanings-summary.lino", MEANINGS_SUMMARY_LINO),
+        ("data/seed/meanings-telegram-bot-intents.lino", MEANINGS_TELEGRAM_BOT_INTENTS_LINO),
         ("data/seed/meanings-text-transform.lino", MEANINGS_TEXT_TRANSFORM_LINO),
         ("data/seed/meanings-tool-access.lino", MEANINGS_TOOL_ACCESS_LINO),
         ("data/seed/meanings-translate-cycle.lino", MEANINGS_TRANSLATE_CYCLE_LINO),
@@ -327,6 +328,18 @@ pub fn seed_files() -> Vec<(&'static str, &'static str)> {
             MULTILINGUAL_RESPONSES_SYNTHESIS_RUNTIME_LINO,
         ),
         (
+            "data/seed/multilingual-responses-telegram-bot.lino",
+            MULTILINGUAL_RESPONSES_TELEGRAM_BOT_LINO,
+        ),
+        (
+            "data/seed/multilingual-responses-telegram-bot-notices.lino",
+            MULTILINGUAL_RESPONSES_TELEGRAM_BOT_NOTICES_LINO,
+        ),
+        (
+            "data/seed/multilingual-responses-telegram-bot-settings.lino",
+            MULTILINGUAL_RESPONSES_TELEGRAM_BOT_SETTINGS_LINO,
+        ),
+        (
             "data/seed/multilingual-responses-text-transform.lino",
             MULTILINGUAL_RESPONSES_TEXT_TRANSFORM_LINO,
         ),
@@ -373,7 +386,6 @@ pub fn seed_files() -> Vec<(&'static str, &'static str)> {
         ("data/seed/sources-registry.lino", SOURCES_REGISTRY_LINO),
         ("data/seed/statement-audit-exclusions.lino", STATEMENT_AUDIT_EXCLUSIONS_LINO),
         ("data/seed/summary-topics.lino", SUMMARY_TOPICS_LINO),
-        ("data/seed/telegram-bot-messages.lino", TELEGRAM_BOT_MESSAGES_LINO),
         ("data/seed/telemetry-consent.lino", TELEMETRY_CONSENT_LINO),
         ("data/seed/terminal-commands.lino", TERMINAL_COMMANDS_LINO),
         ("data/seed/text-formalization.lino", TEXT_FORMALIZATION_LINO),
