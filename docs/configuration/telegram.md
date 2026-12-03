@@ -70,6 +70,12 @@ The default bot state directory is `telegram/` inside the mounted directory.
    `sandbox.allowed_images` can run. Network access is off unless
    `sandbox.network bridge` is set globally. If Docker is unreachable or the
    image is not allowed, the reply says "Code execution was refused by `docker:<image>`: <reason>" and reports no output.
+
+   Set `sandbox.runner start` to use link-foundation/start with the same mount,
+   network policy, and resource limits. The Docker image includes a compatible
+   Start CLI. For a host installation use `start-command` 0.46.0 or a compatible
+   release. Formal AI disables Start's tracking and automatic reports and
+   removes its temporary run logs after the command finishes.
 4. **Idle reset.** After `workspace.idle_reset_minutes` (60 by default) without
    activity, the conversation's containers are removed. This happens on the
    next turn, or from the periodic maintenance between polls. The folder is
@@ -304,4 +310,7 @@ TELEGRAM_BOT_TOKEN=123:abc formal-ai telegram \
 ```
 
 To debug a webhook, POST a fixture update to `/telegram/webhook` and inspect
-the HTTP status and bot log.
+the HTTP status and bot log. Set `FORMAL_AI_TELEGRAM_BOT_USERNAME` to the
+bot's BotFather username to match mentions and `/command@username` to this
+bot in public chats. A leading mention is removed before processing the
+message or attachment caption.

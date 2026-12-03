@@ -66,3 +66,39 @@ A bounded Formal AI JavaScript session read `compose.yaml` and identified
 shorten the workspace retention policy per scope returned an unknown-task
 answer. The edit was made directly and carries no self-hosting credit.
 [Captured edit response](raw-data/formal-ai-edit-attempt.log)
+
+## PR #1683 integration
+
+The conflict resolution in [PR #1683](https://github.com/link-assistant/formal-ai/pull/1683)
+keeps the implementations from #1686 and #1685. The recovered single-language
+message seeds, debt ceiling, and older consent, file, and command handling had
+been superseded on the default branch. The previous draft's failure at the
+literal-predicate debt ceiling and its stale source inventory and witness
+were measured against the old head `ec0bbf2d8`.
+[Previous draft checks](https://github.com/link-assistant/formal-ai/actions/runs/46562394932)
+[Previous source checks](https://github.com/link-assistant/formal-ai/actions/runs/46562394490)
+
+One remaining webhook regression was reproducible with a public document
+message whose caption was `@formal_ai_bot:/version` and whose first caption
+entity described the mention. The webhook accepted the update and passed the
+addressing prefix to the solver, which echoed it instead of handling `/version`.
+The JavaScript, TypeScript, and Rust webhooks now use the same text and entity
+pair for gating and prompt preparation. The regression expects the package
+version. A separate case preserves an unrelated leading mention when a later
+mention addresses the bot.
+
+The bundled Start CLI now takes the same resource and confinement arguments
+as the direct Docker runner. An explicit shell avoids auxiliary containers
+for shell detection. The DinD smoke test supplies those flags to Start and
+checks a marker that the command writes to its sole bind mount. A local probe
+captured the installed Start 0.46.0 CLI's arguments and checked the resulting
+Docker `HostConfig` with `docker inspect`. The single bind, network, capability,
+memory, CPU, and process settings matched. The container could be created, but
+the local cgroup configuration refused to start it. The direct
+Docker runner remains the default. Start's attached output includes wrapper
+diagnostics, and host installations may only have Docker available.
+[Start CLI runtime options](https://github.com/link-foundation/start/blob/main/js/src/lib/usage.js)
+
+A bounded Formal AI JavaScript edit probe on a temporary copy returned its
+unknown-task response and produced zero changed bytes. The follow-up edits
+carry zero autonomous authorship credit.
