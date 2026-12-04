@@ -23,9 +23,9 @@ translation_blockers
   blockers_per_item 7 120
   blockers_per_item 8 94
   blockers_per_item 9 100
-  blockers_per_item 10 71
+  blockers_per_item 10 70
   blockers_per_item 11 50
-  blockers_per_item 12 40
+  blockers_per_item 12 41
   blockers_per_item 13 25
   blockers_per_item 14 34
   blockers_per_item 15 22
@@ -52,7 +52,7 @@ construct "call of a sibling function" items 994 only 39
 construct "field access" items 994 only 26
 construct "call of an imported function" items 720 only 19
 construct "null" items 636 only 5
-construct "object without a $ tag" items 603 only 27
+construct "object without a $ tag" items 604 only 27
 construct "arrow function" items 398 only 2
 construct "import of names its module carries" items 364 only 364
 construct "method call .map()" items 328 only 0
@@ -62,7 +62,7 @@ construct "method call .filter()" items 288 only 0
 construct "arrow callback of .map()" items 280 only 0
 construct "regular expression" items 274 only 43
 construct "JSDoc type {…}" items 260 only 5
-construct "sibling value" items 245 only 17
+construct "sibling value" items 246 only 17
 construct "nullish coalescing" items 236 only 0
 construct "arrow callback of .filter()" items 226 only 0
 construct "method call .join()" items 212 only 0

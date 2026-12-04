@@ -196,9 +196,9 @@ refusal "import of names its module does not translate" 364
 refusal "JSDoc type {…}" 219
 refusal "import from '…'" 217
 refusal "null" 195
-refusal "arrow function" 143
+refusal "arrow function" 142
 refusal "type: unknown name (a sibling item or an import)" 124
-refusal "function value …" 114
+refusal "function value …" 115
 refusal "object without a $ tag" 102
 refusal "new expression" 101
 refusal "regular expression" 73

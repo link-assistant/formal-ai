@@ -113,6 +113,8 @@ roles
     kind predicate
   calendar_weekday_query
     kind meaning
+  capability-act-write-to-path
+    kind predicate
   capability_act_compose
     kind predicate
   capability_act_demonstrate

@@ -83,3 +83,27 @@ test('Spanish imperatives and wishes are detected as Spanish', () => {
     assert.equal(detect(prompt), 'es', prompt);
   }
 });
+
+test('generic writing verbs require a file destination to request composition', () => {
+  const advertised = ['write_file', 'read_file', 'compose_from_sources'];
+  for (const prompt of [
+    'Write a regular expression for a date',
+    'Напиши регулярное выражение для даты',
+    'तारीख के लिए रेगुलर एक्सप्रेशन लिखो',
+    '写一个日期的正则表达式',
+    'Escribe una expresión regular para una fecha',
+  ]) {
+    assert.ok(!routing.acts(prompt).includes('compose'), prompt);
+  }
+  for (const prompt of [
+    'Write a greeting to notes.txt',
+    'Напиши приветствие в notes.txt',
+    'notes.txt में एक अभिवादन लिखो',
+    '把问候写入 notes.txt',
+    'Escribe un saludo en notes.txt',
+  ]) {
+    assert.equal(routing.route(prompt, advertised).capability, 'write_file', prompt);
+  }
+  assert.equal(routing.route('Write the contents of notes.txt', advertised).capability, 'read_file');
+  assert.equal(routing.route('Write an essay about rain', advertised).capability, 'compose_from_sources');
+});

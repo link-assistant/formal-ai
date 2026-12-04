@@ -1,9 +1,9 @@
-# `The nine acts of capability routing (issue #1138 B10, plan 10 leaf 6).`
+# `The acts of capability routing (issue #1138 B10, plan 10 leaf 6).`
 #
 # `Capability is a function of the object in the request, the act asked for,`
 # `and where the effect lands. Verbs select the *act*; they never select the`
 # `capability. This file is the one place per-language verb surfaces remain,`
-# `and it is shared by every capability -- so adding a language is nine`
+# `and it is shared by every capability -- so adding a language is a set of`
 # `blocks here rather than eleven per-capability cue lists, and the asymmetry`
 # `that let "search" reach web_search while "find" reached read_file cannot`
 # `recur in any direction.`
@@ -46,15 +46,23 @@ meanings
     lexeme en
       words "essay" "write me" "draft" "long-form" "written piece" "put together" "pages" "several pages" "a few pages"
       words "piece" "text" "article" "write up" "account" "long form" "written" "compose" "extended" "containing"
-      words "with the text" "set the contents of" "write"
+      words "with the text" "set the contents of"
     lexeme ru
       words "эссе" "напиши мне" "наброса" "составь" "сочинени" "развёрнут" "страниц" "текст" "стать" "изложени"
-      words "рассказ" "письменн" "с текстом" "напиш"
-    lexeme hi "निबंध" "लेख" "पन्ने" "लिखित" "रचना" "पाठ" "विवरण" "व्याख्या" "वृत्तांत" "विस्तृत" "सामग्री के साथ" "लिखो" "लिख दो" "लिख दें"
-    lexeme zh "文章" "写一篇" "长文" "一篇" "几页" "详细写" "书面" "内容为" "写"
+      words "рассказ" "письменн" "с текстом"
+    lexeme hi "निबंध" "लेख" "पन्ने" "लिखित" "रचना" "पाठ" "विवरण" "व्याख्या" "वृत्तांत" "विस्तृत" "सामग्री के साथ"
+    lexeme zh "文章" "写一篇" "长文" "一篇" "几页" "详细写" "书面" "内容为"
     lexeme es
-      words "ensayo" "escríbeme" "escrib" "texto largo" "texto" "páginas" "redacta" "artículo" "desarrollo completo"
+      words "ensayo" "escríbeme" "texto largo" "texto" "páginas" "redacta" "artículo" "desarrollo completo"
       words "elabora" "relato" "con el texto" "pon el contenido de"
+  write-to-path-act
+    defined-by action
+    role capability-act-write-to-path
+    lexeme en "write"
+    lexeme ru "напиш"
+    lexeme hi "लिखो" "लिख दो" "लिख दें"
+    lexeme zh "写"
+    lexeme es "escrib"
   act_schedule
     defined-by action
     role capability_act_schedule

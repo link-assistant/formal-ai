@@ -59,6 +59,7 @@ export const Locus = Object.freeze({
 const LOCI = ['workspace', 'web', 'dialogue', 'self', 'unresolved'];
 
 const ROLE = {
+  writeToPath: 'capability-act-write-to-path',
   assistantMechanismInquiry: 'assistant_mechanism_inquiry',
   calendarDayReference: 'calendar_day_reference',
   calendarHourReference: 'calendar_hour_reference',
@@ -173,8 +174,12 @@ function isResponseLanguageObligation(prompt, normalized) {
 export function acts(prompt) {
   const normalized = normalizePrompt(prompt);
   if (!normalized) return ['unresolved'];
+  const writeToPath = pathTokenCount(prompt, normalized) > 0 ? evidenceStrength(ROLE.writeToPath, normalized) : 0;
   const scored = ACTS_IN_PRECEDENCE
-    .map((candidate, order) => [evidenceStrength(actRole(candidate), normalized), order, candidate])
+    .map((candidate, order) => {
+      const strength = evidenceStrength(actRole(candidate), normalized);
+      return [candidate === 'compose' ? Math.max(strength, writeToPath) : strength, order, candidate];
+    })
     .filter(([strength]) => strength > 0);
   scored.sort((left, right) => right[0] - left[0] || left[1] - right[1]);
   const ordered = scored.map(([, , candidate]) => candidate);

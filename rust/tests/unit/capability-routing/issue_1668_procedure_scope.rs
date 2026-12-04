@@ -6,7 +6,7 @@
 //! reach `write_file` in every language, not `read_file`. The JS twin is
 //! `rust/tests/web/issue-1668/how-to-routing.test.mjs`.
 
-use formal_ai::capability_routing::{Locus, RoutingOutcome, route, route_decision};
+use formal_ai::capability_routing::{Act, Locus, RoutingOutcome, acts, route, route_decision};
 use formal_ai::how_to_guide::task_in_prompt_casing;
 use formal_ai::solver::solve;
 
@@ -93,11 +93,27 @@ fn writing_into_a_file_routes_to_write_file_in_every_language() {
 }
 
 #[test]
+fn writing_a_regular_expression_keeps_its_specialized_route() {
+    for (language, prompt) in [
+        ("English", "Write a regular expression for a date"),
+        ("Russian", "Напиши регулярное выражение для даты"),
+        ("Hindi", "तारीख के लिए रेगुलर एक्सप्रेशन लिखो"),
+        ("Chinese", "写一个日期的正则表达式"),
+        ("Spanish", "Escribe una expresión regular para una fecha"),
+    ] {
+        assert!(
+            !acts(prompt).contains(&Act::Compose),
+            "{language}: {prompt}"
+        );
+    }
+}
+
+#[test]
 fn the_capability_gap_speaks_the_prompt_language() {
     let answer = solve("Напиши приветствие в notes.txt");
     assert_eq!(
         answer.answer,
-        "Этот запрос относится к возможности `write_file`, но этот чат-интерфейс не предоставляет нужный инструмент `write_file`. Используйте агентский клиент, в котором он есть."
+        "Этот запрос относится к возможности `write_file`, но этот чат-интерфейс не предоставляет нужный инструмент `shell`. Используйте агентский клиент, в котором он есть.\nОпорные элементы запроса, сохранённые для этого клиента: `notes.txt`."
     );
 }
 
