@@ -191,7 +191,7 @@ case_interactive() {
     local -x XDG_CACHE_HOME="$WORKDIR/opencode-interactive/cache"
     export OPENCODE_DISABLE_AUTOUPDATE=true OPENCODE_DISABLE_MODELS_FETCH=true
     if [ "${FORMAL_AI_OPENCODE_TEST_DEBUG:-0}" = 1 ]; then
-      MATRIX_CLIENT_ARGS="${MATRIX_CLIENT_ARGS:-}${MATRIX_CLIENT_ARGS:+ }--log-level DEBUG"
+      MATRIX_CLIENT_ARGS="${MATRIX_CLIENT_ARGS:-}${MATRIX_CLIENT_ARGS:+ }--log-level=DEBUG"
     fi
   fi
   matrix_run_interactive interactive "$CLIENT" \
