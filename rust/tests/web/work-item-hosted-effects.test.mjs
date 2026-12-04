@@ -21,6 +21,17 @@ const owner={schema:'formal-ai-hive-effect-owner/v1',taskMode:'work-item-1483',r
   run:123,attempt:1,protocolCommit:hash,selectedSource:hash,scope:'pr-1495',policyHash,inputHash,tools:['agent','claude','codex']};
 const run={id:123,run_attempt:1,head_sha:hash,path:'.github/workflows/work-item-qualification.yml',event:'workflow_dispatch',status:'completed',
   repository:{full_name:owner.repository},head_repository:{full_name:owner.repository}};
+
+test('work-item qualification authenticates the runtime before any hosted write', () => {
+  const runner = fs.readFileSync(new URL('../../../scripts/work-item-qualification/run-work-item-qualification.mjs', import.meta.url), 'utf8');
+  const firstWrite = runner.indexOf("await api('repos/'+repository+'/git/trees',{method:'POST'");
+  assert(firstWrite > 0);
+  for (const preflight of ["await command('docker',['pull',image]", "await command('docker',['image','inspect',image]",
+    "assert.equal(binarySha256,selection.publishedRuntime.binarySha256", "'--entrypoint','/usr/local/bin/formal-ai',imageId,'--version'"]) {
+    assert(runner.indexOf(preflight) >= 0 && runner.indexOf(preflight) < firstWrite, preflight);
+  }
+});
+
 function fixture(){
   const expectedFixture={title:'Controlled task',body:'Observed contract without a final patch'};
   const receipt={schema:'formal-ai-work-item-owned-task/v1',owner:structuredClone(owner),repository:owner.repository,

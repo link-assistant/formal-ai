@@ -204,6 +204,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ci-logs
+          source_cache_root=$(mktemp -d "${RUNNER_TEMP}/external-benchmark-sources.XXXXXX")
+          trap 'rm -rf -- "$source_cache_root"' EXIT
           # Issue #1569: one failing suite must not hide the others. Under
           # `set -e` the first failure ended the loop: every weekly run from
           # 2026-10-26 to 2026-11-02 stopped after humaneval (12/20), so the
@@ -216,7 +218,15 @@ jobs:
               failed="${failed} $1"
               return
             fi
-            ./rust/target/release/formal-ai benchmark run \
+            # Give each suite its own bounded live-source cache. One suite's
+            # source traffic should not exhaust the next suite's cache budget.
+            local source_cache
+            if ! source_cache=$(mktemp -d "${source_cache_root}/suite.XXXXXX"); then
+              echo "::error title=External benchmark $1 failed::Unable to create the suite source cache"
+              failed="${failed} $1"
+              return
+            fi
+            FORMAL_AI_SOURCE_CACHE_DIR="$source_cache" ./rust/target/release/formal-ai benchmark run \
               --suite "$1" \
               --slice "$2" \
               --online \
@@ -227,6 +237,7 @@ jobs:
               echo "::error title=External benchmark $1 failed::formal-ai benchmark run --suite $1 exited non-zero; the remaining suites still ran"
               failed="${failed} $1"
             }
+            rm -rf -- "$source_cache"
           }
           status=0
           {

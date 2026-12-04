@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {Script} from 'node:vm';
@@ -58,6 +58,40 @@ test('both upstream runners read fragment seeds from their current checkout', ()
     assert.ok(checkout >= 0 && checkout < binary && binary < measurement, id);
     assert.equal(steps[measurement].env.FORMAL_AI_DATA_DIR, '${{ github.workspace }}/data/seed', id);
   }
+});
+
+test('a failed upstream suite leaves the next suite a fresh bounded source cache', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'external-suite-cache-'));
+  t.after(() => rmSync(directory, {recursive: true, force: true}));
+  const executable = join(directory, 'rust/target/release/formal-ai');
+  mkdirSync(dirname(executable), {recursive: true});
+  mkdirSync(join(directory, 'scripts'));
+  const capture = join(directory, 'suites');
+  writeFileSync(executable, `#!/usr/bin/env bash
+set -euo pipefail
+suite="$4"
+test -d "$FORMAL_AI_SOURCE_CACHE_DIR"
+test -z "$(ls -A "$FORMAL_AI_SOURCE_CACHE_DIR")"
+touch "$FORMAL_AI_SOURCE_CACHE_DIR/used"
+printf '%s %s\n' "$suite" "$FORMAL_AI_SOURCE_CACHE_DIR" >> "$SUITE_CAPTURE"
+echo "suite=$suite"
+[[ "$suite" != humaneval ]]
+`, {mode: 0o755});
+  writeFileSync(join(directory, 'scripts/install-swebench-parquet-reader.sh'), 'exit 0\n');
+  const step = jobs['external-benchmarks'].steps.find(step => step.name === 'Run the bounded upstream slice');
+  const result = spawnSync('bash', ['-c', step.run], {cwd: directory, encoding: 'utf8', env: {
+    ...process.env, RUNNER_TEMP: directory, GITHUB_STEP_SUMMARY: join(directory, 'summary'),
+    BENCHMARK_SUITE: 'all', BENCHMARK_SLICE: '1', SWE_BENCH_SLICE: '1', SUITE_CAPTURE: capture,
+  }});
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stdout, /^failed suites: humaneval$/mu);
+  const lines = readFileSync(capture, 'utf8').trim().split('\n');
+  assert.deepEqual(lines.map(line => line.split(' ')[0]), [
+    'humaneval', 'mbpp', 'gsm8k', 'math', 'object_counting', 'coedit', 'egg_math', 'editeval',
+    'ascent_transitive_closure', 'swebench_lite',
+  ]);
+  assert.equal(new Set(lines.map(line => line.split(' ')[1])).size, lines.length);
+  assert.ok(readdirSync(directory).every(name => !name.startsWith('external-benchmark-sources.')));
 });
 
 test('SWE-bench repository evidence is opt-in and stays separate from the shard totals', () => {
