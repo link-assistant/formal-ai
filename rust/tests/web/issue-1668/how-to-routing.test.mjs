@@ -98,6 +98,7 @@ test('generic writing verbs require a file destination to request composition', 
   for (const prompt of [
     'Write notes.txt',
     'Write a greeting to notes.txt',
+    'Write a greeting in the file notes.txt',
     'Напиши приветствие в notes.txt',
     'notes.txt में एक अभिवादन लिखो',
     '把问候写入 notes.txt',
@@ -113,13 +114,22 @@ test('a path used as an example or input does not request a file write', () => {
   const advertised = ['write_file', 'read_file', 'compose_from_sources'];
   for (const prompt of [
     'Write a regex that matches foo.txt',
+    'Write a regex for file foo.txt',
+    'Write a regex that matches file foo.txt',
+    'Write a regex for the entries in foo.txt',
+    'Write a parser for the contents of foo.txt',
     'Write a Python function using input.csv',
     'Напиши выражение для foo.txt',
+    'Напиши выражение для файла foo.txt',
     'foo.txt के लिए रेगुलर एक्सप्रेशन लिखो',
+    'foo.txt में मौजूद तारीखों के लिए रेगुलर एक्सप्रेशन लिखो',
     '写一个匹配 foo.txt 的正则表达式',
+    '写一个匹配文件 foo.txt 的正则表达式',
     'Escribe una expresión regular que coincida con foo.txt',
+    'Escribe una expresión regular para el archivo foo.txt',
   ]) {
     assert.ok(!routing.acts(prompt).includes('compose'), prompt);
     assert.notEqual(routing.route(prompt, advertised).capability, 'write_file', prompt);
   }
+  assert.ok(routing.acts('Write a regex that matches file foo.txt and save it to notes.txt').includes('compose'));
 });

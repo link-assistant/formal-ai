@@ -399,12 +399,24 @@ function hasWriteDestination(prompt, normalized) {
   const cues = ['file_write_action_cue', 'file_write_target_cue', 'file_write_destination_cue']
     .flatMap((role) => wordsForRole(role));
   const postpositions = wordsForRoleInLanguages('file_write_destination_cue', ['hi']);
+  const inputPrefixes = [
+    ...wordsForRoleInLanguages('file-write-input-path-cue', ['en', 'ru', 'zh', 'es']),
+    ...wordsForRoleInLanguages('file_contents_source_cue', ['en', 'ru', 'es']),
+  ];
+  const inputSuffixes = wordsForRoleInLanguages('file-write-input-path-cue', ['hi']);
+  const prefixWidth = Math.max(0, ...inputPrefixes.map((cue) => splitWhitespace(cue).length));
+  const suffixWidth = Math.max(0, ...inputSuffixes.map((cue) => splitWhitespace(cue).length));
   return tokens.some((token, index) => {
     if (!isPath(token.replace(/^[`:!?。！？]+|[`:!?。！？]+$/gu, ''), normalized)) return false;
     const previous = normalizePrompt(tokens[index - 1] ?? '');
     const next = normalizePrompt(tokens[index + 1] ?? '');
-    return cues.some((cue) => previous === cue || (containsCjk(cue) && previous.endsWith(cue)))
+    const destination = cues.some((cue) => previous === cue || (containsCjk(cue) && previous.endsWith(cue)))
       || postpositions.includes(next);
+    if (!destination) return false;
+    const before = normalizePrompt(tokens.slice(Math.max(0, index - prefixWidth), index).join(' '));
+    const after = normalizePrompt(tokens.slice(index + 1, index + 1 + suffixWidth).join(' '));
+    return !inputPrefixes.some((cue) => before === cue || before.endsWith(` ${cue}`) || (containsCjk(cue) && before.endsWith(cue)))
+      && !inputSuffixes.some((cue) => after === cue || after.startsWith(`${cue} `));
   });
 }
 

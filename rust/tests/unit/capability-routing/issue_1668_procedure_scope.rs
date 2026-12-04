@@ -65,6 +65,7 @@ fn writing_into_a_file_routes_to_write_file_in_every_language() {
     for prompt in [
         "Write notes.txt",
         "Write a greeting to notes.txt",
+        "Write a greeting in the file notes.txt",
         "Напиши приветствие в notes.txt",
         "notes.txt में एक अभिवादन लिखो",
         "把问候写入 notes.txt",
@@ -113,11 +114,19 @@ fn writing_a_regular_expression_keeps_its_specialized_route() {
 fn writing_about_an_existing_path_does_not_route_to_write_file() {
     for prompt in [
         "Write a regex that matches foo.txt",
+        "Write a regex for file foo.txt",
+        "Write a regex that matches file foo.txt",
+        "Write a regex for the entries in foo.txt",
+        "Write a parser for the contents of foo.txt",
         "Write a Python function using input.csv",
         "Напиши выражение для foo.txt",
+        "Напиши выражение для файла foo.txt",
         "foo.txt के लिए रेगुलर एक्सप्रेशन लिखो",
+        "foo.txt में मौजूद तारीखों के लिए रेगुलर एक्सप्रेशन लिखो",
         "写一个匹配 foo.txt 的正则表达式",
+        "写一个匹配文件 foo.txt 的正则表达式",
         "Escribe una expresión regular que coincida con foo.txt",
+        "Escribe una expresión regular para el archivo foo.txt",
     ] {
         assert!(!acts(prompt).contains(&Act::Compose), "{prompt:?}");
         assert_ne!(
@@ -128,6 +137,10 @@ fn writing_about_an_existing_path_does_not_route_to_write_file() {
             "{prompt:?}"
         );
     }
+    assert!(
+        acts("Write a regex that matches file foo.txt and save it to notes.txt")
+            .contains(&Act::Compose)
+    );
 }
 
 #[test]

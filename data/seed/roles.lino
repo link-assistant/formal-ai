@@ -455,6 +455,8 @@ roles
     kind meaning
   file-read-set-modifier
     kind predicate
+  file-write-input-path-cue
+    kind predicate
   file_analysis_gap_marker
     kind meaning
   file_contents_source_cue

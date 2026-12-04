@@ -157,6 +157,8 @@ pub(super) fn path_token_count(prompt: &str, normalized: &str) -> usize {
 
 /// A file-shaped token can be an example or an input. A neighboring write
 /// action, target noun, or destination particle binds it to the write instead.
+/// An adjacent source phrase disqualifies that path. The same request can
+/// still provide a different path for the output.
 pub(super) fn has_write_destination(prompt: &str, normalized: &str) -> bool {
     let tokens: Vec<_> = prompt.split_whitespace().collect();
     let lexicon = seed::lexicon();
@@ -165,6 +167,26 @@ pub(super) fn has_write_destination(prompt: &str, normalized: &str) -> bool {
     let destinations = lexicon.words_for_role(seed::ROLE_FILE_WRITE_DESTINATION_CUE);
     let postpositions =
         lexicon.words_for_role_in_languages(seed::ROLE_FILE_WRITE_DESTINATION_CUE, &["hi"]);
+    let input_prefixes = lexicon
+        .words_for_role_in_languages(
+            seed::ROLE_FILE_WRITE_INPUT_PATH_CUE,
+            &["en", "ru", "zh", "es"],
+        )
+        .into_iter()
+        .chain(lexicon.words_for_role_in_languages("file_contents_source_cue", &["en", "ru", "es"]))
+        .collect::<Vec<_>>();
+    let input_suffixes =
+        lexicon.words_for_role_in_languages(seed::ROLE_FILE_WRITE_INPUT_PATH_CUE, &["hi"]);
+    let prefix_width = input_prefixes
+        .iter()
+        .map(|cue| cue.split_whitespace().count())
+        .max()
+        .unwrap_or(0);
+    let suffix_width = input_suffixes
+        .iter()
+        .map(|cue| cue.split_whitespace().count())
+        .max()
+        .unwrap_or(0);
     tokens.iter().enumerate().any(|(index, token)| {
         if !is_path(
             token.trim_matches(['`', ':', '!', '?', '。', '！', '？']),
@@ -175,7 +197,7 @@ pub(super) fn has_write_destination(prompt: &str, normalized: &str) -> bool {
         let previous = index
             .checked_sub(1)
             .map(|before| normalize_prompt(tokens[before]));
-        previous.is_some_and(|cue| {
+        let destination = previous.is_some_and(|cue| {
             actions
                 .iter()
                 .chain(&targets)
@@ -186,7 +208,23 @@ pub(super) fn has_write_destination(prompt: &str, normalized: &str) -> bool {
                 })
         }) || tokens
             .get(index + 1)
-            .is_some_and(|after| postpositions.contains(&normalize_prompt(after)))
+            .is_some_and(|after| postpositions.contains(&normalize_prompt(after)));
+        if !destination {
+            return false;
+        }
+        let before = normalize_prompt(&tokens[index.saturating_sub(prefix_width)..index].join(" "));
+        let after = normalize_prompt(
+            &tokens[index + 1..(index + 1 + suffix_width).min(tokens.len())].join(" "),
+        );
+        !input_prefixes.iter().any(|cue| {
+            before.strip_suffix(cue.as_str()).is_some_and(|rest| {
+                rest.is_empty() || rest.ends_with(' ') || crate::coding::catalog::contains_cjk(cue)
+            })
+        }) && !input_suffixes.iter().any(|cue| {
+            after
+                .strip_prefix(cue.as_str())
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with(' '))
+        })
     })
 }
 
