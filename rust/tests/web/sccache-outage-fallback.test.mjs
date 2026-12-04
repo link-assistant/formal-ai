@@ -137,6 +137,25 @@ test('pretty JSON statistics retain the same write-error warning', t => {
   assert.match(observed.summary, /60 stored, 20 write errors/u);
 });
 
+test('budgeted steps report new cache writes once', { timeout: 10000 }, t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sccache-step-counts-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const cacheBinary = path.join(directory, 'sccache');
+  const statsFile = path.join(directory, 'stats.json');
+  fs.writeFileSync(cacheBinary, '#!/bin/sh\ncat "$CACHE_STATS_FILE"\n', { mode: 0o700 });
+  fs.writeFileSync(statsFile, '{"cache_writes":0,"cache_write_errors":0}');
+  const runStep = (label, command) => spawnSync('bash', ['scripts/run-with-budget-warning.sh', '10', label, 'sh', '-c', command], {
+    cwd: root, encoding: 'utf8', timeout: 5000,
+    env: { ...process.env, SCCACHE_PATH: cacheBinary, RUSTC_WRAPPER: 'sccache', CACHE_STATS_FILE: statsFile },
+  });
+  const preparation = runStep('Prepare doc dependencies', 'printf \'%s\' \'{"cache_writes":1,"cache_write_errors":43}\' > "$CACHE_STATS_FILE"');
+  assert.equal(preparation.status, 0, preparation.stderr);
+  assert.match(preparation.stderr, /44 cache writes: 43 recorded errors/u);
+  const docTests = runStep('Run doc tests', 'exit 0');
+  assert.equal(docTests.status, 0, docTests.stderr);
+  assert.doesNotMatch(docTests.stderr, /::warning.*Compiler cache/u);
+});
+
 test('healthy, undersampled and unrelated statistics do not create cache warnings', t => {
   for (const stats of [
     { cache_writes: 100, cache_write_errors: 0 },
@@ -225,6 +244,47 @@ test('actual budget wrapper retains backend evidence without replacing command o
     assert.match(observed.stderr,/\[sccache\] last backend error after command/u);
     assert.match(observed.stdout,/cache fixture took/u);
   }
+});
+
+function runWithStalledCache(t, env) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sccache-stalled-stats-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const cacheBinary = path.join(directory, 'sccache');
+  const completed = path.join(directory, 'step-completed');
+  fs.writeFileSync(cacheBinary, `#!/bin/sh
+if [ -f "$STEP_COMPLETED" ]; then
+  exec sleep 10
+fi
+printf '%s\n' '{"cache_writes":0,"cache_write_errors":0}'
+`, { mode: 0o700 });
+  const observed = spawnSync('bash', [
+    'scripts/run-with-budget-warning.sh', '10', 'cache fixture',
+    'sh', '-c', 'touch "$STEP_COMPLETED"; exit 23',
+  ], {
+    cwd: root, encoding: 'utf8', timeout: 8300,
+    env: { ...process.env, ...env, SCCACHE_PATH: cacheBinary, RUSTC_WRAPPER: 'sccache', STEP_COMPLETED: completed },
+  });
+  assert.ifError(observed.error);
+  assert.equal(observed.status, 23, observed.stderr);
+  assert.match(observed.stdout, /cache fixture took/u);
+}
+
+test('a stuck compiler cache stats request cannot replace the step result', { timeout: 12000 }, t => {
+  runWithStalledCache(t, {});
+});
+
+test('a stuck compiler cache still has a deadline without GNU timeout', {
+  skip: process.platform === 'win32' && 'the fallback uses POSIX process groups',
+  timeout: 12000,
+}, t => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'sccache-portable-tools-'));
+  t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
+  for (const command of ['awk', 'bash', 'dirname', 'perl', 'ps', 'sh', 'sleep', 'touch']) {
+    const result = spawnSync('bash', ['-c', 'command -v "$1"', 'locate', command], { encoding: 'utf8' });
+    assert.equal(result.status, 0, `the runner must provide ${command}`);
+    fs.symlinkSync(result.stdout.trim(), path.join(bin, command));
+  }
+  runWithStalledCache(t, { PATH: bin });
 });
 
 test('reusable native checks receive the repository diagnostic switch with a quiet default', () => {

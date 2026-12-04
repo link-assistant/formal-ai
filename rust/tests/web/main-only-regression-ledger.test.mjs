@@ -140,3 +140,17 @@ test('main run 46354352645 replays affected native contracts before merge', () =
   }
   assert.equal(admission(['data/benchmarks/fixtures/work-item-1560/job-122104863176.txt'])['native-type-check'], true);
 });
+
+test('main run 47291058760 replays routing and CLI contracts before merge', () => {
+  for (const [family, modules] of [
+    ['unit/coding_contracts', ['issue_1177_code_task_handlers', 'issue_1175_routing', 'formal_ai', 'software_project']],
+    ['unit/reasoning_contracts', ['issue_1175_routing_probes', 'project_lookups', 'response_language_followup', 'capabilities']],
+    ['unit/operational_contracts', ['issue_714_agentic_mode', 'issue_1668_procedure_scope', 'issue_1175_claim_routing']],
+    ['integration/interface_contracts', ['issue_703_orchestration']],
+  ]) {
+    const path = `rust/tests/${family}.rs`;
+    const target = read(path);
+    for (const module of modules) assert.ok(target.includes(`mod ${module};`), `${path}: ${module}`);
+    assert.equal(admission([path])['native-type-check'], true, path);
+  }
+});

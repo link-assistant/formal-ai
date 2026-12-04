@@ -1,15 +1,15 @@
 {
   "schema": "selected-source-wasm/v1",
-  "sourceCommit": "d5b64675ef55ff5437bb73d9a43fc971e0d1f3c9",
-  "sourceTree": "1e8e1803bc0b5d570a82fe00668e5dbfd0f19eee",
-  "packageVersion": "0.356.9",
+  "sourceCommit": "505669b365110792f00cafe8ed0c2b5602a6a760",
+  "sourceTree": "43d8f0f516bf4691ceebf58ca1c80863c7e1c8cc",
+  "packageVersion": "0.359.2",
   "identity": {
     "repository": "link-assistant/formal-ai",
-    "run": "45068095941",
+    "run": "47313338703",
     "attempt": "1",
     "job": "regenerate-worker-receipt",
     "event": "workflow_dispatch",
-    "workflowCommit": "d5b64675ef55ff5437bb73d9a43fc971e0d1f3c9"
+    "workflowCommit": "505669b365110792f00cafe8ed0c2b5602a6a760"
   },
   "target": "wasm32-unknown-unknown",
   "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
@@ -316,6 +316,12 @@
   ],
   "inputs": [
     {
+      "path": "data/meta/wasm-worker-inputs.lino",
+      "gitBlob": "a998c17097682856e2364df90a265cf873f190f3",
+      "bytes": 3792,
+      "sha256": "1e0a1749d9198dcb7c9182ff8ed1d7d8738d2c17f09daa038ad2d0fcc79871f3"
+    },
+    {
       "path": "js/wasm-worker/build.sh",
       "gitBlob": "eae9c89186152a81d6802cbf981e0191511beab6",
       "bytes": 327,
@@ -353,15 +359,15 @@
     },
     {
       "path": "rust/Cargo.toml",
-      "gitBlob": "928067cff8296f1c12c7e1a53af5ecac42bba7f3",
-      "bytes": 9169,
-      "sha256": "2ebef87d696cd4f5e39c03d48e949ef6c50b9e73cf3a7f2d4020c49857e24007"
+      "gitBlob": "78a2da9d4f1c796cd85169b58d87118f93ff7aaf",
+      "bytes": 9193,
+      "sha256": "3264535c5483060f414f52a3449615af78e06ebe80c600a82679fe3f474d65a9"
     },
     {
       "path": "rust/embedded/data/seed/language-detection.lino",
-      "gitBlob": "5035295708ad147db213e5fd1b39686284f51beb",
-      "bytes": 2556,
-      "sha256": "e42032c5222221cbf426cf74b4374662a37288a13b6d872e3d039f6e4141f454"
+      "gitBlob": "808ae7b85d2d306099b7c5b55580724b126fe1c2",
+      "bytes": 2635,
+      "sha256": "1f81d9759d8211df592da80e1ef7ffec292235dd013e72181ed1ea04357f8854"
     },
     {
       "path": "rust/embedded/data/seed/languages.lino",
@@ -401,9 +407,9 @@
     },
     {
       "path": "rust/src/arithmetic.rs",
-      "gitBlob": "5bb8e7f11a104f4cf27fe6da95124191676d6471",
-      "bytes": 27984,
-      "sha256": "244e6b63c13c3419a6022703ace52989af8e4790185647fdb71cc2ef51f0496b"
+      "gitBlob": "8b5c0e601cedf7b1c1ea266a4d64479092994a99",
+      "bytes": 27996,
+      "sha256": "e996910316fccd6390bcba7f2d0a7484c791c3641dff9023c2463cde8d768cfe"
     },
     {
       "path": "rust/src/callback_values/nonempty.rs",
@@ -413,9 +419,15 @@
     },
     {
       "path": "rust/src/language.rs",
-      "gitBlob": "9f01fe4e1b66eaff2a25161fedd468fdb0b0ff81",
-      "bytes": 32665,
-      "sha256": "9811e2bbb46646598cf986da89096ceacd4ac5e58fa4958e06dd02d05218e0dc"
+      "gitBlob": "d5ee5c8e9ef556a2760d033a9077b189cffe182b",
+      "bytes": 32500,
+      "sha256": "49fa0d9917e3446814dfb068b0521b32c2e3b1bb08c16f995fbb130788abce05"
+    },
+    {
+      "path": "rust/src/language/prose_syntax.rs",
+      "gitBlob": "42f610ddabe215c86ca020b5733df3df9a8eaf2a",
+      "bytes": 1993,
+      "sha256": "f08a552e4b796185a64abbcd0fc2e84da2f9e6816b018795e39371851d6047fa"
     },
     {
       "path": "rust/src/memory_query_language/graphql.rs",
@@ -478,12 +490,12 @@
       "sha256": "8ce7747e618250222249354e2e4de9120fe365614d5f48ca05021852b8215a46"
     }
   ],
-  "protocolSha256": "f46100d6058e169dafb542c7636e267d41c2bb6ba9602b6ed31f0140c193ea1c",
-  "dependencyInfoSha256": "fde9a1864fa2b7cdd99cedf68e3a6a7f08d6acad9a8591b686e8de262e6e2abb",
+  "protocolSha256": "26c7dc96c6ee21f8f0cb9500810c9e25eafdd039ae12d68f4f3e837673c9e67f",
+  "dependencyInfoSha256": "0eb00a4b83c5a629abe6a9e2b65bfe3406c7cf1a9878a362f48a3b7fae556a40",
   "output": {
     "path": "formal_ai_worker.wasm",
-    "bytes": 311893,
-    "sha256": "ec8186543a701ccad0f8f7faa8bdf2a21b513359717230748954c6707a8b4ff2"
+    "bytes": 311973,
+    "sha256": "fad6e5c6ebb1678edfd0ae4a936c669005341c584776deec10d0b380d0b5f166"
   },
   "nativeCompilationEvidence": true
 }

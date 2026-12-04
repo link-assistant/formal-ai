@@ -158,6 +158,19 @@ describe('check-file-size.mjs', () => {
     assert.deepEqual(growingPathsFromNumstat('12\t0\tsrc/growing.rs\x003\t3\tsrc/same.rs\x001\t8\tsrc/shrinking.rs\x00-\t-\ta.png\x00'), ['src/growing.rs']);
   });
 
+  test('raw gist captures only report hard limit violations', () => {
+    const root = fixture({
+      'docs/case-studies/issue-1689/raw/gists/within.lino': numbered(1405),
+      'docs/case-studies/issue-1689/raw/gists/over.lino': numbered(1501),
+      'docs/case-studies/issue-1689/authored.lino': numbered(1405),
+    });
+    try {
+      const { warnings, violations } = checkListedFiles(root);
+      assert.deepEqual(warnings.map(finding => finding.file), ['docs/case-studies/issue-1689/authored.lino']);
+      assert.deepEqual(violations.map(finding => finding.file), ['docs/case-studies/issue-1689/raw/gists/over.lino']);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+
   test('a warning, a violation and embedded worker data print as the Rust script prints them', () => {
     const root = fixture({
       'src/near_limit.rs': numbered(901),

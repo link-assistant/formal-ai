@@ -16,7 +16,7 @@ const groups = {
     'cnl_output', 'cnl_parity', 'unknown_reasoning', 'data_files', 'scheduling_contracts',
     'workflow_contracts'],
   coding: ['coding_contracts'], reasoning: ['reasoning_contracts'], hive: ['reasoning_contracts'],
-  'coding-1': ['coding_contracts'], 'coding-2': ['coding_contracts'],
+  'coding-1': ['coding_contracts'], 'coding-2': ['coding_contracts'], 'coding-3': ['coding_contracts'],
   'reasoning-1': ['reasoning_contracts'], 'reasoning-2': ['reasoning_contracts'],
   'operational-1': ['operational_contracts'], 'operational-2': ['operational_contracts'],
   'operational-3': ['operational_contracts'],
@@ -302,8 +302,7 @@ test('the real JavaScript sparse checkout retains only the native weight evidenc
   const directory = mkdtempSync(join(tmpdir(), 'formal-ai-hive-checkout-'));
   const evidence = 'experiments/issue-1580/evidence/ci/native-families-7fce5c19/job-136011692528.stdout.gz';
   const reasoningEvidence = 'experiments/issue-1580/evidence/checks/native-reasoning-budget/job-136423862321.stdout.gz';
-  const codingEvidence = [136874234881, 136890696854].map(job =>
-    'experiments/issue-1580/evidence/checks/native-coding-budget/job-' + job + '.stdout.gz');
+  const codingEvidence = codingObservations.map(({file}) => join(codingEvidenceRoot, file));
   const currentHiveEvidence = [136489959548, 136489959657, 136489959672]
     .map(job => 'experiments/issue-1580/evidence/ci/native-families-1d7ba479/job-' + job + '.stdout.gz');
   const unrelated = 'experiments/issue-1580/evidence/ci/unrelated-historical.log.gz';
@@ -468,8 +467,11 @@ test('the lightweight script job executes the original split Rust suites and adm
   }
 });
 
-const codingNames = [...readFileSync('scripts/ci-native-coding-durations.lino', 'utf8')
-  .matchAll(/^  test "([^"]+)"$/gmu)].map(match => match[1]);
+const codingEvidenceRoot = 'experiments/issue-1580/evidence/checks/native-coding-budget';
+const codingObservations = JSON.parse(readFileSync(join(codingEvidenceRoot, 'identity.json'), 'utf8')).observations;
+const codingNames = codingObservations.filter(({run}) => run === 47328722045).flatMap(({file}) =>
+  [...gunzipSync(readFileSync(join(codingEvidenceRoot, file))).toString().matchAll(/Z test (\S+) \.{3} ok$/gmu)].map(match => match[1]));
+const codingShardIndices = [1, 2, 3];
 function executedCodingShard(observed) {
   assert.equal(observed.result.status, 0, observed.result.stderr);
   assert.equal(observed.invocations.length, 2);
@@ -482,22 +484,23 @@ function executedCodingShard(observed) {
   const names = run.slice(9, -2); assert(names.length > 0);
   return names;
 }
-test('coding shards cover all 62 observed names and an unseen compiled case exactly once', {timeout: 15000}, () => {
+test('coding shards fit all 180 current hosted cases and an unseen case below the warning boundary', {timeout: 15000}, () => {
+  assert.equal(new Set(codingNames).size, 180);
   const names = [...codingNames, 'future_coding_module::future_case'];
-  const actual = [1, 2].flatMap(index => executedCodingShard(observe(['coding-' + index], 0, {names})));
+  const actual = codingShardIndices.flatMap(index => executedCodingShard(observe(['coding-' + index], 0, {names})));
   assert.deepEqual(actual.toSorted(), names.toSorted());
   assert.equal(new Set(actual).size, actual.length);
   const weights = parseTestDurations(readFileSync('scripts/ci-native-coding-durations.lino', 'utf8'));
-  const {shards, load} = planShards(names, 2, durationLookup(weights, 60));
+  const {shards, load} = planShards(names, codingShardIndices.length, durationLookup(weights, 60));
   assert.deepEqual(partitionProblems(names, shards), {missing: [], repeated: [], extra: []});
-  assert(Math.max(...load) < 450, 'retained coding costs leave compile headroom in the existing job');
+  assert(Math.max(...load) < 550, 'observed coding costs leave headroom below the 675-second warning');
 });
 test('coding shard selection remains deterministic under reordered compiled names', {timeout: 15000}, () => {
-  for (const index of [1, 2]) assert.deepEqual(
+  for (const index of codingShardIndices) assert.deepEqual(
     executedCodingShard(observe(['coding-' + index], 0, {names: codingNames})),
     executedCodingShard(observe(['coding-' + index], 0, {names: [...codingNames].reverse()})));
 });
-for (const index of [1, 2]) test('coding shard ' + index + ' propagates listing and execution failures', {timeout: 15000}, () => {
+for (const index of codingShardIndices) test('coding shard ' + index + ' propagates listing and execution failures', {timeout: 15000}, () => {
   const listed = observe(['coding-' + index], 0, {names: codingNames, listStatus: 19});
   assert.equal(listed.result.status, 19); assert.equal(listed.invocations.length, 1);
   const executed = observe(['coding-' + index], 17, {names: codingNames});

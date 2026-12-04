@@ -67,6 +67,8 @@ if [ -n "$LEG_BIN_DIR" ]; then
   PATH="$LEG_BIN_DIR:$PATH"
   export PATH
   matrix_note "driving $(readlink -f "$LEG_BIN_DIR/$(matrix_client_field "$CLIENT" command)")"
+elif [ "${MATRIX_REQUIRE_PINNED_CLIENT:-0}" = 1 ]; then
+  matrix_fail "$CLIENT: no executable pin recorded by install_client.sh in $MATRIX_RESOLVED_DIR"
 fi
 
 HEADLESS=no
@@ -181,10 +183,25 @@ case_interactive() {
     printf -v "$key" '%s' "$value"
     export "$key"
   done < <(matrix_client_values "$CLIENT" verification.interactive_env)
+  if [ "$CLIENT" = opencode ]; then
+    # Keep session history and startup network requests independent of earlier cases.
+    local -x XDG_CONFIG_HOME="$WORKDIR/opencode-interactive/config"
+    local -x XDG_DATA_HOME="$WORKDIR/opencode-interactive/data"
+    local -x XDG_STATE_HOME="$WORKDIR/opencode-interactive/state"
+    local -x XDG_CACHE_HOME="$WORKDIR/opencode-interactive/cache"
+    export OPENCODE_DISABLE_AUTOUPDATE=true OPENCODE_DISABLE_MODELS_FETCH=true
+    if [ "${FORMAL_AI_OPENCODE_TEST_DEBUG:-0}" = 1 ]; then
+      MATRIX_CLIENT_ARGS="${MATRIX_CLIENT_ARGS:-}${MATRIX_CLIENT_ARGS:+ }--log-level=DEBUG"
+    fi
+  fi
   matrix_run_interactive interactive "$CLIENT" \
     '10:\r' '4:\r' '4:\r' '4:\r' "${preamble[@]}" \
     '4:show me the exact text stored in alpha.txt' '3:\r' \
     "await:$ALPHA_MARKER" '2:\x03' '2:\x03'
+  if [ "$CLIENT" = opencode ] && [ "${FORMAL_AI_OPENCODE_TEST_DEBUG:-0}" = 1 ] \
+    && [ -d "$XDG_DATA_HOME/opencode/log" ]; then
+    cp -R "$XDG_DATA_HOME/opencode/log" "$ARTIFACTS/interactive/opencode-logs"
+  fi
   matrix_assert_launched interactive
   # Reaching the server at all from a TUI is the assertion issue #713 needed:
   # the launch-blocking bugs it recorded never produced a single exchange, while
@@ -323,7 +340,7 @@ case_relocated() {
     MATRIX_CLIENT_LOG="$ARTIFACTS/relocated/client-$variable.log"
     : > "$PROXY_LOG"
     env HOME="$clean" "$key_env=formal-ai" "$variable=$value" \
-      timeout "${CASE_TIMEOUT:-180}" "$command" "${args[@]}" "hi" \
+      timeout --kill-after=10 "${CASE_TIMEOUT:-180}" "$command" "${args[@]}" "hi" \
       > "$MATRIX_CLIENT_LOG" 2>&1 < /dev/null
     matrix_assert_proxy_ok "relocated ($variable)"
     [ ! -e "$clean/$config_path" ] \
@@ -398,7 +415,7 @@ case_launch() {
     done < <(matrix_client_values "$CLIENT" verification.launch_required_output)
     http_path="$(matrix_client_field "$CLIENT" verification.launch_http_path)"
     [ -z "$http_path" ] \
-      || [ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port$http_path")" = 200 ] \
+      || [ "$(curl -s --max-time 15 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port$http_path")" = 200 ] \
       || matrix_fail "launch: server surface did not answer 200 at $http_path"
     expected="$(matrix_client_values "$CLIENT" verification.launch_subcommands | sort | tr '\n' ' ')"
     if [ -n "$expected" ]; then
@@ -445,7 +462,8 @@ case_mcp() {
   local rpc="$ARTIFACTS/mcp/rpc.json"
   mkdir -p "$ARTIFACTS/mcp"
   mcp_call() {
-    curl -s -H 'Content-Type: application/json' -d "$1" "$BASE_URL/mcp" > "$rpc"
+    curl -sS --max-time 15 -H 'Content-Type: application/json' -d "$1" "$BASE_URL/mcp" > "$rpc" \
+      || matrix_fail "mcp: the local endpoint did not return a response"
   }
 
   mcp_call '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"matrix","version":"1"}}}'
@@ -502,11 +520,12 @@ FAILED=0
 # leg: a red `read-file` must not hide whether `interactive` also broke. The
 # stack is torn down here in the parent, where the pid file is readable.
 run_case() {
-  local name="$1"
+  local name="$1" started=$SECONDS
   shift
   matrix_note "case $name"
   ("$@") || FAILED=1
   matrix_stop_stack
+  matrix_note "case $name finished after $((SECONDS - started))s"
 }
 
 SHAPE="$(matrix_client_shape "$CLIENT")"

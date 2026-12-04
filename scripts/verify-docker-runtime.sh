@@ -56,10 +56,11 @@ fi
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 mkdir "$scratch/workspace"
+# The marker needs Bash. The language project checks exercise the full Box images.
 START_TEMP_ROOT="$scratch/start" START_LOG_DIR="$scratch/start/logs" \
   START_DISABLE_TRACKING=true START_DISABLE_AUTO_ISSUE=true START_DISABLE_LOG_UPLOAD=true \
   "$" --isolated docker --attached --shell bash --auto-remove-docker-container \
-  --image konard/box-python:2.10.2 \
+  --image bash:5.3.20-alpine3.24@sha256:589adbc588d8ef3c1ec3c68333faf4baf5dccb65d3cb50f6cf3d78cad2d6e1b0 \
   --init --network none --security-opt no-new-privileges --cap-drop ALL \
   --memory 512m --memory-swap 512m --cpus 1 --pids-limit 256 \
   --volume "$scratch/workspace:/workspace" \

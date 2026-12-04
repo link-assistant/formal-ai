@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { bundleWebTools } from "./bundle-web-tools.mjs";
+import { copyDesktopVendorResources } from "./vendor-desktop.mjs";
 
 // Package-time resource preparation for the VS Code extension (`vsce package`).
 //
@@ -14,7 +15,7 @@ import { bundleWebTools } from "./bundle-web-tools.mjs";
 //
 //   ../../js              -> vscode/dist-web
 //   ../../data/seed            -> vscode/dist-web/seed
-//   ../../desktop/lib/*.cjs    -> vscode/src/lib/vendor
+//   ../../desktop/lib         -> vscode/src/lib/vendor (selected modules and data)
 //
 // `chat-view.cjs` (resourceRootCandidates) prefers `dist-web/` and falls back to
 // the dev layout; `extension.node.cjs` (requireReused) prefers `src/lib/vendor`
@@ -34,15 +35,6 @@ const outputWeb = path.join(vscodeDir, "dist-web");
 const outputSeed = path.join(outputWeb, "seed");
 const outputVendor = path.join(vscodeDir, "src", "lib", "vendor");
 const outputBrowser = path.join(vscodeDir, "browser-runtime");
-
-// Reused desktop modules copied verbatim into the package so the Node host can
-// `require` them without reaching outside the extension.
-const VENDOR_MODULES = [
-  "tool-router.cjs",
-  "memory-sync.cjs",
-  "web-tools.cjs",
-  "shared-memory.cjs",
-];
 
 // Keep the extension version in lockstep with the Rust crate so the Marketplace
 // listing always matches Cargo.toml, the single source of truth for the
@@ -103,23 +95,13 @@ if (fs.existsSync(playwrightCli)) {
   );
 }
 
-fs.mkdirSync(outputVendor, { recursive: true });
-for (const moduleName of VENDOR_MODULES) {
-  const source = path.join(sourceLib, moduleName);
-  const destination = path.join(outputVendor, moduleName);
-  if (moduleName === "web-tools.cjs") {
-    // This adapter is the only reused module with npm dependencies. Bundle its
-    // dependency graph so the VSIX does not need to ship thousands of files
-    // from node_modules (and so vsce's unbundled-extension warning is useful).
-    await bundleWebTools({
-      entryPoint: source,
-      outfile: destination,
-      nodeModulesDir: path.join(vscodeDir, "node_modules"),
-    });
-  } else {
-    fs.copyFileSync(source, destination);
-  }
-}
+copyDesktopVendorResources(sourceLib, outputVendor);
+// Bundle the adapter's npm dependencies while keeping Playwright external.
+await bundleWebTools({
+  entryPoint: path.join(sourceLib, "web-tools.cjs"),
+  outfile: path.join(outputVendor, "web-tools.cjs"),
+  nodeModulesDir: path.join(vscodeDir, "node_modules"),
+});
 
 console.log(`Prepared VS Code web resources: ${outputWeb}`);
-console.log(`Vendored desktop modules: ${VENDOR_MODULES.join(", ")} -> ${outputVendor}`);
+console.log(`Prepared VS Code desktop resources: ${outputVendor}`);

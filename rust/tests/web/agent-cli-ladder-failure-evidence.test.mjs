@@ -135,6 +135,33 @@ test('issue #1656: only the matrix constraints case denies live reads', () => {
   assert.equal(source.match(/FORMAL_AI_NETWORK=denied/gu)?.length, 1);
 });
 
+test('issue #1689: the hosted matrix rejects a missing installed-client pin', () => {
+  const workflow = YAML.parse(fs.readFileSync(path.join(root, '.github/workflows/agentic-cli-matrix.yml'), 'utf8'));
+  const step = Object.values(workflow.jobs).flatMap(job => job.steps ?? [])
+    .find(step => step.run?.includes('experiments/agentic_cli_matrix/run_leg.sh'));
+  assert.equal(step?.env.MATRIX_REQUIRE_PINNED_CLIENT, '1');
+
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'matrix-client-pin-'));
+  try {
+    const result = spawnSync('bash', ['experiments/agentic_cli_matrix/run_leg.sh'], {
+      cwd: root,
+      env: {
+        ...process.env,
+        ARTIFACTS: path.join(temp, 'artifacts'),
+        BIN: process.execPath,
+        CLIENT: 'opencode',
+        MATRIX_RESOLVED_DIR: path.join(temp, 'resolved'),
+        MATRIX_REQUIRE_PINNED_CLIENT: step.env.MATRIX_REQUIRE_PINNED_CLIENT,
+      },
+      encoding: 'utf8',
+    });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /opencode: no executable pin recorded by install_client\.sh/u);
+  } finally {
+    fs.rmSync(temp, {recursive: true, force: true});
+  }
+});
+
 // `computer-use --plan` and `computer-use --agent-mode` output for the first
 // held-out case, captured from the CI binary of 7f664bb80 and trimmed to the
 // fields the reference reads.

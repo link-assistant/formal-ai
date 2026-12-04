@@ -141,7 +141,7 @@ meanings
     role agent_action_report_compose_verb
     lexeme en compose write draft prepare make generate
     lexeme ru составь составить напиши написать подготовь подготовить оформи оформить сделай сформируй сгенерируй
-    lexeme hi बनाओ बनाएं बनाइए लिखो लिखें लिखिए तैयार
+    lexeme hi बनाओ बनाएं बनाइए लिखो लिखें लिखिए तैयार करें
     lexeme zh 写 撰写 编写 生成 起草 做
     lexeme es redacta redactar escribe escribir prepara preparar haz hacer crea crear genera
     precondition "a compose verb governs a bug-report document phrase"

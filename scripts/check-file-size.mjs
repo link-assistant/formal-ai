@@ -24,6 +24,9 @@ import {
 
 const RUST_LIMIT = { extension: 'rs', maxLines: 1000, warnLines: 900, label: 'Rust' };
 const LINO_LIMIT = { extension: 'lino', maxLines: 1500, warnLines: 1400, label: 'Links Notation' };
+// Keep the hard cap on verbatim gist captures. Only authored data can be
+// refactored in response to an advance warning.
+const GIST_CAPTURE_LIMIT = { ...LINO_LIMIT, warnLines: LINO_LIMIT.maxLines };
 export const FILE_LIMITS = [RUST_LIMIT, LINO_LIMIT];
 export const WORKER_JS_LIMIT = { extension: 'js', maxLines: 1500, warnLines: 1400, label: 'Worker JavaScript' };
 export const WORKFLOW_YAML_LIMIT = { extension: 'yml', maxLines: 1500, warnLines: 1400, label: 'GitHub Actions workflow' };
@@ -67,6 +70,9 @@ export function fileLimit(path) {
   if (isWorkflowYamlPath(path)) return WORKFLOW_YAML_LIMIT;
   const ext = extension(path);
   if (ext === null) return null;
+  if (ext === 'lino' && /(?:^|\/)docs\/case-studies\/issue-[0-9]+\/raw\/gists\/[^/]+$/u.test(path)) {
+    return GIST_CAPTURE_LIMIT;
+  }
   return FILE_LIMITS.find((limit) => limit.extension === ext)
     ?? (isMaintainedText(path, ext) ? MAINTAINED_LIMIT : null);
 }

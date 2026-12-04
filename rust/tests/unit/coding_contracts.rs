@@ -19,3 +19,9 @@ mod tool_workspace;
 mod nested_delivery;
 #[path = "agentic-coding/issue_1069_structural_edit.rs"]
 mod structural_edits;
+
+mod formal_ai;
+mod issue_1175_routing;
+#[path = "web-engine-core/issue_1177_code_task_handlers.rs"]
+mod issue_1177_code_task_handlers;
+mod software_project;

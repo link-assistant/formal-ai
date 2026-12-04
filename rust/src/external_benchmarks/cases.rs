@@ -21,6 +21,8 @@ pub enum Expectation {
     PythonAsserts { setup: String, asserts: Vec<String> },
     /// The gold answer as an upstream string (number, boxed expression, text).
     Value { expected: String },
+    /// Match any of the upstream task's accepted answer strings exactly.
+    ExactTargets { targets: Vec<String> },
     /// The official SWE-bench harness owns the expected tests and repository
     /// state for this instance; retain the pinned upstream record so the
     /// harness never reloads a mutable dataset name.
@@ -142,8 +144,8 @@ fn parse_case(
             tests: None,
             id: format!("object_counting/{index}"),
             prompt: string_field(value, "input", manifest, index)?,
-            expectation: Expectation::Value {
-                expected: target_field(value, manifest, index)?,
+            expectation: Expectation::ExactTargets {
+                targets: target_field(value, manifest, index)?,
             },
         }),
         "coedit" => {
@@ -314,22 +316,16 @@ fn string_array_field(
         })
 }
 
-/// BIG-bench targets are either a string or a single-entry list of strings.
+/// BIG-bench normalizes a scalar target to a one-entry list of alternatives.
 fn target_field(
     value: &serde_json::Value,
     manifest: &SuiteManifest,
     index: usize,
-) -> Result<String, String> {
+) -> Result<Vec<String>, String> {
     if let Some(target) = value.get("target").and_then(serde_json::Value::as_str) {
-        return Ok(target.to_string());
+        return Ok(vec![target.to_string()]);
     }
-    value
-        .get("target")
-        .and_then(serde_json::Value::as_array)
-        .and_then(|entries| entries.first())
-        .and_then(serde_json::Value::as_str)
-        .map(ToString::to_string)
-        .ok_or_else(|| format!("{}: record {index} is missing a `target`", manifest.id))
+    string_array_field(value, "target", manifest, index)
 }
 
 /// The grading mode a suite's expectation implies, used by the runner to pick

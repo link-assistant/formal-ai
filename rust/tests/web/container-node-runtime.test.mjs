@@ -37,6 +37,15 @@ test('both image variants ship and run the greeting and issue form smoke', () =>
   'FORMAL_AI_OFFLINE=1', 'FORMAL_AI_MEMORY_PATH="$smoke_home/memory.lino"',
   'FORMAL_AI_SOURCE_CACHE_DIR="$smoke_home/sources"']) assert(smoke.includes(required));
 });
+test('DinD marker uses a pinned Alpine Bash image with the isolation controls enabled', () => {
+ const smoke = readFileSync(new URL('../../../scripts/verify-docker-runtime.sh', import.meta.url), 'utf8');
+ assert.match(smoke, /--image bash:[\d.]+-alpine[\d.]+@sha256:[a-f0-9]{64}\b/u);
+ for (const flag of ['--isolated docker', '--init', '--network none', '--security-opt no-new-privileges',
+  '--cap-drop ALL', '--memory 512m', '--memory-swap 512m', '--cpus 1', '--pids-limit 256',
+  '--volume "$scratch/workspace:/workspace"', '[[ $(cat "$scratch/workspace/marker") == formal-ai-dind-ok ]]']) {
+  assert.ok(smoke.includes(flag), flag);
+ }
+});
 test('DinD memory path from main run 45001543202 is writable by the box runtime user', () => {
  const directory = '/home/box/.formal-ai';
  const settings = `FORMAL_AI_MEMORY_PATH=${directory}/memory.lino`;

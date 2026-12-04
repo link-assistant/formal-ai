@@ -24,9 +24,8 @@
 #   FORMAL_AI_CI_VERBOSE       `true` prints periodic progress lines (false)
 #
 # After the command finishes -- whatever its outcome -- the compiler cache's
-# write-rejection rate is checked once (issue #1081, D9). That check is silent
-# unless the rate crosses its threshold, so a healthy step stays exactly as
-# quiet as it was before.
+# write-rejection rate is checked against its starting counters. A later step
+# with no writes should not repeat errors recorded by an earlier step.
 set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -48,8 +47,30 @@ heartbeat_seconds="${TEST_BUDGET_HEARTBEAT_SECONDS:-60}"
 
 threshold=$((budget_seconds * warn_ratio / 100))
 [ "$threshold" -gt 0 ] || threshold=1
-started=$SECONDS
 
+compiler_cache_path() {
+  case "${RUSTC_WRAPPER:-}" in
+    *sccache*) ;;
+    *) return 0 ;;
+  esac
+  if [ -n "${SCCACHE_PATH:-}" ]; then
+    printf '%s\n' "$SCCACHE_PATH"
+  else
+    command -v sccache 2> /dev/null || true
+  fi
+}
+
+sccache="$(compiler_cache_path)"
+cache_checker="${script_dir}/check-sccache-write-health.sh"
+cache_baseline=""
+# The server's counters are cumulative across steps. Measure the starting point
+# before launching the command, and retain the checker’s job-wide fallback if
+# the starting counters are unavailable.
+if [ -n "$sccache" ] && [ -x "$cache_checker" ]; then
+  cache_baseline="$(SCCACHE_PATH="$sccache" "$cache_checker" --snapshot)" || cache_baseline=""
+fi
+
+started=$SECONDS
 # Job control gives the command its own process group, so the whole process
 # tree can be signalled at the deadline instead of only its root.
 set -m
@@ -67,37 +88,19 @@ set +m
 # the answer. It is printed when the budget is in trouble and never otherwise,
 # so a healthy run stays quiet and a red one arrives with its own diagnosis.
 report_compiler_cache() {
-  case "${RUSTC_WRAPPER:-}" in
-    *sccache*) ;;
-    *) return 0 ;;
-  esac
-  local sccache="${SCCACHE_PATH:-}"
-  [ -n "$sccache" ] || sccache="$(command -v sccache 2> /dev/null || true)"
-  [ -n "$sccache" ] || return 0
+  [ -n "$sccache" ] && [ -x "$cache_checker" ] || return 0
   echo "[budget] compiler cache counters for ${label}:" >&2
   # Never fatal: this is a diagnostic, and `set -e` is in force. A wrapper that
   # died reporting why a step was slow would replace the finding with a worse
   # one.
-  "$sccache" --show-stats 2>&1 | sed 's/^/[budget] /' >&2 || true
+  SCCACHE_PATH="$sccache" "$cache_checker" --show-stats 2>&1 | sed 's/^/[budget] /' >&2 || true
 }
 
-# Issue #1081 (D9): the counter that says how much of the compilation this step
-# just did will actually be there for the next one. `Cache write errors` is
-# printed by --show-stats above, but only when the budget is already in trouble,
-# and nothing has ever compared it to a threshold -- so a run whose cache
-# accepted half of what it was offered looked identical to a healthy one. Run
-# 34095902681 refused 868 of 1711 writes (50.7%) across eight jobs with no
-# annotation anywhere. This runs on every budgeted step and is silent unless the
-# share crosses SCCACHE_WRITE_ERROR_WARN_PERCENT, and it can never fail the
-# step: it is a diagnostic, and `set -e` is in force.
+# Cache diagnostics must preserve the outcome of the build or test (#1081 D9).
 report_compiler_cache_write_health() {
-  case "${RUSTC_WRAPPER:-}" in
-    *sccache*) ;;
-    *) return 0 ;;
-  esac
-  local checker="${script_dir}/check-sccache-write-health.sh"
-  [ -x "$checker" ] || return 0
-  SCCACHE_HEALTH_LABEL="${label}" "$checker" || true
+  [ -n "$sccache" ] && [ -x "$cache_checker" ] || return 0
+  SCCACHE_PATH="$sccache" SCCACHE_HEALTH_LABEL="$label" \
+    SCCACHE_HEALTH_BASELINE="$cache_baseline" "$cache_checker" || true
 }
 
 signal_command_tree() {
@@ -166,7 +169,6 @@ while command_is_running; do
     { [ "$budget_seconds" -eq 0 ] || [ "$elapsed" -gt "$budget_seconds" ]; }; then
     terminated=true
     printf '\n%s\n' "::error title=${label} exceeded its execution budget::The command was terminated after ${elapsed}s, its full ${budget_seconds}s execution budget. The budget expires before \`timeout-minutes\` so this reports as a failure instead of a cancelled job (issue #977, issue #1017). Speed up or repartition the work, or raise the budget together with the job timeout." >&2
-    report_compiler_cache
     signal_command_tree TERM
     grace_deadline=$((SECONDS + grace_seconds))
     while command_is_running && [ "$grace_seconds" -gt 0 ] &&
@@ -198,10 +200,10 @@ wait "$command_pid"
 status=$?
 set -e
 trap - INT TERM
+elapsed=$((SECONDS - started))
 
 report_compiler_cache_write_health
 
-elapsed=$((SECONDS - started))
 if [ "$terminated" = true ]; then
   printf '\n%s was terminated after %ss, its full %ss execution budget.\n' \
     "$label" "$elapsed" "$budget_seconds"

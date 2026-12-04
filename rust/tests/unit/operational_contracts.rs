@@ -13,6 +13,7 @@ mod minimal_core_and_seed_metadata;
 // Main run 46162543643 first exercised these offline routing and seed cases.
 #[path = "seed/issue_1085_rule_interpreter.rs"]
 mod issue_1085_rule_interpreter;
+mod issue_1085_upstream_frontier;
 #[path = "agentic-coding/issue_1558_reference_resolution.rs"]
 mod issue_1558_reference_resolution;
 #[path = "agentic-coding/issue_1562_cited_programs.rs"]
@@ -31,3 +32,10 @@ mod work_item_report_outcome;
 
 // The stateful Telegram bot uses a fake Bot API and Docker by default in these tests.
 mod issue_1677_telegram_bot;
+
+#[path = "capability-routing/issue_1175_claim_routing.rs"]
+mod issue_1175_claim_routing;
+#[path = "capability-routing/issue_1668_procedure_scope.rs"]
+mod issue_1668_procedure_scope;
+#[path = "memory/issue_714_agentic_mode.rs"]
+mod issue_714_agentic_mode;

@@ -142,6 +142,6 @@ done
 
 # Existing PTY replay exercises report selection, every export, and the final
 # URL with stock OpenCode. Only the GitHub publication boundary is replaced.
-BIN="$BIN" PORT=19409 ARTIFACT_DIR="$ARTIFACT_DIR/opencode-report" \
+BIN="$BIN" PORT=19409 ARTIFACT_DIR="$ARTIFACT_DIR/opencode-report" ISSUE819_TUI_TIMEOUT_MILLISECONDS=55000 \
   "$budget" 75 "opencode issue report" bash experiments/agent_cli_e2e/run_issue_819_report_tui.sh || failure=1
 exit "$failure"

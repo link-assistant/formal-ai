@@ -18,7 +18,7 @@ js_rust_translation
   translated_items 347
   workaround_items 37
   inferred_signatures 3
-  carried_items 2681
+  carried_items 2682
   translated_modules 116
   fully_translated_modules 1
   refused_modules 50
@@ -29,7 +29,7 @@ workaround string-methods items 25
 module js/agentic/crate/algorithm_discovery.mjs translated 6 workaround 1 inferred 0 carried 39
 module js/agentic/crate/associative_persistence.mjs translated 1 workaround 0 inferred 0 carried 7
 module js/agentic/crate/calculation.mjs translated 0 workaround 0 inferred 0 carried 2
-module js/agentic/crate/capability_routing.mjs translated 7 workaround 0 inferred 0 carried 67
+module js/agentic/crate/capability_routing.mjs translated 7 workaround 0 inferred 0 carried 68
 module js/agentic/crate/change_request.mjs translated 1 workaround 1 inferred 0 carried 14
 module js/agentic/crate/client_contract_learning.mjs translated 0 workaround 1 inferred 0 carried 15
 module js/agentic/crate/cnl_grammar.mjs translated 3 workaround 0 inferred 0 carried 35
@@ -196,9 +196,9 @@ refusal "import of names its module does not translate" 364
 refusal "JSDoc type {…}" 219
 refusal "import from '…'" 217
 refusal "null" 195
-refusal "arrow function" 143
+refusal "arrow function" 142
 refusal "type: unknown name (a sibling item or an import)" 124
-refusal "function value …" 114
+refusal "function value …" 115
 refusal "object without a $ tag" 102
 refusal "new expression" 101
 refusal "regular expression" 73
@@ -221,7 +221,7 @@ refusal "method call .every()" 19
 refusal "try statement" 19
 refusal "case test" 18
 refusal "undefined" 18
-refusal "method call .flatMap()" 16
+refusal "method call .flatMap()" 17
 refusal "syntax: @param needs a type and a name" 16
 refusal "typeof operator" 16
 refusal "method call .join()" 13

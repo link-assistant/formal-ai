@@ -626,6 +626,8 @@ pub const ROLE_CAPABILITY_ACT_TRANSFORM: &str = "capability_act_transform";
 /// Semantic role: the *compose* act — produce an extended written piece from
 /// retrieved structure. Carried by `act_compose`.
 pub const ROLE_CAPABILITY_ACT_COMPOSE: &str = "capability_act_compose";
+/// A general writing verb that carries composition evidence at a workspace path.
+pub const ROLE_CAPABILITY_ACT_WRITE_TO_PATH: &str = "capability-act-write-to-path";
 /// Semantic role: the *schedule* act — place an event in time. Carried by
 /// `act_schedule`; it subsumes the calendar verbs that used to live in
 /// `data/meta/cue-lexicon.lino` as their own cue sets.

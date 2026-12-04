@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {Script} from 'node:vm';
@@ -58,6 +58,82 @@ test('both upstream runners read fragment seeds from their current checkout', ()
     assert.ok(checkout >= 0 && checkout < binary && binary < measurement, id);
     assert.equal(steps[measurement].env.FORMAL_AI_DATA_DIR, '${{ github.workspace }}/data/seed', id);
   }
+});
+
+test('a failed upstream suite leaves the next suite a fresh bounded source cache', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'external-suite-cache-'));
+  t.after(() => rmSync(directory, {recursive: true, force: true}));
+  const executable = join(directory, 'rust/target/release/formal-ai');
+  mkdirSync(dirname(executable), {recursive: true});
+  mkdirSync(join(directory, 'scripts'));
+  const capture = join(directory, 'suites');
+  writeFileSync(executable, `#!/usr/bin/env bash
+set -euo pipefail
+suite="$4"
+test -d "$FORMAL_AI_SOURCE_CACHE_DIR"
+test -z "$(ls -A "$FORMAL_AI_SOURCE_CACHE_DIR")"
+touch "$FORMAL_AI_SOURCE_CACHE_DIR/used"
+printf '%s %s\n' "$suite" "$FORMAL_AI_SOURCE_CACHE_DIR" >> "$SUITE_CAPTURE"
+echo "suite=$suite"
+[[ "$suite" != humaneval ]]
+`, {mode: 0o755});
+  writeFileSync(join(directory, 'scripts/install-swebench-parquet-reader.sh'), 'exit 0\n');
+  const step = jobs['external-benchmarks'].steps.find(step => step.name === 'Run the bounded upstream slice');
+  const result = spawnSync('bash', ['-c', step.run], {cwd: directory, encoding: 'utf8', env: {
+    ...process.env, RUNNER_TEMP: directory, GITHUB_STEP_SUMMARY: join(directory, 'summary'),
+    BENCHMARK_SUITE: 'all', BENCHMARK_SLICE: '1', SWE_BENCH_SLICE: '1', SUITE_CAPTURE: capture,
+  }});
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stdout, /^failed suites: humaneval$/mu);
+  const lines = readFileSync(capture, 'utf8').trim().split('\n');
+  assert.deepEqual(lines.map(line => line.split(' ')[0]), [
+    'humaneval', 'mbpp', 'gsm8k', 'math', 'object_counting', 'coedit', 'egg_math', 'editeval',
+    'ascent_transitive_closure', 'swebench_lite',
+  ]);
+  assert.equal(new Set(lines.map(line => line.split(' ')[1])).size, lines.length);
+  assert.ok(readdirSync(directory).every(name => !name.startsWith('external-benchmark-sources.')));
+});
+
+test('both upstream runners can retain an opt-in MBPP trace when the benchmark fails', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'external-mbpp-trace-'));
+  t.after(() => rmSync(directory, {recursive: true, force: true}));
+  const executable = join(directory, 'rust/target/release/formal-ai');
+  mkdirSync(dirname(executable), {recursive: true});
+  writeFileSync(executable, `#!/usr/bin/env bash
+test "$1 $2 $3" = 'benchmark run --suite' || exit 99
+echo "suite=$4"
+printf 'solver trace=%s level=%s\\n' "$FORMAL_AI_TRACE_REQUESTS" "$FORMAL_AI_LOG_LEVEL" >&2
+exit "$BENCHMARK_STATUS"
+`, {mode: 0o755});
+  const dispatch = workflow.on.workflow_dispatch.inputs.mbpp_trace;
+  for (const [id, name, uploadName, file, pattern = file] of [
+    ['external-benchmarks', 'Run the bounded upstream slice', 'Upload run log', 'external-benchmarks.log'],
+    ['upstream-shard', 'Run the window', 'Upload shard log', 'shard-4.log', 'shard-*.log'],
+  ]) {
+    const {steps} = jobs[id];
+    const step = steps.find(step => step.name === name);
+    for (const [suite, enable, status, expected] of [
+      ['mbpp', dispatch?.default, 0, 'solver trace= level='],
+      ['mbpp', undefined, 0, 'solver trace= level='],
+      ['mbpp', true, 1, 'solver trace=1 level=trace'],
+      ['humaneval', true, 0, 'solver trace= level='],
+    ]) {
+      const result = spawnSync('bash', ['-c', step.run], {cwd: directory, encoding: 'utf8', env: {
+        ...process.env, RUNNER_TEMP: directory, GITHUB_STEP_SUMMARY: join(directory, 'summary'),
+        BENCHMARK_SUITE: suite, BENCHMARK_SLICE: '1', SUITE: suite, OFFSET: '4', WINDOW: '1',
+        MBPP_TRACE: step.env.MBPP_TRACE === '${{ inputs.mbpp_trace }}' ? String(enable ?? '') : '',
+        FORMAL_AI_TRACE_REQUESTS: '', FORMAL_AI_LOG_LEVEL: '', BENCHMARK_STATUS: String(status),
+      }});
+      assert.equal(result.status, status, `${id}/${suite}: ${result.stderr}`);
+      const transcript = readFileSync(join(directory, 'ci-logs', file), 'utf8');
+      assert.ok(transcript.split('\n').includes(expected), `${id}/${suite}: ${transcript}`);
+    }
+    const upload = steps.find(step => step.name === uploadName);
+    assert.equal(upload.if, 'always()');
+    assert.ok(upload.with.path.split('\n').includes(`ci-logs/${pattern}`), id);
+  }
+  assert.equal(dispatch.type, 'boolean');
+  assert.equal(dispatch.default, false);
 });
 
 test('SWE-bench repository evidence is opt-in and stays separate from the shard totals', () => {
@@ -208,14 +284,24 @@ test('the released checker verifies the download before invoking the CLI with th
   const archive = join(directory, 'fixture.tar.gz');
   const receipt = join(directory, 'invocation');
   const packageDirectory = 'formal-ai-cli-x86_64-unknown-linux-musl';
-  write(`${packageDirectory}/formal-ai`, '#!/bin/bash\n[[ ! -v GH_TOKEN ]] || exit 2\nprintf "%s\\n" "$@" > "$FIXTURE_RECEIPT"\n');
+  write(`${packageDirectory}/formal-ai`, `#!/bin/bash
+[[ ! -v GH_TOKEN ]] || exit 2
+printf '%s\\n' "$@" > "$FIXTURE_RECEIPT"
+echo '::warning::object_counting: stale plateau'
+if [[ "$FIXTURE_STATUS" == 0 ]]; then
+  echo 'external benchmark ratchet holds'
+else
+  echo 'ledger ratchet violated' >&2
+fi
+exit "$FIXTURE_STATUS"
+`);
   assert.equal(spawnSync('tar', ['-czf', archive, '-C', directory, packageDirectory]).status, 0);
   write('bin/gh', '#!/bin/bash\nset -euo pipefail\n[[ "$*" == "release download v1.2.3 --repo link-assistant/formal-ai --pattern formal-ai-cli-x86_64-unknown-linux-musl.tar.gz --dir "* ]]\ncp -- "$FIXTURE_ARCHIVE" "$9/$7"\n');
   chmodSync(join(directory, 'bin/gh'), 0o755);
-  const run = checksum => runStep('ledger-ratchet', 'Verify the proposed ledger with the released CLI', directory, {
+  const run = (checksum, status = 0) => runStep('ledger-ratchet', 'Verify the proposed ledger with the released CLI', directory, {
     BASE: base, RUNNER_TEMP: directory, RATCHET_RELEASE: 'v1.2.3', RATCHET_SHA256: checksum,
     PATH: `${join(directory, 'bin')}:${process.env.PATH}`, FIXTURE_ARCHIVE: archive, FIXTURE_RECEIPT: receipt,
-    GH_TOKEN: 'read-only-fixture-token',
+    GH_TOKEN: 'read-only-fixture-token', FIXTURE_STATUS: String(status),
   });
   const rejected = run('0'.repeat(64));
   assert.notEqual(rejected.status, 0);
@@ -224,7 +310,12 @@ test('the released checker verifies the download before invoking the CLI with th
   const checksum = createHash('sha256').update(readFileSync(archive)).digest('hex');
   const accepted = run(checksum);
   assert.equal(accepted.status, 0, accepted.stderr);
+  assert.match(accepted.stdout, /^external benchmark ratchet holds$/mu);
+  assert.doesNotMatch(accepted.stdout, /::warning::/u);
   assert.equal(readFileSync(receipt, 'utf8'), `benchmark\nratchet\n--base-ref\n${base}\n`);
+  const regression = run(checksum, 23);
+  assert.equal(regression.status, 23);
+  assert.match(regression.stderr, /^ledger ratchet violated$/mu);
 });
 
 test('the publisher accepts a ledger and new frontier shard, and rejects all other staged changes', t => {

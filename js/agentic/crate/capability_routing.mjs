@@ -11,7 +11,7 @@ import { callbackValue as canonicalUnaryValue } from '../callback_values.mjs';
 import { callbackNonempty as canonicalUnaryNonempty } from '../callback_values.mjs';
 import { cached, readText } from '../host.mjs';
 import { normalizePrompt } from './web_engine_core.mjs';
-import { beforeSlot, mentionsRole, mentionsRoleRaw, roleWordForms, wordsForRole } from './seed_meanings.mjs';
+import { beforeSlot, containsCjk, mentionsRole, mentionsRoleRaw, roleWordForms, wordsForRole, wordsForRoleInLanguages } from './seed_meanings.mjs';
 import { agenticToolCapabilities } from './seed_agentic_tool_capabilities.mjs';
 import { extractConceptQuery } from './concepts_lookup.mjs';
 import { detectResponseLanguage } from './translation_language_markers.mjs';
@@ -59,6 +59,7 @@ export const Locus = Object.freeze({
 const LOCI = ['workspace', 'web', 'dialogue', 'self', 'unresolved'];
 
 const ROLE = {
+  writeToPath: 'capability-act-write-to-path',
   assistantMechanismInquiry: 'assistant_mechanism_inquiry',
   calendarDayReference: 'calendar_day_reference',
   calendarHourReference: 'calendar_hour_reference',
@@ -173,8 +174,13 @@ function isResponseLanguageObligation(prompt, normalized) {
 export function acts(prompt) {
   const normalized = normalizePrompt(prompt);
   if (!normalized) return ['unresolved'];
+  const writeStrength = evidenceStrength(ROLE.writeToPath, normalized);
+  const writeToPath = writeStrength > 0 && hasWriteDestination(prompt, normalized) ? writeStrength : 0;
   const scored = ACTS_IN_PRECEDENCE
-    .map((candidate, order) => [evidenceStrength(actRole(candidate), normalized), order, candidate])
+    .map((candidate, order) => {
+      const strength = evidenceStrength(actRole(candidate), normalized);
+      return [candidate === 'compose' ? Math.max(strength, writeToPath) : strength, order, candidate];
+    })
     .filter(([strength]) => strength > 0);
   scored.sort((left, right) => right[0] - left[0] || left[1] - right[1]);
   const ordered = scored.map(([, , candidate]) => candidate);
@@ -385,6 +391,33 @@ export function isPatternToken(token) {
 /** Mirrors `fn path_token_count`. */
 export function pathTokenCount(prompt, normalized) {
   return splitWhitespace(prompt).filter((token) => isPath(token, normalized)).length;
+}
+
+/** Mirrors `fn has_write_destination`. */
+function hasWriteDestination(prompt, normalized) {
+  const tokens = splitWhitespace(prompt);
+  const cues = ['file_write_action_cue', 'file_write_target_cue', 'file_write_destination_cue']
+    .flatMap((role) => wordsForRole(role));
+  const postpositions = wordsForRoleInLanguages('file_write_destination_cue', ['hi']);
+  const inputPrefixes = [
+    ...wordsForRoleInLanguages('file-write-input-path-cue', ['en', 'ru', 'zh', 'es']),
+    ...wordsForRoleInLanguages('file_contents_source_cue', ['en', 'ru', 'es']),
+  ];
+  const inputSuffixes = wordsForRoleInLanguages('file-write-input-path-cue', ['hi']);
+  const prefixWidth = Math.max(0, ...inputPrefixes.map((cue) => splitWhitespace(cue).length));
+  const suffixWidth = Math.max(0, ...inputSuffixes.map((cue) => splitWhitespace(cue).length));
+  return tokens.some((token, index) => {
+    if (!isPath(token.replace(/^[`:!?。！？]+|[`:!?。！？]+$/gu, ''), normalized)) return false;
+    const previous = normalizePrompt(tokens[index - 1] ?? '');
+    const next = normalizePrompt(tokens[index + 1] ?? '');
+    const destination = cues.some((cue) => previous === cue || (containsCjk(cue) && previous.endsWith(cue)))
+      || postpositions.includes(next);
+    if (!destination) return false;
+    const before = normalizePrompt(tokens.slice(Math.max(0, index - prefixWidth), index).join(' '));
+    const after = normalizePrompt(tokens.slice(index + 1, index + 1 + suffixWidth).join(' '));
+    return !inputPrefixes.some((cue) => before === cue || before.endsWith(` ${cue}`) || (containsCjk(cue) && before.endsWith(cue)))
+      && !inputSuffixes.some((cue) => after === cue || after.startsWith(`${cue} `));
+  });
 }
 
 /** Mirrors `fn looks_like_qualified_member`. */

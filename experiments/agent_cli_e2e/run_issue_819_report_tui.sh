@@ -20,8 +20,17 @@ GIST_DIR="$WORKDIR/gists"
 TERMINAL_DIR="$WORKDIR/terminal"
 CLIENT_LOG="$WORKDIR/client.log"
 SERVER_PID=""
+export XDG_CACHE_HOME="$WORKDIR/xdg-cache"
+export XDG_CONFIG_HOME="$WORKDIR/xdg-config"
+export XDG_DATA_HOME="$WORKDIR/xdg-data"
+export XDG_STATE_HOME="$WORKDIR/xdg-state"
+export OPENCODE_DISABLE_AUTOUPDATE=true OPENCODE_DISABLE_MODELS_FETCH=true
+if [ "${FORMAL_AI_CI_VERBOSE:-false}" = true ]; then
+  export FORMAL_AI_OPENCODE_TEST_DEBUG="${FORMAL_AI_OPENCODE_TEST_DEBUG:-1}"
+fi
 
 cleanup() {
+  preserve_artifacts
   if [ -n "$SERVER_PID" ]; then
     kill "$SERVER_PID" 2>/dev/null || true
     wait "$SERVER_PID" 2>/dev/null || true
@@ -29,9 +38,9 @@ cleanup() {
   rm -rf -- "$WORKDIR"
 }
 trap cleanup EXIT
+trap 'exit 143' TERM
 
 fail() {
-  preserve_artifacts
   echo "!! $1" >&2
   tail -120 "$CLIENT_LOG" >&2 2>/dev/null
   tail -180 "$SERVER_LOG" >&2 2>/dev/null
@@ -56,6 +65,10 @@ preserve_artifacts() {
       cp -R "$source/." "$destination/"
     fi
   done
+  if [ "${FORMAL_AI_OPENCODE_TEST_DEBUG:-0}" = 1 ] && [ -d "$XDG_DATA_HOME/opencode/log" ]; then
+    mkdir -p "$ARTIFACT_DIR/opencode-log"
+    cp -R "$XDG_DATA_HOME/opencode/log/." "$ARTIFACT_DIR/opencode-log/"
+  fi
 }
 
 mkdir -p "$FAKE_BIN" "$DIALOG_DIR" "$GIST_DIR"
@@ -85,7 +98,12 @@ exec "$BIN" "\$@"
 EOF
 cat > "$FAKE_BIN/gh" <<EOF
 #!/usr/bin/env bash
+set -eu
 echo "gh \$*" >> "$ACTIONS_LOG"
+if [ "\${1:-} \${2:-}" = "auth token" ]; then
+  printf '%s\n' 'fixture-token'
+  exit 0
+fi
 if [ "\${1:-} \${2:-}" = "gist create" ]; then
   filename=''
   source_file=''
@@ -103,6 +121,7 @@ if [ "\${1:-} \${2:-}" = "gist create" ]; then
   printf 'https://gist.github.com/formal-ai/%s\n' "\$filename"
   exit 0
 fi
+[ "\${1:-} \${2:-}" = "issue create" ] || exit 2
 while [ "\$#" -gt 0 ]; do
   if [ "\$1" = "--body-file" ]; then
     cp "\$2" "$ISSUE_BODY"
@@ -110,6 +129,7 @@ while [ "\$#" -gt 0 ]; do
   fi
   shift
 done
+[ -s "$ISSUE_BODY" ]
 echo "$ISSUE_URL"
 EOF
 chmod +x "$FAKE_BIN/formal-ai" "$FAKE_BIN/gh"
@@ -120,7 +140,7 @@ FORMAL_AI_AGENT_MODE=1 \
   FORMAL_AI_MEMORY_PATH="$WORKDIR/memory.lino" FORMAL_AI_DREAMING=0 \
   "$BIN" serve --host 127.0.0.1 --port "$PORT" > "$SERVER_LOG" 2>&1 &
 SERVER_PID=$!
-/usr/bin/curl -fsS --retry 30 --retry-delay 1 --retry-connrefused \
+/usr/bin/curl -fsS --max-time 2 --retry 30 --retry-delay 1 --retry-connrefused \
   "http://127.0.0.1:$PORT/health" >/dev/null 2>&1 \
   || fail "server never came up on port $PORT"
 
@@ -188,8 +208,6 @@ done
 if grep -Fq '```lino' "$ISSUE_BODY"; then
   fail "the linked context was duplicated inline"
 fi
-
-preserve_artifacts
 
 echo "== issue #819 OpenCode report TUI OK: selections, three links, and issue body =="
 cat "$ACTIONS_LOG"

@@ -81,6 +81,25 @@ const privateFacts={...fixture.privateFacts,guide,inputs:files.map(file=>({path:
 fs.writeFileSync(owned+'/grader-inputs.json',JSON.stringify(privateFacts,null,2));
 let broker, failure=null;
 try{
+  // Verify the exact runtime while failure is still free of GitHub write effects.
+  resources.phase='acquiring-runtime';save();
+  const hive=path.join(root,'.hive-mind');
+  assert.equal((await command('git',['-C',hive,'rev-parse','HEAD'])).stdout.toString().trim(),selection.hiveSource);
+  const version=JSON.parse(fs.readFileSync(hive+'/package.json')).version;
+  const {buildDockerArgv,buildRunContextEnv,buildGitIdentityEnv}=await import(pathToFileURL(hive+'/scripts/formal-ai-draft.lib.mjs'));
+  const {buildE2eSolveArgv}=await import(pathToFileURL(hive+'/scripts/e2e-hello-world.lib.mjs'));
+  const {resolveDraftImages}=await import(pathToFileURL(hive+'/scripts/formal-ai-draft-image.lib.mjs'));
+  const image=resolveDraftImages({version}).image;
+  await command('docker',['pull',image],{timeout:600000});
+  const imageId=JSON.parse((await command('docker',['image','inspect',image])).stdout)[0].Id;
+  assert.match(imageId,/^sha256:[a-f0-9]{64}$/u);
+  const binary=path.join(root,'rust/target/release/formal-ai'), binarySha256=sha(fs.readFileSync(binary));
+  assert.equal(binarySha256,selection.publishedRuntime.binarySha256,'downloaded binary must match admitted published bytes');
+  const actualVersion=(await command('docker',['run','--rm','--network','none','-v',binary+':/usr/local/bin/formal-ai:ro',
+    '--entrypoint','/usr/local/bin/formal-ai',imageId,'--version'])).stdout.toString().trim();
+  const imagePath=(await command('docker',['run','--rm','--network','none','--entrypoint','/bin/sh',imageId,'-c','printf "%s" "$PATH"'])).stdout.toString();
+  assert(!/[\r\n]/u.test(imagePath));
+  resources.phase='creating-task';save();
   const tree=await api('repos/'+repository+'/git/trees',{method:'POST',body:{tree:files}});
   const commit=await api('repos/'+repository+'/git/commits',{method:'POST',body:{message:'Owned frozen work-item fixture',tree:tree.sha,parents:[]}});
   resources.baseCommit=commit.sha;save();
@@ -108,22 +127,6 @@ try{
   const client=fs.readFileSync(new URL('./transport-client.mjs',import.meta.url));
   fs.copyFileSync(new URL('./push-policy.mjs',import.meta.url),bin+'/push-policy.mjs');
   fs.writeFileSync(bin+'/client.mjs',client,{mode:0o755});fs.symlinkSync('client.mjs',bin+'/gh');fs.symlinkSync('client.mjs',bin+'/git');
-  const hive=path.join(root,'.hive-mind');
-  assert.equal((await command('git',['-C',hive,'rev-parse','HEAD'])).stdout.toString().trim(),selection.hiveSource);
-  const version=JSON.parse(fs.readFileSync(hive+'/package.json')).version;
-  const {buildDockerArgv,buildRunContextEnv,buildGitIdentityEnv}=await import(pathToFileURL(hive+'/scripts/formal-ai-draft.lib.mjs'));
-  const {buildE2eSolveArgv}=await import(pathToFileURL(hive+'/scripts/e2e-hello-world.lib.mjs'));
-  const {resolveDraftImages}=await import(pathToFileURL(hive+'/scripts/formal-ai-draft-image.lib.mjs'));
-  const image=resolveDraftImages({version}).image;
-  await command('docker',['pull',image],{timeout:600000});
-  const imageId=JSON.parse((await command('docker',['image','inspect',image])).stdout)[0].Id;
-  assert.match(imageId,/^sha256:[a-f0-9]{64}$/u);
-  const binary=path.join(root,'rust/target/release/formal-ai'), binarySha256=sha(fs.readFileSync(binary));
-  assert.equal(binarySha256,selection.publishedRuntime.binarySha256,'downloaded binary must match admitted published bytes');
-  const actualVersion=(await command('docker',['run','--rm','--network','none','-v',binary+':/usr/local/bin/formal-ai:ro',
-    '--entrypoint','/usr/local/bin/formal-ai',imageId,'--version'])).stdout.toString().trim();
-  const imagePath=(await command('docker',['run','--rm','--network','none','--entrypoint','/bin/sh',imageId,'-c','printf "%s" "$PATH"'])).stdout.toString();
-  assert(!/[\r\n]/u.test(imagePath));
   const workspace=owned+'/solver-workspace';fs.mkdirSync(workspace,{mode:0o777});fs.chmodSync(workspace,0o777);
   const runtime={source:selection.source,hiveSource:selection.hiveSource,hiveVersion:version,image,imageId,binarySha256,
     actualVersion,transportSha256:sha(client),network:'none',model:'formal-ai',tool,authorshipCredit:0};

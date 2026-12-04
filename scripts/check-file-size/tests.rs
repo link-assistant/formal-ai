@@ -88,6 +88,19 @@ fn classifies_hard_limit_violations() {
 }
 
 #[test]
+fn raw_gist_captures_keep_the_links_notation_hard_limit() {
+    let path = Path::new("docs/case-studies/issue-1689/raw/gists/example.lino");
+    let limit = file_limit(path).unwrap();
+    assert_eq!(classify_line_count(1_405, limit), LineStatus::WithinLimit);
+    assert_eq!(classify_line_count(1_501, limit), LineStatus::Violation);
+    let authored = Path::new("docs/case-studies/issue-1689/example.lino");
+    assert_eq!(
+        classify_line_count(1_405, file_limit(authored).unwrap()),
+        LineStatus::Warning
+    );
+}
+
+#[test]
 fn check_directory_reports_warning_and_violation_separately() {
     let repo = temp_dir("thresholds");
     let src_dir = repo.join("src");

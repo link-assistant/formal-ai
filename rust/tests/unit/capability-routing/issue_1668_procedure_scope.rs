@@ -6,7 +6,7 @@
 //! reach `write_file` in every language, not `read_file`. The JS twin is
 //! `rust/tests/web/issue-1668/how-to-routing.test.mjs`.
 
-use formal_ai::capability_routing::{Locus, RoutingOutcome, route, route_decision};
+use formal_ai::capability_routing::{Act, Locus, RoutingOutcome, acts, route, route_decision};
 use formal_ai::how_to_guide::task_in_prompt_casing;
 use formal_ai::solver::solve;
 
@@ -63,7 +63,9 @@ fn real_container_requests_keep_their_workspace_scope() {
 #[test]
 fn writing_into_a_file_routes_to_write_file_in_every_language() {
     for prompt in [
+        "Write notes.txt",
         "Write a greeting to notes.txt",
+        "Write a greeting in the file notes.txt",
         "Напиши приветствие в notes.txt",
         "notes.txt में एक अभिवादन लिखो",
         "把问候写入 notes.txt",
@@ -93,11 +95,60 @@ fn writing_into_a_file_routes_to_write_file_in_every_language() {
 }
 
 #[test]
+fn writing_a_regular_expression_keeps_its_specialized_route() {
+    for (language, prompt) in [
+        ("English", "Write a regular expression for a date"),
+        ("Russian", "Напиши регулярное выражение для даты"),
+        ("Hindi", "तारीख के लिए रेगुलर एक्सप्रेशन लिखो"),
+        ("Chinese", "写一个日期的正则表达式"),
+        ("Spanish", "Escribe una expresión regular para una fecha"),
+    ] {
+        assert!(
+            !acts(prompt).contains(&Act::Compose),
+            "{language}: {prompt}"
+        );
+    }
+}
+
+#[test]
+fn writing_about_an_existing_path_does_not_route_to_write_file() {
+    for prompt in [
+        "Write a regex that matches foo.txt",
+        "Write a regex for file foo.txt",
+        "Write a regex that matches file foo.txt",
+        "Write a regex for the entries in foo.txt",
+        "Write a parser for the contents of foo.txt",
+        "Write a Python function using input.csv",
+        "Напиши выражение для foo.txt",
+        "Напиши выражение для файла foo.txt",
+        "foo.txt के लिए रेगुलर एक्सप्रेशन लिखो",
+        "foo.txt में मौजूद तारीखों के लिए रेगुलर एक्सप्रेशन लिखो",
+        "写一个匹配 foo.txt 的正则表达式",
+        "写一个匹配文件 foo.txt 的正则表达式",
+        "Escribe una expresión regular que coincida con foo.txt",
+        "Escribe una expresión regular para el archivo foo.txt",
+    ] {
+        assert!(!acts(prompt).contains(&Act::Compose), "{prompt:?}");
+        assert_ne!(
+            route(prompt, ROUTED_CAPABILITIES),
+            RoutingOutcome::Routed {
+                capability: String::from("write_file")
+            },
+            "{prompt:?}"
+        );
+    }
+    assert!(
+        acts("Write a regex that matches file foo.txt and save it to notes.txt")
+            .contains(&Act::Compose)
+    );
+}
+
+#[test]
 fn the_capability_gap_speaks_the_prompt_language() {
     let answer = solve("Напиши приветствие в notes.txt");
     assert_eq!(
         answer.answer,
-        "Этот запрос относится к возможности `write_file`, но этот чат-интерфейс не предоставляет нужный инструмент `write_file`. Используйте агентский клиент, в котором он есть."
+        "Этот запрос относится к возможности `write_file`, но этот чат-интерфейс не предоставляет нужный инструмент `shell`. Используйте агентский клиент, в котором он есть.\nОпорные элементы запроса, сохранённые для этого клиента: `notes.txt`."
     );
 }
 

@@ -57,6 +57,11 @@ on:
         required: false
         type: boolean
         default: false
+      mbpp_trace:
+        description: 'Include solver diagnostics for MBPP in the uploaded benchmark log'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -153,7 +158,9 @@ jobs:
           tar -xOzf "$directory/$asset" "$package/formal-ai" > "$directory/formal-ai"
           chmod +x "$directory/formal-ai"
           unset GH_TOKEN
-          "$directory/formal-ai" benchmark ratchet --base-ref "$BASE"
+          # The pinned release verifies floors against the proposed base.
+          # The main ledger check uses the current grader for stagnation warnings.
+          "$directory/formal-ai" benchmark ratchet --base-ref "$BASE" | sed '/^::warning::/d'
 
   # === EXTERNAL BENCHMARKS - run upstream suites and publish honest scores ===
   external-benchmarks:
@@ -201,9 +208,12 @@ jobs:
           BENCHMARK_SLICE: ${{ inputs.slice || '20' }}
           SWE_BENCH_SLICE: ${{ inputs.swebench_slice || '23' }}
           BENCHMARK_SUITE: ${{ inputs.suite || 'all' }}
+          MBPP_TRACE: ${{ inputs.mbpp_trace }}
         run: |
           set -euo pipefail
           mkdir -p ci-logs
+          source_cache_root=$(mktemp -d "${RUNNER_TEMP}/external-benchmark-sources.XXXXXX")
+          trap 'rm -rf -- "$source_cache_root"' EXIT
           # Issue #1569: one failing suite must not hide the others. Under
           # `set -e` the first failure ended the loop: every weekly run from
           # 2026-10-26 to 2026-11-02 stopped after humaneval (12/20), so the
@@ -216,7 +226,19 @@ jobs:
               failed="${failed} $1"
               return
             fi
-            ./rust/target/release/formal-ai benchmark run \
+            # Give each suite its own bounded live-source cache. One suite's
+            # source traffic should not exhaust the next suite's cache budget.
+            local source_cache
+            if ! source_cache=$(mktemp -d "${source_cache_root}/suite.XXXXXX"); then
+              echo "::error title=External benchmark $1 failed::Unable to create the suite source cache"
+              failed="${failed} $1"
+              return
+            fi
+            local -a benchmark=(./rust/target/release/formal-ai benchmark run)
+            if [[ "$1" == 'mbpp' && "${MBPP_TRACE:-false}" == 'true' ]]; then
+              benchmark=(env FORMAL_AI_TRACE_REQUESTS=1 FORMAL_AI_LOG_LEVEL=trace "${benchmark[@]}")
+            fi
+            FORMAL_AI_SOURCE_CACHE_DIR="$source_cache" "${benchmark[@]}" \
               --suite "$1" \
               --slice "$2" \
               --online \
@@ -227,6 +249,7 @@ jobs:
               echo "::error title=External benchmark $1 failed::formal-ai benchmark run --suite $1 exited non-zero; the remaining suites still ran"
               failed="${failed} $1"
             }
+            rm -rf -- "$source_cache"
           }
           status=0
           {
@@ -470,6 +493,7 @@ jobs:
           SUITE: ${{ inputs.suite }}
           OFFSET: ${{ matrix.window.offset }}
           WINDOW: ${{ matrix.window.slice }}
+          MBPP_TRACE: ${{ inputs.mbpp_trace }}
         run: |
           set -euo pipefail
           mkdir -p ci-logs
@@ -477,7 +501,11 @@ jobs:
             if [[ "${SUITE}" == 'swebench_lite' ]]; then
               bash scripts/install-swebench-parquet-reader.sh || exit 1
             fi
-            ./rust/target/release/formal-ai benchmark run \
+            benchmark=(./rust/target/release/formal-ai benchmark run)
+            if [[ "${SUITE}" == 'mbpp' && "${MBPP_TRACE:-false}" == 'true' ]]; then
+              benchmark=(env FORMAL_AI_TRACE_REQUESTS=1 FORMAL_AI_LOG_LEVEL=trace "${benchmark[@]}")
+            fi
+            "${benchmark[@]}" \
               --suite "${SUITE}" \
               --offset "${OFFSET}" \
               --slice "${WINDOW}" \

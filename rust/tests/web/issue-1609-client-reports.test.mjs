@@ -193,6 +193,21 @@ function writeFixture(file, ...records) {
   writeFileSync(file, records.map(record => JSON.stringify(record)).join('\n') + '\n');
 }
 
+test('OpenCode report evidence survives the release client deadline', () => {
+  const root = new URL('../../../', import.meta.url);
+  const verifier = readFileSync(new URL('experiments/agent_cli_e2e/run_issue_819_report_tui.sh', root), 'utf8');
+  const capture = readFileSync(new URL('experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs', root), 'utf8');
+  const release = readFileSync(new URL('experiments/issue_1609_client_reports/verify-release.sh', root), 'utf8');
+  assert.match(verifier, /trap cleanup EXIT/);
+  assert.match(verifier, /trap 'exit 143' TERM/);
+  assert.match(verifier, /cleanup\(\) \{\n  preserve_artifacts/);
+  assert.match(verifier, /XDG_DATA_HOME="\$WORKDIR\/xdg-data"/);
+  assert.match(verifier, /FORMAL_AI_OPENCODE_TEST_DEBUG:-0/);
+  assert.match(capture, /FORMAL_AI_OPENCODE_TEST_DEBUG === '1' \? \['--log-level', 'DEBUG'\] : \[\]/);
+  const [, captureMillis, wrapperSeconds] = release.match(/ISSUE819_TUI_TIMEOUT_MILLISECONDS=(\d+) \\\n\s+"\$budget" (\d+) "opencode issue report"/u);
+  assert.ok(Number(captureMillis) < Number(wrapperSeconds) * 1000);
+});
+
 test('release report authentication replays main run 47064598212 without publishing', t => {
   const directory = temporaryHome(t);
   const issueBody = path.join(directory, 'issue.md');

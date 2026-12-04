@@ -281,6 +281,8 @@ pub const ROLE_FILE_WRITE_TARGET_CUE: &str = "file_write_target_cue";
 /// taking the span before the file as the payload, which keeps
 /// "make sense of the file X" out of the write path.
 pub const ROLE_FILE_WRITE_DESTINATION_CUE: &str = "file_write_destination_cue";
+/// A phrase adjacent to an explicitly named input path in a writing request.
+pub const ROLE_FILE_WRITE_INPUT_PATH_CUE: &str = "file-write-input-path-cue";
 /// Semantic role: a marker phrase that separates a harness preamble from the
 /// objective the caller actually stated (issue #904).
 ///

@@ -7,6 +7,7 @@ import path from 'node:path';
 import {pipeline} from 'node:stream/promises';
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
+import {copyDesktopVendorResources} from '../../../vscode/scripts/vendor-desktop.mjs';
 
 const desktop = fileURLToPath(new URL('../../../desktop/', import.meta.url));
 const require = createRequire(path.join(desktop, 'package.json'));
@@ -29,6 +30,22 @@ test('captured nested source and build outputs fail before installer creation', 
 test('browser, native engine and real runtime dependencies remain allowed', () => {
   assert.doesNotThrow(() => assertPackagePaths(retained));
   assert.doesNotThrow(() => assertPackagePaths(['node_modules/formal-ai-web-bundle-tools/index.js']));
+});
+
+test('the packaged tool router loads with its confinement policy', async t => {
+  const destination = await fs.mkdtemp(path.join(tmpdir(), 'formal-ai-vscode-vendor-'));
+  t.after(() => fs.rm(destination, {recursive: true, force: true}));
+  const source = path.join(desktop, 'lib');
+  copyDesktopVendorResources(source, destination);
+
+  const {createToolRouter} = require(path.join(destination, 'tool-router.cjs'));
+  assert.equal(typeof createToolRouter, 'function');
+  const {loadSpec} = require(path.join(destination, 'confinement.cjs'));
+  assert.ok(loadSpec().read_root, 'the packaged router must load its adjacent policy');
+  assert.deepEqual(
+    readFileSync(path.join(destination, 'tool-router-confinement.lino')),
+    readFileSync(path.join(source, 'tool-router-confinement.lino')),
+  );
 });
 
 test('content audit is configured before installers and locates both resource layouts', () => {

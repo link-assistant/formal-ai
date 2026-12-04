@@ -8,11 +8,16 @@ const required = (name) => {
 
 const question = 'What would you like to report? Select one or more.';
 const issueUrl = required('ISSUE819_REPORT_URL');
+const debugArgs = process.env.FORMAL_AI_OPENCODE_TEST_DEBUG === '1' ? ['--log-level', 'DEBUG'] : [];
+const timeoutMilliseconds = Number(process.env.ISSUE819_TUI_TIMEOUT_MILLISECONDS ?? '120000');
+if (!Number.isSafeInteger(timeoutMilliseconds) || timeoutMilliseconds <= 0) {
+  throw new Error('ISSUE819_TUI_TIMEOUT_MILLISECONDS must be a positive integer');
+}
 const capture = await captureAgentTui({
   tool: 'opencode',
   workingDirectory: required('ISSUE819_TUI_CWD'),
   executable: required('ISSUE819_TUI_EXECUTABLE'),
-  extraArgs: ['.'],
+  extraArgs: ['.', ...debugArgs],
   model: 'formal-ai/formal-ai',
   prompt: 'Report',
   promptAfter: 'Ask anything...',
@@ -47,7 +52,7 @@ const capture = await captureAgentTui({
   ],
   stopMarker: issueUrl,
   stopMarkerGraceMilliseconds: 1_000,
-  timeoutMilliseconds: 120_000,
+  timeoutMilliseconds,
   artifactDirectory: required('ISSUE819_TUI_ARTIFACT_DIR'),
 });
 

@@ -113,6 +113,8 @@ roles
     kind predicate
   calendar_weekday_query
     kind meaning
+  capability-act-write-to-path
+    kind predicate
   capability_act_compose
     kind predicate
   capability_act_demonstrate
@@ -452,6 +454,8 @@ roles
   file-read-order-contract
     kind meaning
   file-read-set-modifier
+    kind predicate
+  file-write-input-path-cue
     kind predicate
   file_analysis_gap_marker
     kind meaning

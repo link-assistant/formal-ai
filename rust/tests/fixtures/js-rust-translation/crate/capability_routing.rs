@@ -1,4 +1,4 @@
-// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=ef5ce11f38c95a3f21be5ff100c69daeb9dc9324251e800b4a5daca28c707599 bytes=24024
+// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=30e5c012ce5512a1dbe8a07539d432adf6581de62c6facd1894f43ec4662efa8 bytes=26109
 // formal-ai:projection translated blocks verbatim; carried items keep their marker and refused construct (scripts/translate-js-rust.mjs)
 // formal-ai:workarounds import-pruning items=0 carried=8
 
@@ -187,8 +187,8 @@ pub const ROUTING_FILE: &str = "data/seed/capability-routing.lino";
 // formal-ai:blockers call of an imported function | null
 
 // meta-language:carried JavaScript export_statement (unsupported)
-// formal-ai:refusal arrow function
-// formal-ai:blockers ACTS_IN_PRECEDENCE.map | arrow callback of .filter() | arrow callback of .map() | arrow callback of .sort() | call of a sibling function | call of an imported function | method call .filter() | method call .map() | method call .push() | method call .sort()
+// formal-ai:refusal function value …
+// formal-ai:blockers ACTS_IN_PRECEDENCE.map | arrow callback of .filter() | arrow callback of .map() | arrow callback of .sort() | call of a sibling function | call of an imported function | method call .filter() | method call .map() | method call .push() | method call .sort() | object without a $ tag | sibling value
 
 // meta-language:carried JavaScript export_statement (unsupported)
 // formal-ai:refusal nullish coalescing
@@ -269,6 +269,10 @@ pub const DEFAULT_OUTCOME: &str = "ask";
 // meta-language:carried JavaScript export_statement (unsupported)
 // formal-ai:refusal method call .filter()
 // formal-ai:blockers arrow callback of .filter() | call of a sibling function | call of an imported function | method call .filter()
+
+// meta-language:carried JavaScript function_declaration (unsupported)
+// formal-ai:refusal method call .flatMap()
+// formal-ai:blockers arrow callback of .flatMap() | arrow callback of .map() | arrow callback of .some() | call of a sibling function | call of an imported function | method call .flatMap() | method call .join() | method call .map() | method call .replace() | method call .slice() | method call .some() | nullish coalescing | object without a $ tag | regular expression
 
 // meta-language:carried JavaScript export_statement (unsupported)
 // formal-ai:refusal arrow function
