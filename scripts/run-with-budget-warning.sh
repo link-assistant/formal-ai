@@ -67,7 +67,10 @@ cache_baseline=""
 # before launching the command, and retain the checker’s job-wide fallback if
 # the starting counters are unavailable.
 if [ -n "$sccache" ] && [ -x "$cache_checker" ]; then
-  cache_baseline="$("$sccache" --show-stats --stats-format=json 2> /dev/null)" || cache_baseline=""
+  stats_timeout="$(command -v timeout || command -v gtimeout || true)"
+  if [ -n "$stats_timeout" ]; then
+    cache_baseline="$("$stats_timeout" --kill-after=1 5 "$sccache" --show-stats --stats-format=json 2> /dev/null)" || cache_baseline=""
+  fi
 fi
 
 started=$SECONDS
@@ -194,6 +197,7 @@ wait "$command_pid"
 status=$?
 set -e
 trap - INT TERM
+elapsed=$((SECONDS - started))
 
 # Keep the cache warning independent of the command's exit status (#1081 D9).
 if [ -n "$sccache" ] && [ -x "$cache_checker" ]; then
@@ -201,7 +205,6 @@ if [ -n "$sccache" ] && [ -x "$cache_checker" ]; then
     SCCACHE_HEALTH_BASELINE="$cache_baseline" "$cache_checker" || true
 fi
 
-elapsed=$((SECONDS - started))
 if [ "$terminated" = true ]; then
   printf '\n%s was terminated after %ss, its full %ss execution budget.\n' \
     "$label" "$elapsed" "$budget_seconds"
