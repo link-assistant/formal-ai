@@ -135,9 +135,6 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund --prefix scripts/documentation-policy-dependencies
-      - run: |
-          mkdir -p node_modules
-          ln -s ../scripts/documentation-policy-dependencies/node_modules/yaml node_modules/yaml
       - run: node scripts/check-workflow-concurrency.mjs
       - run: node --test --test-concurrency=1 experiments/issue-1580/workflow-concurrency.test.mjs
       - run: node scripts/check-sparse-checkout-rust-modules.mjs
