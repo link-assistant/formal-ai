@@ -94,6 +94,48 @@ echo "suite=$suite"
   assert.ok(readdirSync(directory).every(name => !name.startsWith('external-benchmark-sources.')));
 });
 
+test('both upstream runners can retain an opt-in MBPP trace when the benchmark fails', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'external-mbpp-trace-'));
+  t.after(() => rmSync(directory, {recursive: true, force: true}));
+  const executable = join(directory, 'rust/target/release/formal-ai');
+  mkdirSync(dirname(executable), {recursive: true});
+  writeFileSync(executable, `#!/usr/bin/env bash
+test "$1 $2 $3" = 'benchmark run --suite' || exit 99
+echo "suite=$4"
+printf 'solver trace=%s level=%s\\n' "$FORMAL_AI_TRACE_REQUESTS" "$FORMAL_AI_LOG_LEVEL" >&2
+exit "$BENCHMARK_STATUS"
+`, {mode: 0o755});
+  const dispatch = workflow.on.workflow_dispatch.inputs.mbpp_trace;
+  for (const [id, name, uploadName, file, pattern = file] of [
+    ['external-benchmarks', 'Run the bounded upstream slice', 'Upload run log', 'external-benchmarks.log'],
+    ['upstream-shard', 'Run the window', 'Upload shard log', 'shard-4.log', 'shard-*.log'],
+  ]) {
+    const {steps} = jobs[id];
+    const step = steps.find(step => step.name === name);
+    for (const [suite, enable, status, expected] of [
+      ['mbpp', dispatch?.default, 0, 'solver trace= level='],
+      ['mbpp', undefined, 0, 'solver trace= level='],
+      ['mbpp', true, 1, 'solver trace=1 level=trace'],
+      ['humaneval', true, 0, 'solver trace= level='],
+    ]) {
+      const result = spawnSync('bash', ['-c', step.run], {cwd: directory, encoding: 'utf8', env: {
+        ...process.env, RUNNER_TEMP: directory, GITHUB_STEP_SUMMARY: join(directory, 'summary'),
+        BENCHMARK_SUITE: suite, BENCHMARK_SLICE: '1', SUITE: suite, OFFSET: '4', WINDOW: '1',
+        MBPP_TRACE: step.env.MBPP_TRACE === '${{ inputs.mbpp_trace }}' ? String(enable ?? '') : '',
+        FORMAL_AI_TRACE_REQUESTS: '', FORMAL_AI_LOG_LEVEL: '', BENCHMARK_STATUS: String(status),
+      }});
+      assert.equal(result.status, status, `${id}/${suite}: ${result.stderr}`);
+      const transcript = readFileSync(join(directory, 'ci-logs', file), 'utf8');
+      assert.ok(transcript.split('\n').includes(expected), `${id}/${suite}: ${transcript}`);
+    }
+    const upload = steps.find(step => step.name === uploadName);
+    assert.equal(upload.if, 'always()');
+    assert.ok(upload.with.path.split('\n').includes(`ci-logs/${pattern}`), id);
+  }
+  assert.equal(dispatch.type, 'boolean');
+  assert.equal(dispatch.default, false);
+});
+
 test('SWE-bench repository evidence is opt-in and stays separate from the shard totals', () => {
   assert.equal(workflow.on.workflow_dispatch.inputs.repository_trace.default, false);
   for (const [id, acceptsAll] of [['external-benchmarks', true], ['upstream-shard', false]]) {

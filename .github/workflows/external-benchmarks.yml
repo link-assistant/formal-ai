@@ -57,6 +57,11 @@ on:
         required: false
         type: boolean
         default: false
+      mbpp_trace:
+        description: 'Include solver diagnostics for MBPP in the uploaded benchmark log'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -201,6 +206,7 @@ jobs:
           BENCHMARK_SLICE: ${{ inputs.slice || '20' }}
           SWE_BENCH_SLICE: ${{ inputs.swebench_slice || '23' }}
           BENCHMARK_SUITE: ${{ inputs.suite || 'all' }}
+          MBPP_TRACE: ${{ inputs.mbpp_trace }}
         run: |
           set -euo pipefail
           mkdir -p ci-logs
@@ -226,7 +232,11 @@ jobs:
               failed="${failed} $1"
               return
             fi
-            FORMAL_AI_SOURCE_CACHE_DIR="$source_cache" ./rust/target/release/formal-ai benchmark run \
+            local -a benchmark=(./rust/target/release/formal-ai benchmark run)
+            if [[ "$1" == 'mbpp' && "${MBPP_TRACE:-false}" == 'true' ]]; then
+              benchmark=(env FORMAL_AI_TRACE_REQUESTS=1 FORMAL_AI_LOG_LEVEL=trace "${benchmark[@]}")
+            fi
+            FORMAL_AI_SOURCE_CACHE_DIR="$source_cache" "${benchmark[@]}" \
               --suite "$1" \
               --slice "$2" \
               --online \
@@ -481,6 +491,7 @@ jobs:
           SUITE: ${{ inputs.suite }}
           OFFSET: ${{ matrix.window.offset }}
           WINDOW: ${{ matrix.window.slice }}
+          MBPP_TRACE: ${{ inputs.mbpp_trace }}
         run: |
           set -euo pipefail
           mkdir -p ci-logs
@@ -488,7 +499,11 @@ jobs:
             if [[ "${SUITE}" == 'swebench_lite' ]]; then
               bash scripts/install-swebench-parquet-reader.sh || exit 1
             fi
-            ./rust/target/release/formal-ai benchmark run \
+            benchmark=(./rust/target/release/formal-ai benchmark run)
+            if [[ "${SUITE}" == 'mbpp' && "${MBPP_TRACE:-false}" == 'true' ]]; then
+              benchmark=(env FORMAL_AI_TRACE_REQUESTS=1 FORMAL_AI_LOG_LEVEL=trace "${benchmark[@]}")
+            fi
+            "${benchmark[@]}" \
               --suite "${SUITE}" \
               --offset "${OFFSET}" \
               --slice "${WINDOW}" \

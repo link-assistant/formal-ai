@@ -67,7 +67,9 @@ The project reserves production builds, the real CLI matrix, package publication
 
 The compact inventory keeps intentional skips and incomplete runs separate from passing executions. The raw workspace retains source and runtime identity evidence from the Formal AI attempts. Those attempts produced zero independently accepted implementation leaves for the planned repairs. Codex authored the changes in this branch.
 
-The hosted benchmark artifact records 44 cache-write warnings during MBPP/5, which returned no Python code. A fresh replay of that case with `FORMAL_AI_TRACE_REQUESTS=1 FORMAL_AI_LOG_LEVEL=trace` passed with the archived release and captured the synthesis catalog, 34 candidate programs and Python verification. The existing opt-in trace can capture those stages on the next failing run. [Hosted benchmark artifact](https://github.com/link-assistant/formal-ai/actions/runs/46452184026/artifacts/15398754076)
+The hosted benchmark artifact records 44 cache-write warnings during MBPP/5, which returned no Python code. A fresh replay of that case with `FORMAL_AI_TRACE_REQUESTS=1 FORMAL_AI_LOG_LEVEL=trace` passed with the archived release and captured the synthesis catalog, 34 candidate programs and Python verification. The benchmark workflow now exposes those diagnostics through its `mbpp_trace` dispatch input. It defaults to off, applies only to MBPP, and the uploaded whole-suite or shard log retains the trace even when the benchmark exits nonzero. This is available on main for the next measurement. [Hosted benchmark artifact](https://github.com/link-assistant/formal-ai/actions/runs/46452184026/artifacts/15398754076)
+
+Run the diagnostic dispatch on main with `suite=mbpp`, `mbpp_trace=true` and `commit=false`. Use `shard_size` to split the selected slice into independent logs. The focused workflow test executes both runners with the input off and on, including a simulated solver failure, and confirms that other suites stay at their default log level. [External Benchmarks workflow](https://github.com/link-assistant/formal-ai/actions/workflows/external-benchmarks.yml)
 
 ## Replay the VSIX web assets
 
