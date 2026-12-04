@@ -140,12 +140,18 @@ function entityText(text, entity) {
 }
 
 /** `strip_mention_entity` (issue #1677): drop a leading `@bot` mention. */
-function stripMentionEntity(text, entities) {
+function stripMentionEntity(text, entities, username) {
   const entity = entities.find((candidate) => candidate.type === 'mention' && candidate.offset === 0);
   if (!entity) return text;
   const mention = entityText(text, entity);
-  if (!text.startsWith(mention)) return text.trim();
+  if (!/^@[A-Za-z0-9_]+$/u.test(mention) || (username !== null && mention.slice(1).toLowerCase() !== username)) return text;
   return text.slice(mention.length).replace(/^[,:]+/, '').trim();
+}
+
+function messageTextAndEntities(message) {
+  return message.text !== null
+    ? [message.text, message.entities]
+    : [message.caption, message.caption_entities];
 }
 
 /**
@@ -153,13 +159,10 @@ function stripMentionEntity(text, entities) {
  * or a bot command; `FORMAL_AI_TELEGRAM_BOT_USERNAME` narrows mentions and
  * `/cmd@name` to this bot. The chat-title heuristic is gone.
  */
-function messageAddressesBot(message) {
+function messageAddressesBot(message, username) {
   if (message.chat.type === null || !PUBLIC_CHATS.includes(message.chat.type)) return true;
-  const configured = (process.env.FORMAL_AI_TELEGRAM_BOT_USERNAME ?? '').trim().replace(/^@+/, '');
-  const username = configured ? configured.toLowerCase() : null;
-  const [text, entities] = message.text !== null
-    ? [message.text, message.entities]
-    : [message.caption ?? '', message.caption_entities];
+  const [source, entities] = messageTextAndEntities(message);
+  const text = source ?? '';
   for (const entity of entities) {
     if (entity.type === 'mention') {
       const name = entityText(text, entity).replace(/^@+/, '').toLowerCase();
@@ -559,10 +562,9 @@ function isVersionCommand(text) {
 // ---------------------------------------------------------------- reply
 
 /** `compose_telegram_reply(...).reply`. */
-async function composeTelegramReply(ctx, message) {
-  const rawText = message.text !== null
-    ? stripMentionEntity(message.text, message.entities)
-    : message.caption;
+async function composeTelegramReply(ctx, message, username) {
+  const [source, entities] = messageTextAndEntities(message);
+  const rawText = source === null ? null : stripMentionEntity(source, entities, username);
   const prompt = composePromptWithAttachments(rawText, messageAttachments(message));
   let replyText = serverMessage('telegram_text_only');
   let traceId = null;
@@ -608,10 +610,9 @@ async function composeTelegramReply(ctx, message) {
 async function telegramWebhookReply(ctx, body) {
   const message = parseUpdate(body);
   if (message === null) return null;
-  if (message.chat.type !== null && PUBLIC_CHATS.includes(message.chat.type) && !messageAddressesBot(message)) {
-    return null;
-  }
-  return composeTelegramReply(ctx, message);
+  const username = (process.env.FORMAL_AI_TELEGRAM_BOT_USERNAME ?? '').trim().replace(/^@+/, '').toLowerCase() || null;
+  if (!messageAddressesBot(message, username)) return null;
+  return composeTelegramReply(ctx, message, username);
 }
 
 /** `POST /telegram/webhook`. */

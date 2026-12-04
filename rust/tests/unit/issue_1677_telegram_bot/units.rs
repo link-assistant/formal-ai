@@ -207,6 +207,40 @@ fn the_plan_refuses_unlisted_images_and_disabled_execution() {
 }
 
 #[test]
+fn start_enforces_the_same_limits_as_docker_without_extra_mounts() {
+    let dir = TempDir::new("start-plan");
+    let mut settings = BotSettings::defaults(dir.0.join("state"));
+    settings.sandbox_runner = SandboxRunner::Start;
+    let conversation = Conversation::open(&settings.state_dir, 42).unwrap();
+    let job = SandboxJob::Command(String::from("printf '%s' hello"));
+    let invocation = plan(&settings, &conversation, &job, 7).unwrap();
+    let args = invocation.arguments.join(" ");
+    assert_eq!(invocation.program, "$");
+    assert!(args.contains("--isolated docker --attached --shell bash"));
+    assert!(args.contains("--auto-remove-docker-container"));
+    assert!(args.contains(&format!("--session {}", invocation.container_name)));
+    assert_eq!(args.matches("--volume").count(), 1, "{args}");
+    assert!(!args.contains("--mount"));
+    assert!(args.contains(&format!(
+        "--volume {}:/workspace",
+        conversation.workspace.display()
+    )));
+    for argument in [
+        "--network none",
+        "--cap-drop ALL",
+        "--security-opt no-new-privileges",
+        "--init",
+        "--memory 512m",
+        "--memory-swap 512m",
+        "--cpus 1",
+        "--pids-limit 256",
+    ] {
+        assert!(args.contains(argument), "missing {argument} in {args}");
+    }
+    assert!(args.ends_with("-- bash -l -c cd /workspace && printf '%s' hello"));
+}
+
+#[test]
 fn run_arguments_parse_into_jobs() {
     assert_eq!(job_from_run_arguments("").unwrap(), None);
     assert_eq!(

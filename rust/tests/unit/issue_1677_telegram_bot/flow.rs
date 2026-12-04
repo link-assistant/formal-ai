@@ -32,6 +32,29 @@ fn public_chat_answers_a_mention() {
 }
 
 #[test]
+fn webhook_strips_the_leading_bot_mention_from_a_document_caption() {
+    let name = std::env::var("FORMAL_AI_TELEGRAM_BOT_USERNAME").ok();
+    let name = name
+        .as_deref()
+        .map(|value| value.trim().trim_start_matches('@'))
+        .filter(|value| !value.is_empty())
+        .unwrap_or("formal_ai_bot");
+    let update = json!({
+        "message": {
+            "message_id": 1,
+            "chat": {"id": GROUP, "type": "supergroup"},
+            "caption": format!("@{name}:/version"),
+            "caption_entities": [{"type": "mention", "offset": 0, "length": name.len() + 1}],
+            "document": {"file_name": "notes.txt", "mime_type": "text/plain"}
+        }
+    });
+    let reply = formal_ai::telegram::handle_telegram_webhook(&update.to_string())
+        .expect("valid Telegram update")
+        .expect("addressed caption");
+    assert_eq!(reply.text, concat!("formal-ai ", env!("CARGO_PKG_VERSION")));
+}
+
+#[test]
 fn public_chat_ignores_a_mention_of_another_bot() {
     let dir = TempDir::new("gate-other-mention");
     let mut bot = bot(&dir);

@@ -246,6 +246,14 @@ const group = (text, entities = [], extra = {}) => ({ body: JSON.stringify({ upd
   from: { id: 5, is_bot: false }, text, entities, ...extra } }) });
 const mention = (name) => [{ type: 'mention', offset: 0, length: name.length + 1 }];
 const silent = (response) => response.statusCode === 200 && String(response.body) === '';
+const captionContext = {
+  ephemeral: true,
+  worker: {
+    boot: async () => ({}),
+    run: async () => 'en',
+    solve: async (prompt) => ({ content: prompt }),
+  },
+};
 
 test('unaddressed group messages stay silent even when the title matches', { timeout: 30_000 }, async () => {
   assert.ok(silent(await handleTelegramWebhook({}, group('formal-ai what is 2 + 2?'))));
@@ -262,6 +270,17 @@ test('a leading mention addresses the bot and is stripped before solving', { tim
   assert.match(reply.text, /^formal-ai \d/);
 });
 
+test('a leading bot mention is stripped from a document caption', { timeout: 30_000 }, async () => {
+  const botName = process.env.FORMAL_AI_TELEGRAM_BOT_USERNAME?.trim().replace(/^@+/u, '') || 'formal_ai_bot';
+  const response = await handleTelegramWebhook(captionContext, group(null, [], {
+    caption: `@${botName}:/version`,
+    caption_entities: mention(botName),
+    document: { file_name: 'notes.txt', mime_type: 'text/plain' },
+  }));
+  assert.equal(response.statusCode, 200);
+  assert.match(JSON.parse(String(response.body)).text, /^formal-ai \d+\.\d+\.\d+$/u);
+});
+
 test('FORMAL_AI_TELEGRAM_BOT_USERNAME narrows mentions and commands to this bot', { timeout: 30_000 }, async () => {
   const previous = process.env.FORMAL_AI_TELEGRAM_BOT_USERNAME;
   process.env.FORMAL_AI_TELEGRAM_BOT_USERNAME = 'formal_ai_bot';
@@ -271,6 +290,15 @@ test('FORMAL_AI_TELEGRAM_BOT_USERNAME narrows mentions and commands to this bot'
     assert.ok(silent(await handleTelegramWebhook({}, other)));
     const own = group('/version@formal_ai_bot', [{ type: 'bot_command', offset: 0, length: 22 }]);
     assert.match(JSON.parse(String((await handleTelegramWebhook({}, own)).body)).text, /^formal-ai /);
+    const caption = {
+      caption: '@other_bot, also @formal_ai_bot please review this',
+      caption_entities: [
+        ...mention('other_bot'),
+        { type: 'mention', offset: 17, length: 14 },
+      ],
+    };
+    const response = await handleTelegramWebhook(captionContext, group(null, [], caption));
+    assert.equal(JSON.parse(String(response.body)).text, caption.caption);
   } finally {
     if (previous === undefined) delete process.env.FORMAL_AI_TELEGRAM_BOT_USERNAME;
     else process.env.FORMAL_AI_TELEGRAM_BOT_USERNAME = previous;

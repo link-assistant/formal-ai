@@ -193,6 +193,17 @@ function writeFixture(file, ...records) {
   writeFileSync(file, records.map(record => JSON.stringify(record)).join('\n') + '\n');
 }
 
+test('release report authentication replays main run 47064598212 without publishing', t => {
+  const directory = temporaryHome(t);
+  const issueBody = path.join(directory, 'issue.md');
+  const env = { ...process.env, FORMAL_AI_TEST_ISSUE_BODY: issueBody };
+  const auth = spawnSync('bash', [RELEASE_GH, 'auth', 'token', '--hostname', 'github.com'], { encoding: 'utf8', env });
+  assert.equal(auth.status, 0, auth.stderr || 'the report CLI requires a signed-in GitHub CLI');
+  assert.ok(auth.stdout.trim());
+  assert.ok(!existsSync(issueBody));
+  assert.ok(!existsSync(path.join(directory, 'issue-gists')));
+});
+
 test('release report replay from main run 44968089085 checks the attachment beyond a trimmed preview', t => {
   const directory = temporaryHome(t);
   const preview = path.join(directory, 'preview.md');

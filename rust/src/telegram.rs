@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use crate::attachment_context::{Attachment, compose_prompt_with_attachments};
 use crate::engine::{ThinkingStep, naturalize_thinking_step_in, thinking_answer_language};
 use crate::solver::{ExecutionSurface, SolverConfig, UniversalSolver};
+use crate::telegram_bot::access::{BotIdentity, ChatKind, GateInput, MessageEntity, addressed};
 
 const TEXT_ONLY_MESSAGE: &str = "I can only process Telegram text messages in this implementation. Send a text prompt or a message caption.";
 const DEFAULT_API_BASE: &str = "https://api.telegram.org";
@@ -147,9 +148,9 @@ struct TelegramMessage {
     #[serde(default)]
     caption: Option<String>,
     #[serde(default)]
-    entities: Vec<crate::telegram_bot::access::MessageEntity>,
+    entities: Vec<MessageEntity>,
     #[serde(default)]
-    caption_entities: Vec<crate::telegram_bot::access::MessageEntity>,
+    caption_entities: Vec<MessageEntity>,
     #[serde(default)]
     reply_to_message: Option<Box<Self>>,
     #[serde(default)]
@@ -265,28 +266,15 @@ struct TelegramUser {
 /// bot command addresses the bot; the old chat-title heuristic is gone. When
 /// `FORMAL_AI_TELEGRAM_BOT_USERNAME` is set, mentions and `/cmd@name` must
 /// name this bot.
-fn message_addresses_bot(message: &TelegramMessage) -> bool {
-    use crate::telegram_bot::access::{BotIdentity, ChatKind, GateInput, addressed};
+fn message_addresses_bot(message: &TelegramMessage, username: Option<&str>) -> bool {
     let bot = BotIdentity {
-        id: None,
-        username: std::env::var("FORMAL_AI_TELEGRAM_BOT_USERNAME")
-            .ok()
-            .map(|name| name.trim().trim_start_matches('@').to_owned())
-            .filter(|name| !name.is_empty()),
-        supports_guest_queries: false,
+        username: username.map(str::to_owned),
+        ..BotIdentity::default()
     };
-    let (text, entities) = message.text.as_deref().map_or_else(
-        || {
-            (
-                message.caption.as_deref().unwrap_or_default(),
-                &message.caption_entities,
-            )
-        },
-        |text| (text, &message.entities),
-    );
+    let (text, entities) = message.text_and_entities();
     let input = GateInput {
         chat: ChatKind::parse(message.chat.kind.as_deref()),
-        text,
+        text: text.unwrap_or_default(),
         entities,
         reply_to: message.reply_to_message.as_ref().map(|reply| {
             let from = reply.from.as_ref();
@@ -308,33 +296,53 @@ pub fn handle_telegram_webhook(
         return Ok(None);
     };
 
-    if !message_addresses_bot(&message) {
-        return Ok(None);
-    }
+    let username = configured_bot_username();
+    Ok(message_addresses_bot(&message, username.as_deref())
+        .then(|| compose_telegram_reply(&message, username.as_deref()).reply))
+}
 
-    Ok(Some(reply_for_message(&message)))
+fn configured_bot_username() -> Option<String> {
+    std::env::var("FORMAL_AI_TELEGRAM_BOT_USERNAME")
+        .ok()
+        .map(|name| name.trim().trim_start_matches('@').to_owned())
+        .filter(|name| !name.is_empty())
+}
+
+impl TelegramMessage {
+    fn text_and_entities(&self) -> (Option<&str>, &[MessageEntity]) {
+        match self.text.as_deref() {
+            Some(text) => (Some(text), &self.entities),
+            None => (self.caption.as_deref(), &self.caption_entities),
+        }
+    }
 }
 
 /// Drop a leading `@bot` mention (issue #1677) so the solver sees the question.
-fn strip_mention_entity(
-    text: &str,
-    entities: &[crate::telegram_bot::access::MessageEntity],
-) -> String {
+fn strip_mention_entity<'a>(
+    text: &'a str,
+    entities: &[MessageEntity],
+    username: Option<&str>,
+) -> &'a str {
     let Some(entity) = entities
         .iter()
         .find(|entity| entity.kind == "mention" && entity.offset == 0)
     else {
-        return text.to_owned();
+        return text;
     };
     let mention = crate::telegram_bot::access::entity_text(text, entity);
+    let Some(name) = mention.strip_prefix('@') else {
+        return text;
+    };
+    if name.is_empty()
+        || !name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+        || username.is_some_and(|own| !own.eq_ignore_ascii_case(name))
+    {
+        return text;
+    }
     text.strip_prefix(mention.as_str())
-        .map_or(text, |rest| rest.trim_start_matches([',', ':']))
-        .trim()
-        .to_owned()
-}
-
-fn reply_for_message(message: &TelegramMessage) -> TelegramWebhookReply {
-    compose_telegram_reply(message).reply
+        .map_or(text, |rest| rest.trim_start_matches([',', ':']).trim())
 }
 
 /// Final reply text plus the thinking steps that produced it (issue #488).
@@ -351,12 +359,12 @@ struct TelegramReplyBundle {
     continuation_parts: Vec<String>,
 }
 
-fn compose_telegram_reply(message: &TelegramMessage) -> TelegramReplyBundle {
-    let stripped = message
-        .text
-        .as_deref()
-        .map(|text| strip_mention_entity(text, &message.entities));
-    let raw_text = stripped.as_deref().or(message.caption.as_deref());
+fn compose_telegram_reply(
+    message: &TelegramMessage,
+    username: Option<&str>,
+) -> TelegramReplyBundle {
+    let (text, entities) = message.text_and_entities();
+    let raw_text = text.map(|text| strip_mention_entity(text, entities, username));
     // Fold any attached document/photo/media into the same `Attached files:`
     // context every other surface builds, so an attachment-only message (or a
     // caption plus a file) reaches the solver as a grounded prompt (issue #535).
@@ -871,7 +879,8 @@ pub fn parse_get_updates_response(body: &str) -> Result<ParsedUpdatesBatch, Tele
 }
 
 fn reply_for_polling_message(message: &TelegramMessage) -> TelegramPollingReply {
-    let bundle = compose_telegram_reply(message);
+    let username = configured_bot_username();
+    let bundle = compose_telegram_reply(message, username.as_deref());
     let progressive_edits = build_progressive_thinking_edits(
         &bundle.thinking_steps,
         bundle.reply.text.clone(),

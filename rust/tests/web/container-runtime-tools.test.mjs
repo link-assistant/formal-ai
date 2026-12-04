@@ -49,7 +49,7 @@ function fixture(t){
 }
 test('shared source manifest pins tools and only compatible provider ranges',()=>{
  assert.deepEqual(manifest.dependencies,{'@anthropic-ai/claude-code':'2.1.252','@openai/codex':'0.147.0','@playwright/mcp':'0.0.83',
-  'start-command':'0.38.0','@link-assistant/agent':'0.26.15','agent-commander':'0.11.1'});
+  'start-command':'0.46.0','@link-assistant/agent':'0.26.15','agent-commander':'0.11.1'});
  assert.deepEqual(manifest.overrides,{'@ai-sdk/azure':'4.0.99','@ai-sdk/amazon-bedrock':'5.0.113'});
  assert.equal(manifest.private,true);
 });
