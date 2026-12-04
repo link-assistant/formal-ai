@@ -38,6 +38,11 @@ const FILE_LIMITS: &[FileLimit] = &[
         label: "Links Notation",
     },
 ];
+// A raw gist must retain its captured bytes. The hard limit still applies.
+const GIST_CAPTURE_LIMIT: FileLimit = FileLimit {
+    warn_lines: FILE_LIMITS[1].max_lines,
+    ..FILE_LIMITS[1]
+};
 const WORKER_JS_LIMIT: FileLimit = FileLimit {
     extension: "js",
     max_lines: 1_500,
@@ -165,6 +170,17 @@ fn file_limit(path: &Path) -> Option<&'static FileLimit> {
     }
 
     let ext = path.extension().and_then(|ext| ext.to_str())?;
+    if ext == "lino" {
+        let path_str = normalized_path(path);
+        let parts: Vec<_> = path_str.rsplit('/').take(6).collect();
+        if let [_, "gists", "raw", issue, "case-studies", "docs"] = parts.as_slice()
+            && issue.strip_prefix("issue-").is_some_and(|number| {
+                !number.is_empty() && number.bytes().all(|byte| byte.is_ascii_digit())
+            })
+        {
+            return Some(&GIST_CAPTURE_LIMIT);
+        }
+    }
 
     FILE_LIMITS
         .iter()
