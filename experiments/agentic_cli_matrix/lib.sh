@@ -315,7 +315,7 @@ matrix_start_stack() {
 # a whole leg silently measuring nothing.
 matrix_await_listener() {
   local role="$1" pid="$2" port="$3" log="$4"
-  curl -fsS --retry 40 --retry-delay 1 --retry-connrefused \
+  curl -fsS --max-time 5 --retry-max-time 40 --retry 40 --retry-delay 1 --retry-connrefused \
     "http://127.0.0.1:$port/health" > /dev/null 2>&1 \
     || matrix_fail "$role never answered on port $port"
   kill -0 "$pid" 2> /dev/null \
@@ -497,11 +497,15 @@ matrix_run_headless() {
   if declare -p MATRIX_TRAILING_ARGS > /dev/null 2>&1; then
     trailing=("${MATRIX_TRAILING_ARGS[@]}")
   fi
-  timeout "${CASE_TIMEOUT:-180}" "$BIN" with \
+  timeout --kill-after=10 "${CASE_TIMEOUT:-180}" "$BIN" with \
     --no-start-server --base-url "$BASE_URL" --non-interactive \
     "$client" "${extra[@]}" "$@" "$prompt" "${trailing[@]}" \
     > "$MATRIX_CLIENT_LOG" 2>&1 < /dev/null
   MATRIX_CLIENT_STATUS=$?
+  printf '%s\n' "$MATRIX_CLIENT_STATUS" > "$ARTIFACTS/$case_name/client-status"
+  case "$MATRIX_CLIENT_STATUS" in
+    124|137) matrix_fail "$case_name: $client did not exit within the headless case budget" ;;
+  esac
   return 0
 }
 
@@ -534,9 +538,10 @@ matrix_run_interactive() {
   # output stable enough to assert on.
   local command="stty rows 40 cols 120 2> /dev/null; $BIN with --no-start-server --base-url $BASE_URL --interactive $client ${MATRIX_CLIENT_ARGS:-}"
   matrix_keystrokes "$@" \
-    | timeout "${CASE_TIMEOUT:-180}" script -qfec "$command" /dev/null \
+    | timeout --kill-after=10 "${CASE_TIMEOUT:-180}" script -qfec "$command" /dev/null \
       > "$MATRIX_CLIENT_LOG" 2>&1
   MATRIX_CLIENT_STATUS=$?
+  printf '%s\n' "$MATRIX_CLIENT_STATUS" > "$ARTIFACTS/$case_name/client-status"
   return 0
 }
 

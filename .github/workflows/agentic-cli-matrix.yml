@@ -271,12 +271,15 @@ jobs:
           MATRIX_RECORD: '1'
           # Keep the installed clients.lock version during the controlled TUI run.
           OPENCODE_DISABLE_AUTOUPDATE: 'true'
+          MATRIX_DISPLAY: ${{ matrix.display }}
+          TEST_BUDGET_SECONDS: 900
         run: |
-          if [ "${{ matrix.display }}" = "true" ]; then
-            xvfb-run -a experiments/agentic_cli_matrix/run_leg.sh
-          else
-            experiments/agentic_cli_matrix/run_leg.sh
+          runner=(experiments/agentic_cli_matrix/run_leg.sh)
+          if [ "$MATRIX_DISPLAY" = "true" ]; then
+            runner=(xvfb-run -a "${runner[@]}")
           fi
+          scripts/run-with-budget-warning.sh \
+            "$TEST_BUDGET_SECONDS" "Agentic CLI matrix leg $CLIENT" "${runner[@]}"
 
       - name: Upload recorded transcripts
         # The proxy log is the evidence: it is what a reviewer reads to see the
@@ -291,7 +294,7 @@ jobs:
             experiments/agentic_cli_matrix/artifacts/${{ matrix.client }}
             experiments/agentic_cli_matrix/recorded/${{ matrix.client }}
           retention-days: 14
-          if-no-files-found: warn
+          if-no-files-found: error
 
   # The committed transcripts have to keep meaning something between full matrix
   # runs. This job needs no CLI, no display and no network — only `jq` — so it is

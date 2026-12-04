@@ -467,3 +467,30 @@ main-run 47064598212
       failed "Release clients could not publish an issue because their GitHub CLI fixture rejected the auth token probe"
       check rust/tests/web/issue-1609-client-reports.test.mjs
       marker "release report authentication replays main run 47064598212 without publishing"
+main-run 47291058760
+  javascript-twin
+    regression dind-smoke-fixture-disk-exhaustion
+      introduced-by "Main run at eadebe01b downloaded the full Python box for a Bash marker"
+      failed "Docker verification could not register an image layer because the runner ran out of disk"
+      check rust/tests/web/container-node-runtime.test.mjs
+      marker "DinD marker uses a pinned Alpine Bash image with the isolation controls enabled"
+    regression opencode-report-deadline-evidence
+      introduced-by "Observed during OpenCode report verification on eadebe01b"
+      failed "The PTY transcript omitted the issue URL, and the release verifier had no partial report artifacts on timeout"
+      check rust/tests/web/issue-1609-client-reports.test.mjs
+      marker "OpenCode report evidence survives the release client deadline"
+  focused-native
+    regression writing-cue-routing-and-cli-stderr
+      introduced-by "PR #1668 added generic writing cues to source composition, and the orchestration CLI adopted structured errors"
+      failed "Native shards and capture cases lost code synthesis, software planning, translated follow-ups and reporting, or asserted obsolete CLI diagnostics"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/main-only-regression-ledger.test.mjs
+      marker "main run 47291058760 replays routing and CLI contracts before merge"
+main-run 47291058148
+  workflow-policy
+    regression live-matrix-deadline-evidence
+      introduced-by "Observed on main eadebe01b in the OpenCode leg"
+      failed "The job reached its runner deadline and cancelled before uploading any OpenCode transcript"
+      workflow .github/workflows/agentic-cli-matrix.yml
+      check rust/tests/web/recorded-session-checkout.test.mjs
+      marker "live client legs keep time to upload partial evidence after a deadline"

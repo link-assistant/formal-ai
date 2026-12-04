@@ -323,7 +323,7 @@ case_relocated() {
     MATRIX_CLIENT_LOG="$ARTIFACTS/relocated/client-$variable.log"
     : > "$PROXY_LOG"
     env HOME="$clean" "$key_env=formal-ai" "$variable=$value" \
-      timeout "${CASE_TIMEOUT:-180}" "$command" "${args[@]}" "hi" \
+      timeout --kill-after=10 "${CASE_TIMEOUT:-180}" "$command" "${args[@]}" "hi" \
       > "$MATRIX_CLIENT_LOG" 2>&1 < /dev/null
     matrix_assert_proxy_ok "relocated ($variable)"
     [ ! -e "$clean/$config_path" ] \
@@ -398,7 +398,7 @@ case_launch() {
     done < <(matrix_client_values "$CLIENT" verification.launch_required_output)
     http_path="$(matrix_client_field "$CLIENT" verification.launch_http_path)"
     [ -z "$http_path" ] \
-      || [ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port$http_path")" = 200 ] \
+      || [ "$(curl -s --max-time 15 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port$http_path")" = 200 ] \
       || matrix_fail "launch: server surface did not answer 200 at $http_path"
     expected="$(matrix_client_values "$CLIENT" verification.launch_subcommands | sort | tr '\n' ' ')"
     if [ -n "$expected" ]; then
@@ -445,7 +445,8 @@ case_mcp() {
   local rpc="$ARTIFACTS/mcp/rpc.json"
   mkdir -p "$ARTIFACTS/mcp"
   mcp_call() {
-    curl -s -H 'Content-Type: application/json' -d "$1" "$BASE_URL/mcp" > "$rpc"
+    curl -sS --max-time 15 -H 'Content-Type: application/json' -d "$1" "$BASE_URL/mcp" > "$rpc" \
+      || matrix_fail "mcp: the local endpoint did not return a response"
   }
 
   mcp_call '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"matrix","version":"1"}}}'
@@ -502,11 +503,12 @@ FAILED=0
 # leg: a red `read-file` must not hide whether `interactive` also broke. The
 # stack is torn down here in the parent, where the pid file is readable.
 run_case() {
-  local name="$1"
+  local name="$1" started=$SECONDS
   shift
   matrix_note "case $name"
   ("$@") || FAILED=1
   matrix_stop_stack
+  matrix_note "case $name finished after $((SECONDS - started))s"
 }
 
 SHAPE="$(matrix_client_shape "$CLIENT")"

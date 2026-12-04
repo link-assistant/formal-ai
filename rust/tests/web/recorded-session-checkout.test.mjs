@@ -11,6 +11,18 @@ const harness = 'experiments/agentic_cli_matrix';
 const workflow = YAML.parse(fs.readFileSync(path.join(root, '.github/workflows/agentic-cli-matrix.yml'), 'utf8'));
 const failure = JSON.parse(fs.readFileSync(new URL('../fixtures/ci/recorded-replay-checkout-timeout.json', import.meta.url)));
 
+test('live client legs keep time to upload partial evidence after a deadline', () => {
+  const job = workflow.jobs.matrix;
+  const execution = job.steps.find(step => step.env?.TEST_BUDGET_SECONDS);
+  assert(Number(execution.env.TEST_BUDGET_SECONDS) <= (job['timeout-minutes'] - 5) * 60);
+  assert.match(execution.run, /scripts\/run-with-budget-warning\.sh/);
+  const upload = job.steps.find(step => step.with?.name?.startsWith('transcripts-'));
+  assert(job.steps.indexOf(upload) > job.steps.indexOf(execution));
+  assert.match(upload.if, /always\(\)/);
+  assert.match(upload.with.path, /agentic_cli_matrix\/artifacts/);
+  assert.match(upload.with.path, /agentic_cli_matrix\/recorded/);
+});
+
 test('recorded replay reserves execution time within its original job budget and checks out only its source closure', () => {
   const job = workflow.jobs.replay;
   assert.equal(job['timeout-minutes'] * 60, failure.jobBudgetSeconds);
