@@ -246,6 +246,29 @@ test('actual budget wrapper retains backend evidence without replacing command o
   }
 });
 
+test('a stuck compiler cache stats request cannot replace the step result', { timeout: 12000 }, t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sccache-stalled-stats-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const cacheBinary = path.join(directory, 'sccache');
+  const completed = path.join(directory, 'step-completed');
+  fs.writeFileSync(cacheBinary, `#!/bin/sh
+if [ -f "$STEP_COMPLETED" ]; then
+  exec sleep 10
+fi
+printf '%s\n' '{"cache_writes":0,"cache_write_errors":0}'
+`, { mode: 0o700 });
+  const observed = spawnSync('bash', [
+    'scripts/run-with-budget-warning.sh', '3', 'cache fixture',
+    'sh', '-c', 'touch "$STEP_COMPLETED"; exit 23',
+  ], {
+    cwd: root, encoding: 'utf8', timeout: 8300,
+    env: { ...process.env, SCCACHE_PATH: cacheBinary, RUSTC_WRAPPER: 'sccache', STEP_COMPLETED: completed },
+  });
+  assert.ifError(observed.error);
+  assert.equal(observed.status, 23, observed.stderr);
+  assert.match(observed.stdout, /cache fixture took/u);
+});
+
 test('reusable native checks receive the repository diagnostic switch with a quiet default', () => {
   const workflow=YAML.parse(fs.readFileSync(path.join(root,'.github/workflows/native-type-check.yml'),'utf8'));
   assert.equal(workflow.env.FORMAL_AI_CI_VERBOSE, "${{ vars.FORMAL_AI_CI_VERBOSE || 'false' }}");

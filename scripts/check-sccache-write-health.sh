@@ -111,6 +111,12 @@ read_stats() {
   local sccache="${SCCACHE_PATH:-}"
   [ -n "$sccache" ] || sccache="$(command -v sccache 2> /dev/null || true)"
   [ -n "$sccache" ] || return 0
+  local stats_timeout
+  stats_timeout="$(command -v timeout || command -v gtimeout || true)"
+  if [ -n "$stats_timeout" ]; then
+    "$stats_timeout" --kill-after=1 5 "$sccache" --show-stats --stats-format=json 2> /dev/null
+    return
+  fi
   # No `| head` anywhere near sccache: an early-closing reader makes it exit on
   # `Broken pipe (os error 32)`. The same trap is documented in
   # .github/actions/setup-sccache/action.yml.

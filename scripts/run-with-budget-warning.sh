@@ -63,12 +63,13 @@ compiler_cache_path() {
 sccache="$(compiler_cache_path)"
 cache_checker="${script_dir}/check-sccache-write-health.sh"
 cache_baseline=""
+stats_timeout=""
 # The server's counters are cumulative across steps. Measure the starting point
 # before launching the command, and retain the checker’s job-wide fallback if
 # the starting counters are unavailable.
-if [ -n "$sccache" ] && [ -x "$cache_checker" ]; then
+if [ -n "$sccache" ]; then
   stats_timeout="$(command -v timeout || command -v gtimeout || true)"
-  if [ -n "$stats_timeout" ]; then
+  if [ -n "$stats_timeout" ] && [ -x "$cache_checker" ]; then
     cache_baseline="$("$stats_timeout" --kill-after=1 5 "$sccache" --show-stats --stats-format=json 2> /dev/null)" || cache_baseline=""
   fi
 fi
@@ -91,12 +92,19 @@ set +m
 # the answer. It is printed when the budget is in trouble and never otherwise,
 # so a healthy run stays quiet and a red one arrives with its own diagnosis.
 report_compiler_cache() {
-  [ -n "$sccache" ] || return 0
+  [ -n "$stats_timeout" ] || return 0
   echo "[budget] compiler cache counters for ${label}:" >&2
   # Never fatal: this is a diagnostic, and `set -e` is in force. A wrapper that
   # died reporting why a step was slow would replace the finding with a worse
   # one.
-  "$sccache" --show-stats 2>&1 | sed 's/^/[budget] /' >&2 || true
+  "$stats_timeout" --kill-after=1 5 "$sccache" --show-stats 2>&1 | sed 's/^/[budget] /' >&2 || true
+}
+
+# Cache diagnostics must preserve the outcome of the build or test (#1081 D9).
+report_compiler_cache_write_health() {
+  [ -n "$sccache" ] && [ -x "$cache_checker" ] || return 0
+  SCCACHE_PATH="$sccache" SCCACHE_HEALTH_LABEL="$label" \
+    SCCACHE_HEALTH_BASELINE="$cache_baseline" "$cache_checker" || true
 }
 
 signal_command_tree() {
@@ -165,7 +173,6 @@ while command_is_running; do
     { [ "$budget_seconds" -eq 0 ] || [ "$elapsed" -gt "$budget_seconds" ]; }; then
     terminated=true
     printf '\n%s\n' "::error title=${label} exceeded its execution budget::The command was terminated after ${elapsed}s, its full ${budget_seconds}s execution budget. The budget expires before \`timeout-minutes\` so this reports as a failure instead of a cancelled job (issue #977, issue #1017). Speed up or repartition the work, or raise the budget together with the job timeout." >&2
-    report_compiler_cache
     signal_command_tree TERM
     grace_deadline=$((SECONDS + grace_seconds))
     while command_is_running && [ "$grace_seconds" -gt 0 ] &&
@@ -199,11 +206,7 @@ set -e
 trap - INT TERM
 elapsed=$((SECONDS - started))
 
-# Keep the cache warning independent of the command's exit status (#1081 D9).
-if [ -n "$sccache" ] && [ -x "$cache_checker" ]; then
-  SCCACHE_PATH="$sccache" SCCACHE_HEALTH_LABEL="$label" \
-    SCCACHE_HEALTH_BASELINE="$cache_baseline" "$cache_checker" || true
-fi
+report_compiler_cache_write_health
 
 if [ "$terminated" = true ]; then
   printf '\n%s was terminated after %ss, its full %ss execution budget.\n' \
