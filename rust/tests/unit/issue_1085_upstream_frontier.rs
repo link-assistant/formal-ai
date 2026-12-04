@@ -68,7 +68,7 @@ fn object_counting_accepts_every_upstream_exact_target() {
         if index == 0 && !expected {
             assert_eq!(
                 outcome.detail,
-                format!(r#"expected one of ["three", "3"], answer `{answer}`"#)
+                format!(r#"expected `["three", "3"]`, answer `{answer}`"#)
             );
         }
     }

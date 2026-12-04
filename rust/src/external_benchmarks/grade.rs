@@ -85,13 +85,7 @@ pub fn grade_case_with_trace(
         }
         Expectation::ExactTargets { targets } => (
             grading == Grading::ExactTarget && targets.iter().any(|target| target == answer),
-            vocabulary::render(
-                "external_benchmark_exact_target_detail",
-                &[
-                    ("targets", &format!("{targets:?}")),
-                    ("answer", &truncate(answer)),
-                ],
-            ),
+            value_detail(&format!("{targets:?}"), answer),
         ),
         Expectation::SweBench { .. } => {
             return failure(
@@ -170,13 +164,14 @@ fn grade_value(grading: Grading, expected: &str, answer: &str) -> (bool, String)
         | Grading::SweBenchTests
         | Grading::NotApplicable => false,
     };
-    (
-        matched,
-        format!(
-            "expected `{}`, answer `{}`",
-            truncate(expected),
-            truncate(answer)
-        ),
+    (matched, value_detail(expected, answer))
+}
+
+fn value_detail(expected: &str, answer: &str) -> String {
+    format!(
+        "expected `{}`, answer `{}`",
+        truncate(expected),
+        truncate(answer)
     )
 }
 
