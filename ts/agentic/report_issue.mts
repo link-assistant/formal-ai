@@ -48,7 +48,7 @@ const FAILURE_DETAIL_CHARS = 240;
 
 /**
  * The `|`-separated marker list stored under `key` in data/meta/agentic-messages.lino.
- * Mirrors `fn markers` in rust/src/agentic_coding/report_issue.rs.
+ * Mirrors `fn markers` in rust/src/agentic_coding/report_issue/receipt.rs.
  * @param {string} key
  * @returns {string[]}
  */
