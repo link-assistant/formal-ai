@@ -1129,6 +1129,7 @@ changelog.d/20261130_230000_issue_1668_reports_learning_and_clients.md	0.358.2
 changelog.d/20261201_090000_issue_1668_declared_module.md	0.358.3
 changelog.d/20261201_120000_issue_1677_telegram_docker_first.md	0.359.0
 changelog.d/20261202_205000_telegram_workspace_consent.md	0.359.1
+changelog.d/20261203_083500_telegram_caption_and_start_limits.md	0.359.2
 changelog.d/ci-gate-citation-fixed.md	0.355.28
 changelog.d/desktop-package-source-boundary.md	0.355.17
 changelog.d/fast-pr-offline-e2e-admission.md	0.355.15

@@ -21,6 +21,13 @@ exceeds the repository's 1500-line cap (newest first):
 
 <!-- changelog-insert-here -->
 
+## [0.359.2] - 2026-12-04
+
+### Fixed
+
+- Process Telegram webhook captions addressed to the bot with the same mention handling as message text.
+- Enforce the Telegram sandbox's mount, network, and resource policies when using the Start runner.
+
 ## [0.359.1] - 2026-12-03
 
 ### Fixed
