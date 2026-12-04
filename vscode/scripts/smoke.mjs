@@ -184,8 +184,7 @@ requireIncludes("lib/server-process.cjs", read("src/lib/server-process.cjs"), [
 requireIncludes("scripts/prepare-resources.mjs", read("scripts/prepare-resources.mjs"), [
   "dist-web",
   "vendor",
-  "tool-router.cjs",
-  "memory-sync.cjs",
+  "copyDesktopVendorResources(sourceLib, outputVendor)",
   "bundleWebTools",
 ]);
 

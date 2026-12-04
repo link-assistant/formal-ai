@@ -494,3 +494,10 @@ main-run 47291058148
       workflow .github/workflows/agentic-cli-matrix.yml
       check rust/tests/web/recorded-session-checkout.test.mjs
       marker "live client legs keep time to upload partial evidence after a deadline"
+main-run 47291058247
+  workflow-policy
+    regression vsix-missing-tool-router-policy
+      introduced-by "Commit 71dd597eb added the desktop router's confinement dependency without updating the VSIX resource list"
+      failed "The published VSIX failed to activate in the desktop host because confinement.cjs was absent"
+      check rust/tests/web/desktop-package-boundary.test.mjs
+      marker "the packaged tool router loads with its confinement policy"
