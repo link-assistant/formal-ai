@@ -42,7 +42,9 @@ input rust/src/arithmetic_word_tables.rs
 input rust/src/callback_values/nonempty.rs
   sha256 8095d641db17908d47b1a7add47e2678091d834543afc14f12deebc3ec41a532
 input rust/src/language.rs
-  sha256 78f1050ce01bf65a216bf3fed670a53c9b997e25cad6e31ad0314523db8719fa
+  sha256 49fa0d9917e3446814dfb068b0521b32c2e3b1bb08c16f995fbb130788abce05
+input rust/src/language/prose_syntax.rs
+  sha256 f08a552e4b796185a64abbcd0fc2e84da2f9e6816b018795e39371851d6047fa
 input rust/src/memory_query_language/graphql.rs
   sha256 f5dac767c80a5c1cc5d8dbf45f5771648651df1ebd8824f5fe7bcc8ded0b66a4
 input rust/src/memory_query_language/mod.rs
