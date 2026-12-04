@@ -1,7 +1,7 @@
 mod markdown;
-mod polling_config;
+mod polling_configuration;
 
-pub use polling_config::TelegramPollingConfig;
+pub use polling_configuration::TelegramPollingConfig;
 
 use markdown::html_escape;
 pub use markdown::{
