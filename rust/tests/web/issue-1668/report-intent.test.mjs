@@ -14,13 +14,14 @@ import { isReportIntent, planReportFlow } from '../../../../js/agentic/report_is
 export const REPORT_DOCUMENT_PROMPTS = [
   'Составь отчёт об ошибке', 'Отчёт об ошибке', 'Отправь отчёт об ошибке', 'Составь отчет об ошибке.',
   'Compose a bug report', 'Bug report', 'Send a bug report', 'Write a bug report',
-  'बग रिपोर्ट बनाओ', 'बग रिपोर्ट', 'बग रिपोर्ट भेजो', 'त्रुटि रिपोर्ट',
+  'बग रिपोर्ट बनाओ', 'बग रिपोर्ट', 'बग रिपोर्ट भेजो', 'त्रुटि रिपोर्ट', 'समस्या रिपोर्ट करें',
   '写一份错误报告', '错误报告', '发送错误报告',
   'Redacta un informe de error', 'Informe de error', 'Envía un informe de error', 'Reporte de errores',
 ];
 
 export const NOT_REPORT_PROMPTS = [
-  'What is a bug report?', 'Что такое отчёт об ошибке?', '什么是错误报告？', '¿Qué es un informe de error?',
+  'What is a bug report?', 'Что такое отчёт об ошибке?', 'समस्या रिपोर्ट क्या है?',
+  '什么是错误报告？', '¿Qué es un informe de error?',
   'Read the error report in log.txt', 'Write a function that fixes the problem',
   'Напиши функцию, которая разбирает отчёт об ошибке из журнала сборки',
   'Как пользоваться OBS для записи видео с экрана компьютера?', 'Составь план поездки',
