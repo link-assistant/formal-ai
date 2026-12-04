@@ -104,9 +104,8 @@ matrix_record_binary() {
 
 # A directory containing only this client's command, for the front of PATH.
 # Empty output means the client was not installed through `install_client.sh`
-# (a hand-installed CLI, or a runner that installed it some other way), and the
-# caller falls back to PATH rather than failing — the harness pins what it
-# installs, it does not refuse what it did not.
+# (a hand-installed CLI, or a runner that installed it some other way). CI
+# requires the pin, while local development can use a hand-installed CLI.
 matrix_client_bin_dir() {
   local client="$1" record="$MATRIX_RESOLVED_DIR/$1" path command_name dir
   [ -f "$record" ] || return 0
@@ -114,8 +113,8 @@ matrix_client_bin_dir() {
   [ -x "$path" ] || return 0
   command_name="$(matrix_client_field "$client" command)" || return 0
   dir="${MATRIX_BIN_ROOT:-$HOME/.formal-ai-matrix/bin}/$client"
-  mkdir -p "$dir"
-  ln -sf "$path" "$dir/$command_name"
+  mkdir -p "$dir" || return 1
+  ln -sf "$path" "$dir/$command_name" || return 1
   echo "$dir"
 }
 

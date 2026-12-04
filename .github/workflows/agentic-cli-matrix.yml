@@ -269,6 +269,7 @@ jobs:
           # `replay.sh` accepts verbatim — refreshing a committed session is then
           # a download and a copy, not a hand edit.
           MATRIX_RECORD: '1'
+          MATRIX_REQUIRE_PINNED_CLIENT: '1'
           # Keep the installed clients.lock version during the controlled TUI run.
           OPENCODE_DISABLE_AUTOUPDATE: 'true'
           MATRIX_DISPLAY: ${{ matrix.display }}

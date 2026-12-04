@@ -67,6 +67,8 @@ if [ -n "$LEG_BIN_DIR" ]; then
   PATH="$LEG_BIN_DIR:$PATH"
   export PATH
   matrix_note "driving $(readlink -f "$LEG_BIN_DIR/$(matrix_client_field "$CLIENT" command)")"
+elif [ "${MATRIX_REQUIRE_PINNED_CLIENT:-0}" = 1 ]; then
+  matrix_fail "$CLIENT: no executable pin recorded by install_client.sh in $MATRIX_RESOLVED_DIR"
 fi
 
 HEADLESS=no
@@ -181,10 +183,25 @@ case_interactive() {
     printf -v "$key" '%s' "$value"
     export "$key"
   done < <(matrix_client_values "$CLIENT" verification.interactive_env)
+  if [ "$CLIENT" = opencode ]; then
+    # Keep session history and startup network requests independent of earlier cases.
+    local -x XDG_CONFIG_HOME="$WORKDIR/opencode-interactive/config"
+    local -x XDG_DATA_HOME="$WORKDIR/opencode-interactive/data"
+    local -x XDG_STATE_HOME="$WORKDIR/opencode-interactive/state"
+    local -x XDG_CACHE_HOME="$WORKDIR/opencode-interactive/cache"
+    export OPENCODE_DISABLE_AUTOUPDATE=true OPENCODE_DISABLE_MODELS_FETCH=true
+    if [ "${FORMAL_AI_OPENCODE_TEST_DEBUG:-0}" = 1 ]; then
+      MATRIX_CLIENT_ARGS="${MATRIX_CLIENT_ARGS:-}${MATRIX_CLIENT_ARGS:+ }--log-level DEBUG"
+    fi
+  fi
   matrix_run_interactive interactive "$CLIENT" \
     '10:\r' '4:\r' '4:\r' '4:\r' "${preamble[@]}" \
     '4:show me the exact text stored in alpha.txt' '3:\r' \
     "await:$ALPHA_MARKER" '2:\x03' '2:\x03'
+  if [ "$CLIENT" = opencode ] && [ "${FORMAL_AI_OPENCODE_TEST_DEBUG:-0}" = 1 ] \
+    && [ -d "$XDG_DATA_HOME/opencode/log" ]; then
+    cp -R "$XDG_DATA_HOME/opencode/log" "$ARTIFACTS/interactive/opencode-logs"
+  fi
   matrix_assert_launched interactive
   # Reaching the server at all from a TUI is the assertion issue #713 needed:
   # the launch-blocking bugs it recorded never produced a single exchange, while
