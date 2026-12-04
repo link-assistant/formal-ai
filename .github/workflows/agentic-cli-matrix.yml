@@ -270,6 +270,7 @@ jobs:
           # a download and a copy, not a hand edit.
           MATRIX_RECORD: '1'
           MATRIX_REQUIRE_PINNED_CLIENT: '1'
+          FORMAL_AI_OPENCODE_TEST_DEBUG: ${{ vars.FORMAL_AI_CI_VERBOSE == 'true' && '1' || '0' }}
           # Keep the installed clients.lock version during the controlled TUI run.
           OPENCODE_DISABLE_AUTOUPDATE: 'true'
           MATRIX_DISPLAY: ${{ matrix.display }}

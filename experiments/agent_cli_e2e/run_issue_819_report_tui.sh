@@ -24,7 +24,10 @@ export XDG_CACHE_HOME="$WORKDIR/xdg-cache"
 export XDG_CONFIG_HOME="$WORKDIR/xdg-config"
 export XDG_DATA_HOME="$WORKDIR/xdg-data"
 export XDG_STATE_HOME="$WORKDIR/xdg-state"
-export OPENCODE_DISABLE_AUTOUPDATE=true
+export OPENCODE_DISABLE_AUTOUPDATE=true OPENCODE_DISABLE_MODELS_FETCH=true
+if [ "${FORMAL_AI_CI_VERBOSE:-false}" = true ]; then
+  export FORMAL_AI_OPENCODE_TEST_DEBUG="${FORMAL_AI_OPENCODE_TEST_DEBUG:-1}"
+fi
 
 cleanup() {
   preserve_artifacts
