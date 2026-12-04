@@ -246,7 +246,7 @@ test('actual budget wrapper retains backend evidence without replacing command o
   }
 });
 
-test('a stuck compiler cache stats request cannot replace the step result', { timeout: 12000 }, t => {
+function runWithStalledCache(t, env) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sccache-stalled-stats-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const cacheBinary = path.join(directory, 'sccache');
@@ -258,15 +258,33 @@ fi
 printf '%s\n' '{"cache_writes":0,"cache_write_errors":0}'
 `, { mode: 0o700 });
   const observed = spawnSync('bash', [
-    'scripts/run-with-budget-warning.sh', '3', 'cache fixture',
+    'scripts/run-with-budget-warning.sh', '10', 'cache fixture',
     'sh', '-c', 'touch "$STEP_COMPLETED"; exit 23',
   ], {
     cwd: root, encoding: 'utf8', timeout: 8300,
-    env: { ...process.env, SCCACHE_PATH: cacheBinary, RUSTC_WRAPPER: 'sccache', STEP_COMPLETED: completed },
+    env: { ...process.env, ...env, SCCACHE_PATH: cacheBinary, RUSTC_WRAPPER: 'sccache', STEP_COMPLETED: completed },
   });
   assert.ifError(observed.error);
   assert.equal(observed.status, 23, observed.stderr);
   assert.match(observed.stdout, /cache fixture took/u);
+}
+
+test('a stuck compiler cache stats request cannot replace the step result', { timeout: 12000 }, t => {
+  runWithStalledCache(t, {});
+});
+
+test('a stuck compiler cache still has a deadline without GNU timeout', {
+  skip: process.platform === 'win32' && 'the fallback uses POSIX process groups',
+  timeout: 12000,
+}, t => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'sccache-portable-tools-'));
+  t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
+  for (const command of ['awk', 'bash', 'dirname', 'perl', 'ps', 'sh', 'sleep', 'touch']) {
+    const result = spawnSync('bash', ['-c', 'command -v "$1"', 'locate', command], { encoding: 'utf8' });
+    assert.equal(result.status, 0, `the runner must provide ${command}`);
+    fs.symlinkSync(result.stdout.trim(), path.join(bin, command));
+  }
+  runWithStalledCache(t, { PATH: bin });
 });
 
 test('reusable native checks receive the repository diagnostic switch with a quiet default', () => {

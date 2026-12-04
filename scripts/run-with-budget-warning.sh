@@ -63,15 +63,11 @@ compiler_cache_path() {
 sccache="$(compiler_cache_path)"
 cache_checker="${script_dir}/check-sccache-write-health.sh"
 cache_baseline=""
-stats_timeout=""
 # The server's counters are cumulative across steps. Measure the starting point
 # before launching the command, and retain the checker’s job-wide fallback if
 # the starting counters are unavailable.
-if [ -n "$sccache" ]; then
-  stats_timeout="$(command -v timeout || command -v gtimeout || true)"
-  if [ -n "$stats_timeout" ] && [ -x "$cache_checker" ]; then
-    cache_baseline="$("$stats_timeout" --kill-after=1 5 "$sccache" --show-stats --stats-format=json 2> /dev/null)" || cache_baseline=""
-  fi
+if [ -n "$sccache" ] && [ -x "$cache_checker" ]; then
+  cache_baseline="$(SCCACHE_PATH="$sccache" "$cache_checker" --snapshot)" || cache_baseline=""
 fi
 
 started=$SECONDS
@@ -92,12 +88,12 @@ set +m
 # the answer. It is printed when the budget is in trouble and never otherwise,
 # so a healthy run stays quiet and a red one arrives with its own diagnosis.
 report_compiler_cache() {
-  [ -n "$stats_timeout" ] || return 0
+  [ -n "$sccache" ] && [ -x "$cache_checker" ] || return 0
   echo "[budget] compiler cache counters for ${label}:" >&2
   # Never fatal: this is a diagnostic, and `set -e` is in force. A wrapper that
   # died reporting why a step was slow would replace the finding with a worse
   # one.
-  "$stats_timeout" --kill-after=1 5 "$sccache" --show-stats 2>&1 | sed 's/^/[budget] /' >&2 || true
+  SCCACHE_PATH="$sccache" "$cache_checker" --show-stats 2>&1 | sed 's/^/[budget] /' >&2 || true
 }
 
 # Cache diagnostics must preserve the outcome of the build or test (#1081 D9).

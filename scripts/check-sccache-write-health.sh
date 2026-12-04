@@ -47,6 +47,7 @@
 #
 # Usage: check-sccache-write-health.sh [<stats-json-file>|-]
 #        With no argument it asks the running sccache server itself.
+#        --snapshot and --show-stats return the raw JSON and text observations.
 #
 # Environment:
 #   SCCACHE_WRITE_ERROR_WARN_PERCENT  warn at or above this share (25)
@@ -57,7 +58,7 @@
 #   FORMAL_AI_CI_VERBOSE               true retains opt-in backend diagnostics
 #   SCCACHE_ERROR_LOG                  server log configured before startup
 #
-# Exit status is always 0: this is a visibility audit, and a diagnostic that
+# The audit exits 0: this is a visibility check, and a diagnostic that
 # fails a step replaces the finding with a worse one.
 set -uo pipefail
 
@@ -65,6 +66,41 @@ warn_percent="${SCCACHE_WRITE_ERROR_WARN_PERCENT:-25}"
 min_attempts="${SCCACHE_WRITE_MIN_ATTEMPTS:-20}"
 label="${SCCACHE_HEALTH_LABEL:-}"
 source="${1:-}"
+
+query_stats() {
+  local sccache="${SCCACHE_PATH:-}" stats_timeout
+  [ -n "$sccache" ] || sccache="$(command -v sccache 2> /dev/null || true)"
+  [ -n "$sccache" ] || return 0
+  stats_timeout="$(command -v timeout || command -v gtimeout || true)"
+  if [ -n "$stats_timeout" ]; then
+    "$stats_timeout" --kill-after=1 5 "$sccache" --show-stats "$@"
+  elif command -v perl > /dev/null; then
+    # macOS stock runners have Perl even when GNU coreutils is absent.
+    perl -e '
+      my $child = fork();
+      exit 127 unless defined $child;
+      if ($child == 0) {
+        setpgrp(0, 0);
+        exec @ARGV or exit 127;
+      }
+      $SIG{ALRM} = sub {
+        kill "KILL", -$child, $child;
+        exit 124;
+      };
+      alarm 5;
+      waitpid($child, 0);
+      my $status = $?;
+      alarm 0;
+      my $signal = $status & 127;
+      exit ($signal ? 128 + $signal : $status >> 8);
+    ' "$sccache" --show-stats "$@"
+  fi
+}
+
+case "$source" in
+  --snapshot) query_stats --stats-format=json 2> /dev/null; exit $? ;;
+  --show-stats) query_stats; exit $? ;;
+esac
 
 # The daemon writes this file instead of the job's output. Without retaining it,
 # an opt-in rerun loses the response needed to diagnose cache write failures.
@@ -108,19 +144,10 @@ read_stats() {
     cat
     return 0
   fi
-  local sccache="${SCCACHE_PATH:-}"
-  [ -n "$sccache" ] || sccache="$(command -v sccache 2> /dev/null || true)"
-  [ -n "$sccache" ] || return 0
-  local stats_timeout
-  stats_timeout="$(command -v timeout || command -v gtimeout || true)"
-  if [ -n "$stats_timeout" ]; then
-    "$stats_timeout" --kill-after=1 5 "$sccache" --show-stats --stats-format=json 2> /dev/null
-    return
-  fi
   # No `| head` anywhere near sccache: an early-closing reader makes it exit on
   # `Broken pipe (os error 32)`. The same trap is documented in
   # .github/actions/setup-sccache/action.yml.
-  "$sccache" --show-stats --stats-format=json 2> /dev/null
+  query_stats --stats-format=json 2> /dev/null
 }
 
 # The counters are integers, so a targeted
