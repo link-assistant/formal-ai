@@ -106,7 +106,7 @@ if(args.includes('--list')){
   const before=join(root,'original-runner.sh');writeFileSync(before,gunzipSync(readFileSync(new URL('./fixtures/native-contract-artifact/original-runner.sh.gz',import.meta.url))));
   const baseline=spawnSync('bash',[before,'coding-1'],{cwd:root,env:environment,encoding:'utf8',timeout:5000});
   assert.equal(baseline.status,99,baseline.stderr);assert.match(baseline.stderr,/Cargo must not run/u);
-  for(const group of ['coding-1','coding-2','reasoning-1','reasoning-2','operational-1','operational-2','operational-3','benchmarks','interfaces','hive-1','hive-2','hive-3','hive-4']){
+  for(const group of ['coding-1','coding-2','coding-3','reasoning-1','reasoning-2','operational-1','operational-2','operational-3','benchmarks','interfaces','hive-1','hive-2','hive-3','hive-4']){
     const result=spawnSync('bash',[runner,group],{cwd:root,env:environment,encoding:'utf8',timeout:5000,maxBuffer:65536});
     assert.equal(result.status,0,group+': '+result.stdout+result.stderr);
   }
