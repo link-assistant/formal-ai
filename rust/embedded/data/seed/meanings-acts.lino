@@ -58,6 +58,10 @@ meanings
   write-to-path-act
     defined-by action
     role capability-act-write-to-path
+    precondition "a generic writing verb governs an explicit destination path"
+    effect "provides composition evidence for routing the request to a file write"
+    unit "not applicable"
+    example "write to notes.txt"
     lexeme en "write"
     lexeme ru "напиш"
     lexeme hi "लिखो" "लिख दो" "लिख दें"
