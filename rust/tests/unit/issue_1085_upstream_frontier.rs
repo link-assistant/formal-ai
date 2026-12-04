@@ -6,7 +6,7 @@ use std::path::Path;
 
 use formal_ai::external_benchmarks::grade::CaseOutcome;
 use formal_ai::external_benchmarks::learning::{one_line, render_frontier_record};
-use formal_ai::external_benchmarks::ledger::{Ledger, LedgerRecord};
+use formal_ai::external_benchmarks::ledger::{Ledger, LedgerRecord, ResultEntry};
 use formal_ai::external_benchmarks::{SuiteRun, ratchet};
 use formal_ai::learning_cycle::{
     UPSTREAM_BENCHMARKS_FRONTIER, UPSTREAM_BENCHMARKS_FRONTIER_PARTS, parse_frontier_record,
@@ -105,6 +105,49 @@ fn a_suite_with_fewer_than_three_runs_is_never_stagnant() {
         .count();
     if swebench_runs < 3 {
         assert_eq!(ratchet::stagnant(&ledger), [] as [std::string::String; 0]);
+    }
+}
+
+#[test]
+fn stagnation_compares_only_runs_in_one_mode_below_the_slice_ceiling() {
+    let mut ledger = Ledger::default();
+    for date in ["2027-01-05", "2027-01-12", "2027-01-19"] {
+        ledger.upsert_result(
+            &ResultEntry {
+                suite: "gsm8k".to_owned(),
+                date: date.to_owned(),
+                slice: 5,
+                mode: "online".to_owned(),
+                passed: 5,
+                failed: 0,
+                total: 5,
+                solver_version: "0.0.0-test".to_owned(),
+            },
+            "test",
+            "test",
+        );
+    }
+    assert!(ratchet::stagnant(&ledger).is_empty());
+
+    for (date, mode) in [
+        ("2027-01-05", "online"),
+        ("2027-01-05", "offline"),
+        ("2027-01-12", "offline"),
+        ("2027-01-19", "offline"),
+    ] {
+        let mut row = ledger.results()[0].clone();
+        date.clone_into(&mut row.date);
+        mode.clone_into(&mut row.mode);
+        row.passed = 4;
+        row.failed = 1;
+        ledger.upsert_result(&row, "test", "test");
+        let warnings = ratchet::stagnant(&ledger);
+        if date == "2027-01-19" {
+            assert_eq!(warnings.len(), 1);
+            assert!(warnings[0].ends_with("[offline]"));
+        } else {
+            assert!(warnings.is_empty());
+        }
     }
 }
 

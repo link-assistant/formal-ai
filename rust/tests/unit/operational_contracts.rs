@@ -13,6 +13,7 @@ mod minimal_core_and_seed_metadata;
 // Main run 46162543643 first exercised these offline routing and seed cases.
 #[path = "seed/issue_1085_rule_interpreter.rs"]
 mod issue_1085_rule_interpreter;
+mod issue_1085_upstream_frontier;
 #[path = "agentic-coding/issue_1558_reference_resolution.rs"]
 mod issue_1558_reference_resolution;
 #[path = "agentic-coding/issue_1562_cited_programs.rs"]
