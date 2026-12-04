@@ -40,8 +40,12 @@ const CHINESE_WEB_SEARCH_CAPABILITY: &[&str] = &[
 ];
 
 fn assert_web_search_capability(prompts: &[&str]) {
+    let solver = UniversalSolver::new(SolverConfig {
+        offline: false,
+        ..SolverConfig::default()
+    });
     for prompt in prompts {
-        let response = FormalAiEngine.answer(prompt);
+        let response = solver.solve(prompt);
         assert_eq!(
             response.intent, "capabilities",
             "prompt {prompt:?} should resolve to capabilities, got {}: {}",
@@ -521,13 +525,17 @@ const FEATURE_CAPABILITY_LANGUAGE_CASES: &[FeatureCapabilityLanguageCase] = &[
 
 #[test]
 fn supported_feature_capability_questions_cover_every_supported_language() {
-    let documented_example = FormalAiEngine.answer("Can you search the internet?");
+    let solver = UniversalSolver::new(SolverConfig {
+        offline: false,
+        ..SolverConfig::default()
+    });
+    let documented_example = solver.solve("Can you search the internet?");
     assert_eq!(
         documented_example.answer,
         "Yes. Web search is enabled in this configuration: I can use DuckDuckGo Instant Answer by default plus the configured CORS-readable providers (`duckduckgo, internet-archive, wikipedia, wikidata, wiktionary, wikinews`) for explicit prompts such as `Search the web for Nikola Tesla`. The top-10 results from each provider are merged with reciprocal rank fusion (k = 60). If the browser session disables or blocks every provider, I will say that instead of claiming search is available."
     );
     for case in FEATURE_CAPABILITY_LANGUAGE_CASES {
-        let response = FormalAiEngine.answer(case.prompt);
+        let response = solver.solve(case.prompt);
         assert_eq!(
             response.intent, "capabilities",
             "prompt {:?} ({}/{}) should resolve to capabilities, got {}: {}",
