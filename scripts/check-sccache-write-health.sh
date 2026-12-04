@@ -52,6 +52,7 @@
 #   SCCACHE_WRITE_ERROR_WARN_PERCENT  warn at or above this share (25)
 #   SCCACHE_WRITE_MIN_ATTEMPTS        stay quiet below this many attempts (20)
 #   SCCACHE_HEALTH_LABEL              prefix for the annotation title ("")
+#   SCCACHE_HEALTH_BASELINE           optional JSON counters before the step
 #   SCCACHE_PATH                      sccache binary to ask (found on PATH)
 #   FORMAL_AI_CI_VERBOSE               true retains opt-in backend diagnostics
 #   SCCACHE_ERROR_LOG                  server log configured before startup
@@ -133,6 +134,16 @@ writes="$(field cache_writes "$stats")"
 errors="$(field cache_write_errors "$stats")"
 if [ -z "$writes" ] || [ -z "$errors" ]; then
   exit 0
+fi
+
+if [ -n "${SCCACHE_HEALTH_BASELINE:-}" ]; then
+  previous_writes="$(field cache_writes "$SCCACHE_HEALTH_BASELINE")"
+  previous_errors="$(field cache_write_errors "$SCCACHE_HEALTH_BASELINE")"
+  if [ -n "$previous_writes" ] && [ -n "$previous_errors" ] \
+    && [ "$writes" -ge "$previous_writes" ] && [ "$errors" -ge "$previous_errors" ]; then
+    writes=$((writes - previous_writes))
+    errors=$((errors - previous_errors))
+  fi
 fi
 
 attempts=$((writes + errors))

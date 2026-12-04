@@ -137,6 +137,25 @@ test('pretty JSON statistics retain the same write-error warning', t => {
   assert.match(observed.summary, /60 stored, 20 write errors/u);
 });
 
+test('budgeted steps report new cache writes once', { timeout: 10000 }, t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sccache-step-counts-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const cacheBinary = path.join(directory, 'sccache');
+  const statsFile = path.join(directory, 'stats.json');
+  fs.writeFileSync(cacheBinary, '#!/bin/sh\ncat "$CACHE_STATS_FILE"\n', { mode: 0o700 });
+  fs.writeFileSync(statsFile, '{"cache_writes":0,"cache_write_errors":0}');
+  const runStep = (label, command) => spawnSync('bash', ['scripts/run-with-budget-warning.sh', '10', label, 'sh', '-c', command], {
+    cwd: root, encoding: 'utf8', timeout: 5000,
+    env: { ...process.env, SCCACHE_PATH: cacheBinary, RUSTC_WRAPPER: 'sccache', CACHE_STATS_FILE: statsFile },
+  });
+  const preparation = runStep('Prepare doc dependencies', 'printf \'%s\' \'{"cache_writes":1,"cache_write_errors":43}\' > "$CACHE_STATS_FILE"');
+  assert.equal(preparation.status, 0, preparation.stderr);
+  assert.match(preparation.stderr, /44 cache writes: 43 recorded errors/u);
+  const docTests = runStep('Run doc tests', 'exit 0');
+  assert.equal(docTests.status, 0, docTests.stderr);
+  assert.doesNotMatch(docTests.stderr, /::warning.*Compiler cache/u);
+});
+
 test('healthy, undersampled and unrelated statistics do not create cache warnings', t => {
   for (const stats of [
     { cache_writes: 100, cache_write_errors: 0 },
