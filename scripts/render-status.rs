@@ -135,8 +135,13 @@ fn benchmark_table(rows: &[BTreeMap<String, String>]) -> String {
     );
     for row in rows {
         let value = |key: &str| row.get(key).map(String::as_str).unwrap_or("");
+        let grading_note = if row.contains_key("invalid_grading_reason") {
+            " (invalid grader)"
+        } else {
+            ""
+        };
         output.push_str(&format!(
-            "| `{}` | {} | {} | {} | {} | {} |\n",
+            "| `{}` | {} | {} | {}{grading_note} | {} | {} |\n",
             value("suite"),
             value("date"),
             value("slice"),

@@ -383,12 +383,18 @@ at their latest `2026-09-07` measurements:
 | MBPP | Apache-2.0 | 20 | upstream `test_list` asserts executed with live source discovery | 20 | 20 |
 | GSM8K | MIT | 20 | final number vs. `####` gold | 2 | 20 |
 | MATH (`prm800k` 500-problem split) | MIT | 20 | final `\boxed{...}` vs. gold | 0 | 20 |
-| BIG-bench object counting | Apache-2.0 | 20 | final number vs. target | 0 | 20 |
+| BIG-bench object counting | Apache-2.0 | 20 | historical numeric grader (invalid) | 0 | 20 |
 | CoEdIT | Apache-2.0 | 20 | edited text vs. gold target | 0 | 20 |
 | egg rewrite laws | MIT | 20 | structured `proof_outcome proven` | 20 | 20 |
 | Ascent closure assertions | MIT | 20 | structured `proof_outcome proven` | 5 | 5 |
 | SWE-bench Lite (dev) | MIT | 1 | official upstream instance tests executed | 0 | 1 |
 | EditEval | — | — | `benchmark_unavailable` | — | — |
+
+The seven historical object-counting ledger rows used a numeric grader that
+discarded alternate targets and could not parse the first English target.
+Their recorded totals remain visible as invalid grading evidence. New runs
+compare the entire answer to every accepted string using BIG-bench's
+[`exact_str_match`](https://github.com/google/BIG-bench/blob/092b196c1f8f14a54bbc62f24759d43bde46dd3b/bigbench/api/task_metrics.py#L267-L279).
 
 The scheduled SWE-bench measurement now requests all 23 pinned dev cases. The
 latest committed evidence is still the honest `0/1` row above: no `0/23` (or
@@ -580,6 +586,6 @@ Generated from `data/benchmarks/external-results.lino`.
 | `humaneval` | 2026-10-07 | 164 | 21 | 164 | 0.352.1 |
 | `math` | 2026-09-07 | 20 | 0 | 20 | 0.347.0 |
 | `mbpp` | 2026-10-07 | 500 | 68 | 500 | 0.352.1 |
-| `object_counting` | 2026-09-07 | 20 | 0 | 20 | 0.347.0 |
+| `object_counting` | 2026-09-07 | 20 | 0 (invalid grader) | 20 | 0.347.0 |
 | `swebench_lite` | 2026-09-07 | 1 | 0 | 1 | 0.347.0 |
 <!-- status:end benchmarks -->

@@ -624,6 +624,11 @@ multilingual_responses
     language en
     audience machine
     text "suite={suite} case={case} evaluator_detail={detail}"
+  response response_external_benchmark_exact_target_detail_en
+    intent external_benchmark_exact_target_detail
+    language en
+    audience machine
+    text "expected one of {targets}, answer `{answer}`"
   response response_external_benchmark_learning_event_en
     intent external_benchmark_learning_event
     language en

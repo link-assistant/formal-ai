@@ -83,6 +83,16 @@ pub fn grade_case_with_trace(
                 grade_value(grading, expected, answer)
             }
         }
+        Expectation::ExactTargets { targets } => (
+            grading == Grading::ExactTarget && targets.iter().any(|target| target == answer),
+            vocabulary::render(
+                "external_benchmark_exact_target_detail",
+                &[
+                    ("targets", &format!("{targets:?}")),
+                    ("answer", &truncate(answer)),
+                ],
+            ),
+        ),
         Expectation::SweBench { .. } => {
             return failure(
                 case,
@@ -153,7 +163,8 @@ fn grade_value(grading: Grading, expected: &str, answer: &str) -> (bool, String)
             let gold = normalize(expected);
             normalize(answer) == gold || normalize(&final_answer(answer)) == gold
         }
-        Grading::ProofStatus
+        Grading::ExactTarget
+        | Grading::ProofStatus
         | Grading::PythonUnitTest
         | Grading::PythonAsserts
         | Grading::SweBenchTests

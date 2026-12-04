@@ -158,7 +158,9 @@ jobs:
           tar -xOzf "$directory/$asset" "$package/formal-ai" > "$directory/formal-ai"
           chmod +x "$directory/formal-ai"
           unset GH_TOKEN
-          "$directory/formal-ai" benchmark ratchet --base-ref "$BASE"
+          # The pinned release verifies floors against the proposed base.
+          # The main ledger check uses the current grader for stagnation warnings.
+          "$directory/formal-ai" benchmark ratchet --base-ref "$BASE" | sed '/^::warning::/d'
 
   # === EXTERNAL BENCHMARKS - run upstream suites and publish honest scores ===
   external-benchmarks:

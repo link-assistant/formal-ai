@@ -284,14 +284,24 @@ test('the released checker verifies the download before invoking the CLI with th
   const archive = join(directory, 'fixture.tar.gz');
   const receipt = join(directory, 'invocation');
   const packageDirectory = 'formal-ai-cli-x86_64-unknown-linux-musl';
-  write(`${packageDirectory}/formal-ai`, '#!/bin/bash\n[[ ! -v GH_TOKEN ]] || exit 2\nprintf "%s\\n" "$@" > "$FIXTURE_RECEIPT"\n');
+  write(`${packageDirectory}/formal-ai`, `#!/bin/bash
+[[ ! -v GH_TOKEN ]] || exit 2
+printf '%s\\n' "$@" > "$FIXTURE_RECEIPT"
+echo '::warning::object_counting: stale plateau'
+if [[ "$FIXTURE_STATUS" == 0 ]]; then
+  echo 'external benchmark ratchet holds'
+else
+  echo 'ledger ratchet violated' >&2
+fi
+exit "$FIXTURE_STATUS"
+`);
   assert.equal(spawnSync('tar', ['-czf', archive, '-C', directory, packageDirectory]).status, 0);
   write('bin/gh', '#!/bin/bash\nset -euo pipefail\n[[ "$*" == "release download v1.2.3 --repo link-assistant/formal-ai --pattern formal-ai-cli-x86_64-unknown-linux-musl.tar.gz --dir "* ]]\ncp -- "$FIXTURE_ARCHIVE" "$9/$7"\n');
   chmodSync(join(directory, 'bin/gh'), 0o755);
-  const run = checksum => runStep('ledger-ratchet', 'Verify the proposed ledger with the released CLI', directory, {
+  const run = (checksum, status = 0) => runStep('ledger-ratchet', 'Verify the proposed ledger with the released CLI', directory, {
     BASE: base, RUNNER_TEMP: directory, RATCHET_RELEASE: 'v1.2.3', RATCHET_SHA256: checksum,
     PATH: `${join(directory, 'bin')}:${process.env.PATH}`, FIXTURE_ARCHIVE: archive, FIXTURE_RECEIPT: receipt,
-    GH_TOKEN: 'read-only-fixture-token',
+    GH_TOKEN: 'read-only-fixture-token', FIXTURE_STATUS: String(status),
   });
   const rejected = run('0'.repeat(64));
   assert.notEqual(rejected.status, 0);
@@ -300,7 +310,12 @@ test('the released checker verifies the download before invoking the CLI with th
   const checksum = createHash('sha256').update(readFileSync(archive)).digest('hex');
   const accepted = run(checksum);
   assert.equal(accepted.status, 0, accepted.stderr);
+  assert.match(accepted.stdout, /^external benchmark ratchet holds$/mu);
+  assert.doesNotMatch(accepted.stdout, /::warning::/u);
   assert.equal(readFileSync(receipt, 'utf8'), `benchmark\nratchet\n--base-ref\n${base}\n`);
+  const regression = run(checksum, 23);
+  assert.equal(regression.status, 23);
+  assert.match(regression.stderr, /^ledger ratchet violated$/mu);
 });
 
 test('the publisher accepts a ledger and new frontier shard, and rejects all other staged changes', t => {

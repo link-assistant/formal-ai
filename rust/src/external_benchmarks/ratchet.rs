@@ -210,7 +210,7 @@ fn historical_floor_violations(results: &[ResultEntry]) -> Vec<String> {
 /// use different source inputs and have independent histories.
 #[must_use]
 pub fn stagnant(ledger: &Ledger) -> Vec<String> {
-    let results = ledger.results();
+    let results = ledger.comparable_results();
     let mut grouped: BTreeMap<(&str, usize, &str), Vec<&ResultEntry>> = BTreeMap::new();
     for result in &results {
         grouped

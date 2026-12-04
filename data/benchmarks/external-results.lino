@@ -94,8 +94,8 @@ external_benchmark_suite_object_counting
   download_url "https://raw.githubusercontent.com/google/BIG-bench/092b196c1f8f14a54bbc62f24759d43bde46dd3b/bigbench/benchmark_tasks/object_counting/task.json"
   download_cache "target/formal-ai-benchmarks/object-counting-task.json"
   integration_mode "download_on_test"
-  grading "numeric_answer"
-  grading_note "The final number in the answer must equal the upstream target count."
+  grading "exact_str_match"
+  grading_note "Compare the complete answer with all upstream targets. Invalidated historical rows used a numeric-only grader."
   ratchet_slice "20"
   minimum_pass_count "0"
 external_benchmark_suite_coedit
@@ -231,7 +231,8 @@ external_benchmark_result_object_counting_2026_07_20_20
   total "20"
   solver_version "0.300.0"
   runner "formal-ai benchmark run --suite object_counting --slice 20"
-  note "honest upstream score: every case is graded by the upstream criterion"
+  invalid_grading_reason "The numeric grader discarded alternate targets and could not parse the first English target."
+  note "Historical score retained as reported. The grader did not apply the upstream exact string criterion."
 external_benchmark_result_coedit_2026_07_20_20
   record_type "external_benchmark_result"
   suite "coedit"
@@ -309,7 +310,8 @@ external_benchmark_result_object_counting_2026_08_03_20
   total "20"
   solver_version "0.323.0"
   runner "formal-ai benchmark run --suite object_counting --slice 20"
-  note "honest upstream score: every case is graded by the upstream criterion"
+  invalid_grading_reason "The numeric grader discarded alternate targets and could not parse the first English target."
+  note "Historical score retained as reported. The grader did not apply the upstream exact string criterion."
 external_benchmark_result_coedit_2026_08_03_20
   record_type "external_benchmark_result"
   suite "coedit"
@@ -392,7 +394,8 @@ external_benchmark_result_object_counting_2026_08_10_20
   total "20"
   solver_version "0.337.0"
   runner "formal-ai benchmark run --suite object_counting --slice 20"
-  note "honest upstream score: every case is graded by the upstream criterion"
+  invalid_grading_reason "The numeric grader discarded alternate targets and could not parse the first English target."
+  note "Historical score retained as reported. The grader did not apply the upstream exact string criterion."
 external_benchmark_result_coedit_2026_08_10_20
   record_type "external_benchmark_result"
   suite "coedit"
@@ -497,7 +500,8 @@ external_benchmark_result_object_counting_2026_08_17_20
   total "20"
   solver_version "0.345.0"
   runner "formal-ai benchmark run --suite object_counting --slice 20"
-  note "honest upstream score: every case is graded by the upstream criterion"
+  invalid_grading_reason "The numeric grader discarded alternate targets and could not parse the first English target."
+  note "Historical score retained as reported. The grader did not apply the upstream exact string criterion."
 external_benchmark_result_coedit_2026_08_17_20
   record_type "external_benchmark_result"
   suite "coedit"
@@ -602,7 +606,8 @@ external_benchmark_result_object_counting_2026_08_24_20
   total "20"
   solver_version "0.345.0"
   runner "formal-ai benchmark run --suite object_counting --slice 20"
-  note "honest upstream score: every case is graded by the upstream criterion"
+  invalid_grading_reason "The numeric grader discarded alternate targets and could not parse the first English target."
+  note "Historical score retained as reported. The grader did not apply the upstream exact string criterion."
 external_benchmark_result_coedit_2026_08_24_20
   record_type "external_benchmark_result"
   suite "coedit"
@@ -707,7 +712,8 @@ external_benchmark_result_object_counting_2026_08_31_20
   total "20"
   solver_version "0.345.0"
   runner "formal-ai benchmark run --suite object_counting --slice 20"
-  note "honest upstream score: every case is graded by the upstream criterion"
+  invalid_grading_reason "The numeric grader discarded alternate targets and could not parse the first English target."
+  note "Historical score retained as reported. The grader did not apply the upstream exact string criterion."
 external_benchmark_result_coedit_2026_08_31_20
   record_type "external_benchmark_result"
   suite "coedit"
@@ -812,7 +818,8 @@ external_benchmark_result_object_counting_2026_09_07_20
   total "20"
   solver_version "0.347.0"
   runner "formal-ai benchmark run --suite object_counting --slice 20"
-  note "honest upstream score: every case is graded by the upstream criterion"
+  invalid_grading_reason "The numeric grader discarded alternate targets and could not parse the first English target."
+  note "Historical score retained as reported. The grader did not apply the upstream exact string criterion."
 external_benchmark_result_coedit_2026_09_07_20
   record_type "external_benchmark_result"
   suite "coedit"

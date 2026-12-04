@@ -4,9 +4,11 @@
 use std::fs;
 use std::path::Path;
 
-use formal_ai::external_benchmarks::grade::CaseOutcome;
+use formal_ai::external_benchmarks::cases::parse_cases;
+use formal_ai::external_benchmarks::grade::{CaseOutcome, grade_case};
 use formal_ai::external_benchmarks::learning::{one_line, render_frontier_record};
 use formal_ai::external_benchmarks::ledger::{Ledger, LedgerRecord, ResultEntry};
+use formal_ai::external_benchmarks::manifest::suite;
 use formal_ai::external_benchmarks::{SuiteRun, ratchet};
 use formal_ai::learning_cycle::{
     UPSTREAM_BENCHMARKS_FRONTIER, UPSTREAM_BENCHMARKS_FRONTIER_PARTS, parse_frontier_record,
@@ -39,6 +41,67 @@ fn result_row(template: &LedgerRecord, date: &str, passed: usize, slice: usize) 
         }
     }
     row
+}
+
+#[test]
+fn object_counting_accepts_every_upstream_exact_target() {
+    let suite = suite("object_counting").expect("object counting manifest");
+    let records = [
+        serde_json::json!({"input": "Count the instruments.", "target": ["three", "3"]})
+            .to_string(),
+        serde_json::json!({"input": "Count the books.", "target": "two"}).to_string(),
+    ];
+    let cases = parse_cases(suite, &records, records.len()).expect("two upstream record shapes");
+    let workspace = Path::new(".");
+    for (index, answer, expected) in [
+        (0, "3", true),
+        (0, "three", true),
+        (0, "four", false),
+        (0, "There are 3.", false),
+        (0, "Three", false),
+        (0, "3 ", false),
+        (1, "two", true),
+        (1, "2", false),
+    ] {
+        let outcome = grade_case(&cases[index], suite.grading, answer, workspace);
+        assert_eq!(outcome.passed, expected, "{}: {answer}", outcome.id);
+        if index == 0 && !expected {
+            assert_eq!(
+                outcome.detail,
+                format!(r#"expected one of ["three", "3"], answer `{answer}`"#)
+            );
+        }
+    }
+}
+
+#[test]
+fn invalidated_scores_do_not_create_stagnation_warnings() {
+    let mut ledger = committed_ledger();
+    ledger
+        .records
+        .retain(|record| record.field("suite") == Some("object_counting"));
+    assert!(ledger.results().len() >= 3, "keep the historical rows");
+    assert!(ratchet::stagnant(&ledger).is_empty());
+
+    for date in ["2027-01-05", "2027-01-12", "2027-01-19"] {
+        ledger.upsert_result(
+            &ResultEntry {
+                suite: "object_counting".to_owned(),
+                date: date.to_owned(),
+                slice: 20,
+                mode: "online".to_owned(),
+                passed: 6,
+                failed: 14,
+                total: 20,
+                solver_version: "0.0.0-test".to_owned(),
+            },
+            "test",
+            "test",
+        );
+    }
+    let warnings = ratchet::stagnant(&ledger);
+    assert_eq!(warnings.len(), 1);
+    assert!(warnings[0].starts_with("object_counting:") && warnings[0].contains("2027-01-19"));
 }
 
 #[test]
