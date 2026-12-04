@@ -222,6 +222,7 @@ test('the focused PR native check limits execution to lint and isolated regressi
       '/experiments/dynamic-meta/**', '/experiments/js_dogfood/**',
       '/experiments/issue_859_codex_e2e/**',
       '/experiments/issue_1609_client_reports/**',
+      '/experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs',
       '/experiments/issue-1580/stage-source-capture.mjs',
       '/experiments/issue-1558/rust-module-harness/Cargo.toml',
       '/experiments/issue-1580/release-registry/**', '/experiments/agent_cli_e2e/mock-meaning-mcp.mjs',
@@ -861,19 +862,20 @@ test('main-only Rust regressions replay in the focused native lane, and the full
   for (const target of runner.match(/targets=\(([^)]*)\)/gu)) assert.doesNotMatch(target, /issue_707/u);
 });
 
-test('native sparse checkout retains nested shell inputs without experiment payloads', {timeout:15000}, () => {
+test('native sparse checkout retains shell and report inputs without experiment payloads', {timeout:15000}, () => {
   const checkout = Object.values(workflow('native-type-check.yml').jobs)[0].steps.find(step => step.uses === 'actions/checkout@v7');
   const directory = mkdtempSync(join(tmpdir(), 'formal-ai-native-shell-inputs-'));
-  const paths = ['README.md', 'scripts/install.sh', 'experiments/agentic_cli_matrix/install_client.sh',
+  const included = ['README.md', 'scripts/install.sh', 'experiments/agentic_cli_matrix/install_client.sh',
     'experiments/issue-1571/osv-cargo-lock.sh', 'experiments/new/nested/download.sh', 'experiments/direct.sh',
     'experiments/dynamic-meta/package.json', 'experiments/js_dogfood/drive.mjs',
-    'experiments/new/nested/payload.json', 'experiments/unrelated.mjs', 'dev/log/payload.json'];
+    'experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs'];
+  const excluded = ['experiments/new/nested/payload.json', 'experiments/unrelated.mjs', 'dev/log/payload.json'];
   const git = (args, input) => {
     const result = spawnSync('git', args, {cwd:directory, input, encoding:'utf8', timeout:5000, maxBuffer:65536});
     assert.equal(result.status, 0, result.stderr || String(result.error));
   };
   try {
-    for (const path of paths) {
+    for (const path of [...included, ...excluded]) {
       mkdirSync(dirname(join(directory, path)), {recursive:true});
       writeFileSync(join(directory, path), 'finite checkout fixture\n');
     }
@@ -883,8 +885,8 @@ test('native sparse checkout retains nested shell inputs without experiment payl
       'commit', '-qm', 'Finite source inputs']);
     assert.equal(checkout.with['sparse-checkout-cone-mode'], false);
     git(['sparse-checkout', 'set', '--no-cone', '--stdin'], checkout.with['sparse-checkout']);
-    for (const path of paths.slice(0, 8)) assert(existsSync(join(directory, path)), path);
-    for (const path of paths.slice(8)) assert(!existsSync(join(directory, path)), path);
+    for (const path of included) assert(existsSync(join(directory, path)), path);
+    for (const path of excluded) assert(!existsSync(join(directory, path)), path);
   } finally { rmSync(directory, {recursive:true, force:true}); }
 });
 
