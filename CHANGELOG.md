@@ -21,6 +21,20 @@ exceeds the repository's 1500-line cap (newest first):
 
 <!-- changelog-insert-here -->
 
+## [0.359.3] - 2026-12-04
+
+### Fixed
+
+- Keep generic writing requests on specialized routes unless they name a file destination. Preserve explicit file reads, writes, and composition.
+- Bound OpenCode acceptance probes and retain partial transcripts when a client stalls. Use a small pinned image for Docker smoke checks.
+- Qualify the work-item runtime before hosted writes and give each scheduled benchmark suite a separate live-source cache.
+- Grade BIG-bench object counting against every accepted upstream answer. Add optional hosted MBPP synthesis diagnostics.
+- Include the desktop tool router's confinement module and policy so the installed VS Code extension can activate.
+
+### Security
+
+- Update the browser sanitizer DOMPurify to 3.5.1.
+
 ## [0.359.2] - 2026-12-04
 
 ### Fixed
