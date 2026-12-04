@@ -39,6 +39,14 @@ The issue asks for a full review of main's CI results, fixes for failures and in
 | Compare all ten templates and reuse practices | [Template and Hive Mind crosswalk](solution-plan.md) covers the ten pinned template trees, Formal AI, tooling choices, and follow-up for shared defects. The full inventories are retained in the development log. |
 | Preserve evidence and keep work in one PR | [Run inventory](run-inventory.tsv) records exact heads, dates, conclusions and whether GitHub supplied logs for 51 runs. Raw GitHub exports, logs and artifacts are retained in the workspace at `dev/log/issues/1689/pulls/1691/`. The case study and run inventory are committed. The patch fragment is the release trigger. The PR contains the closing reference. |
 
+## Report TUI captures
+
+| Hosted failure | Local replay |
+| --- | --- |
+| ![The hosted report command without a returned issue URL](report-tui-before.png) | ![The local report command showing the fixture issue URL](report-tui-after.png) |
+
+The hosted capture comes from the failed pipeline artifact. The local capture uses the archived Formal AI 0.359.2 release, OpenCode 1.18.25, the revised harness with verbose logging enabled, and a GitHub stub that returns issue `9999`. [Hosted PTY artifact](https://github.com/link-assistant/formal-ai/actions/runs/47291058760/artifacts/15822147797)
+
 ## Evidence boundaries
 
 The project reserves production builds, the real CLI matrix, package publication and scheduled product qualification for main. Focused native PR tests, JavaScript regressions, and the archived release replay cover the cases listed above. Main-only exact-head execution stays open until the approved admission conditions are met. The GitHub protected-branch setting and Hive Mind producer fix remain external blockers. Genuine benchmark, runtime-headroom, cache-backend and publisher warnings remain visible while their underlying evidence or outcomes are outstanding.
