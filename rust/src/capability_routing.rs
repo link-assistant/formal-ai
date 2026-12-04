@@ -564,8 +564,9 @@ pub fn acts(prompt: &str) -> Vec<Act> {
     if normalized.is_empty() {
         return vec![Act::Unresolved];
     }
-    let write_to_path = if path_token_count(prompt, &normalized) > 0 {
-        evidence_strength(ROLE_CAPABILITY_ACT_WRITE_TO_PATH, &normalized)
+    let write_strength = evidence_strength(ROLE_CAPABILITY_ACT_WRITE_TO_PATH, &normalized);
+    let write_to_path = if write_strength > 0 && has_write_destination(prompt, &normalized) {
+        write_strength
     } else {
         0
     };

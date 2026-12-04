@@ -63,6 +63,7 @@ fn real_container_requests_keep_their_workspace_scope() {
 #[test]
 fn writing_into_a_file_routes_to_write_file_in_every_language() {
     for prompt in [
+        "Write notes.txt",
         "Write a greeting to notes.txt",
         "Напиши приветствие в notes.txt",
         "notes.txt में एक अभिवादन लिखो",
@@ -104,6 +105,27 @@ fn writing_a_regular_expression_keeps_its_specialized_route() {
         assert!(
             !acts(prompt).contains(&Act::Compose),
             "{language}: {prompt}"
+        );
+    }
+}
+
+#[test]
+fn writing_about_an_existing_path_does_not_route_to_write_file() {
+    for prompt in [
+        "Write a regex that matches foo.txt",
+        "Write a Python function using input.csv",
+        "Напиши выражение для foo.txt",
+        "foo.txt के लिए रेगुलर एक्सप्रेशन लिखो",
+        "写一个匹配 foo.txt 的正则表达式",
+        "Escribe una expresión regular que coincida con foo.txt",
+    ] {
+        assert!(!acts(prompt).contains(&Act::Compose), "{prompt:?}");
+        assert_ne!(
+            route(prompt, ROUTED_CAPABILITIES),
+            RoutingOutcome::Routed {
+                capability: String::from("write_file")
+            },
+            "{prompt:?}"
         );
     }
 }

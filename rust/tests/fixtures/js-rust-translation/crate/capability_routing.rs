@@ -1,4 +1,4 @@
-// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=4c2bf66ab8596044d4b4c9a77019dc0ac56f082f416d66fe300e4d0de1da5070 bytes=24301
+// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=15d5d646468cd7bdc03b8028c69f09badcc912ff6a35b28147f40d8e7ef7c721 bytes=25173
 // formal-ai:projection translated blocks verbatim; carried items keep their marker and refused construct (scripts/translate-js-rust.mjs)
 // formal-ai:workarounds import-pruning items=0 carried=8
 
@@ -269,6 +269,10 @@ pub const DEFAULT_OUTCOME: &str = "ask";
 // meta-language:carried JavaScript export_statement (unsupported)
 // formal-ai:refusal method call .filter()
 // formal-ai:blockers arrow callback of .filter() | call of a sibling function | call of an imported function | method call .filter()
+
+// meta-language:carried JavaScript function_declaration (unsupported)
+// formal-ai:refusal method call .flatMap()
+// formal-ai:blockers arrow callback of .flatMap() | arrow callback of .some() | call of a sibling function | call of an imported function | method call .flatMap() | method call .replace() | method call .some() | nullish coalescing | object without a $ tag | regular expression
 
 // meta-language:carried JavaScript export_statement (unsupported)
 // formal-ai:refusal arrow function

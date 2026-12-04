@@ -11,7 +11,7 @@ import { callbackValue as canonicalUnaryValue } from '../callback_values.mjs';
 import { callbackNonempty as canonicalUnaryNonempty } from '../callback_values.mjs';
 import { cached, readText } from '../host.mjs';
 import { normalizePrompt } from './web_engine_core.mjs';
-import { beforeSlot, mentionsRole, mentionsRoleRaw, roleWordForms, wordsForRole } from './seed_meanings.mjs';
+import { beforeSlot, containsCjk, mentionsRole, mentionsRoleRaw, roleWordForms, wordsForRole, wordsForRoleInLanguages } from './seed_meanings.mjs';
 import { agenticToolCapabilities } from './seed_agentic_tool_capabilities.mjs';
 import { extractConceptQuery } from './concepts_lookup.mjs';
 import { detectResponseLanguage } from './translation_language_markers.mjs';
@@ -174,7 +174,8 @@ function isResponseLanguageObligation(prompt, normalized) {
 export function acts(prompt) {
   const normalized = normalizePrompt(prompt);
   if (!normalized) return ['unresolved'];
-  const writeToPath = pathTokenCount(prompt, normalized) > 0 ? evidenceStrength(ROLE.writeToPath, normalized) : 0;
+  const writeStrength = evidenceStrength(ROLE.writeToPath, normalized);
+  const writeToPath = writeStrength > 0 && hasWriteDestination(prompt, normalized) ? writeStrength : 0;
   const scored = ACTS_IN_PRECEDENCE
     .map((candidate, order) => {
       const strength = evidenceStrength(actRole(candidate), normalized);
@@ -390,6 +391,21 @@ export function isPatternToken(token) {
 /** Mirrors `fn path_token_count`. */
 export function pathTokenCount(prompt, normalized) {
   return splitWhitespace(prompt).filter((token) => isPath(token, normalized)).length;
+}
+
+/** Mirrors `fn has_write_destination`. */
+function hasWriteDestination(prompt, normalized) {
+  const tokens = splitWhitespace(prompt);
+  const cues = ['file_write_action_cue', 'file_write_target_cue', 'file_write_destination_cue']
+    .flatMap((role) => wordsForRole(role));
+  const postpositions = wordsForRoleInLanguages('file_write_destination_cue', ['hi']);
+  return tokens.some((token, index) => {
+    if (!isPath(token.replace(/^[`:!?。！？]+|[`:!?。！？]+$/gu, ''), normalized)) return false;
+    const previous = normalizePrompt(tokens[index - 1] ?? '');
+    const next = normalizePrompt(tokens[index + 1] ?? '');
+    return cues.some((cue) => previous === cue || (containsCjk(cue) && previous.endsWith(cue)))
+      || postpositions.includes(next);
+  });
 }
 
 /** Mirrors `fn looks_like_qualified_member`. */

@@ -155,6 +155,41 @@ pub(super) fn path_token_count(prompt: &str, normalized: &str) -> usize {
         .count()
 }
 
+/// A file-shaped token can be an example or an input. A neighboring write
+/// action, target noun, or destination particle binds it to the write instead.
+pub(super) fn has_write_destination(prompt: &str, normalized: &str) -> bool {
+    let tokens: Vec<_> = prompt.split_whitespace().collect();
+    let lexicon = seed::lexicon();
+    let actions = lexicon.words_for_role(seed::ROLE_FILE_WRITE_ACTION_CUE);
+    let targets = lexicon.words_for_role(seed::ROLE_FILE_WRITE_TARGET_CUE);
+    let destinations = lexicon.words_for_role(seed::ROLE_FILE_WRITE_DESTINATION_CUE);
+    let postpositions =
+        lexicon.words_for_role_in_languages(seed::ROLE_FILE_WRITE_DESTINATION_CUE, &["hi"]);
+    tokens.iter().enumerate().any(|(index, token)| {
+        if !is_path(
+            token.trim_matches(['`', ':', '!', '?', '。', '！', '？']),
+            normalized,
+        ) {
+            return false;
+        }
+        let previous = index
+            .checked_sub(1)
+            .map(|before| normalize_prompt(tokens[before]));
+        previous.is_some_and(|cue| {
+            actions
+                .iter()
+                .chain(&targets)
+                .chain(&destinations)
+                .any(|surface| {
+                    cue == *surface
+                        || (crate::coding::catalog::contains_cjk(surface) && cue.ends_with(surface))
+                })
+        }) || tokens
+            .get(index + 1)
+            .is_some_and(|after| postpositions.contains(&normalize_prompt(after)))
+    })
+}
+
 /// A dotted identifier whose left side carries a type/module-style word
 /// boundary and whose right side is an identifier, rather than an extension.
 pub(super) fn looks_like_qualified_member(stem: &str, member: &str) -> bool {
