@@ -1,3 +1,5 @@
+        id: version
+        if: steps.check.outputs.should_release == 'true' && steps.check.outputs.skip_bump != 'true'
         env:
           # Issue #1085 (D3.3): the ledger row names who opened each qualifying
           # pull request, read through `gh` with the job token.

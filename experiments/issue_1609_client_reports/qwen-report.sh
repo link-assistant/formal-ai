@@ -9,6 +9,7 @@ mkdir -p "$ARTIFACTS" "$HOME/.qwen"
 cat > "$HOME/.qwen/settings.json" <<EOF
 {
   "general": { "enableAutoUpdate": false },
+  "memory": { "enableManagedAutoMemory": false, "enableManagedAutoDream": false },
   "outboundCorrelation": { "allowDynamicHeaderValues": true },
   "modelProviders": { "openai": [{
     "id": "formal-ai", "baseUrl": "http://127.0.0.1:$PORT/api/openai/v1", "envKey": "OPENAI_API_KEY",
@@ -20,6 +21,7 @@ cat > "$HOME/.qwen/settings.json" <<EOF
 EOF
 export OPENAI_API_KEY=formal-ai OPENAI_BASE_URL="http://127.0.0.1:$PORT/api/openai/v1" OPENAI_MODEL=formal-ai
 export FORMAL_AI_REPORT_CLIENT=qwen FORMAL_AI_DIALOG_LOG_DIR="$HOME/dialog-logs"
+export FORMAL_AI_OFFLINE=1
 export QWEN_CODE_DISABLE_PRECONNECT=1
 "$@" --agent-mode --host 127.0.0.1 --port "$PORT" > "$ARTIFACTS/server.log" 2>&1 < /dev/null &
 server=$!
@@ -28,7 +30,7 @@ curl -fs --retry 10 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$PORT/
 
 SESSION=100a1cc7-2483-46c2-803c-2ee707ab6c17
 trace=()
-if [[ "${CAPTURE_QWEN_REQUESTS:-0}" == 1 ]]; then
+if [[ "${CAPTURE_QWEN_REQUESTS:-0}" == 1 || "${FORMAL_AI_CI_VERBOSE:-false}" == true ]]; then
   trace=(--openai-logging --openai-logging-dir "$ARTIFACTS/requests")
 fi
 # Only the known report command may bypass an interactive approval in this

@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {pipeline} from 'node:stream/promises';
 import {fileURLToPath} from 'node:url';
+import {promisify} from 'node:util';
 import test from 'node:test';
 import {copyDesktopVendorResources} from '../../../vscode/scripts/vendor-desktop.mjs';
 
@@ -98,4 +99,19 @@ test('installed node-gyp can extract headers from a downloaded stream and a loca
     assert.deepEqual(await fs.readdir(directory), ['test.h']);
     assert.equal(await fs.readFile(path.join(directory, 'test.h'), 'utf8'), 'test data\n');
   }
+});
+
+test('installed Electron archive glob supports the legacy packager API', {
+  skip: !builder && 'the resolved glob is checked with the installed desktop packager',
+}, async t => {
+  const builderRequire = createRequire(builder);
+  const asarRequire = createRequire(builderRequire.resolve('@electron/asar'));
+  const glob = asarRequire('glob');
+  const cwd = await fs.mkdtemp(path.join(tmpdir(), 'formal-ai-desktop-glob-'));
+  t.after(() => fs.rm(cwd, {recursive: true, force: true}));
+  await fs.writeFile(path.join(cwd, 'entry.js'), '');
+  const pattern = '*.{js,css}';
+  assert.equal(glob.hasMagic(pattern), true);
+  assert.deepEqual(glob.sync(pattern, {cwd}), ['entry.js']);
+  assert.deepEqual(await promisify(glob.glob)(pattern, {cwd}), ['entry.js']);
 });

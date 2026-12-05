@@ -201,7 +201,10 @@ jobs:
         if: ${{ steps.ledger.outputs.already-green != 'true' }}
         run: |
           set -euo pipefail
-          docker run --rm --privileged formal-ai:pr-check verify-formal-ai-dind
+          docker run --rm --privileged --cgroupns=private --memory=2g \
+            -e FORMAL_AI_CI_VERBOSE \
+            -e FORMAL_AI_DIND_DELEGATE_CGROUP=1 -e DIND_STORAGE_DRIVER=fuse-overlayfs \
+            formal-ai:pr-check verify-formal-ai-dind
       - name: Log in to GHCR for the released upgrade fixture
         if: ${{ steps.ledger.outputs.already-green != 'true' }}
         uses: docker/login-action@v4

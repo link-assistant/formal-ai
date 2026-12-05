@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 import { captureAgentTui } from 'agent-commander';
+import { promptAfterFor } from './client-contract.mjs';
 
 const required = (name) => {
   const value = process.env[name];
@@ -60,7 +61,7 @@ for (const node of nodes) {
       extraArgs: ['.'],
       model: 'formal-ai/formal-ai',
       prompt: node.prompt,
-      promptAfter: 'Ask anything...',
+      promptAfter: promptAfterFor('opencode'),
       extraEnv: {
         FORMAL_AI_DESKTOP_DIR: join(sandbox, 'Desktop'),
         HOME: sandbox,

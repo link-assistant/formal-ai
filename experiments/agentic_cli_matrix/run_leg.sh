@@ -174,33 +174,35 @@ case_interactive() {
   # path every one of these TUIs shares.
   # The wait after the prompt is on the *rendered answer*, not on a stopwatch:
   # see `matrix_keystrokes`.
-  local preamble=() entry key value
+  local preamble=() entry key entries debug_env debug_argument debug_log_directory=''
+  local MATRIX_CLIENT_ARGS="${MATRIX_CLIENT_ARGS:-}"
   mapfile -t preamble \
     < <(matrix_client_values "$CLIENT" verification.interactive_preamble)
+  entries=$(matrix_client_values "$CLIENT" verification.interactive_env) \
+    || matrix_fail 'interactive: cannot load client environment'
   while IFS= read -r entry; do
+    [ -n "$entry" ] || continue
     key="${entry%%=*}"
-    value="${entry#*=}"
-    printf -v "$key" '%s' "$value"
-    export "$key"
-  done < <(matrix_client_values "$CLIENT" verification.interactive_env)
-  if [ "$CLIENT" = opencode ]; then
-    # Keep session history and startup network requests independent of earlier cases.
-    local -x XDG_CONFIG_HOME="$WORKDIR/opencode-interactive/config"
-    local -x XDG_DATA_HOME="$WORKDIR/opencode-interactive/data"
-    local -x XDG_STATE_HOME="$WORKDIR/opencode-interactive/state"
-    local -x XDG_CACHE_HOME="$WORKDIR/opencode-interactive/cache"
-    export OPENCODE_DISABLE_AUTOUPDATE=true OPENCODE_DISABLE_MODELS_FETCH=true
-    if [ "${FORMAL_AI_OPENCODE_TEST_DEBUG:-0}" = 1 ]; then
-      MATRIX_CLIENT_ARGS="${MATRIX_CLIENT_ARGS:-}${MATRIX_CLIENT_ARGS:+ }--log-level=DEBUG"
+    local -x "$key=$(matrix_expand_verification_template "${entry#*=}")"
+  done <<< "$entries"
+  debug_env=$(matrix_client_field "$CLIENT" verification.interactive_debug_env) \
+    || matrix_fail 'interactive: cannot load client debug switch'
+  if [ -n "$debug_env" ] && [ "${!debug_env:-0}" = 1 ]; then
+    debug_argument=$(matrix_client_field "$CLIENT" verification.interactive_debug_argument) \
+      || matrix_fail 'interactive: cannot load client debug argument'
+    debug_log_directory=$(matrix_client_field "$CLIENT" verification.interactive_debug_log_directory) \
+      || matrix_fail 'interactive: cannot load client debug log location'
+    if [ -n "$debug_argument" ]; then
+      MATRIX_CLIENT_ARGS="${MATRIX_CLIENT_ARGS}${MATRIX_CLIENT_ARGS:+ }$debug_argument"
     fi
+    debug_log_directory=$(matrix_expand_verification_template "$debug_log_directory")
   fi
   matrix_run_interactive interactive "$CLIENT" \
     '10:\r' '4:\r' '4:\r' '4:\r' "${preamble[@]}" \
     '4:show me the exact text stored in alpha.txt' '3:\r' \
     "await:$ALPHA_MARKER" '2:\x03' '2:\x03'
-  if [ "$CLIENT" = opencode ] && [ "${FORMAL_AI_OPENCODE_TEST_DEBUG:-0}" = 1 ] \
-    && [ -d "$XDG_DATA_HOME/opencode/log" ]; then
-    cp -R "$XDG_DATA_HOME/opencode/log" "$ARTIFACTS/interactive/opencode-logs"
+  if [ -n "$debug_log_directory" ] && [ -d "$debug_log_directory" ]; then
+    cp -R "$debug_log_directory" "$ARTIFACTS/interactive/$CLIENT-logs"
   fi
   matrix_assert_launched interactive
   # Reaching the server at all from a TUI is the assertion issue #713 needed:

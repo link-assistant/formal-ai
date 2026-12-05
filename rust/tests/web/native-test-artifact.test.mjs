@@ -116,7 +116,8 @@ test('primary server parity keeps its full source and every case within separate
  assert.equal(job.if,"${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'))) && (!cancelled() && needs.build-artifacts.result == 'success') }}");
  assert.deepEqual(job.concurrency,{"group":"${{ github.workflow }}-${{ github.ref }}-server-parity${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}","cancel-in-progress":"${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == 1 }}"});
  const cli=readFileSync(new URL('../../../scripts/check-server-parity.mjs',import.meta.url),'utf8');
- assert.match(cli,/for\s*\(\s*const request of corpus[.]requests\s*\)/u);
+ assert.match(cli,/const selected = options[.]only\s*\? corpus[.]requests[.]filter\([^;]+\)\s*: corpus[.]requests;/u);
+ assert.match(cli,/for\s*\(\s*const request of selected\s*\)/u);
  assert.match(cli,/loadRatchet/u);assert.match(cli,/coverageProblems\(\s*corpus\s*\)/u);
  assert.equal(job.steps.at(-1).run,'node scripts/check-server-parity.mjs --rust-binary rust/target/release/formal-ai --list');
 });

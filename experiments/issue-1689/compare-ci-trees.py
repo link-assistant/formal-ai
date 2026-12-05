@@ -16,6 +16,12 @@ SCRIPT = re.compile(r'\.(?:cjs|js|mjs|py|rb|rs|sh|bash|ps1|ts|mts|php|pl|go|swif
 SCRIPT_PATH = re.compile(r'\b(?:[\w.-]+/)*scripts/[\w./-]+\.[a-zA-Z0-9]+\b')
 CI_SCRIPT = re.compile(r'(?:^|[-_/])(?:audit|benchmark|build|bundle|cache|check|ci|format|lint|package|publish|release|security|test|verify)(?:[-_./]|$)')
 CONFIG = re.compile(r'^(?:\.pre-commit-config\.yaml|\.bun-version|\.nvmrc|\.node-version|\.yamllint(?:\.ya?ml)?|\.changeset/config\.json|data/meta/ci-gates/[^/]+\.lino|(?:.*/)?(?:Dockerfile(?:\.[\w-]+)?|Makefile|compose\.ya?ml|package\.json|Cargo\.toml|pyproject\.toml|composer\.json|go\.mod|pom\.xml|build\.gradle(?:\.kts)?|Package\.swift))$')
+DEPENDENCY_LOCKS = frozenset({
+    'bun.lock', 'bun.lockb', 'Cargo.lock', 'composer.lock', 'Gemfile.lock',
+    'go.sum', 'gradle.lockfile', 'npm-shrinkwrap.json', 'Package.resolved',
+    'package-lock.json', 'packages.lock.json', 'Pipfile.lock', 'pnpm-lock.yaml',
+    'poetry.lock', 'requirements.lock', 'requirements.txt', 'uv.lock', 'yarn.lock',
+})
 CONTROLS = {
     'admission': r'pull_request|ready_for_review|paths-ignore|changed.files',
     'artifacts': r'upload-artifact|download-artifact|artifact-transport',
@@ -39,6 +45,7 @@ def ci_files(files):
     automation = {name for name in files if name.startswith(('.github/workflows/', '.github/actions/', '.github/codeql/'))}
     candidates = {name for name in files if name in automation
                   or name in {'.github/dependabot.yml', '.github/zizmor.yml'}
+                  or PurePosixPath(name).name in DEPENDENCY_LOCKS
                   or CONFIG.fullmatch(name) or (SCRIPT.search(name) and ('scripts' in PurePosixPath(name).parts or CI_SCRIPT.search(PurePosixPath(name).name))
                   and not name.startswith(('docs/', 'dev/log/', 'third_party/')))}
     pending = list(candidates)
@@ -124,7 +131,7 @@ def main():
                     correspondence = 'same basename'
                 else:
                     correspondence = 'unique path'
-                report.writerow([repo, identity, name, hashlib.sha256(content).hexdigest(), correspondence, ','.join(controls)])
+                report.writerow([repo, identity, name, hashlib.sha256(content).hexdigest(), correspondence, ','.join(controls) or '-'])
 
 
 if __name__ == '__main__':

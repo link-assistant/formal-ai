@@ -803,22 +803,25 @@ jobs:
       # The same cached release binary the rust tier builds: one build per
       # source change, shared by both jobs.
       - uses: ./.github/actions/formal-ai-binary
-      - name: Both servers answer the parity corpus alike (R1013)
-        run: node scripts/check-server-parity.mjs --rust-binary rust/target/release/formal-ai --list
+        id: parity-binary
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version
       - name: Install the trusted source-operation bundle dependencies
         run: bun install --frozen-lockfile --ignore-scripts
       - name: Native optional installed source operations preserve physical consumers
+        id: source-operations
         run: node scripts/check-native-source-operations.mjs --rust-binary rust/target/release/formal-ai --resource-home "$GITHUB_WORKSPACE"
       - name: Preserve bounded native source-operation evidence
-        if: always()
+        if: ${{ !cancelled() && (steps.source-operations.outcome == 'success' || steps.source-operations.outcome == 'failure') }}
         uses: actions/upload-artifact@v7
         with:
           name: native-source-operations-evidence
           path: native-source-operations-evidence.json
           if-no-files-found: error
+      - name: Both servers answer the parity corpus alike (R1013)
+        if: ${{ !cancelled() && steps.parity-binary.outcome == 'success' }}
+        run: node scripts/check-server-parity.mjs --rust-binary rust/target/release/formal-ai --list
 
   server-parity-diagnostic:
     concurrency:

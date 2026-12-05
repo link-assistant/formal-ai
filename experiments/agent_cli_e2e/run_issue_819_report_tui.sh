@@ -14,6 +14,7 @@ WORKDIR="$(mktemp -d)"
 FAKE_BIN="$WORKDIR/bin"
 DIALOG_DIR="$WORKDIR/dialogs"
 ACTIONS_LOG="$WORKDIR/report-actions.log"
+COMMAND_EXITS="$WORKDIR/report-command-exits.tsv"
 SERVER_LOG="$WORKDIR/formal-ai.log"
 ISSUE_BODY="$WORKDIR/issue-body.md"
 GIST_DIR="$WORKDIR/gists"
@@ -25,8 +26,10 @@ export XDG_CONFIG_HOME="$WORKDIR/xdg-config"
 export XDG_DATA_HOME="$WORKDIR/xdg-data"
 export XDG_STATE_HOME="$WORKDIR/xdg-state"
 export OPENCODE_DISABLE_AUTOUPDATE=true OPENCODE_DISABLE_MODELS_FETCH=true
+trace_environment=()
 if [ "${FORMAL_AI_CI_VERBOSE:-false}" = true ]; then
   export FORMAL_AI_OPENCODE_TEST_DEBUG="${FORMAL_AI_OPENCODE_TEST_DEBUG:-1}"
+  trace_environment=(FORMAL_AI_TRACE_REQUESTS=1 FORMAL_AI_LOG_LEVEL=trace)
 fi
 
 cleanup() {
@@ -42,7 +45,7 @@ trap 'exit 143' TERM
 
 fail() {
   echo "!! $1" >&2
-  tail -120 "$CLIENT_LOG" >&2 2>/dev/null
+  head -n 10 "$CLIENT_LOG" 2>/dev/null | cut -c1-300 >&2
   tail -180 "$SERVER_LOG" >&2 2>/dev/null
   exit 1
 }
@@ -52,7 +55,7 @@ preserve_artifacts() {
     return
   fi
   mkdir -p "$ARTIFACT_DIR"
-  for source in "$CLIENT_LOG" "$SERVER_LOG" "$ACTIONS_LOG" "$ISSUE_BODY"; do
+  for source in "$CLIENT_LOG" "$SERVER_LOG" "$ACTIONS_LOG" "$COMMAND_EXITS" "$ISSUE_BODY"; do
     if [ -f "$source" ]; then
       cp "$source" "$ARTIFACT_DIR/$(basename "$source")"
     fi
@@ -94,6 +97,12 @@ EOF
 cat > "$FAKE_BIN/formal-ai" <<EOF
 #!/usr/bin/env bash
 echo "formal-ai \$*" >> "$ACTIONS_LOG"
+if [ "\${FORMAL_AI_OPENCODE_TEST_DEBUG:-0}" = 1 ]; then
+  "$BIN" "\$@"
+  result=\$?
+  printf '%s\t%s\t%s\n' "\${1:-}" "\${2:-}" "\$result" >> "$COMMAND_EXITS"
+  exit "\$result"
+fi
 exec "$BIN" "\$@"
 EOF
 cat > "$FAKE_BIN/gh" <<EOF
@@ -134,8 +143,7 @@ echo "$ISSUE_URL"
 EOF
 chmod +x "$FAKE_BIN/formal-ai" "$FAKE_BIN/gh"
 
-FORMAL_AI_AGENT_MODE=1 \
-  FORMAL_AI_TRACE_REQUESTS=1 FORMAL_AI_LOG_LEVEL=trace \
+env "${trace_environment[@]}" FORMAL_AI_AGENT_MODE=1 \
   FORMAL_AI_DIALOG_LOG_DIR="$DIALOG_DIR" \
   FORMAL_AI_MEMORY_PATH="$WORKDIR/memory.lino" FORMAL_AI_DREAMING=0 \
   "$BIN" serve --host 127.0.0.1 --port "$PORT" > "$SERVER_LOG" 2>&1 &
@@ -143,6 +151,11 @@ SERVER_PID=$!
 /usr/bin/curl -fsS --max-time 2 --retry 30 --retry-delay 1 --retry-connrefused \
   "http://127.0.0.1:$PORT/health" >/dev/null 2>&1 \
   || fail "server never came up on port $PORT"
+
+capture=issue_819_tui/capture-report.mjs
+if [ "${FORMAL_AI_OPENCODE_SESSION_PROBE:-0}" = 1 ]; then
+  capture=issue_819_tui/probe-opencode-report-session.mjs
+fi
 
 ISSUE819_TUI_EXECUTABLE="$OPENCODE" \
   ISSUE819_TUI_CWD="$WORKDIR" \
@@ -152,9 +165,9 @@ ISSUE819_TUI_EXECUTABLE="$OPENCODE" \
   FORMAL_AI_DIALOG_LOG_DIR="$DIALOG_DIR" \
   FORMAL_AI_MEMORY_PATH="$WORKDIR/memory.lino" \
   FORMAL_AI_DREAMING=0 \
-  node "$ROOT/experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs" \
+  node "$ROOT/experiments/agent_cli_e2e/$capture" \
     > "$CLIENT_LOG" 2>&1 \
-  || fail "OpenCode report TUI transcript failed"
+  || fail "OpenCode report capture failed ($capture)"
 
 for action in \
   '--source harness' \
@@ -173,8 +186,9 @@ for provenance in '- **Session**:' '- **Context source**: both' '- **Surface**: 
     || fail "the resulting issue body omitted report provenance: $provenance"
 done
 session="$(sed -n 's/^- \*\*Session\*\*: //p' "$ISSUE_BODY")"
-[ -n "$session" ] && grep -Fq "formal-ai context learn --session $session" "$ACTIONS_LOG" \
-  || fail "the learning action did not use the report session"
+if [ -z "$session" ] || ! grep -Fq "formal-ai context learn --session $session" "$ACTIONS_LOG"; then
+  fail "the learning action did not use the report session"
+fi
 grep -Fq '## Reproduction of dialog' "$ISSUE_BODY" \
   || fail "the resulting issue body omitted the exported conversation"
 
@@ -209,5 +223,5 @@ if grep -Fq '```lino' "$ISSUE_BODY"; then
   fail "the linked context was duplicated inline"
 fi
 
-echo "== issue #819 OpenCode report TUI OK: selections, three links, and issue body =="
+echo "== issue #819 OpenCode report OK: selections, three links, and issue body ($capture) =="
 cat "$ACTIONS_LOG"

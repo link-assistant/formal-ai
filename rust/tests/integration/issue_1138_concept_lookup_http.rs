@@ -68,7 +68,7 @@ fn copy_tree(from: &Path, to: &Path) {
     }
 }
 
-fn ask(port: u16, question: &str) -> String {
+fn ask(port: u16, question: &str) -> serde_json::Value {
     let response = http_post_json(
         port,
         "/api/openai/v1/chat/completions",
@@ -79,10 +79,7 @@ fn ask(port: u16, question: &str) -> String {
             "messages": [{ "role": "user", "content": question }]
         }),
     );
-    response["choices"][0]["message"]["content"]
-        .as_str()
-        .unwrap_or_default()
-        .to_owned()
+    response["choices"][0]["message"].clone()
 }
 
 #[test]
@@ -92,7 +89,9 @@ fn chat_completions_resolves_an_unknown_word_from_the_committed_captures() {
     let _server =
         spawn_formal_ai_server_with_env(port, &[("FORMAL_AI_SOURCE_CACHE_DIR", cache.as_str())]);
 
-    let answer = ask(port, "What does isogram mean?");
+    let message = ask(port, "What does isogram mean?");
+    assert_eq!(message["formal_ai"]["status"], "answered");
+    let answer = message["content"].as_str().expect("dictionary answer");
 
     // Which source answers is decided by registry order, not by this test: the
     // Free Dictionary API endpoint the wiktionary row leads with has no entry
@@ -126,7 +125,11 @@ fn chat_completions_honours_a_dictionary_opt_out() {
         ],
     );
 
-    let answer = ask(port, "Explain the word lipogram.");
+    let message = ask(port, "Explain the word lipogram.");
+    let answer = message["refusal"]
+        .as_str()
+        .or_else(|| message["content"].as_str())
+        .expect("dictionary opt-out explanation");
 
     assert!(
         !answer.contains("https://en.wiktionary.org/"),
@@ -145,7 +148,10 @@ fn chat_completions_reports_an_unresolved_word_instead_of_inventing_a_meaning() 
     let _server =
         spawn_formal_ai_server_with_env(port, &[("FORMAL_AI_SOURCE_CACHE_DIR", cache.as_str())]);
 
-    let answer = ask(port, "What does blorptide mean?");
+    let message = ask(port, "What does blorptide mean?");
+    assert_eq!(message["formal_ai"]["status"], "unanswered");
+    assert_eq!(message["content"], "");
+    let answer = message["refusal"].as_str().expect("unresolved explanation");
 
     assert!(
         !answer.contains("blorptide is a"),

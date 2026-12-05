@@ -15,7 +15,7 @@ import { finalAnswer, plannedCall, toolCalls } from './plan.mjs';
 export async function planVerifiedRecipeStep(messages, toolNames) {
   const [prompt, history] = chatPromptAndHistory(messages);
   if (trim(prompt) === '') return null;
-  const answer = await solve(prompt, history);
+  const answer = await solve(prompt, history, { offline: true });
   return answer.intent === 'write_program'
     ? planSymbolicCommandReroute(messages, toolNames, answer) : null;
 }
@@ -49,7 +49,9 @@ export async function planSharedSolverStep(messages, toolNames) {
       return {kind:'not_ours'};
     }
   }
-  const answer = await solve(prompt, history);
+  // This consult only recognizes local solver families. The serving solver
+  // can fetch sources if the planner subsequently yields the request.
+  const answer = await solve(prompt, history, { offline: true });
   switch (answer.intent) {
     case 'summarize_conversation':
       return { kind: 'ready', plan: finalAnswer(answer.answer) };

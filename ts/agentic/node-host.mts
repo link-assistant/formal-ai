@@ -309,8 +309,8 @@ export async function installNodeHost(worker, options = {}) {
       }
       return capture && 'planningObservation' in capture && typeof capture.planningObservation === 'function' ? capture.planningObservation : null;
     },
-    solve: async (prompt, history) => {
-      const result = await worker.solve(prompt, history, { readOnly }),
+    solve: async (prompt, history, preferences) => {
+      const result = await worker.solve(prompt, history, { readOnly, preferences }),
         symbolic = symbolicFromWorker(result, history, { readOnly });
       const capture = activeDriveCapture();
       if (capture && 'engineObservation' in capture && typeof capture.engineObservation === 'function') {

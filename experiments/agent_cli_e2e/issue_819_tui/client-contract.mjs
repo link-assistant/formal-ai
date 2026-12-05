@@ -1,6 +1,6 @@
 export const promptAfterFor = (tool) =>
   ({
-    opencode: 'Ask anything...',
+    opencode: /Ask anything(?:\.{3}|…)/u,
     claude: '$',
     // The footer appears while the model is loading; Enter is ignored then.
     // Match the selected model in the banner, allowing its ANSI formatting.

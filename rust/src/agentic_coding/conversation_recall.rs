@@ -10,10 +10,20 @@
 //! memory model.
 
 use crate::protocol::{ChatMessage, chat_prompt_and_history};
-use crate::solve_with_history;
+use crate::{ConversationTurn, SolverConfig, SymbolicAnswer, UniversalSolver};
 
 use super::command_reroute;
 use super::planner::AgenticPlan;
+
+// The planner only claims local solver families here. The serving solver can
+// use live sources if the planner yields the request.
+fn consult_local_solver(prompt: &str, history: &[ConversationTurn]) -> SymbolicAnswer {
+    UniversalSolver::new(SolverConfig {
+        offline: true,
+        ..SolverConfig::from_env()
+    })
+    .solve_with_history(prompt, history)
+}
 
 /// One consult of the shared history solver for the families the planner's own
 /// routes cannot decide.
@@ -42,7 +52,7 @@ pub(super) fn plan_verified_recipe_step(
     if prompt.trim().is_empty() {
         return None;
     }
-    let answer = solve_with_history(&prompt, &history);
+    let answer = consult_local_solver(&prompt, &history);
     if answer.intent != "write_program" {
         return None;
     }
@@ -93,7 +103,7 @@ pub(super) fn plan_shared_solver_step(
             },
         ]));
     }
-    let answer = solve_with_history(&prompt, &history);
+    let answer = consult_local_solver(&prompt, &history);
     match answer.intent.as_str() {
         "summarize_conversation" => SharedSolverStep::Ready(AgenticPlan::Final(answer.answer)),
         "write_program" | "substitution_rule_export" => {

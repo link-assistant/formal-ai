@@ -6,7 +6,7 @@
     {
       "file": "release.yml",
       "id": "docker-build",
-      "payloadSha256": "598acc0383209cad090a317b983dd0f92ed9d884b59f47a9ba7cc1ddcadb809c"
+      "payloadSha256": "84bfcb12846f0f4d6699523212a9c22a70320ecf9d3faf750f03d3d8b30782f6"
     },
     {
       "file": "release.yml",
@@ -81,7 +81,7 @@
     {
       "file": "layered-ci.yml",
       "id": "server-parity",
-      "payloadSha256": "10be4c3cb42f0f66e6d4e9c8e9f991e71fe982b9401d5e00955a0286f27b5b40"
+      "payloadSha256": "3514c6858f1de36e2eba2437db6f5f125060cb06943290494c153ad5478cf1db"
     },
     {
       "file": "agentic-cli-matrix.yml",
@@ -141,7 +141,7 @@
     {
       "file": "task-ladder.yml",
       "id": "task-ladder",
-      "payloadSha256": "5c384b8c63b36cd65b39f86a3ab0a9329d249ecec6a90e4051ddd18567e23332"
+      "payloadSha256": "b9996a8a4c50e1243d171e2a85203da2e71c839312992188558da0d81f3f1dac"
     },
     {
       "file": "write-effect-ladder.yml",

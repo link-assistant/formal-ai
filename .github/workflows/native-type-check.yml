@@ -186,6 +186,21 @@ jobs:
         env:
           FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai
         run: node --test --test-concurrency=1 rust/tests/web/issue-1586-structured-output.test.mjs
+      - name: Replay local agent plans across both server runtimes
+        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+        run: |
+          cases=(
+            agent_responses_cmd_date agent_responses_cmd_echo agent_responses_cmd_sort
+            agent_responses_cmd_bash_c agent_responses_cmd_powershell agent_responses_shell_cmd
+            agent_responses_bash_command agent_responses_formalize
+            agent_responses_formalize_fetch agent_responses_formalize_final
+            agent_shell_copy_file agent_shell_delete_en agent_shell_delete_ru
+            agent_shell_delete_hi agent_shell_delete_zh agent_shell_delete_step_two
+            agent_opencode_read agent_read_alpha agent_read_every_file
+            agent_opencode_search agent_list_then_read agent_compare_fbs_fbo
+          )
+          node scripts/check-server-parity.mjs --rust-binary rust/target/debug/formal-ai --list \
+            --only "$(IFS=,; echo "${cases[*]}")"
       - name: Replay concept-link embeddings against the native CLI
         if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
         env:

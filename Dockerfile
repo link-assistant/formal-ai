@@ -130,6 +130,7 @@ RUN node /usr/local/lib/formal-ai-runtime-tools/scripts/configure-container-clie
 COPY --from=selected-binary /app/target/release/formal-ai /usr/local/bin/formal-ai
 COPY scripts/verify-docker-runtime.sh /usr/local/bin/verify-formal-ai-dind
 COPY scripts/verify-docker-slim-runtime.sh /usr/local/bin/verify-formal-ai-slim
+COPY --chmod=0755 scripts/formal-ai-dind-entrypoint.sh /usr/local/bin/formal-ai-dind-entrypoint
 RUN chmod 0755 /usr/local/bin/formal-ai /usr/local/bin/verify-formal-ai-dind /usr/local/bin/verify-formal-ai-slim && \
     formal-ai --version
 # The DinD entrypoint runs commands as box. New volumes inherit this ownership.
@@ -138,5 +139,5 @@ RUN install -d -m 0700 -o box -g box /home/box/.formal-ai
 EXPOSE 8080
 VOLUME ["/var/lib/docker", "/home/box/.formal-ai"]
 SHELL ["/bin/bash", "-c"]
-ENTRYPOINT ["/usr/local/bin/dind-entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/formal-ai-dind-entrypoint"]
 CMD ["formal-ai", "telegram", "--mode", "polling"]

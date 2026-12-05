@@ -26,7 +26,9 @@ test('invalid diagnostic budgets are rejected',()=>{
 });
 
 import http from 'node:http';
+import {execFile} from 'node:child_process';
 import {readFileSync} from 'node:fs';
+import {promisify} from 'node:util';
 import {sendParityRequest,loadCorpus} from '../../../scripts/check-server-parity.mjs';
 test('original CI request receives a delayed Node HTTP response without client TCP EOF',async context=>{
  const request=loadCorpus(readFileSync('rust/tests/fixtures/server-parity/requests.lino','utf8')).requests.find(entry=>entry.id==='chat_standing_requirement');
@@ -43,4 +45,32 @@ test('original CI request receives a delayed Node HTTP response without client T
  context.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));});
  const response=await sendParityRequest('http://127.0.0.1:'+server.address().port,request,'JavaScript');
  assert.equal(response.status,200);assert.equal(response.body,answer);assert.deepEqual(bodies,[request.body]);
+});
+
+test('a focused parity selection rejects new content divergences and invalid IDs', async context => {
+  const bases = [];
+  for (const text of ['native', 'javascript']) {
+    const server = http.createServer((request, response) => {
+      const body = JSON.stringify({text});
+      response.writeHead(200, {
+        'content-type': 'application/json',
+        'content-length': Buffer.byteLength(body),
+        connection: 'close',
+      });
+      response.end(body);
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    context.after(() => new Promise(resolve => server.close(resolve)));
+    bases.push(`http://127.0.0.1:${server.address().port}`);
+  }
+  const run = (...args) => promisify(execFile)(process.execPath, [
+    'scripts/check-server-parity.mjs', '--rust-url', bases[0], '--js-url', bases[1], ...args,
+  ]);
+  await assert.rejects(run('--only', 'chat_standing_requirement'), error => {
+    assert.equal(error.code, 1);
+    assert.match(error.stderr, /new content divergence in chat_standing_requirement/u);
+    return true;
+  });
+  await assert.rejects(run('--only', 'misspelled'), /unknown parity request "misspelled"/u);
+  await assert.rejects(run('--only', 'chat_standing_requirement', '--write-ratchet'), /requires the full corpus/u);
 });
