@@ -126,7 +126,7 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/run-with-budget-warning.sh 660 'Task ladder requests' \
-            bash experiments/issue_840_task_ladder/run_ladder.sh | tee "${{ runner.temp }}/ladder.log"
+            bash experiments/issue_840_task_ladder/run_ladder.sh 2>&1 | tee "${{ runner.temp }}/ladder.log"
 
       - name: Record the score in the run summary
         if: ${{ !cancelled() && (steps.ladder.outcome == 'success' || steps.ladder.outcome == 'failure') }}
