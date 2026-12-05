@@ -37,5 +37,6 @@ mod issue_1677_telegram_bot;
 mod issue_1175_claim_routing;
 #[path = "capability-routing/issue_1668_procedure_scope.rs"]
 mod issue_1668_procedure_scope;
+mod issue_701_dreaming_amendment_class;
 #[path = "memory/issue_714_agentic_mode.rs"]
 mod issue_714_agentic_mode;

@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { copyFile, chmod, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +16,38 @@ import {
 const directory = fileURLToPath(new URL('.', import.meta.url));
 // Image/font export is optional; ordinary client readiness and PTY checks stay on.
 const artifactTest = process.env.FORMAL_AI_FULL_TUI_REPLAY === 'run' ? test : test.skip;
+
+test('report qualification follows incremental redraws and finalizes a lingering client', async () => {
+  const workdir = await mkdtemp(join(tmpdir(), 'formal-ai-report-tui-'));
+  try {
+    const client = join(workdir, 'opencode');
+    const artifacts = join(workdir, 'evidence');
+    const issueUrl = 'https://example.invalid/issues/9999';
+    await copyFile(join(directory, 'report-terminal-fixture.mjs'), client);
+    await chmod(client, 0o755);
+    const result = spawnSync(process.execPath, [join(directory, 'capture-report.mjs')], {
+      encoding: 'utf8',
+      timeout: 15_000,
+      env: {
+        ...process.env,
+        ISSUE819_REPORT_URL: issueUrl,
+        ISSUE819_TUI_CWD: workdir,
+        ISSUE819_TUI_EXECUTABLE: client,
+        ISSUE819_TUI_PATH: process.env.PATH,
+        ISSUE819_TUI_ARTIFACT_DIR: artifacts,
+        ISSUE819_TUI_TIMEOUT_MILLISECONDS: '5000',
+      },
+    });
+    expect(result.error).toBeUndefined();
+    expect(result.status, result.stderr).toBe(0);
+    const transcript = await readFile(join(artifacts, 'transcript.txt'), 'utf8');
+    expect(transcript).toContain(`Tool preview ${issueUrl}`);
+    expect(transcript).toContain('Filed the issue on GitHub:');
+    expect(transcript).toContain('Shutdown requested');
+  } finally {
+    await rm(workdir, { recursive: true, force: true });
+  }
+}, 20_000);
 
 test('Claude confirms only the remaining bypass-permissions prompt', () => {
   expect(startupInteractionsFor('claude')).toEqual([

@@ -25,8 +25,10 @@ export XDG_CONFIG_HOME="$WORKDIR/xdg-config"
 export XDG_DATA_HOME="$WORKDIR/xdg-data"
 export XDG_STATE_HOME="$WORKDIR/xdg-state"
 export OPENCODE_DISABLE_AUTOUPDATE=true OPENCODE_DISABLE_MODELS_FETCH=true
+trace_environment=()
 if [ "${FORMAL_AI_CI_VERBOSE:-false}" = true ]; then
   export FORMAL_AI_OPENCODE_TEST_DEBUG="${FORMAL_AI_OPENCODE_TEST_DEBUG:-1}"
+  trace_environment=(FORMAL_AI_TRACE_REQUESTS=1 FORMAL_AI_LOG_LEVEL=trace)
 fi
 
 cleanup() {
@@ -42,7 +44,7 @@ trap 'exit 143' TERM
 
 fail() {
   echo "!! $1" >&2
-  tail -120 "$CLIENT_LOG" >&2 2>/dev/null
+  head -n 10 "$CLIENT_LOG" 2>/dev/null | cut -c1-300 >&2
   tail -180 "$SERVER_LOG" >&2 2>/dev/null
   exit 1
 }
@@ -134,8 +136,7 @@ echo "$ISSUE_URL"
 EOF
 chmod +x "$FAKE_BIN/formal-ai" "$FAKE_BIN/gh"
 
-FORMAL_AI_AGENT_MODE=1 \
-  FORMAL_AI_TRACE_REQUESTS=1 FORMAL_AI_LOG_LEVEL=trace \
+env "${trace_environment[@]}" FORMAL_AI_AGENT_MODE=1 \
   FORMAL_AI_DIALOG_LOG_DIR="$DIALOG_DIR" \
   FORMAL_AI_MEMORY_PATH="$WORKDIR/memory.lino" FORMAL_AI_DREAMING=0 \
   "$BIN" serve --host 127.0.0.1 --port "$PORT" > "$SERVER_LOG" 2>&1 &

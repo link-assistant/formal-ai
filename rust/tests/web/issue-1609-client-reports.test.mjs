@@ -208,6 +208,18 @@ test('OpenCode report evidence survives the release client deadline', () => {
   assert.ok(Number(captureMillis) < Number(wrapperSeconds) * 1000);
 });
 
+test('released clients finish the report after the foreground receipt', () => {
+  const root = new URL('../../../', import.meta.url);
+  const capture = readFileSync(new URL('experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs', root), 'utf8');
+  const qwen = readFileSync(new URL('experiments/issue_1609_client_reports/qwen-report.sh', root), 'utf8');
+  assert.match(capture, /const receipt = 'Filed the issue on GitHub:'/);
+  assert.match(capture, /active\.getLine\(active\.viewportY \+ row\)/);
+  assert.match(capture, /await sendAfterScreen\(receipt, \{ key: 'CTRL_D' \}\)/);
+  assert.match(capture, /finally \{\n\s+capture = await terminal\.close\(\{ timeoutMilliseconds: 2_000 \}\)/);
+  assert.match(qwen, /"enableManagedAutoMemory": false/);
+  assert.match(qwen, /"enableManagedAutoDream": false/);
+});
+
 test('release report authentication replays main run 47064598212 without publishing', t => {
   const directory = temporaryHome(t);
   const issueBody = path.join(directory, 'issue.md');

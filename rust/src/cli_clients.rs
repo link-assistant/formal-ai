@@ -145,6 +145,9 @@ fn client_json(integration: &ClientIntegration) -> Value {
                 .iter()
                 .map(|entry| format!("{}={}", entry.key, entry.value))
                 .collect::<Vec<_>>(),
+            "interactive_debug_env": verification.interactive_debug_env,
+            "interactive_debug_argument": verification.interactive_debug_argument,
+            "interactive_debug_log_directory": verification.interactive_debug_log_directory,
             "interactive_preamble": verification.interactive_preamble,
             "required_request_tools": verification.required_request_tools,
             "required_response_tools": verification.required_response_tools,
