@@ -35,6 +35,10 @@ const terminal = await openTerminal({
   ...launch,
   artifactDirectory: required('ISSUE819_TUI_ARTIFACT_DIR'),
 });
+// Forward the emulator's terminal status replies to the child PTY.
+const terminalReplies = terminal.terminal.onData((data) => {
+  if (terminal.running) terminal.process.write(data);
+});
 const deadline = Date.now() + timeoutMilliseconds;
 function visibleText() {
   const { rows, buffer: { active } } = terminal.terminal;
@@ -84,6 +88,7 @@ try {
   await terminal.send({ key: 'CTRL_D' });
   await Promise.race([terminal.exited, delay(1_000, undefined, { ref: false })]);
 } finally {
+  terminalReplies.dispose();
   capture = await terminal.close({ timeoutMilliseconds: 2_000 });
 }
 

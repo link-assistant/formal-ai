@@ -4,10 +4,11 @@ process.stdin.setRawMode(true);
 process.on('SIGTERM', () => {});
 
 const redraw = (screen) => process.stdout.write('\u001b[2J\u001b[H' + screen.join('\r\n'));
-redraw(['Ask anything...']);
+process.stdout.write('\u001b[6n');
 
 const reportOptions = ['Harness log', 'Server log', 'GitHub issue', 'Report to Formal AI'];
-let screen = 'prompt';
+let screen = 'terminal-query';
+let terminalReply = '';
 let selection = 0;
 let ignoredReportKey = false;
 let ignoredConfirmationKey = false;
@@ -15,7 +16,13 @@ let ignoredSubmitKey = false;
 let receiptComplete = false;
 process.stdin.on('data', chunk => {
   for (const key of chunk.toString()) {
-    if (screen === 'prompt' && key === '\r') {
+    if (screen === 'terminal-query') {
+      terminalReply += key;
+      if (terminalReply === '\u001b[1;1R') {
+        screen = 'prompt';
+        redraw(['Ask anything...']);
+      }
+    } else if (screen === 'prompt' && key === '\r') {
       screen = 'options';
       redraw([
         'What would you like to report? Select one or more.',
