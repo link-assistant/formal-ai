@@ -21,6 +21,12 @@ exceeds the repository's 1500-line cap (newest first):
 
 <!-- changelog-insert-here -->
 
+## [0.359.4] - 2026-12-05
+
+### Fixed
+
+- OpenAI Chat Completions and Responses report answer status and live retrieval provenance. Structured replies identify placeholder fields and the rules used to derive supported values. ([#1618](https://github.com/link-assistant/formal-ai/issues/1618))
+
 ## [0.359.3] - 2026-12-04
 
 ### Fixed
