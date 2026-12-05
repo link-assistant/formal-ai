@@ -9,6 +9,8 @@ redraw(['Ask anything...']);
 const reportOptions = ['Harness log', 'Server log', 'GitHub issue', 'Report to Formal AI'];
 let screen = 'prompt';
 let selection = 0;
+let ignoredReportKey = false;
+let receiptComplete = false;
 process.stdin.on('data', chunk => {
   for (const key of chunk.toString()) {
     if (screen === 'prompt' && key === '\r') {
@@ -19,6 +21,10 @@ process.stdin.on('data', chunk => {
         ...reportOptions.map(option => `[ ] ${option}`),
       ]);
     } else if (screen === 'options' && key === String(selection + 1)) {
+      if (key === '4' && !ignoredReportKey) {
+        ignoredReportKey = true;
+        continue;
+      }
       selection += 1;
       process.stdout.write(`\u001b[${selection + 2};2H✓`);
     } else if (screen === 'options' && selection === reportOptions.length && key === '\t') {
@@ -27,12 +33,14 @@ process.stdin.on('data', chunk => {
     } else if (screen === 'confirm' && key === '\r') {
       screen = 'report';
       redraw([`Tool preview ${process.env.ISSUE819_REPORT_URL}`]);
-      setTimeout(() => redraw([
-        'Filed the issue on GitHub:',
-        process.env.ISSUE819_REPORT_URL,
-      ]), 100);
+      setTimeout(() => redraw(['Filed the issue on GitHub:']), 100);
+      setTimeout(() => {
+        receiptComplete = true;
+        const url = process.env.ISSUE819_REPORT_URL;
+        process.stdout.write(`\r\n${url.slice(0, -4)}\r\n${url.slice(-4)}`);
+      }, 250);
     } else if (screen === 'report' && key === '\u0004') {
-      process.stdout.write('\r\nShutdown requested');
+      process.stdout.write(receiptComplete ? '\r\nShutdown requested' : '\r\nPremature shutdown');
       // The client remains alive until the PTY escalates to SIGKILL.
     }
   }
