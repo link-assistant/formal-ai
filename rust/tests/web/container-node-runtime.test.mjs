@@ -45,6 +45,24 @@ test('DinD marker uses a pinned Alpine Bash image with the isolation controls en
   '--volume "$scratch/workspace:/workspace"', '[[ $(cat "$scratch/workspace/marker") == formal-ai-dind-ok ]]']) {
   assert.ok(smoke.includes(flag), flag);
  }
+ assert.match(smoke, /-- bash -l -c "\$inner_check"/);
+});
+test('DinD checks kernel limits before reporting a successful runtime smoke', (t) => {
+ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'formal-ai-cgroup-'));
+ t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+ const smoke = readFileSync(new URL('../../../scripts/verify-docker-runtime.sh', import.meta.url), 'utf8');
+ const [, check] = smoke.match(/inner_check='(set -eu[\s\S]+?)'"\$inner_check"/u);
+ const limits = { 'memory.max': '536870912', 'memory.swap.max': '0', 'cpu.max': '100000 100000', 'pids.max': '256' };
+ const run = () => spawnSync('bash', ['-c', check.replace('/sys/fs/cgroup', '$1'), 'verify-limits', root], { encoding: 'utf8' });
+ for (const [file, value] of Object.entries(limits)) fs.writeFileSync(path.join(root, file), `${value}\n`);
+ assert.equal(run().status, 0);
+ for (const file of Object.keys(limits)) {
+  fs.writeFileSync(path.join(root, file), 'max 100000\n');
+  const result = run();
+  assert.equal(result.status, 1, file);
+  assert.match(result.stderr, /Nested limits differ from the requested values/);
+  fs.writeFileSync(path.join(root, file), `${limits[file]}\n`);
+ }
 });
 test('DinD smoke delegates domain controllers before starting the nested daemon', () => {
  const root = new URL('../../../', import.meta.url);
