@@ -1,6 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildAgentTuiLaunch } from 'agent-commander';
 import { openTerminal } from 'command-stream';
+import { promptAfterFor } from './client-contract.mjs';
 
 const required = (name) => {
   const value = process.env[name];
@@ -76,7 +77,8 @@ let capture;
 try {
   // OpenCode can redraw only the changed cells, so the raw ANSI stream may
   // never contain a complete label even after the visible option changes.
-  await waitForScreen('Ask anything', (screen) => /Ask anything(?:\.{3}|…)/u.test(screen));
+  const prompt = promptAfterFor('opencode');
+  await waitForScreen('Ask anything', (screen) => prompt.test(screen));
   await terminal.send({ text: 'Report', key: 'ENTER' });
   await waitForScreen(question);
   for (const [index, option] of options.entries()) {

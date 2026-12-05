@@ -60,6 +60,11 @@ test('Claude waits for the current interactive input prompt', () => {
   expect(promptAfterFor('claude')).toBe('$');
 });
 
+test('OpenCode waits for either spelling of the interactive input prompt', () => {
+  expect('Ask anything…').toMatch(promptAfterFor('opencode'));
+  expect('Ask anything...').toMatch(promptAfterFor('opencode'));
+});
+
 test('Codex submits once after model readiness, even when its footer arrives first', async () => {
   const prompt = 'Find archive folder on my desktop';
   const capture = await captureAgentTui({

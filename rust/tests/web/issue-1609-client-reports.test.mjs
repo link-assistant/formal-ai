@@ -217,7 +217,7 @@ test('released clients finish the report after the foreground receipt', () => {
   const qwen = readFileSync(new URL('experiments/issue_1609_client_reports/qwen-report.sh', root), 'utf8');
   assert.match(capture, /const receipt = 'Filed the issue on GitHub:'/);
   assert.match(capture, /active\.getLine\(active\.viewportY \+ row\)/);
-  assert.match(capture, /finally \{\n\s+capture = await terminal\.close\(\{ timeoutMilliseconds: 2_000 \}\)/);
+  assert.match(capture, /finally \{\n\s+terminalReplies\.dispose\(\);\n\s+capture = await terminal\.close\(\{ timeoutMilliseconds: 2_000 \}\)/);
   assert.match(qwen, /"enableManagedAutoMemory": false/);
   assert.match(qwen, /"enableManagedAutoDream": false/);
 });
