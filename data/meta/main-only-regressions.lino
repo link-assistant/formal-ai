@@ -501,3 +501,44 @@ main-run 47291058247
       failed "The published VSIX failed to activate in the desktop host because confinement.cjs was absent"
       check rust/tests/web/desktop-package-boundary.test.mjs
       marker "the packaged tool router loads with its confinement policy"
+main-run 47509387771
+  javascript-twin
+    regression focused-parity-false-green
+      introduced-by "The parity checker bypassed the content ratchet for selected requests"
+      failed "Local agent requests developed new parity differences that a focused replay could report as success"
+      check rust/tests/web/server-parity-failure-diagnostics.test.mjs
+      marker "a focused parity selection rejects new content divergences and invalid IDs"
+  workflow-policy
+    regression unrelated-source-operation-artifact
+      introduced-by "The source operation and parity steps shared one success chain"
+      failed "A parity failure skipped the source-operation producer while its required artifact upload still ran"
+      workflow .github/workflows/layered-ci.yml
+      check rust/tests/web/main-only-regression-ledger.test.mjs
+      marker "server parity cannot suppress unrelated source-operation evidence"
+main-run 47509387838
+  workflow-policy
+    regression fixture-backed-ladder-network-deadline
+      introduced-by "The fixture-backed Task Ladder left the server free to query external providers"
+      failed "Two tasks timed out and the job deadline cancelled the run before evidence upload"
+      workflow .github/workflows/task-ladder.yml
+      check rust/tests/web/main-only-regression-ledger.test.mjs
+      marker "fixture-backed task ladders avoid live retrieval and retain timeout evidence"
+main-run 47509387903
+  focused-native
+    regression structured-agentic-response-contracts
+      introduced-by "PR #1621 changed formal_ai response metadata, refusals and stream completion frames"
+      failed "Server parity rejected metadata order and speculative network provenance, and native tests asserted superseded response shapes"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/main-only-regression-ledger.test.mjs
+      marker "main run 47509387903 replays the native response contracts before merge"
+  javascript-twin
+    regression dind-domain-cgroup
+      introduced-by "The privileged verification container did not establish the delegation required by an inner resource-limited container"
+      failed "runc rejected the nested cgroup v2 domain"
+      check rust/tests/web/container-node-runtime.test.mjs
+      marker "DinD smoke delegates domain controllers before starting the nested daemon"
+    regression released-client-completion-evidence
+      introduced-by "The OpenCode PTY shutdown and Qwen background tasks ran after the foreground report progressed"
+      failed "The release verifier timed out on OpenCode after its issue and context receipts and on Qwen after a greeting"
+      check rust/tests/web/issue-1609-client-reports.test.mjs
+      marker "released clients finish the report after the foreground receipt"

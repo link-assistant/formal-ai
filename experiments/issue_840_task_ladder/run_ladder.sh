@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Drive every node of the issue #840 task ladder against a live `formal-ai serve`
-# and record pass/fail per node, so the whole 24-task dataset can be re-measured
+# and record pass/fail per node, so the dataset can be re-measured
 # after each change instead of re-reported by hand.
 #
 # Usage:
@@ -19,6 +19,7 @@
 #   FIXTURES   Offline web corpus (default: web_fixtures.json; `none` disables)
 #   BASELINE   Optional prior results; enforce a stable-ID, all-green ratchet
 #   LEARNING_OUT  Review-gated failure proposals (default: beside OUT)
+#   SERVER_LOG    Optional path for the server diagnostics
 #
 # A node passes only when its answer, route, and command-shape assertions all
 # hold. Generic refusals and capability-menu fallbacks always fail. Raw tool
@@ -79,20 +80,33 @@ echo "sandbox: $SANDBOX"
 
 # --- boot the server ---------------------------------------------------------
 # BSD/macOS mktemp only substitutes a trailing XXXXXX template, so no suffix.
-SERVER_LOG="$(mktemp "${TMPDIR:-/tmp}/formal-ai-ladder-server.XXXXXX")"
+SERVER_LOG="${SERVER_LOG:-$(mktemp "${TMPDIR:-/tmp}/formal-ai-ladder-server.XXXXXX")}"
+SERVER_STATE="$(mktemp -d "${TMPDIR:-/tmp}/formal-ai-ladder-state.XXXXXX")"
+server_environment=()
+if [ "$FIXTURES" != none ]; then
+  server_environment=(FORMAL_AI_OFFLINE=1 FORMAL_AI_NETWORK=denied)
+fi
+if [ "${FORMAL_AI_CI_VERBOSE:-false}" = true ]; then
+  server_environment+=(FORMAL_AI_TRACE_REQUESTS=1 FORMAL_AI_LOG_LEVEL=trace)
+fi
 # Agent mode is required for the server to emit tool calls at all; without it
 # every local-search node fails on "Running shell commands requires Agent mode"
 # and measures the permission gate instead of the routing/answer quality.
-FORMAL_AI_AGENT_MODE=1 "$BIN" serve --host 127.0.0.1 --port "$PORT" --agent-mode >"$SERVER_LOG" 2>&1 &
+env "${server_environment[@]}" FORMAL_AI_AGENT_MODE=1 FORMAL_AI_DREAMING=0 \
+  FORMAL_AI_MEMORY_PATH="$SERVER_STATE/memory.lino" FORMAL_AI_LOG_DIR="$SERVER_STATE/logs" \
+  FORMAL_AI_DIALOG_LOG_DIR="$SERVER_STATE/dialogs" \
+  "$BIN" serve --host 127.0.0.1 --port "$PORT" --agent-mode >"$SERVER_LOG" 2>&1 &
 SERVER_PID=$!
 cleanup_server() { kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true; }
 cleanup() {
   cleanup_server
+  rm -rf -- "$SERVER_STATE"
   if [ "$CREATED_SANDBOX" -eq 1 ] && [ -z "${SANDBOX_KEEP:-}" ]; then
     rm -rf -- "$SANDBOX"
   fi
 }
 trap cleanup EXIT
+trap 'exit 143' TERM
 
 for _ in $(seq 1 60); do
   if curl -fsS "http://127.0.0.1:$PORT/v1/models" >/dev/null 2>&1; then break; fi

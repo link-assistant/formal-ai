@@ -418,7 +418,8 @@ def run(arguments):
         print(
             f"{'PASS' if result['pass'] else 'FAIL'}  "
             f"{node['id']:<12} L{node['level']}  "
-            f"{node['prompt'][:58]!r}{reason_for(result)}"
+            f"{node['prompt'][:58]!r}{reason_for(result)}",
+            flush=True,
         )
 
     payload = {"schema_version": 2, "summary": summarize(results), "results": results}

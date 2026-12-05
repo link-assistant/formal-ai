@@ -53,6 +53,15 @@ if ! docker info >/tmp/formal-ai-docker-info.txt 2>&1; then
   exit 1
 fi
 
+if [[ "${FORMAL_AI_CI_VERBOSE:-false}" == true ]]; then
+  docker info --format 'Docker cgroup driver={{.CgroupDriver}} version={{.CgroupVersion}} storage={{.Driver}}'
+  for name in cgroup.type cgroup.controllers cgroup.subtree_control; do
+    [[ -r "/sys/fs/cgroup/$name" ]] || continue
+    printf '%s: ' "$name"
+    cat "/sys/fs/cgroup/$name"
+  done
+fi
+
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 mkdir "$scratch/workspace"

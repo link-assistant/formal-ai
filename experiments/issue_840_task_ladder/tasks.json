@@ -675,7 +675,7 @@
       "seed": "1138",
       "lang": "en",
       "prompt": "How tall does a mature birch normally grow?",
-      "expect": [],
+      "expect": ["concept_measurement_lookup"],
       "forbid": [
         "Here is what I can do",
         "I can help you with",

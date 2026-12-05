@@ -94,8 +94,7 @@ jobs:
     if: ${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'))) && (true) }}
     name: 'Task Ladder (issue #840 dataset)'
     runs-on: ubuntu-24.04
-    # A release build of the server plus 24 request/route/answer round trips
-    # against it; the build dominates and starts cold.
+    # Leave room for the cold binary build, ladder and evidence upload.
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -116,17 +115,21 @@ jobs:
       # The committed results.json is both the record of the last measurement
       # and the floor this run must not fall below.
       - name: Run the ladder against the committed baseline
+        id: ladder
         env:
           BASELINE: experiments/issue_840_task_ladder/results.json
           OUT: ${{ runner.temp }}/ladder-results.json
           LEARNING_OUT: ${{ runner.temp }}/ladder-learning.json
+          SERVER_LOG: ${{ runner.temp }}/ladder-server.log
+          FORMAL_AI_CI_VERBOSE: ${{ vars.FORMAL_AI_CI_VERBOSE || 'false' }}
         # pipefail, or `tee` would swallow the ratchet's non-zero exit code.
         run: |
           set -euo pipefail
-          bash experiments/issue_840_task_ladder/run_ladder.sh | tee "${{ runner.temp }}/ladder.log"
+          bash scripts/run-with-budget-warning.sh 660 'Task ladder requests' \
+            bash experiments/issue_840_task_ladder/run_ladder.sh | tee "${{ runner.temp }}/ladder.log"
 
       - name: Record the score in the run summary
-        if: always()
+        if: ${{ !cancelled() && (steps.ladder.outcome == 'success' || steps.ladder.outcome == 'failure') }}
         run: |
           set -euo pipefail
           results='${{ runner.temp }}/ladder-results.json'
@@ -146,11 +149,13 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Retain the ladder results
-        if: always()
+        if: ${{ !cancelled() && (steps.ladder.outcome == 'success' || steps.ladder.outcome == 'failure') }}
         uses: actions/upload-artifact@v7
         with:
           name: task-ladder-results
           path: |
             ${{ runner.temp }}/ladder-results.json
             ${{ runner.temp }}/ladder-learning.json
-          if-no-files-found: ignore
+            ${{ runner.temp }}/ladder.log
+            ${{ runner.temp }}/ladder-server.log
+          if-no-files-found: error

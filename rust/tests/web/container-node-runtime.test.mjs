@@ -22,7 +22,7 @@ function contract(text,slim=false){
  assert.doesNotMatch(text,/apt-get install[^\n]*\bnodejs\b/);
  for(const check of ['"$" --version','agent --version','start-agent --help',
   slim?'COPY scripts/verify-docker-slim-runtime.sh':'COPY scripts/verify-docker-runtime.sh',
-  slim?'ENTRYPOINT ["/usr/local/bin/formal-ai"]':'ENTRYPOINT ["/usr/local/bin/dind-entrypoint.sh"]'])assert(text.includes(check));
+  slim?'ENTRYPOINT ["/usr/local/bin/formal-ai"]':'ENTRYPOINT ["/usr/local/bin/formal-ai-dind-entrypoint"]'])assert(text.includes(check));
  for(const tool of ['npm','npx'])assert(text.includes('ln -sf ../lib/node_modules/npm/bin/'+tool+'-cli.js /usr/local/bin/'+tool));
  for(const check of ['npm --version','npx --version'])assert(text.indexOf(check)>text.indexOf('USER box',copy));
 }
@@ -44,6 +44,19 @@ test('DinD marker uses a pinned Alpine Bash image with the isolation controls en
   '--cap-drop ALL', '--memory 512m', '--memory-swap 512m', '--cpus 1', '--pids-limit 256',
   '--volume "$scratch/workspace:/workspace"', '[[ $(cat "$scratch/workspace/marker") == formal-ai-dind-ok ]]']) {
   assert.ok(smoke.includes(flag), flag);
+ }
+});
+test('DinD smoke delegates domain controllers before starting the nested daemon', () => {
+ const root = new URL('../../../', import.meta.url);
+ const entrypoint = readFileSync(new URL('scripts/formal-ai-dind-entrypoint.sh', root), 'utf8');
+ assert.match(entrypoint, /FORMAL_AI_DIND_DELEGATE_CGROUP:-0/);
+ assert.match(entrypoint, /cgroup\.type.*!= domain/);
+ assert.ok(entrypoint.indexOf('formal-ai-init/cgroup.procs') < entrypoint.indexOf('cgroup.subtree_control'));
+ assert.match(entrypoint, /\+cpu \+memory \+pids/);
+ assert.match(entrypoint, /^exec \/usr\/local\/bin\/dind-entrypoint\.sh "\$@"$/m);
+ for (const file of ['.github/workflows/release.yml', '.github/workflows/container-images.yml']) {
+  const workflow = readFileSync(new URL(file, root), 'utf8');
+  assert.match(workflow, /docker run --rm --privileged --cgroupns=private --memory=2g \\\n\s+-e FORMAL_AI_CI_VERBOSE \\\n\s+-e FORMAL_AI_DIND_DELEGATE_CGROUP=1 -e DIND_STORAGE_DRIVER=fuse-overlayfs/);
  }
 });
 test('DinD memory path from main run 45001543202 is writable by the box runtime user', () => {

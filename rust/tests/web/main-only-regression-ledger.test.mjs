@@ -154,3 +154,40 @@ test('main run 47291058760 replays routing and CLI contracts before merge', () =
     assert.equal(admission([path])['native-type-check'], true, path);
   }
 });
+
+test('main run 47509387903 replays the native response contracts before merge', () => {
+  for (const [family, modules] of [
+    ['unit/operational_contracts', ['issue_701_dreaming_amendment_class']],
+    ['integration/interface_contracts', ['issue_1138_concept_lookup_http', 'issue_671_aider_system_echo', 'openai_chat_streaming']],
+  ]) {
+    const path = `rust/tests/${family}.rs`;
+    for (const module of modules) assert.ok(read(path).includes(`mod ${module};`), `${path}: ${module}`);
+    assert.equal(admission([path])['native-type-check'], true, path);
+  }
+  const matrix = read('experiments/agentic_cli_matrix/run_leg.sh');
+  assert.doesNotMatch(matrix, /\[\s*"\$CLIENT"\s*=?=\s+opencode\b/);
+  assert.match(matrix, /matrix_client_field "\$CLIENT" verification\.interactive_debug_env/);
+});
+
+test('server parity cannot suppress unrelated source-operation evidence', () => {
+  const workflow = YAML.parse(read('.github/workflows/layered-ci.yml'));
+  const job = Object.values(workflow.jobs).find(({steps}) => steps?.some(step => step.id === 'parity-binary'));
+  const source = job.steps.findIndex(step => step.id === 'source-operations');
+  const upload = job.steps.findIndex(step => step.with?.name === 'native-source-operations-evidence');
+  const parity = job.steps.findIndex(step => step.run?.includes('check-server-parity.mjs'));
+  assert.ok(source >= 0 && source < upload && upload < parity);
+  assert.match(job.steps[upload].if, /steps\.source-operations\.outcome == 'failure'/);
+  assert.equal(job.steps[upload].with['if-no-files-found'], 'error');
+  assert.match(job.steps[parity].if, /steps\.parity-binary\.outcome == 'success'/);
+});
+
+test('fixture-backed task ladders avoid live retrieval and retain timeout evidence', () => {
+  const workflow = YAML.parse(read('.github/workflows/task-ladder.yml'));
+  const steps = Object.values(workflow.jobs).find(({steps}) => steps?.some(step => step.run?.includes('run_ladder.sh'))).steps;
+  const ladder = steps.find(step => step.run?.includes('run_ladder.sh'));
+  const upload = steps.find(step => step.with?.path?.includes('ladder-server.log'));
+  assert.match(ladder.run, /run-with-budget-warning\.sh 660/);
+  assert.ok(upload.if.includes(`steps.${ladder.id}.outcome == 'failure'`));
+  const harness = read('experiments/issue_840_task_ladder/run_ladder.sh');
+  assert.match(harness, /if \[ "\$FIXTURES" != none \]; then\n\s+server_environment=\(FORMAL_AI_OFFLINE=1 FORMAL_AI_NETWORK=denied\)/);
+});

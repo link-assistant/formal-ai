@@ -61,6 +61,8 @@ on:
         default: ''
 permissions:
   contents: read
+env:
+  FORMAL_AI_CI_VERBOSE: ${{ vars.FORMAL_AI_CI_VERBOSE || 'false' }}
 concurrency:
   group: ${{ format('container-images-{0}-{1}', github.repository, github.event_name == 'pull_request' && github.ref || 'stable-publication')
     }}
@@ -545,7 +547,10 @@ jobs:
         done
         version=$(docker run --rm --entrypoint /usr/local/bin/formal-ai formal-ai:independent-full --version)
         test "$version" = "formal-ai $CONTAINER_VERSION"
-        docker run --rm --privileged formal-ai:independent-full verify-formal-ai-dind 2>&1 | tee standalone-runtime.log
+        docker run --rm --privileged --cgroupns=private --memory=2g \
+          -e FORMAL_AI_CI_VERBOSE \
+          -e FORMAL_AI_DIND_DELEGATE_CGROUP=1 -e DIND_STORAGE_DRIVER=fuse-overlayfs \
+          formal-ai:independent-full verify-formal-ai-dind 2>&1 | tee standalone-runtime.log
         docker run --rm --entrypoint sha256sum formal-ai:independent-full /usr/local/bin/formal-ai > standalone-executable.sha256
         docker image inspect formal-ai:independent-full > standalone-image.json
       timeout-minutes: 25
