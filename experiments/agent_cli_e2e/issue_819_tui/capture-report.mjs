@@ -76,7 +76,7 @@ let capture;
 try {
   // OpenCode can redraw only the changed cells, so the raw ANSI stream may
   // never contain a complete label even after the visible option changes.
-  await waitForScreen('Ask anything...');
+  await waitForScreen('Ask anything', (screen) => /Ask anything(?:\.{3}|…)/u.test(screen));
   await terminal.send({ text: 'Report', key: 'ENTER' });
   await waitForScreen(question);
   for (const [index, option] of options.entries()) {

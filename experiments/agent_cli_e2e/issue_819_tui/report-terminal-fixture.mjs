@@ -20,7 +20,7 @@ process.stdin.on('data', chunk => {
       terminalReply += key;
       if (terminalReply === '\u001b[1;1R') {
         screen = 'prompt';
-        redraw(['Ask anything...']);
+        redraw(['Ask anything…']);
       }
     } else if (screen === 'prompt' && key === '\r') {
       screen = 'options';
