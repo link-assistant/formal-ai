@@ -21,6 +21,13 @@ exceeds the repository's 1500-line cap (newest first):
 
 <!-- changelog-insert-here -->
 
+## [0.359.5] - 2026-12-05
+
+### Fixed
+- Keep JavaScript and Rust agentic response metadata in parity and avoid external retrieval during speculative local planning.
+- Stabilize fixture-backed qualification and retain diagnostics when release client, Task Ladder, and nested Docker checks fail.
+- Update vulnerable transitive dependencies in desktop packaging and released-client verification.
+
 ## [0.359.4] - 2026-12-05
 
 ### Fixed
