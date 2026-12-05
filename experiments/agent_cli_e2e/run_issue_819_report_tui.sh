@@ -152,6 +152,11 @@ SERVER_PID=$!
   "http://127.0.0.1:$PORT/health" >/dev/null 2>&1 \
   || fail "server never came up on port $PORT"
 
+capture=issue_819_tui/capture-report.mjs
+if [ "${FORMAL_AI_OPENCODE_SESSION_PROBE:-0}" = 1 ]; then
+  capture=issue_819_tui/probe-opencode-report-session.mjs
+fi
+
 ISSUE819_TUI_EXECUTABLE="$OPENCODE" \
   ISSUE819_TUI_CWD="$WORKDIR" \
   ISSUE819_TUI_PATH="$FAKE_BIN:$PATH" \
@@ -160,9 +165,9 @@ ISSUE819_TUI_EXECUTABLE="$OPENCODE" \
   FORMAL_AI_DIALOG_LOG_DIR="$DIALOG_DIR" \
   FORMAL_AI_MEMORY_PATH="$WORKDIR/memory.lino" \
   FORMAL_AI_DREAMING=0 \
-  node "$ROOT/experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs" \
+  node "$ROOT/experiments/agent_cli_e2e/$capture" \
     > "$CLIENT_LOG" 2>&1 \
-  || fail "OpenCode report TUI transcript failed"
+  || fail "OpenCode report capture failed ($capture)"
 
 for action in \
   '--source harness' \
@@ -218,5 +223,5 @@ if grep -Fq '```lino' "$ISSUE_BODY"; then
   fail "the linked context was duplicated inline"
 fi
 
-echo "== issue #819 OpenCode report TUI OK: selections, three links, and issue body =="
+echo "== issue #819 OpenCode report OK: selections, three links, and issue body ($capture) =="
 cat "$ACTIONS_LOG"
