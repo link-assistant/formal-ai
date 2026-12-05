@@ -15,7 +15,10 @@ if [[ "${FORMAL_AI_DIND_DELEGATE_CGROUP:-0}" == 1 ]]; then
   for process in "${processes[@]}"; do
     printf '%s\n' "$process" > "$cgroup/formal-ai-init/cgroup.procs"
   done
-  printf '+cpu +memory +pids\n' > "$cgroup/cgroup.subtree_control"
+  if ! printf '+cpu +memory +pids\n' > "$cgroup/cgroup.subtree_control"; then
+    echo 'DinD resource limits require the runner to delegate the cpu, memory and pids controllers to the outer container.' >&2
+    exit 1
+  fi
 fi
 
 exec /usr/local/bin/dind-entrypoint.sh "$@"

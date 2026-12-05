@@ -70,7 +70,7 @@ test('DinD smoke delegates domain controllers before starting the nested daemon'
  assert.match(entrypoint, /FORMAL_AI_DIND_DELEGATE_CGROUP:-0/);
  assert.match(entrypoint, /cgroup\.type.*!= domain/);
  assert.ok(entrypoint.indexOf('formal-ai-init/cgroup.procs') < entrypoint.indexOf('cgroup.subtree_control'));
- assert.match(entrypoint, /\+cpu \+memory \+pids/);
+ assert.match(entrypoint, /if ! printf '\+cpu \+memory \+pids\\n' > "\$cgroup\/cgroup\.subtree_control"; then\n\s+echo 'DinD resource limits require the runner to delegate the cpu, memory and pids controllers to the outer container\.'/);
  assert.match(entrypoint, /^exec \/usr\/local\/bin\/dind-entrypoint\.sh "\$@"$/m);
  for (const file of ['.github/workflows/release.yml', '.github/workflows/container-images.yml']) {
   const workflow = readFileSync(new URL(file, root), 'utf8');
