@@ -11,11 +11,11 @@
   },
   "overrides": {
     "glob": "14.0.6",
-    "minimatch": "11.0.9",
+    "minimatch": "11.0.10",
     "seroval": "1.8.2",
     "seroval-plugins": "1.8.0",
     "sharp": "0.35.5",
-    "cross-spawn": "7.1.0"
+    "cross-spawn": "7.1.1"
   },
   "trustedDependencies": ["@anthropic-ai/claude-code", "opencode-ai"]
 }

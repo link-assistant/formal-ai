@@ -11,6 +11,6 @@
   },
   "command-stream//": "blocked: https://github.com/advisories/GHSA-vfj7-8cjw-p6xm (1.6.0+ and 2.0.0 depend on shelljs, whose fast-glob > micromatch > braces chain has no patched release; 1.5.0 is the newest that audits clean)",
   "overrides": {
-    "cross-spawn": "7.1.0"
+    "cross-spawn": "7.1.1"
   }
 }
