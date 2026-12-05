@@ -6,11 +6,14 @@ import { test } from 'node:test';
 import { WorkerHost } from '../../../js/server/worker-host.mjs';
 import { createMemory } from '../../../js/server/memory.mjs';
 import { ensureNodeHost } from '../../../js/server/node-host-install.mjs';
-import { createChatCompletion } from '../../../js/server/openai.mjs';
+import { chatCompletionJson, createChatCompletion } from '../../../js/server/openai.mjs';
 import { chatPromptAndHistory, parseChatRequest } from '../../../js/server/chat-request.mjs';
 import { parseResponsesRequest, toChatCompletionRequest } from '../../../js/server/responses-input.mjs';
 import { parseAnthropicRequest, anthropicToChatCompletionRequest } from '../../../js/server/anthropic.mjs';
 import { predictionHitEvent } from '../../../js/server/anticipation.mjs';
+import { createReadOnlyFetch } from '../../../js/server/read-access.mjs';
+import { createResponse } from '../../../js/server/responses.mjs';
+import { loadCorpus } from '../../../scripts/check-server-parity.mjs';
 test('trusted JavaScript-only server policy boots without attempting Rust WASM', {timeout: 10000}, async () => {
   const previousPolicy = process.env.FORMAL_AI_SOURCE_USAGE_RUST_GRAMMAR;
   const originalWasm = globalThis.WebAssembly;
@@ -55,6 +58,31 @@ test('ordinary coding history does not invoke a prediction classifier', () => {
   }]]) {
     assert.equal(predictionHitEvent(events, prompt, 'actual-request', unexpectedClassifier), null);
   }
+});
+
+test('main run 47509387771 keeps local agent plans offline and serializes Responses metadata', { timeout: 30000 }, async () => {
+  const corpus = loadCorpus(fs.readFileSync(new URL('../fixtures/server-parity/requests.lino', import.meta.url), 'utf8'));
+  const requestBody = id => corpus.requests.find(request => request.id === id).body;
+  const fetches = [];
+  const networkFetch = createReadOnlyFetch({ env: {}, fetchImpl: async url => {
+    fetches.push(String(url));
+    return new Response(null, { status: 503 });
+  } });
+  const ctx = { worker: new WorkerHost({}, { networkFetch }), agentMode: true };
+  await ensureNodeHost(ctx, { sourceUsageRustGrammar: false });
+  const metadata = { status: 'answered', provenance: ['local_rules'] };
+  for (const id of ['agent_shell_copy_file', 'agent_read_alpha', 'agent_read_every_file']) {
+    const completion = await createChatCompletion(ctx, parseChatRequest(requestBody(id)));
+    const choice = chatCompletionJson(completion).choices[0];
+    assert.equal(choice.finish_reason, 'tool_calls', id);
+    assert.deepEqual(choice.message.formal_ai, metadata, id);
+  }
+  for (const id of ['agent_responses_cmd_date', 'agent_responses_formalize_final']) {
+    const response = await createResponse(ctx, parseResponsesRequest(requestBody(id)));
+    assert.deepEqual(Object.keys(response).slice(0, 6), ['id', 'object', 'created_at', 'status', 'formal_ai', 'model'], id);
+    assert.deepEqual(response.formal_ai, metadata, id);
+  }
+  assert.deepEqual(fetches, []);
 });
 test('captured released-client requests produce the grounded first step without tool effects', {
   timeout: 30000

@@ -472,7 +472,11 @@ function parseArgs(argv) {
     const arg = argv[index];
     if (arg === '--list') options.list = true;
     else if (arg === '--write-ratchet') options.write = true;
-    else if (arg === '--only') options.only = new Set(argv[++index].split(','));
+    else if (arg === '--only') {
+      const ids = argv[++index];
+      if (!ids || ids.startsWith('--')) throw new Error('--only requires a comma-separated list of request IDs');
+      options.only = new Set(ids.split(','));
+    }
     else if (arg === '--rust-binary') options.rustBinary = argv[++index];
     else if (arg === '--rust-url') options.rustUrl = argv[++index];
     else if (arg === '--js-url') options.jsUrl = argv[++index];
@@ -480,6 +484,7 @@ function parseArgs(argv) {
     else if (arg === '--js-agent-url') options.jsAgentUrl = argv[++index];
     else throw new Error(`unknown argument ${arg}`);
   }
+  if (options.only && options.write) throw new Error('--write-ratchet requires the full corpus');
   return options;
 }
 
@@ -504,12 +509,15 @@ async function main(argv) {
   const options = parseArgs(argv);
   const corpus = loadCorpus(readFileSync(path.join(REPO, CORPUS_FILE), 'utf8'));
   const problems = coverageProblems(corpus);
+  const selected = corpus.requests.filter((request) => !options.only || options.only.has(request.id));
+  for (const id of options.only ?? []) {
+    if (!selected.some(request => request.id === id)) problems.push(`unknown parity request ${JSON.stringify(id)}`);
+  }
   for (const problem of problems) console.error(`::error::${problem}`);
   if (problems.length) return 1;
 
   const servers = [];
   try {
-    const selected = corpus.requests.filter((request) => !options.only || options.only.has(request.id));
     const pair = async (agentMode) => {
       const suffix = agentMode ? '-agent' : '';
       const extra = agentMode ? ['--agent-mode'] : [];
@@ -545,8 +553,7 @@ async function main(argv) {
     const protocol = [];
     const content = [];
     let same = 0;
-    for (const request of corpus.requests) {
-      if (options.only && !options.only.has(request.id)) continue;
+    for (const request of selected) {
       const prepared = { ...request, authHeader: authHeader(request, corpus.token) };
       const { rustBase, jsBase, runtimeCacheRoots, runtimeLogRoots, runtimeMemoryRoots } = request.agentMode ? bases.agent : bases.plain;
       const rust = await send(rustBase, prepared, 'Rust');
@@ -560,7 +567,6 @@ async function main(argv) {
     console.log(`server parity: ${same} identical, ${content.length} content divergence(s), ${protocol.length} protocol divergence(s)`);
     for (const [id, detail] of protocol) console.error(`::error::protocol divergence in ${id}: ${detail}`);
     if (options.list) for (const [id, detail] of content) console.log(`  content ${id}: ${detail}`);
-    if (options.only) return protocol.length ? 1 : 0;
 
     const ids = content.map(([id]) => id);
     if (options.write) {
@@ -579,6 +585,7 @@ async function main(argv) {
       console.error(`::error::${RATCHET_FILE} lists ${ratchet.listed.length} divergence(s) under a ceiling of ${ratchet.ceiling}.`);
       status = 1;
     }
+    if (options.only) return status;
     if (ids.length > ratchet.ceiling) {
       console.error(`::error::${ids.length} content divergence(s) above the ceiling ${ratchet.ceiling}.`);
       status = 1;

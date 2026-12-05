@@ -35,6 +35,7 @@ import { projectAppendContracts } from '../agentic/append_contract.mjs';
 import { ungroundedIdentityArguments } from '../agentic/crate/tool_scope.mjs';
 import { currentRequestScope, eventsInScope } from './standing-scope.mjs';
 import { composeFinalAnswer } from './request-context.mjs';
+import { answerMetadata } from './answer-metadata.mjs';
 
 /** Install the planner host over `ctx.worker` once (shared with js/server/solve.mjs). */
 async function ensureHost(ctx) {
@@ -495,6 +496,7 @@ export function responseFromPlan(ctx, request, chatRequest, prompt, plan, create
     object: 'response',
     created_at: created,
     status: 'completed',
+    formal_ai: answerMetadata(),
     model: resolveModelId(request.model),
     output,
     usage: {
