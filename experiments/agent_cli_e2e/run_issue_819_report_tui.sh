@@ -7,6 +7,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 BIN="${BIN:-$ROOT/rust/target/release/formal-ai}"
 OPENCODE="${OPENCODE:-opencode}"
+OPENCODE_REPORT_V2="${OPENCODE_REPORT_V2:-}"
 PORT="${PORT:-8804}"
 ARTIFACT_DIR="${ARTIFACT_DIR:-}"
 ISSUE_URL="https://github.com/link-assistant/formal-ai/issues/9999"
@@ -75,9 +76,14 @@ preserve_artifacts() {
 }
 
 mkdir -p "$FAKE_BIN" "$DIALOG_DIR" "$GIST_DIR"
+model_settings=''
+if [ -n "$OPENCODE_REPORT_V2" ]; then
+  model_settings='"model": "formal-ai/formal-ai", "enabled_providers": ["formal-ai"],'
+fi
 cat > "$WORKDIR/opencode.json" <<EOF
 {
   "\$schema": "https://opencode.ai/config.json",
+  $model_settings
   "provider": {
     "formal-ai": {
       "npm": "@ai-sdk/openai-compatible",
@@ -158,6 +164,7 @@ if [ "${FORMAL_AI_OPENCODE_SESSION_PROBE:-0}" = 1 ]; then
 fi
 
 ISSUE819_TUI_EXECUTABLE="$OPENCODE" \
+  ISSUE819_TUI_V2_EXECUTABLE="$OPENCODE_REPORT_V2" \
   ISSUE819_TUI_CWD="$WORKDIR" \
   ISSUE819_TUI_PATH="$FAKE_BIN:$PATH" \
   ISSUE819_REPORT_URL="$ISSUE_URL" \
@@ -204,6 +211,8 @@ server_files=("$GIST_DIR"/formal-ai-server-context-*.lino)
 
 grep -Fq 'conversation' "${harness_files[0]}" \
   || fail "the harness context did not contain the conversation"
+grep -Eq 'harness_message_count: [1-9][0-9]*$' "$ISSUE_BODY" \
+  || fail "the report contained no messages from the harness"
 grep -Fq 'server_logs' "${server_files[0]}" \
   || fail "the server context did not contain the report conversation"
 grep -Eq 'server_message_count: [1-9][0-9]*$' "$ISSUE_BODY" \
