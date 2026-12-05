@@ -10,6 +10,8 @@ const reportOptions = ['Harness log', 'Server log', 'GitHub issue', 'Report to F
 let screen = 'prompt';
 let selection = 0;
 let ignoredReportKey = false;
+let ignoredConfirmationKey = false;
+let ignoredSubmitKey = false;
 let receiptComplete = false;
 process.stdin.on('data', chunk => {
   for (const key of chunk.toString()) {
@@ -28,9 +30,17 @@ process.stdin.on('data', chunk => {
       selection += 1;
       process.stdout.write(`\u001b[${selection + 2};2H✓`);
     } else if (screen === 'options' && selection === reportOptions.length && key === '\t') {
+      if (!ignoredConfirmationKey) {
+        ignoredConfirmationKey = true;
+        continue;
+      }
       screen = 'confirm';
-      redraw([reportOptions.join(', ')]);
+      redraw([reportOptions.join(', '), 'enter submit']);
     } else if (screen === 'confirm' && key === '\r') {
+      if (!ignoredSubmitKey) {
+        ignoredSubmitKey = true;
+        continue;
+      }
       screen = 'report';
       redraw([`Tool preview ${process.env.ISSUE819_REPORT_URL}`]);
       setTimeout(() => redraw(['Filed the issue on GitHub:']), 100);

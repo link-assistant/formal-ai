@@ -44,6 +44,7 @@ test('report qualification follows incremental redraws and finalizes a lingering
     expect(transcript).toContain(`Tool preview ${issueUrl}`);
     expect(transcript).toContain('Filed the issue on GitHub:');
     expect(transcript).toContain('Shutdown requested');
+    expect(transcript).not.toContain('Premature shutdown');
   } finally {
     await rm(workdir, { recursive: true, force: true });
   }

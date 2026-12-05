@@ -14,6 +14,7 @@ WORKDIR="$(mktemp -d)"
 FAKE_BIN="$WORKDIR/bin"
 DIALOG_DIR="$WORKDIR/dialogs"
 ACTIONS_LOG="$WORKDIR/report-actions.log"
+COMMAND_EXITS="$WORKDIR/report-command-exits.tsv"
 SERVER_LOG="$WORKDIR/formal-ai.log"
 ISSUE_BODY="$WORKDIR/issue-body.md"
 GIST_DIR="$WORKDIR/gists"
@@ -54,7 +55,7 @@ preserve_artifacts() {
     return
   fi
   mkdir -p "$ARTIFACT_DIR"
-  for source in "$CLIENT_LOG" "$SERVER_LOG" "$ACTIONS_LOG" "$ISSUE_BODY"; do
+  for source in "$CLIENT_LOG" "$SERVER_LOG" "$ACTIONS_LOG" "$COMMAND_EXITS" "$ISSUE_BODY"; do
     if [ -f "$source" ]; then
       cp "$source" "$ARTIFACT_DIR/$(basename "$source")"
     fi
@@ -96,6 +97,12 @@ EOF
 cat > "$FAKE_BIN/formal-ai" <<EOF
 #!/usr/bin/env bash
 echo "formal-ai \$*" >> "$ACTIONS_LOG"
+if [ "\${FORMAL_AI_OPENCODE_TEST_DEBUG:-0}" = 1 ]; then
+  "$BIN" "\$@"
+  result=\$?
+  printf '%s\t%s\t%s\n' "\${1:-}" "\${2:-}" "\$result" >> "$COMMAND_EXITS"
+  exit "\$result"
+fi
 exec "$BIN" "\$@"
 EOF
 cat > "$FAKE_BIN/gh" <<EOF
@@ -174,8 +181,9 @@ for provenance in '- **Session**:' '- **Context source**: both' '- **Surface**: 
     || fail "the resulting issue body omitted report provenance: $provenance"
 done
 session="$(sed -n 's/^- \*\*Session\*\*: //p' "$ISSUE_BODY")"
-[ -n "$session" ] && grep -Fq "formal-ai context learn --session $session" "$ACTIONS_LOG" \
-  || fail "the learning action did not use the report session"
+if [ -z "$session" ] || ! grep -Fq "formal-ai context learn --session $session" "$ACTIONS_LOG"; then
+  fail "the learning action did not use the report session"
+fi
 grep -Fq '## Reproduction of dialog' "$ISSUE_BODY" \
   || fail "the resulting issue body omitted the exported conversation"
 

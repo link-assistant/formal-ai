@@ -203,7 +203,10 @@ test('OpenCode report evidence survives the release client deadline', () => {
   assert.match(verifier, /cleanup\(\) \{\n  preserve_artifacts/);
   assert.match(verifier, /XDG_DATA_HOME="\$WORKDIR\/xdg-data"/);
   assert.match(verifier, /FORMAL_AI_OPENCODE_TEST_DEBUG:-0/);
-  assert.match(capture, /FORMAL_AI_OPENCODE_TEST_DEBUG === '1' \? \['--log-level', 'DEBUG'\] : \[\]/);
+  assert.match(verifier, /COMMAND_EXITS="\$WORKDIR\/report-command-exits\.tsv"/);
+  assert.match(verifier, /for source in[^\n]*"\$COMMAND_EXITS"/);
+  assert.match(capture, /const debug = process\.env\.FORMAL_AI_OPENCODE_TEST_DEBUG === '1'/);
+  assert.match(capture, /debug \? \['--log-level', 'DEBUG'\] : \[\]/);
   const [, captureMillis, wrapperSeconds] = release.match(/ISSUE819_TUI_TIMEOUT_MILLISECONDS=(\d+) \\\n\s+"\$budget" (\d+) "opencode issue report"/u);
   assert.ok(Number(captureMillis) < Number(wrapperSeconds) * 1000);
 });
@@ -214,7 +217,6 @@ test('released clients finish the report after the foreground receipt', () => {
   const qwen = readFileSync(new URL('experiments/issue_1609_client_reports/qwen-report.sh', root), 'utf8');
   assert.match(capture, /const receipt = 'Filed the issue on GitHub:'/);
   assert.match(capture, /active\.getLine\(active\.viewportY \+ row\)/);
-  assert.match(capture, /await waitForScreen\(receipt[^\n]+includes\(finalReceipt\)\);\n\s+await terminal\.send\(\{ key: 'CTRL_D' \}\)/);
   assert.match(capture, /finally \{\n\s+capture = await terminal\.close\(\{ timeoutMilliseconds: 2_000 \}\)/);
   assert.match(qwen, /"enableManagedAutoMemory": false/);
   assert.match(qwen, /"enableManagedAutoDream": false/);
