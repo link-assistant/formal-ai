@@ -26,6 +26,8 @@ const NON_NATIVE_FILES = new Set(['package.json', 'bun.lock', '.bun-version', 't
 // HTTP replay. Changes to their sources or consumed fixtures must run that lane.
 const NATIVE_REGRESSION_INPUTS = new Set([
   'scripts/canonical-release-source.mjs',
+  'scripts/check-server-parity.mjs',
+  'rust/tests/fixtures/server-parity/requests.lino',
   'experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt',
   'experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt',
   'scripts/native-contract-artifact.mjs',

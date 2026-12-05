@@ -160,6 +160,18 @@ test('the focused PR native check limits execution to lint and isolated regressi
     'python3 experiments/issue-1580/release-registry/cli_regressions.py\n']);
   assert(!registry.steps.some(step => /upload-artifact|cache\/save|attest/u.test(step.uses ?? '')));
   const codexReplay = 'bash experiments/issue_859_codex_e2e/run.sh';
+  const serverParity = check.steps.find(step => step.name === 'Replay local agent plans across both server runtimes');
+  const cases = serverParity.run.match(/^cases=\(\n([\s\S]+?)\n\)\n/u);
+  assert(cases, 'focused parity must name its cases explicitly');
+  const selectedIds = cases[1].trim().split(/\s+/u);
+  assert.equal(selectedIds.length, 22);
+  assert.equal(new Set(selectedIds).size, selectedIds.length);
+  for (const path of ['scripts/check-server-parity.mjs', 'rust/tests/fixtures/server-parity/requests.lino',
+    'data/meta/server-parity-ratchet.lino', 'js/server/main.mjs']) {
+    assert.equal(admission([path])['native-type-check'], true, path);
+  }
+  assert.match(serverParity.run.slice(cases[0].length),
+    /^node scripts\/check-server-parity[.]mjs --rust-binary rust\/target\/debug\/formal-ai --list \\\n  --only "\$\(IFS=,; echo "\$\{cases\[\*\]\}"\)"\n$/u);
   const gatewayReplay = 'bun install --frozen-lockfile --ignore-scripts\n' +
     "node --test --test-concurrency=1 --test-name-pattern='HTTP credentials' rust/tests/web/dynamic-meta.test.mjs\n";
   const runs = check.steps.map(step => step.run).filter(Boolean);
@@ -176,6 +188,7 @@ test('the focused PR native check limits execution to lint and isolated regressi
     'export PATH="$GITHUB_WORKSPACE/rust/target/debug:$PATH"\nbash scripts/verify-docker-slim-runtime.sh\n',
     'node --test --test-concurrency=1 rust/tests/web/issue-1590-forced-functions.test.mjs',
     'node --test --test-concurrency=1 rust/tests/web/issue-1586-structured-output.test.mjs',
+    serverParity.run,
     'node --test --test-concurrency=1 rust/tests/web/issue-1591-embeddings.test.mjs',
     'node --test --test-concurrency=1 rust/tests/web/issue-1593-prompt-data.test.mjs',
     'node --test --test-concurrency=1 rust/tests/web/issue-1396-native.test.mjs',
@@ -778,7 +791,7 @@ test('localized native replay selects both its test source and consumed fixture'
 test('independent native replays continue after a regression fails and preserve failure status', () => {
   const job = workflow('native-type-check.yml').jobs.clippy;
   const later = job.steps.filter(step => ['actions/setup-node@v7', './.github/actions/setup-bun-verified'].includes(step.uses) || step.name?.startsWith('Replay '));
-  assert.equal(later.length, 11);
+  assert.equal(later.length, 12);
   const selected = (step, {earlierFailure = true, compile = true, lint = 'success', bun = 'success', cancelled = false} = {}) => {
     const expression = step.if.slice(3, -2).trim()
       .replaceAll('inputs.compile-inputs-changed', "inputs['compile-inputs-changed']")
