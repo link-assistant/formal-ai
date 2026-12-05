@@ -509,7 +509,9 @@ async function main(argv) {
   const options = parseArgs(argv);
   const corpus = loadCorpus(readFileSync(path.join(REPO, CORPUS_FILE), 'utf8'));
   const problems = coverageProblems(corpus);
-  const selected = corpus.requests.filter((request) => !options.only || options.only.has(request.id));
+  const selected = options.only
+    ? corpus.requests.filter((request) => options.only.has(request.id))
+    : corpus.requests;
   for (const id of options.only ?? []) {
     if (!selected.some(request => request.id === id)) problems.push(`unknown parity request ${JSON.stringify(id)}`);
   }
