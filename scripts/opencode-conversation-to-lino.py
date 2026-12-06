@@ -40,7 +40,7 @@ def decode_json(blob: Any) -> Any:
 
 def session_table(connection: sqlite3.Connection) -> str:
     has_v2 = connection.execute(
-        "SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'session_v2'"
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'session_v2'"
     ).fetchone()
     return "session_v2" if has_v2 else "session"
 
@@ -111,7 +111,7 @@ def fetch_parts(
             "WHERE message_id = ? ORDER BY time_created, id",
             (message_id,),
         )
-    return [dict(row) | {"data": decode_json(row["data"])} for row in rows]
+    return [dict(row, data=decode_json(row["data"])) for row in rows]
 
 
 def build_tree(
