@@ -4,14 +4,48 @@ import '../../../vscode/scripts/webview-html.test.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { verifyAuthoritativeTransfer } from '../../../scripts/release-extension-policy.mjs';
 import { selectCompletedSource } from '../../../scripts/release-extension-selection.mjs';
 import { receiveExtension,
  resolveExtensionRelease } from '../../../scripts/release-extension-transfer.mjs';
 import { resolvePackageRelease } from '../../../scripts/resolve-package-release.mjs';
+test('browser smoke preserves startup diagnostics when the server never responds', t => {
+  const root = fs.mkdtempSync(join(tmpdir(), 'browser-smoke-readiness-'));
+  t.after(() => fs.rmSync(root, {recursive:true,force:true}));
+  const script = join(root, 'scripts', 'verify-browser-artifact.sh');
+  fs.mkdirSync(dirname(script));
+  fs.cpSync(new URL('../../../scripts/verify-browser-artifact.sh', import.meta.url), script);
+  fs.mkdirSync(join(root, 'rust', 'tests', 'e2e'), {recursive:true});
+  fs.mkdirSync(join(root, 'bin'));
+  for (const [command, body] of Object.entries({
+    npm: 'exit 0',
+    npx: 'if [ "$1" = playwright ] && [ "$2" = test ]; then echo "smoke ran"; fi',
+    python3: 'echo "fixture server log"; touch "$FIXTURE_READY"; exec sleep 10',
+    curl: 'for i in $(seq 1 50); do [ -f "$FIXTURE_READY" ] && break; sleep 0.02; done\necho "fixture connection refused" >&2; exit "$FIXTURE_CURL_STATUS"',
+  })) {
+    fs.writeFileSync(join(root, 'bin', command), `#!/bin/sh\n${body}\n`, {mode:0o755});
+  }
+  const verify = status => spawnSync('bash', [script, root], {
+    encoding:'utf8',
+    env:{...process.env,PATH:`${join(root, 'bin')}:${process.env.PATH}`,
+      FIXTURE_READY:join(root, `ready-${status}`),FIXTURE_CURL_STATUS:String(status)},
+  });
+  const ready = verify(0);
+  assert.equal(ready.status, 0, ready.stderr);
+  assert.match(ready.stdout, /smoke ran/u);
+  assert.doesNotMatch(ready.stderr, /fixture connection refused/u);
+
+  const failed = verify(7);
+  assert.equal(failed.status, 1, failed.stderr);
+  assert.match(failed.stderr, /fixture connection refused/u);
+  assert.match(failed.stderr, /fixture server log/u);
+  assert.doesNotMatch(failed.stdout, /smoke ran/u);
+});
+
 test('signed artifact policy refuses source, subject and producer identity drift at the declared verifier boundary',
  () => {
   const expected = {

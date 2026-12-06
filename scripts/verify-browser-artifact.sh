@@ -70,7 +70,8 @@ cleanup() {
   rm -f -- "$log"
 }
 trap cleanup EXIT
-if ! curl -fsS --retry 5 --retry-connrefused "http://127.0.0.1:$port/app/" >/dev/null; then
+if ! readiness=$(curl -fsS --retry 5 --retry-connrefused "http://127.0.0.1:$port/app/" 2>&1 >/dev/null); then
+  printf '%s\n' "$readiness" >&2
   cat "$log" >&2
   exit 1
 fi
