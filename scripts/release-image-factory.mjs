@@ -9,6 +9,7 @@ import {validatePreparedSelection} from './prepared-release-binary.mjs';
 import {expectedIdentity,verifyExecutableReceipt} from './native-release-artifact.mjs';
 import {verifyPublishedNativeImage} from './verify-published-native-image.mjs';
 import {verifyAnonymousImageManifest} from './verify-anonymous-image-manifest.mjs';
+import {fullImageRuntimeArgs} from './container-image-receipt.mjs';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const repository=value=>{assert.match(value,/^[a-z0-9.-]+\/[a-z0-9_./-]+$/u);return value;};
 export function releaseImageCacheSettings(environment=process.env) {
@@ -96,7 +97,7 @@ async function observePublished(reference,expected,invoke,fetcher) {
  const versionOutput=invoke(['run','--rm','--entrypoint','/usr/local/bin/formal-ai',reference,'--version']);
  const binaryDigestOutput=invoke(['run','--rm','--entrypoint','sha256sum',reference,'/usr/local/bin/formal-ai']);
  const receipt=verifyPublishedNativeImage({...expected,image:reference},{inspection,versionOutput,binaryDigestOutput});
- const runtime=invoke(['run','--rm','--privileged',reference,'verify-formal-ai-dind']);assert.ok(runtime.trim(),'empty actual full runtime observation');
+ const runtime=invoke(fullImageRuntimeArgs(reference));assert.ok(runtime.trim(),'empty actual full runtime observation');
  const anonymous=await anonymousManifest(reference,inspection.Id,fetcher);
  return {receipt,runtime:{status:0,signal:null,complete:true,stdout:runtime},anonymous,configDigest:inspection.Id};
 }

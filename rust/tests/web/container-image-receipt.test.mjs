@@ -87,7 +87,9 @@ test('actual command path uses explicit slim entrypoint and full privileged DinD
   assert.equal(result.registry_reference,f.record.registry_reference);assert.equal(f.calls.length,5);
   assert.deepEqual(f.calls[1],['run','--rm','--entrypoint','/usr/local/bin/formal-ai','fixture-image','--version']);
   assert.deepEqual(f.calls[3],variant==='slim'?['run','--rm','--entrypoint','verify-formal-ai-slim','fixture-image']
-   :['run','--rm','--privileged','fixture-image','verify-formal-ai-dind']);
+   :['run','--rm','--privileged','--cgroupns=private','--memory=2g',
+    '-e','FORMAL_AI_CI_VERBOSE','-e','FORMAL_AI_DIND_DELEGATE_CGROUP=1','-e','DIND_STORAGE_DRIVER=fuse-overlayfs',
+    'fixture-image','verify-formal-ai-dind']);
   assert.deepEqual(f.calls[4],['buildx','imagetools','inspect',f.record.registry_reference,'--format','{{json .Manifest}}']);
  }
 });
