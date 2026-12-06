@@ -5,6 +5,8 @@ use formal_ai::agentic_coding::{AgenticPlan, plan_chat_step};
 use formal_ai::protocol::{ChatMessage, ToolCall};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
+use std::io::{self, Write};
+use std::time::Instant;
 
 const TOOLS: [&str; 5] = ["read_file", "write_file", "bash", "web_search", "web_fetch"];
 const TAP: &str =
@@ -132,6 +134,32 @@ const HELD_OUT_PRODUCTION_CASES: [(usize, &str); 3] = [
     (2, "unseen-zero-arg-greeting"),
 ];
 
+fn drive_held_out_phase(
+    row: &Value,
+    files: &mut BTreeMap<String, String>,
+    receipt: &str,
+    name: &str,
+    phase: &str,
+) -> Observation {
+    // Write directly to stderr so CI sees these lines while libtest is running.
+    let started = (std::env::var("RECORD_TEST_TIMES").as_deref() == Ok("true")).then(|| {
+        let _ = writeln!(
+            io::stderr().lock(),
+            "[coding research] {name} {phase} started"
+        );
+        Instant::now()
+    });
+    let observation = drive(row, files, receipt);
+    if let Some(started) = started {
+        let _ = writeln!(
+            io::stderr().lock(),
+            "[coding research] {name} {phase} finished in {} ms",
+            started.elapsed().as_millis()
+        );
+    }
+    observation
+}
+
 fn assert_cold_research_and_reuse(case: (usize, &str)) {
     let fixtures = rows();
     assert_eq!(
@@ -164,7 +192,7 @@ fn assert_cold_research_and_reuse(case: (usize, &str)) {
         row["acceptance"].as_str().unwrap().to_owned(),
     )]);
     let receipt = json!({"exit_code":0,"complete":true,"output":TAP}).to_string();
-    let first = drive(&row, &mut files, &receipt);
+    let first = drive_held_out_phase(&row, &mut files, &receipt, case.1, "cold");
     assert!(first.calls.iter().any(|tool| tool == "web_search"));
     assert!(first.calls.iter().any(|tool| tool == "web_fetch"));
     assert_eq!(
@@ -181,7 +209,7 @@ fn assert_cold_research_and_reuse(case: (usize, &str)) {
         row["expected"].as_str().unwrap()
     );
     assert!(!first.final_answer.contains("VerificationReceiptIncomplete"));
-    let reuse = drive(&row, &mut files, &receipt);
+    let reuse = drive_held_out_phase(&row, &mut files, &receipt, case.1, "reuse");
     assert!(!reuse.calls.iter().any(|tool| tool == "write_file"));
     assert!(reuse.calls.iter().any(|tool| tool == "bash"));
     assert!(!reuse.final_answer.contains("VerificationReceiptIncomplete"));
