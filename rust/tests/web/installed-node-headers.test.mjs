@@ -75,10 +75,17 @@ test('host header reuse preserves reviewed, unreviewed and install-script diagno
   ['npm warn deprecated unfamiliar-package@1.0.0: unreviewed\n',1,'Unexpected npm stderr'],
   ['npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported. For CommonJS codebases, use uuid@11.\n',1,'Unexpected npm stderr'],
   ['npm warn allow-scripts   example-native@1.0.0 (install: node-gyp rebuild)\n',1,'Unreviewed npm install scripts'],
+  ['npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:\n'
+    +'npm warn install-scripts   example-native@1.0.0 (install: node-gyp rebuild)\n'
+    +'npm warn install-scripts\nnpm warn install-scripts Run `npm install-scripts ls` to review.\n',1,'Unreviewed npm install scripts'],
   ['npm error genuine failure\n',1,'npm error genuine failure'],
  ]){
   const f=fixture(t),{result,calls}=await run(f,{INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS:'1',FAKE_DIAGNOSTIC:diagnostic,FAKE_STATUS:diagnostic.startsWith('npm error')?'17':'0'});
   assert.equal(result.status,status);assert((result.stdout.toString()+result.stderr.toString()).includes(expected));
+  if(diagnostic.startsWith('npm warn install-scripts')){
+   assert.doesNotMatch(result.stderr.toString(),/Unexpected npm stderr/u);
+   assert.match(result.stderr.toString(),/approve-scripts --no-allow-scripts-pin example-native/u);
+  }
   assert.equal(calls.filter(call=>call.args.includes('install')).length,1);
  }
 });
@@ -92,4 +99,10 @@ test('desktop enables host-header selection only in the install step on macOS',(
  const installer=fs.readFileSync(path.join(root,'scripts/install-node-dependencies.sh'),'utf8');
  assert.doesNotMatch(installer,/--ignore-scripts|GITHUB_ENV/u);
  assert(installer.includes('npm_package_config_node_gyp_nodedir=$host_node_headers'));
+});
+test('desktop and VS Code approve the locked SQLite fallback install script',()=>{
+ for(const directory of ['desktop','vscode']){
+  const manifest=JSON.parse(fs.readFileSync(path.join(root,directory,'package.json'),'utf8'));
+  assert.equal(manifest.allowScripts['better-sqlite3'],true,directory);
+ }
 });

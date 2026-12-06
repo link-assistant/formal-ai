@@ -132,6 +132,7 @@
     "afterPack": "./scripts/package-content.cjs"
   },
   "allowScripts": {
+    "better-sqlite3": true,
     "electron-winstaller": true,
     "node-pty": true,
     "puppeteer": true

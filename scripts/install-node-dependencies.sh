@@ -11,13 +11,10 @@ set -euo pipefail
 # (issue #796: glob@7.2.3 was classified, glob@10.5.0 was not, and every
 # desktop build plus the .vsix package job failed on a warning we do not own).
 #
-# npm 11 added a second diagnostic family: `npm warn allow-scripts`, listing
-# dependencies whose install/postinstall scripts are not recorded in the
-# project's `allowScripts` field. Those lines get their own report because
-# "Unexpected npm stderr" says nothing about what to do with them, and because
-# the advisory is a preview: npm documents that a future release will *block*
-# unreviewed install scripts, which would silently stop building node-pty,
-# keytar, esbuild and the browser downloads instead of merely warning.
+# npm 11 reports dependencies whose install/postinstall scripts have no
+# decision in `allowScripts`. Newer npm calls this warning `install-scripts`.
+# Keep both versions actionable so required native and browser installs are
+# reviewed before a package or test tries to use them.
 #
 # Set INSTALL_NODE_DEPENDENCIES_VERBOSE=1 to trace the classification of each
 # stderr line. Off by default so normal CI output stays quiet.
@@ -163,8 +160,10 @@ while IFS= read -r line; do
     "")
       continue
       ;;
-    *"npm warn allow-scripts"*)
-      entry="${line#*npm warn allow-scripts}"
+    *"npm warn allow-scripts"* | *"npm warn install-scripts"*)
+      entry="${line#*npm warn }"
+      entry="${entry#allow-scripts}"
+      entry="${entry#install-scripts}"
       entry="${entry#"${entry%%[![:space:]]*}"}"
       case "$entry" in
         "" | "Run "* | *" install scripts not yet covered by allowScripts:")
@@ -215,8 +214,8 @@ if [[ -s "$unreviewed_scripts" ]]; then
     packages+=("$(install_script_package_name "$entry")")
   done <"$unreviewed_scripts"
   {
-    echo "Unreviewed npm install scripts in '$directory'. npm ran them this time and a"
-    echo "future npm release will refuse to; review each package, then record it:"
+    echo "Unreviewed npm install scripts in '$directory'. Review each package and"
+    echo "record its allow or deny decision in package.json. To allow required scripts:"
     sed 's/^/  /' "$unreviewed_scripts"
     echo "  npm --prefix $directory approve-scripts --no-allow-scripts-pin ${packages[*]}"
     echo "--no-allow-scripts-pin records the package NAME only. A pinned version would"
