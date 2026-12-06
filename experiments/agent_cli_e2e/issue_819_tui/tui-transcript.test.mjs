@@ -50,6 +50,39 @@ test('report qualification follows incremental redraws and finalizes a lingering
   }
 }, 20_000);
 
+test('a report preview without an assistant receipt fails with an opt-in process snapshot', async () => {
+  const workdir = await mkdtemp(join(tmpdir(), 'formal-ai-report-preview-'));
+  try {
+    const client = join(workdir, 'opencode');
+    const artifacts = join(workdir, 'evidence');
+    const issueUrl = 'https://example.invalid/issues/9999';
+    await copyFile(join(directory, 'report-terminal-fixture.mjs'), client);
+    await chmod(client, 0o755);
+    const result = spawnSync(process.execPath, [join(directory, 'capture-report.mjs')], {
+      encoding: 'utf8',
+      timeout: 15_000,
+      env: {
+        ...process.env,
+        FORMAL_AI_OPENCODE_TEST_DEBUG: '1',
+        ISSUE819_TEST_PREVIEW_ONLY: '1',
+        ISSUE819_REPORT_URL: issueUrl,
+        ISSUE819_TUI_CWD: workdir,
+        ISSUE819_TUI_EXECUTABLE: client,
+        ISSUE819_TUI_PATH: process.env.PATH,
+        ISSUE819_TUI_ARTIFACT_DIR: artifacts,
+        ISSUE819_TUI_TIMEOUT_MILLISECONDS: '5000',
+      },
+    });
+    expect(result.error).toBeUndefined();
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/OpenCode process snapshot \(PID PPID STAT CPU-TIME COMMAND\)\n\d+\s+\d+\s+\S+/);
+    expect(result.stderr).toContain('OpenCode report did not display "Filed the issue on GitHub:');
+    expect(await readFile(join(artifacts, 'transcript.txt'), 'utf8')).toContain(`Tool preview ${issueUrl}`);
+  } finally {
+    await rm(workdir, { recursive: true, force: true });
+  }
+}, 20_000);
+
 test('Claude confirms only the remaining bypass-permissions prompt', () => {
   expect(startupInteractionsFor('claude')).toEqual([
     { after: 'Enter y/n:', text: 'y', key: 'ENTER' },

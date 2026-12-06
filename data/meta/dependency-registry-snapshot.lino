@@ -339,6 +339,9 @@ registry_entry npm/@google/gemini-cli
 registry_entry npm/@qwen-code/qwen-code
   latest "0.28.4"
   source_url "https://registry.npmjs.org/@qwen-code/qwen-code"
+registry_entry npm/@opencode/cli
+  latest "2.4.5"
+  source_url "https://registry.npmjs.org/@opencode/cli"
 registry_entry npm/opencode-ai
   latest "1.19.6"
   source_url "https://registry.npmjs.org/opencode-ai"
