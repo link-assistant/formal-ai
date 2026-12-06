@@ -50,6 +50,7 @@ process.stdin.on('data', chunk => {
       }
       screen = 'report';
       redraw([`Tool preview ${process.env.ISSUE819_REPORT_URL}`]);
+      if (process.env.ISSUE819_TEST_PREVIEW_ONLY === '1') continue;
       setTimeout(() => redraw(['Filed the issue on GitHub:']), 100);
       setTimeout(() => {
         receiptComplete = true;

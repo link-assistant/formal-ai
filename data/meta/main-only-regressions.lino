@@ -542,3 +542,40 @@ main-run 47509387903
       failed "The release verifier timed out on OpenCode after its issue and context receipts and on Qwen after a greeting"
       check rust/tests/web/issue-1609-client-reports.test.mjs
       marker "released clients finish the report after the foreground receipt"
+main-run 47565829180
+  javascript-twin
+    regression desktop-glob-alias-registry-answer
+      introduced-by "PR #1694 introduced the Glob facade and its npm alias"
+      failed "The offline dependency gate had no canonical npm/glob answer and exited 3"
+      check rust/tests/web/patched-matcher-compatibility.test.mjs
+      marker "the offline dependency snapshot resolves the Glob alias to the canonical package"
+    regression dind-drop-capability-marker-write
+      introduced-by "The nested limit smoke reached the bind-mount write after controller delegation was repaired"
+      failed "The nested process had no write access to the marker path"
+      check rust/tests/web/container-node-runtime.test.mjs
+      marker "DinD bind mount gives the nested user write access to the marker only"
+    regression opencode-report-process-evidence
+      introduced-by "The released OpenCode report reached mock publication and then ceased to advance"
+      failed "The release verifier had no client process state before closing a PTY that omitted the assistant receipt"
+      check rust/tests/web/issue-1609-client-reports.test.mjs
+      marker "OpenCode report evidence survives the release client deadline"
+  workflow-policy
+    regression task-ladder-budget-wrapper-contract
+      introduced-by "The job added a budget wrapper between pipefail and the ladder pipeline"
+      failed "The native test required adjacent lines even though the ratchet status reached the workflow"
+      workflow .github/workflows/task-ladder.yml
+      check rust/tests/web/main-only-regression-ledger.test.mjs
+      marker "the task ladder preserves the ratchet exit status through the budget wrapper and tee"
+    regression dind-native-entrypoint-contract
+      introduced-by "PR #1694 installed a wrapper to delegate nested cgroup controllers"
+      failed "The native Dockerfile assertion still expected the base entrypoint directly"
+      workflow .github/workflows/container-images.yml
+      check rust/tests/web/container-node-runtime.test.mjs
+      marker "DinD smoke delegates domain controllers before starting the nested daemon"
+main-run 47648179790
+  javascript-twin
+    regression ladder-native-test-timeout-evidence
+      introduced-by "The scheduled verifier had the harness summary and case results but no in-progress native replay phases"
+      failed "The deadline interrupted the four adoption-ledger tests before the first case result gave any timing evidence"
+      check rust/tests/web/ladder-registered-tests.test.mjs
+      marker "the verifier retains opt-in test progress even when the exact test batch times out"

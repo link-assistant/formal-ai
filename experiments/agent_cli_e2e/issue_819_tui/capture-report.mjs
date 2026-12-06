@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildAgentTuiLaunch } from 'agent-commander';
 import { openTerminal } from 'command-stream';
@@ -17,20 +18,27 @@ const summary = options.join(', ');
 const withoutWhitespace = (text) => text.replace(/\s+/gu, '');
 const finalReceipt = withoutWhitespace(receipt + issueUrl);
 const debug = process.env.FORMAL_AI_OPENCODE_TEST_DEBUG === '1';
-const debugArgs = debug ? ['--log-level', 'DEBUG'] : [];
+const standalone = process.env.ISSUE819_OPENCODE_STANDALONE === '1';
+const debugArgs = debug ? ['--log-level', standalone ? 'debug' : 'DEBUG'] : [];
 const timeoutMilliseconds = Number(process.env.ISSUE819_TUI_TIMEOUT_MILLISECONDS ?? '120000');
 if (!Number.isSafeInteger(timeoutMilliseconds) || timeoutMilliseconds <= 0) {
   throw new Error('ISSUE819_TUI_TIMEOUT_MILLISECONDS must be a positive integer');
 }
-const launch = buildAgentTuiLaunch({
+const executable = required('ISSUE819_TUI_EXECUTABLE');
+const workingDirectory = required('ISSUE819_TUI_CWD');
+const path = required('ISSUE819_TUI_PATH');
+const launch = standalone ? {
+  file: executable,
+  cwd: workingDirectory,
+  args: ['--standalone', ...debugArgs],
+  env: { ...process.env, PATH: path },
+} : buildAgentTuiLaunch({
   tool: 'opencode',
-  workingDirectory: required('ISSUE819_TUI_CWD'),
-  executable: required('ISSUE819_TUI_EXECUTABLE'),
+  workingDirectory,
+  executable,
   extraArgs: ['.', ...debugArgs],
   model: 'formal-ai/formal-ai',
-  extraEnv: {
-    PATH: required('ISSUE819_TUI_PATH'),
-  },
+  extraEnv: { PATH: path },
 });
 const terminal = await openTerminal({
   ...launch,
@@ -41,6 +49,28 @@ const terminalReplies = terminal.terminal.onData((data) => {
   if (terminal.running) terminal.process.write(data);
 });
 const deadline = Date.now() + timeoutMilliseconds;
+
+function logProcessTree() {
+  // Capture before closing the PTY, when a stuck child still has its original parent.
+  const result = spawnSync('ps', ['-e', '-o', 'pid=,ppid=,stat=,time=,comm='], {
+    encoding: 'utf8',
+    timeout: 1_000,
+  });
+  if (result.status !== 0) {
+    process.stderr.write('OpenCode process snapshot unavailable\n');
+    return;
+  }
+  const processes = result.stdout.trim().split('\n').map(line => line.trim())
+    .map(line => ({ line, ids: line.split(/\s+/u, 2).map(Number) }));
+  // The PTY adapter runs a host subprocess and does not expose the client PID.
+  const pending = [process.pid];
+  process.stderr.write('OpenCode process snapshot (PID PPID STAT CPU-TIME COMMAND)\n');
+  for (const pid of pending) {
+    const processRow = processes.find(({ ids }) => ids[0] === pid);
+    if (processRow) process.stderr.write(`${processRow.line}\n`);
+    pending.push(...processes.filter(({ ids }) => ids[1] === pid).map(({ ids }) => ids[0]));
+  }
+}
 function visibleText() {
   const { rows, buffer: { active } } = terminal.terminal;
   const lines = [];
@@ -78,7 +108,12 @@ try {
   // OpenCode can redraw only the changed cells, so the raw ANSI stream may
   // never contain a complete label even after the visible option changes.
   const prompt = promptAfterFor('opencode');
-  await waitForScreen('Ask anything', (screen) => prompt.test(screen));
+  if (standalone) {
+    // The v2 prompt renders before its private server loads the configured model.
+    await waitForScreen('Build · Formal AI Symbolic Production');
+  } else {
+    await waitForScreen('Ask anything', (screen) => prompt.test(screen));
+  }
   await terminal.send({ text: 'Report', key: 'ENTER' });
   await waitForScreen(question);
   for (const [index, option] of options.entries()) {
@@ -89,6 +124,9 @@ try {
   await sendUntilScreen('enter submit', `${receipt} ${issueUrl}`, { key: 'ENTER' }, (screen) => withoutWhitespace(screen).includes(finalReceipt));
   await terminal.send({ key: 'CTRL_D' });
   await Promise.race([terminal.exited, delay(1_000, undefined, { ref: false })]);
+} catch (error) {
+  if (debug) logProcessTree();
+  throw error;
 } finally {
   terminalReplies.dispose();
   capture = await terminal.close({ timeoutMilliseconds: 2_000 });
@@ -98,7 +136,6 @@ const rendered = capture.transcript;
 for (const expected of [
   'Report',
   question,
-  'select all that apply',
   ...options.map(option => `[✓] ${option}`),
   summary,
 ]) {

@@ -21,6 +21,7 @@ GIST_DIR="$WORKDIR/gists"
 TERMINAL_DIR="$WORKDIR/terminal"
 CLIENT_LOG="$WORKDIR/client.log"
 SERVER_PID=""
+export HOME="$WORKDIR"
 export XDG_CACHE_HOME="$WORKDIR/xdg-cache"
 export XDG_CONFIG_HOME="$WORKDIR/xdg-config"
 export XDG_DATA_HOME="$WORKDIR/xdg-data"
@@ -78,6 +79,8 @@ mkdir -p "$FAKE_BIN" "$DIALOG_DIR" "$GIST_DIR"
 cat > "$WORKDIR/opencode.json" <<EOF
 {
   "\$schema": "https://opencode.ai/config.json",
+  "model": "formal-ai/formal-ai",
+  "enabled_providers": ["formal-ai"],
   "provider": {
     "formal-ai": {
       "npm": "@ai-sdk/openai-compatible",

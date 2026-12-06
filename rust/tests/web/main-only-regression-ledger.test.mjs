@@ -7,7 +7,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import YAML from 'yaml';
 import { admission } from '../../../scripts/ci-pull-request-admission.mjs';
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -190,4 +192,21 @@ test('fixture-backed task ladders avoid live retrieval and retain timeout eviden
   assert.ok(upload.if.includes(`steps.${ladder.id}.outcome == 'failure'`));
   const harness = read('experiments/issue_840_task_ladder/run_ladder.sh');
   assert.match(harness, /if \[ "\$FIXTURES" != none \]; then\n\s+server_environment=\(FORMAL_AI_OFFLINE=1 FORMAL_AI_NETWORK=denied\)/);
+});
+
+test('the task ladder preserves the ratchet exit status through the budget wrapper and tee', (t) => {
+  const workflow = YAML.parse(read('.github/workflows/task-ladder.yml'));
+  const step = Object.values(workflow.jobs).flatMap(job => job.steps ?? []).find(step => step.id === 'ladder');
+  assert.ok(step);
+  const directory = mkdtempSync(join(tmpdir(), 'formal-ai-ladder-exit-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const failingLadder = join(directory, 'ladder.sh');
+  const log = join(directory, 'ladder.log');
+  writeFileSync(failingLadder, "printf 'ratchet failed\\n' >&2\nexit 23\n");
+  const script = step.run
+    .replace('experiments/issue_840_task_ladder/run_ladder.sh', '"$1"')
+    .replace('${{ runner.temp }}/ladder.log', '$2');
+  const result = spawnSync('bash', ['-c', script, 'task-ladder', failingLadder, log], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(result.status, 23, result.stderr);
+  assert.match(readFileSync(log, 'utf8'), /^ratchet failed$/mu);
 });

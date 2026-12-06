@@ -27,11 +27,21 @@ fn the_ladder_runs_against_the_committed_baseline() {
         contents.contains("BASELINE: experiments/issue_840_task_ladder/results.json"),
         "the ladder must ratchet against the committed results.json"
     );
-    assert!(contents.contains("bash experiments/issue_840_task_ladder/run_ladder.sh"));
     // `tee` would otherwise swallow the ratchet's non-zero exit code.
+    let run_step = contents
+        .split_once("- name: Run the ladder against the committed baseline")
+        .expect("the baseline step exists")
+        .1
+        .split("\n      - name:")
+        .next()
+        .unwrap();
+    let pipefail = run_step.find("set -euo pipefail").expect("pipefail is set");
+    let ladder = run_step
+        .find("bash experiments/issue_840_task_ladder/run_ladder.sh 2>&1 | tee ")
+        .expect("the ladder output is retained");
     assert!(
-        contents.contains("set -euo pipefail\n          bash experiments/issue_840_task_ladder"),
-        "the run step must keep pipefail so the ratchet's exit code survives tee"
+        pipefail < ladder,
+        "set pipefail before the ladder runs so the ratchet's exit code survives tee"
     );
     assert!(
         contents.contains("python3 -m unittest -v test_ladder.py"),

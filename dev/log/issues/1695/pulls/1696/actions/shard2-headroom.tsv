@@ -1,0 +1,6 @@
+run	job	job_outcome	suite_wall_seconds	budget_seconds	https_job_log
+47565829180	145822599506	success	939	1080	https://github.com/link-assistant/formal-ai/actions/runs/47565829180/job/145822599506
+47509387903	145646717903	failure	722	1080	https://github.com/link-assistant/formal-ai/actions/runs/47509387903/job/145646717903
+47400040343	145322768922	success	656	1080	https://github.com/link-assistant/formal-ai/actions/runs/47400040343/job/145322768922
+47291058760	144910443004	failure	667	1080	https://github.com/link-assistant/formal-ai/actions/runs/47291058760/job/144910443004
+47064598212	144117501436	failure	680	1080	https://github.com/link-assistant/formal-ai/actions/runs/47064598212/job/144117501436

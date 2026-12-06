@@ -1,0 +1,67 @@
+run	line	job	level	annotation
+47565828748	1126	Build the corpus gate binary	warning	sccache attempted 70 cache writes: 69 recorded errors and 1 were stored. These counters do not establish future cache misses; another writer may already have stored the same key. Set the FORMAL_AI_CI_VERBOSE repository variable to true and rerun to capture the backend's own response (SCCACHE_LOG=debug), which is what separates rate limiting from concurrent writers of the same key -- see scripts/check-sccache-write-health.sh.
+47565828682	2276	publish	warning	This extension consists of 1627 files, out of which 309 are JavaScript files. For performance reasons, you should bundle your extension: https://aka.ms/vscode-bundle-extension. You should also exclude unnecessary files by adding them to your .vscodeignore: https://aka.ms/vscode-vscodeignore.
+47565829180	18894	Lint and Format Check (lane 1)	error	gate `check-dependencies-latest` failed (exit status: 3); see data/meta/ci-gates/check-dependencies-latest.lino
+47565829180	20660	Lint and Format Check (lane 1)	error	1 gate(s) failed in stage `rust`: check-dependencies-latest
+47565829180	20661	Lint and Format Check (lane 1)	error	Process completed with exit code 1.
+47565829180	38717	Docker Image Build & Runtime Check	error	Process completed with exit code 1.
+47565829180	53928	Test (ubuntu-24.04 / full) shard 7/8	error	Process completed with exit code 1.
+47565829180	66376	Test (ubuntu-24.04 / full) shard 8/8	error	Process completed with exit code 1.
+47565829180	74086	Test (ubuntu-24.04 / full) shard 2/8	warning	The command is still running after 756s (70% of its 1080s execution budget). Speed up or repartition it before the budget terminates the step.
+47565829180	107017	Auto Release / auto verify-package	warning	The command is still running after 52s (70% of its 75s execution budget). Speed up or repartition it before the budget terminates the step.
+47565829180	107404	Auto Release / auto verify-package	error	Process completed with exit code 1.
+47565829180	121315	Pipeline Status	error	Pipeline failed. Failing jobs: docker-build, lint, test, auto-release
+47565829180	121316	Pipeline Status	error	Process completed with exit code 1.
+47530702753	6679	update	error	gate `check-javascript-dependencies` failed (exit status: 1); see data/meta/ci-gates/check-javascript-dependencies.lino
+47530702753	7451	update	error	1 gate(s) failed in stage `web`: check-javascript-dependencies
+47530702753	7452	update	error	Process completed with exit code 1.
+47509546161	43394	draft	error	Finished without changes: the session produced no change: no new commit, no file change and no comment
+47509546161	43395	draft	error	Process completed with exit code 5.
+47509546161	43406	draft	warning	the shared Hive Mind checkout produced no attempt-identity.json; it predates the attempt identity contract (link-assistant/hive-mind#3909); zero current-source credit
+46458657095	781	Audit job timeout headroom	warning	CI/CD Pipeline / Test (${{ matrix.os }} / ${{ matrix.test-suite }})${{ matrix.shard && format(' shard {0}/{1}', matrix.shard, matrix.shards) || '' }} / Run tests used >=75.4% of its 1080s TEST_BUDGET_SECONDS (worst of 32 runs, run 46380701930, which was cut short).
+46458657095	815	Audit job timeout headroom	warning	d985121e8 ("chore: release v0.358.1") has no direct CI/CD Pipeline run, and the latest listed direct run is 1 commit(s) behind it. The tip's recorded author is a bot. A push authenticated with the repository's GITHUB_TOKEN creates no workflow run.
+46458657095	825	Audit job timeout headroom	warning	#1236 has had no update for 43 days (threshold 30): JavaScript: expose provenance-preserving categorical evidence assessment for legal reasoni
+46458657095	826	Audit job timeout headroom	warning	#1238 has had no update for 42 days (threshold 30): [WIP] Implement Hello World in Kotlin
+46458657095	827	Audit job timeout headroom	warning	#1240 has had no update for 42 days (threshold 30): Implement Hello World in Rust
+46458657095	828	Audit job timeout headroom	warning	#1242 has had no update for 42 days (threshold 30): [WIP] Implement Hello World in Scala
+46458657095	829	Audit job timeout headroom	warning	#1244 has had no update for 42 days (threshold 30): [WIP] Implement Hello World in Scala
+46458657095	830	Audit job timeout headroom	warning	#1246 has had no update for 42 days (threshold 30): [WIP] Implement Hello World in Kotlin
+46458657095	831	Audit job timeout headroom	warning	#1248 has had no update for 42 days (threshold 30): Implement Hello World in Rust
+46458657095	832	Audit job timeout headroom	warning	#1251 has had no update for 42 days (threshold 30): [WIP] Implement Hello World in Scala
+46458657095	833	Audit job timeout headroom	warning	#1252 has had no update for 42 days (threshold 30): [WIP] Implement Hello World in Kotlin
+46458657095	834	Audit job timeout headroom	warning	#1254 has had no update for 42 days (threshold 30): Implement Hello World in Rust
+46458657095	835	Audit job timeout headroom	warning	#1257 has had no update for 42 days (threshold 30): [WIP] Implement Hello World in Scala
+46458657095	836	Audit job timeout headroom	warning	#1258 has had no update for 42 days (threshold 30): Implement Hello World in Rust
+46458657095	837	Audit job timeout headroom	warning	#1260 has had no update for 42 days (threshold 30): Implement Hello World in Kotlin
+46458657095	838	Audit job timeout headroom	warning	#1267 has had no update for 42 days (threshold 30): [WIP] Implement Hello World in Scala
+46458657095	839	Audit job timeout headroom	warning	#1268 has had no update for 42 days (threshold 30): Implement Hello World in Rust
+46458657095	840	Audit job timeout headroom	warning	#1269 has had no update for 42 days (threshold 30): Implement Hello World in Kotlin
+46458657095	841	Audit job timeout headroom	warning	#1271 has had no update for 42 days (threshold 30): Implement Hello World in Kotlin
+46458657095	842	Audit job timeout headroom	warning	#1274 has had no update for 42 days (threshold 30): Implement Hello World in Scala
+46458657095	843	Audit job timeout headroom	warning	#1275 has had no update for 42 days (threshold 30): Implement Hello World in Rust
+46458657095	844	Audit job timeout headroom	warning	#1277 has had no update for 42 days (threshold 30): Implement Hello World in Rust
+46458657095	845	Audit job timeout headroom	warning	59 more stale pull requests are listed in the step summary
+46458657095	941	Audit job timeout headroom	error	The main branch of link-assistant/formal-ai does not require these status checks: "Fast Linux source and requirement checks", "Native type and lint check / Rust compile inputs changed", "Pipeline Status".
+46458657095	949	Audit job timeout headroom	error	Process completed with exit code 1.
+46452184026	3090	Run upstream suites	error	formal-ai benchmark run --suite mbpp exited non-zero; the remaining suites still ran
+46452184026	6054	Run upstream suites	error	Process completed with exit code 1.
+46452184026	7414	Verify current ledger on main	warning	ascent_transitive_closure: passed=5 unchanged over the last three runs at slice 5 (2026-08-24, 2026-08-31, 2026-09-07); a stalled suite is a warning until it moves (issue #1085 D5.2)
+46452184026	7415	Verify current ledger on main	warning	coedit: passed=0 unchanged over the last three runs at slice 20 (2026-08-24, 2026-08-31, 2026-09-07); a stalled suite is a warning until it moves (issue #1085 D5.2)
+46452184026	7416	Verify current ledger on main	warning	egg_math: passed=20 unchanged over the last three runs at slice 20 (2026-08-24, 2026-08-31, 2026-09-07); a stalled suite is a warning until it moves (issue #1085 D5.2)
+46452184026	7417	Verify current ledger on main	warning	gsm8k: passed=2 unchanged over the last three runs at slice 20 (2026-08-24, 2026-08-31, 2026-09-07); a stalled suite is a warning until it moves (issue #1085 D5.2)
+46452184026	7418	Verify current ledger on main	warning	math: passed=0 unchanged over the last three runs at slice 20 (2026-08-24, 2026-08-31, 2026-09-07); a stalled suite is a warning until it moves (issue #1085 D5.2)
+46452184026	7419	Verify current ledger on main	warning	object_counting: passed=0 unchanged over the last three runs at slice 20 (2026-08-24, 2026-08-31, 2026-09-07); a stalled suite is a warning until it moves (issue #1085 D5.2)
+46452184026	7420	Verify current ledger on main	warning	swebench_lite: passed=0 unchanged over the last three runs at slice 1 (2026-08-24, 2026-08-31, 2026-09-07); a stalled suite is a warning until it moves (issue #1085 D5.2)
+46376276009	2643	Agent CLI ladder depth-5-2.1.2.2.2	warning	sccache attempted 829 cache writes: 829 recorded errors and 0 were stored. These counters do not establish future cache misses; another writer may already have stored the same key. Set the FORMAL_AI_CI_VERBOSE repository variable to true and rerun to capture the backend's own response (SCCACHE_LOG=debug), which is what separates rate limiting from concurrent writers of the same key -- see scripts/check-sccache-write-health.sh.
+41768761745	1342	Actual Hive agent work-item contradicted-documentation	error	Process completed with exit code 1.
+41768761745	2055	Actual Hive agent work-item original-documentation	error	Process completed with exit code 1.
+41768761745	2768	Actual Hive claude work-item unsupported	error	Process completed with exit code 1.
+41768761745	3481	Actual Hive agent work-item unsupported	error	Process completed with exit code 1.
+41768761745	4194	Actual Hive codex work-item contradicted-documentation	error	Process completed with exit code 1.
+41768761745	4908	Actual Hive agent work-item renamed-components	error	Process completed with exit code 1.
+41768761745	5623	Actual Hive claude work-item renamed-components	error	Process completed with exit code 1.
+41768761745	6329	Actual Hive claude work-item original-documentation	error	Process completed with exit code 1.
+41768761745	7040	Actual Hive claude work-item contradicted-documentation	error	Process completed with exit code 1.
+41768761745	7751	Actual Hive codex work-item renamed-components	error	Process completed with exit code 1.
+41768761745	8465	Actual Hive codex work-item unsupported	error	Process completed with exit code 1.
+41768761745	9178	Actual Hive codex work-item original-documentation	error	Process completed with exit code 1.

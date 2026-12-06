@@ -64,7 +64,10 @@ fi
 
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
-mkdir "$scratch/workspace"
+install -d -m 0755 "$scratch/workspace"
+# The inner process may have a different UID and runs with no capabilities.
+# Only this file is writable through the bind mount. The outer path stays private.
+install -m 0666 /dev/null "$scratch/workspace/marker"
 # The marker needs Bash. The language project checks exercise the full Box images.
 inner_check='cd /workspace && printf "%s\n" formal-ai-dind-ok > marker'
 if [[ "${FORMAL_AI_DIND_DELEGATE_CGROUP:-0}" == 1 ]]; then

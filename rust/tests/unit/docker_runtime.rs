@@ -39,10 +39,14 @@ fn dockerfile_defines_only_supported_dind_telegram_runtime() {
             "agent --version",
             "start-agent --help",
             "COPY scripts/verify-docker-runtime.sh /usr/local/bin/verify-formal-ai-dind",
-            "ENTRYPOINT [\"/usr/local/bin/dind-entrypoint.sh\"]",
+            "COPY --chmod=0755 scripts/formal-ai-dind-entrypoint.sh /usr/local/bin/formal-ai-dind-entrypoint",
+            "ENTRYPOINT [\"/usr/local/bin/formal-ai-dind-entrypoint\"]",
             "CMD [\"formal-ai\", \"telegram\", \"--mode\", \"polling\"]",
         ],
     );
+    let entrypoint = fs::read_to_string(root.join("scripts/formal-ai-dind-entrypoint.sh"))
+        .expect("DinD wrapper is readable");
+    assert!(entrypoint.contains("exec /usr/local/bin/dind-entrypoint.sh \"$@\""));
 
     let instructions = dockerfile.replace("\\\n", " ");
     let copied: Vec<_> = instructions

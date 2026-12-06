@@ -392,8 +392,8 @@ jobs:
       - name: "Run OpenCode TUI E2E — report multiselect and issue body (issue #838)"
         if: ${{ matrix.part == 'scenarios' && steps.ledger.outputs.already-green != 'true' }}
         timeout-minutes: 3
-        env: { PORT: 8804, ARTIFACT_DIR: /tmp/formal-ai-tui-artifacts/report-flow }
-        run: experiments/agent_cli_e2e/run_issue_819_report_tui.sh
+        env: { PORT: 8804, ARTIFACT_DIR: /tmp/formal-ai-tui-artifacts/report-flow, OPENCODE: opencode2, ISSUE819_OPENCODE_STANDALONE: 1 }
+        run: npm exec --yes --package @opencode/cli@2.4.5 -- bash experiments/agent_cli_e2e/run_issue_819_report_tui.sh
       - name: "Run OpenCode TUI E2E — representative task-ladder node (issue #840)"
         if: ${{ matrix.part == 'scenarios' && (inputs.full-replay) && steps.ledger.outputs.already-green != 'true' }}
         timeout-minutes: 3

@@ -125,7 +125,7 @@ test('Cargo cannot pass on zero or absent exact tests', () => {
   } finally { fs.rmSync(root, {recursive: true, force: true}); }
 });
 
-test('the verifier writes the compile log and exact test receipt to the producer directory', () => {
+test('the verifier retains opt-in test progress even when the exact test batch times out', () => {
   const root = fixture();
   try {
     function git(...args) {
@@ -150,19 +150,29 @@ test('the verifier writes the compile log and exact test receipt to the producer
       'case "$*" in',
       '  "check --lib --quiet") printf "compile receipt\\n" ;;',
       '  "test --test unit -- --exact --format pretty --color never --test-threads=1 independent::retained")',
+      '    if [[ -n "${LADDER_TEST_PROGRESS_FILE:-}" ]]; then',
+      '      printf "route adoption ledger prompts\\tstarted\\n" > "$LADDER_TEST_PROGRESS_FILE"',
+      '    fi',
+      '    if [[ "${STALL_TEST:-0}" == 1 ]]; then',
+      '      printf "running 1 test\\n"',
+      '      sleep 10',
+      '      exit 1',
+      '    fi',
       '    printf "test independent::retained ... ok\\ntest result: ok. 1 passed; 0 failed; 0 ignored;\\n" ;;',
       '  *) exit 9 ;;',
       'esac',
     ].join('\n'), {mode: 0o700});
     const verifier = path.resolve('experiments/issue_1028_agent_cli_ladder/verify-node.sh');
     const logDir = path.join(root, 'producer-evidence');
-    const result = spawnSync('bash', [verifier, root, proof, node, '5', '', '',
-      'rust/src/answer.rs', 'updated_value', 'pub fn'], {
+    const args = [verifier, root, proof, node, '5', '', '', 'rust/src/answer.rs', 'updated_value', 'pub fn'];
+    const options = {
       encoding: 'utf8',
       env: {...process.env, PATH: mockBin + path.delimiter + process.env.PATH,
-        LADDER_CARGO_CHECK: '1', LADDER_CARGO_TEST: '1', LADDER_VERIFY_LOG_DIR: 'producer-evidence'},
+        LADDER_CARGO_CHECK: '1', LADDER_CARGO_TEST: '1', LADDER_VERIFY_LOG_DIR: 'producer-evidence',
+        FORMAL_AI_CI_VERBOSE: 'false'},
       cwd: root,
-    });
+    };
+    const result = spawnSync('bash', args, options);
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.equal(result.stdout.trim(), 'ok');
     const testLog = ladderTestLogFilename('unit', 'independent::retained');
@@ -171,6 +181,19 @@ test('the verifier writes the compile log and exact test receipt to the producer
     assert.equal(fs.readFileSync(path.join(logDir, 'cargo-check.log'), 'utf8'), 'compile receipt\n');
     assert.match(fs.readFileSync(path.join(logDir, testLog), 'utf8'), /test result: ok\. 1 passed/u);
     assert.equal(fs.existsSync(path.join(root, '.agent-ladder/verify.tsv')), false);
+
+    const progressLog = path.join(logDir, testLog.replace(/\.log$/u, '.progress.log'));
+    assert.equal(fs.existsSync(progressLog), false);
+    const wrapper = path.resolve('scripts/run-with-budget-warning.sh');
+    const stalled = spawnSync('bash', [wrapper, '3', 'Ladder verifier fixture', 'bash', ...args], {
+      ...options,
+      env: {...options.env, FORMAL_AI_CI_VERBOSE: 'true', STALL_TEST: '1',
+        TEST_BUDGET_ENFORCE: 'true', TEST_BUDGET_GRACE_SECONDS: '0'},
+    });
+    assert.equal(stalled.status, 124, stalled.stderr);
+    assert.equal(fs.readFileSync(progressLog, 'utf8'), 'route adoption ledger prompts\tstarted\n');
+    assert.equal(fs.readFileSync(path.join(logDir, testLog), 'utf8'), 'running 1 test\n');
+    assert.doesNotMatch(fs.readFileSync(path.join(logDir, 'verify.tsv'), 'utf8'), /passed=1/u);
   } finally {
     fs.rmSync(root, {recursive: true, force: true});
   }

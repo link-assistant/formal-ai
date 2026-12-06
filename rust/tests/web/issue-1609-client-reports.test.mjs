@@ -206,9 +206,91 @@ test('OpenCode report evidence survives the release client deadline', () => {
   assert.match(verifier, /COMMAND_EXITS="\$WORKDIR\/report-command-exits\.tsv"/);
   assert.match(verifier, /for source in[^\n]*"\$COMMAND_EXITS"/);
   assert.match(capture, /const debug = process\.env\.FORMAL_AI_OPENCODE_TEST_DEBUG === '1'/);
-  assert.match(capture, /debug \? \['--log-level', 'DEBUG'\] : \[\]/);
+  assert.match(capture, /debug \? \['--log-level', standalone \? 'debug' : 'DEBUG'\] : \[\]/);
+  assert.match(capture, /if \(debug\) logProcessTree\(\)/);
+  assert.match(capture, /'pid=,ppid=,stat=,time=,comm='/);
+  assert.match(release, /ISSUE819_OPENCODE_STANDALONE=1/);
   const [, captureMillis, wrapperSeconds] = release.match(/ISSUE819_TUI_TIMEOUT_MILLISECONDS=(\d+) \\\n\s+"\$budget" (\d+) "opencode issue report"/u);
   assert.ok(Number(captureMillis) < Number(wrapperSeconds) * 1000);
+});
+
+test('OpenCode 2 reports preserve the selected SQLite session and its ordered content', t => {
+  const root = new URL('../../../', import.meta.url);
+  const script = new URL('scripts/opencode-conversation-to-lino.py', root);
+  const embedded = new URL('rust/embedded/scripts/opencode-conversation-to-lino.py', root);
+  assert.deepEqual(readFileSync(embedded), readFileSync(script));
+  const db = path.join(temporaryHome(t), 'opencode.db');
+  execFileSync('python3', ['-c', `
+import sqlite3, sys
+with sqlite3.connect(sys.argv[1]) as db:
+    db.executescript('''
+        CREATE TABLE session_v2(id TEXT PRIMARY KEY, time_created INTEGER);
+        CREATE TABLE session_message(id TEXT PRIMARY KEY, session_id TEXT, type TEXT,
+            seq INTEGER, time_created INTEGER, time_updated INTEGER, data TEXT);
+        CREATE TABLE session_part(message_id TEXT, session_id TEXT, ordinal INTEGER,
+            type TEXT, call_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT);
+        INSERT INTO session_v2 VALUES ('ses_old', 1), ('ses_current', 2);
+        INSERT INTO session_message VALUES
+            ('assistant', 'ses_current', 'assistant', 2, 1, 4, '{}'),
+            ('user', 'ses_current', 'user', 1, 2, 2, '{"text":"Report"}'),
+            ('other', 'ses_old', 'user', 1, 1, 1, '{"text":"Unrelated"}');
+        INSERT INTO session_part VALUES
+            ('assistant', 'ses_current', 1, 'text', NULL, 1, 4, '{"type":"text","text":"Filed"}'),
+            ('assistant', 'ses_current', 0, 'tool', 'call_1', 2, 3, '{"type":"tool","name":"bash"}');
+    ''')
+`, db]);
+  const original = readFileSync(db);
+  const extracted = execFileSync('python3', [fileURLToPath(script), 'latest', '--db', db], { encoding: 'utf8' });
+  const context = JSON.parse(extracted);
+  assert.equal(context.session.id, 'ses_current');
+  assert.deepEqual(context.messages.map(message => message.role), ['user', 'assistant']);
+  assert.equal(context.messages[0].content, 'Report');
+  const { parts } = context.messages[1];
+  assert.deepEqual(parts.map(part => part.type), ['tool', 'text']);
+  assert.equal(parts[0].call_id, 'call_1');
+  assert.equal(parts[1].data.text, 'Filed');
+  if (NATIVE) {
+    const native = execFileSync(NATIVE, ['context', 'export', '--session', 'latest', '--source',
+      'opencode', '--db', db, '--format', 'json'], { encoding: 'utf8' });
+    assert.deepEqual(JSON.parse(native), context);
+  }
+  assert.deepEqual(readFileSync(db), original);
+
+  execFileSync('python3', ['-c', `
+import sqlite3, sys
+with sqlite3.connect(sys.argv[1]) as db:
+    db.executescript('''
+        CREATE TABLE session(id TEXT PRIMARY KEY, time_created INTEGER);
+        CREATE TABLE message(id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER,
+            time_updated INTEGER, data TEXT);
+        CREATE TABLE part(id TEXT PRIMARY KEY, message_id TEXT, time_created INTEGER, data TEXT);
+        INSERT INTO session VALUES ('ses_legacy', 1), ('ses_current', 2);
+        INSERT INTO message VALUES ('legacy', 'ses_legacy', 1, 1, '{"role":"user"}');
+        INSERT INTO part VALUES ('legacy_text', 'legacy', 1, '{"type":"text","text":"Still migrating"}');
+    ''')
+`, db]);
+  const mixed = readFileSync(db);
+  const migrated = execFileSync('python3', [fileURLToPath(script), 'latest', '--db', db], { encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(migrated), context);
+  const legacy = execFileSync('python3', [fileURLToPath(script), 'ses_legacy', '--db', db], { encoding: 'utf8' });
+  assert.equal(JSON.parse(legacy).messages[0].parts[0].data.text, 'Still migrating');
+  assert.deepEqual(readFileSync(db), mixed);
+
+  execFileSync('python3', ['-c', `
+import sqlite3, sys
+with sqlite3.connect(sys.argv[1]) as db:
+    db.execute("UPDATE session SET time_created = 3 WHERE id = 'ses_legacy'")
+`, db]);
+  const updated = readFileSync(db);
+  const latest = execFileSync('python3', [fileURLToPath(script), 'latest', '--db', db, '--resolve-only'], { encoding: 'utf8' });
+  assert.equal(latest.trim(), 'ses_legacy');
+  if (NATIVE) {
+    const native = execFileSync(NATIVE, ['context', 'export', '--session', 'latest', '--source',
+      'opencode', '--db', db, '--format', 'json'], { encoding: 'utf8' });
+    assert.equal(JSON.parse(native).session.id, 'ses_legacy');
+    assert.equal(JSON.parse(native).messages[0].parts[0].data.text, 'Still migrating');
+  }
+  assert.deepEqual(readFileSync(db), updated);
 });
 
 test('released clients finish the report after the foreground receipt', () => {
