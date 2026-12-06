@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -203,6 +204,34 @@ test('hosted workflow uploads only Mac outcome and exact renderer log files', ()
   const applications = source.replace('macos-public-evidence-*/outcome.json', 'macos-public-evidence-*/*.app/**');
   assert.throws(() => boundedMacUploadPaths(applications));
 });
+test('active public verification requires every byte check to succeed', {skip: process.platform === 'win32'}, () => {
+  const workflow = YAML.parse(fs.readFileSync(new URL('../../../.github/workflows/verify-release-downloads.yml', import.meta.url), 'utf8'));
+  const status = workflow.jobs['verification-status'];
+  assert.deepEqual(status.needs, ['resolve', 'all-public-bytes', 'macos-public-packages', 'browser-public-package']);
+  assert.equal(status.if, "!cancelled() && needs.resolve.result == 'success' && needs.resolve.outputs.active != 'false'");
+  const step = status.steps[0];
+  const results = {ACTIVE: 'true', ALL_PUBLIC_BYTES: 'success', MACOS_PUBLIC_PACKAGES: 'success', BROWSER_PUBLIC_PACKAGE: 'success'};
+  assert.deepEqual(step.env, {
+    ACTIVE: '${{ needs.resolve.outputs.active }}',
+    ALL_PUBLIC_BYTES: '${{ needs.all-public-bytes.result }}',
+    MACOS_PUBLIC_PACKAGES: '${{ needs.macos-public-packages.result }}',
+    BROWSER_PUBLIC_PACKAGE: '${{ needs.browser-public-package.result }}'
+  });
+  const directory = fs.mkdtempSync(join(tmpdir(), 'formal-ai-public-status-'));
+  try {
+    const summary = join(directory, 'summary.md');
+    const run = overrides => spawnSync('bash', ['-e', '-o', 'pipefail', '-c', step.run], {
+      env: {...process.env, GITHUB_STEP_SUMMARY: summary, ...results, ...overrides}, encoding: 'utf8'
+    });
+    for (const [result, variable] of [['skipped', 'MACOS_PUBLIC_PACKAGES'], ['failure', 'ALL_PUBLIC_BYTES'], ['', 'BROWSER_PUBLIC_PACKAGE'], ['', 'ACTIVE']]) {
+      const failed = run({[variable]: result});
+      assert.equal(failed.status, 1, failed.stderr);
+      assert.match(failed.stdout + failed.stderr, /Public release verification incomplete/u);
+    }
+    assert.equal(run().status, 0);
+    assert.match(fs.readFileSync(summary, 'utf8'), /All required public release checks passed/u);
+  } finally { fs.rmSync(directory, {recursive: true, force: true}); }
+});
 test('browser uses selected release source while the protocol helper remains in trusted outer checkout', () => {
   const source = fs.readFileSync(new URL('../../../.github/workflows/verify-release-downloads.yml', import.meta.url), 'utf8');
   const browser = source.slice(source.indexOf('  browser-public-package:'));
@@ -295,7 +324,10 @@ function assertReadOnlyCompletionBoundary(text) {
   for (const [name, job] of Object.entries(value.jobs)) {
     assert.equal(job.permissions, undefined, 'no job may elevate token privileges');
     assert.equal(job['cache-mode'], undefined, 'no job may override cache denial');
-    if (name !== 'resolve') assert.equal(job.needs, 'resolve');
+    if (name === 'verification-status') {
+      assert.deepEqual(job.needs, ['resolve', 'all-public-bytes', 'macos-public-packages', 'browser-public-package']);
+      assert.ok(job.steps.every(step => step.uses === undefined), 'status job only evaluates local job results');
+    } else if (name !== 'resolve') assert.equal(job.needs, 'resolve');
     for (const step of job.steps) {
       assert.ok(!step.uses?.startsWith('actions/cache@'));
       if (step.uses?.startsWith('actions/setup-node@')) {
@@ -410,8 +442,10 @@ test('download resolution hydrates only its reviewed controller inputs while pub
   assert.deepEqual([...seen].sort(), expected);
   assert.equal(literalDynamicImportCovered, true);
   // Reviewed main 101992d84e7b12c843722992050585192dfc3996: acquisition changes cannot alter actual downstream verification.
-  const downstream = source.slice(source.indexOf('\n  all-public-bytes:\n'));
-  assert.notEqual(source.indexOf('\n  all-public-bytes:\n'), -1);
+  const verificationStart = source.indexOf('\n  all-public-bytes:\n');
+  const statusStart = source.indexOf('  verification-status:\n');
+  assert.ok(verificationStart !== -1 && statusStart > verificationStart);
+  const downstream = source.slice(verificationStart, statusStart);
   // Normalize the reviewed runner pin, artifact transport, Mac shell and verification step label.
   // Every other downstream byte remains bound to the original verification contract.
   assert.doesNotMatch(downstream, /runs-on: ubuntu-latest/u);
