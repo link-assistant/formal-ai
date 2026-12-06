@@ -1,0 +1,12 @@
+check	before failures	after passed	after failed
+container-image-receipt	1	15	0
+prepared-release-factory	1	22	0
+release-docker-stream	not run	7	0
+container-node-runtime	not run	12	0
+container-images-workflow	not run	6	0
+native-workflow-cache-bindings	not run	13	0
+inactive-desktop-publication	1	24	0
+verify-public-release-downloads	1	43	0
+main-only-regression-ledger	not run	11	0
+ladder-registered-tests	not run	21	0
+stale-pull-request-report	not run	7	0
