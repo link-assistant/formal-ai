@@ -57,11 +57,12 @@ test('the VS Code source build classifies reviewed npm warnings and keeps the ta
   const result=await boundedCommand('/bin/bash',['-e','-o','pipefail','-c',step.run],{
    cwd:f.home,timeout:5000,maxBuffer:262144,
    env:{...process.env,PATH:f.bin+path.delimiter+process.env.PATH,CALL_LOG:f.log,PACKAGE_RELEASE_TAG:tag,
-    FAKE_DIAGNOSTIC:'npm warn deprecated node-domexception@1.0.0: use the platform implementation\n'},
+    FAKE_DIAGNOSTIC:tag===''?'npm warn deprecated glob@7.2.3: reviewed upstream warning\n'
+      :'npm warn deprecated node-domexception@1.0.0: use the platform implementation\n'},
   });
   assert.equal(result.status,0,result.stderr.toString());
   if(tag===''){
-   assert.match(result.stdout.toString(),/::notice title=fetch-blob upstream deprecation::/);
+   assert.match(result.stdout.toString(),/::notice title=archiver\/electron-builder upstream deprecation::/);
    assert.equal(result.stderr.toString(),'');
   }else assert.match(result.stderr.toString(),/npm warn deprecated node-domexception/);
  }
@@ -100,6 +101,11 @@ test('effective caller configuration and Electron targets retain their existing 
 test('host header reuse preserves reviewed, unreviewed and install-script diagnostics without retry',async t=>{
  for(const [diagnostic,status,expected]of [
   ['npm warn deprecated glob@10.5.0: reviewed upstream warning\n',0,'::notice title='],
+  ['npm warn deprecated rimraf@2.6.3: old temporary-file cleanup\n',1,'Unexpected npm stderr'],
+  ['npm warn deprecated prebuild-install@7.1.3: retired VSCE dependency\n',1,'Unexpected npm stderr'],
+  ['npm warn deprecated whatwg-encoding@3.1.1: retired Cheerio dependency\n',1,'Unexpected npm stderr'],
+  ['npm warn deprecated node-domexception@1.0.0: use the platform implementation\n',1,'Unexpected npm stderr'],
+  ['npm warn deprecated lodash.isequal@4.5.0: retired updater dependency\n',1,'Unexpected npm stderr'],
   ['npm warn deprecated unfamiliar-package@1.0.0: unreviewed\n',1,'Unexpected npm stderr'],
   ['npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported. For CommonJS codebases, use uuid@11.\n',1,'Unexpected npm stderr'],
   ['npm warn allow-scripts   example-native@1.0.0 (install: node-gyp rebuild)\n',1,'Unreviewed npm install scripts'],
@@ -116,6 +122,17 @@ test('host header reuse preserves reviewed, unreviewed and install-script diagno
   }
   assert.equal(calls.filter(call=>call.args.includes('install')).length,1);
  }
+});
+test('pinned packaging can replay reviewed diagnostics from an older Desktop tag', async t => {
+ const f=fixture(t),{result}=await run(f,{
+  INSTALL_NODE_DEPENDENCIES_LEGACY_DESKTOP:'1',
+  FAKE_DIAGNOSTIC:'npm warn deprecated rimraf@2.6.3: old temporary-file cleanup\n'
+   +'npm warn deprecated lodash.isequal@4.5.0: old updater dependency\n'
+   +'npm warn deprecated whatwg-encoding@3.1.1: old decoder\n'
+   +'npm warn deprecated node-domexception@1.0.0: old fetch-blob dependency\n',
+ });
+ assert.equal(result.status,0);
+ assert.equal((result.stdout.toString().match(/::notice title=legacy Desktop/g) ?? []).length,4);
 });
 test('desktop enables host-header selection only in the install step on macOS',()=>{
  const workflow=fs.readFileSync(path.join(root,'.github/workflows/desktop-release.yml'),'utf8');

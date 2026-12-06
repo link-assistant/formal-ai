@@ -18,6 +18,7 @@ on:
     paths:
       - js/**
       - vscode/**
+      - packages/*-compat/**
       - data/seed/**
       - package.json
       - bun.lock

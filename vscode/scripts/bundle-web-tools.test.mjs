@@ -36,3 +36,40 @@ test("desktop web tools can be bundled for the VSIX", async () => {
     fs.rmSync(outputDir, { recursive: true, force: true });
   }
 });
+
+test("the locked Cheerio decoder accepts a non-UTF-8 buffer and stream", async () => {
+  const { decodeStream, loadBuffer } = require("cheerio");
+  const html = Buffer.from("<main>caf\xe9</main>", "latin1");
+  assert.equal(loadBuffer(html)("main").text(), "café");
+
+  const decoded = await new Promise((resolve, reject) => {
+    const stream = decodeStream({}, (error, $) => {
+      if (error) reject(error);
+      else resolve($);
+    });
+    stream.on("error", reject);
+    stream.write(html.subarray(0, 9));
+    stream.end(html.subarray(9));
+  });
+  assert.equal(decoded("main").text(), "café");
+});
+
+test("fetch-blob rejects changed files with the native DOMException", async () => {
+  const { blobFrom } = await import("fetch-blob/from.js");
+  assert.equal(require("node-domexception/package.json").name, "@formal-ai/node-domexception-compat");
+  assert.equal(require("node-domexception"), globalThis.DOMException);
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "formal-ai-blob-"));
+  const file = path.join(tempDir, "data.txt");
+  try {
+    fs.writeFileSync(file, "content");
+    const blob = await blobFrom(file);
+    assert.equal(await blob.text(), "content");
+    const later = new Date(Date.now() + 10_000);
+    fs.utimesSync(file, later, later);
+    await assert.rejects(() => blob.text(), (error) =>
+      error instanceof DOMException && error.name === "NotReadableError",
+    );
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
