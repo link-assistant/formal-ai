@@ -3,7 +3,10 @@ import {readCheckedReleaseOperationView} from '../../../scripts/checked-release-
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import YAML from 'yaml';
-import {readFileSync} from 'node:fs';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 const workflow=readFileSync(new URL('../../../.github/workflows/container-images.yml',import.meta.url),'utf8');
 function job(name) {
  const start=workflow.indexOf('\n  '+name+':\n');assert(start>=0,'actual workflow job missing '+name);
@@ -41,6 +44,32 @@ test('PR validation has no registry write while publication retains independent 
  for(const name of ['native','validate-images','publish-images','merge']) {
   const section=job(name);assert.match(section,/github\.workflow_sha/u);assert.match(section,/protocol differs/u);
   assert.match(section,/native-release-source\.mjs.* import/u);assert.match(section,/validateSelectedSourceAuthority/u);
+ }
+});
+test('a branch can replay only an immutable public candidate with publication disabled',t=>{
+ const jobs=YAML.parse(workflow).jobs;
+ const verification=jobs['verify-public-candidate'];
+ assert.deepEqual(verification.permissions,{contents:'read'});
+ assert.match(verification.if,/workflow_dispatch.*candidate-digest != ''/u);
+ assert.match(jobs.resolve.if,/workflow_dispatch.*candidate-digest == ''/u);
+ assert.match(jobs['pr-check-profile'].if,/workflow_dispatch.*candidate-digest == ''/u);
+ assert.match(verification.steps.at(-1).run,/fullImageRuntimeArgs\(process\.env\.CANDIDATE_IMAGE\)/u);
+ assert.ok(verification.steps.every(step=>!step.uses?.includes('login-action')));
+ const directory=mkdtempSync(join(tmpdir(),'candidate-dispatch-'));
+ t.after(()=>rmSync(directory,{recursive:true,force:true}));
+ const target=join(directory,'github-env');
+ const digest='sha256:'+'1'.repeat(64);
+ const validate=(overrides={})=>{
+  writeFileSync(target,'');
+  return spawnSync('bash',['-c',verification.steps[0].run],{encoding:'utf8',env:{...process.env,
+   GITHUB_ENV:target,GITHUB_REPOSITORY:'Link-Assistant/formal-ai',GITHUB_REF:'refs/heads/issue-1698',
+   CANDIDATE_DIGEST:digest,RELEASE_MODE:'checks',PUBLISH:'false',...overrides}});
+ };
+ const allowed=validate();assert.equal(allowed.status,0,allowed.stderr);
+ assert.equal(readFileSync(target,'utf8'),`CANDIDATE_IMAGE=ghcr.io/link-assistant/formal-ai@${digest}\n`);
+ for(const overrides of [{GITHUB_REF:'refs/heads/main'},{GITHUB_REF:'refs/tags/v1.0.0'},{RELEASE_MODE:'publication'},{PUBLISH:'true'},{CANDIDATE_DIGEST:'latest'},{CANDIDATE_DIGEST:`${digest}\nEXTRA=true`}]) {
+  const denied=validate(overrides);assert.equal(denied.status,1,denied.stdout+denied.stderr);
+  assert.equal(readFileSync(target,'utf8'),'');
  }
 });
 test('full source compilation has an independent path and every job keeps the required deadline',()=>{

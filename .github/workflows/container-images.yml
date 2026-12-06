@@ -42,6 +42,10 @@ on:
       pull-request:
         description: Pull request number whose checks are dispatched
         type: string
+      candidate-digest:
+        description: Optional public GHCR full-image digest to verify on a non-main branch
+        type: string
+        default: ''
       release_mode:
         description: Explicit stable publication requires push and independent main/tag authority
         type: choice
@@ -73,10 +77,54 @@ defaults:
     shell: bash
 jobs:
   pr-check-profile:
-    if: (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'))
+    if: (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' && inputs.candidate-digest == ''))
     uses: ./.github/workflows/pull-request-check-profile.yml
+  verify-public-candidate:
+    name: Verify the public full-image candidate
+    if: github.event_name == 'workflow_dispatch' && inputs.candidate-digest != ''
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - name: Validate the read-only candidate request
+      env:
+        CANDIDATE_DIGEST: ${{ inputs.candidate-digest }}
+        RELEASE_MODE: ${{ inputs.release_mode }}
+        PUBLISH: ${{ inputs.push }}
+      run: |
+        if [[ "$GITHUB_REF" != refs/heads/* || "$GITHUB_REF" == refs/heads/main || "$RELEASE_MODE" != checks || "$PUBLISH" == true ]]; then
+          echo '::error::Candidate verification requires a non-main branch and checks mode with publication disabled.'
+          exit 1
+        fi
+        if [[ ! "$CANDIDATE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+          echo '::error::Candidate verification requires an immutable SHA-256 digest.'
+          exit 1
+        fi
+        echo "CANDIDATE_IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}@$CANDIDATE_DIGEST" >> "$GITHUB_ENV"
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ github.workflow_sha }}
+        persist-credentials: false
+        sparse-checkout: scripts
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        package-manager-cache: false
+    - name: Free up runner disk space
+      run: bash scripts/free-runner-disk.sh
+    - name: Pull and run the exact public image
+      timeout-minutes: 15
+      run: |
+        docker pull --platform linux/amd64 "$CANDIDATE_IMAGE"
+        node --input-type=module - <<'NODE'
+        import {execFileSync} from 'node:child_process';
+        import {fullImageRuntimeArgs} from './scripts/container-image-receipt.mjs';
+        execFileSync('docker', fullImageRuntimeArgs(process.env.CANDIDATE_IMAGE), {stdio:'inherit',timeout:300000});
+        NODE
+        echo "Nested Docker runtime passed for \`$CANDIDATE_IMAGE\`." >> "$GITHUB_STEP_SUMMARY"
   resolve:
-    if: ${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'))) && (true) }}
+    if: ${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'))) && (github.event_name != 'workflow_dispatch' || inputs.candidate-digest == '') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
