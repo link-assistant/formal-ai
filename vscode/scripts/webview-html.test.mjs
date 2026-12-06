@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRequire } from "node:module";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { runInNewContext } from "node:vm";
 import { MessageChannel } from "node:worker_threads";
+import { bundleWorkerSources } from "./bundle-worker-sources.mjs";
 
 const require = createRequire(import.meta.url);
 const {
@@ -11,6 +15,10 @@ const {
   bridgeShimSource,
   REQUEST_TYPE,
   RESPONSE_TYPE,
+  WORKER_BOOTSTRAP_ASSETS,
+  WORKER_ENTRY,
+  WORKER_MODULES,
+  WORKER_SOURCE_BUNDLE,
 } = require("../src/lib/webview-html.cjs");
 
 // A miniature stand-in for js/app/index.html with the same placeholders and
@@ -105,7 +113,27 @@ test("the shim carries the asset and seed bases plus the initial status", () => 
   assert.ok(shim.includes(RESPONSE_TYPE));
 });
 
-test("the Webview loads classic worker scripts and proxies local seed and WASM fetches", async () => {
+test("the VSIX worker bundle preserves exact sources and keeps shared and binary assets", async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), "vscode-worker-"));
+  t.after(() => rm(root, { force: true, recursive: true }));
+  await mkdir(path.join(root, "worker"));
+  const sources = Object.fromEntries([...WORKER_BOOTSTRAP_ASSETS, WORKER_ENTRY, "worker/extra.js"].map((name) => [name, `// ${name}\n// café\n`]));
+  sources[WORKER_MODULES] = 'self.FORMAL_AI_WORKER_MODULES = Object.freeze(["worker/extra.js",\n]);';
+  for (const [name, source] of Object.entries(sources)) {
+    await writeFile(path.join(root, name), source);
+  }
+  const wasm = Buffer.from([0, 97, 115, 109]);
+  await writeFile(path.join(root, "formal_ai_worker.wasm"), wasm);
+  await bundleWorkerSources(root);
+  assert.deepEqual(JSON.parse(await readFile(path.join(root, WORKER_SOURCE_BUNDLE), "utf8")), sources);
+  for (const name of [WORKER_ENTRY, WORKER_MODULES, "worker/extra.js", "web-search-component.bundle.js"]) {
+    await assert.rejects(readFile(path.join(root, name)), { code: "ENOENT" });
+  }
+  assert.equal(await readFile(path.join(root, "seed_loader.js"), "utf8"), sources["seed_loader.js"]);
+  assert.deepEqual(await readFile(path.join(root, "formal_ai_worker.wasm")), wasm);
+});
+
+async function checkWorkerTransport(bundled) {
   const assetBase = "https://file%2B.vscode-resource.example/web";
   const seedBase = "https://file%2B.vscode-resource.example/data/seed";
   const asset = new URL(assetBase).href;
@@ -137,6 +165,12 @@ test("the Webview loads classic worker scripts and proxies local seed and WASM f
     },
     fetch: async (url) => {
       pageFetches.push(url);
+      if (url.endsWith("/worker-sources.json")) {
+        return bundled ? Response.json({
+          "worker/formal_ai_worker.js": `${asset}/worker/formal_ai_worker.js`,
+          "worker/extra.js": `${asset}/worker/extra.js`,
+        }) : new Response(null, { status: 404 });
+      }
       if (url.endsWith("/worker-modules.js")) {
         return new Response('self.FORMAL_AI_WORKER_MODULES = Object.freeze(["worker/extra.js",\n]);');
       }
@@ -184,11 +218,15 @@ test("the Webview loads classic worker scripts and proxies local seed and WASM f
     assert.deepEqual(pageFetches.slice(0, 3), [
       `${seed}/cnl-output.lino?v=1`, `${asset}/styles/chat.css`, "https://other.example/resource",
     ]);
+    assert.equal(pageFetches.includes(`${asset}/worker-modules.js`), !bundled);
   } finally {
     control.ports[0].close();
     pageWorker.terminate();
   }
-});
+}
+
+test("the Webview loads development worker scripts and proxies local seed and WASM fetches", () => checkWorkerTransport(false));
+test("the Webview loads bundled worker scripts and proxies local seed and WASM fetches", () => checkWorkerTransport(true));
 
 test("buildContentSecurityPolicy adds the local apiBase to connect-src in server mode", () => {
   const csp = buildContentSecurityPolicy("https://res.example", "N", "http://127.0.0.1:18080");

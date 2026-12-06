@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { bundleWorkerSources } from "./bundle-worker-sources.mjs";
 import { bundleWebTools } from "./bundle-web-tools.mjs";
 import { copyDesktopVendorResources } from "./vendor-desktop.mjs";
 
@@ -72,6 +73,7 @@ fs.copyFileSync(sourceLicense, outputLicense);
 
 copyDirectory(sourceWeb, outputWeb);
 copyDirectory(sourceSeed, outputSeed);
+await bundleWorkerSources(outputWeb);
 
 // VS Code users must not need a separately installed Chrome. Bundle the same
 // Playwright Chromium runtime as the Electron distribution and leave a

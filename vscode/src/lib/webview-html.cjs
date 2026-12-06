@@ -34,6 +34,7 @@ const REQUEST_TYPE = "formalAiDesktop:request";
 const RESPONSE_TYPE = "formalAiDesktop:response";
 const WORKER_ENTRY = "worker/formal_ai_worker.js";
 const WORKER_MODULES = "worker-modules.js";
+const WORKER_SOURCE_BUNDLE = "worker-sources.json";
 const WORKER_BOOTSTRAP_ASSETS = [
   "worker-script-prerequisites.js",
   "worker-bootstrap-responses.js",
@@ -44,6 +45,14 @@ const WORKER_BOOTSTRAP_ASSETS = [
   "web-search-component.bundle.js",
   WORKER_MODULES,
 ];
+
+function workerModulePaths(inventory) {
+  // The generated browser worker inventory is a JSON array inside
+  // Object.freeze. Reuse its exact script paths without executing it here.
+  const list = /Object\.freeze\((\[[\s\S]*\])\);/.exec(inventory);
+  if (!list) throw new Error("Could not read the generated worker script inventory");
+  return JSON.parse(list[1].replace(/,\s*\]$/, "]"));
+}
 
 // Build the CSP string. Keep `default-src 'none'` and open exactly what the app
 // needs. `connect-src` gains the local `apiBase` in server mode (Node host).
@@ -160,6 +169,14 @@ function createWorkerShim(win, nativeFetch, assetBase, seedBase) {
 
   function loadSources() {
     sourceInventory ??= (async () => {
+      const bundle = await nativeFetch(new URL(WORKER_SOURCE_BUNDLE, assetBase).href);
+      if (bundle.ok) {
+        const entries = Object.entries(await bundle.json());
+        return Object.fromEntries(entries.map(([path, source]) => [new URL(path, assetBase).href, source]));
+      }
+      if (bundle.status !== 404) throw new Error(`Could not load worker source bundle (${bundle.status})`);
+
+      // An unpackaged checkout serves the original files individually.
       const load = async (path) => {
         const url = new URL(path, assetBase).href;
         const response = await nativeFetch(url);
@@ -167,11 +184,7 @@ function createWorkerShim(win, nativeFetch, assetBase, seedBase) {
         return [url, await response.text()];
       };
       const inventory = await load(WORKER_MODULES);
-      // The generated browser worker inventory is a JSON array inside
-      // Object.freeze. Reuse its exact script paths without executing it here.
-      const list = /Object\.freeze\((\[[\s\S]*\])\);/.exec(inventory[1]);
-      if (!list) throw new Error("Could not read the generated worker script inventory");
-      const modules = JSON.parse(list[1].replace(/,\s*\]$/, "]"));
+      const modules = workerModulePaths(inventory[1]);
       const entries = await Promise.all([
         WORKER_ENTRY, ...WORKER_BOOTSTRAP_ASSETS, ...modules,
       ].filter((path) => path !== WORKER_MODULES).map(load));
@@ -242,8 +255,10 @@ function bridgeShimSource(webRootUri, seedRootUri, status) {
   var INITIAL_STATUS = ${initialStatus};
   var WORKER_ENTRY = ${safeJson(WORKER_ENTRY)};
   var WORKER_MODULES = ${safeJson(WORKER_MODULES)};
+  var WORKER_SOURCE_BUNDLE = ${safeJson(WORKER_SOURCE_BUNDLE)};
   var WORKER_BOOTSTRAP_ASSETS = ${safeJson(WORKER_BOOTSTRAP_ASSETS)};
 
+  ${workerModulePaths.toString()}
   ${rebaseUrl.toString()}
   ${isWorkerResource.toString()}
   ${startWorker.toString()}
@@ -342,6 +357,11 @@ function buildWebviewHtml(options = {}) {
 module.exports = {
   REQUEST_TYPE,
   RESPONSE_TYPE,
+  WORKER_ENTRY,
+  WORKER_MODULES,
+  WORKER_SOURCE_BUNDLE,
+  WORKER_BOOTSTRAP_ASSETS,
+  workerModulePaths,
   buildContentSecurityPolicy,
   bridgeShimSource,
   buildWebviewHtml,
