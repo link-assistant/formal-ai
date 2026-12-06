@@ -9,5 +9,6 @@ OpenCode 2 wrapped greeting	Stock 2.4.5 and exact staged v0.359.5	The wrapped En
 OpenCode 2 wrapped Russian greeting	Stock 2.4.5 and exact staged v0.359.5	The wrapped Russian greeting and native receipt passed	checks/opencode-v2-russian.mO5YYi/greeting.log
 Desktop Glob callback bridge	Locked Glob 15.0.0	The callback bridge, synchronous matching and brace detection matched the existing Electron contract	checks/glob-callback-replay.log
 MBPP/5 cold-cache replay	Exact staged v0.359.5, pinned upstream payload and one task	Passed in 55,595 ms. This sample did not reproduce the earlier 19/20 run	checks/mbpp-v0.359.5/mbpp-5.log lines 18–20
+MBPP full cold-cache replay	Exact staged v0.359.5, pinned upstream payload, checkout seed and 20 tasks	20 passed with opt-in trace and a fresh isolated source cache	checks/mbpp-v0.359.5/full-hosted-env/replay.log line 502
 OpenCode SQLite legacy replay	Read-only OpenCode v1 fixture in python:3.8.20-alpine3.20	The initial draft raised TypeError on dictionary union. The updated extractor rendered one message successfully	checks/opencode-python38/replay.log lines 24–35
 Compiler cache diagnostics	Existing cache startup, outage, and redaction regression tests	20 passed. The verbose path retains the startup error after repeated read-only messages	checks/sccache-write-health.log
