@@ -1,0 +1,50 @@
+[
+  {
+    "id": 146224379933,
+    "name": "Resolve target release",
+    "conclusion": "success",
+    "html_url": "https://github.com/link-assistant/formal-ai/actions/runs/47694530537/job/146224379933"
+  },
+  {
+    "id": 146224380943,
+    "name": "base / Pin base commit",
+    "conclusion": "skipped",
+    "html_url": "https://github.com/link-assistant/formal-ai/actions/runs/47694530537/job/146224380943"
+  },
+  {
+    "id": 146225292761,
+    "name": "Select exact native release source",
+    "conclusion": "skipped",
+    "html_url": "https://github.com/link-assistant/formal-ai/actions/runs/47694530537/job/146225292761"
+  },
+  {
+    "id": 146225293301,
+    "name": "Package VS Code extension (.vsix)",
+    "conclusion": "skipped",
+    "html_url": "https://github.com/link-assistant/formal-ai/actions/runs/47694530537/job/146225293301"
+  },
+  {
+    "id": 146225293371,
+    "name": "Build ${{ matrix.label }}",
+    "conclusion": "skipped",
+    "html_url": "https://github.com/link-assistant/formal-ai/actions/runs/47694530537/job/146225293371"
+  },
+  {
+    "id": 146225293815,
+    "name": "Produce native ${{ matrix.target }}",
+    "conclusion": "skipped",
+    "html_url": "https://github.com/link-assistant/formal-ai/actions/runs/47694530537/job/146225293815"
+  },
+  {
+    "id": 146225294201,
+    "name": "Build CLI ${{ matrix.label }}",
+    "conclusion": "skipped",
+    "html_url": "https://github.com/link-assistant/formal-ai/actions/runs/47694530537/job/146225294201"
+  },
+  {
+    "id": 146225294444,
+    "name": "Publish SHA256SUMS.txt + provenance",
+    "conclusion": "skipped",
+    "html_url": "https://github.com/link-assistant/formal-ai/actions/runs/47694530537/job/146225294444"
+  }
+]
