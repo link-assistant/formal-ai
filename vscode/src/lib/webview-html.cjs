@@ -6,7 +6,7 @@
 // Issue #353 (ROADMAP D2): rather than fork the UI, the extension loads the
 // committed `js/` app inside a Webview. Three things have to be reconciled
 // with the Webview sandbox, and this module does all three on a *copy* of the
-// shipped `index.html` so the web/desktop builds stay untouched:
+// shipped `app/index.html`:
 //
 //   1. Asset origin. A Webview document and its `asWebviewUri` resources live on
 //      different origins. We inject `<base href="${webRootUri}/">` so every
@@ -59,6 +59,20 @@ function safeJson(value) {
   return JSON.stringify(value === undefined ? null : value).replace(/</g, "\\u003C");
 }
 
+// Used in both the Webview and its blob worker. The seed URI already points
+// to the seed directory, which lives outside the web root in a dev checkout.
+function rebaseUrl(value, assetBase, seedBase) {
+  try {
+    const url = String(value);
+    if (/^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith("//")) return url;
+    return url.startsWith("seed/")
+      ? new URL(url.slice("seed/".length), seedBase).href
+      : new URL(url, assetBase).href;
+  } catch (_error) {
+    return value;
+  }
+}
+
 // The injected inline script: Worker same-origin shim + `FormalAiDesktop`
 // postMessage bridge. Returned without its surrounding `<script>` tag.
 function bridgeShimSource(webRootUri, seedRootUri, status) {
@@ -71,24 +85,7 @@ function bridgeShimSource(webRootUri, seedRootUri, status) {
   var SEED_BASE = ${seedBase};
   var INITIAL_STATUS = ${initialStatus};
 
-  // Re-base a relative URL onto the asset (or seed) resource origin. Absolute
-  // URLs, protocol-relative URLs, and data:/blob: URIs pass through untouched, so
-  // the absolute local-server chat endpoint is never rewritten. Paths under
-  // \`seed/\` go to the seed origin (which is a *different* tree than the web root
-  // in a dev checkout: js vs data/seed); everything else goes to the asset
-  // origin.
-  function rebaseUrl(u, assetBase, seedBase) {
-    try {
-      var s = String(u);
-      if (/^[a-z]+:/i.test(s) || s.indexOf("//") === 0 || s.indexOf("data:") === 0 || s.indexOf("blob:") === 0) {
-        return s;
-      }
-      var base = s.indexOf("seed/") === 0 ? seedBase : assetBase;
-      return new URL(s, base).href;
-    } catch (err) {
-      return u;
-    }
-  }
+  ${rebaseUrl.toString()}
 
   // --- Main-thread fetch rebasing ----------------------------------------
   // \`seed_loader.js\` runs on the main thread too (the chat UI hydrates the
@@ -121,9 +118,8 @@ function bridgeShimSource(webRootUri, seedRootUri, status) {
         "self.__FORMAL_AI_SEED_BASE__=" + JSON.stringify(SEED_BASE) + ";" +
         "(function(){" +
         "var A=self.__FORMAL_AI_ASSET_BASE__,S=self.__FORMAL_AI_SEED_BASE__;" +
-        "function rebase(u){try{var s=String(u);" +
-        "if(/^[a-z]+:/i.test(s)||s.indexOf('//')===0)return s;" +
-        "var base=s.indexOf('seed/')===0?S:A;return new URL(s,base).href;}catch(e){return u;}}" +
+        rebaseUrl.toString() + ";" +
+        "function rebase(u){return rebaseUrl(u,A,S);}" +
         "var _is=self.importScripts.bind(self);" +
         "self.importScripts=function(){var a=[].map.call(arguments,rebase);return _is.apply(self,a);};" +
         "if(self.fetch){var _f=self.fetch.bind(self);self.fetch=function(u,o){return _f(rebase(u),o);};}" +
@@ -185,7 +181,8 @@ function buildWebviewHtml(options = {}) {
   html = html.split("__FORMAL_AI_ASSET_VERSION__").join(assetVersion);
   html = html.split("__FORMAL_AI_VERSION__").join(appVersion);
 
-  // 2. Inject `<base>` + CSP at the top of <head>.
+  // 2. Replace the app's relative base with the absolute resource base and CSP.
+  html = html.replace(/<base\s+href=(?:"[^"]*"|'[^']*')\s*\/?>/gi, "");
   const csp = buildContentSecurityPolicy(cspSource, nonce, apiBase);
   const headInjection =
     `<base href="${webRootUri}/" />\n` +

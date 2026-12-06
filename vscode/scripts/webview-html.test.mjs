@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRequire } from "node:module";
+import { runInNewContext } from "node:vm";
 
 const require = createRequire(import.meta.url);
 const {
@@ -11,7 +12,7 @@ const {
   RESPONSE_TYPE,
 } = require("../src/lib/webview-html.cjs");
 
-// A miniature stand-in for js/index.html with the same placeholders and
+// A miniature stand-in for js/app/index.html with the same placeholders and
 // script shape, so the builder can be tested without reading the real file.
 const SAMPLE_INDEX = `<!doctype html>
 <html lang="en">
@@ -101,6 +102,48 @@ test("the shim carries the asset and seed bases plus the initial status", () => 
   assert.ok(shim.includes('"shell":"VS Code"'));
   assert.ok(shim.includes(REQUEST_TYPE));
   assert.ok(shim.includes(RESPONSE_TYPE));
+});
+
+test("the Webview and its blob worker resolve seed paths against the seed directory", async () => {
+  const assetBase = "https://res.example/web";
+  const seedBase = "https://res.example/data/seed";
+  const pageFetches = [];
+  const workerFetches = [];
+  const imports = [];
+  let boot;
+  class BrowserURL extends URL {
+    static createObjectURL(blob) {
+      boot = blob;
+      return "blob:worker";
+    }
+  }
+  const window = {
+    Worker: function () {},
+    fetch: (url) => pageFetches.push(url),
+    addEventListener() {},
+  };
+  runInNewContext(bridgeShimSource(assetBase, seedBase, {}), { window, URL: BrowserURL, Blob });
+  window.fetch("seed/cnl-output.lino?v=1");
+  window.fetch("styles/chat.css");
+  window.fetch("https://other.example/resource");
+  new window.Worker("worker/formal_ai_worker.js");
+  const worker = {
+    URL,
+    importScripts: (url) => imports.push(url),
+    fetch: (url) => workerFetches.push(url),
+  };
+  worker.self = worker;
+  runInNewContext(await boot.text(), worker);
+  worker.fetch("seed/cnl-output.lino?v=1");
+  worker.fetch("seed/lexicon/words.lino");
+  worker.fetch("formal_ai_worker.wasm");
+  assert.deepEqual(pageFetches, [
+    `${seedBase}/cnl-output.lino?v=1`, `${assetBase}/styles/chat.css`, "https://other.example/resource",
+  ]);
+  assert.deepEqual(workerFetches, [
+    `${seedBase}/cnl-output.lino?v=1`, `${seedBase}/lexicon/words.lino`, `${assetBase}/formal_ai_worker.wasm`,
+  ]);
+  assert.deepEqual(imports, [`${assetBase}/worker/formal_ai_worker.js`]);
 });
 
 test("buildContentSecurityPolicy adds the local apiBase to connect-src in server mode", () => {

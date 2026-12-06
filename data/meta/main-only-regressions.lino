@@ -586,6 +586,13 @@ main-run 47677623342
       failed "An immutable GHCR candidate was pushed but its nested runtime verifier could not enter an invalid cgroup v2 domain"
       check rust/tests/web/prepared-release-factory.test.mjs
       marker "preserves immutable full observations and mirrors without compilation"
+main-run 47677622963
+  javascript-twin
+    regression vsix-webview-chat-entry-and-seed-paths
+      introduced-by "The VS Code Webview kept loading the site root after the chat moved under app"
+      failed "The packaged Webview opened the landing page and its runtime rebased seed requests to a duplicate seed directory"
+      check rust/tests/web/vscode-webview.test.mjs
+      marker "the packaged Webview and its blob worker"
 main-run 47694816025
   javascript-twin
     regression public-download-verification-coverage
