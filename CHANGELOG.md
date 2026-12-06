@@ -21,6 +21,11 @@ exceeds the repository's 1500-line cap (newest first):
 
 <!-- changelog-insert-here -->
 
+## [0.359.7] - 2026-12-06
+
+Verify that Formal AI can start after Cargo installation on Unix and Windows,
+and add a read-only installer diagnosis for executable permissions and PATH.
+
 ## [0.359.6] - 2026-12-06
 
 ### Fixed
