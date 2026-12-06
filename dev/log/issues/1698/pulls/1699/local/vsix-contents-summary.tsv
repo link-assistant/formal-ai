@@ -1,0 +1,9 @@
+package path group	files	javascript files	compressed content bytes
+Chromium runtime	304	3	187106957
+dist-web/server	123	0	315935
+dist-web except app, server, and worker	776	43	6005020
+dist-web/app	36	8	120050
+Playwright runtime packages	175	64	4150671
+other extension files	22	0	2619979
+dist-web/worker	191	191	831482
+Total	1627	309	201150094

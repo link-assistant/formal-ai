@@ -1,0 +1,19 @@
+shard 1/8: 2505s predicted, 695 test(s)
+shard 2/8: 2505s predicted, 685 test(s)
+shard 3/8: 2505s predicted, 696 test(s)
+shard 4/8: 2505s predicted, 686 test(s)
+shard 5/8: 2505s predicted, 696 test(s)
+shard 6/8: 2505s predicted, 686 test(s)
+shard 7/8: 2505s predicted, 686 test(s)
+shard 8/8: 2505s predicted, 686 test(s)
+5517 test(s) in 8 shard(s), each exactly once, longest first
+shard 1/8: 2505s predicted, 695 test(s)
+shard 2/8: 2505s predicted, 686 test(s)
+shard 3/8: 2505s predicted, 696 test(s)
+shard 4/8: 2505s predicted, 686 test(s)
+shard 5/8: 2505s predicted, 696 test(s)
+shard 6/8: 2505s predicted, 686 test(s)
+shard 7/8: 2505s predicted, 686 test(s)
+shard 8/8: 2505s predicted, 686 test(s)
+6	agentic_coding::coding_research_production::canonical_native_production_route_handles_cold_held_out_typescript
+8	agentic_coding::coding_research_production::canonical_native_production_route_reuses_held_out_typescript_without_writes
