@@ -12,7 +12,10 @@ ladder-registered-tests	not run	21	0
 stale-pull-request-report	not run	7	0
 desktop-release-source-attribution	6	32	0
 production-package-release	1	30	0
-installed-node-headers	2	7	0
+installed-node-headers	3	8	0
+release-extension-transfer	not run	4	0
+release-advertisement	not run	22	0
+marketplace-publication-retry	not run	7	0
 package-release-publication	not run	14	0
 package-release-authority-controls	not run	1	0
 browser-engine-release-integration	not run	14	0
