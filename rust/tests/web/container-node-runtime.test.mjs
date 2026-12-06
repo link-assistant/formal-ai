@@ -47,6 +47,21 @@ test('DinD marker uses a pinned Alpine Bash image with the isolation controls en
  }
  assert.match(smoke, /-- bash -l -c "\$inner_check"/);
 });
+test('DinD bind mount gives the nested user write access to the marker only', (t) => {
+ const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'formal-ai-dind-marker-'));
+ t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
+ const smoke = readFileSync(new URL('../../../scripts/verify-docker-runtime.sh', import.meta.url), 'utf8');
+ const setup = smoke.match(/trap 'rm -rf -- "\$scratch"' EXIT\n([^]*?)\ninner_check='/)?.[1];
+ assert.ok(setup, 'the smoke prepares the bind mount before running the nested command');
+ const result = spawnSync('bash', ['-euc', `umask 077; scratch=$1\n${setup}`, 'prepare-workspace', scratch], { encoding: 'utf8' });
+ assert.equal(result.status, 0, result.stderr);
+ const workspace = path.join(scratch, 'workspace');
+ const marker = path.join(workspace, 'marker');
+ assert.equal(fs.statSync(scratch).mode & 0o777, 0o700);
+ assert.equal(fs.statSync(workspace).mode & 0o777, 0o755);
+ assert.equal(fs.statSync(marker).mode & 0o777, 0o666);
+ assert.equal(fs.readFileSync(marker, 'utf8'), '');
+});
 test('DinD checks kernel limits before reporting a successful runtime smoke', (t) => {
  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'formal-ai-cgroup-'));
  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
