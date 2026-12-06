@@ -171,13 +171,22 @@ jobs:
         id: selected_wasm
         run: node "$FORMAL_AI_WASM_PROTOCOL" build
         timeout-minutes: 5
+      - name: Install locked VS Code package dependencies
+        env:
+          PACKAGE_RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
+          if [ -z "$PACKAGE_RELEASE_TAG" ]; then
+            INSTALL_NODE_DEPENDENCIES_MODE=ci bash scripts/install-node-dependencies.sh vscode
+          else
+            # A selected historical checkout can predate today's lifecycle policy.
+            npm ci --prefix vscode --no-audit --no-fund
+          fi
       - name: Build web resources and extension
         run: |
           curl -fsSL https://bun.sh/install | bash
           export PATH="$HOME/.bun/bin:$PATH"
           bun install --frozen-lockfile
           bun run build:web
-          npm ci --prefix vscode --no-audit --no-fund
           npm --prefix vscode run package
       - name: Verify the worker copied into extension resources
         timeout-minutes: 5

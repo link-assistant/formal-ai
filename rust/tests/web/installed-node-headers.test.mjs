@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
 import {boundedCommand} from '../../../js/server/bounded-command.mjs';
+const YAML=createRequire(import.meta.url)('yaml');
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 function fixture(t){
  const home=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'formal-node-headers-')));
@@ -42,6 +44,32 @@ test('ordinary installs retain original arguments without reading or selecting h
  assert.equal(result.status,0);assert.equal(calls.length,1);
  assert.deepEqual(install.args,['--prefix',f.home,'install','--no-audit','--no-fund']);
  assert.equal(install.nodedir,undefined);assert.equal(install.legacy,undefined);
+});
+test('the VS Code source build classifies reviewed npm warnings and keeps the tagged install compatible',async t=>{
+ const workflow=YAML.parse(fs.readFileSync(path.join(root,'.github/workflows/publish-vscode.yml'),'utf8'));
+ const step=workflow.jobs.publish.steps.find(step=>step.name==='Install locked VS Code package dependencies');
+ assert.ok(step);
+ const f=fixture(t);
+ fs.mkdirSync(path.join(f.home,'scripts'));
+ fs.copyFileSync(path.join(root,'scripts/install-node-dependencies.sh'),path.join(f.home,'scripts/install-node-dependencies.sh'));
+ fs.mkdirSync(path.join(f.home,'vscode'));
+ for(const tag of ['','v0.359.5']){
+  const result=await boundedCommand('/bin/bash',['-e','-o','pipefail','-c',step.run],{
+   cwd:f.home,timeout:5000,maxBuffer:262144,
+   env:{...process.env,PATH:f.bin+path.delimiter+process.env.PATH,CALL_LOG:f.log,PACKAGE_RELEASE_TAG:tag,
+    FAKE_DIAGNOSTIC:'npm warn deprecated node-domexception@1.0.0: use the platform implementation\n'},
+  });
+  assert.equal(result.status,0,result.stderr.toString());
+  if(tag===''){
+   assert.match(result.stdout.toString(),/::notice title=fetch-blob upstream deprecation::/);
+   assert.equal(result.stderr.toString(),'');
+  }else assert.match(result.stderr.toString(),/npm warn deprecated node-domexception/);
+ }
+ const calls=fs.readFileSync(f.log,'utf8').trim().split('\n').map(JSON.parse);
+ assert.deepEqual(calls.map(call=>call.args),[
+  ['--prefix','vscode','ci','--no-audit','--no-fund'],
+  ['ci','--prefix','vscode','--no-audit','--no-fund'],
+ ]);
 });
 test('explicit host install reuses only matching installed headers through preferred scoped option',async t=>{
  const f=fixture(t),{result,install}=await run(f,{INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS:'1',INSTALL_NODE_DEPENDENCIES_MODE:'ci'});
