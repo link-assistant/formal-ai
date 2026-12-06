@@ -17,7 +17,7 @@ const directory = fileURLToPath(new URL('.', import.meta.url));
 // Image/font export is optional; ordinary client readiness and PTY checks stay on.
 const artifactTest = process.env.FORMAL_AI_FULL_TUI_REPLAY === 'run' ? test : test.skip;
 
-test('report qualification follows incremental redraws and finalizes a lingering client', async () => {
+test.each(['v1', 'v2'])('report qualification follows %s redraws and finalizes a lingering client', async (version) => {
   const workdir = await mkdtemp(join(tmpdir(), 'formal-ai-report-tui-'));
   try {
     const client = join(workdir, 'opencode');
@@ -33,9 +33,11 @@ test('report qualification follows incremental redraws and finalizes a lingering
         ISSUE819_REPORT_URL: issueUrl,
         ISSUE819_TUI_CWD: workdir,
         ISSUE819_TUI_EXECUTABLE: client,
+        ISSUE819_TUI_V2_EXECUTABLE: version === 'v2' ? client : '',
         ISSUE819_TUI_PATH: process.env.PATH,
         ISSUE819_TUI_ARTIFACT_DIR: artifacts,
         ISSUE819_TUI_TIMEOUT_MILLISECONDS: '5000',
+        ISSUE819_TUI_TEXT_ONLY: version === 'v2' ? '1' : '0',
       },
     });
     expect(result.error).toBeUndefined();

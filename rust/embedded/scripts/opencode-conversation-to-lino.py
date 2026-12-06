@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Extract one complete OpenCode SQLite session as structured JSON.
 
-The database is opened read-only, uses only Python's standard library, and
-orders messages and parts by ``(time_created, id)`` for deterministic output.
+The database is opened read-only and uses only Python's standard library.
+OpenCode 1 orders records by ``(time_created, id)``. OpenCode 2 stores
+message sequence numbers and part ordinals explicitly.
 Formal AI's context CLI owns the shared JSON-to-Links-Notation conversion.
 """
 
@@ -14,6 +15,12 @@ import os
 import sqlite3
 import sys
 from typing import Any
+
+SCHEMAS = {
+    "session_v2": {"session_v2", "session_message", "session_part"},
+    "session": {"session", "message", "part"},
+}
+
 
 def default_db_path() -> str:
     data_home = os.environ.get("XDG_DATA_HOME")
@@ -38,9 +45,11 @@ def decode_json(blob: Any) -> Any:
         return {"_raw": str(blob)}
 
 
-def fetch_session(connection: sqlite3.Connection, session_id: str) -> dict[str, Any]:
+def fetch_session(
+    connection: sqlite3.Connection, session_table: str, session_id: str
+) -> dict[str, Any]:
     row = connection.execute(
-        "SELECT * FROM session WHERE id = ?", (session_id,)
+        f"SELECT * FROM {session_table} WHERE id = ?", (session_id,)
     ).fetchone()
     if row is None:
         raise LookupError(f"session not found: {session_id}")
@@ -52,20 +61,38 @@ def fetch_session(connection: sqlite3.Connection, session_id: str) -> dict[str, 
     return session
 
 
-def resolve_session_id(connection: sqlite3.Connection, session_id: str) -> str:
-    """Resolve the ``latest`` alias to the most recently created session.
+def resolve_session(
+    connection: sqlite3.Connection, session_id: str
+) -> tuple[str, str]:
+    """Resolve a session and its storage table, preferring v2 for migrated IDs."""
+    tables = {
+        row["name"]
+        for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+    }
+    available = [table for table, required in SCHEMAS.items() if required <= tables]
+    if not available:
+        raise LookupError("unrecognized OpenCode SQLite schema")
 
-    A report must export the session the user is actually in (#839), so the
-    caller may ask for ``latest`` instead of pasting an identifier by hand.
-    """
     if session_id != "latest":
-        return session_id
-    row = connection.execute(
-        "SELECT id FROM session ORDER BY time_created DESC, id DESC LIMIT 1"
-    ).fetchone()
-    if row is None:
+        for table in available:
+            if connection.execute(f"SELECT 1 FROM {table} WHERE id = ?", (session_id,)).fetchone():
+                return table, session_id
+        raise LookupError(f"session not found: {session_id}")
+
+    candidates = [
+        (table, connection.execute(
+            f"SELECT id, time_created FROM {table} ORDER BY time_created DESC, id DESC LIMIT 1"
+        ).fetchone())
+        for table in available
+    ]
+    newest = max(
+        ((table, row) for table, row in candidates if row is not None),
+        key=lambda candidate: (candidate[1]["time_created"], candidate[1]["id"]),
+        default=None,
+    )
+    if newest is None:
         raise LookupError("no opencode session exists yet")
-    return row["id"]
+    return newest[0], newest[1]["id"]
 
 
 def fetch_messages(
@@ -105,11 +132,9 @@ def fetch_parts(
     ]
 
 
-def build_tree(connection: sqlite3.Connection, session_id: str) -> dict[str, Any]:
-    session = fetch_session(connection, session_id)
-    messages = fetch_messages(connection, session_id)
+def fetch_v1_nodes(connection: sqlite3.Connection, session_id: str) -> list[dict[str, Any]]:
     message_nodes: list[dict[str, Any]] = []
-    for message in messages:
+    for message in fetch_messages(connection, session_id):
         data = message["data"] or {}
         parts = fetch_parts(connection, message["id"])
         message_nodes.append(
@@ -123,6 +148,45 @@ def build_tree(connection: sqlite3.Connection, session_id: str) -> dict[str, Any
                 "part_count": len(parts),
             }
         )
+    return message_nodes
+
+
+def fetch_v2_nodes(connection: sqlite3.Connection, session_id: str) -> list[dict[str, Any]]:
+    parts_by_message: dict[str, list[dict[str, Any]]] = {}
+    for row in connection.execute(
+        "SELECT message_id, ordinal, type, call_id, time_created, time_updated, data "
+        "FROM session_part WHERE session_id = ? ORDER BY message_id, ordinal",
+        (session_id,),
+    ):
+        part = dict(row)
+        message_id = part.pop("message_id")
+        part["data"] = decode_json(part["data"])
+        parts_by_message.setdefault(message_id, []).append(part)
+
+    nodes: list[dict[str, Any]] = []
+    for row in connection.execute(
+        "SELECT id, type, time_created, time_updated, data FROM session_message "
+        "WHERE session_id = ? ORDER BY seq, id",
+        (session_id,),
+    ):
+        node = dict(row)
+        node["role"] = node.pop("type")
+        data = decode_json(node["data"])
+        node["data"] = data
+        if node["role"] == "user" and isinstance(data, dict):
+            node["content"] = data.get("text")
+        node["parts"] = parts_by_message.get(node["id"], [])
+        node["part_count"] = len(node["parts"])
+        nodes.append(node)
+    return nodes
+
+
+def build_tree(
+    connection: sqlite3.Connection, session_table: str, session_id: str
+) -> dict[str, Any]:
+    session = fetch_session(connection, session_table, session_id)
+    fetch_nodes = fetch_v2_nodes if session_table == "session_v2" else fetch_v1_nodes
+    message_nodes = fetch_nodes(connection, session_id)
     return {
         "source": {
             "tool": "opencode",
@@ -131,7 +195,7 @@ def build_tree(connection: sqlite3.Connection, session_id: str) -> dict[str, Any
             "extractor": "opencode-conversation-to-lino.py",
         },
         "session": session,
-        "message_count": len(messages),
+        "message_count": len(message_nodes),
         "messages": message_nodes,
     }
 
@@ -159,11 +223,12 @@ def main() -> int:
     try:
         connection = open_ro(os.path.expanduser(args.db))
         try:
-            session_id = resolve_session_id(connection, args.session_id)
+            connection.execute("BEGIN")
+            session_table, session_id = resolve_session(connection, args.session_id)
             if args.resolve_only:
                 print(session_id)
                 return 0
-            tree = build_tree(connection, session_id)
+            tree = build_tree(connection, session_table, session_id)
         finally:
             connection.close()
     except (FileNotFoundError, LookupError, sqlite3.Error) as error:

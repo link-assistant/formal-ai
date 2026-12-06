@@ -39,6 +39,11 @@ const TITLE_SYSTEM = [
   '- No explanations',
   '</task>',
 ].join('\n');
+const OPENCODE_2_TITLE_SYSTEM = [
+  'You name conversations so the user can find them later in a list of past sessions.',
+  'Reply with a title for it and nothing else: one line, no quotes, no trailing period.',
+  'Use sentence case, not title case: capitalize the first word and proper nouns only.',
+].join('\n\n');
 const ISSUE_URL = 'https://github.com/link-assistant/formal-ai/issues/9999';
 const RELEASE_GH = fileURLToPath(new URL('../../../experiments/issue_1609_client_reports/fake-gh.sh', import.meta.url));
 const GEMINI_REPORT_ENV = ['FORMAL_AI_REPORT_CLIENT', 'FORMAL_AI_REPORT_DIALOG_ID', 'FORMAL_AI_DIALOG_LOG_DIR'];
@@ -193,6 +198,51 @@ function writeFixture(file, ...records) {
   writeFileSync(file, records.map(record => JSON.stringify(record)).join('\n') + '\n');
 }
 
+test('OpenCode 2 report exports preserve conversation text and SQLite sequence order', t => {
+  const database = path.join(temporaryHome(t), 'opencode.db');
+  execFileSync('python3', ['-c', `
+import sqlite3, sys
+with sqlite3.connect(sys.argv[1]) as db:
+    db.executescript('''
+        CREATE TABLE session_v2 (id TEXT PRIMARY KEY, time_created INTEGER, metadata TEXT);
+        CREATE TABLE session_message (id TEXT, session_id TEXT, type TEXT, seq INTEGER,
+                                      time_created INTEGER, time_updated INTEGER, data TEXT);
+        CREATE TABLE session_part (message_id TEXT, session_id TEXT, ordinal INTEGER, type TEXT,
+                                   call_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT);
+        INSERT INTO session_v2 VALUES ('ses_new', 2, '{"origin":"fixture"}');
+        INSERT INTO session_message VALUES ('a', 'ses_new', 'assistant', 2, 1, 1, '{"content":[]}');
+        INSERT INTO session_message VALUES ('u', 'ses_new', 'user', 1, 2, 2, '{"text":"Report"}');
+        INSERT INTO session_part VALUES ('a', 'ses_new', 1, 'text', NULL, 1, 1, '{"text":"Issue filed"}');
+        INSERT INTO session_part VALUES ('a', 'ses_new', 0, 'tool', 'call_1', 2, 2, '{"name":"shell"}');
+        CREATE TABLE session (id TEXT PRIMARY KEY, time_created INTEGER);
+        CREATE TABLE message (id TEXT, session_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT);
+        CREATE TABLE part (id TEXT, message_id TEXT, time_created INTEGER, data TEXT);
+        INSERT INTO session VALUES ('ses_old', 1);
+        INSERT INTO message VALUES ('um', 'ses_old', 1, 1, '{"role":"user"}');
+        INSERT INTO part VALUES ('p', 'um', 1, '{"text":"Older conversation"}');
+    ''')
+`, database]);
+  const extractor = fileURLToPath(new URL('../../../scripts/opencode-conversation-to-lino.py', import.meta.url));
+  const read = (session, ...args) => execFileSync('python3', [extractor, session, '--db', database, ...args], { encoding: 'utf8' });
+  assert.equal(read('latest', '--resolve-only').trim(), 'ses_new');
+  const original = JSON.parse(read('ses_old'));
+  assert.equal(original.messages[0].parts[0].data.text, 'Older conversation');
+  const current = JSON.parse(read('latest'));
+  assert.equal(current.session.id, 'ses_new');
+  assert.deepEqual(current.session.metadata, { origin: 'fixture' });
+  assert.deepEqual(current.messages.map(message => message.role), ['user', 'assistant']);
+  assert.equal(current.messages[0].content, 'Report');
+  assert.deepEqual(current.messages[1].parts.map(part => [part.type, part.data]), [
+    ['tool', { name: 'shell' }], ['text', { text: 'Issue filed' }],
+  ]);
+  assert.equal(current.messages[1].parts[0].call_id, 'call_1');
+  if (NATIVE) {
+    const output = execFileSync(NATIVE, ['context', 'export', '--session', 'latest',
+      '--db', database, '--source', 'harness', '--format', 'json'], { encoding: 'utf8' });
+    assert.deepEqual(JSON.parse(output), current);
+  }
+});
+
 test('OpenCode report evidence survives the release client deadline', () => {
   const root = new URL('../../../', import.meta.url);
   const verifier = readFileSync(new URL('experiments/agent_cli_e2e/run_issue_819_report_tui.sh', root), 'utf8');
@@ -206,7 +256,7 @@ test('OpenCode report evidence survives the release client deadline', () => {
   assert.match(verifier, /COMMAND_EXITS="\$WORKDIR\/report-command-exits\.tsv"/);
   assert.match(verifier, /for source in[^\n]*"\$COMMAND_EXITS"/);
   assert.match(capture, /const debug = process\.env\.FORMAL_AI_OPENCODE_TEST_DEBUG === '1'/);
-  assert.match(capture, /debug \? \['--log-level', 'DEBUG'\] : \[\]/);
+  assert.match(capture, /debug \? \['--log-level', v2Executable \? 'debug' : 'DEBUG'\] : \[\]/);
   const [, captureMillis, wrapperSeconds] = release.match(/ISSUE819_TUI_TIMEOUT_MILLISECONDS=(\d+) \\\n\s+"\$budget" (\d+) "opencode issue report"/u);
   assert.ok(Number(captureMillis) < Number(wrapperSeconds) * 1000);
 });
@@ -526,6 +576,16 @@ for (const [server, binary] of [['JavaScript', undefined], ['native', NATIVE]]) 
         assert.ok(Array.from(text).length <= 50, text);
         assert.doesNotMatch(text, /Cannot satisfy|можно помочь|may I help/u);
         if (greeting === 'Привет') assert.match(text, /\p{Script=Cyrillic}/u);
+      }
+      for (const [prefix, tag] of [
+        ['Here is the first message of the conversation:', 'message'],
+        ['Here is the conversation so far:', 'conversation'],
+      ]) {
+        const { text } = await ask(run, clients[1], [
+          system(OPENCODE_2_TITLE_SYSTEM),
+          user(`${prefix}\n\n<${tag}>\nReport\n</${tag}>\n\nReply with only the title.`),
+        ]);
+        assert.equal(text, 'Report');
       }
     });
   });

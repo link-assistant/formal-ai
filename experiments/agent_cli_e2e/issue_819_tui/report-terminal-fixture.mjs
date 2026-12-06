@@ -6,9 +6,11 @@ process.on('SIGTERM', () => {});
 const redraw = (screen) => process.stdout.write('\u001b[2J\u001b[H' + screen.join('\r\n'));
 process.stdout.write('\u001b[6n');
 
+const standalone = process.argv.includes('--standalone');
 const reportOptions = ['Harness log', 'Server log', 'GitHub issue', 'Report to Formal AI'];
 let screen = 'terminal-query';
 let terminalReply = '';
+let draft = '';
 let selection = 0;
 let ignoredReportKey = false;
 let ignoredConfirmationKey = false;
@@ -19,14 +21,24 @@ process.stdin.on('data', chunk => {
     if (screen === 'terminal-query') {
       terminalReply += key;
       if (terminalReply === '\u001b[1;1R') {
-        screen = 'prompt';
-        redraw(['Ask anything…']);
+        screen = standalone ? 'loading' : 'prompt';
+        redraw(['Ask anything…', ...(standalone ? ['Big Pickle OpenCode'] : [])]);
+        if (standalone) setTimeout(() => {
+          screen = 'prompt';
+          redraw(['Ask anything…', 'Formal AI Symbolic Production']);
+        }, 200);
       }
+    } else if (screen === 'loading') {
+      throw new Error('Report input arrived while the model was loading');
+    } else if (screen === 'prompt' && standalone && key !== '\r') {
+      draft += key;
+      redraw([`┃  ${draft}`, 'Formal AI Symbolic Production']);
     } else if (screen === 'prompt' && key === '\r') {
+      if (standalone && draft !== 'Report') throw new Error('Report was not echoed before submission');
       screen = 'options';
       redraw([
         'What would you like to report? Select one or more.',
-        'select all that apply',
+        standalone ? 'space selects' : 'select all that apply',
         ...reportOptions.map(option => `[ ] ${option}`),
       ]);
     } else if (screen === 'options' && key === String(selection + 1)) {
