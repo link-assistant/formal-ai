@@ -1,4 +1,6 @@
 // Controlled text and declared mock verification only; no production authority or publication proof.
+import '../../../vscode/scripts/chat-view.test.mjs';
+import '../../../vscode/scripts/webview-html.test.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
