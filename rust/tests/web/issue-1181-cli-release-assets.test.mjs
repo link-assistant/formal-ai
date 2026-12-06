@@ -365,12 +365,13 @@ if [ -n "$dest" ]; then cp "$file" "$dest"; else cat "$file"; fi
   return { bin, served };
 }
 
-function runInstaller(dir, bin) {
-  return spawnSync("sh", [path.join(REPO_ROOT, "scripts", "install.sh"), "cli"], {
+function runInstaller(dir, bin, target = "cli", env = {}) {
+  return spawnSync("sh", [path.join(REPO_ROOT, "scripts", "install.sh"), target], {
     env: {
-      PATH: `${bin}:${process.env.PATH}`,
+      PATH: `${bin}:/usr/bin:/bin`,
       HOME: path.join(dir, "home"),
       FORMAL_AI_INSTALL_BIN: path.join(dir, "installed"),
+      ...env,
     },
     encoding: "utf8",
   });
@@ -439,11 +440,144 @@ test("R1181-5: a host with no archive falls back to cargo install", () => {
     // Linux on riscv64: no matrix leg builds it.
     const { bin, served } = installHarness(dir, { os: "Linux", arch: "riscv64" });
     writeFileSync(path.join(served, "latest"), releaseJson(cliLegs().map((leg) => `formal-ai-cli-${leg.target}.${leg.archive}`)));
+    const cargoBin = path.join(dir, "home", ".cargo", "bin");
+    mkdirSync(cargoBin, { recursive: true });
+    writeFileSync(path.join(cargoBin, "formal-ai"), "#!/bin/sh\necho formal-ai 9.9.9\n", { mode: 0o755 });
     const run = runInstaller(dir, bin);
     assert.equal(run.status, 0, run.stderr);
     assert.match(run.stderr, /no prebuilt CLI archive for this OS\/arch/);
     assert.equal(readFileSync(path.join(dir, "cargo.log"), "utf8").trim(), "install formal-ai");
     assert.ok(!readFileSync(path.join(dir, "curl.log"), "utf8").includes("formal-ai-cli-"), "no archive was downloaded");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("issue #1700: Cargo reports success while a tracked CLI cannot start", () => {
+  const dir = scratch();
+  try {
+    const { bin, served } = installHarness(dir, { os: "Darwin", arch: "arm64" });
+    writeFileSync(path.join(served, "latest"), releaseJson([]));
+    const cargoRoot = path.join(dir, "custom cargo");
+    const cargoBin = path.join(cargoRoot, "bin");
+    const cli = path.join(cargoBin, "formal-ai");
+    mkdirSync(cargoBin, { recursive: true });
+    writeFileSync(cli, "#!/bin/sh\necho formal-ai 9.9.9\n", { mode: 0o644 });
+    writeFileSync(path.join(bin, "cargo"), "#!/bin/sh\necho 'Ignored package: already installed' >&2\n");
+    // A working copy elsewhere must not mask a broken file in the known root.
+    writeFileSync(path.join(bin, "formal-ai"), "#!/bin/sh\necho formal-ai 1.0.0\n", { mode: 0o755 });
+    const env = { CARGO_INSTALL_ROOT: cargoRoot, PATH: `${cargoBin}:${bin}:/usr/bin:/bin` };
+    const broken = runInstaller(dir, bin, "cli", env);
+    assert.equal(broken.status, 1, broken.stderr);
+    assert.ok(broken.stderr.includes(cli), broken.stderr);
+    assert.match(broken.stderr, /execute permission/);
+    assert.match(broken.stderr, /cargo install formal-ai --force/);
+    assert.doesNotMatch(broken.stderr, /CLI installed/);
+
+    chmodSync(cli, 0o755);
+    const repaired = runInstaller(dir, bin, "cli", env);
+    assert.equal(repaired.status, 0, repaired.stderr);
+    assert.ok(repaired.stderr.includes(`CLI installed at ${cli}`), repaired.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("issue #1700: doctor distinguishes a working binary from PATH selection without downloading", () => {
+  const dir = scratch();
+  try {
+    const { bin } = installHarness(dir, { os: "Darwin", arch: "arm64" });
+    const cargoHome = path.join(dir, "cargo home");
+    const cargoBin = path.join(cargoHome, "bin");
+    mkdirSync(cargoBin, { recursive: true });
+    writeFileSync(path.join(cargoBin, "formal-ai"), "#!/bin/sh\necho formal-ai 9.9.9\n", { mode: 0o755 });
+    const env = { CARGO_HOME: cargoHome, FORMAL_AI_INSTALL_BIN: "" };
+    const missing = runInstaller(dir, bin, "doctor", env);
+    assert.equal(missing.status, 1, missing.stderr);
+    assert.match(missing.stderr, /formal-ai is not executable through PATH/);
+    assert.match(missing.stderr, /formal-ai 9\.9\.9/);
+
+    const working = runInstaller(dir, bin, "doctor", { ...env, PATH: `${cargoBin}:${bin}:/usr/bin:/bin` });
+    assert.equal(working.status, 0, working.stderr);
+    assert.match(working.stderr, /formal-ai 9\.9\.9/);
+    assert.ok(!existsSync(path.join(dir, "curl.log")));
+    assert.ok(!existsSync(path.join(dir, "cargo.log")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("issue #1700: the PowerShell Cargo fallback rejects an unusable CLI",
+  { skip: process.platform === "win32" || !!spawnSync("pwsh", ["-v"]).error }, () => {
+    const dir = scratch();
+    try {
+      const installer = read("scripts/install.ps1");
+      const main = installer.lastIndexOf("\nInvoke-Main");
+      assert.ok(main >= 0);
+      const entry = path.join(dir, "install.ps1");
+      writeFileSync(entry, installer.slice(0, main) + `
+function Get-ReleaseJson { return @{ assets = @() } }
+function cargo { $global:LASTEXITCODE = 0; Write-Host 'Ignored package: already installed' }
+Invoke-Main
+`);
+      const cargoRoot = path.join(dir, "custom cargo");
+      const cargoBin = path.join(cargoRoot, "bin");
+      const cli = path.join(cargoBin, "formal-ai.exe");
+      mkdirSync(cargoBin, { recursive: true });
+      writeFileSync(cli, "#!/bin/sh\nexit 7\n", { mode: 0o755 });
+      const run = (target) => spawnSync("pwsh", ["-NoProfile", "-NonInteractive", "-File", entry, "-Target", target], {
+        env: {
+          ...process.env,
+          CARGO_INSTALL_ROOT: cargoRoot,
+          FORMAL_AI_INSTALL_BIN: "",
+          PATH: `${cargoBin}:${process.env.PATH}`,
+          PROCESSOR_ARCHITECTURE: "ARM64",
+          USERPROFILE: dir,
+        },
+        encoding: "utf8",
+      });
+      const broken = run("cli");
+      assert.notEqual(broken.status, 0, broken.stdout);
+      assert.ok(broken.stdout.includes(cli), broken.stdout + broken.stderr);
+      assert.match(broken.stdout, /could not run with --version/);
+      assert.doesNotMatch(broken.stdout, /CLI installed/);
+
+      writeFileSync(cli, "#!/bin/sh\necho formal-ai 9.9.9\n");
+      const repaired = run("cli");
+      assert.equal(repaired.status, 0, repaired.stdout + repaired.stderr);
+      assert.ok(repaired.stdout.includes(`CLI installed at ${cli}`), repaired.stdout);
+      const doctor = run("doctor");
+      assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
+      assert.match(doctor.stdout, /formal-ai 9\.9\.9/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+test("issue #1700: the registry smoke test exercises both Cargo-installed commands through PATH", () => {
+  const dir = scratch();
+  try {
+    const cargo = path.join(dir, "cargo");
+    writeFileSync(cargo, `#!/bin/sh
+set -eu
+while [ "$1" != "--root" ]; do shift; done
+mkdir -p "$2/bin"
+for cli in formal-ai with-formal-ai; do
+  printf '#!/bin/sh\\necho "%s $*"\\n' "$cli" > "$2/bin/$cli"
+  chmod 755 "$2/bin/$cli"
+done
+if [ "\${BREAK_WRAPPER:-0}" = 1 ]; then chmod 644 "$2/bin/with-formal-ai"; fi
+`, { mode: 0o755 });
+    const run = (extraEnv) => spawnSync("bash", [path.join(REPO_ROOT, "scripts", "smoke-test-published-crate.sh"), "9.9.9"], {
+      env: { PATH: `${dir}:/usr/bin:/bin`, ...extraEnv },
+      encoding: "utf8",
+    });
+    const healthy = run({});
+    assert.equal(healthy.status, 0, healthy.stderr);
+    assert.equal(healthy.stdout, "formal-ai --version\nwith-formal-ai --version\n");
+    const broken = run({ BREAK_WRAPPER: "1" });
+    assert.notEqual(broken.status, 0);
+    assert.match(broken.stderr, /did not provide an executable with-formal-ai on PATH/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

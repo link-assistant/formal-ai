@@ -23,11 +23,11 @@
     irm https://raw.githubusercontent.com/link-assistant/formal-ai/main/scripts/install.ps1 | iex
 
 .PARAMETER Target
-  desktop | vscode | cli | telegram | all. Defaults to $env:FORMAL_AI_INSTALL_TARGET, then 'desktop'.
+  desktop | vscode | cli | telegram | all | doctor. Defaults to $env:FORMAL_AI_INSTALL_TARGET, then 'desktop'.
 
 .NOTES
   Environment variables (so the irm|iex form needs no parameters):
-    FORMAL_AI_INSTALL_TARGET    desktop | vscode | cli | telegram | all (default: desktop)
+    FORMAL_AI_INSTALL_TARGET    desktop | vscode | cli | telegram | all | doctor (default: desktop)
     FORMAL_AI_INSTALL_VERSION   pin a release tag, e.g. v0.215.0 (default: latest)
     FORMAL_AI_INSTALL_DIR       directory for downloaded desktop assets
     FORMAL_AI_INSTALL_BIN       directory for the prebuilt CLI binary
@@ -36,7 +36,7 @@
 #>
 [CmdletBinding()]
 param(
-  [ValidateSet('desktop', 'vscode', 'cli', 'telegram', 'all', 'help')]
+  [ValidateSet('desktop', 'vscode', 'cli', 'telegram', 'all', 'doctor', 'help')]
   [string] $Target = $(if ($env:FORMAL_AI_INSTALL_TARGET) { $env:FORMAL_AI_INSTALL_TARGET } else { 'desktop' })
 )
 
@@ -55,7 +55,7 @@ function Show-Usage {
   Write-Host @'
 formal-ai universal installer (Windows)
 
-Usage: install.ps1 -Target <desktop|vscode|cli|telegram|all>
+Usage: install.ps1 -Target <desktop|vscode|cli|telegram|all|doctor>
 
 Targets:
   desktop   Download the desktop app installer for this architecture.
@@ -64,6 +64,7 @@ Targets:
             (falls back to `cargo install formal-ai`).
   telegram  Install the CLI that powers the Telegram bot (alias for `cli`).
   all       Install everything this machine can support (best effort).
+  doctor    Check the installed CLI and Path without installing anything.
 
 Environment:
   FORMAL_AI_INSTALL_TARGET    target when none is passed
@@ -223,6 +224,67 @@ function Resolve-CliBinDir {
   return (Join-Path $env:USERPROFILE '.local\bin')
 }
 
+function Get-CargoCliPath {
+  $root = $env:CARGO_INSTALL_ROOT
+  if (-not $root) { $root = $env:CARGO_HOME }
+  if (-not $root) { $root = Join-Path $env:USERPROFILE '.cargo' }
+  return (Join-Path $root 'bin/formal-ai.exe')
+}
+
+function Get-CliOnPath {
+  $command = Get-Command formal-ai.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($command) { return $command.Source }
+}
+
+function Test-CliBinary {
+  param([string] $File, [switch] $ShowVersion)
+  if (-not (Test-Path -LiteralPath $File -PathType Leaf)) {
+    Write-Err "$File is missing or is not a regular file"
+    return $false
+  }
+  try {
+    $version = & $File --version
+    if ($LASTEXITCODE -eq 0) {
+      if ($ShowVersion) { Write-Log ($version -join "`n") }
+      return $true
+    }
+    Write-Err "$File could not run with --version (exit code $LASTEXITCODE)"
+  }
+  catch { Write-Err "$File could not run with --version. $_" }
+  return $false
+}
+
+function Write-CliInstalled {
+  param([string] $File)
+  Write-Log "CLI installed at $File"
+  if ((Get-CliOnPath) -eq $File) {
+    Write-Log 'Try: formal-ai --help'
+  }
+  else {
+    Write-Log "Try: & '$File' --help"
+    Write-Log "To use formal-ai by name, put the directory containing $File first on Path."
+  }
+}
+
+function Invoke-CliDoctor {
+  $onPath = Get-CliOnPath
+  $candidate = Get-CargoCliPath
+  $explicit = $env:FORMAL_AI_INSTALL_BIN -or $env:CARGO_INSTALL_ROOT
+  if ($env:FORMAL_AI_INSTALL_BIN -or (-not $env:CARGO_INSTALL_ROOT -and -not (Test-Path -LiteralPath $candidate))) {
+    $candidate = Join-Path (Resolve-CliBinDir) 'formal-ai.exe'
+  }
+  $healthy = $true
+  if ($candidate -ne $onPath -and ($explicit -or -not $onPath -or (Test-Path -LiteralPath $candidate))) {
+    Write-Log "Checking install candidate: $candidate"
+    $healthy = Test-CliBinary -File $candidate -ShowVersion
+  }
+  if (-not $onPath) { throw 'formal-ai is not executable through Path' }
+  Write-Log "Path resolves formal-ai.exe to: $onPath"
+  if (-not (Test-CliBinary -File $onPath -ShowVersion) -or -not $healthy) {
+    throw 'Formal AI installation check failed'
+  }
+}
+
 # Download and install the prebuilt CLI archive for this host. Returns $false
 # -- without throwing -- whenever the prebuilt path is unavailable or unusable,
 # so Install-Cli can fall back to `cargo install`.
@@ -252,18 +314,12 @@ function Install-CliPrebuilt {
   Copy-Item $src $dest -Force
   Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 
-  & $dest --version | Out-Null
-  if ($LASTEXITCODE -ne 0) {
+  if (-not (Test-CliBinary -File $dest)) {
     Write-Log 'the downloaded binary did not run on this machine'
     Remove-Item $dest -Force -ErrorAction SilentlyContinue
     return $false
   }
-  Write-Log "CLI installed at $dest"
-  if (($env:Path -split ';') -notcontains $binDir) {
-    Write-Log "note: $binDir is not on your PATH; add it with:"
-    Write-Log "  [Environment]::SetEnvironmentVariable('Path', `$env:Path + ';$binDir', 'User')"
-  }
-  Write-Log 'Try: formal-ai --help'
+  Write-CliInstalled -File $dest
   return $true
 }
 
@@ -284,7 +340,17 @@ function Install-Cli {
       & cargo install formal-ai
     }
     if ($LASTEXITCODE -ne 0) { throw 'cargo install failed' }
-    Write-Log 'CLI installed. Try: formal-ai --help'
+    $cargoCli = Get-CargoCliPath
+    if (-not $env:CARGO_INSTALL_ROOT -and -not (Test-Path -LiteralPath $cargoCli)) {
+      $onPath = Get-CliOnPath
+      if ($onPath) { $cargoCli = $onPath }
+    }
+    if (-not (Test-CliBinary -File $cargoCli)) {
+      Write-Log "If Cargo uses install.root, add that root's bin directory to Path or run the CLI by its full path."
+      Write-Log 'To replace a damaged Cargo installation, use cargo install formal-ai --force with the same root and version.'
+      throw 'Cargo returned success, but the CLI could not be verified.'
+    }
+    Write-CliInstalled -File $cargoCli
   }
   else {
     throw 'no prebuilt CLI archive for this machine and cargo is unavailable. Install Rust from https://rustup.rs then re-run.'
@@ -293,6 +359,7 @@ function Install-Cli {
 
 function Invoke-Main {
   if ($Target -eq 'help') { Show-Usage; return }
+  if ($Target -eq 'doctor') { Invoke-CliDoctor; return }
 
   $release = Get-ReleaseJson
 

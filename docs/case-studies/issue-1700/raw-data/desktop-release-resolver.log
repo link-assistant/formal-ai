@@ -1,0 +1,4 @@
+Resolve target release	UNKNOWN STEP	2026-12-06T19:59:36.2432547Z [desktop-release-resolve] latest release does not belong to this run; selecting its matching published stable release.
+Resolve target release	UNKNOWN STEP	2026-12-06T19:59:49.2908829Z ##[endgroup]
+Resolve target release	UNKNOWN STEP	2026-12-06T19:59:49.2909397Z [desktop-release-resolve] No published release found; skipping desktop build.
+Resolve target release	UNKNOWN STEP	2026-12-06T19:59:49.2909906Z [desktop-release-resolve] result: tag='' should_build='false' resolution='workflow_run-no-release'
