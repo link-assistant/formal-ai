@@ -21,6 +21,11 @@ exceeds the repository's 1500-line cap (newest first):
 
 <!-- changelog-insert-here -->
 
+## [0.359.6] - 2026-12-06
+
+### Fixed
+- Restore CI checks for the desktop Glob dependency, native workflow contracts, and the nested Docker marker. Qualify releases with OpenCode 2 and preserve context export for both OpenCode SQLite schemas.
+
 ## [0.359.5] - 2026-12-05
 
 ### Fixed

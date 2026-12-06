@@ -30,6 +30,7 @@ changelog.d/1580-php-release-replay.md	0.356.12
 changelog.d/1580-repository-qa-current-source.md	0.356.12
 changelog.d/1580-rust-codeql-project-contexts.md	0.356.12
 changelog.d/1580-web-capture-upgrade.md	0.356.12
+changelog.d/1695.fixed.md	0.359.6
 changelog.d/20251227_224645_changeset_support.md	0.2.0
 changelog.d/20251229_143823_fix_ci_workflow_dependencies.md	0.2.0
 changelog.d/20251231_115800_fix_readme_script_references.md	0.2.0
