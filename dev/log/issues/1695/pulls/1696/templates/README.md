@@ -1,6 +1,6 @@
 # CI template comparison
 
-The comparison starts from the complete tracked Git trees for all ten templates at the revisions in [the summary](comparison-summary.tsv) and Formal AI at `14a95dc5`. The two inventory files contain 752 template CI candidates and 1,367 Formal AI candidates. They cover workflow files, local actions, CI scripts, recursively referenced scripts, package and build configuration, and dependency locks. Every row includes the SHA-256 of the file, the matching relationship to Formal AI, and the controls found in the file. The pinned source archives and recursive Git tree metadata are retained in the investigation checkout. [Inventory part 1](comparison-01.tsv) · [Inventory part 2](comparison-02.tsv)
+The comparison starts from the complete tracked Git trees for all ten templates at the revisions in [the summary](comparison-summary.tsv) and Formal AI at `14a95dc5`. The two inventories contain 752 template CI candidates and 1,367 Formal AI candidates. They cover workflow files, local actions, CI scripts, recursively referenced scripts, package and build configuration, and dependency locks. Every row includes the SHA-256 of the file, the matching relationship to Formal AI, and the controls found in the file. The pinned source archives and recursive Git tree metadata are retained in the investigation checkout. [Template CI files](template-ci-files.tsv) · [Formal AI CI files (gzip)](formal-ai-ci-files.tsv.gz)
 
 The existing comparison script checks that no tracked regular files are missing from the downloaded template archives. It starts with all paths, inventories automation and build configuration by path, and follows scripts referenced by the initial candidates. The control tags locate candidates for review. Each applicable control was then checked in its relevant Formal AI workflow or script. [Comparison script](../../../../../../../experiments/issue-1689/compare-ci-trees.py)
 
@@ -24,7 +24,7 @@ The numbering follows the pinned guide. Formal AI uses the controls below at its
 | Principle | Formal AI control and current finding |
 | --- | --- |
 | 1. Run checks on relevant changes | Release admission uses changed paths and separate quick, native and post-merge lanes. Place the new contract regressions in existing fast test files. |
-| 2. File size limits | The governed file-size check remains active. Split comparison files into two parts to keep both under 1,500 lines. |
+| 2. File size limits | Keep both complete inventories individually under 1,500 lines. Compress the Formal AI inventory to stay within the investigation's evidence line budget. |
 | 3. Automated formatting | Existing Rust formatting and shell syntax checks cover the changed tests and scripts. |
 | 4. Static analysis and lint | Run the ShellCheck lane and pinned actionlint. Keep hosted Clippy and the language-specific gates. |
 | 5. Fast failure | Use the fast JavaScript twins for the marker permissions, ladder exit propagation and exact lock resolutions ahead of native builds. |
