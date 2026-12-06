@@ -299,6 +299,10 @@ deliberately exposing it behind your own authentication boundary.
 
 ### `formal-ai with` / `with-formal-ai`
 
+If Cargo reports Formal AI is already installed and your shell returns
+`permission denied`, check which executable the shell is selecting before
+starting a client. See [CLI installation troubleshooting](docs/configuration/cli-installation.md).
+
 The wrapper command reads client templates from
 `data/seed/client-integrations.lino`, adds the right per-tool environment or
 config, and then runs the external CLI with the remaining arguments unchanged:
