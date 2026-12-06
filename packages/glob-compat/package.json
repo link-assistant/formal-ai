@@ -1,6 +1,6 @@
 {
   "name": "@formal-ai/glob-compat",
-  "version": "14.0.6",
+  "version": "15.0.0",
   "private": true,
   "description": "Callback interface for packaging tools that still expect Glob 7",
   "main": "index.cjs",
@@ -12,6 +12,6 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "glob-modern": "npm:glob@14.0.6"
+    "glob-modern": "npm:glob@15.0.0"
   }
 }
