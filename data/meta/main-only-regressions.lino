@@ -572,3 +572,10 @@ main-run 47565829180
       workflow .github/workflows/container-images.yml
       check rust/tests/web/container-node-runtime.test.mjs
       marker "DinD smoke delegates domain controllers before starting the nested daemon"
+main-run 47648179790
+  javascript-twin
+    regression ladder-native-test-timeout-evidence
+      introduced-by "The scheduled verifier had the harness summary and case results but no in-progress native replay phases"
+      failed "The deadline interrupted the four adoption-ledger tests before the first case result gave any timing evidence"
+      check rust/tests/web/ladder-registered-tests.test.mjs
+      marker "the verifier retains opt-in test progress even when the exact test batch times out"
