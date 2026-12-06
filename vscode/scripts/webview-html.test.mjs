@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRequire } from "node:module";
 import { runInNewContext } from "node:vm";
+import { MessageChannel } from "node:worker_threads";
 
 const require = createRequire(import.meta.url);
 const {
@@ -86,7 +87,7 @@ test("buildWebviewHtml injects the FormalAiDesktop bridge shim at the top of bod
 
 test("the shim overrides Worker to bridge the same-origin constraint", () => {
   const html = build();
-  assert.ok(html.includes("window.Worker = function"));
+  assert.ok(html.includes("window.Worker = createWorkerShim("));
   assert.ok(html.includes("importScripts"));
   assert.ok(html.includes("URL.createObjectURL"));
 });
@@ -104,46 +105,89 @@ test("the shim carries the asset and seed bases plus the initial status", () => 
   assert.ok(shim.includes(RESPONSE_TYPE));
 });
 
-test("the Webview and its blob worker resolve seed paths against the seed directory", async () => {
-  const assetBase = "https://res.example/web";
-  const seedBase = "https://res.example/data/seed";
+test("the Webview loads classic worker scripts and proxies local seed and WASM fetches", async () => {
+  const assetBase = "https://file%2B.vscode-resource.example/web";
+  const seedBase = "https://file%2B.vscode-resource.example/data/seed";
+  const asset = new URL(assetBase).href;
+  const seed = new URL(seedBase).href;
   const pageFetches = [];
-  const workerFetches = [];
   const imports = [];
-  let boot;
+  const externalFetches = [];
+  const replayed = [];
+  const blobs = new Map();
+  let nextBlob = 0;
+  let startup;
+  let workerMessage;
+  let resolveStartup;
+  const initialized = new Promise((resolve) => { resolveStartup = resolve; });
   class BrowserURL extends URL {
     static createObjectURL(blob) {
-      boot = blob;
-      return "blob:worker";
+      const url = `blob:worker-${++nextBlob}`;
+      blobs.set(url, blob);
+      return url;
     }
+    static revokeObjectURL() {}
   }
   const window = {
-    Worker: function () {},
-    fetch: (url) => pageFetches.push(url),
+    Worker: class {
+      constructor(url) { startup = blobs.get(url); }
+      postMessage(data, ports) { resolveStartup({ data, ports }); }
+      addEventListener() {}
+      terminate() {}
+    },
+    fetch: async (url) => {
+      pageFetches.push(url);
+      if (url.endsWith("/worker-modules.js")) {
+        return new Response('self.FORMAL_AI_WORKER_MODULES = Object.freeze(["worker/extra.js",\n]);');
+      }
+      if (url.endsWith("/absent.lino")) return new Response("not found", { status: 404 });
+      return new Response(url);
+    },
     addEventListener() {},
   };
-  runInNewContext(bridgeShimSource(assetBase, seedBase, {}), { window, URL: BrowserURL, Blob });
-  window.fetch("seed/cnl-output.lino?v=1");
-  window.fetch("styles/chat.css");
-  window.fetch("https://other.example/resource");
-  new window.Worker("worker/formal_ai_worker.js");
+  runInNewContext(bridgeShimSource(assetBase, seedBase, {}), { window, URL: BrowserURL, Blob, MessageChannel });
+  await window.fetch("seed/cnl-output.lino?v=1");
+  await window.fetch("styles/chat.css");
+  await window.fetch("https://other.example/resource");
+  const pageWorker = new window.Worker("worker/formal_ai_worker.js?v=1");
   const worker = {
-    URL,
-    importScripts: (url) => imports.push(url),
-    fetch: (url) => workerFetches.push(url),
+    URL: BrowserURL, Blob, Response, MessageEvent,
+    addEventListener: (_type, callback) => { workerMessage = callback; },
+    removeEventListener() {},
+    dispatchEvent: (event) => replayed.push(event.data),
+    importScripts: (url) => imports.push(blobs.get(url)),
+    fetch: (url) => externalFetches.push(url),
   };
   worker.self = worker;
-  runInNewContext(await boot.text(), worker);
-  worker.fetch("seed/cnl-output.lino?v=1");
-  worker.fetch("seed/lexicon/words.lino");
-  worker.fetch("formal_ai_worker.wasm");
-  assert.deepEqual(pageFetches, [
-    `${seedBase}/cnl-output.lino?v=1`, `${assetBase}/styles/chat.css`, "https://other.example/resource",
-  ]);
-  assert.deepEqual(workerFetches, [
-    `${seedBase}/cnl-output.lino?v=1`, `${seedBase}/lexicon/words.lino`, `${assetBase}/formal_ai_worker.wasm`,
-  ]);
-  assert.deepEqual(imports, [`${assetBase}/worker/formal_ai_worker.js`]);
+  const control = await initialized;
+  try {
+    runInNewContext(await startup.text(), worker);
+    const queued = { kind: "context" };
+    workerMessage({ data: queued, ports: [] });
+    workerMessage(control);
+    worker.importScripts("worker/extra.js?v=1");
+    assert.deepEqual(await Promise.all(imports.map((blob) => blob.text())), [
+      `${asset}/worker/formal_ai_worker.js`, `${asset}/worker/extra.js`,
+    ]);
+    assert.deepEqual(replayed, [queued]);
+    const seedsAndWasm = await Promise.all([
+      worker.fetch("seed/cnl-output.lino?v=1"),
+      worker.fetch("seed/lexicon/words.lino"),
+      worker.fetch("formal_ai_worker.wasm"),
+    ]);
+    assert.deepEqual(await Promise.all(seedsAndWasm.map((response) => response.text())), [
+      `${seed}/cnl-output.lino?v=1`, `${seed}/lexicon/words.lino`, `${asset}/formal_ai_worker.wasm`,
+    ]);
+    assert.equal((await worker.fetch("seed/absent.lino")).status, 404);
+    worker.fetch("https://other.example/resource");
+    assert.deepEqual(externalFetches, ["https://other.example/resource"]);
+    assert.deepEqual(pageFetches.slice(0, 3), [
+      `${seed}/cnl-output.lino?v=1`, `${asset}/styles/chat.css`, "https://other.example/resource",
+    ]);
+  } finally {
+    control.ports[0].close();
+    pageWorker.terminate();
+  }
 });
 
 test("buildContentSecurityPolicy adds the local apiBase to connect-src in server mode", () => {

@@ -178,7 +178,7 @@ test("renderChatWebview wires options + sandboxed HTML with the shim and rebased
   assert.equal(webview.options.enableScripts, true);
   assert.equal(webview.options.localResourceRoots.length, 3);
   assert.ok(webview.html.includes("window.FormalAiDesktop"), "bridge shim is injected");
-  assert.ok(webview.html.includes("window.Worker = function"), "worker shim is injected");
+  assert.ok(webview.html.includes("window.Worker = createWorkerShim("), "worker shim is injected");
   // The base href is the asWebviewUri-mapped packaged web root.
   assert.ok(
     webview.html.includes('<base href="https://webview/ext/dist-web/" />'),
