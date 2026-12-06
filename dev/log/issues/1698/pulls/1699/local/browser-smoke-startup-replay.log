@@ -1,0 +1,6 @@
+Historical VS Code run 47677622963 line 2316 printed curl exit 7 while the preview started.
+Successor VS Code run 47712680760 line 2316 repeated the startup message, then Chromium passed at lines 2323–2324.
+Before the change the shell fixture failed because a successful curl retry still printed `fixture connection refused`.
+After the change the successful retry ran the smoke without a connection diagnostic.
+With an exhausted retry, the shell replay exited 1, printed the last connection and preview diagnostics, and did not run Playwright.
+Fast test owner rust/tests/web/release-extension-transfer.test.mjs reported 30 passing tests and zero failures.

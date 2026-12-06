@@ -1,0 +1,40 @@
+Changed assertion in rust/tests/unit/specification/vscode_surface.rs::vscode_webview_html_reconciles_the_sandbox
+{
+  "before": [
+    "<base href=",
+    "Content-Security-Policy",
+    "wasm-unsafe-eval",
+    "window.Worker = function",
+    "window.FormalAiDesktop",
+    "formalAiDesktop:request",
+    "formalAiDesktop:response",
+    "getStatus",
+    "setToolGrants",
+    "invokeTool",
+    "syncMemory",
+    "openExternal"
+  ],
+  "after": [
+    "<base href=",
+    "Content-Security-Policy",
+    "wasm-unsafe-eval",
+    "window.Worker = createWorkerShim",
+    "new NativeWorker(objectUrl, options)",
+    "new MessageChannel()",
+    "window.FormalAiDesktop",
+    "formalAiDesktop:request",
+    "formalAiDesktop:response",
+    "getStatus",
+    "setToolGrants",
+    "invokeTool",
+    "syncMemory",
+    "openExternal"
+  ]
+}
+Fixture digest updated in rust/tests/unit/specification/vscode_surface.rs::vscode_node_host_mirrors_the_electron_desktop_shell
+Fixture digest updated in rust/tests/unit/specification/vscode_surface.rs::vscode_web_host_is_in_process_only_with_no_node_builtins
+Fixture digest updated in rust/tests/unit/specification/vscode_surface.rs::vscode_webview_html_reconciles_the_sandbox
+Fixture digest updated in rust/tests/unit/specification/vscode_surface.rs::vscode_bridge_implements_the_desktop_contract_default_deny
+Fixture digest updated in rust/tests/unit/specification/vscode_surface.rs::vscode_server_process_launches_formal_ai_serve
+Native specification digest ea9830c89e4f388b6d2b6f1c93540fbdd696238c1ad2240f4de17664f6142928 -> 7928dec3589b387960226f826e5e9bb273780d1dbe4876ab976f3c87396d57bb
+All remaining governed program, fixture and source fields match exactly.
