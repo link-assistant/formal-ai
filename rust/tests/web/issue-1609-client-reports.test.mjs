@@ -255,6 +255,42 @@ with sqlite3.connect(sys.argv[1]) as db:
     assert.deepEqual(JSON.parse(native), context);
   }
   assert.deepEqual(readFileSync(db), original);
+
+  execFileSync('python3', ['-c', `
+import sqlite3, sys
+with sqlite3.connect(sys.argv[1]) as db:
+    db.executescript('''
+        CREATE TABLE session(id TEXT PRIMARY KEY, time_created INTEGER);
+        CREATE TABLE message(id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER,
+            time_updated INTEGER, data TEXT);
+        CREATE TABLE part(id TEXT PRIMARY KEY, message_id TEXT, time_created INTEGER, data TEXT);
+        INSERT INTO session VALUES ('ses_legacy', 1), ('ses_current', 2);
+        INSERT INTO message VALUES ('legacy', 'ses_legacy', 1, 1, '{"role":"user"}');
+        INSERT INTO part VALUES ('legacy_text', 'legacy', 1, '{"type":"text","text":"Still migrating"}');
+    ''')
+`, db]);
+  const mixed = readFileSync(db);
+  const migrated = execFileSync('python3', [fileURLToPath(script), 'latest', '--db', db], { encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(migrated), context);
+  const legacy = execFileSync('python3', [fileURLToPath(script), 'ses_legacy', '--db', db], { encoding: 'utf8' });
+  assert.equal(JSON.parse(legacy).messages[0].parts[0].data.text, 'Still migrating');
+  assert.deepEqual(readFileSync(db), mixed);
+
+  execFileSync('python3', ['-c', `
+import sqlite3, sys
+with sqlite3.connect(sys.argv[1]) as db:
+    db.execute("UPDATE session SET time_created = 3 WHERE id = 'ses_legacy'")
+`, db]);
+  const updated = readFileSync(db);
+  const latest = execFileSync('python3', [fileURLToPath(script), 'latest', '--db', db, '--resolve-only'], { encoding: 'utf8' });
+  assert.equal(latest.trim(), 'ses_legacy');
+  if (NATIVE) {
+    const native = execFileSync(NATIVE, ['context', 'export', '--session', 'latest', '--source',
+      'opencode', '--db', db, '--format', 'json'], { encoding: 'utf8' });
+    assert.equal(JSON.parse(native).session.id, 'ses_legacy');
+    assert.equal(JSON.parse(native).messages[0].parts[0].data.text, 'Still migrating');
+  }
+  assert.deepEqual(readFileSync(db), updated);
 });
 
 test('released clients finish the report after the foreground receipt', () => {

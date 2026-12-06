@@ -38,11 +38,40 @@ def decode_json(blob: Any) -> Any:
         return {"_raw": str(blob)}
 
 
-def session_table(connection: sqlite3.Connection) -> str:
-    has_v2 = connection.execute(
-        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'session_v2'"
-    ).fetchone()
-    return "session_v2" if has_v2 else "session"
+def resolve_session(
+    connection: sqlite3.Connection, session_id: str
+) -> tuple[str, str]:
+    """Find the session and its schema, including rows not yet migrated."""
+    tables = {
+        row["name"] for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' "
+            "AND name IN ('session', 'session_v2')"
+        )
+    }
+    latest = []
+    for table in ("session_v2", "session"):
+        if table not in tables:
+            continue
+        if session_id != "latest":
+            if connection.execute(
+                f"SELECT 1 FROM {table} WHERE id = ?", (session_id,)
+            ).fetchone():
+                return table, session_id
+            continue
+        row = connection.execute(
+            f"SELECT id, time_created FROM {table} "
+            "ORDER BY time_created DESC, id DESC LIMIT 1"
+        ).fetchone()
+        if row is not None:
+            latest.append((row["time_created"], row["id"], table))
+
+    if latest:
+        # A migrated copy retains the original ID and timestamp. Use its v2 rows.
+        _, session_id, table = max(latest)
+        return table, session_id
+    if session_id == "latest":
+        raise LookupError("no opencode session exists yet")
+    raise LookupError(f"session not found: {session_id}")
 
 
 def fetch_session(
@@ -59,24 +88,6 @@ def fetch_session(
         if isinstance(value, str) and value.strip().startswith(("{", "[")):
             session[name] = decode_json(value)
     return session
-
-
-def resolve_session_id(
-    connection: sqlite3.Connection, table: str, session_id: str
-) -> str:
-    """Resolve the ``latest`` alias to the most recently created session.
-
-    A report must export the session the user is actually in (#839), so the
-    caller may ask for ``latest`` instead of pasting an identifier by hand.
-    """
-    if session_id != "latest":
-        return session_id
-    row = connection.execute(
-        f"SELECT id FROM {table} ORDER BY time_created DESC, id DESC LIMIT 1"
-    ).fetchone()
-    if row is None:
-        raise LookupError("no opencode session exists yet")
-    return row["id"]
 
 
 def fetch_messages(
@@ -172,9 +183,11 @@ def main() -> int:
     try:
         connection = open_ro(os.path.expanduser(args.db))
         try:
+            if args.resolve_only and args.session_id != "latest":
+                print(args.session_id)
+                return 0
             connection.execute("BEGIN")
-            table = session_table(connection)
-            session_id = resolve_session_id(connection, table, args.session_id)
+            table, session_id = resolve_session(connection, args.session_id)
             if args.resolve_only:
                 print(session_id)
                 return 0
