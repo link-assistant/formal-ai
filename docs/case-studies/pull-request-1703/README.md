@@ -1,0 +1,30 @@
+# Pull request #1703 CI verification
+
+[Pull request #1703](https://github.com/link-assistant/formal-ai/pull/1703) ·
+[Issue audit and reproductions](../issue-1702/README.md)
+
+The draft began at `e5b0da488`. The branch addresses the seven reported
+workflow failures, incorporates relevant changes already on main, and adds
+focused replays for production-only regressions. Hosted checks exposed
+further gaps in the staged release inventory, artifact transport and
+fixture freshness.
+
+| Hosted evidence | Decision |
+| --- | --- |
+| [Native pipeline](https://github.com/link-assistant/formal-ai/actions/runs/47784135072) | Exercise the offline adoption ledger and both npm lifecycle review files in the native PR lane. |
+| [Work-item preflight](https://github.com/link-assistant/formal-ai/actions/runs/47792650315/job/146538481102) and [artifact contract](https://github.com/link-assistant/formal-ai/actions/runs/47792650368/job/146544092284) | Retain the successful network-disabled replay for all three clients. Update the artifact inventory to account for the one admission bundle and the remaining verified transfers. |
+| [Security failure](https://github.com/link-assistant/formal-ai/actions/runs/47792650407) and [passing audit](https://github.com/link-assistant/formal-ai/actions/runs/47803918066/job/146576772675) | Preserve confirmed audit failures and apply the patched dependency floor. Keep the equivalent lockfile changes from the merged PR #1704. |
+| [Layered fixture failure](https://github.com/link-assistant/formal-ai/actions/runs/47803918676/job/146587391365) and [later passing run](https://github.com/link-assistant/formal-ai/actions/runs/47821407162) | Bind the complete specification inventory to the actual engine and lockfile. Compare decoded witnesses before keeping main's independent refresh. |
+| [Release credential report](https://github.com/link-assistant/formal-ai/actions/runs/47821407839/job/146636586664) and [main release failure](https://github.com/link-assistant/formal-ai/actions/runs/47819096492/job/146628688662) | Keep the registry probe visible in report mode. Require working credentials in release mode before running expensive builds. |
+
+Main advanced to `19070a9a0` during the review. The branch incorporated that
+merge and collected its new failures before the next push. The latest
+development batch includes the planner route budget, Agent session
+correlation, Bun installation recovery and exact published-source checks.
+
+The local archive at `dev/log/issues/1702/pulls/1703` retains the raw GitHub
+payloads, run manifests with exact head SHAs, diagnostic indices, archived
+logs, review snapshots and local replay evidence. GitHub lists the current
+checks by name. Production-only observations and their prerequisites are
+tracked in the issue audit and the PR description.
+[Current checks](https://github.com/link-assistant/formal-ai/pull/1703/checks)
