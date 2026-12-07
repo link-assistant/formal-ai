@@ -47,11 +47,19 @@ Each runner verifies the pinned Hive checkout, image digest, executable
 checksum and version, and client startup before any fixture write. The
 container loads that Hive checkout with networking disabled and retains the
 existing non-root user, capability restrictions and controlled mounts. The
-pull request preflight exercises the same acquisition path with a historical
-release and exact Hive commit under read-only permissions. The independent
-grader and original live matrix still establish work-item correctness.
+read-only pull request preflight exercises the same acquisition path with a
+historical release and exact Hive commit. That combination exposed a second
+startup failure. Hive bootstrapped its dependency loader from a CDN after
+networking was disabled. Qualification now installs the loader and its pinned
+packages from a frozen lock before starting the container. The actual solver
+loads the packages from a read-only mount and reaches URL validation offline.
+A local replay verified all three client versions, the published executable
+hash and this full startup path. The independent grader and original live
+matrix still establish work-item correctness.
 The Hive report includes the registry-only size reproduction and a suggestion
-for an upstream task image. [Hive Mind issue #4241](https://github.com/link-assistant/hive-mind/issues/4241)
+for an upstream task image. A separate report reproduces the offline startup
+failure and proposes a local loader. [Image size](https://github.com/link-assistant/hive-mind/issues/4241) ·
+[Offline bootstrap](https://github.com/link-assistant/hive-mind/issues/4242)
 
 ### Desktop release
 

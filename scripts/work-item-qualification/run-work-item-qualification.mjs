@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {spawn} from 'node:child_process';
 import {createCommandCapture} from './command-capture.mjs';
 import {createWorkItemPhaseBudget} from './phase-budget.mjs';
-import {acquireWorkItemRuntime, runtimeIsolation} from './published-runtime.mjs';
+import {acquireWorkItemRuntime, hiveRuntimeMounts, hiveSolveArgs, runtimeIsolation} from './published-runtime.mjs';
 import {startBroker} from './transport-broker.mjs';
 import {checkDocumentationCandidate} from './independent-oracle.mjs';
 import {prepareFixture,taskNames,ownedTaskBody} from './fixtures.mjs';
@@ -137,14 +137,14 @@ try{
     argv.push('--working-directory','/home/box/work-item','--attribution','none','--no-tool-update');
     const environment={...process.env,GH_TOKEN:'hosted-transport-placeholder'};
     // Host secret values and LLM service keys are never forwarded. The binary runs its own local endpoint.
-    const docker=buildDockerArgv({solveArgv:['/opt/current-hive/src/solve.mjs',...argv],solveCommand:'node',image:imageId,
+    const docker=buildDockerArgv({solveArgv:[...hiveSolveArgs,...argv],solveCommand:'node',image:imageId,
       hostLogDir:passDirectory,forwardEnv:[],setEnv:{...buildGitIdentityEnv(),...buildRunContextEnv(process.env),
         GH_TOKEN:environment.GH_TOKEN,FORMAL_AI_INSTALL_GRANT:'workspace',
         GH_REPO:repository,
         FORMAL_AI_DIALOG_LOG_DIR:'/home/box/logs/formal-ai-dialog',
         HIVE_MIND_SOLVE_NO_CHANGES_EXIT_CODE:pass===2?'0':'5',
         PATH:'/work-item-transport/bin:'+imagePath},
-      extraMounts:[transport+':/work-item-transport:ro',rpc+':/work-item-transport/rpc',bundles+':/work-item-transport/bundles',workspace+':/home/box/work-item',hive+':/opt/current-hive:ro']});
+      extraMounts:[transport+':/work-item-transport:ro',rpc+':/work-item-transport/rpc',bundles+':/work-item-transport/bundles',workspace+':/home/box/work-item',...hiveRuntimeMounts(hive)]});
     docker.splice(1,0,...runtimeIsolation,'--entrypoint','');
     const imageIndex=docker.indexOf(imageId);
     docker.splice(imageIndex,0,'-v',mirror+':/work-item-transport/mirror.git:ro');

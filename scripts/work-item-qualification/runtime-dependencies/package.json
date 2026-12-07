@@ -1,0 +1,13 @@
+{
+  "name": "formal-ai-work-item-runtime-dependencies",
+  "private": true,
+  "dependencies": {
+    "command-stream": "3.0.1",
+    "getenv": "2.0.0",
+    "links-notation": "0.32.0",
+    "lino-arguments": "0.4.1",
+    "use-m": "8.18.2",
+    "yargs": "18.2.0",
+    "zx": "8.8.5"
+  }
+}

@@ -1,6 +1,6 @@
 import {ownedPushRequest} from '../../../scripts/work-item-qualification/push-policy.mjs';
 import {createCommandCapture} from '../../../scripts/work-item-qualification/command-capture.mjs';
-import {acquireWorkItemRuntime, runtimeIsolation} from '../../../scripts/work-item-qualification/published-runtime.mjs';
+import {acquireWorkItemRuntime, hiveRuntimeMounts, hiveSolveArgs, runtimeIsolation} from '../../../scripts/work-item-qualification/published-runtime.mjs';
 import {verifyPublishedSlimRuntime} from '../../../scripts/lib/hive-delivery-release.mjs';
 // Focused hosted-effect contracts; actual hosted execution remains separate.
 import test from 'node:test';
@@ -30,6 +30,8 @@ test('work-item qualification authenticates the runtime before any hosted write'
   const preflight = runner.indexOf('await acquireWorkItemRuntime(');
   assert(preflight > 0 && preflight < firstWrite);
   assert.match(runner, /docker\.splice\(1,0,\.\.\.runtimeIsolation,'--entrypoint',''\)/u);
+  assert.match(runner, /solveArgv:\[\.\.\.hiveSolveArgs,\.\.\.argv\]/u);
+  assert.match(runner, /\.\.\.hiveRuntimeMounts\(hive\)/u);
   assert.doesNotMatch(runner, /resolveDraftImages|:\/usr\/local\/bin\/formal-ai:ro/u);
   const workflow = YAML.parse(fs.readFileSync(new URL('../../../.github/workflows/work-item-qualification.yml', import.meta.url), 'utf8'));
   assert.deepEqual(workflow.jobs['runtime-preflight'].permissions, {contents: 'read'});
@@ -38,6 +40,10 @@ test('work-item qualification authenticates the runtime before any hosted write'
   assert.equal(workflow.jobs.qualification.if, "github.ref == 'refs/heads/main'");
   assert(workflow.jobs.qualification.needs.includes('admission'));
   assert(!JSON.stringify(workflow).includes('work-item-current-binary'));
+  for (const job of [workflow.jobs['runtime-preflight'], workflow.jobs.qualification]) {
+    assert(job.steps.some(step => step.run === 'npm ci --omit=dev --ignore-scripts --no-audit --no-fund'
+      && step['working-directory'] === 'scripts/work-item-qualification/runtime-dependencies'));
+  }
 });
 
 function publishedSlimFixture(size = 600_000_000) {
@@ -79,6 +85,7 @@ test('work-item runtime preflight checks the actual CLI and offline Hive checkou
   const {image, expected} = publishedSlimFixture();
   const imageId = 'sha256:' + policyHash, hive = '/checkout/.hive-mind', calls = [];
   let observedBinary = inputHash;
+  let bootOutput = 'Error: Invalid GitHub URL for solve command\n';
   const command = async (program, args, options) => {
     calls.push({program, args, options});
     let result;
@@ -87,8 +94,8 @@ test('work-item runtime preflight checks the actual CLI and offline Hive checkou
     else if (args[0] === 'image') result = JSON.stringify([{Id: imageId, RepoDigests: [image]}]);
     else if (args.includes('/bin/sh')) result = '/home/box/bin:/usr/bin\n' + observedBinary +
       '  /usr/local/bin/formal-ai\nformal-ai 0.359.8\ncodex-cli 0.147.0\n';
-    else result = '  --tool  The tool to use\n';
-    return {stdout: Buffer.from(result)};
+    else return {status: 1, cleanup_complete: true, stdout: Buffer.alloc(0), stderr: Buffer.from(bootOutput)};
+    return {stdout: Buffer.from(result), stderr: Buffer.alloc(0)};
   };
   const options = {command, hive, hiveSource: hash, tool: 'codex',
     publishedRuntime: {slim: {image, version: expected.version}, binarySha256: inputHash}};
@@ -97,8 +104,15 @@ test('work-item runtime preflight checks the actual CLI and offline Hive checkou
   assert.deepEqual(calls[1], {program: 'docker', args: ['pull', image], options: {timeout: 600_000}});
   const prefix = ['run', '--rm', '--user', 'box', ...runtimeIsolation];
   assert.deepEqual(calls[3].args.slice(0, prefix.length), prefix);
-  assert.deepEqual(calls[4].args, [...prefix, '--volume', hive + ':/opt/current-hive:ro',
-    '--entrypoint', '', imageId, 'node', '/opt/current-hive/src/solve.mjs', '--help']);
+  const mounts = hiveRuntimeMounts(hive);
+  assert.equal(mounts[0], hive + ':/opt/current-hive:ro');
+  assert.match(mounts[1], /\/runtime-dependencies:\/opt\/work-item-runtime:ro$/u);
+  assert.deepEqual(hiveSolveArgs, ['--import', '/opt/work-item-runtime/preload.mjs', '/opt/current-hive/src/solve.mjs']);
+  assert.deepEqual(calls[4].args, [...prefix, '--volume', mounts[0], '--volume', mounts[1],
+    '--entrypoint', '', imageId, 'node', ...hiveSolveArgs, 'not-an-issue-url', '--only-prepare-command', '--no-tool-update']);
+  assert.deepEqual(calls[4].options, {requireSuccess: false});
+  bootOutput = 'TypeError: fetch failed\n';
+  await assert.rejects(acquireWorkItemRuntime(options), /must reach its URL validator offline/u);
   observedBinary = policyHash;
   calls.length = 0;
   await assert.rejects(acquireWorkItemRuntime(options), /slim binary must match/u);

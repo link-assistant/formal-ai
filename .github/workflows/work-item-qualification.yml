@@ -47,6 +47,8 @@ jobs:
           persist-credentials: false
       - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
         working-directory: .hive-mind
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+        working-directory: scripts/work-item-qualification/runtime-dependencies
       - name: Fetch retained public release receipt
         env:
           GH_TOKEN: ${{ github.token }}
@@ -54,7 +56,8 @@ jobs:
       - name: Run the three clients and Hive CLI with the solver container restrictions
         run: |
           node --input-type=module <<'NODE'
-          import {execFileSync} from 'node:child_process';
+          import assert from 'node:assert/strict';
+          import {spawnSync} from 'node:child_process';
           import {readFileSync} from 'node:fs';
           import path from 'node:path';
           import {verifyPublishedSlimRuntime} from './scripts/lib/hive-delivery-release.mjs';
@@ -67,9 +70,12 @@ jobs:
           });
           const hive = path.resolve('.hive-mind');
           const hiveSource = '62fa3236801ea48e5652b2d4afc8584b6cc63e03';
-          const command = (program, args, {timeout = 30_000} = {}) => ({
-            stdout: execFileSync(program, args, {timeout, maxBuffer: 16 * 1024 ** 2})
-          });
+          const command = (program, args, {timeout = 30_000, requireSuccess = true} = {}) => {
+            const result = spawnSync(program, args, {timeout, maxBuffer: 16 * 1024 ** 2});
+            if (result.error) throw result.error;
+            if (requireSuccess) assert.equal(result.status, 0, program + ' failed: ' + result.stderr.toString());
+            return {...result, cleanup_complete: result.signal === null};
+          };
           for (const tool of ['agent', 'claude', 'codex']) {
             const runtime = await acquireWorkItemRuntime({command, hive, hiveSource, tool, publishedRuntime: {slim, binarySha256}});
             console.log(JSON.stringify({tool, image: runtime.image, version: runtime.actualVersion, clientVersion: runtime.clientVersion}));
@@ -150,6 +156,8 @@ jobs:
           persist-credentials: false
       - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
         working-directory: .hive-mind
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+        working-directory: scripts/work-item-qualification/runtime-dependencies
       - name: Check out workflow-owned artifact extraction
         uses: actions/checkout@v7
         with:
