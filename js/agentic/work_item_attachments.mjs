@@ -1,6 +1,7 @@
 // Caller-side attachment observations. Native twin: work_item_attachments.rs.
 import { shellCommandTool } from './capability_router.mjs';
 import { readText } from './host.mjs';
+import { agenticMessage } from './messages.mjs';
 import { plannedCall, toolCalls, jsonText } from './plan.mjs';
 import { qualifiedCommandAttempt } from './progress.mjs';
 import { incompleteReceipt, observedPayload } from './tool_result.mjs';
@@ -13,9 +14,9 @@ const schema = 'formal-ai-work-item-attachment/v1';
 const prefix = 'FORMAL_AI_ATTACHMENT_V1 ';
 const encoder = new TextEncoder();
 const hash = /^[0-9a-f]{64}$/u;
-const maxBytes = 2 * 1024 * 1024;
-const maxText = 4096;
-const maxAttachments = 4;
+const maximumBytes = 2 * 1024 * 1024;
+const maximumText = 4096;
+const maximumAttachments = 4;
 const reasons = new Set([
   'AttachmentRedirectRefused', 'AttachmentOriginUnsupported', 'AttachmentMediaUnsupported',
   'AttachmentByteLimit', 'AttachmentDownloadFailed', 'AttachmentIncompleteDownload',
@@ -32,7 +33,7 @@ function parseReceipt(raw, url, requestIdentity) {
   try { receipt = JSON.parse(output.slice(prefix.length)); } catch { return null; }
   if (receipt?.schema !== schema || receipt.url !== url || receipt.requestIdentity !== requestIdentity) return null;
   const { mediaType, byteLength, sourceIdentity, extraction } = receipt;
-  const metadata = Number.isSafeInteger(byteLength) && byteLength > 0 && byteLength <= maxBytes
+  const metadata = Number.isSafeInteger(byteLength) && byteLength > 0 && byteLength <= maximumBytes
     && typeof sourceIdentity === 'string' && hash.exec(sourceIdentity)?.[0] === sourceIdentity
     && (mediaType === 'image/png' || mediaType === 'image/svg+xml') ? { mediaType, byteLength, sourceIdentity } : null;
   if (receipt.status === 'unavailable' && reasons.has(receipt.reason) && extraction === undefined) {
@@ -40,7 +41,7 @@ function parseReceipt(raw, url, requestIdentity) {
     return { metadata, reason: receipt.reason };
   }
   if (receipt.status !== 'observed' || metadata === null || typeof extraction?.text !== 'string'
-    || !extraction.text.trim() || encoder.encode(extraction.text).length > maxText
+    || !extraction.text.trim() || encoder.encode(extraction.text).length > maximumText
     || /[\u0000-\u0008\u000b-\u001f]/u.test(extraction.text)) return null;
   const method = mediaType === 'image/png' ? 'ocr' : 'svg-text';
   if (extraction.method !== method || extraction.uncertain !== (method === 'ocr')) return null;
@@ -59,7 +60,7 @@ export function collectWorkItemAttachments(task, workItem, urls, progress, tools
   for (const [index, url] of urls.entries()) {
     const row = { kind: 'attachment', url, authority: 'evidence-only' };
     let reason;
-    if (index >= maxAttachments) reason = 'AttachmentBudgetExceeded';
+    if (index >= maximumAttachments) reason = 'AttachmentBudgetExceeded';
     else if (publicAttachment.exec(url)?.[0] !== url) reason = 'AttachmentOriginUnsupported';
     else if (shell === null || typeof program !== 'string' || !program) reason = 'AttachmentContentUnavailable';
     else {
@@ -88,7 +89,11 @@ export function collectWorkItemAttachments(task, workItem, urls, progress, tools
   return { observations, unresolved, step: calls.length ? toolCalls(calls.slice(0, 1)) : null };
 }
 
-const attachmentMention = /\b(?:(?:the|this|these|those|above|below)\s+(?:attached\b|attachments?\b|screenshots?\b)|attached\s+(?:images?|diagrams?|png|svg|screenshots?|files?)\b)|\b(?:document|describe|transcribe)\s+(?:(?:the|this|these)\s+(?:images?|diagrams?|png|svg)\b|(?:this|these|it|them)\b)/iu;
+const attachmentMention = new RegExp([
+  /\b(?:the|this|these|those|above|below)\s+(?:attached|attachments?|screenshots?)\b/u.source,
+  /\battached\s+(?:images?|diagrams?|png|svg|screenshots?|files?)\b/u.source,
+  /\b(?:document|describe|transcribe)\s+(?:(?:the|this|these)\s+(?:images?|diagrams?|png|svg)|(?:this|these|it|them))\b/u.source,
+].join('|'), 'iu');
 const attachmentMarkup = /^(?:(?:<img\b[^>]*>|!\[[^\]\n]*\]\([^\n]*?\))\s*)+$/iu;
 
 /** Mirrors `fn bind_requirements`. A general reference to attached material uses the cited set. */
@@ -114,7 +119,7 @@ export function attachmentTranscription(requirement, observations) {
   const block = sources.map(({ url, extraction }) => {
     const longest = [...extraction.text.matchAll(/`+/gu)].reduce((length, run) => Math.max(length, run[0].length), 2);
     const fence = '`'.repeat(longest + 1);
-    const label = extraction.uncertain ? 'OCR transcription (unverified)' : 'SVG text transcription';
+    const label = agenticMessage(extraction.uncertain ? 'attachment-ocr-label' : 'attachment-svg-label');
     return label + ' — ' + url + '\n\n' + fence + 'text\n' + extraction.text + '\n' + fence + '\n';
   }).join('\n');
   return { requirement, target: contract[1], block, sources: sources.map(row => row.sourceIdentity) };

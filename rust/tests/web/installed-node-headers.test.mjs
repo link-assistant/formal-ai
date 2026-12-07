@@ -160,3 +160,14 @@ test('desktop and VS Code approve the locked SQLite fallback install script',()=
   assert.equal(manifest.allowScripts['better-sqlite3'],true,directory);
  }
 });
+test('current Desktop and VS Code lockfiles drive their install-script reviews',()=>{
+ for(const directory of ['desktop','vscode']){
+  const manifest=JSON.parse(fs.readFileSync(path.join(root,directory,'package.json'),'utf8'));
+  const lock=JSON.parse(fs.readFileSync(path.join(root,directory,'package-lock.json'),'utf8'));
+  for(const [location,entry]of Object.entries(lock.packages)){
+   if(entry.hasInstallScript!==true)continue;
+   const name=entry.name??location.split('node_modules/').at(-1);
+   assert.equal(manifest.allowScripts[name],true,`${directory} needs an install-script review for ${name}`);
+  }
+ }
+});

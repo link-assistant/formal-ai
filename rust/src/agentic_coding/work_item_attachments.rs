@@ -14,9 +14,9 @@ const PROGRAM: &str =
     include_str!("../../embedded/data/agentic-coding/work-item-attachment-materializer.py");
 const SCHEMA: &str = "formal-ai-work-item-attachment/v1";
 const PREFIX: &str = "FORMAL_AI_ATTACHMENT_V1 ";
-const MAX_BYTES: u64 = 2 * 1024 * 1024;
-const MAX_TEXT: usize = 4096;
-const MAX_ATTACHMENTS: usize = 4;
+const MAXIMUM_BYTES: u64 = 2 * 1024 * 1024;
+const MAXIMUM_TEXT: usize = 4096;
+const MAXIMUM_ATTACHMENTS: usize = 4;
 const REASONS: &[&str] = &[
     "AttachmentRedirectRefused",
     "AttachmentOriginUnsupported",
@@ -54,7 +54,7 @@ fn parse_receipt(raw: &str, url: &str, request_identity: &str) -> Option<Receipt
     }
     let media = receipt["mediaType"].as_str();
     let metadata = receipt["byteLength"].as_u64().zip(receipt["sourceIdentity"].as_str())
-        .filter(|(bytes, identity)| (1..=MAX_BYTES).contains(bytes) && identity.len() == 64
+        .filter(|(bytes, identity)| (1..=MAXIMUM_BYTES).contains(bytes) && identity.len() == 64
             && identity.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
             && matches!(media, Some("image/png" | "image/svg+xml")))
         .map(|(bytes, identity)| json!({"mediaType":media,"byteLength":bytes,"sourceIdentity":identity}));
@@ -82,7 +82,7 @@ fn parse_receipt(raw: &str, url: &str, request_identity: &str) -> Option<Receipt
     let method = if ocr { "ocr" } else { "svg-text" };
     if receipt["status"] != "observed"
         || text.trim().is_empty()
-        || text.len() > MAX_TEXT
+        || text.len() > MAXIMUM_TEXT
         || text.bytes().any(|b| b < 32 && !matches!(b, b'\n' | b'\t'))
         || extraction["method"] != method
         || extraction["uncertain"].as_bool() != Some(ocr)
@@ -115,7 +115,7 @@ pub(super) fn collect_work_item_attachments(
     let shell = shell_command_tool(tools);
     for (index, url) in urls.iter().enumerate() {
         let mut reason = "AttachmentContentUnavailable".to_owned();
-        if index >= MAX_ATTACHMENTS {
+        if index >= MAXIMUM_ATTACHMENTS {
             reason = "AttachmentBudgetExceeded".to_owned();
         } else if !PUBLIC_URL.get_or_init(|| Regex::new(
             r"\Ahttps://(?:github\.com/user-attachments/assets/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|user-images\.githubusercontent\.com/[0-9]+/[A-Za-z0-9_.-]+)\z",
@@ -247,11 +247,12 @@ pub(super) fn attachment_transcription(
             .unwrap_or(0)
             .max(2);
         let fence = "`".repeat(longest + 1);
-        let label = if row["extraction"]["uncertain"] == true {
-            "OCR transcription (unverified)"
+        let label_key = if row["extraction"]["uncertain"] == true {
+            "attachment-ocr-label"
         } else {
-            "SVG text transcription"
+            "attachment-svg-label"
         };
+        let label = crate::seed::agentic_message(label_key, &[]);
         blocks.push(format!("{label} — {url}\n\n{fence}text\n{text}\n{fence}\n"));
         sources.push(row["sourceIdentity"].clone());
     }

@@ -828,3 +828,9 @@ agentic_messages
     text "Add a guard test that pins the behaviour \"{prompt}\" exposed, so the regression cannot recur."
   message repair_class_test_verification
     text "The new test must fail before the fix and pass after it, and the whole suite must stay green."
+
+  message attachment-ocr-label
+    text "OCR transcription (unverified)"
+
+  message attachment-svg-label
+    text "SVG text transcription"
