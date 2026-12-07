@@ -167,13 +167,16 @@ test('desktop and VS Code install-script reviews follow the locks and include SQ
   const packages=Object.entries(lock.packages).filter(([location])=>location.startsWith('node_modules/'));
   const name=location=>location.split('node_modules/').at(-1);
   const lockedNames=new Set(packages.map(([location])=>name(location)));
-  assert.equal(manifest.allowScripts['better-sqlite3'],true,directory);
   for(const [allow,decision] of Object.entries(manifest.allowScripts)){
    assert(lockedNames.has(allow),directory+' reviews a package absent from its lock: '+allow);
    assert.equal(decision,true,directory+' needs a name-only review for '+allow);
   }
   for(const [location,entry] of packages){
-   if(entry.hasInstallScript) assert.equal(manifest.allowScripts[name(location)],true,directory+' has an unreviewed install script at '+location);
+   const packageName=name(location);
+   // The extension lock omits hasInstallScript for better-sqlite3.
+   if(entry.hasInstallScript || packageName === 'better-sqlite3'){
+    assert.equal(manifest.allowScripts[packageName],true,directory+' has an unreviewed install script at '+location);
+   }
   }
  }
 });

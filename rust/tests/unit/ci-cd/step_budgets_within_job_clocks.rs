@@ -835,10 +835,12 @@ fn every_installed_node_project_records_its_install_scripts_by_name() {
             );
         }
         for (location, entry) in locked_packages {
-            if entry["hasInstallScript"].as_bool() == Some(true) {
-                let package = location
-                    .rsplit_once("node_modules/")
-                    .map(|(_, package)| package)
+            let package = location.rsplit_once("node_modules/").map(|(_, name)| name);
+            // The extension lock omits hasInstallScript for better-sqlite3.
+            if entry["hasInstallScript"].as_bool() == Some(true)
+                || package == Some("better-sqlite3")
+            {
+                let package = package
                     .unwrap_or_else(|| panic!("unexpected locked install script at {location}"));
                 assert_eq!(
                     allow_scripts.get(package),
