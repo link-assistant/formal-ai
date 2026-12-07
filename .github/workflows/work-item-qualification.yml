@@ -9,6 +9,11 @@ on:
       - 'scripts/verify-anonymous-image-manifest.mjs'
   workflow_dispatch:
     inputs:
+      mode:
+        description: Run the read-only runtime preflight on a pull-request branch
+        default: checks
+        type: choice
+        options: [checks]
       pull-request:
         description: Merged same-repository issue 1483 PR
         required: true
@@ -21,11 +26,14 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('work-item-runtime-pr-{0}', github.event.number) || 'work-item-1483-main-qualification' }}
+  group: ${{ github.ref == 'refs/heads/main' && 'work-item-1483-main-qualification' || format('work-item-runtime-{0}', github.ref) }}
   cancel-in-progress: false
 jobs:
   runtime-preflight:
-    if: github.event_name == 'pull_request'
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' &&
+      inputs.mode == 'checks' && inputs.real-github-e2e != true)
     name: Published slim work-item runtime without GitHub effects
     runs-on: ubuntu-24.04
     permissions:

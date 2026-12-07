@@ -2,6 +2,7 @@ import {ownedPushRequest} from '../../../scripts/work-item-qualification/push-po
 import {createCommandCapture} from '../../../scripts/work-item-qualification/command-capture.mjs';
 import {acquireWorkItemRuntime, hiveRuntimeMounts, hiveSolveArgs, runtimeIsolation} from '../../../scripts/work-item-qualification/published-runtime.mjs';
 import {verifyPublishedSlimRuntime} from '../../../scripts/lib/hive-delivery-release.mjs';
+import {checksDispatchContract} from '../../../scripts/lib/checks-dispatch-contract.mjs';
 // Focused hosted-effect contracts; actual hosted execution remains separate.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -33,9 +34,12 @@ test('work-item qualification authenticates the runtime before any hosted write'
   assert.match(runner, /solveArgv:\[\.\.\.hiveSolveArgs,\.\.\.argv\]/u);
   assert.match(runner, /\.\.\.hiveRuntimeMounts\(hive\)/u);
   assert.doesNotMatch(runner, /resolveDraftImages|:\/usr\/local\/bin\/formal-ai:ro/u);
-  const workflow = YAML.parse(fs.readFileSync(new URL('../../../.github/workflows/work-item-qualification.yml', import.meta.url), 'utf8'));
+  const workflowSource = fs.readFileSync(new URL('../../../.github/workflows/work-item-qualification.yml', import.meta.url), 'utf8');
+  assert(checksDispatchContract(workflowSource));
+  const workflow = YAML.parse(workflowSource);
   assert.deepEqual(workflow.jobs['runtime-preflight'].permissions, {contents: 'read'});
-  assert.equal(workflow.jobs['runtime-preflight'].if, "github.event_name == 'pull_request'");
+  assert.match(workflow.jobs['runtime-preflight'].if,
+    /^github\.event_name == 'pull_request' \|\| \(github\.event_name == 'workflow_dispatch' && github\.ref != 'refs\/heads\/main' && inputs\.mode == 'checks' && inputs\.real-github-e2e != true\)$/u);
   assert.match(workflow.jobs.admission.if, /github\.ref == 'refs\/heads\/main' && inputs\.real-github-e2e == true/u);
   assert.equal(workflow.jobs.qualification.if, "github.ref == 'refs/heads/main'");
   assert(workflow.jobs.qualification.needs.includes('admission'));
