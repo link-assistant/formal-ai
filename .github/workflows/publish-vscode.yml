@@ -266,7 +266,13 @@ jobs:
           path: _package
           persist-credentials: false
       - name: Install original package publication tools
-        run: npm ci --prefix _package/vscode --no-audit --no-fund
+        working-directory: _package
+        env:
+          INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG: ${{ needs.resolve.outputs.tag }}
+          INSTALL_NODE_DEPENDENCIES_MODE: ci
+          INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: "1"
+          INSTALL_NODE_DEPENDENCIES_VERBOSE: "${{ vars.FORMAL_AI_CI_VERBOSE == 'true' && '1' || '0' }}"
+        run: bash ../_protocol/scripts/install-node-dependencies.sh vscode
       - name: Use verified producer bytes for downstream publication
         env:
           AUTHORITATIVE_PACKAGE: ${{ steps.transfer.outputs.package-path }}

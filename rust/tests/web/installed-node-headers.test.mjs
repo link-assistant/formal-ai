@@ -24,7 +24,7 @@ function fixture(t){
  const npm=`#!${process.execPath}
 const fs=require('node:fs');const args=process.argv.slice(2);
 if(args.includes('--version')){console.log('11.9.0');process.exit(0);}
-fs.appendFileSync(process.env.CALL_LOG,JSON.stringify({args,nodedir:process.env.npm_package_config_node_gyp_nodedir,legacy:process.env.npm_config_nodedir,uppercase:process.env.NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR})+'\\n');
+fs.appendFileSync(process.env.CALL_LOG,JSON.stringify({args,cwd:process.cwd(),nodedir:process.env.npm_package_config_node_gyp_nodedir,legacy:process.env.npm_config_nodedir,uppercase:process.env.NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR})+'\\n');
 if(args.includes('config')){console.log(process.env.FAKE_CONFIG||'{}');process.exit(0);}
 process.stderr.write(process.env.FAKE_DIAGNOSTIC||'');console.log('added 1 package');process.exit(Number(process.env.FAKE_STATUS||0));
 `;
@@ -89,6 +89,31 @@ test('both VS Code builds reuse headers and keep their npm diagnostics',async t=
  });
  assert.equal(failed.status,17);
  assert.match(failed.stderr.toString(),/npm error genuine failure/u);
+});
+test('authoritative VS Code publication reuses headers while installing the attested source lock',async t=>{
+ const workflow=YAML.parse(fs.readFileSync(path.join(root,'.github/workflows/publish-vscode.yml'),'utf8'));
+ const steps=workflow.jobs['authoritative-publication'].steps;
+ const step=steps.find(step=>step.name==='Install original package publication tools');
+ const f=fixture(t),protocol=path.join(f.home,'_protocol/scripts');
+ fs.mkdirSync(protocol,{recursive:true});
+ fs.copyFileSync(path.join(root,'scripts/install-node-dependencies.sh'),path.join(protocol,'install-node-dependencies.sh'));
+ fs.mkdirSync(path.join(f.home,'_package/vscode'),{recursive:true});
+ const result=await boundedCommand('/bin/bash',['-e','-o','pipefail','-c',step.run],{
+  cwd:path.join(f.home,step['working-directory']??'.'),timeout:5000,maxBuffer:262144,
+  env:{...process.env,...step.env,PATH:f.bin+path.delimiter+process.env.PATH,CALL_LOG:f.log,
+   FAKE_NODE_EXEC:path.join(f.bin,'node'),INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG:step.env?.INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG?'v0.359.5':'',
+   FAKE_DIAGNOSTIC:'npm error publication tool install failed\n',FAKE_STATUS:'17'},
+ });
+ assert.equal(result.status,17);
+ assert.match(result.stderr.toString(),/npm error publication tool install failed/u);
+ const calls=fs.readFileSync(f.log,'utf8').trim().split('\n').map(JSON.parse);
+ const install=calls.find(call=>call.args.includes('ci'));
+ assert.equal(install.nodedir,f.prefix);
+ assert.deepEqual(install.args,['ci','--prefix','vscode','--no-audit','--no-fund']);
+ assert.equal(install.cwd,path.join(f.home,'_package'));
+ assert.equal(steps.find(value=>value.with?.path==='_protocol').with.ref,'${{ github.workflow_sha }}');
+ assert.equal(steps.find(value=>value.with?.path==='_package').with.ref,'${{ steps.transfer.outputs.source-commit }}');
+ assert.equal(step.env.INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG,'${{ needs.resolve.outputs.tag }}');
 });
 test('explicit host install reuses only matching installed headers through preferred scoped option',async t=>{
  const f=fixture(t),{result,install}=await run(f,{INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS:'1',INSTALL_NODE_DEPENDENCIES_MODE:'ci'});

@@ -47,6 +47,8 @@ The checkout excludes raw operational evidence from Git.
   VS Code packaging use the same header selection, including release tags.
   The standalone workflow captures the installer before switching to a tag.
   Its published-tag install keeps the original npm diagnostics and exit code.
+  The separate publication job uses the installer from its trusted workflow
+  checkout with the attested source lock and the same npm failure contract.
   An opt-in trace reports header selection if another download path fails.
   The upstream transport failure remains unconfirmed.
 - **Intel macOS.** Lines 1068–1104 show repeated timeouts looking up the stable
@@ -139,7 +141,7 @@ Run the test files listed below one at a time with `node --test
 | File | Replayed condition |
 |---|---|
 | `recorded-session-checkout.test.mjs` | A preinstalled pipx cannot write its global home. The pinned install must use the matrix client's own directory. |
-| `installed-node-headers.test.mjs` | Host headers match the installed Node runtime. Current and tagged VS Code installs use them and retain the expected diagnostics. Explicit target headers and separate Electron ABI work stay supported. |
+| `installed-node-headers.test.mjs` | Host headers match the installed Node runtime. Current and tagged VS Code installs and the attested publisher use them and retain the expected diagnostics. Explicit target headers and separate Electron ABI work stay supported. |
 | `native-release-artifact.test.mjs` | GitHub API calls time out during import. The consumer must accept the exact authorized release and reject substituted pins. |
 | `native-release-source-transport.test.mjs` | The trusted job output reaches all offline consumers, and the Windows ARM cache saves only after prefetch succeeds. |
 | `fast-pull-request-production-profile.test.mjs` | The reviewed production source job still matches its whole-step fingerprint and the PR production guards remain in effect. |
