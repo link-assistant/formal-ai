@@ -76,17 +76,8 @@ impl FormalAiEngine {
         memory_events: &[crate::memory::MemoryEvent],
     ) -> SymbolicAnswer {
         let solver = crate::solver::UniversalSolver::default();
-        Self::answer_with_solver(&solver, prompt, memory_events)
-    }
-
-    /// Let internal replays select a solver while retaining native response capture.
-    pub(crate) fn answer_with_solver(
-        solver: &crate::solver::UniversalSolver,
-        prompt: &str,
-        memory_events: &[crate::memory::MemoryEvent],
-    ) -> SymbolicAnswer {
         let answer = crate::dreaming_application::solve_with_standing_requirements(
-            solver,
+            &solver,
             prompt,
             &[],
             memory_events,
