@@ -117,7 +117,14 @@ failure and proposes a local loader. [Image size](https://github.com/link-assist
   that distinction. A fresh backend trace is still required for this incident.
 - [Job Headroom](https://github.com/link-assistant/formal-ai/actions/runs/46458657095)
   line 781 points to previously unbalanced full native shards. Main has since
-  split the held-out TypeScript case using measured durations. Line 815 reports
+  split the held-out TypeScript case using measured durations. The first main
+  pipeline after the split passed both cases on separate shards. The cold shard
+  ran for 628 seconds and the reuse shard ran for 739 seconds out of 1,080.
+  The longest of all eight shards used 68.4% of its budget, below the 70%
+  warning threshold for this sample. The recurring tail still needs more runs.
+  [Cold shard](https://github.com/link-assistant/formal-ai/actions/runs/47735922491/job/146363251439) ·
+  [Reuse shard](https://github.com/link-assistant/formal-ai/actions/runs/47735922491/job/146363251463)
+- Line 815 of the same headroom audit reports
   the real direct-push gap for a generated release commit. GitHub intentionally
   omits new push runs for a repository-token write. Producer receipts preserve
   the tested commit, while the direct-run audit still exposes the gap. The stale
