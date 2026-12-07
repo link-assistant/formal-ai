@@ -1,0 +1,149 @@
+# CI/CD regression audit for #1702
+
+The audit starts at `5993e37eb4557dde0f515d54ee3070b81f0474be`. The issue listed
+40 main runs with 28 successes, seven failures and five skips. It had no linked
+sub-issues, blocking issues or comments at collection time. The requested scope
+also includes shared defects in ten templates and all 17 applicable Hive Mind
+practices. [Issue #1702](https://github.com/link-assistant/formal-ai/issues/1702) ·
+[PR #1703](https://github.com/link-assistant/formal-ai/pull/1703)
+
+The local evidence directory is `dev/log/issues/1702/pulls/1703`. Its `github/`
+directory contains issue, PR, review and run metadata. `runs/` contains raw
+logs, diagnostic indices with line numbers, the original CI/CD Pipeline attempt
+ZIP and selected replay artifacts. `templates/` contains pinned full trees,
+archives, per-file comparisons, upstream research and reports. `local/`
+contains verification logs, and `formal-ai/` contains captured tool attempts.
+The checkout excludes raw operational evidence from Git.
+
+## Timeline and requirements
+
+| UTC | Event and requirement | Cause, implementation and verification |
+|---|---|---|
+| Nov 4, 03:42–03:53 | Work-item qualification failed in its container bootstrap. [Run 41768761745](https://github.com/link-assistant/formal-ai/actions/runs/41768761745) | Lines 617–631 and the attempt's `observations.json` show the initial Docker pull reached its deadline while downloading layers. Main now checks out a pinned Hive revision and extracts the authenticated current Formal AI binary. This removes the image pull from the normal hosted path. Successful live qualification under the new path remains unobserved. That job is restricted to main and requires the explicit `real-github-e2e` write grant. [Prior fix](https://github.com/link-assistant/formal-ai/pull/1691) |
+| Nov 30, 15:36–16:36 | The external benchmark fell below its MBPP floor. [Run 46452184026](https://github.com/link-assistant/formal-ai/actions/runs/46452184026) | Lines 3087–3090 show a model task with no executable Python and 19/20. Main now isolates suite caches and retains default-off MBPP evidence. The earlier fix recovered 20/20 using the affected executable. A current scheduled main run remains the integration check. [Prior fix and replay](https://github.com/link-assistant/formal-ai/pull/1691) |
+| Nov 30, 16:09–16:15 | The headroom audit rejected missing required statuses. [Run 46458657095](https://github.com/link-assistant/formal-ai/actions/runs/46458657095) | Lines 941–949 identify the missing JavaScript stage, Rust stage and `Pipeline Status`. The active main ruleset protects deletion and non-fast-forward pushes. A repository administrator must install the status contexts. The existing main audit prints the exact command, and its JavaScript fixture covers that failure before merge. [Main ruleset](https://github.com/link-assistant/formal-ai/rules/21300712) |
+| Dec 6, 12:15–14:40 | A native ladder leaf exhausted its deadline. [Run 47648179790](https://github.com/link-assistant/formal-ai/actions/runs/47648179790) | The retained verifier artifact shows the edit, `cargo check` and test build succeeded. It stops at the first adoption case. The captured prompts called the live-enabled solver and could attempt search each time. The ledger now routes those prompts through the production solver in offline mode. The JavaScript twin verifies both replay paths. The original Rust tests still compare ledger bytes and count all routes. Main already shares the routing pass within the harness and keeps phase timing when `FORMAL_AI_CI_VERBOSE=true`. Hosted native timing remains open. [Phase capture change](https://github.com/link-assistant/formal-ai/commit/16efc4d93) |
+| Dec 7, 02:29–02:48 | Aider failed before the client ran. [Run 47735922385](https://github.com/link-assistant/formal-ai/actions/runs/47735922385) | Lines 445–451 show pipx reusing a runner-wide directory that the job could not write. The installer uses the pinned Aider package with job-owned pipx home, shared libraries and executables. The JavaScript replay supplies an existing pipx executable and a denied global directory. An independent pipx 1.8.0 probe reproduced the failure and passed with isolated storage. |
+| Dec 7, 02:29–04:33 | Two CI assertions rejected valid VS Code dependency changes. [Run 47735922491](https://github.com/link-assistant/formal-ai/actions/runs/47735922491) | Lines 3908–3909 and 8085–8086 show stale `keytar` and VSCE diagnostic expectations after the dependency removed both. The assertions now check committed lifecycle reviews against both active locks and retain the current packaging diagnostics. The JavaScript twin checks the same locks and requires the reviewed native SQLite dependency. [Dependency change](https://github.com/link-assistant/formal-ai/commit/575f2f076) |
+| Dec 7, 04:33–05:08 | Three independent Desktop producer failures prevented package delivery. [Run 47750109783](https://github.com/link-assistant/formal-ai/actions/runs/47750109783) | The component analysis below records each failure, the selected repair, and its checks. |
+| Dec 7, 06:26–06:28 | Issue #1702 captured the run list and PR #1703 was opened. | The baseline investigation, replay inventory and scope start at that snapshot. The audit uses the current default branch and reviews the PR's actual diff and exact-head checks. |
+
+### Desktop release
+
+- **Windows native x64 and Arm64.** Lines 3507–3520 and 5880–5893 show
+  `unused_mut` promoted to an error. The directory builder only needs mutation
+  on Unix to set mode `0700`. The source regression checks both the immutable
+  default binding and the Unix specialization. **Windows ARM cache:** line
+  17362 shows a save attempt after its producer never ran. The action now
+  requires successful prefetch and still preserves work after a later failure.
+- **Linux native npm x64 and Arm64.** Lines 10399–10427 and 13946–13974 show
+  SQLite missing a prebuilt binary, `node-gyp` reporting HTTP 200 for a header
+  download, and the callback failing to complete. Using the matching installed
+  Node headers removes that download when compiling on Linux and macOS.
+  The shared installer validates version and completeness, respects explicit
+  caller targets and keeps Electron ABI handling. This also covers both
+  current-source VS Code packaging paths. Earlier published tags retain their
+  compatible installer behavior. An opt-in trace reports header selection if
+  another download path fails. An upstream transport defect was not established.
+- **Intel macOS.** Lines 1068–1104 show repeated timeouts looking up the stable
+  release after the shared source producer had already authorized it. Desktop,
+  bare native, CLI and VS Code consumers now get the producer's authorization
+  directly through its job output. They verify the exact tag and default-branch
+  ancestry inside the same-run byte-checked history. The real Git fixture
+  forces GitHub calls to time out and rejects substituted pins. Pull request
+  validation remains read-only. Final publication still reauthenticates live.
+- **Downstream evidence.** Missing-artifact diagnostics followed genuine
+  producer failures. The final manifest still reports missing targets and
+  preserves already completed checksums. The public download verifier skips
+  when the Desktop producer fails. Its earlier zero-download false green is
+  covered by the existing active-producer verification tests. The three
+  scheduled Hive skips and the self-authored PR skip matched their prerequisites.
+  [Public download verifier](https://github.com/link-assistant/formal-ai/actions/runs/47754117640)
+
+### Other warning signals
+
+- [Benchmark Corpus Gate](https://github.com/link-assistant/formal-ai/actions/runs/47735922348)
+  line 1131 records 62 failed sccache writes out of 63. Write counters cannot
+  establish cache misses or distinguish rate limiting from another writer.
+  The existing default-off `FORMAL_AI_CI_VERBOSE=true` backend trace captures
+  that distinction. A fresh backend trace is still required for this incident.
+- [Job Headroom](https://github.com/link-assistant/formal-ai/actions/runs/46458657095)
+  line 781 points to previously unbalanced full native shards. Main has since
+  split the held-out TypeScript case using measured durations. Line 815 reports
+  the real direct-push gap for a generated release commit. GitHub intentionally
+  omits new push runs for a repository-token write. Producer receipts preserve
+  the tested commit, while the direct-run audit still exposes the gap. The stale
+  PR notices at lines 825–845 are valid age reports. [Prior shard repair](https://github.com/link-assistant/formal-ai/pull/1699) ·
+  [GitHub token trigger behavior](https://docs.github.com/en/actions/writing-workflows/choosing-when-workflows-run/triggering-a-workflow)
+- [External Benchmarks](https://github.com/link-assistant/formal-ai/actions/runs/46452184026)
+  lines 7414–7420 list stalled suites. These are quality ratchets, and the main
+  checker uses the current grader with invalidated scores excluded.
+  The corrected object-counting scorer is already on main.
+  [Scorer correction](https://github.com/link-assistant/formal-ai/commit/4192e4552)
+
+## Full template comparison
+
+The comparison enumerated every path in both trees, streamed each pinned
+archive, recomputed Git blob hashes and examined workflows, actions, CI
+scripts, build and package manifests, automation configuration, hooks and
+release files. It compared 855 template CI candidates with 1,413 Formal AI
+candidates. The local table `templates/files.tsv` records path and
+content matches independently. Language-specific commands were evaluated
+against the corresponding Formal AI boundary.
+
+| Template | All files | CI candidates | Reusable control and outcome |
+|---|---:|---:|---|
+| [JavaScript](https://github.com/link-foundation/js-ai-driven-development-pipeline-template/tree/45c1edecd368202ba12969b4592c06ff56133ad4) | 571 | 142 | Frozen installation, lifecycle review and pinned workflow lint. [Shared pipx report #351](https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/351) |
+| [Rust](https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/tree/7888b64da9b97206da6a932677133bb3efc918f1) | 384 | 110 | Strict lint, target-specific compilation and publishing receipts. [Shared pipx report #311](https://github.com/link-foundation/rust-ai-driven-development-pipeline-template/issues/311) |
+| [Python](https://github.com/link-foundation/python-ai-driven-development-pipeline-template/tree/e387d20da71be0d11b4d6865a62541e521daa1f8) | 352 | 119 | Pinned tooling and separate audit persona. [Shared pipx report #197](https://github.com/link-foundation/python-ai-driven-development-pipeline-template/issues/197) |
+| [PHP](https://github.com/link-foundation/php-ai-driven-development-pipeline-template/tree/92d88ffdf474aee86f13783b8df8cdd5d9f65daa) | 615 | 95 | Lock-driven static checks and workflow audit. [Shared pipx report #66](https://github.com/link-foundation/php-ai-driven-development-pipeline-template/issues/66) |
+| [C#](https://github.com/link-foundation/csharp-ai-driven-development-pipeline-template/tree/615935cb21186fe9c4a418e086f0034474ebbe6a) | 373 | 129 | Multi-platform test matrix and checksummed package outputs. |
+| [C++](https://github.com/link-foundation/cpp-ai-driven-development-pipeline-template/tree/ea8492c7c03496e1aee173b22a756ec48ed0a57a) | 554 | 163 | Native toolchain preflight and independent package legs. |
+| [Java](https://github.com/link-foundation/java-ai-driven-development-pipeline-template/tree/ee25497cdc38c06c03352fced8822c5f7f44416c) | 212 | 33 | Locked tooling and separately verified publishing. |
+| [Go](https://github.com/link-foundation/go-ai-driven-development-pipeline-template/tree/5ff2ceba14a3e8ef0b7a1f8b0d05e6b48e845e5b) | 40 | 32 | Fast platform-independent checks before release. |
+| [Kotlin](https://github.com/link-foundation/kotlin-ai-driven-development-pipeline-template/tree/71ceb3d5a1f3ea3554e0f63b4f11e7f5fabe2b42) | 48 | 20 | Pinned wrapper and test/release separation. |
+| [Swift](https://github.com/link-foundation/swift-ai-driven-development-pipeline-template/tree/0d91d2c3debe528bf92222411806931f44559f40) | 35 | 12 | Hosted native validation and package artifact checks. |
+
+## Hive Mind practices and implementation choices
+
+| Practices | Formal AI application |
+|---|---|
+| 1–2. Scope by changed files and cap file size | Retain path-scoped checks and exact source-test projection. Keep Desktop YAML below the 1,400-line warning threshold by emitting a single authorization output and reusing the source script's package metadata check. |
+| 3–5. Format, lint and fail early | Check Rust formatting on changed files. Put lock, workflow and platform regressions in existing fast JavaScript suites. Keep native warning-as-error and job clocks. |
+| 6–7. Version with a changeset and test the actual merge | Add a patch fragment and keep staged versioning. Desktop preserves the selected source and tree, and the pipeline tests the PR merge. |
+| 8–10. Run hooks, automate release and control concurrency | Preserve checked-in hooks and emulate their inexpensive checks locally. Use the existing staged release and per-workflow concurrency. Scheduled main jobs remain distinct from PR checks. |
+| 11–12. Protect secrets and validate docs | Preserve minimum workflow permissions and existing secret scans. The optional logs report endpoints, time and header selection without credentials. Raw evidence stays in the ignored local archive. |
+| 13–14. Use native runners and lint workflows | Keep all native architecture legs, actionlint, ShellCheck and zizmor. The Windows change preserves strict compilation. |
+| 15–16. Audit dependency trees and prove publishability early | Base lifecycle checks on locked packages. Reuse scoped node-gyp configuration and the existing same-run trust chain. The producer authorizes before compiling, and the final publisher reconfirms live. |
+| 17. Distinguish pipeline defects from external or baseline changes | Replay concrete failures locally, retain genuine main warnings and verify checks for the exact PR head. Administrator action and main-only runs are reported explicitly. |
+
+The installer keeps the runner's pipx executable and assigns writable storage
+to each client. The Node path reuses the existing scoped `node-gyp` option.
+The release transport uses Git bundle refs and an independent workflow output
+to let consumers verify the producer's authorization offline. The scheduled
+ladder replay uses the same solver with offline mode enabled.
+[Hive Mind guide](https://github.com/link-assistant/hive-mind/blob/main/docs/CI-CD-BEST-PRACTICES.md) ·
+[pipx configuration](https://pipx.pypa.io/stable/docs/) ·
+[node-gyp configuration](https://github.com/nodejs/node-gyp#configuration) ·
+[Git bundle documentation](https://git-scm.com/docs/git-bundle)
+
+## Local reproduction
+
+Run the test files listed below one at a time with `node --test
+--test-concurrency=1 <file>`. All paths are under `rust/tests/web/`.
+
+| File | Replayed condition |
+|---|---|
+| `recorded-session-checkout.test.mjs` | A preinstalled pipx cannot write its global home. The pinned install must use the matrix client's own directory. |
+| `installed-node-headers.test.mjs` | Host headers match the installed Node runtime. Explicit target headers and separate Electron ABI work stay supported. |
+| `native-release-artifact.test.mjs` | GitHub API calls time out during import. The consumer must accept the exact authorized release and reject substituted pins. |
+| `native-release-source-transport.test.mjs` | The trusted job output reaches all offline consumers, and the Windows ARM cache saves only after prefetch succeeds. |
+| `native-release-trust.test.mjs` and `native-release-trust-shallow.test.mjs` | Publication still makes live metadata requests, verifies tag ancestry and handles shallow history. |
+| `ladder-registered-tests.test.mjs` | Both ledger replay paths use offline mode with the existing solver. The native assertions still check the recorded bytes and counts. |
+| `security-codeql-results.test.mjs` | The Windows binding requires no mutation and Unix still applies the private directory mode. |
+
+The archive retains failing baseline runs for the pipx, release transport,
+workflow authorization and offline ladder checks. It also retains the Formal AI
+agent session that used its `read` tool on the installer, along with earlier
+startup failures. The fixes were edited manually. The session earned no
+autonomous authorship credit.
