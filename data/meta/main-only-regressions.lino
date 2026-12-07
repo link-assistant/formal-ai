@@ -696,3 +696,10 @@ main-run 47750109783
       workflow .github/workflows/desktop-release.yml
       check rust/tests/web/native-release-source-transport.test.mjs
       marker "every desktop source consumer uses the same producer authorization"
+main-run 47819096492
+  javascript-twin
+    regression planner-attachment-route-budget
+      introduced-by "PR #1704 added an independent settled planner route for read-only attachment intake"
+      failed "The main capability-routing gate measured 51 route arms while the ledger recorded 50"
+      check rust/tests/web/main-only-planner-twins.test.mjs
+      marker "the request and settled planner routes match the recorded capability budget"
