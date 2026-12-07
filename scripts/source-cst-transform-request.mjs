@@ -16,7 +16,7 @@ function observedOwner(root,owner){
  if(fs.realpathSync(physical)!==physical)throw Error('SourceOwnerSymlinkRefused');
  const metadata=fs.lstatSync(physical);
  if(!metadata.isFile()||metadata.nlink!==1||metadata.size>1024*1024)throw Error('SourceOwnerBoundsRefused');
- const tracked=execFileSync('git',['ls-files','--error-unmatch','--',owner],{cwd:root,encoding:'utf8',maxBuffer:16384}).trim();
+ const tracked=execFileSync('git',['ls-files','--',owner],{cwd:root,encoding:'utf8',maxBuffer:16384}).trim();
  if(tracked!==owner)throw Error('SourceOwnerNotTracked');
  const installedRoot=fs.realpathSync(new URL('../',import.meta.url));
  if(root===installedRoot&&/^(?:ts\/|rust\/src\/generated\/)/u.test(owner))throw Error('GeneratedOwnerRequiresCanonicalGenerator');

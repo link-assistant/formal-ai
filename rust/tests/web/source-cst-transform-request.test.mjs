@@ -53,7 +53,10 @@ test('stale physical source, generated ownership, capture and untracked owners r
  if(kind==='stale')fs.appendFileSync(path.join(item.root,'example.mjs'),'// drift');
  if(kind==='untracked')execFileSync('git',['rm','--cached','-q','example.mjs'],{cwd:item.root});
  const before=fs.readFileSync(path.join(item.root,'example.mjs'),'utf8');
- await assert.rejects(executeSourceCstTransform({...item,request}));assert.equal(fs.readFileSync(path.join(item.root,'example.mjs'),'utf8'),before);
+ const mutation=executeSourceCstTransform({...item,request});
+ if(kind==='untracked')await assert.rejects(mutation,{message:'SourceOwnerNotTracked'});
+ else await assert.rejects(mutation);
+ assert.equal(fs.readFileSync(path.join(item.root,'example.mjs'),'utf8'),before);
  }finally{fs.rmSync(item.root,{recursive:true,force:true});}
  }
 });
