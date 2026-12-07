@@ -195,6 +195,7 @@ Run the test files listed below one at a time with `node --test
 | `work-item-hosted-effects.test.mjs` | Admission rejects oversized images and mismatched producers or executable bytes. Runtime acquisition checks the committed Hive checkout, Docker restrictions and real-client invocation before any repository write. The repository's checks dispatcher can start the read-only preflight on an automated pull request. |
 | `issue-1180-repository-qa.test.mjs` | The same six repository Q&A behaviors run after static module loading. If the loader fails again, add `NODE_DEBUG=esm` to the focused Node invocation to capture module instantiation. |
 | `security-codeql-results.test.mjs` | The Windows binding requires no mutation and Unix still applies the private directory mode. |
+| `release-preflight-checkout.test.mjs` | Docker Hub rejects the credential at its token endpoint. The PR reports the failure and the release gate exits with steps to restore access. Neither path logs the token or the response body. |
 
 The archive retains failing baseline runs for the pipx, release transport,
 workflow authorization and offline ladder checks. It also retains the Formal AI
@@ -215,6 +216,15 @@ adapter checkout and extraction for all 100 remaining consumers.
 Documentation policy found five missing exclusions on the new PR trigger.
 The policy generator added them, and all 37 policy tests passed with the
 corrected trigger. [Documentation policy failure](https://github.com/link-assistant/formal-ai/actions/runs/47792650276)
+
+Docker Hub opened an upload session in one PR run and returned HTTP 401
+at the token endpoint in the next. Both the probe and the publisher use
+the same configured username, image and token. A maintainer can verify that
+the configured username matches the token owner and replace expired or
+revoked credentials with an active token that can push to the target.
+[Accepted probe](https://github.com/link-assistant/formal-ai/actions/runs/47792650423) ·
+[Rejected probe](https://github.com/link-assistant/formal-ai/actions/runs/47803919352/job/146576779434) ·
+[Registry authentication](https://docs.docker.com/reference/api/registry/auth/)
 
 The Cargo audit found RUSTSEC-2026-0649 and RUSTSEC-2026-0650 in all three
 tracked Cargo locks. They resolved serde_json to 1.0.151 or 1.0.154. Version

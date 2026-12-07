@@ -117,3 +117,57 @@ test('a stalled crates.io publish probe is retried and all credential verdicts a
     'GET /docker-token', 'POST /v2/test/docker/blobs/uploads/',
   ]);
 });
+
+test('Docker Hub auth rejection tells maintainers how to restore publishing', { timeout: 8_000 }, async (t) => {
+  const server = createServer((request, response) => {
+    const route = request.url.split('?')[0];
+    const replies = {
+      '/crates/new': [400, '{"errors":[{"detail":"invalid tarball length"}]}'],
+      '/ghcr-token': [200, '{"token":"fixture-bearer"}'],
+      '/v2/test/ghcr/blobs/uploads/': [202],
+      '/docker-token': [401, 'private-response-fixture'],
+    };
+    const [status, body] = replies[route] ?? [404];
+    response.writeHead(status).end(body);
+  });
+  server.listen(0, '127.0.0.1');
+  t.after(() => new Promise((resolve) => {
+    server.close(resolve);
+    server.closeAllConnections();
+  }));
+  await once(server, 'listening');
+  const endpoint = `http://127.0.0.1:${server.address().port}`;
+  const run = (mode) => promisify(execFile)('bash', ['scripts/preflight-credentials.sh', '--mode', mode], {
+    cwd: root,
+    timeout: 3_000,
+    env: {
+      PATH: process.env.PATH,
+      CARGO_REGISTRY_TOKEN: 'fixture-crate-token',
+      GHCR_IMAGE: 'ghcr.io/test/ghcr',
+      GITHUB_TOKEN: 'fixture-github-token',
+      DOCKERHUB_IMAGE: 'test/docker',
+      DOCKERHUB_USERNAME: 'fixture-user',
+      DOCKERHUB_TOKEN: 'fixture-docker-token',
+      CRATES_IO_API: endpoint,
+      GHCR_REGISTRY: endpoint,
+      GHCR_TOKEN_ENDPOINT: `${endpoint}/ghcr-token`,
+      DOCKERHUB_TOKEN_ENDPOINT: `${endpoint}/docker-token`,
+    },
+  });
+  const remediation = /HTTP 401\)\. Verify DOCKERHUB_USERNAME .* DOCKERHUB_TOKEN and replace expired or revoked tokens with one that can push\./;
+  const checkSummary = (stdout) => {
+    assert.match(stdout, /2 verified, 1 failed, 0 unknown/);
+    assert.match(stdout, remediation);
+    assert.doesNotMatch(stdout, /fixture-docker-token|private-response-fixture/);
+  };
+
+  const report = await run('report');
+  assert.match(report.stdout, /::warning::would block a release: Docker Hub push/);
+  checkSummary(report.stdout);
+  await assert.rejects(run('release'), (error) => {
+    assert.equal(error.code, 1);
+    assert.match(error.stdout, /::error::BLOCKED: Docker Hub push/);
+    checkSummary(error.stdout);
+    return true;
+  });
+});

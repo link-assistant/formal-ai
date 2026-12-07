@@ -213,8 +213,9 @@ check_crates_io() {
 
 # Open and immediately cancel a blob upload session: the smallest request a
 # registry answers differently for "may push" and "may pull".
-probe_registry_push() { # probe_registry_push <check> <registry> <token-endpoint> <service> <repository> <user> <password>
+probe_registry_push() { # <check> <registry> <token-endpoint> <service> <repository> <user> <password> [token-remediation]
   local check="$1" registry="$2" token_endpoint="$3" service="$4" repository="$5" user="$6" password="$7"
+  local token_remediation="${8:-}"
   local body headers status basic bearer location
   body="$(mktemp)"
   headers="$(mktemp)"
@@ -227,7 +228,7 @@ probe_registry_push() { # probe_registry_push <check> <registry> <token-endpoint
   trace "${check}: token endpoint -> HTTP ${status}"
   if [ "$status" != "200" ]; then
     if [ "$status" = "401" ] || [ "$status" = "403" ]; then
-      record failed "$check" "${service} rejected the credential at its token endpoint (HTTP ${status})"
+      record failed "$check" "${service} rejected the credential at its token endpoint (HTTP ${status})${token_remediation:+. ${token_remediation}}"
     else
       record unknown "$check" "${service} answered HTTP ${status} at its token endpoint"
     fi
@@ -310,7 +311,8 @@ check_dockerhub() {
     return
   fi
   probe_registry_push "$check" "$DOCKERHUB_REGISTRY" "$DOCKERHUB_TOKEN_ENDPOINT" "registry.docker.io" \
-    "${image%%:*}" "$DOCKERHUB_USERNAME" "$DOCKERHUB_TOKEN"
+    "${image%%:*}" "$DOCKERHUB_USERNAME" "$DOCKERHUB_TOKEN" \
+    'Verify DOCKERHUB_USERNAME matches the account or organization that issued DOCKERHUB_TOKEN and replace expired or revoked tokens with one that can push.'
 }
 
 check_crates_io
