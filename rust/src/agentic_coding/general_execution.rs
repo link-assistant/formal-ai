@@ -38,6 +38,33 @@ pub(super) fn plan_general_change_step(
     general_change_step(messages, tool_names, plan, false, result)
 }
 
+/// A retrieved issue can require attachment evidence on a read-only client.
+pub(super) fn plan_attachment_work_item_continuation(
+    messages: &[ChatMessage],
+    tool_names: &[&str],
+    plan: &GeneralChangePlan,
+    result: &mut Option<FinalResult>,
+) -> Option<AgenticPlan> {
+    if plan.mode != GeneralPlanMode::RepositoryWorkItem {
+        return None;
+    }
+    let progress = Progress::scan(messages);
+    let objective = repository_work_item_objective(plan, &progress)?;
+    let urls = work_item_leads(&objective, &plan.target).attachments;
+    if urls.is_empty() {
+        return None;
+    }
+    plan_attached_work_item(
+        &objective,
+        messages,
+        tool_names,
+        &plan.target,
+        &progress,
+        &urls,
+        result,
+    )
+}
+
 /// A work-item session's terminal is a localized report, never JSON (issue #1560).
 fn general_change_step(
     messages: &[ChatMessage],

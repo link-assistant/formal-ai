@@ -177,6 +177,16 @@ export function planGeneralChangeStep(messages, toolNames, plan) {
   return generalChangeStep(messages, toolNames, plan, false);
 }
 
+/** A retrieved issue can require attachment evidence on a read-only client. */
+export function planAttachmentWorkItemContinuation(messages, toolNames, plan) {
+  if (plan.mode !== GeneralPlanMode.RepositoryWorkItem) return null;
+  const progress = Progress.scan(messages);
+  const objective = repositoryWorkItemObjective(plan, progress);
+  if (objective === null) return null;
+  const urls = workItemLeads(objective, plan.target).attachments;
+  return urls.length ? planAttachedWorkItem(objective, messages, toolNames, plan.target, progress, urls) : null;
+}
+
 /** Mirrors `fn general_change_step` when the work item has been resolved. */
 export function planWorkItemChangeStep(messages, toolNames, plan) {
   return generalChangeStep(messages, toolNames, plan, true);

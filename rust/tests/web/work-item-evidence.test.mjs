@@ -449,9 +449,9 @@ const materializerCommand = call => {
   return command;
 };
 
-async function attachmentConversation(body) {
+async function attachmentConversation(body, tools = attachmentTools) {
   const messages = [{role: 'user', content: 'Implement ' + attachmentIssue}];
-  const issueRead = (await planChatStepResolved(messages, attachmentTools)).calls[0];
+  const issueRead = (await planChatStepResolved(messages, tools)).calls[0];
   assert.match(JSON.parse(issueRead.arguments).command, /^gh issue view/u);
   observe(messages, issueRead.tool, JSON.parse(issueRead.arguments),
     '# Attachment fixture\n\n' + body + '\n\n__formal_ai_exit=0');
@@ -519,8 +519,9 @@ for (const [url, mediaType, method, uncertain] of [
 
 test('a missing required attachment names its obligation and preserves independent repository reads', async () => {
   const task = 'Transcribe the attached diagram into docs/guide.md.';
-  const messages = await attachmentConversation(task + '\n\nInspect package.json.\n\n' + markup(missing));
-  const next = () => planChatStepResolved(messages, attachmentTools);
+  const tools = ['bash', 'read'];
+  const messages = await attachmentConversation(task + '\n\nInspect package.json.\n\n' + markup(missing), tools);
+  const next = () => planChatStepResolved(messages, tools);
   const command = materializerCommand((await next()).calls[0]);
   observe(messages, 'bash', {command}, typedReceipt(command, missing,
     {status: 'unavailable', reason: 'AttachmentDownloadFailed'}));
@@ -566,7 +567,9 @@ test('native attachment evidence survives the OpenCode chat output limit', {skip
   assert.match(JSON.parse(issueCall.function.arguments).command, /^gh issue view/u);
   observe(messages, 'bash', JSON.parse(issueCall.function.arguments),
     '# Native fixture\n\n' + task + '\n\n' + markup(missing) + '\n\n__formal_ai_exit=0');
-  const downloadCall = (await next()).tool_calls[0];
+  const downloadMessage = await next();
+  assert.ok(downloadMessage.tool_calls?.length, JSON.stringify(downloadMessage));
+  const [downloadCall] = downloadMessage.tool_calls;
   const command = materializerCommand({tool: downloadCall.function.name, arguments: downloadCall.function.arguments});
   observe(messages, 'bash', {command, description: 'Materialize attachment evidence'}, typedReceipt(command, missing,
     {status: 'unavailable', reason: 'AttachmentDownloadFailed'}));
