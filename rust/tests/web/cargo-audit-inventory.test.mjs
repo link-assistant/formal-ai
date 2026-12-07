@@ -156,6 +156,14 @@ test('a completed vulnerability finding stays fatal with its original report', {
   assert.ok(result.stdout.includes(report));
   assert.doesNotMatch(result.stdout + result.stderr, /observation is incomplete/u);
 });
+test('a completed audit with denied warnings keeps the failure and the warning summaries', {timeout:10000}, () => {
+  const report = 'Warning: yanked\nerror: 1 denied warning found!\n';
+  const result = observe({auditOutput:{[primary]:[{stderr:report, status:1}]}});
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.equal(result.calls.length, 1);
+  assert.ok(result.stdout.includes(report));
+  assert.doesNotMatch(result.stdout + result.stderr, /observation is incomplete/u);
+});
 test('a vulnerability finding with a registry error still reports an incomplete observation', {timeout:10000}, () => {
   const report = `${reset}error: 2 vulnerabilities found!\n`;
   const result = observe({auditOutput:{[primary]:[{stderr:report, status:1}]}});
