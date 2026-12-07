@@ -19,7 +19,7 @@ The checkout excludes raw operational evidence from Git.
 
 | UTC | Event and requirement | Cause, implementation and verification |
 |---|---|---|
-| Nov 4, 03:42–03:53 | Work-item qualification failed in its container bootstrap. [Run 41768761745](https://github.com/link-assistant/formal-ai/actions/runs/41768761745) | Lines 617–631 and the attempt's `observations.json` show the initial Docker pull reached its deadline while downloading layers. Main now checks out a pinned Hive revision and extracts the authenticated current Formal AI binary. This removes the image pull from the normal hosted path. Successful live qualification under the new path remains unobserved. That job is restricted to main and requires the explicit `real-github-e2e` write grant. [Prior fix](https://github.com/link-assistant/formal-ai/pull/1691) |
+| Nov 4, 03:42–03:53 | Work-item qualification failed in its container bootstrap. [Run 41768761745](https://github.com/link-assistant/formal-ai/actions/runs/41768761745) | Lines 617–631 and the attempt's `observations.json` show the initial Docker pull reached its deadline while downloading layers. The prior repair moved acquisition ahead of writes and verified the released binary. The matrix still pulled Hive's full image in each leg. Admission now selects the published slim image and checks the exact Linux amd64 digest, compressed size and executable identity. Successful live qualification requires main and the explicit `real-github-e2e` write grant. [Prior fix](https://github.com/link-assistant/formal-ai/pull/1691) |
 | Nov 30, 15:36–16:36 | The external benchmark fell below its MBPP floor. [Run 46452184026](https://github.com/link-assistant/formal-ai/actions/runs/46452184026) | Lines 3087–3090 show a model task with no executable Python and 19/20. Main now isolates suite caches and retains default-off MBPP evidence. The earlier fix recovered 20/20 using the affected executable. A current scheduled main run remains the integration check. [Prior fix and replay](https://github.com/link-assistant/formal-ai/pull/1691) |
 | Nov 30, 16:09–16:15 | The headroom audit rejected missing required statuses. [Run 46458657095](https://github.com/link-assistant/formal-ai/actions/runs/46458657095) | Lines 941–949 identify the missing JavaScript stage, Rust stage and `Pipeline Status`. The active main ruleset protects deletion and non-fast-forward pushes. A repository administrator must install the status contexts. The existing main audit prints the exact command, and its JavaScript fixture covers that failure before merge. [Main ruleset](https://github.com/link-assistant/formal-ai/rules/21300712) |
 | Dec 6, 12:15–14:40 | A native ladder leaf exhausted its deadline. [Run 47648179790](https://github.com/link-assistant/formal-ai/actions/runs/47648179790) | The retained verifier artifact shows the edit, `cargo check` and test build succeeded. It stops at the first adoption case. The captured prompts called the live-enabled solver and could attempt search each time. The ledger now routes those prompts through the production solver in offline mode. The JavaScript twin verifies both replay paths, and the focused Rust contracts exercise the original ledger-byte and route-count assertions. Main already shares the routing pass within the harness and keeps phase timing when `FORMAL_AI_CI_VERBOSE=true`. End-to-end scheduled ladder timing remains open. [Phase capture change](https://github.com/link-assistant/formal-ai/commit/16efc4d93) |
@@ -30,6 +30,28 @@ The checkout excludes raw operational evidence from Git.
 | Dec 7, 07:06–07:10 | The first PR run failed two JavaScript shards. [Run 47768312575](https://github.com/link-assistant/formal-ai/actions/runs/47768312575) | Group 10 lines 2531–2537 show that the retained-job digest still described the old Desktop source steps. The reviewed digest now includes the authorized history export, and the VS Code test asserts the two added installer settings. Group 5 lines 2142–2151 show a Node 24.22.3 module-loader error in the shared repository Q&A setup. The suite now imports its modules statically and still boots the host before exercising them. The old setup passed three local runs with the same Node release and the cause of the one-off Node error remains unconfirmed. |
 | Dec 7, 07:34–07:58 | The second PR round passed every workflow and emitted one file-size warning. [Run 47772919950](https://github.com/link-assistant/formal-ai/actions/runs/47772919950) | Lines 563–564 record that the adoption assertion raised the default-branch policy suite from 1,400 to 1,411 lines. Moving it to the ladder test-projection suite restores the original file length. The relocated test checks that the same four source-owned cases are projected into both native targets. |
 | Dec 7, 08:45 | The release follow-up exposed a false positive in the native install audit. | The audit inferred Windows ARM source capture from any invocation of `bash`. The attested VS Code install uses Bash with a relative project path in its verified checkout. The audit now identifies the captured Windows installer by its script path, preserves the prefetch binding check, and runs both install audits in the existing hosted PR workflow target. |
+| Dec 7, 09:00 | The full local gate caught one source-qualified specification case missing after the native capture edit. | The generated model identity binding covers the exact engine source. Moving the offline replay and its capture call into the adoption ledger preserves the engine bytes and restores the baseline of 224 carried cases and 223 passing in the worker. |
+
+### Work-item runtime acquisition
+
+The historical attempt's command captures identify a Docker pull running to
+its deadline. Hive 2.39.11 had 67 Linux amd64 layers totaling 8,141,529,173
+compressed bytes. The newer Hive 2.51.1 manifest describes 82 layers totaling
+9,608,575,363 compressed bytes. The released Formal AI 0.359.8
+slim image contains the existing Node, Bun and three client toolchains. Its
+native manifest describes 21 compressed layers totaling 665,306,466 bytes.
+Admission uses the staged release receipt and verifies the registry's exact
+manifest bytes, including a 2 GiB ceiling for the selected platform.
+
+Each runner verifies the pinned Hive checkout, image digest, executable
+checksum and version, and client startup before any fixture write. The
+container loads that Hive checkout with networking disabled and retains the
+existing non-root user, capability restrictions and controlled mounts. The
+pull request preflight exercises the same acquisition path with a historical
+release and exact Hive commit under read-only permissions. The independent
+grader and original live matrix still establish work-item correctness.
+The Hive report includes the registry-only size reproduction and a suggestion
+for an upstream task image. [Hive Mind issue #4241](https://github.com/link-assistant/hive-mind/issues/4241)
 
 ### Desktop release
 
@@ -160,6 +182,7 @@ Run the test files listed below one at a time with `node --test
 | `fast-pull-request-production-profile.test.mjs` | The reviewed production source job still matches its whole-step fingerprint and the PR production guards remain in effect. |
 | `native-release-trust.test.mjs` and `native-release-trust-shallow.test.mjs` | Publication still makes live metadata requests, verifies tag ancestry and handles shallow history. |
 | `ladder-registered-tests.test.mjs` | Both ledger replay paths use offline mode. Changing the native test or either replay record selects the focused native reasoning contracts, which check the recorded bytes and counts. |
+| `work-item-hosted-effects.test.mjs` | Admission rejects oversized images and mismatched producers or executable bytes. Runtime acquisition checks the committed Hive checkout, Docker restrictions and real-client invocation before any repository write. |
 | `issue-1180-repository-qa.test.mjs` | The same six repository Q&A behaviors run after static module loading. If the loader fails again, add `NODE_DEBUG=esm` to the focused Node invocation to capture module instantiation. |
 | `security-codeql-results.test.mjs` | The Windows binding requires no mutation and Unix still applies the private directory mode. |
 

@@ -453,6 +453,32 @@ main-run 46354352645
       workflow .github/workflows/native-type-check.yml
       check rust/tests/web/main-only-regression-ledger.test.mjs
       marker "main run 46354352645 replays affected native contracts before merge"
+main-run 41768761745
+  javascript-twin
+    regression work-item-cold-runtime-transfer
+      introduced-by "Each work-item qualification job selected the complete Hive Mind image to run an already selected Hive checkout"
+      failed "The multi-gigabyte image exceeded the cold Docker pull deadline across the qualification matrix"
+      check rust/tests/web/work-item-hosted-effects.test.mjs
+      marker "work-item qualification selects the admitted slim platform digest within the compressed transfer budget"
+    regression work-item-runtime-before-effects
+      introduced-by "The original matrix created repository fixtures before qualifying the runtime"
+      failed "Cold image pull failure left synthetic task resources for cleanup"
+      check rust/tests/web/work-item-hosted-effects.test.mjs
+      marker "work-item qualification authenticates the runtime before any hosted write"
+main-run 46452184026
+  javascript-twin
+    regression benchmark-mbpp-cross-suite-source-cache
+      introduced-by "External suites reused the same unlocked source cache within a benchmark leg"
+      failed "MBPP case 5 could not launch Python and the suite recorded 19 of 20 passes"
+      check rust/tests/web/external-benchmark-admission.test.mjs
+      marker "a failed upstream suite leaves the next suite a fresh bounded source cache"
+main-run 46458657095
+  javascript-twin
+    regression main-required-check-rules
+      introduced-by "The active main rules omitted the three configured fast, native and aggregate PR contexts"
+      failed "Job Headroom detected that the required contexts were absent from live branch rules"
+      check rust/tests/web/stale-pull-request-report.test.mjs
+      marker "main fails with the exact command until the ruleset requires the three checks"
 main-run 46730431834
   javascript-twin
     regression telegram-container-name-security-scan
@@ -583,7 +609,7 @@ main-run 47648179790
       introduced-by "Captured prompts used the default live-enabled production solver to measure route and topic recovery"
       failed "The first adoption-ledger case exhausted the deadline after Cargo built and started the test harness"
       check rust/tests/web/ladder-registered-tests.test.mjs
-      marker "the learning adoption ledger routes captured prompts without network lookups"
+      marker "the learning adoption ledger routes captured prompts offline with the native capture opt-in"
   focused-native
     regression ladder-captured-adoption-ledger
       introduced-by "The scheduled ladder exercised a native adoption assertion outside the focused pre-merge lane"
@@ -626,6 +652,13 @@ main-run 47735922491
       failed "Native CI still required the removed allowlist entry and diagnostic reference"
       check rust/tests/web/installed-node-headers.test.mjs
       marker "desktop and VS Code install-script reviews follow the locks and include SQLite"
+  focused-native
+    regression vscode-lifecycle-native-review
+      introduced-by "Only main's full CI target ran the native lifecycle and diagnostic reviews"
+      failed "Packaging dependency changes passed the pull request without exercising the native reviews"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/installed-node-headers.test.mjs
+      marker "the native workflow target runs dependency reviews for changes to either workspace"
 main-run 47750109783
   javascript-twin
     regression windows-sandbox-compile-warning
