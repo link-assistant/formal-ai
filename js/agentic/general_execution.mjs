@@ -153,10 +153,15 @@ import { Progress, isWorkItemRead, qualifiedToolAttempt } from './progress.mjs';
 import { failedVerification, harnessReportedFailure, observedPayload, reportedExitCode, renderFailure, commandArgument, incompleteReceipt } from './tool_result.mjs';
 import { fill } from './work_item_steps.mjs';
 import { workItemPageText } from './work_item_page.mjs';
-import { reportedWorkItemFinal } from './work_item_report.mjs';
+import { reportedWorkItemFinal, workItemRecordFinal, workItemRecordOf } from './work_item_report.mjs';
+import { observedFinalResult } from './final_result.mjs';
+import { collectWorkItemAttachments, attachmentTranscription } from './work_item_attachments.mjs';
+import { workItemLeads } from './work_item_leads.mjs';
+import { planObservedDocumentation } from './observed_documentation.mjs';
+import { sha256Hex } from './crate/source_fetch.mjs';
 import { observedRecoveryCommand, planRecovery } from './prerequisite_recovery.mjs';
 import { programContractAnswer } from './crate/coding_program_contract.mjs';
-import { planWorkItemEvidence, workItemEvidencePaths } from './work_item_evidence.mjs';
+import { evidenceRequirements, missingAttachmentOutcome, planWorkItemEvidence, workItemEvidencePaths } from './work_item_evidence.mjs';
 import { unbindCitedRecipe } from './work_item_citations.mjs';
 import { fencedBlock, LINO_FENCE_LANGUAGE } from './crate/issue_report.mjs';
 import { localizedResponse } from './crate/seed.mjs';
@@ -172,7 +177,17 @@ export function planGeneralChangeStep(messages, toolNames, plan) {
   return generalChangeStep(messages, toolNames, plan, false);
 }
 
-/** Mirrors `fn plan_work_item_change_step`. */
+/** A retrieved issue can require attachment evidence on a read-only client. */
+export function planAttachmentWorkItemContinuation(messages, toolNames, plan) {
+  if (plan.mode !== GeneralPlanMode.RepositoryWorkItem) return null;
+  const progress = Progress.scan(messages);
+  const objective = repositoryWorkItemObjective(plan, progress);
+  if (objective === null) return null;
+  const urls = workItemLeads(objective, plan.target).attachments;
+  return urls.length ? planAttachedWorkItem(objective, messages, toolNames, plan.target, progress, urls) : null;
+}
+
+/** Mirrors `fn general_change_step` when the work item has been resolved. */
 export function planWorkItemChangeStep(messages, toolNames, plan) {
   return generalChangeStep(messages, toolNames, plan, true);
 }
@@ -196,12 +211,11 @@ function changeStep(messages, toolNames, plan, resolvedFromWorkItem) {
   if (plan.mode === GeneralPlanMode.RepositoryWorkItem) {
     const objective = repositoryWorkItemObjective(plan, progress);
     if (objective !== null) {
-      const repositoryDocumentation=planRepositoryDocumentation(objective,messages,toolNames,plan.target);
-      if(repositoryDocumentation!==null)return repositoryDocumentation;
-      const documentation = planSourceDocumentationStep(objective, messages, toolNames, plan.target);
-      if (documentation !== null) return documentation;
-      const boundary = planWorkItemBoundaryStep(objective, messages, toolNames, plan.target, workItemEvidencePaths);
-      if (boundary !== null) return boundary;
+      const urls = workItemLeads(objective, plan.target).attachments;
+      const step = urls.length
+        ? planAttachedWorkItem(objective, messages, toolNames, plan.target, progress, urls)
+        : planWorkItemDocumentation(objective, messages, toolNames, plan.target);
+      if (step !== null) return step;
     }
   }
   const recoveryCommand = observedRecoveryCommand(messages);
@@ -379,6 +393,85 @@ function planEventStep(plan, progress, toolNames, messages) {
     ? { kind: 'observed' } : { kind: 'pending', plan: unverifiedPlanEvent(plan) };
 }
 
+function planWorkItemDocumentation(task, messages, tools, workItem) {
+  return planRepositoryDocumentation(task, messages, tools, workItem)
+    ?? planSourceDocumentationStep(task, messages, tools, workItem)
+    ?? planWorkItemBoundaryStep(task, messages, tools, workItem, workItemEvidencePaths);
+}
+
+function planAttachedWorkItem(task, messages, tools, workItem, progress, urls) {
+  const attachment = collectWorkItemAttachments(task, workItem, urls, progress, tools);
+  if (attachment.step !== null) return attachment.step;
+  const requirements = evidenceRequirements(task, urls, attachment.unresolved);
+  const dependent = requirements.filter(row => row.attachmentDependencies && row.status !== 'blocked_missing_evidence');
+  let transcription = dependent.map(row => attachmentTranscription(row, attachment.observations)).find(value => value !== null);
+  const independent = requirements.filter(row => row.status !== 'citation' && !row.attachmentDependencies);
+  const independentTask = independent.map(row => row.text).join('\n\n');
+  const creationRequirement = independent.find(row => ownedDeclaredCreateFrame(row.text) !== null);
+  const creationPlan = creationRequirement === undefined ? null : composeGeneralChangePlan(creationRequirement.text);
+  const planIndependent = () => independentTask
+    ? planWorkItemDocumentation(independentTask, messages, tools, workItem)
+      ?? (creationPlan === null ? null : planWorkItemChangeStep(messages, tools, creationPlan))
+      ?? planWorkItemExecution(independentTask, messages, tools, workItem, false)
+    : null;
+  const blocked = requirements.some(row => row.status === 'blocked_missing_evidence');
+  let step = null;
+  if (blocked) {
+    step = planIndependent();
+    if (step !== null) transcription = undefined;
+  }
+  if (step === null && transcription) {
+    step = planObservedDocumentation(task, messages, tools, {
+      sources: [], target: transcription.target, authority: 'owned', attachmentSource: true, workItem,
+    }, (_sources, guide) => ({
+      content: guide.includes(transcription.block) ? guide : guide + '\n\n' + transcription.block,
+      binding: { kind: 'attachment-transcription', sources: transcription.sources },
+    }));
+  } else if (step === null && !blocked) {
+    step = planIndependent();
+  }
+  if (step === null) return planWorkItemEvidence(task, messages, tools, workItem);
+  if (step.kind !== 'final') return step;
+  const record = workItemRecordOf(step) ?? {};
+  const result = observedFinalResult(step);
+  // An accepted independent action does not end the remaining evidence reads.
+  const evidenceStep = blocked ? planWorkItemEvidence(task, messages, tools, workItem) : null;
+  if (evidenceStep?.kind === 'tool_calls') return evidenceStep;
+  const evidence = workItemRecordOf(evidenceStep);
+  const transcriptionVerified = transcription && ['UsefulCandidateReadbackVerified', 'VerifiedNoOp'].includes(record.reason);
+  const verifiedIndependent = new Set((record.requirements ?? []).filter(row => row.status === 'verified').map(row => row.text));
+  const ownedCreation = !transcription && result?.origin === 'general_change_verified'
+    ? ownedCreationObservation(creationPlan, progress) : null;
+  if (ownedCreation) verifiedIndependent.add(creationRequirement.text);
+  for (const row of requirements) {
+    if ((transcriptionVerified && row === transcription.requirement)
+      || (!row.attachmentDependencies && verifiedIndependent.has(row.text))) row.status = 'verified';
+  }
+  const outcome = missingAttachmentOutcome(requirements);
+  const verified = requirements.some(row => row.status === 'verified');
+  const complete = verified && requirements.every(row => ['verified', 'citation'].includes(row.status));
+  return workItemRecordFinal({
+    ...record,
+    schema: 'repository-work-item-evidence/v1',
+    workItem, taskIdentity: sha256Hex(task),
+    reason: outcome.terminalState ?? record.reason ?? result?.origin ?? 'IndependentWorkUnverified',
+    ...outcome,
+    requirements,
+    observations: [...attachment.observations, ...(record.observations ?? []),
+      ...(ownedCreation ? [{ path: ownedCreation.target, complete: true, sourceIdentity: sha256Hex(ownedCreation.source) }] : []),
+      ...(evidence?.observations ?? []).filter(row => row.kind !== 'attachment' && (!row.path
+        || (row.path !== ownedCreation?.target && !(record.observations ?? []).some(observation => row.path === observation.path))))],
+    unresolved: [...attachment.unresolved, ...(record.unresolved ?? []),
+      ...(evidence?.unresolved ?? []).filter(row => row.kind !== 'attachment')],
+    ...(complete ? { remainingWork: [] } : {}),
+    effects: ownedCreation ? [{ path: ownedCreation.target, kind: 'create' }] : record.effects ?? [],
+    authored: Boolean(record.authored || ownedCreation),
+    verified, complete,
+    ...(record.reason === undefined ? {} : { observedChangeReason: record.reason }),
+  }, task, outcome.terminalState ? FinalDisposition.Gap : complete ? FinalDisposition.Finding : result?.disposition ?? FinalDisposition.Gap,
+  'repository_work_item_attachment_evidence');
+}
+
 /**
  * Mirrors `fn plan_work_item_execution`.
  *
@@ -389,7 +482,7 @@ function planEventStep(plan, progress, toolNames, messages) {
  * `write_program` recipe arm is native-only, so a work item only that arm
  * would answer falls through to the literal-file composer.
  */
-function planWorkItemExecution(objective, messages, toolNames, workItem) {
+function planWorkItemExecution(objective, messages, toolNames, workItem, collectEvidence = true) {
   const answer = workItemSolverAnswer(objective);
   // A program is written only for an obligation of the work item, never for a span it merely cites (issue #1562).
   const unbound = answer ? unbindCitedRecipe(answer, objective) : null;
@@ -397,7 +490,7 @@ function planWorkItemExecution(objective, messages, toolNames, workItem) {
   const step = answer ? planSymbolicCommandReroute(messages, toolNames, answer, objective) : null;
   if (step) return step;
   const executable = composeGeneralChangePlan(objective);
-  if (!executable || executable.mode === GeneralPlanMode.RepositoryWorkItem) return planWorkItemEvidence(objective, messages, toolNames, workItem, unbound);
+  if (!executable || executable.mode === GeneralPlanMode.RepositoryWorkItem) return collectEvidence ? planWorkItemEvidence(objective, messages, toolNames, workItem, unbound) : null;
   return planWorkItemChangeStep(messages, toolNames, executable);
 }
 

@@ -8,12 +8,13 @@
 //! explicit unresolved item while the remaining evidence is still read.
 //!
 //! A work item that names no file is still read for evidence (issue #1483):
-//! attachments stay unresolved, linked documents are fetched as evidence and
+//! attachments may have caller observations, linked documents are fetched as evidence and
 //! code identifiers in backticks are searched and their best file read.
 use super::final_result::{FinalDisposition, FinalResult};
 use super::planner::{AgenticPlan, Capability, PlannedToolCall, plan_one, tool_for};
 use super::progress::{Progress, ToolAttempt};
 use super::source_manifest_facts::observed_manifest_facts;
+use super::work_item_attachments::{bind_requirements, collect_work_item_attachments};
 use super::work_item_leads::{
     MAXIMUM_DOCUMENTS, MAXIMUM_RELATED_PAGES, WorkItemLeads, document_action, document_attempt_for,
     symbol_actions, symbol_attempt_for, symbol_matches, work_item_leads, work_item_symbols,
@@ -256,10 +257,6 @@ fn next_step(
     } = *subject;
     let read = tool_for(tools, Capability::Read);
     let mut incomplete = false;
-    // An attachment is never fetched or described: its content stays unresolved evidence.
-    for url in &leads.attachments {
-        evidence.unresolved.push(json!({"reference":url,"target":url,"kind":"attachment","reason":"AttachmentContentUnavailable"}));
-    }
     for reference in references {
         let Some(target) = reference.path.as_deref().filter(|_| !reference.external) else {
             evidence.leave_unresolved(
@@ -712,6 +709,46 @@ fn evidence_remaining_work(
     work
 }
 
+/// Preserve the original requirement numbers and UTF-8 work-item spans.
+pub(super) fn evidence_requirements(
+    task: &str,
+    urls: &[String],
+    unresolved: &[Value],
+) -> Vec<Value> {
+    let obligations = super::work_item_citations::obligation_text(task);
+    let mut requirements = super::work_item_requirements::work_item_requirements(task)
+        .into_iter()
+        .map(|(text, (start, end))| {
+            let status = if super::work_item_citations::is_citation(&obligations, (start, end)) {
+                "citation"
+            } else {
+                "unbound"
+            };
+            json!({"text":text,"span":[start,end],"status":status})
+        })
+        .collect::<Vec<_>>();
+    bind_requirements(&mut requirements, urls, unresolved);
+    requirements
+}
+
+pub(super) fn add_missing_attachment_outcome(payload: &mut Value) {
+    let blocked: Vec<_> = payload["requirements"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .enumerate()
+        .filter(|(_, row)| row["status"] == "blocked_missing_evidence")
+        .map(|(index, row)| {
+            json!({"requirement":index+1,"text":row["text"],"span":row["span"],
+            "missingEvidence":row["missingEvidence"]})
+        })
+        .collect();
+    if !blocked.is_empty() {
+        payload["terminalState"] = json!("blocked_missing_evidence");
+        payload["blockedObligations"] = json!(blocked);
+    }
+}
+
 /// Native twin of `js/agentic/work_item_evidence.mjs`. References grant read evidence only.
 /// `unbound` is the file a recipe would have written although no obligation of
 /// the work item names it (issue #1562); the record and its report name it.
@@ -749,22 +786,14 @@ pub(super) fn plan_work_item_evidence(
     let progress = Progress::scan(messages);
     let roots = workspace_roots(client_working_directory(messages), host_root());
     let mut evidence = Evidence::default();
-    // The work item is split into requirements before any evidence is read, so
-    // a refusal names the requirement it concerns (issue #1560).
-    // A clause that lies wholly inside an address, a code span, a table of
-    // evidence or a quotation is a citation, not an obligation (issue #1562).
-    let obligations = super::work_item_citations::obligation_text(task);
-    let requirements = super::work_item_requirements::work_item_requirements(task)
-        .into_iter()
-        .map(|(text, (start, end))| {
-            let status = if super::work_item_citations::is_citation(&obligations, (start, end)) {
-                "citation"
-            } else {
-                "unbound"
-            };
-            json!({"text":text,"span":[start,end],"status":status})
-        })
-        .collect::<Vec<_>>();
+    let attachments =
+        collect_work_item_attachments(task, work_item, &leads.attachments, &progress, tools);
+    if let Some(step) = attachments.step {
+        return Some(step);
+    }
+    let requirements = evidence_requirements(task, &leads.attachments, &attachments.unresolved);
+    evidence.observations = attachments.observations;
+    evidence.unresolved = attachments.unresolved;
     let (reason, refused) = match next_step(
         task,
         messages,
@@ -798,10 +827,11 @@ pub(super) fn plan_work_item_evidence(
         ],
         "remainingWork":evidence_remaining_work(&evidence.unresolved, gap.as_ref(), unbound),
         "observations":evidence.observations, "unresolved":evidence.unresolved, "terms":evidence.terms,
-        "coverage":"explicit references; exact path, then file-name search; at most eight files, two linked documents, and 64 related pages; at most eight linked workflow sources; attachments unresolved; at most three identifiers when no file is named",
+        "coverage":"explicit references; exact path, then file-name search; at most eight files, two linked documents, and 64 related pages; at most eight linked workflow sources; at most four caller-materialized attachments; at most three identifiers when no file is named",
         "candidateEdits":[], "checks":[], "effects":[],
         "authored":false, "verified":false
     });
+    add_missing_attachment_outcome(&mut payload);
     if let Some((kind, _)) = &gap {
         payload["gap"] = json!(kind);
     }

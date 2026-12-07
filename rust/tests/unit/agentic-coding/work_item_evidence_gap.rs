@@ -116,6 +116,103 @@ fn a_work_item_linking_only_related_pages_names_each_as_unresolved() {
 }
 
 #[test]
+fn attachment_receipt_and_missing_obligation_share_the_work_item_record() {
+    let issue = "https://github.com/example/project/issues/9";
+    let observed =
+        "https://github.com/user-attachments/assets/d5a41657-8ea0-4c50-bca1-b6ca1cd54365";
+    let missing = "https://github.com/user-attachments/assets/00000000-0000-0000-0000-000000000000";
+    let obligation = format!("Transcribe {missing} into guide.md.");
+    let task = format!("![SVG]({observed})\n\n{obligation}");
+    let tools = ["bash", "read"];
+    let mut messages = vec![ChatMessage::user(&task)];
+    let mut result = None;
+    for (url, status) in [
+        (
+            observed,
+            json!({"status":"observed","byteLength":103,"sourceIdentity":"a".repeat(64),
+                "mediaType":"image/svg+xml","extraction":{"method":"svg-text","uncertain":false,"text":"Label"}}),
+        ),
+        (
+            missing,
+            json!({"status":"unavailable","reason":"AttachmentDownloadFailed"}),
+        ),
+    ] {
+        let Some(AgenticPlan::ToolCalls(calls)) =
+            plan_work_item_evidence(&task, &messages, &tools, issue, None, &mut result)
+        else {
+            panic!("each attachment is materialized by the caller");
+        };
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].tool, "bash");
+        let mut args = serde_json::from_str::<Value>(&calls[0].arguments).unwrap();
+        let request_identity =
+            crate::source_fetch::sha256_hex(format!("{task}\0{issue}\0{url}").as_bytes());
+        assert!(
+            args["command"]
+                .as_str()
+                .unwrap()
+                .ends_with(&format!("'{request_identity}'"))
+        );
+        args["description"] = json!("Materialize attachment evidence");
+        let mut receipt = status;
+        receipt["schema"] = json!("formal-ai-work-item-attachment/v1");
+        receipt["url"] = json!(url);
+        receipt["requestIdentity"] = json!(request_identity);
+        messages.push(ChatMessage::assistant_tool_calls(vec![ToolCall::function(
+            url,
+            "bash",
+            &args.to_string(),
+        )]));
+        messages.push(ChatMessage::tool_result(
+            url,
+            "bash",
+            &format!("FORMAL_AI_ATTACHMENT_V1 {receipt}"),
+        ));
+    }
+    let Some(AgenticPlan::ToolCalls(calls)) =
+        plan_work_item_evidence(&task, &messages, &tools, issue, None, &mut result)
+    else {
+        panic!("the unavailable attachment leaves repository reads eligible");
+    };
+    assert_eq!(calls[0].tool, "read");
+    messages.push(ChatMessage::assistant_tool_calls(vec![ToolCall::function(
+        "guide",
+        "read",
+        &calls[0].arguments,
+    )]));
+    messages.push(ChatMessage::tool_result(
+        "guide",
+        "read",
+        complete_owned_source_read_frame("# Guide\n"),
+    ));
+    let Some(AgenticPlan::Final(answer)) =
+        plan_work_item_evidence(&task, &messages, &tools, issue, None, &mut result)
+    else {
+        panic!("a missing required attachment leaves a final structured gap");
+    };
+    let report =
+        crate::agentic_coding::work_item_report::reported_work_item_record(&answer).unwrap();
+    assert_eq!(report["terminalState"], "blocked_missing_evidence");
+    assert_eq!(report["blockedObligations"][0]["text"], obligation);
+    assert_eq!(
+        report["blockedObligations"][0]["missingEvidence"],
+        json!([missing])
+    );
+    assert!(
+        report["observations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|row| {
+                row["url"] == observed
+                    && row["complete"] == true
+                    && row["extraction"]["text"] == "Label"
+            })
+    );
+    assert!(answer.contains("blocked_missing_evidence"));
+}
+
+#[test]
 fn an_advertised_fetch_collects_related_pages_without_authority_to_write() {
     let issue = "https://github.com/example/project/issues/9";
     let run = "https://github.com/example/project/actions/runs/100";

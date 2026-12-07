@@ -52,6 +52,7 @@ mod macos_test_partitioning;
 mod macos_test_selection;
 mod network_download_retry;
 mod npm_deprecation_review;
+mod npm_packaging_policy;
 mod one_build_per_platform;
 mod optimized_test_profile;
 mod pinned_tool_images;
