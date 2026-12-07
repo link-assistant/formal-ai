@@ -3,7 +3,7 @@
 //! ```cargo
 //! [dependencies]
 //! ureq = "3.5.2"
-//! serde_json = "1.0.154"
+//! serde_json = "1.0.157"
 //! semver = "1.0.28"
 //! ```
 #![allow(dead_code)] // Each standalone script uses a different subset of this module.

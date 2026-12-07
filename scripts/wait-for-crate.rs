@@ -28,7 +28,7 @@
 //! [dependencies]
 //! toml_edit = "0.25.15"
 //! ureq = "3.5.2"
-//! serde_json = "1"
+//! serde_json = "1.0.157"
 //! semver = "1.0.28"
 //! ```
 
