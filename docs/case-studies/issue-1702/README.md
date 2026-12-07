@@ -119,6 +119,14 @@ failure and proposes a local loader. [Image size](https://github.com/link-assist
   establish cache misses or distinguish rate limiting from another writer.
   The existing default-off `FORMAL_AI_CI_VERBOSE=true` backend trace captures
   that distinction. A fresh backend trace is still required for this incident.
+  The newer corpus build saw zero cache write errors across 71 compilations.
+  Main lint lane 4 then recorded one write error across 13 compilations.
+  The same job's action notice said “0 errors” because the notice counts
+  request errors. Main lint now retains the existing bounded backend trace
+  after failed gates when the switch is enabled.
+  [Corpus follow-up](https://github.com/link-assistant/formal-ai/actions/runs/47819096114/job/146628680048) ·
+  [Lint follow-up](https://github.com/link-assistant/formal-ai/actions/runs/47819096492/job/146638083581) ·
+  [Existing sccache-action report #274](https://github.com/Mozilla-Actions/sccache-action/issues/274)
 - [Job Headroom](https://github.com/link-assistant/formal-ai/actions/runs/46458657095)
   line 781 points to previously unbalanced full native shards. Main has since
   split the held-out TypeScript case using measured durations. The first main
@@ -130,8 +138,13 @@ failure and proposes a local loader. [Image size](https://github.com/link-assist
   [Reuse shard](https://github.com/link-assistant/formal-ai/actions/runs/47735922491/job/146363251463)
 - Line 815 of the same headroom audit reports
   the real direct-push gap for a generated release commit. GitHub intentionally
-  omits new push runs for a repository-token write. Producer receipts preserve
-  the tested commit, while the direct-run audit still exposes the gap. The
+  omits new push runs for a repository-token write. After publication succeeds,
+  a separate job resolves the version tag against the producer's source SHA
+  and dispatches the existing fast and native checks on that immutable source.
+  The receiving run checks the tag and commit, and fails if either lane was
+  skipped. Publication and the release credential probe are excluded from that
+  run. The API fixture verifies dispatch recording and rejection of changed tags.
+  A real release must exercise the repository token and both checks. The
   JavaScript template's earlier release incident identified a way to catch
   incomplete metadata before the push. In a real Git fixture, the Formal AI
   guard accepted an unchanged or mismatched Cargo lockfile and an unchanged
@@ -140,7 +153,8 @@ failure and proposes a local loader. [Image size](https://github.com/link-assist
   package version matches across the manifest and lock. The stale PR notices
   at lines 825–845 are valid age reports. [Prior shard repair](https://github.com/link-assistant/formal-ai/pull/1699) ·
   [Template release incident](https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/171) ·
-  [GitHub token trigger behavior](https://docs.github.com/en/actions/writing-workflows/choosing-when-workflows-run/triggering-a-workflow)
+  [GitHub token trigger behavior](https://docs.github.com/en/actions/writing-workflows/choosing-when-workflows-run/triggering-a-workflow) ·
+  [Dispatch API](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
 - [External Benchmarks](https://github.com/link-assistant/formal-ai/actions/runs/46452184026)
   lines 7414 and 7416 call perfect 5/5 and 20/20 scores stalled. The run used
   Formal AI 0.358.1. Main now warns only on comparable runs below their slice
@@ -215,6 +229,10 @@ Run the test files listed below one at a time with `node --test
 | `security-codeql-results.test.mjs` | The Windows binding requires no mutation and Unix still applies the private directory mode. |
 | `release-preflight-checkout.test.mjs` | Docker Hub rejects the credential at its token endpoint. The PR reports the failure and the release gate exits with steps to restore access. Neither path logs the token or the response body. |
 | `issue-1569-ladder-leaf-infrastructure.test.mjs` | Every Bun installation can retry once. The nested callers use their original checkout and cache settings. The published authoring action exercises the floating-version retry in an empty checkout. Missing or wrong executables fail before tests start. |
+| `release-source-freshness.test.mjs` | A release version commit must update the Cargo lock and specification witness. The staged Cargo lock version must match the new manifest version. |
+| `default-branch-build-policy/published-source-checks.test.mjs` | Dispatch the version tag only when it resolves to the published SHA. The receiving pipeline rejects a changed tag or an incomplete check. |
+| `main-only-planner-twins.test.mjs` | Count both native planner entry points against the maintained route budget before merge. |
+| `sccache-outage-fallback.test.mjs` | Main lint collects cache observations after a failed gate when verbose tracing is enabled. |
 
 The archive retains failing baseline runs for the pipx, release transport,
 workflow authorization and offline ladder checks. It also retains the Formal AI
@@ -282,6 +300,34 @@ version and cache settings. [C# #133](https://github.com/link-foundation/csharp-
 [Java #46](https://github.com/link-foundation/java-ai-driven-development-pipeline-template/issues/46) ·
 [JavaScript #353](https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/353) ·
 [PHP #68](https://github.com/link-foundation/php-ai-driven-development-pipeline-template/issues/68)
+
+After #1704 merged, the main capability-routing check still measured 420
+passing prompts, zero misroutes and zero silent unknowns. It failed because
+the new attachment continuation increased the settled planner's conditional
+route count from 50 to 51 across both entry points. The existing attachment
+tests checked behavior, and the fast PR lane did not compare the count to the
+committed ledger. Attachment continuation and the latest tool answer now
+share the settled tool-result route in Rust, JavaScript and TypeScript.
+Attachment intake keeps priority. The fast replay counts both native planner
+entry points using the production checker's rule. Both it and the standalone
+Rust checker reproduced the mismatch and then measured 50 on the fix.
+[Main lint failure](https://github.com/link-assistant/formal-ai/actions/runs/47819096492/job/146638083581) ·
+[Fast planner regression test](../../../rust/tests/web/main-only-planner-twins.test.mjs)
+
+Seven templates use a repository token to push the generated version. Six
+had runs on the release parent and no pipeline run for the generated release
+commit in the sampled Actions data. The older Java tag and its parent had no
+remaining Actions records. The Java report includes a fresh reproduction
+procedure for a disposable repository. Each report identifies the push and
+validation steps and proposes dispatching checks against the exact release
+SHA with separate authorization.
+[C++ #57](https://github.com/link-foundation/cpp-ai-driven-development-pipeline-template/issues/57) ·
+[C# #134](https://github.com/link-foundation/csharp-ai-driven-development-pipeline-template/issues/134) ·
+[Go #33](https://github.com/link-foundation/go-ai-driven-development-pipeline-template/issues/33) ·
+[Java #47](https://github.com/link-foundation/java-ai-driven-development-pipeline-template/issues/47) ·
+[Kotlin #9](https://github.com/link-foundation/kotlin-ai-driven-development-pipeline-template/issues/9) ·
+[PHP #69](https://github.com/link-foundation/php-ai-driven-development-pipeline-template/issues/69) ·
+[Swift #6](https://github.com/link-foundation/swift-ai-driven-development-pipeline-template/issues/6)
 
 The Cargo audit found RUSTSEC-2026-0649 and RUSTSEC-2026-0650 in all three
 tracked Cargo locks. They resolved serde_json to 1.0.151 or 1.0.154. Version
