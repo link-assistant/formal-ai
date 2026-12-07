@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import YAML from 'yaml';
+import { evaluate } from './workflow-expression.mjs';
 
 const workflow = YAML.parse(readFileSync('.github/workflows/release.yml', 'utf8'));
 const sha = '5993e37eb4557dde0f515d54ee3070b81f0474be';
@@ -82,3 +83,63 @@ test('published-source check cannot pass if its fast or native job was skipped',
     assert.equal(result.status, native === 'success' ? 0 : 1, result.stdout + result.stderr);
   }
 });
+
+test('a published version tag selects the focused checks without production jobs', () => {
+  const { jobs } = workflow;
+  const publishedSourceSha = sha;
+  const enabled = job => evaluate(jobs[job].if, 'workflow_dispatch', `refs/tags/${tag}`, {}, {
+    results: { 'fast-pr-lint': 'success', 'detect-changes': 'skipped' },
+    outputs: { 'tested-sha': publishedSourceSha }, publishedSourceSha, headSha: publishedSourceSha,
+  });
+  assert.equal(enabled('fast-pr-lint'), true);
+  assert.equal(enabled('native-type-check'), true);
+  for (const job of [
+    'release-preflight', 'auto-release', 'manual-release', 'build', 'build-artifacts',
+    'docker-build', 'docker-slim', 'deploy-pages', 'native-container-images',
+    'dispatch-published-source-checks', 'self-authored-after-publication',
+  ]) {
+    assert.equal(enabled(job), false, job);
+  }
+  assert.equal(evaluate(jobs['release-preflight'].if, 'push', 'refs/heads/main'), true);
+  assert.equal(evaluate(jobs['release-preflight'].if, 'workflow_dispatch', 'refs/heads/main', {}, {
+    publishedSourceSha, releaseMode: 'instant',
+  }), true, 'a mistaken source SHA input cannot bypass main release preflight');
+});
+for (const [label, needs, expectedStatus] of [
+  ['successful and skipped dependencies', {lint: {result: 'success'}, test: {result: 'skipped'}}, 0],
+  ['a failed dependency', {lint: {result: 'failure'}}, 1],
+  ['a cancelled dependency', {'native-type-check': {result: 'cancelled'}}, 1],
+  ['an empty dependency map', {}, 1],
+  ['a missing dependency result', {lint: {}}, 1],
+  ['a null dependency record', {lint: null}, 1],
+  ['an unknown dependency result', {lint: {result: 'timed_out'}}, 1],
+  ['a malformed dependency result', {lint: {result: []}}, 1],
+  ['a dependency array', [{result: 'success'}], 1],
+  ['a non-object dependency map', true, 1],
+  ['a null dependency map', null, 1],
+  ['a mixed valid and unknown dependency map', {lint: {result: 'success'}, test: {result: 'unknown'}}, 1],
+]) {
+  test('pipeline status reports ' + label + ' on every branch', {timeout: 15000}, () => {
+    for (const isMain of ['true', 'false']) {
+      const result = spawnSync('bash', ['scripts/check-pipeline-status.sh'], {encoding: 'utf8', timeout: 5000,
+        env: {...process.env, NEEDS_JSON: JSON.stringify(needs), IS_MAIN: isMain}});
+      assert.equal(result.signal, null, result.stderr);
+      assert.equal(result.status, expectedStatus, `IS_MAIN=${isMain}: ${result.stdout}${result.stderr}`);
+      if (expectedStatus) assert.doesNotMatch(result.stdout, /All required jobs succeeded/u);
+    }
+  });
+}
+for (const [label, raw] of [
+  ['invalid JSON', '{'],
+  ['multiple JSON documents', '{"lint":{"result":"success"}}\n{"test":{"result":"success"}}'],
+]) {
+  test('pipeline status refuses ' + label, {timeout: 15000}, () => {
+    for (const isMain of ['true', 'false']) {
+      const result = spawnSync('bash', ['scripts/check-pipeline-status.sh'], {encoding: 'utf8', timeout: 5000,
+        env: {...process.env, NEEDS_JSON: raw, IS_MAIN: isMain}});
+      assert.equal(result.signal, null, result.stderr);
+      assert.notEqual(result.status, 0, result.stdout + result.stderr);
+      assert.doesNotMatch(result.stdout, /All required jobs succeeded/u);
+    }
+  });
+}
