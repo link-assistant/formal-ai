@@ -191,7 +191,7 @@ test('essential PR checkouts reserve their original test clocks and avoid unrela
     assert.equal(step.with['sparse-checkout-cone-mode'], false);
     assert.equal(step.with.ref, undefined, 'keep actual event source selection');
   };
-  for (const [job, minutes] of [[version,2],[javascript,5]]) {
+  for (const [job, minutes] of [[version,2],[javascript,2]]) {
     const checkout = job.steps[0];
     check(checkout,minutes);
     for (const mutate of [step=>step['timeout-minutes']=10,
@@ -209,6 +209,38 @@ test('essential PR checkouts reserve their original test clocks and avoid unrela
       .map(row => '/' + row.archivePath + '\n').join(''));
   assert.equal(javascript.steps.find(step=>step.name==='Run this shard of the JavaScript suites').env.TEST_BUDGET_SECONDS, 360);
   assert.match(release.jobs['version-check'].steps.at(-1).run, /ci-pull-request-admission[.]mjs version/u);
+});
+
+test('JavaScript sparse checkout retries a failed materialization with the same inputs', () => {
+  const [initial, retry, requireSuccess, next] = workflow('layered-ci.yml').jobs.js.steps;
+  assert.equal(initial.id, 'javascript-checkout');
+  assert.equal(retry.id, 'javascript-checkout-retry');
+  assert.equal(retry.uses, initial.uses);
+  assert.deepEqual(retry.env, initial.env);
+  assert.deepEqual(retry.with, initial.with);
+  assert.equal(initial['continue-on-error'], true);
+  assert.equal(retry['continue-on-error'], true);
+  assert.equal(initial['timeout-minutes'] + retry['timeout-minutes'], 5);
+  assert.equal(next.uses, 'actions/setup-node@v7');
+  assert.deepEqual(requireSuccess.env, {
+    INITIAL_OUTCOME: '${{ steps.javascript-checkout.outcome }}',
+    RETRY_OUTCOME: '${{ steps.javascript-checkout-retry.outcome }}',
+  });
+  for (const [outcome, cancelled, shouldRetry] of [
+    ['failure', false, true], ['success', false, false], ['failure', true, false],
+  ]) {
+    assert.equal(evaluate(retry.if, { steps: { [initial.id]: { outcome } }, cancelled: () => cancelled }), shouldRetry);
+  }
+  for (const [initialOutcome, retryOutcome, passes] of [
+    ['success', 'skipped', true], ['failure', 'success', true], ['failure', 'failure', false],
+    ['skipped', 'skipped', false],
+  ]) {
+    const verify = () => execFileSync('bash', ['-e', '-c', requireSuccess.run], {
+      env: { ...process.env, INITIAL_OUTCOME: initialOutcome, RETRY_OUTCOME: retryOutcome },
+    });
+    if (passes) assert.doesNotThrow(verify);
+    else assert.throws(verify, /JavaScript input checkout failed after two bounded attempts/u);
+  }
 });
 
 

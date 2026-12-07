@@ -357,12 +357,16 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
+      # A shallow ref fetch can succeed before sparse checkout stalls fetching
+      # its blobs. Retry materialization within the original checkout allowance.
       - uses: actions/checkout@v7
-        timeout-minutes: 5
-        env:
+        id: javascript-checkout
+        continue-on-error: true
+        timeout-minutes: 2
+        env: &javascript-checkout-env
           GIT_HTTP_LOW_SPEED_LIMIT: '1024'
           GIT_HTTP_LOW_SPEED_TIME: '20'
-        with:
+        with: &javascript-checkout-inputs
           persist-credentials: false
           fetch-depth: 1
           filter: blob:none
@@ -411,6 +415,23 @@ jobs:
             /experiments/formal_ai_subagent/evidence/specification-delivery-1188/source-qualified-definitions/T2415-preimage-statistics.rs.gz
             /experiments/formal_ai_subagent/evidence/ci-1188/archive-selection-correction-0f701/T4068/.github_workflows_release.yml.before.txt.gz
           sparse-checkout-cone-mode: false
+      - name: Retry JavaScript input checkout once
+        uses: actions/checkout@v7
+        id: javascript-checkout-retry
+        if: ${{ !cancelled() && steps.javascript-checkout.outcome == 'failure' }}
+        continue-on-error: true
+        timeout-minutes: 3
+        env: *javascript-checkout-env
+        with: *javascript-checkout-inputs
+      - name: Require a successful JavaScript checkout
+        env:
+          INITIAL_OUTCOME: ${{ steps.javascript-checkout.outcome }}
+          RETRY_OUTCOME: ${{ steps.javascript-checkout-retry.outcome }}
+        run: |
+          if [ "$INITIAL_OUTCOME" != success ] && [ "$RETRY_OUTCOME" != success ]; then
+            echo '::error::JavaScript input checkout failed after two bounded attempts.' >&2
+            exit 1
+          fi
       - name: Set up the SQLite release-candidate runtime
         uses: actions/setup-node@v7
         with:
