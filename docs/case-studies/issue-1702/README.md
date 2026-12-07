@@ -207,7 +207,7 @@ Run the test files listed below one at a time with `node --test
 | `issue-1180-repository-qa.test.mjs` | The same six repository Q&A behaviors run after static module loading. If the loader fails again, add `NODE_DEBUG=esm` to the focused Node invocation to capture module instantiation. |
 | `security-codeql-results.test.mjs` | The Windows binding requires no mutation and Unix still applies the private directory mode. |
 | `release-preflight-checkout.test.mjs` | Docker Hub rejects the credential at its token endpoint. The PR reports the failure and the release gate exits with steps to restore access. Neither path logs the token or the response body. |
-| `issue-1569-ladder-leaf-infrastructure.test.mjs` | Every workflow and composite that installs Bun from a version file uses the bounded retry. The nested callers use their original checkout and cache settings. Missing or wrong executables fail before tests start. |
+| `issue-1569-ladder-leaf-infrastructure.test.mjs` | Every Bun installation can retry once. The nested callers use their original checkout and cache settings. The published authoring action exercises the floating-version retry in an empty checkout. Missing or wrong executables fail before tests start. |
 
 The archive retains failing baseline runs for the pipx, release transport,
 workflow authorization and offline ladder checks. It also retains the Formal AI
@@ -253,6 +253,11 @@ protocol checkout, and the release generator still validates all 52 original
 operations and 104 bindings.
 [Grok setup failure](https://github.com/link-assistant/formal-ai/actions/runs/47819096296/job/146636769562) ·
 [Pinned Bun release](https://github.com/oven-sh/bun/releases/tag/bun-v1.4.2)
+
+The published authoring action also uses the release download for `latest`.
+It keeps both attempts within the action because external callers may lack a
+Formal AI checkout. It preserves `latest`, with caching disabled, and runs the
+reported executable before installing the Agent CLI.
 
 The upstream action itself makes one request when a loopback asset returns
 HTTP 403. A second invocation reaches the same fixture, downloads its ZIP

@@ -179,6 +179,35 @@ test('pinned Bun installs use the verified installer even with caching enabled',
   }
 });
 
+test('external authoring retries the floating Bun install without relying on the caller checkout', t => {
+  const {runs: {steps}} = load('.github/actions/author-with-formal-ai/action.yml');
+  const [first, second] = steps.filter(step => step.uses === 'oven-sh/setup-bun@v2');
+  const backoff = named(steps, 'Back off before the second Bun install');
+  const verify = named(steps, 'Verify Bun runs');
+  const task = "steps.task.outputs.number != ''";
+  assert.equal(first.if, task);
+  assert.equal(first.id, 'bun-first');
+  assert.equal(first['continue-on-error'], true);
+  assert.deepEqual(first.with, {'bun-version': 'latest', 'no-cache': true});
+  const retry = `${task} && steps.bun-first.outputs.bun-path == ''`;
+  assert.equal(backoff.if, retry);
+  assert.match(backoff.run, /\bsleep 5\b/u);
+  assert.equal(second.if, retry);
+  assert.equal(second.id, 'bun-second');
+  assert.equal(second['continue-on-error'], undefined);
+  assert.deepEqual(second.with, first.with);
+  assert.equal(verify.if, task);
+  assert.equal(verify.env.BUN_EXECUTABLE, '${{ steps.bun-first.outputs.bun-path || steps.bun-second.outputs.bun-path }}');
+  assert.ok(steps.indexOf(verify) < steps.indexOf(named(steps, 'Install the pinned Agent CLI')));
+  const missing = runStep(t, verify.run, {env: {BUN_EXECUTABLE: ''}});
+  assert.equal(missing.status, 1);
+  assert.match(missing.stdout, /::error title=Bun is not installed::/u);
+  const installed = runStep(t, verify.run, {env: {BUN_EXECUTABLE: './bin/bun'},
+    tools: {bun: '#!/bin/sh\necho 1.5.0\n'}});
+  assert.equal(installed.status, 0, installed.stderr);
+  assert.equal(installed.stdout, '1.5.0\n');
+});
+
 
 test('native transport replay uses the verified pinned Bun installer', () => {
   const workflow = load('.github/workflows/native-type-check.yml');
