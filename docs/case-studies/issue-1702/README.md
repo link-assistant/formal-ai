@@ -20,7 +20,7 @@ The checkout excludes raw operational evidence from Git.
 | UTC | Event and requirement | Cause, implementation and verification |
 |---|---|---|
 | Nov 4, 03:42–03:53 | Work-item qualification failed in its container bootstrap. [Run 41768761745](https://github.com/link-assistant/formal-ai/actions/runs/41768761745) | Lines 617–631 and the attempt's `observations.json` show the initial Docker pull reached its deadline while downloading layers. The prior repair moved acquisition ahead of writes and verified the released binary. The matrix still pulled Hive's full image in each leg. Admission now selects the published slim image and checks the exact Linux amd64 digest, compressed size and executable identity. Successful live qualification requires main and the explicit `real-github-e2e` write grant. [Prior fix](https://github.com/link-assistant/formal-ai/pull/1691) |
-| Nov 30, 15:36–16:36 | The external benchmark fell below its MBPP floor. [Run 46452184026](https://github.com/link-assistant/formal-ai/actions/runs/46452184026) | Lines 3087–3090 show a model task with no executable Python and 19/20. Main now isolates suite caches and retains default-off MBPP evidence. The earlier fix recovered 20/20 using the affected executable. A current scheduled main run remains the integration check. [Prior fix and replay](https://github.com/link-assistant/formal-ai/pull/1691) |
+| Nov 30, 15:36–16:36 | The external benchmark fell below its MBPP floor. [Run 46452184026](https://github.com/link-assistant/formal-ai/actions/runs/46452184026) | Lines 3087–3090 show a model task with no executable Python and 19/20. Main now isolates suite caches and retains default-off MBPP evidence. The earlier fix recovered 20/20 using the affected executable. The Dec 7 schedule reproduced the miss after the cache change. [Prior fix and replay](https://github.com/link-assistant/formal-ai/pull/1691) |
 | Nov 30, 16:09–16:15 | The headroom audit rejected missing required statuses. [Run 46458657095](https://github.com/link-assistant/formal-ai/actions/runs/46458657095) | Lines 941–949 identify the missing JavaScript stage, Rust stage and `Pipeline Status`. The active main ruleset protects deletion and non-fast-forward pushes. A repository administrator must install the status contexts. The existing main audit prints the exact command, and its JavaScript fixture covers that failure before merge. [Main ruleset](https://github.com/link-assistant/formal-ai/rules/21300712) |
 | Dec 6, 12:15–14:40 | A native ladder leaf exhausted its deadline. [Run 47648179790](https://github.com/link-assistant/formal-ai/actions/runs/47648179790) | The retained verifier artifact shows the edit, `cargo check` and test build succeeded. It stops at the first adoption case. The captured prompts called the live-enabled solver and could attempt search each time. The ledger now routes those prompts through the production solver in offline mode. The JavaScript twin verifies both replay paths, and the focused Rust contracts exercise the original ledger-byte and route-count assertions. Main already shares the routing pass within the harness and keeps phase timing when `FORMAL_AI_CI_VERBOSE=true`. End-to-end scheduled ladder timing remains open. [Phase capture change](https://github.com/link-assistant/formal-ai/commit/16efc4d93) |
 | Dec 7, 02:29–02:48 | Aider failed before the client ran. [Run 47735922385](https://github.com/link-assistant/formal-ai/actions/runs/47735922385) | Lines 445–451 show pipx reusing a runner-wide directory that the job could not write. The installer uses the pinned Aider package with job-owned pipx home, shared libraries and executables. The JavaScript replay supplies an existing pipx executable and a denied global directory. An independent pipx 1.8.0 probe reproduced the failure and passed with isolated storage. |
@@ -31,6 +31,8 @@ The checkout excludes raw operational evidence from Git.
 | Dec 7, 07:34–07:58 | The second PR round passed every workflow and emitted one file-size warning. [Run 47772919950](https://github.com/link-assistant/formal-ai/actions/runs/47772919950) | Lines 563–564 record that the adoption assertion raised the default-branch policy suite from 1,400 to 1,411 lines. Moving it to the ladder test-projection suite restores the original file length. The relocated test checks that the same four source-owned cases are projected into both native targets. |
 | Dec 7, 08:45 | The release follow-up exposed a false positive in the native install audit. | The audit inferred Windows ARM source capture from any invocation of `bash`. The attested VS Code install uses Bash with a relative project path in its verified checkout. The audit now identifies the captured Windows installer by its script path, preserves the prefetch binding check, and runs both install audits in the existing hosted PR workflow target. |
 | Dec 7, 09:00 | The full local gate caught one source-qualified specification case missing after the native capture edit. | The generated model identity binding covers the exact engine source. Moving the offline replay and its capture call into the adoption ledger preserves the engine bytes and restores the baseline of 224 carried cases and 223 passing in the worker. |
+| Dec 7, 16:13–16:36 | The scheduled MBPP benchmark missed case 5, and the headroom audit identified a cancelled OpenCode leg. | The follow-up below documents the exact job evidence, bounded replays and diagnostics for the next run. [Benchmark job](https://github.com/link-assistant/formal-ai/actions/runs/47855504865/job/146755247762) · [Headroom audit](https://github.com/link-assistant/formal-ai/actions/runs/47863967118) |
+| Dec 7, 16:52–16:56 | Two PR JavaScript shards failed at different phases. | Shard 6 fetched the merge ref and then timed out acquiring a promised blob. Shard 11 ran 1,060 tests and failed the release dispatch assertion. The fixes and their local replays are below. [Layered CI run](https://github.com/link-assistant/formal-ai/actions/runs/47862586144) |
 
 ### Work-item runtime acquisition
 
@@ -163,6 +165,62 @@ failure and proposes a local loader. [Image size](https://github.com/link-assist
   [Stagnation fix](https://github.com/link-assistant/formal-ai/commit/dadeb1f53) ·
   [Scorer correction](https://github.com/link-assistant/formal-ai/commit/4192e4552)
 
+### Scheduled benchmark and matrix follow-up
+
+The Dec 7 benchmark retained all ten suite outcomes. In the uploaded log,
+MBPP/5 ran from 16:13:36 to 16:13:58 UTC (lines 59–60). The first of 91 source
+cache write refusals appeared under MBPP/17 at 16:23:55 (line 84). Cases
+17–20 all passed. Lines 182–187 show that case 5 returned no executable
+Python and the suite scored 19/20. The configured ratchet correctly rejected
+the result. The bounded cache still protects storage, and the source client
+returns a successful live capture after a cache capacity refusal.
+[Benchmark log and artifact](https://github.com/link-assistant/formal-ai/actions/runs/47855504865/job/146755247762)
+
+The main build at `19070a9a0` passed case 5 with live discovery and with
+network access disabled after warming the source cache. The same executable,
+seed directory and upstream grader reproduced the failure offline with an
+empty cache. The passing trace first found a verified candidate during
+sequence discovery, which retrieved OEIS search and public sequence records.
+The failed scheduled run retained the grader result without source outcomes.
+The existing default-off `mbpp_trace` input now records fetch and parse
+outcomes, HTTP status, cache hits, public sequence IDs and the shape of the
+failed answer. Benchmark prompts, search queries, response bodies and
+answer text stay outside those trace events. A fresh traced failure can
+determine why discovery had no executable result. A successfully replayed
+case alone does not establish a passing scheduled 20-case slice.
+[Main native build](https://github.com/link-assistant/formal-ai/actions/runs/47819096492) ·
+[OEIS sequence record](https://oeis.org/A001835)
+
+Repeat the slice with `mbpp_trace=true` before changing retrieval behavior.
+If the search or sequence fetch is refused, replay the exact response and
+compare bounded retries with a verified cached capture. If retrieval and
+parsing succeed, replay the returned records through candidate selection and
+the upstream assertions. Measure the later cache write refusals independently
+before changing the suite's cache lifetime or its storage budget.
+
+The Dec 7 headroom audit reported one older OpenCode job observed at 30
+minutes against its declared 25-minute cap. The terminal job metadata says
+installation finished at 23:37:58 UTC and the leg started immediately.
+Actions still listed the leg as in progress after cancellation, returned
+HTTP 404 for the job log and had no OpenCode transcript artifact. The latest
+main OpenCode leg finished in 175 seconds with its transcript. The missing
+historical log leaves the original stall unconfirmed.
+[Cancelled job](https://github.com/link-assistant/formal-ai/actions/runs/47712680811/job/146289569662) ·
+[Passing job](https://github.com/link-assistant/formal-ai/actions/runs/47819096296/job/146636769598)
+
+A finite reproduction shows why the outer command budget can lose contact
+with a nested client. GNU `timeout` creates a process group, and the
+outer wrapper terminates only its own group. The Linux matrix attaches a
+parent-death signal to all six client deadlines, preserving their own grace
+and process-group cleanup. A 17-minute runner step deadline protects the
+transcript upload if the shell deadline cannot complete. The opt-in CI
+verbose mode retains progress before and after case cleanup alongside the
+existing transcripts. The bounded shell and PTY probes exercise real
+`timeout` and `script`. The next main matrix run must verify the hosted path.
+[GNU timeout process groups](https://github.com/coreutils/coreutils/blob/v9.4/src/timeout.c) ·
+[util-linux setpriv](https://github.com/util-linux/util-linux/blob/v2.39.3/sys-utils/setpriv.1.adoc) ·
+[GitHub step deadlines](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepstimeout-minutes)
+
 ## Full template comparison
 
 The comparison enumerated every path in both trees, streamed each pinned
@@ -228,12 +286,14 @@ Run the test files listed below one at a time with `node --test
 | `issue-1180-repository-qa.test.mjs` | The same six repository Q&A behaviors run after static module loading. If the loader fails again, add `NODE_DEBUG=esm` to the focused Node invocation to capture module instantiation. |
 | `security-codeql-results.test.mjs` | The Windows binding requires no mutation and Unix still applies the private directory mode. |
 | `release-preflight-checkout.test.mjs` | Docker Hub rejects the credential at its token endpoint. The PR reports the failure and the release gate exits with steps to restore access. Neither path logs the token or the response body. |
-| `issue-1569-ladder-leaf-infrastructure.test.mjs` | Every Bun installation can retry once. The nested callers use their original checkout and cache settings. The published authoring action exercises the floating-version retry in an empty checkout. Missing or wrong executables fail before tests start. |
+| `issue-1569-ladder-leaf-infrastructure.test.mjs` | Every Bun installation can retry once with its original checkout and cache settings. The authoring action exercises the floating-version retry in an empty checkout. A finite nested command survives the original outer timeout and stops within the fixed boundary, preserving time to retain evidence. |
 | `release-source-freshness.test.mjs` | A release version commit must update the Cargo lock and specification witness. The staged Cargo lock version must match the new manifest version. |
 | `default-branch-build-policy/published-source-checks.test.mjs` | Dispatch the version tag only when it resolves to the published SHA. The receiving pipeline rejects a changed tag or an incomplete check. |
+| `issue-1187-release-dispatch.test.mjs` | The report-mode credential probe stays available for ordinary checks. Publication jobs require the authorized default-branch dispatch and post-publication jobs require a successful publisher. Mutating a job guard or permission must fail the same policy the native audit uses. |
 | `main-only-planner-twins.test.mjs` | Count both native planner entry points against the maintained route budget before merge. |
 | `sccache-outage-fallback.test.mjs` | Main lint collects cache observations after a failed gate when verbose tracing is enabled. |
 | `agent-cli-ladder-failure-evidence.test.mjs` | Each reporting replay uses an Agent release that can share its session ID, opts in only for the loopback provider, and checks the actual native session against the recorded server dialog. |
+| `external-benchmark-admission.test.mjs` | Preserve the benchmark score floor and the opt-in trace in both scheduled execution paths. The native cached-answer test also verifies when failed-grade metadata is emitted. |
 
 The archive retains failing baseline runs for the pipx, release transport,
 workflow authorization and offline ladder checks. It also retains the Formal AI
@@ -242,6 +302,44 @@ startup failures. The fixes were edited manually. The session earned no
 autonomous authorship credit.
 
 ## Additional failures found on the pull request
+
+The eighth PR run's JavaScript shard 6 fetched the merge ref successfully
+at 16:52:19 UTC (lines 148–151). During `git checkout` the HTTP transfer
+stalled for 20 seconds (lines 159–164), and Git returned exit 128 (line 193)
+before setup or tests. The pinned checkout action retries its initial ref
+fetch. Later sparse blob materialization has its own Git command. A local
+partial clone with a temporarily unavailable promisor remote reproduced
+the second failure phase. Restoring the remote and repeating checkout
+materialized the missing blob at the same commit.
+[Shard log](https://github.com/link-assistant/formal-ai/actions/runs/47862586144/job/146791386112) ·
+[Offline reproduction](../../../experiments/issue_1702_sparse_checkout_retry.sh)
+
+Every JavaScript shard now gives the same checkout one retry when its first
+attempt fails. The two attempts share inputs and the existing five-minute
+allowance. A terminal step requires success before tests. The existing
+native and workflow lanes use the same outcome gate. Keeping the sparse
+rules avoids transferring unused archives on all twelve shards. The test
+fixture also verifies that all native duration inputs survive both attempts.
+Retrying materialization in the checkout action would cover other users of
+the same filtered fetch. The existing upstream report now includes this
+exact failure and the finite reproduction. The pinned workflow and action
+files in all ten templates contain no sparse checkout declarations.
+[Workflow anchors](https://github.blog/changelog/2025-09-18-actions-yaml-anchors-and-non-public-workflow-templates/) ·
+[Upstream reproduction](https://github.com/actions/checkout/issues/2597#issuecomment-7489782756)
+
+Shard 11 passed 1,059 tests. The remaining assertion (lines 2538–2543)
+matched `workflow_dispatch` inside the credential preflight's negated
+condition. The report-mode probe opens a temporary registry upload session.
+The existing condition excludes exact published-source dispatches, and the
+probe's mode separately gates release. The old substring check treated the
+probe like a publisher and also missed the flow-style Actions permission.
+The shared JavaScript and native policy parses the workflow and evaluates
+four ref shapes, three release modes, and the presence or absence of the
+published SHA. It verifies downstream job admission after a failed publisher
+and rejects guarded workflow mutations. This preserves report-only preflight,
+the 52 original operations, and 104 deployed staged-release bindings.
+[Shard log](https://github.com/link-assistant/formal-ai/actions/runs/47862586144/job/146791385959) ·
+[Local policy regression](../../../rust/tests/web/issue-1187-release-dispatch.test.mjs)
 
 The read-only work-item qualification job started Hive and all three clients
 in the release-attested slim runtime with networking disabled. The artifact
