@@ -204,22 +204,29 @@ autonomous authorship credit.
 
 ## Additional failures found on the pull request
 
-The read-only [work-item qualification job](https://github.com/link-assistant/formal-ai/actions/runs/47792650315/job/146538481102)
-started Hive and all three clients in the release-attested slim runtime with
-networking disabled. The separate [documentation policy job](https://github.com/link-assistant/formal-ai/actions/runs/47792650276)
-found five missing exclusions on that new PR trigger. The policy generator
-added them, and all 37 policy tests passed with the corrected trigger.
+The read-only work-item qualification job started Hive and all three clients
+in the release-attested slim runtime with networking disabled. The artifact
+contract now checks that work-item qualification downloads exactly its
+admission bundle. It accounts for the retired binary transfer and checks
+adapter checkout and extraction for all 100 remaining consumers.
+[Hosted preflight](https://github.com/link-assistant/formal-ai/actions/runs/47792650315/job/146538481102) ·
+[Artifact contract failure](https://github.com/link-assistant/formal-ai/actions/runs/47792650368/job/146544092284)
 
-The [Cargo audit](https://github.com/link-assistant/formal-ai/actions/runs/47792650407)
-found RUSTSEC-2026-0649 and RUSTSEC-2026-0650 in all three tracked Cargo locks.
-They resolved serde_json to 1.0.151 or 1.0.154. Version 1.0.157 fixes both
-advisories. All three locks and the maintained manifest requirements now select
-at least that version. The historical meta-language reproducer keeps its
-original direct dependency pin. The audit wrapper also preserves the original
-report and nonzero status for completed vulnerability and denied-warning
-findings. Regression tests cover the previous misleading incomplete-observation
-message and check that a separate registry error still triggers it.
-[serde_json 1.0.157](https://github.com/serde-rs/json/releases/tag/v1.0.157).
+Documentation policy found five missing exclusions on the new PR trigger.
+The policy generator added them, and all 37 policy tests passed with the
+corrected trigger. [Documentation policy failure](https://github.com/link-assistant/formal-ai/actions/runs/47792650276)
+
+The Cargo audit found RUSTSEC-2026-0649 and RUSTSEC-2026-0650 in all three
+tracked Cargo locks. They resolved serde_json to 1.0.151 or 1.0.154. Version
+1.0.157 fixes both advisories. All three locks and the maintained manifest
+requirements now select at least that version. The historical meta-language
+reproducer keeps its original direct dependency pin. The audit wrapper
+preserves the original report and nonzero status for completed vulnerability
+and denied-warning findings. Regression tests reproduce the misleading
+incomplete-observation message and verify that a separate registry error
+still triggers it.
+[Hosted audit failure](https://github.com/link-assistant/formal-ai/actions/runs/47792650407) ·
+[serde_json 1.0.157](https://github.com/serde-rs/json/releases/tag/v1.0.157)
 
 The same audit reproduced both findings on the Rust template's current
 Cargo.lock. Its existing report includes the affected commit, the audit
