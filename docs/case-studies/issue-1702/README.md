@@ -124,9 +124,11 @@ failure and proposes a local loader. [Image size](https://github.com/link-assist
   PR notices at lines 825–845 are valid age reports. [Prior shard repair](https://github.com/link-assistant/formal-ai/pull/1699) ·
   [GitHub token trigger behavior](https://docs.github.com/en/actions/writing-workflows/choosing-when-workflows-run/triggering-a-workflow)
 - [External Benchmarks](https://github.com/link-assistant/formal-ai/actions/runs/46452184026)
-  lines 7414–7420 list stalled suites. These are quality ratchets, and the main
-  checker uses the current grader with invalidated scores excluded.
-  The corrected object-counting scorer is already on main.
+  lines 7414 and 7416 call perfect 5/5 and 20/20 scores stalled. The run used
+  Formal AI 0.358.1. Main now warns only on comparable runs below their slice
+  ceiling, separates online and offline series, and excludes invalidated
+  scores. The corrected object-counting scorer is also on main.
+  [Stagnation fix](https://github.com/link-assistant/formal-ai/commit/dadeb1f53) ·
   [Scorer correction](https://github.com/link-assistant/formal-ai/commit/4192e4552)
 
 ## Full template comparison
@@ -190,7 +192,7 @@ Run the test files listed below one at a time with `node --test
 | `fast-pull-request-production-profile.test.mjs` | The reviewed production source job still matches its whole-step fingerprint and the PR production guards remain in effect. |
 | `native-release-trust.test.mjs` and `native-release-trust-shallow.test.mjs` | Publication still makes live metadata requests, verifies tag ancestry and handles shallow history. |
 | `ladder-registered-tests.test.mjs` | Both ledger replay paths use offline mode. Changing the native test or either replay record selects the focused native reasoning contracts, which check the recorded bytes and counts. |
-| `work-item-hosted-effects.test.mjs` | Admission rejects oversized images and mismatched producers or executable bytes. Runtime acquisition checks the committed Hive checkout, Docker restrictions and real-client invocation before any repository write. |
+| `work-item-hosted-effects.test.mjs` | Admission rejects oversized images and mismatched producers or executable bytes. Runtime acquisition checks the committed Hive checkout, Docker restrictions and real-client invocation before any repository write. The repository's checks dispatcher can start the read-only preflight on an automated pull request. |
 | `issue-1180-repository-qa.test.mjs` | The same six repository Q&A behaviors run after static module loading. If the loader fails again, add `NODE_DEBUG=esm` to the focused Node invocation to capture module instantiation. |
 | `security-codeql-results.test.mjs` | The Windows binding requires no mutation and Unix still applies the private directory mode. |
 
