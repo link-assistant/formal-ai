@@ -206,7 +206,7 @@
     {
       "file": "publish-vscode.yml",
       "id": "publish",
-      "payloadSha256": "aae3ca0e0e6376ea1843274e5a6cdd3082ca00da23f0ea59281271c2521153ad"
+      "payloadSha256": "d288524988481883b9c661a2b3e4497751242e49e023a50f7d9e3e65b463965a"
     },
     {
       "file": "regenerate-self-ast-census.yml",

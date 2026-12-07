@@ -57,22 +57,6 @@ test('heavy original job bodies remain intact and default PR dispatches cannot a
       });
       pack.run = originalRun;
     }
-    if (row.file === 'publish-vscode.yml' && row.id === 'publish') {
-      payload.steps = structuredClone(job.steps);
-      const buildIndex = payload.steps.findIndex(step => step.name === 'Build web resources and extension');
-      assert(buildIndex > 0);
-      const [install] = payload.steps.splice(buildIndex - 1, 1);
-      assert.equal(install.name, 'Install locked VS Code package dependencies');
-      assert.deepEqual(install.env, {
-        PACKAGE_RELEASE_TAG: '${{ needs.resolve.outputs.tag }}',
-        INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: '1',
-        INSTALL_NODE_DEPENDENCIES_VERBOSE: "${{ vars.FORMAL_AI_CI_VERBOSE == 'true' && '1' || '0' }}",
-      });
-      assert.match(install.run, /INSTALL_NODE_DEPENDENCIES_MODE=ci bash scripts\/install-node-dependencies\.sh vscode/u);
-      assert.match(install.run, /else[\s\S]*npm ci --prefix vscode --no-audit --no-fund/u);
-      const build = payload.steps[buildIndex - 1];
-      build.run = build.run.replace('bun run build:web\n', 'bun run build:web\nnpm ci --prefix vscode --no-audit --no-fund\n');
-    }
     assert.equal(createHash('sha256').update(JSON.stringify(payload)).digest('hex'), row.payloadSha256, row.file+'/'+row.id+' retained payload');
     assert.equal(Boolean(evaluate(job.if, context('pull_request'))),false,row.file+'/'+row.id);
     assert.equal(Boolean(evaluate(job.if, context('workflow_dispatch','refs/heads/fix/example'))),false,row.file+'/'+row.id+' bot dispatch');

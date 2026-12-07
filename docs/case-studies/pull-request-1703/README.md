@@ -42,10 +42,12 @@ The checkout excludes raw operational evidence from Git.
   download, and the callback failing to complete. Using the matching installed
   Node headers removes that download when compiling on Linux and macOS.
   The shared installer validates version and completeness, respects explicit
-  caller targets and keeps Electron ABI handling. This also covers both
-  current-source VS Code packaging paths. Earlier published tags retain their
-  compatible installer behavior. An opt-in trace reports header selection if
-  another download path fails. An upstream transport defect was not established.
+  caller targets and keeps Electron ABI handling. Desktop and standalone
+  VS Code packaging use the same header selection, including release tags.
+  The standalone workflow captures the installer before switching to a tag.
+  Its published-tag install keeps the original npm diagnostics and exit code.
+  An opt-in trace reports header selection if another download path fails.
+  The upstream transport failure remains unconfirmed.
 - **Intel macOS.** Lines 1068–1104 show repeated timeouts looking up the stable
   release after the shared source producer had already authorized it. Desktop,
   bare native, CLI and VS Code consumers now get the producer's authorization
@@ -136,7 +138,7 @@ Run the test files listed below one at a time with `node --test
 | File | Replayed condition |
 |---|---|
 | `recorded-session-checkout.test.mjs` | A preinstalled pipx cannot write its global home. The pinned install must use the matrix client's own directory. |
-| `installed-node-headers.test.mjs` | Host headers match the installed Node runtime. Explicit target headers and separate Electron ABI work stay supported. |
+| `installed-node-headers.test.mjs` | Host headers match the installed Node runtime. Current and tagged VS Code installs use them and retain the expected diagnostics. Explicit target headers and separate Electron ABI work stay supported. |
 | `native-release-artifact.test.mjs` | GitHub API calls time out during import. The consumer must accept the exact authorized release and reject substituted pins. |
 | `native-release-source-transport.test.mjs` | The trusted job output reaches all offline consumers, and the Windows ARM cache saves only after prefetch succeeds. |
 | `fast-pull-request-production-profile.test.mjs` | The reviewed production source job still matches its whole-step fingerprint and the PR production guards remain in effect. |

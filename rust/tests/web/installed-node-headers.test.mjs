@@ -45,18 +45,21 @@ test('ordinary installs retain original arguments without reading or selecting h
  assert.deepEqual(install.args,['--prefix',f.home,'install','--no-audit','--no-fund']);
  assert.equal(install.nodedir,undefined);assert.equal(install.legacy,undefined);
 });
-test('the VS Code source build classifies reviewed npm warnings and keeps the tagged install compatible',async t=>{
+test('both VS Code builds reuse headers and keep their npm diagnostics',async t=>{
  const workflow=YAML.parse(fs.readFileSync(path.join(root,'.github/workflows/publish-vscode.yml'),'utf8'));
- const step=workflow.jobs.publish.steps.find(step=>step.name==='Install locked VS Code package dependencies');
+ const steps=workflow.jobs.publish.steps;
+ const step=steps.find(step=>step.name==='Install locked VS Code package dependencies');
  assert.ok(step);
  const f=fixture(t);
- fs.mkdirSync(path.join(f.home,'scripts'));
- fs.copyFileSync(path.join(root,'scripts/install-node-dependencies.sh'),path.join(f.home,'scripts/install-node-dependencies.sh'));
+ const installer=path.join(f.home,'workflow-owned-installer.sh');
+ fs.copyFileSync(path.join(root,'scripts/install-node-dependencies.sh'),installer);
  fs.mkdirSync(path.join(f.home,'vscode'));
  for(const tag of ['','v0.359.5']){
   const result=await boundedCommand('/bin/bash',['-e','-o','pipefail','-c',step.run],{
    cwd:f.home,timeout:5000,maxBuffer:262144,
-   env:{...process.env,PATH:f.bin+path.delimiter+process.env.PATH,CALL_LOG:f.log,FAKE_NODE_EXEC:path.join(f.bin,'node'),PACKAGE_RELEASE_TAG:tag,
+   env:{...process.env,PATH:f.bin+path.delimiter+process.env.PATH,CALL_LOG:f.log,FAKE_NODE_EXEC:path.join(f.bin,'node'),
+    INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG:tag,FORMAL_AI_VSCODE_INSTALLER:installer,
+    INSTALL_NODE_DEPENDENCIES_MODE:step.env.INSTALL_NODE_DEPENDENCIES_MODE,
     INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS:step.env.INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS,
     FAKE_DIAGNOSTIC:tag===''?'npm warn deprecated glob@7.2.3: reviewed upstream warning\n'
       :'npm warn deprecated node-domexception@1.0.0: use the platform implementation\n'},
@@ -68,11 +71,24 @@ test('the VS Code source build classifies reviewed npm warnings and keeps the ta
   }else assert.match(result.stderr.toString(),/npm warn deprecated node-domexception/);
  }
  const calls=fs.readFileSync(f.log,'utf8').trim().split('\n').map(JSON.parse);
+ assert.deepEqual(calls.filter(call=>call.args.includes('ci')).map(call=>call.nodedir),[f.prefix,f.prefix]);
  assert.deepEqual(calls.filter(call=>!call.args.includes('config')).map(call=>call.args),[
   ['--prefix','vscode','ci','--no-audit','--no-fund'],
   ['ci','--prefix','vscode','--no-audit','--no-fund'],
  ]);
- assert.deepEqual(calls.filter(call=>call.args.includes('ci')).map(call=>call.nodedir),[f.prefix,undefined]);
+ const capture=steps.findIndex(step=>step.run?.includes('cp scripts/install-node-dependencies.sh'));
+ assert(capture>=0 && capture<steps.findIndex(step=>step.name==='Select the resolved release tag'));
+ assert.equal(step.env.INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG,'${{ needs.resolve.outputs.tag }}');
+ assert.equal(step.env.INSTALL_NODE_DEPENDENCIES_MODE,'ci');
+ const failed=await boundedCommand('/bin/bash',['-e','-o','pipefail','-c',step.run],{
+  cwd:f.home,timeout:5000,maxBuffer:262144,
+  env:{...process.env,PATH:f.bin+path.delimiter+process.env.PATH,CALL_LOG:f.log,FAKE_NODE_EXEC:path.join(f.bin,'node'),
+   INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG:'v0.359.5',FORMAL_AI_VSCODE_INSTALLER:installer,
+   INSTALL_NODE_DEPENDENCIES_MODE:'ci',INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS:'1',
+   FAKE_DIAGNOSTIC:'npm error genuine failure\n',FAKE_STATUS:'17'},
+ });
+ assert.equal(failed.status,17);
+ assert.match(failed.stderr.toString(),/npm error genuine failure/u);
 });
 test('explicit host install reuses only matching installed headers through preferred scoped option',async t=>{
  const f=fixture(t),{result,install}=await run(f,{INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS:'1',INSTALL_NODE_DEPENDENCIES_MODE:'ci'});

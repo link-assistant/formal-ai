@@ -101,6 +101,18 @@ NODE
   *) echo "Unsupported installed Node header selection mode" >&2; exit 2 ;;
 esac
 
+# Published VS Code tags can predate the current lifecycle review. Keep their
+# npm diagnostics and exit status while using the same installed headers.
+historical_vscode_tag="${INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG:-}"
+if [[ -n "$historical_vscode_tag" ]]; then
+  if [[ "$directory" != "vscode" || "$mode" != "ci" || ! "$historical_vscode_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "Historical VS Code dependencies require a stable tag and the locked vscode install" >&2
+    exit 2
+  fi
+  "${install_environment[@]}" npm ci --prefix "$directory" --no-audit --no-fund
+  exit
+fi
+
 if ! "${install_environment[@]}" npm --prefix "$directory" "$mode" --no-audit --no-fund 2>>"$stderr_log"; then
   cat "$stderr_log" >&2
   exit 1
