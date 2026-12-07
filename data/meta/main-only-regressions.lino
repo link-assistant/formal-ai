@@ -591,8 +591,8 @@ main-run 47677622963
     regression vsix-webview-chat-entry-and-seed-paths
       introduced-by "The VS Code Webview kept loading the site root after the chat moved under app"
       failed "The packaged Webview opened the landing page and its runtime rebased seed requests to a duplicate seed directory"
-      check rust/tests/web/vscode-webview.test.mjs
-      marker "the packaged Webview and its blob worker"
+      check rust/tests/web/release-extension-transfer.test.mjs
+      marker "import '../../../vscode/scripts/chat-view.test.mjs'"
 main-run 47694816025
   javascript-twin
     regression public-download-verification-coverage

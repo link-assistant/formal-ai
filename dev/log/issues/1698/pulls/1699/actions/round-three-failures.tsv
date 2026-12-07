@@ -1,0 +1,3 @@
+workflow_run	job_id	attempt_log_lines	failure	repair
+47718724517	146302446112	27849–27868	The Windows ARM compatibility and dependency check brought the Desktop workflow to 1408 lines, exceeding the warning threshold of 1400	Select older-tag compatibility in the existing installer and run the new dependency check alongside the other prefetch tests. The workflow is now 1396 lines.
+47718724517	146302446130	30462–30465	The production regression ledger still pointed at the removed VS Code wrapper after its checks moved under the retained extension suite	Reference the fast PR extension transfer suite and its import of the installed-Webview regression.
