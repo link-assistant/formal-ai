@@ -249,6 +249,28 @@ pub fn run_suite_window(
             .collect()
     };
 
+    if crate::solver_config::flag_enabled("FORMAL_AI_TRACE_REQUESTS") {
+        for (outcome, response) in outcomes.iter().zip(&responses) {
+            if outcome.passed {
+                continue;
+            }
+            crate::dialog_log::structured_log::event(
+                "trace",
+                module_path!(),
+                || "external_benchmark_case_failed".to_owned(),
+                || {
+                    serde_json::json!({
+                        "case": outcome.id,
+                        "grading": manifest.grading.as_str(),
+                        "answer_bytes": response.answer.len(),
+                        "inconclusive": response.is_inconclusive(),
+                        "has_execution_recipe": response.execution_recipe.is_some(),
+                    })
+                },
+            );
+        }
+    }
+
     let passed = outcomes.iter().filter(|outcome| outcome.passed).count();
     let total = outcomes.len();
     Ok(SuiteRun {

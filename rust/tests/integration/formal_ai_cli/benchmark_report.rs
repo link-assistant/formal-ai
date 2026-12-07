@@ -23,7 +23,11 @@ const DATASET_REVISION: &str = "3101c7d5072418e28b9008a6636bde82a006892c";
 // Replays main run 45197910485 with a single synthetic case and local outputs.
 #[test]
 fn benchmark_report_survives_a_rejected_score_without_publishing_it() {
-    for (expected, hash) in [(9, "c082535a036c2189"), (8, "6770c3637f5a2b48")] {
+    for (expected, hash, trace) in [
+        (9, "c082535a036c2189", true),
+        (8, "6770c3637f5a2b48", false),
+        (8, "6770c3637f5a2b48", true),
+    ] {
         let root = tmpdir();
         let cache = root.join("target/formal-ai-benchmarks");
         fs::create_dir_all(&cache).unwrap();
@@ -48,6 +52,8 @@ fn benchmark_report_survives_a_rejected_score_without_publishing_it() {
         let output = Command::new(env!("CARGO_BIN_EXE_formal-ai"))
             .current_dir(&root)
             .env("PATH", &root)
+            .env("FORMAL_AI_LOG_LEVEL", "trace")
+            .env("FORMAL_AI_TRACE_REQUESTS", if trace { "1" } else { "0" })
             .args([
                 "benchmark",
                 "run",
@@ -74,6 +80,11 @@ fn benchmark_report_survives_a_rejected_score_without_publishing_it() {
 
         let stdout = String::from_utf8_lossy(&output.stdout);
         let stderr = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(
+            stderr.contains("external_benchmark_case_failed"),
+            expected == 8 && trace,
+            "{stderr}"
+        );
         if expected == 8 {
             assert!(!output.status.success(), "{stdout}");
             assert!(
