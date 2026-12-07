@@ -68,6 +68,17 @@ The checkout excludes raw operational evidence from Git.
 
 ### Other warning signals
 
+- The two CI/CD Pipeline runs preceding the baseline failure also failed the
+  release image's nested Docker check. The inner image pulled successfully,
+  then runc rejected the outer cgroup with domain controllers at lines 4,742
+  and 4,788 of the captured failed-job logs. The main branch already delegates
+  a private cgroup with a 2 GiB limit and uses the existing copy-on-write driver.
+  The baseline release-image job subsequently completed all three nested
+  runtime checks with status 0. [First failure](https://github.com/link-assistant/formal-ai/actions/runs/47677623342) ·
+  [Second failure](https://github.com/link-assistant/formal-ai/actions/runs/47712681103) ·
+  [Existing repair](https://github.com/link-assistant/formal-ai/commit/18b92f2206900c7abe5a074a767c3a9bace437a3) ·
+  [Hosted recheck](https://github.com/link-assistant/formal-ai/actions/runs/47735922491/job/146379118022) ·
+  [Linux cgroup delegation](https://docs.kernel.org/admin-guide/cgroup-v2.html#delegation)
 - [Benchmark Corpus Gate](https://github.com/link-assistant/formal-ai/actions/runs/47735922348)
   line 1131 records 62 failed sccache writes out of 63. Write counters cannot
   establish cache misses or distinguish rate limiting from another writer.
