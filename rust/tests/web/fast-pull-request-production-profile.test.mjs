@@ -218,6 +218,7 @@ test('JavaScript sparse checkout retries a failed materialization with the same 
   assert.equal(retry.uses, initial.uses);
   assert.deepEqual(retry.env, initial.env);
   assert.deepEqual(retry.with, initial.with);
+  assert.equal(retry.with['persist-credentials'], false);
   assert.equal(initial['continue-on-error'], true);
   assert.equal(retry['continue-on-error'], true);
   assert.equal(initial['timeout-minutes'] + retry['timeout-minutes'], 5);
