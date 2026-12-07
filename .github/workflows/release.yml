@@ -438,6 +438,9 @@ jobs:
         env:
           GITHUB_BASE_REF: ${{ github.base_ref }}
         run: rust-script scripts/run-ci-gates.rs --stage web
+      - name: Retain opt-in lint compiler cache observations
+        if: ${{ !cancelled() && env.FORMAL_AI_CI_VERBOSE == 'true' }}
+        run: bash scripts/check-sccache-write-health.sh
   test:
     name: Test (${{ matrix.os }} / ${{ matrix.test-suite }})${{ matrix.shard && format(' shard {0}/{1}', matrix.shard, matrix.shards) || '' }}
     runs-on: ${{ matrix.os }}
