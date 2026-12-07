@@ -521,22 +521,14 @@ jobs:
         if: matrix.label == 'windows-arm64'
         run: node "$FORMAL_AI_NATIVE_PROTOCOL_DIR/prefetch-windows-packaging.mjs" "$GITHUB_WORKSPACE/desktop" "$GITHUB_WORKSPACE/native-source/source-selection.json" --validate-only
       - name: Install desktop dependencies
-        env: {INSTALL_NODE_DEPENDENCIES_MODE: "${{ matrix.label == 'windows-arm64' && 'ci' || 'install' }}", PUPPETEER_SKIP_DOWNLOAD: "true", INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: "${{ runner.os == 'macOS' && '1' || '0' }}"}
-        run: |
-          if [ "${{ matrix.label }}" = windows-arm64 ]; then
-            # The pinned packaging protocol also rebuilds older selected tags.
-            if [ ! -f desktop/scripts/check-package-dependencies.mjs ]; then
-              export INSTALL_NODE_DEPENDENCIES_LEGACY_DESKTOP=1
-            fi
-            bash "$FORMAL_AI_NATIVE_PROTOCOL_DIR/install-node-dependencies.sh" "$GITHUB_WORKSPACE/desktop"
-          else
-            scripts/install-node-dependencies.sh desktop
-          fi
+        env: {INSTALL_NODE_DEPENDENCIES_MODE: "${{ matrix.label == 'windows-arm64' && 'ci' || 'install' }}", PUPPETEER_SKIP_DOWNLOAD: "true", INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: "${{ runner.os == 'macOS' && '1' || '0' }}", INSTALL_NODE_DEPENDENCIES_WINDOWS_ARM_PACKAGING: "${{ matrix.label == 'windows-arm64' && '1' || '0' }}"}
+        run: if [ "${{ matrix.label }}" = windows-arm64 ]; then bash "$FORMAL_AI_NATIVE_PROTOCOL_DIR/install-node-dependencies.sh" "$GITHUB_WORKSPACE/desktop"; else scripts/install-node-dependencies.sh desktop; fi
       - name: Prefetch electron-builder toolsets
         working-directory: desktop
         run: |
           node --test ../rust/tests/web/desktop-package-boundary.test.mjs
           node --test scripts/prefetch-electron.test.mjs
+          if [ -f scripts/check-package-dependencies.mjs ]; then node --test scripts/check-package-dependencies.mjs; fi
           node scripts/prefetch-electron.mjs
           if [ "${{ matrix.label }}" = windows-arm64 ]; then
             node "$FORMAL_AI_NATIVE_PROTOCOL_DIR/prefetch-windows-packaging.mjs" "$GITHUB_WORKSPACE/desktop" "$GITHUB_WORKSPACE/native-source/source-selection.json"
@@ -546,10 +538,6 @@ jobs:
       - name: Test command-stream production adapter
         working-directory: desktop
         run: node --test scripts/command-runner.test.mjs
-      - name: Verify Desktop packaging dependencies
-        if: hashFiles('desktop/scripts/check-package-dependencies.mjs') != ''
-        working-directory: desktop
-        run: node --test scripts/check-package-dependencies.mjs
       - name: Prepare desktop resources (web + bundled binary + version sync)
         working-directory: desktop
         env:

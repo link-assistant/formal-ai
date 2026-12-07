@@ -120,7 +120,8 @@ reviewed_deprecations=(
   "boolean|electron-builder upstream deprecation|https://github.com/electron-userland/electron-builder/issues/10016"
   "glob|archiver/electron-builder upstream deprecation|https://github.com/isaacs/node-glob/issues/644"
 )
-if [[ "${INSTALL_NODE_DEPENDENCIES_LEGACY_DESKTOP:-0}" == "1" ]]; then
+# The pinned Windows ARM packaging protocol also rebuilds older selected tags.
+if [[ "${INSTALL_NODE_DEPENDENCIES_WINDOWS_ARM_PACKAGING:-0}" == "1" && ! -f "$directory/scripts/check-package-dependencies.mjs" ]]; then
   reviewed_deprecations+=(
     "rimraf|legacy Desktop installer|https://github.com/electron/windows-installer/pull/599"
     "lodash.isequal|legacy Desktop updater|https://github.com/electron-userland/electron-builder/issues/10016"

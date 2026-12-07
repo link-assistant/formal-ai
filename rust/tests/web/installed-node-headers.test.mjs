@@ -124,15 +124,23 @@ test('host header reuse preserves reviewed, unreviewed and install-script diagno
  }
 });
 test('pinned packaging can replay reviewed diagnostics from an older Desktop tag', async t => {
- const f=fixture(t),{result}=await run(f,{
-  INSTALL_NODE_DEPENDENCIES_LEGACY_DESKTOP:'1',
+ const f=fixture(t),environment={
+  INSTALL_NODE_DEPENDENCIES_WINDOWS_ARM_PACKAGING:'1',
+  INSTALL_NODE_DEPENDENCIES_MODE:'ci',
   FAKE_DIAGNOSTIC:'npm warn deprecated rimraf@2.6.3: old temporary-file cleanup\n'
    +'npm warn deprecated lodash.isequal@4.5.0: old updater dependency\n'
    +'npm warn deprecated whatwg-encoding@3.1.1: old decoder\n'
    +'npm warn deprecated node-domexception@1.0.0: old fetch-blob dependency\n',
- });
- assert.equal(result.status,0);
- assert.equal((result.stdout.toString().match(/::notice title=legacy Desktop/g) ?? []).length,4);
+ };
+ const older=await run(f,environment);
+ assert.equal(older.result.status,0);
+ assert.equal((older.result.stdout.toString().match(/::notice title=legacy Desktop/g) ?? []).length,4);
+ fs.mkdirSync(path.join(f.home,'scripts'));
+ fs.writeFileSync(path.join(f.home,'scripts/check-package-dependencies.mjs'),'');
+ const current=await run(f,environment);
+ assert.equal(current.result.status,1);
+ assert.match(current.result.stderr.toString(),/Unexpected npm stderr/u);
+ assert.doesNotMatch(current.result.stdout.toString(),/::notice title=legacy Desktop/u);
 });
 test('desktop enables host-header selection only in the install step on macOS',()=>{
  const workflow=fs.readFileSync(path.join(root,'.github/workflows/desktop-release.yml'),'utf8');
@@ -140,6 +148,7 @@ test('desktop enables host-header selection only in the install step on macOS',(
  const end=workflow.indexOf('- name: Prefetch electron-builder toolsets',start);
  const step=workflow.slice(start,end);
  assert(step.includes("INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: \"${{ runner.os == 'macOS' && '1' || '0' }}\""));
+ assert(step.includes("INSTALL_NODE_DEPENDENCIES_WINDOWS_ARM_PACKAGING: \"${{ matrix.label == 'windows-arm64' && '1' || '0' }}\""));
  assert.equal(workflow.split('INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS').length,2);
  const installer=fs.readFileSync(path.join(root,'scripts/install-node-dependencies.sh'),'utf8');
  assert.doesNotMatch(installer,/--ignore-scripts|GITHUB_ENV/u);
