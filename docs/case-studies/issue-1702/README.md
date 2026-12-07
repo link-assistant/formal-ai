@@ -238,6 +238,14 @@ install once and checks the executable and version before tests run.
 [Grok setup failure](https://github.com/link-assistant/formal-ai/actions/runs/47819096296/job/146636769562) ·
 [Pinned Bun release](https://github.com/oven-sh/bun/releases/tag/bun-v1.4.2)
 
+The upstream action itself makes one request when a loopback asset returns
+HTTP 403. A second invocation reaches the same fixture, downloads its ZIP
+and installs the pinned test executable. The reproduction uses the exact
+action revision recorded in the failed job. The upstream report includes
+the fixture, the bounded workaround and an opt-in retry proposal.
+[Loopback reproduction](../../../experiments/issue_1702_setup_bun_retry.py) ·
+[setup-bun issue #197](https://github.com/oven-sh/setup-bun/issues/197)
+
 The Cargo audit found RUSTSEC-2026-0649 and RUSTSEC-2026-0650 in all three
 tracked Cargo locks. They resolved serde_json to 1.0.151 or 1.0.154. Version
 1.0.157 fixes both advisories. All three locks and the maintained manifest
