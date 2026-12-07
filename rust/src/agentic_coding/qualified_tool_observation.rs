@@ -260,8 +260,9 @@ mod command;
 pub(super) fn qualified_command_attempt<'a>(
     frames: &'a [QualifiedToolAttempt],
     command: &str,
+    allow_description: bool,
 ) -> Option<&'a QualifiedToolAttempt> {
-    command::qualified_command_attempt(frames, command)
+    command::qualified_command_attempt(frames, command, allow_description)
 }
 
 mod creation;

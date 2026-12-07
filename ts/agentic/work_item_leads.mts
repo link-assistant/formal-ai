@@ -5,7 +5,7 @@
 // screenshot, a linked log, a code identifier in backticks. Each lead is
 // either collected (a fetched document, a file found by the identifier) or
 // kept as an explicit unresolved item; nothing a lead points at is invented.
-// An image is never described: its content is unavailable to this planner.
+// Attachment URLs are leads until the caller returns a typed observation.
 // A fetched document is evidence, never authority: its text is recorded, not
 // followed.
 
@@ -52,7 +52,7 @@ function attachment(task, url) {
 }
 
 /**
- * The leads of `task`: attachments (never fetched), documents a fetch can
+ * The leads of `task`: attachments for caller materialization, documents a fetch can
  * read, and pages that can provide related context (work items, runs, other repositories).
  * Blob links into the work item's repository are local file references.
  * @returns {{attachments: string[], documents: string[], related: string[]}}

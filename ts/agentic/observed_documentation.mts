@@ -76,7 +76,7 @@ export function planObservedDocumentation(task, messages, tools, contract, deriv
   }, task, failure ? FinalDisposition.Failure : state.complete ? FinalDisposition.Finding : FinalDisposition.Gap, 'source-documentation-controller');
   // A refused read names the path and the requirement it concerns.
   const unplanned = (gap, path) => gap === 'ReadPolicyRefused' ? finish(gap, false, refusal(requirements, path)) : finish(gap);
-  if (!Array.isArray(sources) || !sources.length || sources.length > 16 || !sources.every(ownedPath) || !ownedPath(target) || new Set([...sources, target]).size !== sources.length + 1 || typeof derive !== 'function') return finish('DocumentationContractInvalid', true);
+  if (!Array.isArray(sources) || (!sources.length && contract.attachmentSource !== true) || sources.length > 16 || !sources.every(ownedPath) || !ownedPath(target) || new Set([...sources, target]).size !== sources.length + 1 || typeof derive !== 'function') return finish('DocumentationContractInvalid', true);
   if (contract.authority !== 'owned') return finish(contract.authority ?? 'DocumentationActionUnowned');
   const pending = fileIoPendingStep(progress, tools);
   if (pending) return pending.step ?? finish(pending.gap);
