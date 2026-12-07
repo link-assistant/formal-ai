@@ -659,6 +659,18 @@ main-run 47735922491
       workflow .github/workflows/native-type-check.yml
       check rust/tests/web/installed-node-headers.test.mjs
       marker "the native workflow target runs dependency reviews for changes to either workspace"
+    regression npm-obsolete-vsce-warning-reference
+      introduced-by "PR #1699 removed deprecated dependencies from the VS Code package"
+      failed "The native Desktop policy test still expected the retired VSCE deprecation review"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/default-branch-build-policy.test.mjs
+      marker "npm packaging contracts replay main run 47735922491 before merge"
+    regression npm-obsolete-keytar-install-script
+      introduced-by "PR #1699 removed keytar and its install-script approval"
+      failed "The native package policy test still required keytar to be approved"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/default-branch-build-policy.test.mjs
+      marker "npm packaging contracts replay main run 47735922491 before merge"
 main-run 47750109783
   javascript-twin
     regression windows-sandbox-compile-warning

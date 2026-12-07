@@ -8,6 +8,7 @@ import { FinalDisposition, planOne, plannedCall, toolCalls, jsonText } from './p
 import { sha256Hex } from './crate/source_fetch.mjs';
 import { userReadPolicyBlocksPlan } from './file_read/ownership.mjs';
 import { workItemRequirements } from './work_item_requirements.mjs';
+import { attachmentRequirements, collectWorkItemAttachments } from './work_item_attachments.mjs';
 import { isCitation, obligationText } from './work_item_citations.mjs';
 import { refusal, workItemRecordFinal } from './work_item_report.mjs';
 import { clientWorkingDirectory } from './content.mjs';
@@ -113,6 +114,22 @@ function evidenceRemainingWork(unresolved, gap = null, unbound = null) {
     ...unresolved.map(row => `unresolved-evidence:${row.reason}:${row.reference}`)];
 }
 
+/** Preserve the original requirement numbers and UTF-8 work-item spans. */
+export function evidenceRequirements(task, urls, unresolved) {
+  const obligations = obligationText(task);
+  const requirements = workItemRequirements(task).map(([text, span]) => ({
+    text, span, status: isCitation(obligations, span) ? 'citation' : 'unbound',
+  }));
+  return urls.length ? attachmentRequirements(requirements, urls, unresolved) : requirements;
+}
+
+/** Mirrors `fn add_missing_attachment_outcome`. */
+export function missingAttachmentOutcome(requirements) {
+  const blockedObligations = requirements.flatMap((row, index) => row.status === 'blocked_missing_evidence'
+    ? [{ requirement: index + 1, text: row.text, span: row.span, missingEvidence: row.missingEvidence }] : []);
+  return blockedObligations.length ? { terminalState: 'blocked_missing_evidence', blockedObligations } : {};
+}
+
 /**
  * `unbound` is the file a recipe would have written although no obligation of
  * the work item names it (issue #1562); the record and its report name it.
@@ -131,16 +148,11 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     unresolved = [],
     terms = [],
     sources = [];
-  // The work item is split into requirements before any evidence is read, so
-  // a refusal names the requirement it concerns (issue #1560).
-  // A clause that lies wholly inside an address, a code span, a table of
-  // evidence or a quotation is a citation, not an obligation (issue #1562).
-  const obligations = obligationText(task);
-  const requirements = workItemRequirements(task).map(([text, span]) => ({
-    text,
-    span,
-    status: isCitation(obligations, span) ? 'citation' : 'unbound'
-  }));
+  const attachments = collectWorkItemAttachments(task, workItem, leads.attachments, progress, tools);
+  if (attachments.step !== null) return attachments.step;
+  observations.push(...attachments.observations);
+  unresolved.push(...attachments.unresolved);
+  const requirements = evidenceRequirements(task, leads.attachments, attachments.unresolved);
   const finish = (reason, refused = null) => {
     const gap = reason === 'EvidenceCollected' ? evidenceGap(requirements, observations, sources) : null;
     return workItemRecordFinal({
@@ -150,6 +162,7 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     workItem,
     taskIdentity: sha256Hex(task),
     requirements,
+    ...missingAttachmentOutcome(requirements),
     ...(refused === null ? {} : { refused }),
     ...(unbound === null ? {} : { unboundWrite: { path: unbound, reason: 'NamedByNoObligation' } }),
     decomposition: [{
@@ -170,7 +183,7 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     terms,
     ...(leads.related.length ? { related: leads.related } : {}),
     coverage: 'explicit references; exact path, then file-name search; at most eight files, two linked documents, and 64 related pages; '
-      + 'at most eight linked workflow sources; attachments unresolved; at most three identifiers when no file is named',
+      + 'at most eight linked workflow sources; at most four caller-materialized attachments; at most three identifiers when no file is named',
     candidateEdits: [],
     checks: [],
     effects: [],
@@ -222,8 +235,6 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     ...extra
   });
   let incomplete = false;
-  // An attachment is never fetched or described: its content stays unresolved evidence.
-  for (const url of leads.attachments) unresolved.push({ reference: url, target: url, kind: 'attachment', reason: 'AttachmentContentUnavailable' });
   for (const reference of references) {
     if (reference.external) {
       leaveUnresolved(reference, 'OutsideRepository', { repository: reference.repository });

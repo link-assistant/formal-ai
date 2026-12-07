@@ -64,7 +64,7 @@ export function workItemReport(record, task) {
   const language = workItemLanguage(task);
   const subject = typeof record.workItem === 'string' && record.workItem !== ''
     ? record.workItem : filled('work-item-report-request', language, []);
-  const reason = typeof record.reason === 'string' ? record.reason : 'Unknown';
+  const reason = record.terminalState ?? (typeof record.reason === 'string' ? record.reason : 'Unknown');
   const paragraphs = [filled(headlineIntent(record), language, [['subject', subject], ['reason', reason]])];
   const read = [];
   for (const observation of Array.isArray(record.observations) ? record.observations : []) {
@@ -125,11 +125,13 @@ export function workItemReport(record, task) {
   // A clause that only cites evidence is no obligation (issue #1562).
   const obliged = requirements.filter(requirement => requirement?.status !== 'citation').length;
   const open = requirements.map((requirement, index) => ({ requirement, index })).filter(row => row.requirement?.status !== 'verified' && row.requirement?.status !== 'citation');
+  const listed = [...open.filter(row => row.requirement?.status === 'blocked_missing_evidence'),
+    ...open.filter(row => row.requirement?.status !== 'blocked_missing_evidence')];
   if (obliged && !open.length) {
     paragraphs.push(filled('work-item-report-requirements-verified', language, [['count', String(obliged)]]));
   } else if (open.length) {
     const lines = [filled('work-item-report-requirements', language, [['count', String(open.length)]])];
-    for (const { requirement, index } of open.slice(0, LISTED_REQUIREMENTS)) {
+    for (const { requirement, index } of listed.slice(0, LISTED_REQUIREMENTS)) {
       lines.push(String(index + 1) + '. ' + requirementLine(requirement?.text ?? ''));
     }
     if (open.length > LISTED_REQUIREMENTS) {
@@ -139,6 +141,12 @@ export function workItemReport(record, task) {
   }
   const schema = typeof record.schema === 'string' ? record.schema : 'work-item-record';
   paragraphs.push(filled('work-item-report-trace', language, [['schema', schema]]));
+  // OpenCode's default output limit must leave the evidence status and obligation visible.
+  if (record.terminalState === 'blocked_missing_evidence' || record.observations?.some(row => row?.kind === 'attachment')) {
+    const [headline, ...details] = paragraphs.map(paragraph => paragraph.replace(/\s*\n\s*/gu, ' '));
+    const state = record.terminalState && !headline.includes(record.terminalState) ? ' `' + record.terminalState + '`' : '';
+    return headline + state + '\n' + details.join(' ');
+  }
   return paragraphs.join('\n\n');
 }
 

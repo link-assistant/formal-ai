@@ -51,12 +51,15 @@ export function qualifiedToolAttempt(progress, capability, argumentsValue) {
 }
 
 /** Mirrors fn qualified_command_attempt; exact scalar aliases, never guessed cwd operands. */
-export function qualifiedCommandAttempt(progress, command) {
+export function qualifiedCommandAttempt(progress, command, allowDescription = false) {
   const frames = qualifiedProgressFrames.get(progress) ?? [];
   const aliases = ['command', 'cmd', 'script'];
   const frame = [...frames].reverse().find(frame => frame.capability === Capability.Run && frame.argumentsValue !== null && typeof frame.argumentsValue === 'object'
     && !Array.isArray(frame.argumentsValue) && aliases.some(key => Object.hasOwn(frame.argumentsValue, key) && frame.argumentsValue[key] === command));
-  if (!frame || Object.keys(frame.argumentsValue).length !== 1) return null;
+  if (!frame) return null;
+  const keys = Object.keys(frame.argumentsValue);
+  if (!(keys.length === 1 || (allowDescription && keys.length === 2
+    && typeof frame.argumentsValue.description === 'string'))) return null;
   return frame;
 }
 

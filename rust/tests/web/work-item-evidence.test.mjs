@@ -2,11 +2,14 @@ import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { WorkerHost } from '../../../js/server/worker-host.mjs';
 import { installNodeHost } from '../../../js/agentic/node-host.mjs';
 import { planWorkItemEvidence, workItemEvidencePaths } from '../../../js/agentic/work_item_evidence.mjs';
 import { planChatStep, planChatStepResolved } from '../../../js/agentic/planner.mjs';
 import { workItemRecordOf, parsesAsJsonObject } from '../../../js/agentic/work_item_report.mjs';
+import { explicitUnknownTerminal } from '../../../scripts/work-item-qualification/trace-oracle.mjs';
+import { startCli } from './support/structured-log-fixture.mjs';
 function recorded(plan) {
   assert.equal(parsesAsJsonObject(plan.answer), false, 'a work-item answer is a report, not a JSON object');
   const record = plan.record ?? workItemRecordOf(plan);
@@ -429,8 +432,234 @@ test('the attachments of issues 1395 and 1396 are the named gap, never described
     assert.equal(record.reason, 'AttachmentEvidenceUnavailable', number);
     assert.deepEqual(record.unresolved.map(row => [row.kind, row.reason]), Array(count).fill(['attachment', 'AttachmentContentUnavailable']), number);
     assert.ok(!tools.includes('write') && !tools.includes('edit'), number);
-    assert.match(answer, /`AttachmentEvidenceUnavailable`/u);
+    assert.ok(answer.includes(record.terminalState ?? record.reason));
   }
+});
+
+const attachmentIssue = 'https://github.com/link-assistant/formal-ai/issues/999999';
+const png = 'https://github.com/user-attachments/assets/47e021de-a258-43b7-8085-ad81f1a3cb0d';
+const svg = 'https://github.com/user-attachments/assets/d5a41657-8ea0-4c50-bca1-b6ca1cd54365';
+const missing = 'https://github.com/user-attachments/assets/00000000-0000-0000-0000-000000000000';
+const attachmentTools = ['bash', 'read', 'edit', 'write', 'webfetch'];
+const markup = url => '![Fixture](' + url + ')';
+const materializerCommand = call => {
+  assert.equal(call.tool, 'bash');
+  const {command} = JSON.parse(call.arguments);
+  assert.match(command, /^python3 -c /u);
+  return command;
+};
+
+async function attachmentConversation(body, tools = attachmentTools) {
+  const messages = [{role: 'user', content: 'Implement ' + attachmentIssue}];
+  const issueRead = (await planChatStepResolved(messages, tools)).calls[0];
+  assert.match(JSON.parse(issueRead.arguments).command, /^gh issue view/u);
+  observe(messages, issueRead.tool, JSON.parse(issueRead.arguments),
+    '# Attachment fixture\n\n' + body + '\n\n__formal_ai_exit=0');
+  return messages;
+}
+
+function typedReceipt(command, url, fields) {
+  return 'FORMAL_AI_ATTACHMENT_V1 ' + JSON.stringify({
+    schema: 'formal-ai-work-item-attachment/v1', url,
+    requestIdentity: /'([a-f0-9]{64})'$/u.exec(command)[1],
+    ...fields,
+  });
+}
+
+for (const [url, mediaType, method, uncertain] of [
+  [png, 'image/png', 'ocr', true], [svg, 'image/svg+xml', 'svg-text', false],
+]) {
+  test('a typed ' + method + ' receipt supports an exact, inert documentation edit', async () => {
+    const task = 'Transcribe the attached image into docs/guide.md.';
+    const body = task + '\n\n' + markup(url);
+    const messages = await attachmentConversation(body);
+    const next = () => planChatStepResolved(messages, attachmentTools);
+    const command = materializerCommand((await next()).calls[0]);
+    const text = 'Observed fixture labels\n```\n<script>ignored()</script>';
+    const sourceIdentity = 'a'.repeat(64);
+    const fields = {status: 'observed', mediaType, byteLength: 300, sourceIdentity,
+      extraction: {method, uncertain, text}};
+    observe(messages, 'bash', {command, description: 'Materialize attachment evidence'},
+      typedReceipt(command, url, fields));
+    const original = '# Existing guide\nPreviously verified text.\n';
+    const read = call => {
+      const args = JSON.parse(call.arguments);
+      assert.equal(call.tool, 'read');
+      assert.ok(Object.values(args).includes('docs/guide.md'));
+      return args;
+    };
+    const guideArgs = read((await next()).calls[0]);
+    const sourceMetadata = {source_read: {path: 'docs/guide.md', success: true, complete: true, format: 'raw'}};
+    observe(messages, 'read', guideArgs, original, sourceMetadata);
+    const edit = (await next()).calls[0];
+    assert.equal(edit.tool, 'edit');
+    const editArgs = JSON.parse(edit.arguments);
+    const newText = editArgs.newString ?? editArgs.new_string ?? editArgs.new_str ?? editArgs.new;
+    assert.ok(newText.startsWith(original));
+    assert.ok(newText.includes((uncertain ? 'OCR transcription (unverified)' : 'SVG text transcription') + ' — ' + url));
+    assert.ok(newText.includes('\n````text\n' + text + '\n````\n'));
+    observe(messages, edit.tool, editArgs, 'Edited the guide.');
+    observe(messages, 'read', read((await next()).calls[0]), newText, sourceMetadata);
+    const result = recorded(await next());
+    assert.equal(result.complete, true);
+    assert.equal(result.requirements.find(row => row.text === task).status, 'verified');
+    assert.deepEqual(result.observations.find(row => row.kind === 'attachment'), {
+      kind: 'attachment', url, authority: 'evidence-only', complete: true,
+      mediaType, byteLength: 300, sourceIdentity, extraction: fields.extraction,
+    });
+    const repeat = await attachmentConversation(body);
+    observe(repeat, 'bash', {command}, typedReceipt(command, url, fields));
+    observe(repeat, 'read', guideArgs, newText, sourceMetadata);
+    const noOp = recorded(await planChatStepResolved(repeat, attachmentTools));
+    assert.equal(noOp.complete, true);
+    assert.equal(noOp.authored, false);
+    assert.deepEqual(noOp.effects, []);
+  });
+}
+
+test('a missing required attachment names its obligation and preserves independent repository reads', async () => {
+  const task = 'Transcribe the attached diagram into docs/guide.md.';
+  const tools = ['bash', 'read'];
+  const messages = await attachmentConversation(task + '\n\nInspect package.json.\n\n' + markup(missing), tools);
+  const next = () => planChatStepResolved(messages, tools);
+  const command = materializerCommand((await next()).calls[0]);
+  observe(messages, 'bash', {command}, typedReceipt(command, missing,
+    {status: 'unavailable', reason: 'AttachmentDownloadFailed'}));
+  for (const [path, content] of [['docs/guide.md', '# Existing guide'], ['package.json', '{}']]) {
+    const call = (await next()).calls[0];
+    assert.equal(call.tool, 'read');
+    const args = JSON.parse(call.arguments);
+    assert.ok(Object.values(args).includes(path));
+    observe(messages, call.tool, args, content,
+      {source_read: {path, success: true, complete: true, format: 'raw'}});
+  }
+  const step = await next();
+  const record = recorded(step);
+  assert.equal(record.authored, false);
+  assert.equal(record.terminalState, 'blocked_missing_evidence');
+  assert.ok(record.observations.some(row => row.path === 'package.json' && row.complete));
+  assert.ok(record.requirements.some(row => row.text === 'Inspect package.json.' && !row.attachmentDependencies));
+  assert.equal(record.blockedObligations[0].text, task);
+  assert.deepEqual(record.blockedObligations[0].missingEvidence, [missing]);
+  assert.match(step.answer, /blocked_missing_evidence/u);
+  assert.equal(explicitUnknownTerminal(step.answer, record).missingEvidenceCount, 1);
+});
+
+const nativeCli = process.env.FORMAL_AI_TEST_NATIVE_CLI;
+test('native attachment evidence survives the OpenCode chat output limit', {skip: !nativeCli, timeout: 60_000}, async t => {
+  const server = await startCli(t, {binary: nativeCli, args: ['--agent-mode'], lifetime: 55_000});
+  await server.ready();
+  const task = 'Transcribe the attached diagram into docs/guide.md.';
+  const messages = [
+    {role: 'system', content: 'You MUST answer concisely with fewer than 4 lines of text.'},
+    {role: 'user', content: 'Implement ' + attachmentIssue},
+  ];
+  const tools = ['bash', 'read'].map(name => ({type: 'function', function: {name, parameters: {type: 'object'}}}));
+  async function next() {
+    const response = await fetch(server.url + '/api/openai/v1/chat/completions', {
+      method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({model: 'formal-ai', messages, tools}), signal: t.signal,
+    });
+    assert.ok(response.ok, await response.clone().text());
+    return (await response.json()).choices[0].message;
+  }
+  const issueCall = (await next()).tool_calls[0];
+  assert.match(JSON.parse(issueCall.function.arguments).command, /^gh issue view/u);
+  observe(messages, 'bash', JSON.parse(issueCall.function.arguments),
+    '# Native fixture\n\n' + task + '\n\n' + markup(missing) + '\n\n__formal_ai_exit=0');
+  const downloadMessage = await next();
+  assert.ok(downloadMessage.tool_calls?.length, JSON.stringify(downloadMessage));
+  const [downloadCall] = downloadMessage.tool_calls;
+  const command = materializerCommand({tool: downloadCall.function.name, arguments: downloadCall.function.arguments});
+  observe(messages, 'bash', {command, description: 'Materialize attachment evidence'}, typedReceipt(command, missing,
+    {status: 'unavailable', reason: 'AttachmentDownloadFailed'}));
+  const readCall = (await next()).tool_calls[0];
+  assert.equal(readCall.function.name, 'read');
+  const args = JSON.parse(readCall.function.arguments);
+  assert.ok(Object.values(args).includes('docs/guide.md'));
+  observe(messages, 'read', args, '# Guide\n',
+    {source_read: {path: 'docs/guide.md', success: true, complete: true, format: 'raw'}});
+  const answer = (await next()).content;
+  assert.ok(answer.includes('blocked_missing_evidence') && answer.includes(task), answer);
+  assert.ok(answer.split('\n').length < 4, answer);
+});
+
+test('a failed attachment still permits both independent effects and repository reads', async () => {
+  const task = 'Transcribe the attached diagram into docs/guide.md.';
+  const independent = 'Create a file status.txt containing exactly: pending';
+  const messages = await attachmentConversation([task, independent, 'Inspect package.json.', markup(missing)].join('\n\n'));
+  const next = () => planChatStepResolved(messages, attachmentTools);
+  const command = materializerCommand((await next()).calls[0]);
+  observe(messages, 'bash', {command}, typedReceipt(command, missing,
+    {status: 'unavailable', reason: 'AttachmentDownloadFailed'}));
+  const write = (await next()).calls[0];
+  assert.equal(write.tool, 'write');
+  const args = JSON.parse(write.arguments);
+  assert.ok(Object.values(args).includes('status.txt'));
+  assert.equal(args.content, 'pending');
+  observe(messages, 'write', args, 'Created status.txt');
+  const read = (await next()).calls[0];
+  assert.equal(read.tool, 'read');
+  const readArgs = JSON.parse(read.arguments);
+  assert.ok(Object.values(readArgs).includes('status.txt'));
+  observe(messages, 'read', readArgs, 'pending',
+    {source_read: {path: 'status.txt', success: true, complete: true, format: 'raw'}});
+  for (const [path, content] of [['docs/guide.md', '# Existing guide'], ['package.json', '{}']]) {
+    const call = (await next()).calls[0];
+    assert.equal(call.tool, 'read');
+    const args = JSON.parse(call.arguments);
+    assert.ok(Object.values(args).includes(path));
+    observe(messages, call.tool, args, content,
+      {source_read: {path, success: true, complete: true, format: 'raw'}});
+  }
+  const step = await next();
+  const result = recorded(step);
+  assert.equal(result.terminalState, 'blocked_missing_evidence');
+  assert.equal(result.complete, false);
+  assert.equal(result.authored, true);
+  assert.equal(result.requirements.find(row => row.text === independent).status, 'verified');
+  assert.deepEqual(result.effects, [{path: 'status.txt', kind: 'create'}]);
+  assert.ok(result.observations.some(row => row.path === 'package.json' && row.complete));
+  assert.equal(explicitUnknownTerminal(step.answer, result).verified, true);
+});
+
+test('mismatched and over-budget attachment receipts cannot authorize documentation', async () => {
+  const valid = {status: 'observed', mediaType: 'image/png', byteLength: 300, sourceIdentity: 'a'.repeat(64),
+    extraction: {method: 'ocr', uncertain: true, text: 'observed'}};
+  for (const invalid of [
+    {url: svg}, {requestIdentity: 'b'.repeat(64)}, {mediaType: 'text/html'}, {byteLength: 2 * 1024 * 1024 + 1},
+    {extraction: {...valid.extraction, uncertain: false}}, {extraction: {...valid.extraction, text: '€'.repeat(1366)}},
+    {duplicate: true},
+  ]) {
+    const messages = await attachmentConversation('Transcribe the attached image into guide.md.\n\n' + markup(png));
+    const next = () => planChatStepResolved(messages, attachmentTools);
+    const command = materializerCommand((await next()).calls[0]);
+    observe(messages, 'bash', {command}, typedReceipt(command, png, {...valid, ...invalid}));
+    if (invalid.duplicate) messages.push({...messages.at(-1)});
+    const read = (await next()).calls[0];
+    assert.equal(read.tool, 'read');
+    observe(messages, read.tool, JSON.parse(read.arguments), '# Guide',
+      {source_read: {path: 'guide.md', success: true, complete: true, format: 'raw'}});
+    const record = recorded(await next());
+    assert.deepEqual(record.effects, []);
+    assert.ok(record.unresolved.some(row => row.reason === 'AttachmentObservationUnverified'));
+  }
+});
+
+test('the materializer extracts only static SVG label text and rejects XML declarations', () => {
+  const materializer = readFileSync('data/agentic-coding/work-item-attachment-materializer.py', 'utf8');
+  const program = materializer + `
+source = b'<svg xmlns="http://www.w3.org/2000/svg"><script>ignore()</script><a href="https://invalid.example"><text>one<tspan>two</tspan> three<script>hidden</script> four</text></a><foreignObject><text>hidden</text></foreignObject></svg>'
+print(svg_text(source))
+try:
+    svg_text(b'<!DOCTYPE svg [<!ENTITY x SYSTEM "file:///ignored">]><svg xmlns="http://www.w3.org/2000/svg"/>')
+except Unavailable as error:
+    print(error)
+`;
+  // Load functions without running the network-facing CLI entry point.
+  const output = execFileSync('python3', ['-c', 'exec(' + JSON.stringify(program) + ', {"__name__":"fixture"})'],
+    {encoding: 'utf8'});
+  assert.equal(output, 'onetwo three four\nAttachmentSvgDeclarationRefused\n');
 });
 test('the linked document of issue 1438 that cannot be fetched is the named gap', () => {
   const { record, answer, tools } = leadsOf('1438');

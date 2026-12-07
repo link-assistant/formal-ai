@@ -120,7 +120,10 @@ pub fn work_item_report(record: &Value, task: &str) -> String {
             || filled("work-item-report-request", language, &[]),
             str::to_owned,
         );
-    let reason = record["reason"].as_str().unwrap_or("Unknown");
+    let reason = record["terminalState"]
+        .as_str()
+        .or_else(|| record["reason"].as_str())
+        .unwrap_or("Unknown");
     let mut paragraphs = vec![filled(
         headline_intent(record),
         language,
@@ -285,7 +288,7 @@ pub fn work_item_report(record: &Value, task: &str) -> String {
         .iter()
         .filter(|requirement| requirement["status"].as_str() != Some("citation"))
         .count();
-    let open = requirements
+    let mut open = requirements
         .iter()
         .enumerate()
         .filter(|(_, requirement)| {
@@ -295,6 +298,7 @@ pub fn work_item_report(record: &Value, task: &str) -> String {
             )
         })
         .collect::<Vec<_>>();
+    open.sort_by_key(|(_, requirement)| requirement["status"] != "blocked_missing_evidence");
     if obliged > 0 && open.is_empty() {
         let count = obliged.to_string();
         paragraphs.push(filled(
@@ -332,6 +336,31 @@ pub fn work_item_report(record: &Value, task: &str) -> String {
         language,
         &[("schema", schema)],
     ));
+    // OpenCode's default output limit must leave the evidence status and obligation visible.
+    if record["terminalState"] == "blocked_missing_evidence"
+        || record["observations"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|row| row["kind"] == "attachment")
+    {
+        let mut lines = paragraphs.iter().map(|paragraph| {
+            paragraph
+                .lines()
+                .map(str::trim)
+                .filter(|line| !line.is_empty())
+                .collect::<Vec<_>>()
+                .join(" ")
+        });
+        let mut headline = lines.next().unwrap_or_default();
+        if let Some(state) = record["terminalState"].as_str()
+            && !headline.contains(state)
+        {
+            headline.push_str(&format!(" `{state}`"));
+        }
+        let details = lines.collect::<Vec<_>>().join(" ");
+        return format!("{headline}\n{details}");
+    }
     paragraphs.join("\n\n")
 }
 

@@ -1,22 +1,20 @@
-//! Workflow and lockfile regression coverage for reviewed npm installs.
-
-use std::{fs, process::Command};
+//! The npm packaging policy runs in both main and focused pull-request CI.
 
 use super::workflow_fixtures::{repository_file, workflow_files};
+use std::process::Command;
 
 #[test]
 fn reviewed_dependency_warnings_are_narrowly_classified() {
-    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
-    let script = format!("{root}/scripts/install-node-dependencies.sh");
-    let contents = fs::read_to_string(&script).expect("npm classifier");
+    let script = "scripts/install-node-dependencies.sh";
+    let contents = repository_file(script);
 
-    for report in [
-        "electron-builder/issues/10016",
-        "isaacs/node-glob/issues/644",
-    ] {
+    for report in ["electron-builder/issues/10016", "node-glob/issues/644"] {
         assert!(contents.contains(report));
     }
     assert!(!contents.contains("vscode-vsce/issues/1290"));
+    assert!(contents.contains(
+        r#"if [[ "${INSTALL_NODE_DEPENDENCIES_WINDOWS_ARM_PACKAGING:-0}" == "1" && ! -f "$directory/scripts/check-package-dependencies.mjs" ]]; then"#
+    ));
     assert!(!contents.contains("--loglevel=error"));
     assert!(contents.contains("Unexpected npm stderr"));
 
@@ -31,6 +29,7 @@ fn reviewed_dependency_warnings_are_narrowly_classified() {
     );
     assert!(desktop.contains(r#"cp desktop/scripts/prefetch-windows-packaging.mjs desktop/scripts/prefetch-builder-toolsets.mjs scripts/install-node-dependencies.sh "$protocol_dir/""#));
     assert!(desktop.contains(r#"INSTALL_NODE_DEPENDENCIES_MODE: "${{ matrix.label == 'windows-arm64' && 'ci' || 'install' }}""#));
+    assert!(desktop.contains(r#"INSTALL_NODE_DEPENDENCIES_WINDOWS_ARM_PACKAGING: "${{ matrix.label == 'windows-arm64' && '1' || '0' }}""#));
     assert!(desktop.contains(r#"run: if [ "${{ matrix.label }}" = windows-arm64 ]; then bash "$FORMAL_AI_NATIVE_PROTOCOL_DIR/install-node-dependencies.sh" "$GITHUB_WORKSPACE/desktop"; else scripts/install-node-dependencies.sh desktop; fi"#));
     // The upstream deprecations that used to be suppressed step by step are
     // no longer reached at all, so the suppressions are gone and deprecations
@@ -39,10 +38,7 @@ fn reviewed_dependency_warnings_are_narrowly_classified() {
     // DEP0005 (actions/download-artifact#484); f8718c44e replaced
     // actions/deploy-pages, whose punycode use emitted DEP0040 (#434).
     assert!(!desktop.contains("--disable-warning=DEP0005"));
-    let adapter = fs::read_to_string(format!(
-        "{root}/.github/actions/download-artifact/action.yml"
-    ))
-    .expect("artifact download adapter");
+    let adapter = repository_file(".github/actions/download-artifact/action.yml");
     assert!(adapter.contains("skip-decompress: true"));
     assert!(adapter.contains("--throw-deprecation"));
     assert!(!adapter.contains("DEP0005"));
@@ -52,8 +48,19 @@ fn reviewed_dependency_warnings_are_narrowly_classified() {
     assert!(release.contains("uses: ./.formal-ai-pages-protocol/.github/actions/deploy-pages"));
     assert!(release.contains("NODE_OPTIONS: --throw-deprecation"));
 
-    let syntax = Command::new("bash").arg("-n").arg(script).status().unwrap();
+    let syntax = Command::new("bash")
+        .arg("-n")
+        .arg(script)
+        .current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/.."))
+        .status()
+        .unwrap();
     assert!(syntax.success());
+}
+
+fn locked_package_name<'a>(location: &'a str, entry: &'a serde_json::Value) -> Option<&'a str> {
+    location
+        .rsplit_once("node_modules/")
+        .map(|(_, directory)| entry["name"].as_str().unwrap_or(directory))
 }
 
 /// npm's advisory is a preview of an enforced check: "A future release will
@@ -173,14 +180,14 @@ fn every_installed_node_project_records_its_install_scripts_by_name() {
                 "{package} carries a version; `allowScripts` keys are package names"
             );
             assert!(
-                locked_packages.keys().any(|location| {
-                    location.rsplit("node_modules/").next() == Some(package.as_str())
+                locked_packages.iter().any(|(location, entry)| {
+                    locked_package_name(location, entry) == Some(package.as_str())
                 }),
                 "{project}/package.json reviews {package}, which is absent from its lock"
             );
         }
         for (location, entry) in locked_packages {
-            let package = location.rsplit_once("node_modules/").map(|(_, name)| name);
+            let package = locked_package_name(location, entry);
             // The extension lock omits hasInstallScript for better-sqlite3.
             if entry["hasInstallScript"].as_bool() == Some(true)
                 || package == Some("better-sqlite3")

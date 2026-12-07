@@ -431,6 +431,19 @@ impl Progress {
         super::qualified_tool_observation::qualified_command_attempt(
             &self.qualified_attempts,
             command,
+            false,
+        )
+    }
+
+    /// Agent and OpenCode add a display description to caller commands.
+    pub(super) fn described_command_attempt(
+        &self,
+        command: &str,
+    ) -> Option<&super::qualified_tool_observation::QualifiedToolAttempt> {
+        super::qualified_tool_observation::qualified_command_attempt(
+            &self.qualified_attempts,
+            command,
+            true,
         )
     }
 

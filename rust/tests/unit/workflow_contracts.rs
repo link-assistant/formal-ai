@@ -11,9 +11,8 @@ use workflow_fixtures::{job_block, repository_file};
 
 #[path = "ci-cd/step_budgets_within_job_clocks/codeql.rs"]
 mod codeql;
-
-#[path = "ci-cd/node_install_review.rs"]
-mod node_install_review;
+#[path = "ci-cd/npm_packaging_policy.rs"]
+mod npm_packaging_policy;
 
 #[path = "../../../scripts/changelog-fragment-file.rs"]
 pub mod changelog_fragment_file;

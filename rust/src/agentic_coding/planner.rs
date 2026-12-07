@@ -26,7 +26,7 @@ use super::document_recipe::{
 use super::evidence_record;
 use super::file_read::{file_read_task_for, plan_file_read_step};
 use super::formalization_recipe;
-use super::general_execution::plan_general_change_step;
+use super::general_execution::{plan_attachment_work_item_continuation, plan_general_change_step};
 use super::general_planner::{
     compose_general_change_plan, has_authoritative_literal_write, objective_text,
 };
@@ -668,6 +668,12 @@ pub(super) fn plan_settled_routes(
     {
         return Some(plan);
     }
+    let general_plan = compose_general_change_plan(task);
+    if let Some(step) = general_plan.as_ref().and_then(|plan| {
+        plan_attachment_work_item_continuation(messages, tool_names, plan, result)
+    }) {
+        return Some(step);
+    }
     if let Some(answer) = tool_result::latest_turn_answer(messages, tool_names, task) {
         return Some(AgenticPlan::Final(answer));
     }
@@ -680,7 +686,7 @@ pub(super) fn plan_settled_routes(
     if let Some(plan) = note_composition::plan_note_composition_step(task, messages, result) {
         return Some(plan);
     }
-    if let Some(plan) = compose_general_change_plan(task)
+    if let Some(plan) = general_plan
         .map(|plan| plan_general_change_step(messages, tool_names, &plan, result))
     {
         return Some(plan);

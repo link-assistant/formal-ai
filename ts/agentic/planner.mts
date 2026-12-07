@@ -53,7 +53,7 @@ import * as explain from './explain.mjs';
 import { fileReadEvidence, fileReadTaskFor, planFileReadStep, readPolicyBlocksPlan } from './file_read.mjs';
 import * as formalizationRecipe from './formalization_recipe.mjs';
 import * as functionExpectation from './function_expectation.mjs';
-import { planGeneralChangeStep } from './general_execution.mjs';
+import { planAttachmentWorkItemContinuation, planGeneralChangeStep } from './general_execution.mjs';
 import { composeEditRequest, composeGeneralChangePlan, hasAuthoritativeLiteralWrite, objectiveText } from './general_planner.mjs';
 import * as gitCommit from './git_commit.mjs';
 import * as googleTrendsCatalog from './google_trends_catalog.mjs';
@@ -602,11 +602,13 @@ async function planOpenRoutes(task, messages, toolNames) {
       if (plan !== null) return plan;
     }
   }
+  const general = composeGeneralChangePlan(task);
+  const attachmentStep = general === null ? null : planAttachmentWorkItemContinuation(messages, toolNames, general);
+  if (attachmentStep !== null) return attachmentStep;
   const latest = await toolResult.latestTurnAnswer(messages, toolNames, task);
   if (latest !== null) return finalAnswer(latest);
   const note = await noteComposition.planNoteCompositionStep(task, messages);
   if (note !== null) return note;
-  const general = composeGeneralChangePlan(task);
   if (general !== null) return await planGeneralChangeStep(messages, toolNames, general);
   const unresolved = await webResearch.unresolvedWebResearchQueryFor(messages);
   if (unresolved !== null) {

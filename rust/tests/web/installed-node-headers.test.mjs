@@ -207,14 +207,14 @@ test('desktop and VS Code install-script reviews follow the locks and include SQ
   const manifest=JSON.parse(fs.readFileSync(path.join(root,directory,'package.json'),'utf8'));
   const lock=JSON.parse(fs.readFileSync(path.join(root,directory,'package-lock.json'),'utf8'));
   const packages=Object.entries(lock.packages).filter(([location])=>location.startsWith('node_modules/'));
-  const name=location=>location.split('node_modules/').at(-1);
-  const lockedNames=new Set(packages.map(([location])=>name(location)));
+  const name=(location,entry)=>entry.name??location.split('node_modules/').at(-1);
+  const lockedNames=new Set(packages.map(([location,entry])=>name(location,entry)));
   for(const [allow,decision] of Object.entries(manifest.allowScripts)){
    assert(lockedNames.has(allow),directory+' reviews a package absent from its lock: '+allow);
    assert.equal(decision,true,directory+' needs a name-only review for '+allow);
   }
   for(const [location,entry] of packages){
-   const packageName=name(location);
+   const packageName=name(location,entry);
    // The extension lock omits hasInstallScript for better-sqlite3.
    if(entry.hasInstallScript || packageName === 'better-sqlite3'){
     assert.equal(manifest.allowScripts[packageName],true,directory+' has an unreviewed install script at '+location);
@@ -223,9 +223,9 @@ test('desktop and VS Code install-script reviews follow the locks and include SQ
  }
 });
 test('the native workflow target runs dependency reviews for changes to either workspace',()=>{
- const nativeReview='rust/tests/unit/ci-cd/node_install_review.rs';
+ const nativeReview='rust/tests/unit/ci-cd/npm_packaging_policy.rs';
  const source=fs.readFileSync(path.join(root,'rust/tests/unit/workflow_contracts.rs'),'utf8');
- assert.match(source,/#\[path = "ci-cd\/node_install_review\.rs"\]\s+mod node_install_review;/u);
+ assert.match(source,/#\[path = "ci-cd\/npm_packaging_policy\.rs"\]\s+mod npm_packaging_policy;/u);
  for(const file of [nativeReview,'desktop/package.json','desktop/package-lock.json','vscode/package.json','vscode/package-lock.json']){
   assert.equal(nativeCompileInput(file),true,file);
  }

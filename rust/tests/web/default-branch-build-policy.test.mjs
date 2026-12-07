@@ -174,6 +174,9 @@ test('the focused PR native check limits execution to lint and isolated regressi
     /^node scripts\/check-server-parity[.]mjs --rust-binary rust\/target\/debug\/formal-ai --list \\\n  --only "\$\(IFS=,; echo "\$\{cases\[\*\]\}"\)"\n$/u);
   const gatewayReplay = 'bun install --frozen-lockfile --ignore-scripts\n' +
     "node --test --test-concurrency=1 --test-name-pattern='HTTP credentials' rust/tests/web/dynamic-meta.test.mjs\n";
+  const attachmentReplay = check.steps.find(step => step.name === 'Replay a blocked attachment against the native CLI');
+  assert.equal(attachmentReplay.env.FORMAL_AI_TEST_NATIVE_CLI, '${{ github.workspace }}/rust/target/debug/formal-ai');
+  assert.equal(admission(['rust/tests/web/work-item-evidence.test.mjs'])['native-type-check'], true);
   const runs = check.steps.map(step => step.run).filter(Boolean);
   assert.deepEqual(runs.filter(run => !run.startsWith('echo ')), [
     'if [ "$INITIAL_OUTCOME" != success ] && [ "$RETRY_OUTCOME" != success ]; then\n' +
@@ -188,6 +191,7 @@ test('the focused PR native check limits execution to lint and isolated regressi
     'export PATH="$GITHUB_WORKSPACE/rust/target/debug:$PATH"\nbash scripts/verify-docker-slim-runtime.sh\n',
     'node --test --test-concurrency=1 rust/tests/web/issue-1590-forced-functions.test.mjs',
     'node --test --test-concurrency=1 rust/tests/web/issue-1586-structured-output.test.mjs',
+    "node --test --test-concurrency=1 --test-name-pattern='native attachment evidence' rust/tests/web/work-item-evidence.test.mjs",
     serverParity.run,
     'node --test --test-concurrency=1 rust/tests/web/issue-1591-embeddings.test.mjs',
     'node --test --test-concurrency=1 rust/tests/web/issue-1593-prompt-data.test.mjs',
@@ -791,7 +795,7 @@ test('localized native replay selects both its test source and consumed fixture'
 test('independent native replays continue after a regression fails and preserve failure status', () => {
   const job = workflow('native-type-check.yml').jobs.clippy;
   const later = job.steps.filter(step => ['actions/setup-node@v7', './.github/actions/setup-bun-verified'].includes(step.uses) || step.name?.startsWith('Replay '));
-  assert.equal(later.length, 12);
+  assert.equal(later.length, 13);
   const selected = (step, {earlierFailure = true, compile = true, lint = 'success', bun = 'success', cancelled = false} = {}) => {
     const expression = step.if.slice(3, -2).trim()
       .replaceAll('inputs.compile-inputs-changed', "inputs['compile-inputs-changed']")
@@ -1338,6 +1342,19 @@ test('CodeQL native contracts admit their source and archived fixture changes', 
   assert.equal(admission(['docs/unrelated-codeql-note.md'])['native-type-check'], false);
   assert.match(read('rust/tests/unit/workflow_contracts.rs'),
     /#\[path = "ci-cd\/step_budgets_within_job_clocks\/codeql[.]rs"\]\s+mod codeql;/u);
+});
+
+test('npm packaging contracts replay main run 47735922491 before merge', () => {
+  const source = 'rust/tests/unit/ci-cd/npm_packaging_policy.rs';
+  assert.equal(admission([source])['native-type-check'], true);
+  assert(read('rust/tests/unit/workflow_contracts.rs').includes('#[path = "ci-cd/npm_packaging_policy.rs"]\nmod npm_packaging_policy;'));
+  assert(read('rust/tests/unit/ci-cd/mod.rs').includes('mod npm_packaging_policy;'));
+  for (const name of ['reviewed_dependency_warnings_are_narrowly_classified', 'every_installed_node_project_records_its_install_scripts_by_name']) {
+    assert(read(source).includes('fn ' + name + '()'));
+  }
+  const step = Object.values(workflow('native-type-check.yml').jobs)[0].steps
+    .find(step => step.name === 'Verify isolated native behavior regressions');
+  assert.match(nativeRegressionSource(step), /--test workflow_contracts(?:\s|$)/u);
 });
 
 test('published search component regressions and their runtime fixtures select the focused native lane', () => {
