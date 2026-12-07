@@ -183,6 +183,32 @@ agent --model formalai/formal-ai --permission-mode auto -p "read the file alpha.
 
 Expected protocol path: OpenAI `chat/completions`.
 
+### GitHub work-item attachments
+
+The Agent and OpenCode Bash adapters can materialize public GitHub attachments
+cited by an issue. The caller needs Python 3, network access to the public
+attachment, and Tesseract for PNG text extraction. Set
+`FORMAL_AI_ATTACHMENT_OCR_LANGUAGES` in the caller environment to choose
+installed Tesseract languages. The default is `eng`.
+
+The work-item record binds each observation to the cited URL and caller tool
+receipt, with the media type, byte count and SHA-256 of the downloaded content.
+The caller processes up to four attachments of up to 2 MiB each. SVG extraction
+reads static labels without rendering the diagram or loading its resources.
+PNG transcripts carry an explicit uncertainty flag.
+
+An instruction such as `Transcribe the attached image into docs/guide.md.`
+can append the observed labels as quoted text in the named Markdown file. The
+edit is verified against a fresh file read. Diagram relationships and OCR
+accuracy require separately supplied evidence. When a required attachment
+cannot be used, `blocked_missing_evidence` lists the affected obligations and
+missing URLs in the work-item record.
+
+Run the four attachment qualification cases through both clients with
+`node experiments/issue-1697-attachment-qualification.mjs`. Install the
+Tesseract `rus` language data for the public PNG fixture. The command prints
+the directory containing each client's output and the captured dialogs.
+
 ### Codex
 
 Codex uses the OpenAI Responses wire API. Always include
