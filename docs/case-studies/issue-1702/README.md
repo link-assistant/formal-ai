@@ -127,7 +127,8 @@ The installer keeps the runner's pipx executable and assigns writable storage
 to each client. The Node path reuses the existing scoped `node-gyp` option.
 The release transport uses Git bundle refs and an independent workflow output
 to let consumers verify the producer's authorization offline. The scheduled
-ladder replay uses the same solver with offline mode enabled.
+ladder replay uses the same engine with offline mode enabled and preserves
+the existing opt-in native response capture for both replay paths.
 [Hive Mind guide](https://github.com/link-assistant/hive-mind/blob/main/docs/CI-CD-BEST-PRACTICES.md) ·
 [pipx configuration](https://pipx.pypa.io/stable/docs/) ·
 [node-gyp configuration](https://github.com/nodejs/node-gyp#configuration) ·

@@ -79,13 +79,21 @@ test('the learning adoption leaf projects only tests that import the adoption le
     'the_trends_corpus_unknown_rate_is_ratcheted_to_zero',
   ]);
 });
-test('the learning adoption ledger routes captured prompts without network lookups', () => {
+test('the learning adoption ledger routes captured prompts offline with the native capture opt-in', () => {
   const ledger = fs.readFileSync('rust/src/learning_adoption_ledger.rs', 'utf8');
+  const engine = fs.readFileSync('rust/src/engine.rs', 'utf8');
   assert.match(ledger, /solver\.config\.offline = true;/u);
   assert.match(ledger, /adoption_pair\(&solver, item\)/u);
   assert.match(ledger, /corpus_unknown_counts\(&solver, feed\)/u);
-  const replays = ledger.match(/solve_with_standing_requirements\(solver, &\w+\.prompt, &\[\], &\[\]\)/gu);
+  const replays = ledger.match(/FormalAiEngine::answer_with_solver\(solver, &\w+\.prompt, &\[\]\)/gu);
   assert.equal(replays?.length, 2);
+  const engineAnswer = engine.split('pub(crate) fn answer_with_solver(')[1]?.split('\n    }')[0];
+  assert.ok(engineAnswer);
+  assert.match(engineAnswer, /solve_with_standing_requirements\(\s*solver,/u);
+  assert.match(
+    engineAnswer,
+    /record_native_response_if_enabled\(\s*"FormalAiEngine::answer_with_memory",\s*prompt,\s*&\[\],\s*&solver\.config,/u,
+  );
 });
 test('captured learning-adoption routes replay in the focused native reasoning contracts', async () => {
   const {jobs} = await registeredRustTestFilters(path.resolve('.'), 'rust/src/learning_adoption_ledger.rs');

@@ -23,8 +23,7 @@
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
-use crate::dreaming_application::solve_with_standing_requirements;
-use crate::engine::normalize_prompt;
+use crate::engine::{FormalAiEngine, normalize_prompt};
 use crate::google_trends_catalog::{GoogleTrendsCatalog, prompt_variants_for_topic};
 use crate::learning_cycle::{FrontierItem, parse_frontier_record};
 use crate::solver::UniversalSolver;
@@ -235,7 +234,7 @@ pub fn google_trends_adoption_ledger(frontier: &str, feed: &GoogleTrendsCatalog)
 
 /// Re-answer one recorded frontier prompt through the production path.
 fn adoption_pair(solver: &UniversalSolver, item: &FrontierItem) -> AdoptionPair {
-    let answer = solve_with_standing_requirements(solver, &item.prompt, &[], &[]);
+    let answer = FormalAiEngine::answer_with_solver(solver, &item.prompt, &[]);
     AdoptionPair {
         rank: item.rank,
         topic: item.query.clone(),
@@ -256,7 +255,7 @@ fn corpus_unknown_counts(solver: &UniversalSolver, feed: &GoogleTrendsCatalog) -
     for topic in &feed.topics {
         for prompt in prompt_variants_for_topic(&topic.query) {
             total += 1;
-            if solve_with_standing_requirements(solver, &prompt.prompt, &[], &[]).intent
+            if FormalAiEngine::answer_with_solver(solver, &prompt.prompt, &[]).intent
                 == UNKNOWN_INTENT
             {
                 unknown += 1;
