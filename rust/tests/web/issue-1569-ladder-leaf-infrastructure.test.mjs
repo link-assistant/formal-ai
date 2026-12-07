@@ -112,6 +112,35 @@ test('both ladder Bun setups use the verified composite', () => {
   assert.ok(!fs.readFileSync(path.join(root, '.github/workflows/issue-1028-agent-ladder.yml'), 'utf8').includes('oven-sh/setup-bun'));
 });
 
+test('uncached pinned E2E Bun installs retry interruptions before running clients', () => {
+  for (const file of ['agentic-cli-matrix', 'agent-cli-e2e', 'e2e-local', 'proactive-failure-report-e2e']) {
+    const workflow = load(`.github/workflows/${file}.yml`);
+    const steps = Object.values(workflow.jobs).flatMap(job => job.steps ?? []);
+    const setup = steps.find(step => step.with?.['bun-version-file'] === '.bun-version');
+    assert.ok(setup, file);
+    assert.equal(setup.uses, './.github/actions/setup-bun-verified', file);
+    assert.equal(setup.with['no-cache'], true, file);
+    assert.equal(setup['continue-on-error'], undefined, file);
+  }
+  const releaseCheck = load('.github/actions/verify-released-clients/action.yml');
+  const releaseSetup = releaseCheck.runs.steps.find(step => step.with?.['bun-version-file']);
+  assert.equal(releaseSetup.uses, './_protocol/.github/actions/setup-bun-verified');
+  assert.deepEqual(releaseSetup.with, {
+    'bun-version-file': '${{ github.action_path }}/../../../.bun-version',
+    'no-cache': true,
+  });
+  const staged = load('.github/workflows/release-staged.yml');
+  const callers = Object.values(staged.jobs).filter(job => job.steps?.some(step =>
+    step.uses === './_protocol/.github/actions/verify-released-clients'));
+  assert.equal(callers.length, 2);
+  for (const {steps} of callers) {
+    const checkout = steps.findIndex(step => step.uses?.startsWith('actions/checkout@') &&
+      step.with?.path === '_protocol' && step.with.ref === '${{ github.sha }}');
+    const verify = steps.findIndex(step => step.uses === './_protocol/.github/actions/verify-released-clients');
+    assert.ok(checkout >= 0 && checkout < verify);
+  }
+});
+
 
 test('native transport replay uses the verified pinned Bun installer', () => {
   const workflow = load('.github/workflows/native-type-check.yml');

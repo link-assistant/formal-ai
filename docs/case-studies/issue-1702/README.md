@@ -196,6 +196,7 @@ Run the test files listed below one at a time with `node --test
 | `issue-1180-repository-qa.test.mjs` | The same six repository Q&A behaviors run after static module loading. If the loader fails again, add `NODE_DEBUG=esm` to the focused Node invocation to capture module instantiation. |
 | `security-codeql-results.test.mjs` | The Windows binding requires no mutation and Unix still applies the private directory mode. |
 | `release-preflight-checkout.test.mjs` | Docker Hub rejects the credential at its token endpoint. The PR reports the failure and the release gate exits with steps to restore access. Neither path logs the token or the response body. |
+| `issue-1569-ladder-leaf-infrastructure.test.mjs` | Uncached, pinned Bun setup in the client and browser end-to-end jobs uses the shared retry and checks the executable against the committed version. A failed final installation stops the job. |
 
 The archive retains failing baseline runs for the pipx, release transport,
 workflow authorization and offline ladder checks. It also retains the Formal AI
@@ -225,6 +226,17 @@ revoked credentials with an active token that can push to the target.
 [Accepted probe](https://github.com/link-assistant/formal-ai/actions/runs/47792650423) ·
 [Rejected probe](https://github.com/link-assistant/formal-ai/actions/runs/47803919352/job/146576779434) ·
 [Registry authentication](https://docs.docker.com/reference/api/registry/auth/)
+
+After #1704 merged, the Grok client job failed before its own install. The
+pinned Bun 1.4.2 release download from GitHub answered HTTP 403. The same setup
+passed in the Claude, Cursor and T3 Code jobs. Bun's release metadata still
+listed the same asset. The response log gives no reason for the rejection.
+The client matrix, local browser and Agent CLI end-to-end jobs, proactive
+failure-report workflow and staged client verifier use the existing verified
+Bun installer for their uncached pinned installs. It retries an incomplete
+install once and checks the executable and version before tests run.
+[Grok setup failure](https://github.com/link-assistant/formal-ai/actions/runs/47819096296/job/146636769562) ·
+[Pinned Bun release](https://github.com/oven-sh/bun/releases/tag/bun-v1.4.2)
 
 The Cargo audit found RUSTSEC-2026-0649 and RUSTSEC-2026-0650 in all three
 tracked Cargo locks. They resolved serde_json to 1.0.151 or 1.0.154. Version

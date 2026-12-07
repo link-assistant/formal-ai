@@ -157,7 +157,7 @@ jobs:
 
       - name: Setup Bun
         if: ${{ needs.build.outputs.already-green != 'true' }}
-        uses: oven-sh/setup-bun@v2
+        uses: ./.github/actions/setup-bun-verified
         with:
           bun-version-file: .bun-version
           # Avoid racing the other jobs for setup-bun's shared executable key.

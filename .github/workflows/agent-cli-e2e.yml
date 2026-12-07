@@ -100,7 +100,7 @@ jobs:
           prefix: agentcli-e2e-
       - name: Setup Bun
         if: ${{ steps.ledger.outputs.already-green != 'true' }}
-        uses: oven-sh/setup-bun@v2
+        uses: ./.github/actions/setup-bun-verified
         with:
           bun-version-file: .bun-version
           no-cache: true
