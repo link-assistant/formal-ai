@@ -92,7 +92,10 @@ NODE
       exit 1
     fi
     if [[ -n "$host_node_headers" ]]; then
+      trace "using headers from the installed Node distribution"
       install_environment=(env "npm_package_config_node_gyp_nodedir=$host_node_headers")
+    else
+      trace "using caller-configured native build headers"
     fi
     ;;
   *) echo "Unsupported installed Node header selection mode" >&2; exit 2 ;;

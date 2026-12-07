@@ -722,13 +722,9 @@ fn unreviewed_install_scripts_are_reported_with_the_command_that_clears_them() {
 }
 
 /// npm's advisory is a preview of an enforced check: "A future release will
-/// block unreviewed install scripts." When that lands, an undeclared
-/// `allowScripts` stops `node-pty`, `keytar` and `esbuild` from building their
-/// native halves and stops `puppeteer`/`@playwright/browser-chromium` from
-/// fetching their browsers -- a much quieter failure than a warning. Declaring
-/// the field now is what makes the two install steps forward-compatible, and
-/// it removes the advisory today: both projects reinstall with an empty stderr
-/// once the field is present.
+/// block unreviewed install scripts." Check the review list against the
+/// package lock so that a newly added script requires a review and a removed
+/// dependency no longer carries permission.
 #[test]
 fn every_installed_node_project_records_its_install_scripts_by_name() {
     let mut projects: Vec<String> = Vec::new();
@@ -799,6 +795,12 @@ fn every_installed_node_project_records_its_install_scripts_by_name() {
         let manifest: serde_json::Value =
             serde_json::from_str(&repository_file(&format!("{project}/package.json")))
                 .unwrap_or_else(|error| panic!("{project}/package.json must parse: {error}"));
+        let lock: serde_json::Value =
+            serde_json::from_str(&repository_file(&format!("{project}/package-lock.json")))
+                .unwrap_or_else(|error| panic!("{project}/package-lock.json must parse: {error}"));
+        let locked_packages = lock["packages"]
+            .as_object()
+            .unwrap_or_else(|| panic!("{project}/package-lock.json must list locked packages"));
         let allow_scripts = manifest
             .get("allowScripts")
             .and_then(serde_json::Value::as_object)
@@ -825,28 +827,25 @@ fn every_installed_node_project_records_its_install_scripts_by_name() {
                 !package.trim_start_matches('@').contains('@'),
                 "{package} carries a version; `allowScripts` keys are package names"
             );
+            assert!(
+                locked_packages.keys().any(|location| {
+                    location.rsplit("node_modules/").next() == Some(package.as_str())
+                }),
+                "{project}/package.json reviews {package}, which is absent from its lock"
+            );
         }
-    }
-
-    // The packages behind the advisory measured on 2026-08-17. They are all
-    // build-essential: native compilation (node-pty, keytar), prebuilt binary
-    // extraction (esbuild, @vscode/vsce-sign), browser downloads (puppeteer,
-    // @playwright/browser-chromium) and the Windows installer builder.
-    for (project, package) in [
-        ("desktop", "electron-winstaller"),
-        ("desktop", "node-pty"),
-        ("desktop", "puppeteer"),
-        ("vscode", "@playwright/browser-chromium"),
-        ("vscode", "@vscode/vsce-sign"),
-        ("vscode", "esbuild"),
-        ("vscode", "keytar"),
-        ("vscode", "puppeteer"),
-    ] {
-        assert!(
-            repository_file(&format!("{project}/package.json"))
-                .contains(&format!("\"{package}\": true")),
-            "{package} runs an install script during `{project}`'s install and must stay \
-             recorded, or the next npm release blocks it"
-        );
+        for (location, entry) in locked_packages {
+            if entry["hasInstallScript"].as_bool() == Some(true) {
+                let package = location
+                    .rsplit_once("node_modules/")
+                    .map(|(_, package)| package)
+                    .unwrap_or_else(|| panic!("unexpected locked install script at {location}"));
+                assert_eq!(
+                    allow_scripts.get(package),
+                    Some(&serde_json::Value::Bool(true)),
+                    "{project} has an unreviewed install script for {package}"
+                );
+            }
+        }
     }
 }

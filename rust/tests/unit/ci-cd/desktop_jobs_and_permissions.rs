@@ -109,9 +109,13 @@ fn reviewed_dependency_warnings_are_narrowly_classified() {
     let script = format!("{root}/scripts/install-node-dependencies.sh");
     let contents = fs::read_to_string(&script).expect("npm classifier");
 
-    for report in ["electron-builder/issues/10016", "vscode-vsce/issues/1290"] {
+    for report in [
+        "electron-builder/issues/10016",
+        "isaacs/node-glob/issues/644",
+    ] {
         assert!(contents.contains(report));
     }
+    assert!(!contents.contains("vscode-vsce/issues/1290"));
     assert!(!contents.contains("--loglevel=error"));
     assert!(contents.contains("Unexpected npm stderr"));
 

@@ -175,6 +175,8 @@ jobs:
       - name: Install locked VS Code package dependencies
         env:
           PACKAGE_RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+          INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: "1"
+          INSTALL_NODE_DEPENDENCIES_VERBOSE: "${{ vars.FORMAL_AI_CI_VERBOSE == 'true' && '1' || '0' }}"
         run: |
           if [ -z "$PACKAGE_RELEASE_TAG" ]; then
             INSTALL_NODE_DEPENDENCIES_MODE=ci bash scripts/install-node-dependencies.sh vscode

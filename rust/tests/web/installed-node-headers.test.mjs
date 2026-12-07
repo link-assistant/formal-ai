@@ -56,7 +56,8 @@ test('the VS Code source build classifies reviewed npm warnings and keeps the ta
  for(const tag of ['','v0.359.5']){
   const result=await boundedCommand('/bin/bash',['-e','-o','pipefail','-c',step.run],{
    cwd:f.home,timeout:5000,maxBuffer:262144,
-   env:{...process.env,PATH:f.bin+path.delimiter+process.env.PATH,CALL_LOG:f.log,PACKAGE_RELEASE_TAG:tag,
+   env:{...process.env,PATH:f.bin+path.delimiter+process.env.PATH,CALL_LOG:f.log,FAKE_NODE_EXEC:path.join(f.bin,'node'),PACKAGE_RELEASE_TAG:tag,
+    INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS:step.env.INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS,
     FAKE_DIAGNOSTIC:tag===''?'npm warn deprecated glob@7.2.3: reviewed upstream warning\n'
       :'npm warn deprecated node-domexception@1.0.0: use the platform implementation\n'},
   });
@@ -67,10 +68,11 @@ test('the VS Code source build classifies reviewed npm warnings and keeps the ta
   }else assert.match(result.stderr.toString(),/npm warn deprecated node-domexception/);
  }
  const calls=fs.readFileSync(f.log,'utf8').trim().split('\n').map(JSON.parse);
- assert.deepEqual(calls.map(call=>call.args),[
+ assert.deepEqual(calls.filter(call=>!call.args.includes('config')).map(call=>call.args),[
   ['--prefix','vscode','ci','--no-audit','--no-fund'],
   ['ci','--prefix','vscode','--no-audit','--no-fund'],
  ]);
+ assert.deepEqual(calls.filter(call=>call.args.includes('ci')).map(call=>call.nodedir),[f.prefix,undefined]);
 });
 test('explicit host install reuses only matching installed headers through preferred scoped option',async t=>{
  const f=fixture(t),{result,install}=await run(f,{INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS:'1',INSTALL_NODE_DEPENDENCIES_MODE:'ci'});
@@ -142,21 +144,36 @@ test('pinned packaging can replay reviewed diagnostics from an older Desktop tag
  assert.match(current.result.stderr.toString(),/Unexpected npm stderr/u);
  assert.doesNotMatch(current.result.stdout.toString(),/::notice title=legacy Desktop/u);
 });
-test('desktop enables host-header selection only in the install step on macOS',()=>{
- const workflow=fs.readFileSync(path.join(root,'.github/workflows/desktop-release.yml'),'utf8');
- const start=workflow.indexOf('- name: Install desktop dependencies');
- const end=workflow.indexOf('- name: Prefetch electron-builder toolsets',start);
- const step=workflow.slice(start,end);
- assert(step.includes("INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: \"${{ runner.os == 'macOS' && '1' || '0' }}\""));
- assert(step.includes("INSTALL_NODE_DEPENDENCIES_WINDOWS_ARM_PACKAGING: \"${{ matrix.label == 'windows-arm64' && '1' || '0' }}\""));
- assert.equal(workflow.split('INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS').length,2);
+test('desktop release uses host headers for Linux and macOS dependency installs',()=>{
+ const workflow=YAML.parse(fs.readFileSync(path.join(root,'.github/workflows/desktop-release.yml'),'utf8'));
+ const steps=Object.values(workflow.jobs).flatMap(job=>job.steps ?? []);
+ const usingHeaders=steps.filter(step=>step.env?.INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS);
+ assert.deepEqual(usingHeaders.map(step=>step.name),['Install desktop dependencies','Install extension dependencies']);
+ const [desktop,extension]=usingHeaders;
+ assert.equal(desktop.env.INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS,"${{ runner.os != 'Windows' && '1' || '0' }}");
+ assert.equal(desktop.env.INSTALL_NODE_DEPENDENCIES_WINDOWS_ARM_PACKAGING,"${{ matrix.label == 'windows-arm64' && '1' || '0' }}");
+ assert.equal(extension.env.INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS,'1');
+ const prefetch=steps.find(step=>step.name==='Prefetch electron-builder toolsets');
+ const save=steps.find(step=>step.name==='Save completed Windows ARM packaging tool downloads');
+ assert.match(save.if,new RegExp('steps\\.'+prefetch.id+'\\.outcome == \'success\'','u'));
  const installer=fs.readFileSync(path.join(root,'scripts/install-node-dependencies.sh'),'utf8');
  assert.doesNotMatch(installer,/--ignore-scripts|GITHUB_ENV/u);
  assert(installer.includes('npm_package_config_node_gyp_nodedir=$host_node_headers'));
 });
-test('desktop and VS Code approve the locked SQLite fallback install script',()=>{
+test('desktop and VS Code install-script reviews follow the locks and include SQLite',()=>{
  for(const directory of ['desktop','vscode']){
   const manifest=JSON.parse(fs.readFileSync(path.join(root,directory,'package.json'),'utf8'));
+  const lock=JSON.parse(fs.readFileSync(path.join(root,directory,'package-lock.json'),'utf8'));
+  const packages=Object.entries(lock.packages).filter(([location])=>location.startsWith('node_modules/'));
+  const name=location=>location.split('node_modules/').at(-1);
+  const lockedNames=new Set(packages.map(([location])=>name(location)));
   assert.equal(manifest.allowScripts['better-sqlite3'],true,directory);
+  for(const [allow,decision] of Object.entries(manifest.allowScripts)){
+   assert(lockedNames.has(allow),directory+' reviews a package absent from its lock: '+allow);
+   assert.equal(decision,true,directory+' needs a name-only review for '+allow);
+  }
+  for(const [location,entry] of packages){
+   if(entry.hasInstallScript) assert.equal(manifest.allowScripts[name(location)],true,directory+' has an unreviewed install script at '+location);
+  }
  }
 });

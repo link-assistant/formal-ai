@@ -579,6 +579,11 @@ main-run 47648179790
       failed "The deadline interrupted the four adoption-ledger tests before the first case result gave any timing evidence"
       check rust/tests/web/ladder-registered-tests.test.mjs
       marker "the verifier retains opt-in test progress even when the exact test batch times out"
+    regression ladder-captured-adoption-live-lookups
+      introduced-by "Captured prompts used the default live-enabled production solver to measure route and topic recovery"
+      failed "The first adoption-ledger case exhausted the deadline after Cargo built and started the test harness"
+      check rust/tests/web/ladder-registered-tests.test.mjs
+      marker "the learning adoption ledger routes captured prompts without network lookups"
 main-run 47677623342
   javascript-twin
     regression release-image-runtime-cgroup-delegation
@@ -600,3 +605,42 @@ main-run 47694816025
       failed "The green run had no public byte, macOS package or browser package check results"
       check rust/tests/web/inactive-desktop-publication.test.mjs
       marker "No public assets were verified"
+main-run 47735922385
+  javascript-twin
+    regression aider-pipx-home-ownership
+      introduced-by "Aider inherited the hosted runner pipx installation and its writable directory defaults"
+      failed "The pinned install tried to write under /opt/pipx and exited before the Aider leg"
+      check rust/tests/web/recorded-session-checkout.test.mjs
+      marker "Aider installs and records its pinned executable with a runner-owned pipx already on PATH"
+main-run 47735922491
+  javascript-twin
+    regression vscode-lifecycle-review-follows-lock
+      introduced-by "The updated VS Code packaging dependency removed keytar and its diagnostic URL"
+      failed "Native CI still required the removed allowlist entry and diagnostic reference"
+      check rust/tests/web/installed-node-headers.test.mjs
+      marker "desktop and VS Code install-script reviews follow the locks and include SQLite"
+main-run 47750109783
+  javascript-twin
+    regression windows-sandbox-compile-warning
+      introduced-by "Sandbox directory creation shared a mutable binding with the Unix-only permission call"
+      failed "Windows x64 and Arm64 disabled the Unix call and rejected unused_mut under -D warnings"
+      check rust/tests/web/security-codeql-results.test.mjs
+      marker "only the Unix sandbox directory builder requires mutation"
+    regression desktop-stable-offline-import
+      introduced-by "Desktop consumers repeated the stable release lookup after authenticating the same-run bundle"
+      failed "The Intel macOS job exhausted GitHub API retries before compilation"
+      check rust/tests/web/native-release-artifact.test.mjs
+      marker "a stable offline consumer replays the producer authorization when GitHub is unavailable"
+  workflow-policy
+    regression desktop-linux-node-header-download
+      introduced-by "Desktop host dependency installs only selected local headers on macOS"
+      failed "Linux x64 and Arm64 entered node-gyp's header download and exited before better-sqlite3 could build"
+      workflow .github/workflows/desktop-release.yml
+      check rust/tests/web/installed-node-headers.test.mjs
+      marker "desktop release uses host headers for Linux and macOS dependency installs"
+    regression desktop-consumer-authorization
+      introduced-by "The workflow provided a source bundle without a separately bound authorization from its producer"
+      failed "The artifact could be valid while the consumer still failed to obtain stable release metadata"
+      workflow .github/workflows/desktop-release.yml
+      check rust/tests/web/native-release-source-transport.test.mjs
+      marker "every desktop source consumer uses the same producer authorization"

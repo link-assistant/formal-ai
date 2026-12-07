@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {existsSync,readdirSync,readFileSync,writeFileSync,lstatSync,openSync,readSync,closeSync,mkdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {authorizePublishedStableSource,validateSelectedSourceAuthority} from './native-release-trust.mjs';
+import {authorizePublishedStableSource,validateSelectedSourceAuthority,workflowReleaseAuthority} from './native-release-trust.mjs';
 
 export const SOURCE_FILE='source-selection.json';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -83,6 +83,7 @@ export function sealSource(cwd,directory,{head,base=null,tag=null,run,metadata,c
   assert.equal(git(cwd,['merge-base',selected,base]),base);
  }
  const native=nativeInputIdentity(cwd), pkg=packageContract(metadata), rust=compilerContract(compiler);
+ if(tag!==null)assert.equal(pkg.version,tag.slice(1),'actual package version must match published tag');
  let bundle=null;
  if(selected!==head) {
   assert.ok(base,'a synthetic source requires both prerequisites');
@@ -108,6 +109,7 @@ function readSourceSelection(directory,{head,run,selectionSha}) {
 }
 
 const HISTORY_BUNDLE='source-history.bundle',HISTORY_MANIFEST='source-history.json';
+const AUTHORIZED_DEFAULT_REF='refs/formal-ai/authorized-default';
 const HISTORY_LIMIT=2*1024*1024*1024;
 function historyDigest(file) {
  const before=lstatSync(file);assert(before.isFile()&&!before.isSymbolicLink());
@@ -124,7 +126,7 @@ function historyCommand(cwd,args,deadline) {
   env:{...process.env,GIT_LFS_SKIP_SMUDGE:'1',GIT_TERMINAL_PROMPT:'0'}});
 }
 /** One complete selected ancestry supplies CLI jobs without repeated cold GitHub transfers. */
-export function exportSourceHistory(cwd,directory,outputDirectory=directory) {
+export function exportSourceHistory(cwd,directory,outputDirectory=directory,{authority=null}={}) {
  const bytes=readFileSync(join(directory,SOURCE_FILE)),record=JSON.parse(bytes);
  commit(record.source_commit);commit(record.source_tree);
  assert.equal(git(cwd,['rev-parse','HEAD']),record.source_commit);
@@ -132,7 +134,17 @@ export function exportSourceHistory(cwd,directory,outputDirectory=directory) {
  assert.equal(git(cwd,['rev-parse','--is-shallow-repository']),'false');
  if(!existsSync(outputDirectory))mkdirSync(outputDirectory);
  const file=resolve(outputDirectory,HISTORY_BUNDLE);assert(!existsSync(file));
- historyCommand(cwd,['bundle','create','--progress',file,'HEAD'],Date.now()+240000);
+ const refs=['HEAD'];
+ if(authority){
+  validateSelectedSourceAuthority(cwd,record,{event:'release',authority});
+  git(cwd,['update-ref',AUTHORIZED_DEFAULT_REF,authority.defaultCommit,'0'.repeat(40)]);
+  refs.push('refs/tags/'+authority.tag,AUTHORIZED_DEFAULT_REF);
+ }
+ try{
+  historyCommand(cwd,['bundle','create','--progress',file,...refs],Date.now()+240000);
+ } finally {
+  if(authority)git(cwd,['update-ref','-d',AUTHORIZED_DEFAULT_REF,authority.defaultCommit]);
+ }
  const manifest={schema:'native-source-history/v1',sourceCommit:record.source_commit,sourceTree:record.source_tree,
   selectionSha256:sha(bytes),bundle:HISTORY_BUNDLE,...historyDigest(file)};
  writeFileSync(join(outputDirectory,HISTORY_MANIFEST),JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
@@ -151,14 +163,23 @@ export function restoreSourceHistory(cwd,directory,options) {
  const file=resolve(directory,HISTORY_BUNDLE);
  assert.deepEqual(historyDigest(file),{bytes:manifest.bytes,sha256:manifest.sha256});
  const repository=options.repository;assert.match(repository,/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/u);
+ const refs=['HEAD'];
+ if(options.authority){
+  const tag='refs/tags/'+options.authority.tag;
+  refs.push(tag+':'+tag,AUTHORIZED_DEFAULT_REF+':'+AUTHORIZED_DEFAULT_REF);
+ }
  const deadline=Date.now()+360000;
  for(const args of [['init','--initial-branch=source-artifact'],['config','core.autocrlf','false'],
   ['config','core.longpaths','true'],['config','checkout.workers','4'],
-  ['bundle','verify',file],['fetch','--progress','--no-tags',file,'HEAD'],
+  ['bundle','verify',file],['fetch','--progress','--no-tags',file,...refs],
   ['checkout','--detach',record.source_commit],['remote','add','origin','https://github.com/'+repository+'.git']])
   historyCommand(cwd,args,deadline);
  assert.equal(git(cwd,['rev-parse','HEAD^{tree}']),record.source_tree);
  assert.equal(git(cwd,['rev-parse','--is-shallow-repository']),'false');
+ if(options.authority){
+  assert.equal(git(cwd,['rev-parse',AUTHORIZED_DEFAULT_REF]),options.authority.defaultCommit);
+  validateSelectedSourceAuthority(cwd,record,{event:'release',authority:options.authority});
+ }
  assert.deepEqual(historyDigest(file),{bytes:manifest.bytes,sha256:manifest.sha256});
  return record;
 }
@@ -215,12 +236,15 @@ if(import.meta.url===pathToFileURL(process.argv[1]??'').href) {
   }
   console.log(JSON.stringify(result));
  } else if(mode==='export-history') {
-  console.log(JSON.stringify(exportSourceHistory(cwd,directory,destination)));
+  const authority=process.env.NATIVE_SOURCE_AUTHORITY?workflowReleaseAuthority(process.env.NATIVE_SOURCE_AUTHORITY):null;
+  console.log(JSON.stringify(exportSourceHistory(cwd,directory,destination,{authority})));
  } else if(mode==='import'||mode==='import-offline') {
+  const validation=process.env.NATIVE_RELEASE_EVENT==='pull_request'||process.env.NATIVE_RELEASE_PURPOSE==='validation';
+  const offlineAuthority=mode==='import-offline'&&!validation?workflowReleaseAuthority(process.env.NATIVE_SOURCE_AUTHORITY):null;
   const options={head:process.env.NATIVE_SELECTED_HEAD,run:process.env.GITHUB_RUN_ID,
-   selectionSha:process.env.NATIVE_SELECTION_SHA256,repository:process.env.NATIVE_REPOSITORY};
+   selectionSha:process.env.NATIVE_SELECTION_SHA256,repository:process.env.NATIVE_REPOSITORY,authority:offlineAuthority};
   const record=mode==='import-offline'?importOfflineSource(cwd,directory,options):importSource(cwd,directory,options);
-  const authority=process.env.NATIVE_RELEASE_EVENT==='pull_request'||process.env.NATIVE_RELEASE_PURPOSE==='validation'?null:
+  const authority=mode==='import-offline'||validation?offlineAuthority:
    authorizePublishedStableSource(cwd,{tag:record.release_tag,repository:process.env.NATIVE_REPOSITORY});
   console.log(JSON.stringify(validateSelectedSourceAuthority(cwd,record,{
    event:process.env.NATIVE_RELEASE_EVENT,purpose:process.env.NATIVE_RELEASE_PURPOSE,authority})));
