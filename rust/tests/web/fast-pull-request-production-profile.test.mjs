@@ -63,7 +63,11 @@ test('heavy original job bodies remain intact and default PR dispatches cannot a
       assert(buildIndex > 0);
       const [install] = payload.steps.splice(buildIndex - 1, 1);
       assert.equal(install.name, 'Install locked VS Code package dependencies');
-      assert.deepEqual(install.env, {PACKAGE_RELEASE_TAG: '${{ needs.resolve.outputs.tag }}'});
+      assert.deepEqual(install.env, {
+        PACKAGE_RELEASE_TAG: '${{ needs.resolve.outputs.tag }}',
+        INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: '1',
+        INSTALL_NODE_DEPENDENCIES_VERBOSE: "${{ vars.FORMAL_AI_CI_VERBOSE == 'true' && '1' || '0' }}",
+      });
       assert.match(install.run, /INSTALL_NODE_DEPENDENCIES_MODE=ci bash scripts\/install-node-dependencies\.sh vscode/u);
       assert.match(install.run, /else[\s\S]*npm ci --prefix vscode --no-audit --no-fund/u);
       const build = payload.steps[buildIndex - 1];
