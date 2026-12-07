@@ -80,8 +80,12 @@ failure and proposes a local loader. [Image size](https://github.com/link-assist
   Its published-tag install keeps the original npm diagnostics and exit code.
   The separate publication job uses the installer from its trusted workflow
   checkout with the attested source lock and the same npm failure contract.
-  An opt-in trace reports header selection if another download path fails.
-  The upstream transport failure remains unconfirmed.
+  Four loopback probes with Node 22.23.5 and node-gyp 12.4.0 received HTTP
+  200 with empty, invalid or truncated bodies. All returned explicit transfer
+  or archive errors. The original missing callback remains unexplained.
+  `FORMAL_AI_CI_VERBOSE=true` adds node-gyp phase diagnostics to failed npm
+  installs and traces header selection through the shared installer.
+  [Header response probes](../../../experiments/issue_1702_node_gyp_response.py)
 - **Intel macOS.** Lines 1068–1104 show repeated timeouts looking up the stable
   release after the shared source producer had already authorized it. Desktop,
   bare native, CLI and VS Code consumers now get the producer's authorization
@@ -193,7 +197,7 @@ Run the test files listed below one at a time with `node --test
 | File | Replayed condition |
 |---|---|
 | `recorded-session-checkout.test.mjs` | A preinstalled pipx cannot write its global home. The pinned install must use the matrix client's own directory. |
-| `installed-node-headers.test.mjs` | Host headers match the installed Node runtime. Current and tagged VS Code installs and the attested publisher use them and retain the expected diagnostics. Explicit target headers and separate Electron ABI work stay supported. Changes to either npm manifest or lock select the native workflow audit. |
+| `installed-node-headers.test.mjs` | Host headers match the installed Node runtime. Current and tagged VS Code installs and the attested publisher use them and retain the expected diagnostics. Explicit target headers and separate Electron ABI work stay supported. The opt-in trace adds native lifecycle diagnostics. Changes to either npm manifest or lock select the native workflow audit. |
 | `native-release-artifact.test.mjs` | GitHub API calls time out during import. The consumer must accept the exact authorized release and reject substituted pins. |
 | `native-release-source-transport.test.mjs` | The trusted job output reaches all offline consumers, and the Windows ARM cache saves only after prefetch succeeds. |
 | `fast-pull-request-production-profile.test.mjs` | The reviewed production source job still matches its whole-step fingerprint and the PR production guards remain in effect. |

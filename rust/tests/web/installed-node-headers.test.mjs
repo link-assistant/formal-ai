@@ -25,7 +25,7 @@ function fixture(t){
  const npm=`#!${process.execPath}
 const fs=require('node:fs');const args=process.argv.slice(2);
 if(args.includes('--version')){console.log('11.9.0');process.exit(0);}
-fs.appendFileSync(process.env.CALL_LOG,JSON.stringify({args,cwd:process.cwd(),nodedir:process.env.npm_package_config_node_gyp_nodedir,legacy:process.env.npm_config_nodedir,uppercase:process.env.NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR})+'\\n');
+fs.appendFileSync(process.env.CALL_LOG,JSON.stringify({args,cwd:process.cwd(),nodedir:process.env.npm_package_config_node_gyp_nodedir,legacy:process.env.npm_config_nodedir,uppercase:process.env.NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR,gypLoglevel:process.env.npm_package_config_node_gyp_loglevel})+'\\n');
 if(args.includes('config')){console.log(process.env.FAKE_CONFIG||'{}');process.exit(0);}
 process.stderr.write(process.env.FAKE_DIAGNOSTIC||'');console.log('added 1 package');process.exit(Number(process.env.FAKE_STATUS||0));
 `;
@@ -45,6 +45,20 @@ test('ordinary installs retain original arguments without reading or selecting h
  assert.equal(result.status,0);assert.equal(calls.length,1);
  assert.deepEqual(install.args,['--prefix',f.home,'install','--no-audit','--no-fund']);
  assert.equal(install.nodedir,undefined);assert.equal(install.legacy,undefined);
+ assert.equal(install.gypLoglevel,undefined);
+});
+test('verbose packaging shows the native build phase when npm fails',async t=>{
+ const f=fixture(t),{result,install}=await run(f,{
+  INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS:'1',
+  INSTALL_NODE_DEPENDENCIES_VERBOSE:'1',
+  FAKE_DIAGNOSTIC:'npm error gyp verb created devDir\nnpm error gyp ERR! Completion callback never invoked!\n',
+  FAKE_STATUS:'6',
+ });
+ assert.equal(install.gypLoglevel,'verbose');
+ assert.equal(install.nodedir,f.prefix);
+ assert.equal(result.status,1);
+ assert.match(result.stderr.toString(),/gyp verb created devDir/u);
+ assert.match(result.stderr.toString(),/Completion callback never invoked/u);
 });
 test('both VS Code builds reuse headers and keep their npm diagnostics',async t=>{
  const workflow=YAML.parse(fs.readFileSync(path.join(root,'.github/workflows/publish-vscode.yml'),'utf8'));
