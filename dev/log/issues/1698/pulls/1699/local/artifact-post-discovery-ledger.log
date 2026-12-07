@@ -1,0 +1,19 @@
+✔ every recorded regression is complete and unique (2.398389ms)
+✔ each check exists, runs before merge and still carries the replay (140.711263ms)
+✔ both main runs of the issue are covered, each by every failure it reported (0.878149ms)
+✔ the parser refuses an unknown field or kind and a repeated field (0.841081ms)
+✔ released Codex publication exercises a confirmed command and keeps the timeout evidence (55.147477ms)
+✔ main run 46354352645 replays affected native contracts before merge (3.461594ms)
+✔ main run 47291058760 replays routing and CLI contracts before merge (1.432559ms)
+✔ main run 47509387903 replays the native response contracts before merge (1.334042ms)
+✔ server parity cannot suppress unrelated source-operation evidence (19.332197ms)
+✔ fixture-backed task ladders avoid live retrieval and retain timeout evidence (5.782527ms)
+✔ the task ladder preserves the ratchet exit status through the budget wrapper and tee (1073.606384ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1460.09503
