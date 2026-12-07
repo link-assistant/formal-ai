@@ -1,5 +1,7 @@
 import {ownedPushRequest} from '../../../scripts/work-item-qualification/push-policy.mjs';
 import {createCommandCapture} from '../../../scripts/work-item-qualification/command-capture.mjs';
+import {acquireWorkItemRuntime, runtimeIsolation} from '../../../scripts/work-item-qualification/published-runtime.mjs';
+import {verifyPublishedSlimRuntime} from '../../../scripts/lib/hive-delivery-release.mjs';
 // Focused hosted-effect contracts; actual hosted execution remains separate.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,11 +27,82 @@ const run={id:123,run_attempt:1,head_sha:hash,path:'.github/workflows/work-item-
 test('work-item qualification authenticates the runtime before any hosted write', () => {
   const runner = fs.readFileSync(new URL('../../../scripts/work-item-qualification/run-work-item-qualification.mjs', import.meta.url), 'utf8');
   const firstWrite = runner.indexOf("await api('repos/'+repository+'/git/trees',{method:'POST'");
-  assert(firstWrite > 0);
-  for (const preflight of ["await command('docker',['pull',image]", "await command('docker',['image','inspect',image]",
-    "assert.equal(binarySha256,selection.publishedRuntime.binarySha256", "'--entrypoint','/usr/local/bin/formal-ai',imageId,'--version'"]) {
-    assert(runner.indexOf(preflight) >= 0 && runner.indexOf(preflight) < firstWrite, preflight);
+  const preflight = runner.indexOf('await acquireWorkItemRuntime(');
+  assert(preflight > 0 && preflight < firstWrite);
+  assert.match(runner, /docker\.splice\(1,0,\.\.\.runtimeIsolation,'--entrypoint',''\)/u);
+  assert.doesNotMatch(runner, /resolveDraftImages|:\/usr\/local\/bin\/formal-ai:ro/u);
+  const workflow = YAML.parse(fs.readFileSync(new URL('../../../.github/workflows/work-item-qualification.yml', import.meta.url), 'utf8'));
+  assert.deepEqual(workflow.jobs['runtime-preflight'].permissions, {contents: 'read'});
+  assert.equal(workflow.jobs['runtime-preflight'].if, "github.event_name == 'pull_request'");
+  assert.match(workflow.jobs.admission.if, /github\.ref == 'refs\/heads\/main' && inputs\.real-github-e2e == true/u);
+  assert.equal(workflow.jobs.qualification.if, "github.ref == 'refs/heads/main'");
+  assert(workflow.jobs.qualification.needs.includes('admission'));
+  assert(!JSON.stringify(workflow).includes('work-item-current-binary'));
+});
+
+function publishedSlimFixture(size = 600_000_000) {
+  const repository = 'ghcr.io/link-assistant/formal-ai';
+  const manifest = JSON.stringify({schemaVersion: 2, mediaType: 'application/vnd.oci.image.manifest.v1+json',
+    config: {digest: 'sha256:' + 'f'.repeat(64), size: 20},
+    layers: [{digest: 'sha256:' + 'e'.repeat(64), size}]});
+  const image = repository + '@sha256:' + digest(manifest);
+  const index = JSON.stringify({schemaVersion: 2, mediaType: 'application/vnd.oci.image.index.v1+json',
+    manifests: [{digest: 'sha256:' + digest(manifest), size: Buffer.byteLength(manifest),
+      platform: {os: 'linux', architecture: 'amd64'}}]});
+  const indexRef = repository + '@sha256:' + digest(index);
+  const expected = {source: hash, version: '0.359.8', binarySha256: inputHash, run: 123, attempt: 1};
+  const receipt = {version: 1, image: indexRef, source_commit: hash, package_version: expected.version,
+    producer_run: '123', producer_attempt: '1', executable: {path: '/usr/local/bin/formal-ai', sha256: inputHash},
+    version_output: 'formal-ai ' + expected.version};
+  const fetcher = async url => {
+    if (url.startsWith('https://ghcr.io/token?')) return new Response('{"token":"fixture"}');
+    if (url.endsWith('sha256:' + digest(index))) return new Response(index);
+    if (url.endsWith('sha256:' + digest(manifest))) return new Response(manifest);
+    throw Error('unexpected registry request ' + url);
+  };
+  return {image, indexRef, expected, receipt, fetcher};
+}
+
+test('work-item qualification selects the admitted slim platform digest within the compressed transfer budget', async () => {
+  const {image, indexRef, expected, receipt, fetcher} = publishedSlimFixture();
+  assert.deepEqual(await verifyPublishedSlimRuntime(receipt, expected, fetcher), {
+    image, index: indexRef, version: expected.version, compressedBytes: 600_000_000
+  });
+  for (const change of [{source_commit: head}, {producer_attempt: '2'}, {executable: {...receipt.executable, sha256: policyHash}}]) {
+    await assert.rejects(verifyPublishedSlimRuntime({...receipt, ...change}, expected, fetcher));
   }
+  const oversized = publishedSlimFixture(9_608_575_363);
+  await assert.rejects(verifyPublishedSlimRuntime(oversized.receipt, oversized.expected, oversized.fetcher), /2 GiB transfer budget/u);
+});
+
+test('work-item runtime preflight checks the actual CLI and offline Hive checkout against the admitted bytes', async () => {
+  const {image, expected} = publishedSlimFixture();
+  const imageId = 'sha256:' + policyHash, hive = '/checkout/.hive-mind', calls = [];
+  let observedBinary = inputHash;
+  const command = async (program, args, options) => {
+    calls.push({program, args, options});
+    let result;
+    if (program === 'git') result = hash + '\n';
+    else if (args[0] === 'pull') result = '';
+    else if (args[0] === 'image') result = JSON.stringify([{Id: imageId, RepoDigests: [image]}]);
+    else if (args.includes('/bin/sh')) result = '/home/box/bin:/usr/bin\n' + observedBinary +
+      '  /usr/local/bin/formal-ai\nformal-ai 0.359.8\ncodex-cli 0.147.0\n';
+    else result = '  --tool  The tool to use\n';
+    return {stdout: Buffer.from(result)};
+  };
+  const options = {command, hive, hiveSource: hash, tool: 'codex',
+    publishedRuntime: {slim: {image, version: expected.version}, binarySha256: inputHash}};
+  const result = await acquireWorkItemRuntime(options);
+  assert.equal(result.clientVersion, 'codex-cli 0.147.0');
+  assert.deepEqual(calls[1], {program: 'docker', args: ['pull', image], options: {timeout: 600_000}});
+  const prefix = ['run', '--rm', '--user', 'box', ...runtimeIsolation];
+  assert.deepEqual(calls[3].args.slice(0, prefix.length), prefix);
+  assert.deepEqual(calls[4].args, [...prefix, '--volume', hive + ':/opt/current-hive:ro',
+    '--entrypoint', '', imageId, 'node', '/opt/current-hive/src/solve.mjs', '--help']);
+  observedBinary = policyHash;
+  calls.length = 0;
+  await assert.rejects(acquireWorkItemRuntime(options), /slim binary must match/u);
+  assert.equal(calls.length, 4);
 });
 
 function fixture(){
