@@ -51,6 +51,7 @@ mod macos_package_retry;
 mod macos_test_partitioning;
 mod macos_test_selection;
 mod network_download_retry;
+mod node_install_review;
 mod npm_deprecation_review;
 mod one_build_per_platform;
 mod optimized_test_profile;

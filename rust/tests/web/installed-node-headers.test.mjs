@@ -6,6 +6,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 import {boundedCommand} from '../../../js/server/bounded-command.mjs';
+import {nativeCompileInput} from '../../../scripts/ci-pull-request-admission.mjs';
 const YAML=createRequire(import.meta.url)('yaml');
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 function fixture(t){
@@ -219,5 +220,13 @@ test('desktop and VS Code install-script reviews follow the locks and include SQ
     assert.equal(manifest.allowScripts[packageName],true,directory+' has an unreviewed install script at '+location);
    }
   }
+ }
+});
+test('the native workflow target runs dependency reviews for changes to either workspace',()=>{
+ const nativeReview='rust/tests/unit/ci-cd/node_install_review.rs';
+ const source=fs.readFileSync(path.join(root,'rust/tests/unit/workflow_contracts.rs'),'utf8');
+ assert.match(source,/#\[path = "ci-cd\/node_install_review\.rs"\]\s+mod node_install_review;/u);
+ for(const file of [nativeReview,'desktop/package.json','desktop/package-lock.json','vscode/package.json','vscode/package-lock.json']){
+  assert.equal(nativeCompileInput(file),true,file);
  }
 });
