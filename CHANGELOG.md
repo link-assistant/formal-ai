@@ -21,6 +21,17 @@ exceeds the repository's 1500-line cap (newest first):
 
 <!-- changelog-insert-here -->
 
+## [0.359.8] - 2026-12-07
+
+### Fixed
+
+- Verify staged, mirrored, and multi-architecture full Docker images with a private cgroup namespace and delegated resource controllers before publication.
+
+### Fixed
+
+- Open the interactive chat in the VS Code Webview and load its classic worker scripts, seeds and WASM through the extension's resource proxy.
+- Bundle the VS Code worker sources for a single fetch and exclude app sources already compiled into the Webview bundles.
+
 ## [0.359.7] - 2026-12-06
 
 Verify that Formal AI can start after Cargo installation on Unix and Windows,
