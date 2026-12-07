@@ -2,6 +2,7 @@
 name: Work-item useful-edit hosted qualification
 on:
   pull_request:
+    branches-ignore: ['e2e/**']
     paths:
       - '.github/workflows/work-item-qualification.yml'
       - 'scripts/work-item-qualification/**'

@@ -37,6 +37,7 @@ test('work-item qualification authenticates the runtime before any hosted write'
   const workflowSource = fs.readFileSync(new URL('../../../.github/workflows/work-item-qualification.yml', import.meta.url), 'utf8');
   assert(checksDispatchContract(workflowSource));
   const workflow = YAML.parse(workflowSource);
+  assert.deepEqual(workflow.on.pull_request['branches-ignore'], ['e2e/**']);
   assert.deepEqual(workflow.jobs['runtime-preflight'].permissions, {contents: 'read'});
   assert.match(workflow.jobs['runtime-preflight'].if,
     /^github\.event_name == 'pull_request' \|\| \(github\.event_name == 'workflow_dispatch' && github\.ref != 'refs\/heads\/main' && inputs\.mode == 'checks' && inputs\.real-github-e2e != true\)$/u);
