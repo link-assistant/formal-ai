@@ -703,3 +703,10 @@ main-run 47819096492
       failed "The main capability-routing gate measured 51 route arms while the ledger recorded 50"
       check rust/tests/web/main-only-planner-twins.test.mjs
       marker "the request and settled planner routes match the recorded capability budget"
+  workflow-policy
+    regression agent-cli-report-session-identity
+      introduced-by "The unwrapped Agent CLI reporting replay used a custom provider with Agent 0.27.0"
+      failed "The harness requested its native session but the server captured the turns under a content-derived dialog ID"
+      workflow .github/workflows/agent-cli-e2e.yml
+      check rust/tests/web/agent-cli-ladder-failure-evidence.test.mjs
+      marker "Agent CLI report replays share the resumed session identity with Formal AI"

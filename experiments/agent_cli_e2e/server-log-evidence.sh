@@ -28,6 +28,23 @@ retain_server_log_evidence() {
   fi
 }
 
+# These report fixtures continue one Agent session in a private data directory.
+agent_report_session() (
+  shopt -s nullglob
+  sessions=("$XDG_DATA_HOME/link-assistant-agent/storage/session/"*/ses_*.json)
+  if [[ ${#sessions[@]} -ne 1 ]]; then
+    echo "Expected one native Agent session, found ${#sessions[@]}" >&2
+    return 1
+  fi
+  session="${sessions[0]##*/}"
+  session="${session%.json}"
+  if [[ ! -s "$1/$session.lino" ]]; then
+    echo "No server dialog was recorded for native Agent session $session" >&2
+    return 1
+  fi
+  printf '%s\n' "$session"
+)
+
 # Decode a finite raw snapshot before applying semantic assertions. Slicing raw
 # records first preserves the original client-turn boundary across multiline messages.
 project_server_log_file() {

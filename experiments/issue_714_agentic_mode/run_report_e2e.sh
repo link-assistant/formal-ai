@@ -56,8 +56,25 @@ curl -sS --retry 30 --retry-delay 1 --retry-connrefused --max-time 40 \
   "http://127.0.0.1:$PORT/health" >/dev/null
 
 cd "$WORKDIR"
-CONFIG="{\"provider\":{\"formal-ai\":{\"npm\":\"@ai-sdk/openai-compatible\",\"name\":\"Formal AI\",\"options\":{\"baseURL\":\"http://127.0.0.1:$PORT/v1\",\"apiKey\":\"local\"},\"models\":{\"formal-ai\":{\"name\":\"Formal AI\"}}}},\"model\":\"formal-ai/formal-ai\"}"
-printf '%s\n' "$CONFIG" > opencode.json
+cat > opencode.json <<EOF
+{
+  "provider": {
+    "formal-ai": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Formal AI",
+      "options": {
+        "baseURL": "http://127.0.0.1:$PORT/v1",
+        "apiKey": "local",
+        "sendSessionId": true
+      },
+      "models": {
+        "formal-ai": { "name": "Formal AI" }
+      }
+    }
+  },
+  "model": "formal-ai/formal-ai"
+}
+EOF
 
 run_turn() {
   local prompt="$1"
@@ -98,5 +115,6 @@ grep -Fq 'kind "tool_call"' "$MEMORY"
 grep -Fq 'tool "bash"' "$MEMORY"
 grep -Fq 'formal-ai report create-issue' "$MEMORY"
 grep -Fq 'issues/999' "$MEMORY"
+agent_report_session "$FORMAL_AI_DIALOG_LOG_DIR"
 
 echo "Agent CLI invoked gh and retained its result as learning evidence in $posts chat rounds."

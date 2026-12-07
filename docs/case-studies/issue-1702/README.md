@@ -233,6 +233,7 @@ Run the test files listed below one at a time with `node --test
 | `default-branch-build-policy/published-source-checks.test.mjs` | Dispatch the version tag only when it resolves to the published SHA. The receiving pipeline rejects a changed tag or an incomplete check. |
 | `main-only-planner-twins.test.mjs` | Count both native planner entry points against the maintained route budget before merge. |
 | `sccache-outage-fallback.test.mjs` | Main lint collects cache observations after a failed gate when verbose tracing is enabled. |
+| `agent-cli-ladder-failure-evidence.test.mjs` | Each reporting replay uses an Agent release that can share its session ID, opts in only for the loopback provider, and checks the actual native session against the recorded server dialog. |
 
 The archive retains failing baseline runs for the pipx, release transport,
 workflow authorization and offline ladder checks. It also retains the Formal AI
@@ -313,6 +314,24 @@ entry points using the production checker's rule. Both it and the standalone
 Rust checker reproduced the mismatch and then measured 50 on the fix.
 [Main lint failure](https://github.com/link-assistant/formal-ai/actions/runs/47819096492/job/146638083581) ·
 [Fast planner regression test](../../../rust/tests/web/main-only-planner-twins.test.mjs)
+
+After #1704 merged, the Agent CLI reporting replay filed the mock issue and
+reported that its server context had no logs. The report asked for the
+native `ses_…` session, while the archived exchanges used a content-derived
+`dialog_…` ID. The pinned Agent 0.27.0 sent its session ID only to the
+built-in OpenCode provider. Agent 0.28.0 added `sendSessionId`, an opt-in
+setting for individual providers. All four direct reporting replays enable
+it on their loopback providers and use a private native session store.
+They now compare the exact native session with the recorded server dialog.
+The two cases that capture both context gists also verify that their
+filenames refer to the same session. With the new assertion, the prior
+release and the new release with the setting disabled reproduce the
+mismatch. The four opt-in replays pass with the main runner's Bun and Node
+versions and the native executable built on that commit. The managed
+`formal-ai with agent` launcher correlates the two stores using its own
+dialog ID.
+[Hosted reporting failure](https://github.com/link-assistant/formal-ai/actions/runs/47819096492/job/146662828996) ·
+[Agent opt-in implementation](https://github.com/link-assistant/agent/pull/345)
 
 Seven templates use a repository token to push the generated version. Six
 had runs on the release parent and no pipeline run for the generated release

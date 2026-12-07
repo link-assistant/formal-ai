@@ -93,6 +93,35 @@ test('the ladder deadline leaves the in-progress native verifier evidence in the
 // capacity cohort pins the set of rust/tests/web owners.
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 
+test('Agent CLI report replays share the resumed session identity with Formal AI', () => {
+  const workflow = YAML.parse(fs.readFileSync(path.join(root, '.github/workflows/agent-cli-e2e.yml'), 'utf8'));
+  const steps = workflow.jobs['agent-cli-e2e'].steps;
+  const install = steps.find(step => step.name === 'Install @link-assistant/agent CLI');
+  const version = /@link-assistant\/agent@(\d+)\.(\d+)\.\d+(?=\s|$)/u.exec(install.run);
+  assert.ok(version && (Number(version[1]) > 0 || Number(version[2]) >= 28),
+    'the pinned client supports sendSessionId');
+  const replayInputs = steps.find(step => step.id === 'ledger').with.paths.trim().split(/\s+/u);
+
+  for (const script of [
+    'experiments/agent_cli_e2e/run_issue_687.sh',
+    'experiments/agent_cli_e2e/run_issue_771.sh',
+    'experiments/agent_cli_e2e/run_issue_822.sh',
+    'experiments/issue_714_agentic_mode/run_report_e2e.sh',
+  ]) {
+    assert.ok(steps.some(step => step.run === script), script);
+    assert.ok(replayInputs.includes(path.posix.dirname(script)), script);
+    const source = fs.readFileSync(path.join(root, script), 'utf8');
+    const configSource = source.match(/cat > opencode\.json <<EOF\n([\s\S]+?)\nEOF/u)?.[1];
+    assert.ok(configSource, script);
+    const options = JSON.parse(configSource.replaceAll('\\$', '$')
+      .replaceAll('$PORT', '8080')).provider['formal-ai'].options;
+    assert.equal(new URL(options.baseURL).hostname, '127.0.0.1', script);
+    assert.equal(options.sendSessionId, true, script);
+    assert.match(source, /FORMAL_AI_REPORT_CLIENT=agent/u, script);
+    assert.match(source, /agent_report_session "\$(?:FORMAL_AI_DIALOG_LOG_DIR|DIALOG_DIR)"/u, script);
+  }
+});
+
 test('issue #1656: the hosted client-execution report receives its persisted observations', async () => {
   const workflow = YAML.parse(fs.readFileSync(path.join(root, '.github/workflows/agent-cli-e2e.yml'), 'utf8'));
   const scenario = Object.values(workflow.jobs).flatMap(job => job.steps ?? [])

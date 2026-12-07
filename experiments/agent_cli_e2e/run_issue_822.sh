@@ -14,6 +14,7 @@ if [[ -n "$ARTIFACT_DIR" && "$ARTIFACT_DIR" != /* ]]; then
   ARTIFACT_DIR="$ROOT/$ARTIFACT_DIR"
 fi
 WORKDIR="$(mktemp -d)"
+export XDG_DATA_HOME="$WORKDIR/data"
 FAKE_BIN="$WORKDIR/fake-bin"
 SERVER_LOG="$WORKDIR/formal-ai.log"
 source "$ROOT/experiments/agent_cli_e2e/server-log-evidence.sh"
@@ -44,7 +45,8 @@ cat > opencode.json <<EOF
       "name": "Formal AI",
       "options": {
         "baseURL": "http://127.0.0.1:$PORT/v1",
-        "apiKey": "local"
+        "apiKey": "local",
+        "sendSessionId": true
       },
       "models": {
         "formal-ai": { "name": "Formal AI" }
@@ -126,6 +128,7 @@ run_turn() {
   shift 2
   echo "== $label: $prompt ==" | tee -a "$AGENT_LOG"
   FORMAL_AI_BASE_URL="http://127.0.0.1:$PORT/v1" \
+    FORMAL_AI_REPORT_CLIENT=agent \
     FORMAL_AI_DIALOG_LOG_DIR="$DIALOG_DIR" \
     FORMAL_AI_GH_CAPTURE="$GH_CAPTURE" \
     FORMAL_AI_BODY_CAPTURE="$BODY_CAPTURE" \
@@ -169,6 +172,12 @@ server_files=("$GIST_DIR"/formal-ai-server-context-*.lino)
   || fail "expected one captured server context"
 [[ -s "$GIST_DIR/context.lino" ]] \
   || fail "expected one captured merged context"
+session="$(agent_report_session "$DIALOG_DIR")" \
+  || fail "report session was not shared with the server"
+[[ "${harness_files[0]##*/}" == "formal-ai-harness-context-$session.lino" ]] \
+  || fail "the harness context referenced a different session"
+[[ "${server_files[0]##*/}" == "formal-ai-server-context-$session.lino" ]] \
+  || fail "the server context referenced a different session"
 
 if ! grep -Fq 'conversation' "${harness_files[0]}"; then
   grep -Fq 'context_export_failure' "${harness_files[0]}" \
