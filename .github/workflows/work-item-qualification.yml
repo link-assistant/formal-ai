@@ -7,6 +7,11 @@ on:
       - 'scripts/work-item-qualification/**'
       - 'scripts/lib/hive-delivery-release.mjs'
       - 'scripts/verify-anonymous-image-manifest.mjs'
+      - "!docs/**"
+      - "!*.md"
+      - "!**/README.md"
+      - "!**/CHANGELOG.md"
+      - "!changelog.d/**"
   workflow_dispatch:
     inputs:
       mode:
