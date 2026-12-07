@@ -131,8 +131,15 @@ failure and proposes a local loader. [Image size](https://github.com/link-assist
 - Line 815 of the same headroom audit reports
   the real direct-push gap for a generated release commit. GitHub intentionally
   omits new push runs for a repository-token write. Producer receipts preserve
-  the tested commit, while the direct-run audit still exposes the gap. The stale
-  PR notices at lines 825–845 are valid age reports. [Prior shard repair](https://github.com/link-assistant/formal-ai/pull/1699) ·
+  the tested commit, while the direct-run audit still exposes the gap. The
+  JavaScript template's earlier release incident identified a way to catch
+  incomplete metadata before the push. In a real Git fixture, the Formal AI
+  guard accepted an unchanged or mismatched Cargo lockfile and an unchanged
+  specification witness. The guard now requires the tracked files to change,
+  verifies the exact witness projection, and checks that the staged workspace
+  package version matches across the manifest and lock. The stale PR notices
+  at lines 825–845 are valid age reports. [Prior shard repair](https://github.com/link-assistant/formal-ai/pull/1699) ·
+  [Template release incident](https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/171) ·
   [GitHub token trigger behavior](https://docs.github.com/en/actions/writing-workflows/choosing-when-workflows-run/triggering-a-workflow)
 - [External Benchmarks](https://github.com/link-assistant/formal-ai/actions/runs/46452184026)
   lines 7414 and 7416 call perfect 5/5 and 20/20 scores stalled. The run used
