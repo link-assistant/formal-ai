@@ -267,6 +267,15 @@ the fixture, the bounded workaround and an opt-in retry proposal.
 [Loopback reproduction](../../../experiments/issue_1702_setup_bun_retry.py) ·
 [setup-bun issue #197](https://github.com/oven-sh/setup-bun/issues/197)
 
+Five of the ten reviewed templates call the same v2.2.0 action at 28 setup
+steps without a second attempt. The reports identify the affected workflows
+and include the loopback reproduction and suggested retry with the existing
+version and cache settings. [C# #133](https://github.com/link-foundation/csharp-ai-driven-development-pipeline-template/issues/133) ·
+[Go #32](https://github.com/link-foundation/go-ai-driven-development-pipeline-template/issues/32) ·
+[Java #46](https://github.com/link-foundation/java-ai-driven-development-pipeline-template/issues/46) ·
+[JavaScript #353](https://github.com/link-foundation/js-ai-driven-development-pipeline-template/issues/353) ·
+[PHP #68](https://github.com/link-foundation/php-ai-driven-development-pipeline-template/issues/68)
+
 The Cargo audit found RUSTSEC-2026-0649 and RUSTSEC-2026-0650 in all three
 tracked Cargo locks. They resolved serde_json to 1.0.151 or 1.0.154. Version
 1.0.157 fixes both advisories. All three locks and the maintained manifest
