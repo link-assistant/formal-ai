@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {Script} from 'node:vm';
 import YAML from 'yaml';
@@ -236,11 +236,14 @@ test('JavaScript sparse checkout retries a failed materialization with the same 
     ['success', 'skipped', true], ['failure', 'success', true], ['failure', 'failure', false],
     ['skipped', 'skipped', false],
   ]) {
-    const verify = () => execFileSync('bash', ['-e', '-c', requireSuccess.run], {
+    const result = spawnSync('bash', ['-e', '-c', requireSuccess.run], {
+      encoding: 'utf8',
       env: { ...process.env, INITIAL_OUTCOME: initialOutcome, RETRY_OUTCOME: retryOutcome },
     });
-    if (passes) assert.doesNotThrow(verify);
-    else assert.throws(verify, /JavaScript input checkout failed after two bounded attempts/u);
+    assert.ifError(result.error);
+    assert.equal(result.status, passes ? 0 : 1);
+    assert.equal(result.stderr, passes ? '' :
+      '::error::JavaScript input checkout failed after two bounded attempts.\n');
   }
 });
 
