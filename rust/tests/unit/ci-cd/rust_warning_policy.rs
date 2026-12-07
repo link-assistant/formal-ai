@@ -99,7 +99,8 @@ fn parallel_e2e_jobs_do_not_race_to_save_the_bun_cache() {
     }
     let lint = super::workflow_fixtures::job_block(&workflow, "lint");
     assert!(
-        lint.contains("uses: oven-sh/setup-bun@v2") && !lint.contains("no-cache: true"),
+        lint.contains("uses: ./.github/actions/setup-bun-verified")
+            && !lint.contains("no-cache: true"),
         "lint must remain the one job that saves the shared setup-bun cache"
     );
 }

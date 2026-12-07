@@ -211,7 +211,7 @@ export function buildStagedReleaseProjection(source, packet, {partitioned=true}=
         yaml += raw.endsWith('\n') ? raw : raw + '\n';
         if (stage === 'prepare-source' && operation.ordinal === 0) {
         action('Check out immutable trusted workflow protocol', '        uses: actions/checkout@v7\n        with: { ref: ' + JSON.stringify(expression('github.sha')) + ', path: _protocol, fetch-depth: 0, persist-credentials: false }\n');
-        action('Set up immutable protocol dependencies', '        uses: oven-sh/setup-bun@v2\n        with:\n          bun-version-file: _protocol/.bun-version\n');
+        action('Set up immutable protocol dependencies', '        uses: ./_protocol/.github/actions/setup-bun-verified\n        with:\n          bun-version-file: _protocol/.bun-version\n');
         action('Install immutable locked protocol dependencies', '        timeout-minutes: 5\n        working-directory: _protocol\n        run: bun install --frozen-lockfile --ignore-scripts\n');
         }
       }

@@ -60,7 +60,7 @@ jobs:
           targets: wasm32-unknown-unknown
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: ./.github/actions/setup-bun-verified
         with:
           bun-version-file: .bun-version
 

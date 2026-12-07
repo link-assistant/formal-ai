@@ -207,7 +207,7 @@ Run the test files listed below one at a time with `node --test
 | `issue-1180-repository-qa.test.mjs` | The same six repository Q&A behaviors run after static module loading. If the loader fails again, add `NODE_DEBUG=esm` to the focused Node invocation to capture module instantiation. |
 | `security-codeql-results.test.mjs` | The Windows binding requires no mutation and Unix still applies the private directory mode. |
 | `release-preflight-checkout.test.mjs` | Docker Hub rejects the credential at its token endpoint. The PR reports the failure and the release gate exits with steps to restore access. Neither path logs the token or the response body. |
-| `issue-1569-ladder-leaf-infrastructure.test.mjs` | Uncached, pinned Bun setup in the client and browser end-to-end jobs uses the shared retry and checks the executable against the committed version. A failed final installation stops the job. |
+| `issue-1569-ladder-leaf-infrastructure.test.mjs` | Every workflow and composite that installs Bun from a version file uses the bounded retry. The nested callers use their original checkout and cache settings. Missing or wrong executables fail before tests start. |
 
 The archive retains failing baseline runs for the pipx, release transport,
 workflow authorization and offline ladder checks. It also retains the Formal AI
@@ -242,10 +242,15 @@ After #1704 merged, the Grok client job failed before its own install. The
 pinned Bun 1.4.2 release download from GitHub answered HTTP 403. The same setup
 passed in the Claude, Cursor and T3 Code jobs. Bun's release metadata still
 listed the same asset. The response log gives no reason for the rejection.
-The client matrix, local browser and Agent CLI end-to-end jobs, proactive
-failure-report workflow and staged client verifier use the existing verified
-Bun installer for their uncached pinned installs. It retries an incomplete
-install once and checks the executable and version before tests run.
+Every version-file install uses the existing verified Bun installer. A
+cache-enabled runner can enter the same download path when its cache is cold.
+The installer preserves cache settings and retries an incomplete install once.
+End-to-end, packaging, coverage and Hive jobs check the resulting executable
+against the version in the checkout they already use. The original timing
+parser counts the composite as installation when GitHub reports its unnamed
+step. Both generated staged-release paths keep their independently selected
+protocol checkout, and the release generator still validates all 52 original
+operations and 104 bindings.
 [Grok setup failure](https://github.com/link-assistant/formal-ai/actions/runs/47819096296/job/146636769562) ·
 [Pinned Bun release](https://github.com/oven-sh/bun/releases/tag/bun-v1.4.2)
 

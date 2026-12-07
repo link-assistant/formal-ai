@@ -384,7 +384,7 @@ jobs:
           cache: npm
           cache-dependency-path: rust/tests/e2e/package-lock.json
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: ./.github/actions/setup-bun-verified
         with: {bun-version-file: .bun-version}
       - {name: Audit JavaScript dependencies before native compilation, if: matrix.lane == 1, timeout-minutes: 9, run: bash scripts/check-javascript-dependencies.sh}
       - name: Setup Rust
@@ -521,7 +521,7 @@ jobs:
           restore-only: 'true'
       - name: Setup the pinned native fixture dependency installer
         if: ${{ steps.ledger.outputs.already-green != 'true' && steps.non_linux.outputs.skip != 'true' }}
-        uses: oven-sh/setup-bun@v2
+        uses: ./.github/actions/setup-bun-verified
         with:
           bun-version-file: .bun-version
       - name: Install actual locked native fixture dependencies

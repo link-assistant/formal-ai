@@ -76,7 +76,7 @@ jobs:
         uses: actions/checkout@v7
         with: { ref: "${{ github.sha }}", path: _protocol, fetch-depth: 0, persist-credentials: false }
       - name: Set up immutable protocol dependencies
-        uses: oven-sh/setup-bun@v2
+        uses: ./_protocol/.github/actions/setup-bun-verified
         with:
           bun-version-file: _protocol/.bun-version
       - name: Install immutable locked protocol dependencies
@@ -755,7 +755,7 @@ jobs:
         uses: actions/checkout@v7
         with: { ref: "${{ github.sha }}", path: _protocol, fetch-depth: 0, persist-credentials: false }
       - name: Set up immutable protocol dependencies
-        uses: oven-sh/setup-bun@v2
+        uses: ./_protocol/.github/actions/setup-bun-verified
         with:
           bun-version-file: _protocol/.bun-version
       - name: Install immutable locked protocol dependencies

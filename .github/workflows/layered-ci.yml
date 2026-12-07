@@ -145,7 +145,7 @@ jobs:
         run: npm ci --prefix .meta-language/js --omit=dev --ignore-scripts --no-audit --no-fund
       - name: Setup the pinned source-reader dependency installer
         if: inputs.regeneration-target == 'specification-witness' || inputs.regeneration-target == 'debug-owner-baseline'
-        uses: oven-sh/setup-bun@v2
+        uses: ./.github/actions/setup-bun-verified
         with:
           bun-version-file: .bun-version
       - name: Install locked source-reader dependencies without lifecycle scripts
@@ -480,7 +480,7 @@ jobs:
       # budgets by step name, and the unsharded history (whole suite, 378s)
       # would read as an overrun of this shard's budget until it aged out.
       - name: Setup the pinned web dependency installer
-        uses: oven-sh/setup-bun@v2
+        uses: ./.github/actions/setup-bun-verified
         with:
           bun-version-file: .bun-version
       - name: Install actual locked UI test dependencies
@@ -804,7 +804,7 @@ jobs:
       # source change, shared by both jobs.
       - uses: ./.github/actions/formal-ai-binary
         id: parity-binary
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.github/actions/setup-bun-verified
         with:
           bun-version-file: .bun-version
       - name: Install the trusted source-operation bundle dependencies

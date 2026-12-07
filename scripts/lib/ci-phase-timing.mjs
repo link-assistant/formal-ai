@@ -23,6 +23,7 @@ const RULES = [
   ['solver', /^(Attempt through shared Hive Mind|Run actual Hive solve)/u],
   ['checkout', /^(Run actions\/checkout@|Checkout )/u],
   ['install', /^(Run (actions\/setup-node|oven-sh\/setup-bun|coursier\/setup-action|dtolnay\/rust-toolchain)|Install |Restore shared Cargo|Resolve Rust compiler)/u],
+  ['install', /^Run \.(?:\/[.\w-]+)*\/\.github\/actions\/setup-bun-verified$/u],
   ['compile', /^(Build current main binary|Extract exact shipped binary|Compute the effective Formal AI build identity|Claim the build identity|Reuse or await the single producer|Download the authenticated shared build|Verify the shared build|Run \.\/\.github\/actions\/formal-ai-binary)/u],
   ['verification', /^(Verify |Independently |Authenticate |Read-only |Measure released|Admit one attempt|Decide before building|Claim one bounded client effect)/u],
   ['publication', /^(Publish |Upload |Persist |Stage |Retain |Dispatch |Link |Record |Seal |Describe |Transfer only|Run actions\/upload-artifact@)/u],

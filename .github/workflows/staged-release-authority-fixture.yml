@@ -69,7 +69,7 @@ jobs:
             /bun.lock
             /.bun-version
           sparse-checkout-cone-mode: false
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./_protocol/.github/actions/setup-bun-verified
         with:
           bun-version-file: _protocol/.bun-version
       - name: Install immutable protocol dependencies

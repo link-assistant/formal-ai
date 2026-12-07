@@ -9,7 +9,7 @@ function checkBootstrap(source) {
   assert.ok(producer);
   assert.equal(producer.timeout, '15');
   assert.match(producer.body, /shard: \[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16\]/u);
-  assert.match(producer.body, /uses: oven-sh\/setup-bun@v2[\s\S]*?bun-version-file: \.bun-version/u);
+  assert.match(producer.body, /uses: \.\/\.github\/actions\/setup-bun-verified[\s\S]*?bun-version-file: \.bun-version/u);
   const install = producer.body.indexOf('run: bun install --frozen-lockfile --ignore-scripts');
   const measure = producer.body.indexOf('npm run coverage:web -- run');
   assert.ok(install >= 0 && measure > install);

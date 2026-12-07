@@ -72,6 +72,8 @@ test('the Bun composite retries only an install that reported no Bun', () => {
   assert.equal(first['continue-on-error'], true);
   assert.equal(second.uses, 'oven-sh/setup-bun@v2');
   assert.equal(second['continue-on-error'], undefined, 'the second attempt is the last one');
+  assert.equal(bun.inputs['no-cache'].default, 'false');
+  assert.equal(first.with['no-cache'], '${{ inputs.no-cache }}');
   const retry = "${{ !cancelled() && steps.first.outputs.bun-path == '' }}";
   assert.equal(backoff.if, retry);
   assert.equal(second.if, retry);
@@ -138,6 +140,42 @@ test('uncached pinned E2E Bun installs retry interruptions before running client
       step.with?.path === '_protocol' && step.with.ref === '${{ github.sha }}');
     const verify = steps.findIndex(step => step.uses === './_protocol/.github/actions/verify-released-clients');
     assert.ok(checkout >= 0 && checkout < verify);
+  }
+});
+
+test('pinned Bun installs use the verified installer even with caching enabled', () => {
+  const workflows = fs.readdirSync(path.join(root, '.github/workflows'))
+    .filter(name => /\.ya?ml$/u.test(name)).map(name => `.github/workflows/${name}`);
+  const actions = fs.readdirSync(path.join(root, '.github/actions'))
+    .map(name => `.github/actions/${name}/action.yml`).filter(file => fs.existsSync(path.join(root, file)));
+  const directInstalls = [];
+  for (const file of [...workflows, ...actions]) {
+    if (file === '.github/actions/setup-bun-verified/action.yml') continue;
+    const source = load(file);
+    const steps = source.runs?.steps ?? Object.values(source.jobs ?? {}).flatMap(job => job.steps ?? []);
+    for (const step of steps) {
+      if (step.uses?.startsWith('oven-sh/setup-bun@') && step.with?.['bun-version-file']) directInstalls.push(file);
+    }
+  }
+  assert.deepEqual(directInstalls, [], 'a cache miss can still use the same release download');
+
+  for (const [file, checkoutPath, ref, count] of [
+    ['hive-original-delivery', '.hive-protocol', '${{ github.workflow_sha }}', 7],
+    ['release-staged', '_protocol', '${{ github.sha }}', 2],
+    ['staged-release-authority-fixture', '_protocol', '${{ github.sha }}', 1],
+  ]) {
+    const workflow = load(`.github/workflows/${file}.yml`);
+    let observed = 0;
+    for (const {steps = []} of Object.values(workflow.jobs)) {
+      const setup = steps.findIndex(step => step.with?.['bun-version-file'] === `${checkoutPath}/.bun-version`);
+      if (setup < 0) continue;
+      observed++;
+      assert.equal(steps[setup].uses, `./${checkoutPath}/.github/actions/setup-bun-verified`, file);
+      assert.equal(steps[setup].with['no-cache'], undefined, file);
+      assert.ok(steps.slice(0, setup).some(step => step.uses?.startsWith('actions/checkout@') &&
+        step.with?.path === checkoutPath && step.with.ref === ref), file);
+    }
+    assert.equal(observed, count, file);
   }
 });
 
