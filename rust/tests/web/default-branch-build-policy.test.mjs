@@ -2,6 +2,7 @@ import '../../../experiments/issue-1580/native-rerun-concurrency.test.mjs';
 import '../../../experiments/issue-1580/large-change-admission.test.mjs';
 import './default-branch-build-policy/push-range-admission.test.mjs';
 import './default-branch-build-policy/package-version.test.mjs';
+import './default-branch-build-policy/published-source-checks.test.mjs';
 import '../../../experiments/issue-1580/stage-source-capture.test.mjs';
 // Replays the recorded release/PR topology without compiling or publishing products.
 import test from 'node:test';
@@ -58,16 +59,40 @@ test('Pages rustdoc from main run 45020746043 treats the grammar filename as lit
   assert.equal(bareFilename?.[0], undefined);
 });
 
-function evaluate(expression, event, ref, variables = {}, {results = {}, outputs: changed = {}, releaseMode = 'checks', isCancelled = false} = {}) {
+function evaluate(expression, event, ref, variables = {}, {
+  results = {}, outputs: changed = {}, releaseMode = 'checks', publishedSourceSha = '', headSha, isCancelled = false,
+} = {}) {
   if(typeof expression!=='string')return expression;
   const source = String(expression).trim().replace(/^\$\{\{\s*|\s*\}\}$/gu, '')
     .replace(/\.([a-zA-Z_][a-zA-Z0-9_-]*)/gu, (_, key) => '[' + JSON.stringify(key) + ']');
   const outputs = new Proxy(changed, {get: (target, key) => target[key] ?? 'true'});
   const needs = new Proxy(results, {get: (target, key) => ({result:target[key] ?? 'success', outputs})});
-  return new Script(source).runInNewContext({github:{event_name:event,ref,event:{inputs:{release_mode:releaseMode},workflow_run:{head_branch:'main'}}},
+  return new Script(source).runInNewContext({github:{event_name:event,ref,sha:headSha,event:{inputs:{release_mode:releaseMode},workflow_run:{head_branch:'main'}}},
     vars:{FORMAL_AI_FULL_PR_CI:'run',FORMAL_AI_FULL_INTEGRATION:'run',...variables}, needs,
-    inputs:{},cancelled:()=>isCancelled,always:()=>true,fromJSON:JSON.parse}, {timeout:100});
+    inputs:{'published-source-sha':publishedSourceSha},cancelled:()=>isCancelled,always:()=>true,fromJSON:JSON.parse,
+    startsWith:(value,prefix)=>value.toLowerCase().startsWith(prefix.toLowerCase())}, {timeout:100});
 }
+test('a published version tag selects the focused checks without production jobs', () => {
+  const { jobs } = workflow('release.yml');
+  const publishedSourceSha = '5993e37eb4557dde0f515d54ee3070b81f0474be';
+  const enabled = job => evaluate(jobs[job].if, 'workflow_dispatch', 'refs/tags/v0.359.8', {}, {
+    results: { 'fast-pr-lint': 'success', 'detect-changes': 'skipped' },
+    outputs: { 'tested-sha': publishedSourceSha }, publishedSourceSha, headSha: publishedSourceSha,
+  });
+  assert.equal(enabled('fast-pr-lint'), true);
+  assert.equal(enabled('native-type-check'), true);
+  for (const job of [
+    'release-preflight', 'auto-release', 'manual-release', 'build', 'build-artifacts',
+    'docker-build', 'docker-slim', 'deploy-pages', 'native-container-images',
+    'dispatch-published-source-checks', 'self-authored-after-publication',
+  ]) {
+    assert.equal(enabled(job), false, job);
+  }
+  assert.equal(evaluate(jobs['release-preflight'].if, 'push', 'refs/heads/main'), true);
+  assert.equal(evaluate(jobs['release-preflight'].if, 'workflow_dispatch', 'refs/heads/main', {}, {
+    publishedSourceSha, releaseMode: 'instant',
+  }), true, 'a mistaken source SHA input cannot bypass main release preflight');
+});
 for (const [label, needs, expectedStatus] of [
   ['successful and skipped dependencies', {lint: {result: 'success'}, test: {result: 'skipped'}}, 0],
   ['a failed dependency', {lint: {result: 'failure'}}, 1],

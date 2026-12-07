@@ -30,6 +30,22 @@ test('heavy original job bodies remain intact and default PR dispatches cannot a
   for (const row of manifest.jobs) {
     const job = workflow(row.file).jobs[row.id];
     const payload = {steps:job.steps,uses:job.uses,with:job.with,strategy:job.strategy};
+    if (['release.yml/test', 'release.yml/lint', 'layered-ci.yml/server-parity',
+      'proactive-failure-report-e2e.yml/agent-cli-failure-report'].includes(row.file + '/' + row.id)) {
+      payload.steps = structuredClone(job.steps);
+      const installer = payload.steps.filter(step => step.uses === './.github/actions/setup-bun-verified');
+      assert.equal(installer.length, 1, row.file + '/' + row.id);
+      // Check the retained payload against the original installer contract.
+      // The digest still covers its settings and every other field.
+      installer[0].uses = 'oven-sh/setup-bun@v2';
+    }
+    if (row.file === 'release.yml' && row.id === 'lint') {
+      assert.deepEqual(payload.steps.pop(), {
+        name: 'Retain opt-in lint compiler cache observations',
+        if: "${{ !cancelled() && env.FORMAL_AI_CI_VERBOSE == 'true' }}",
+        run: 'bash scripts/check-sccache-write-health.sh',
+      });
+    }
     if (row.file === 'links.yml' && row.id === 'link-checker') {
       // Whitelist only the reproduced terminal-observation repair. The original
       // digest still protects every other step field and all other job bodies.

@@ -21,7 +21,9 @@ function validatePreflight(workflow){
  assert.equal(workflow.env.GIT_CONFIG_COUNT,'1');assert.equal(workflow.env.GIT_CONFIG_KEY_0,'init.defaultBranch');
  assert.equal(workflow.env.GIT_CONFIG_VALUE_0,'main');
  assert.equal(job.steps.length,2);assert.equal(probe.run,'bash scripts/preflight-credentials.sh');
- assert.equal(probe.if,undefined);assert.equal(job.if,undefined);assert.equal(probe['continue-on-error'],undefined);
+ assert.equal(probe.if,undefined);assert.equal(probe['continue-on-error'],undefined);
+ assert.equal(job.if,
+  "${{ !(github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v') && inputs.published-source-sha != '') }}");
  assert.deepEqual(job.permissions,{contents:'read',packages:'write'});
  return job;
 }
@@ -47,6 +49,7 @@ test('broad checkout, lost transfer bounds, changed event source and bypassed pr
   x=>delete x.jobs['release-preflight'].steps[0].env.GIT_HTTP_LOW_SPEED_TIME,
   x=>x.jobs['release-preflight'].steps[0].env.GIT_HTTP_LOW_SPEED_LIMIT='0',
   x=>x.jobs['release-preflight'].steps[0]['timeout-minutes']=5,
+  x=>x.jobs['release-preflight'].if='false',
   x=>x.jobs['release-preflight'].steps[1].if='false',
   x=>x.jobs['release-preflight'].steps[1].run='true',
   x=>x.jobs['release-preflight']['timeout-minutes']=6

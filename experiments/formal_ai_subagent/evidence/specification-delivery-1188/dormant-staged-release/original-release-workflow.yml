@@ -3,14 +3,14 @@
   "parts": [
     {
       "path": "experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt",
-      "bytes": 42633,
-      "sha256": "9264aef2a32c54f77b03e81a5c56b40d31fd65cb9dbbb5656a4d0d594ac181fa"
+      "bytes": 44161,
+      "sha256": "ef57089904056bd2029ecdb5853b79a95941360c00f0a62e61947bef30902861"
     },
     {
       "path": "experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt",
-      "bytes": 41709,
-      "sha256": "f47dfc15882a23a5db073d1aa4c46873f7fbff91b3087ebaac17de5105da33f5"
+      "bytes": 43514,
+      "sha256": "73ed7f732851b377b672095bb4c26213122798134ef0e1022c0baa059675324f"
     }
   ],
-  "sha256": "01dba49c29c29567faacedf7fe80e5b4d7835e9c2a7f00e7119d6a3d3528d0bc"
+  "sha256": "e7258027dccd460eae5db2d544a656607e3216dff9f8b0eb5d32016818d092b3"
 }
