@@ -10,6 +10,8 @@ const name='artifact-roundtrip-macos-15';
 const reason='Unable to download artifact(s): Artifact not found for name: '+name;
 const help='\n        Please ensure that your artifact is not expired and the artifact was uploaded using a compatible version of toolkit/upload-artifact.\n        For more information, visit the GitHub Artifacts FAQ: https://github.com/actions/toolkit/blob/main/packages/artifact/docs/faq.md';
 const escape=value=>value.replaceAll('%','%25').replaceAll('\r','%0D').replaceAll('\n','%0A');
+const idLookup='Unable to download artifact(s): No artifacts found for ID: 16018119817';
+const idLookupHelp='\nAre you trying to download from a different run? Try specifying a github-token with `actions:read` scope.';
 function run(text,{attempt='1',selected=name,status=1,preload=true,buffer=false}={}){
  const env={...process.env,INPUT_NAME:selected,ARTIFACT_RETRY_ATTEMPT:attempt};delete env.NODE_OPTIONS;
  const code='process.stdout.write('+(buffer?'Buffer.from(process.argv[1])':'process.argv[1]')+');process.exitCode=Number(process.argv[2]) || process.exitCode;';
@@ -30,6 +32,28 @@ for(const attempt of ['1','2'])test('only retryable lookup '+attempt+' changes s
 test('last, absent and unknown attempt retain the terminal missing-artifact error',()=>{
  const line='::error::'+escape(reason+help)+'\n';
  for(const attempt of ['3','','4']){const result=run(line,{attempt});assert.equal(result.status,1);assert.equal(result.stdout,line);}
+});
+test('a discovered artifact that disappears during download leaves a notice while retry remains',()=>{
+ const line='::error::'+escape(idLookup+idLookupHelp)+'\n';
+ for(const attempt of ['1','2']){
+  const result=run(line,{attempt,selected:'',buffer:true});
+  assert.equal(result.status,1);
+  assert.equal(result.stdout,line.replace('::error::','::notice::Artifact lookup failed; bounded retry remains: '));
+ }
+});
+test('terminal and unrecognized ID lookup failures preserve the error annotation',()=>{
+ const line='::error::'+escape(idLookup+idLookupHelp)+'\n';
+ for(const attempt of ['3','','4']){
+  const result=run(line,{attempt});
+  assert.equal(result.status,1);
+  assert.equal(result.stdout,line);
+ }
+ for(const message of [idLookup,idLookup+idLookupHelp+' changed',idLookup.replace('16018119817','NaN')+idLookupHelp]){
+  const unrecognized='::error::'+escape(message)+'\n';
+  const result=run(unrecognized);
+  assert.equal(result.status,1);
+  assert.equal(result.stdout,unrecognized);
+ }
 });
 test('unrelated names, digest failures and changed or unterminated messages remain errors',()=>{
  for(const line of ['::error::'+reason+'-foreign\n','::error::Digest validation failed for artifact(s): '+name+'\n','::error::'+reason+'%0Aunexpected extra diagnostic\n','::error::'+reason,'::warning::unrelated warning\n']){

@@ -228,7 +228,7 @@ test('raw artifact retries recover lookup failures without extracting partial or
 test('artifact retry annotations preserve terminal errors and reject partial ID selection', {timeout:30000},()=>{
  const env={...process.env};delete env.NODE_TEST_CONTEXT;delete env.NODE_OPTIONS;
  const result=spawnSync(process.execPath,['--test','--test-reporter=tap','--test-concurrency=1',fileURLToPath(new URL('../../../experiments/issue-1580/artifact-download-annotations.test.mjs',import.meta.url))],{encoding:'utf8',maxBuffer:256*1024,env});
- assert.equal(result.status,0,result.stdout+result.stderr);assert.match(result.stdout,/# tests 8/u);
+ assert.equal(result.status,0,result.stdout+result.stderr);assert.match(result.stdout,/# tests 10/u);
 });
 
 test('release-note contracts exercise the production parser in the focused native target',()=>{
