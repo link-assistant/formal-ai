@@ -589,7 +589,7 @@ main-run 47648179790
       introduced-by "The scheduled ladder exercised a native adoption assertion outside the focused pre-merge lane"
       failed "The verifier ended before it could compare the recorded routes and topics to the replay"
       workflow .github/workflows/native-type-check.yml
-      check rust/tests/web/default-branch-build-policy.test.mjs
+      check rust/tests/web/ladder-registered-tests.test.mjs
       marker "captured learning-adoption routes replay in the focused native reasoning contracts"
 main-run 47677623342
   javascript-twin

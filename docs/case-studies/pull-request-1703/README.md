@@ -28,6 +28,7 @@ The checkout excludes raw operational evidence from Git.
 | Dec 7, 04:33–05:08 | Three independent Desktop producer failures prevented package delivery. [Run 47750109783](https://github.com/link-assistant/formal-ai/actions/runs/47750109783) | The component analysis below records each failure, the selected repair, and its checks. |
 | Dec 7, 06:26–06:28 | Issue #1702 captured the run list and PR #1703 was opened. | The baseline investigation, replay inventory and scope start at that snapshot. The audit uses the current default branch and reviews the PR's actual diff and exact-head checks. |
 | Dec 7, 07:06–07:10 | The first PR run failed two JavaScript shards. [Run 47768312575](https://github.com/link-assistant/formal-ai/actions/runs/47768312575) | Group 10 lines 2531–2537 show that the retained-job digest still described the old Desktop source steps. The reviewed digest now includes the authorized history export, and the VS Code test asserts the two added installer settings. Group 5 lines 2142–2151 show a Node 24.22.3 module-loader error in the shared repository Q&A setup. The suite now imports its modules statically and still boots the host before exercising them. The old setup passed three local runs with the same Node release and the cause of the one-off Node error remains unconfirmed. |
+| Dec 7, 07:34–07:58 | The second PR round passed every workflow and emitted one file-size warning. [Run 47772919950](https://github.com/link-assistant/formal-ai/actions/runs/47772919950) | Lines 563–564 record that the adoption assertion raised the default-branch policy suite from 1,400 to 1,411 lines. Moving it to the ladder test-projection suite restores the original file length. The relocated test checks that the same four source-owned cases are projected into both native targets. |
 
 ### Desktop release
 
@@ -143,7 +144,7 @@ Run the test files listed below one at a time with `node --test
 | `native-release-source-transport.test.mjs` | The trusted job output reaches all offline consumers, and the Windows ARM cache saves only after prefetch succeeds. |
 | `fast-pull-request-production-profile.test.mjs` | The reviewed production source job still matches its whole-step fingerprint and the PR production guards remain in effect. |
 | `native-release-trust.test.mjs` and `native-release-trust-shallow.test.mjs` | Publication still makes live metadata requests, verifies tag ancestry and handles shallow history. |
-| `ladder-registered-tests.test.mjs` and `default-branch-build-policy.test.mjs` | Both ledger replay paths use offline mode. Changing the native test or either replay record selects the focused native reasoning contracts, which check the recorded bytes and counts. |
+| `ladder-registered-tests.test.mjs` | Both ledger replay paths use offline mode. Changing the native test or either replay record selects the focused native reasoning contracts, which check the recorded bytes and counts. |
 | `issue-1180-repository-qa.test.mjs` | The same six repository Q&A behaviors run after static module loading. If the loader fails again, add `NODE_DEBUG=esm` to the focused Node invocation to capture module instantiation. |
 | `security-codeql-results.test.mjs` | The Windows binding requires no mutation and Unix still applies the private directory mode. |
 
