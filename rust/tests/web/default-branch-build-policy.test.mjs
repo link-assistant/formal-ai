@@ -1041,6 +1041,17 @@ test('catalog snapshots and native projection inputs select the complete generat
   assert.equal(artifact.with.path, '${{ runner.temp }}/google-trends-fixtures');
 });
 
+test('captured learning-adoption routes replay in the focused native reasoning contracts', () => {
+  const steps = Object.values(workflow('native-type-check.yml').jobs)[0].steps;
+  const lane = nativeRegressionSource(steps.find(step => step.name === 'Verify isolated native behavior regressions'));
+  assert.match(lane, /--test reasoning_contracts(?:\s|$)/u);
+  assert.match(read('rust/tests/unit/reasoning_contracts.rs'), /^mod issue_701_learning_adoption;/mu);
+  for (const path of ['rust/tests/unit/issue_701_learning_adoption.rs',
+    'docs/case-studies/issue-701/replay/learning-frontier-google-trends.lino',
+    'docs/case-studies/issue-701/replay/learning-adoption-ledger.lino'])
+    assert.equal(admission([path])['native-type-check'], true, path);
+});
+
 
 for (const [label, compileStatus, contractStatus, benchmarkStatus, interfaceStatus, expectedStatus] of [
   ['overlaps isolated native groups after compiling every target once', 0, 0, 0, 0, 0],
