@@ -46,12 +46,39 @@ struct Observation {
     calls: Vec<String>,
     final_answer: String,
 }
-fn drive(row: &Value, files: &mut BTreeMap<String, String>, receipt: &str) -> Observation {
+fn drive(
+    row: &Value,
+    files: &mut BTreeMap<String, String>,
+    receipt: &str,
+    trace: Option<(&str, &str)>,
+) -> Observation {
     let mut messages = vec![ChatMessage::user(row["prompt"].as_str().expect("prompt"))];
     let mut observed = Vec::new();
     for index in 0..16 {
+        let started = trace.map(|(name, phase)| {
+            let _ = writeln!(
+                io::stderr().lock(),
+                "[coding research] {name} {phase} plan step {} started",
+                index + 1
+            );
+            Instant::now()
+        });
         let plan =
             plan_chat_step(&messages, &TOOLS).expect("production planner returns a decision");
+        if let (Some((name, phase)), Some(started)) = (trace, started) {
+            let decision = match &plan {
+                AgenticPlan::ToolCalls(calls) => {
+                    calls.first().map_or("no tool", |call| call.tool.as_str())
+                }
+                AgenticPlan::Final(_) => "final answer",
+            };
+            let _ = writeln!(
+                io::stderr().lock(),
+                "[coding research] {name} {phase} plan step {} selected {decision} in {} ms",
+                index + 1,
+                started.elapsed().as_millis()
+            );
+        }
         let AgenticPlan::ToolCalls(calls) = plan else {
             let AgenticPlan::Final(final_answer) = plan else {
                 unreachable!()
@@ -149,7 +176,7 @@ fn drive_held_out_phase(
         );
         Instant::now()
     });
-    let observation = drive(row, files, receipt);
+    let observation = drive(row, files, receipt, started.map(|_| (name, phase)));
     if let Some(started) = started {
         let _ = writeln!(
             io::stderr().lock(),
@@ -160,7 +187,7 @@ fn drive_held_out_phase(
     observation
 }
 
-fn assert_cold_research_and_reuse(case: (usize, &str)) {
+fn held_out_row(case: (usize, &str)) -> Value {
     let fixtures = rows();
     assert_eq!(
         fixtures.len(),
@@ -186,13 +213,22 @@ fn assert_cold_research_and_reuse(case: (usize, &str)) {
         HELD_OUT_PRODUCTION_CASES[case.0], case,
         "registered fixture identity"
     );
-    let row = fixtures[case.0].clone();
-    let mut files = BTreeMap::from([(
+    fixtures
+        .into_iter()
+        .nth(case.0)
+        .expect("registered fixture")
+}
+
+fn acceptance_files(row: &Value) -> BTreeMap<String, String> {
+    BTreeMap::from([(
         "acceptance.test.mjs".to_owned(),
         row["acceptance"].as_str().unwrap().to_owned(),
-    )]);
+    )])
+}
+
+fn assert_cold_research(row: &Value, files: &mut BTreeMap<String, String>, name: &str) {
     let receipt = json!({"exit_code":0,"complete":true,"output":TAP}).to_string();
-    let first = drive_held_out_phase(&row, &mut files, &receipt, case.1, "cold");
+    let first = drive_held_out_phase(row, files, &receipt, name, "cold");
     assert!(first.calls.iter().any(|tool| tool == "web_search"));
     assert!(first.calls.iter().any(|tool| tool == "web_fetch"));
     assert_eq!(
@@ -209,10 +245,21 @@ fn assert_cold_research_and_reuse(case: (usize, &str)) {
         row["expected"].as_str().unwrap()
     );
     assert!(!first.final_answer.contains("VerificationReceiptIncomplete"));
-    let reuse = drive_held_out_phase(&row, &mut files, &receipt, case.1, "reuse");
+}
+
+fn assert_reuse_without_writes(row: &Value, files: &mut BTreeMap<String, String>, name: &str) {
+    let receipt = json!({"exit_code":0,"complete":true,"output":TAP}).to_string();
+    let reuse = drive_held_out_phase(row, files, &receipt, name, "reuse");
     assert!(!reuse.calls.iter().any(|tool| tool == "write_file"));
     assert!(reuse.calls.iter().any(|tool| tool == "bash"));
     assert!(!reuse.final_answer.contains("VerificationReceiptIncomplete"));
+}
+
+fn assert_cold_research_and_reuse(case: (usize, &str)) {
+    let row = held_out_row(case);
+    let mut files = acceptance_files(&row);
+    assert_cold_research(&row, &mut files, case.1);
+    assert_reuse_without_writes(&row, &mut files, case.1);
 }
 
 #[test]
@@ -221,8 +268,24 @@ fn canonical_native_production_route_handles_cold_held_out_sources_and_reuses_wi
 }
 
 #[test]
-fn canonical_native_production_route_handles_cold_held_out_typescript_and_reuses_without_writes() {
-    assert_cold_research_and_reuse(HELD_OUT_PRODUCTION_CASES[1]);
+fn canonical_native_production_route_handles_cold_held_out_typescript() {
+    let case = HELD_OUT_PRODUCTION_CASES[1];
+    let row = held_out_row(case);
+    assert_cold_research(&row, &mut acceptance_files(&row), case.1);
+}
+
+#[test]
+fn canonical_native_production_route_reuses_held_out_typescript_without_writes() {
+    let case = HELD_OUT_PRODUCTION_CASES[1];
+    let row = held_out_row(case);
+    let mut files = acceptance_files(&row);
+    // Cold research independently verifies that the written bytes equal this fixture.
+    // Seed those exact bytes so the two expensive routes can run on separate shards.
+    files.insert(
+        row["module"].as_str().unwrap().to_owned(),
+        row["expected"].as_str().unwrap().to_owned(),
+    );
+    assert_reuse_without_writes(&row, &mut files, case.1);
 }
 
 #[test]
@@ -243,7 +306,7 @@ fn native_research_does_not_accept_missing_or_failed_verification() {
             "acceptance.test.mjs".to_owned(),
             row["acceptance"].as_str().unwrap().to_owned(),
         )]);
-        let observed = drive(row, &mut files, &receipt.to_string());
+        let observed = drive(row, &mut files, &receipt.to_string(), None);
         assert!(
             observed
                 .final_answer
@@ -342,7 +405,7 @@ fn native_production_research_observes_url_standard_eligibility() {
             row["acceptance"].as_str().expect("acceptance").to_owned(),
         )]);
         let receipt = json!({"exit_code":0,"complete":true,"output":TAP}).to_string();
-        let observed = drive(&row, &mut files, &receipt);
+        let observed = drive(&row, &mut files, &receipt, None);
         let permitted = vector["fetch"].as_bool().expect("expected eligibility");
         assert_eq!(
             observed.calls.iter().any(|tool| tool == "web_fetch"),

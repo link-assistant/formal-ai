@@ -1,0 +1,43 @@
+✔ before repair the recovered first lookup leaves an error annotation (94.827536ms)
+✔ only retryable lookup 1 changes severity, retaining failure and complete diagnostics (190.297773ms)
+✔ only retryable lookup 2 changes severity, retaining failure and complete diagnostics (197.183203ms)
+✔ last, absent and unknown attempt retain the terminal missing-artifact error (170.603859ms)
+✖ a discovered artifact that disappears during download leaves a notice while retry remains (52.084811ms)
+✔ terminal and unrecognized ID lookup failures preserve the error annotation (273.580849ms)
+✔ unrelated names, digest failures and changed or unterminated messages remain errors (231.02263ms)
+✔ empty and workflow-escaped artifact names cannot widen the match (102.425264ms)
+✔ partial ID selection is fatal on every attempt instead of publishing a subset (753.617883ms)
+✔ all three pinned action attempts load the guard with strict digest and distinct retry identity (16.505643ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2194.541975
+
+✖ failing tests:
+
+test at experiments/issue-1580/artifact-download-annotations.test.mjs:36:1
+✖ a discovered artifact that disappears during download leaves a notice while retry remains (52.084811ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + '::error::Unable to download artifact(s): No artifacts found for ID: 16018119817%0AAre you trying to download from a different run? Try specifying a github-token with `actions:read` scope.\n'
+  - '::notice::Artifact lookup failed; bounded retry remains: Unable to download artifact(s): No artifacts found for ID: 16018119817%0AAre you trying to download from a different run? Try specifying a github-token with `actions:read` scope.\n'
+
+      at TestContext.<anonymous> (file:///tmp/gh-issue-solver-1796591841350/experiments/issue-1580/artifact-download-annotations.test.mjs:41:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '::error::Unable to download artifact(s): No artifacts found for ID: 16018119817%0AAre you trying to download from a different run? Try specifying a github-token with `actions:read` scope.\n',
+    expected: '::notice::Artifact lookup failed; bounded retry remains: Unable to download artifact(s): No artifacts found for ID: 16018119817%0AAre you trying to download from a different run? Try specifying a github-token with `actions:read` scope.\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

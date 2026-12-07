@@ -1,0 +1,61 @@
+TAP version 13
+# Subtest: the packaged updater reuses only a matching existing download
+not ok 1 - the packaged updater reuses only a matching existing download
+  ---
+  duration_ms: 56.234685
+  type: 'test'
+  location: '/tmp/formal1698-vscode-tree.judn02/desktop/scripts/auto-update.test.mjs:46:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'lodash.isequal'
+    - 'lodash.isequalwith'
+                     ^
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'lodash.isequalwith'
+  actual: 'lodash.isequal'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/formal1698-vscode-tree.judn02/desktop/scripts/auto-update.test.mjs:50:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: auto-update controller exposes packaged app version and disables autoDownload
+ok 2 - auto-update controller exposes packaged app version and disables autoDownload
+  ---
+  duration_ms: 1.230626
+  type: 'test'
+  ...
+# Subtest: checkForUpdates records an available update for the renderer notification
+ok 3 - checkForUpdates records an available update for the renderer notification
+  ---
+  duration_ms: 1.447612
+  type: 'test'
+  ...
+# Subtest: installUpdate downloads the available release and calls quitAndInstall
+ok 4 - installUpdate downloads the available release and calls quitAndInstall
+  ---
+  duration_ms: 0.563976
+  type: 'test'
+  ...
+# Subtest: auto-update is disabled for unpackaged development runs
+ok 5 - auto-update is disabled for unpackaged development runs
+  ---
+  duration_ms: 0.487242
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 154.177591

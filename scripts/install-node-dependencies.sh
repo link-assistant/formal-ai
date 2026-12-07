@@ -11,13 +11,10 @@ set -euo pipefail
 # (issue #796: glob@7.2.3 was classified, glob@10.5.0 was not, and every
 # desktop build plus the .vsix package job failed on a warning we do not own).
 #
-# npm 11 added a second diagnostic family: `npm warn allow-scripts`, listing
-# dependencies whose install/postinstall scripts are not recorded in the
-# project's `allowScripts` field. Those lines get their own report because
-# "Unexpected npm stderr" says nothing about what to do with them, and because
-# the advisory is a preview: npm documents that a future release will *block*
-# unreviewed install scripts, which would silently stop building node-pty,
-# keytar, esbuild and the browser downloads instead of merely warning.
+# npm 11 reports dependencies whose install/postinstall scripts have no
+# decision in `allowScripts`. Newer npm calls this warning `install-scripts`.
+# Keep both versions actionable so required native and browser installs are
+# reviewed before a package or test tries to use them.
 #
 # Set INSTALL_NODE_DEPENDENCIES_VERBOSE=1 to trace the classification of each
 # stderr line. Off by default so normal CI output stays quiet.
@@ -118,20 +115,20 @@ trace "npm install succeeded; classifying $(wc -l <"$stderr_log" | tr -d ' ') st
 # glob@7.2.3.) Upstream deprecated every glob below 12.x, including the very
 # releases that fix CVE-2025-64756, so the warning is unavoidable noise rather
 # than an actionable vulnerability -- see isaacs/node-glob#644.
-#
-# node-domexception arrives through @link-assistant/web-capture 1.12 ->
-# node-fetch@3 -> fetch-blob@3.2.0; every fetch-blob release still depends on
-# it, and its removal is node-fetch/fetch-blob#175 (fix PRs #176 and #177).
 reviewed_deprecations=(
   "inflight|electron-builder upstream deprecation|https://github.com/electron-userland/electron-builder/issues/10016"
-  "rimraf|electron-builder upstream deprecation|https://github.com/electron-userland/electron-builder/issues/10016"
   "boolean|electron-builder upstream deprecation|https://github.com/electron-userland/electron-builder/issues/10016"
-  "lodash.isequal|electron-builder upstream deprecation|https://github.com/electron-userland/electron-builder/issues/10016"
-  "prebuild-install|vsce upstream deprecation|https://github.com/microsoft/vscode-vsce/issues/1290"
-  "whatwg-encoding|vsce upstream deprecation|https://github.com/microsoft/vscode-vsce/issues/1290"
   "glob|archiver/electron-builder upstream deprecation|https://github.com/isaacs/node-glob/issues/644"
-  "node-domexception|fetch-blob upstream deprecation|https://github.com/node-fetch/fetch-blob/issues/175"
 )
+# The pinned Windows ARM packaging protocol also rebuilds older selected tags.
+if [[ "${INSTALL_NODE_DEPENDENCIES_WINDOWS_ARM_PACKAGING:-0}" == "1" && ! -f "$directory/scripts/check-package-dependencies.mjs" ]]; then
+  reviewed_deprecations+=(
+    "rimraf|legacy Desktop installer|https://github.com/electron/windows-installer/pull/599"
+    "lodash.isequal|legacy Desktop updater|https://github.com/electron-userland/electron-builder/issues/10016"
+    "whatwg-encoding|legacy Desktop decoder|https://github.com/cheeriojs/cheerio/pull/5157"
+    "node-domexception|legacy Desktop fetch-blob|https://github.com/node-fetch/fetch-blob/issues/175"
+  )
+fi
 
 # Extracts the package name from "npm warn deprecated <name>@<version>: ...".
 # Handles scoped packages (@scope/name@version) by stripping the version only
@@ -163,8 +160,10 @@ while IFS= read -r line; do
     "")
       continue
       ;;
-    *"npm warn allow-scripts"*)
-      entry="${line#*npm warn allow-scripts}"
+    *"npm warn allow-scripts"* | *"npm warn install-scripts"*)
+      entry="${line#*npm warn }"
+      entry="${entry#allow-scripts}"
+      entry="${entry#install-scripts}"
       entry="${entry#"${entry%%[![:space:]]*}"}"
       case "$entry" in
         "" | "Run "* | *" install scripts not yet covered by allowScripts:")
@@ -215,8 +214,8 @@ if [[ -s "$unreviewed_scripts" ]]; then
     packages+=("$(install_script_package_name "$entry")")
   done <"$unreviewed_scripts"
   {
-    echo "Unreviewed npm install scripts in '$directory'. npm ran them this time and a"
-    echo "future npm release will refuse to; review each package, then record it:"
+    echo "Unreviewed npm install scripts in '$directory'. Review each package and"
+    echo "record its allow or deny decision in package.json. To allow required scripts:"
     sed 's/^/  /' "$unreviewed_scripts"
     echo "  npm --prefix $directory approve-scripts --no-allow-scripts-pin ${packages[*]}"
     echo "--no-allow-scripts-pin records the package NAME only. A pinned version would"

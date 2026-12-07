@@ -17,7 +17,7 @@ on: # zizmor: ignore[dangerous-triggers]
     types: [opened, synchronize, reopened]
     paths:
       [
-        "desktop/**", "vscode/**", ".github/workflows/desktop-release.yml",
+        "desktop/**", "vscode/**", "packages/*-compat/**", ".github/workflows/desktop-release.yml",
         "scripts/desktop-release-resolve.sh", "scripts/release-checksums.mjs", "scripts/install-node-dependencies.sh",
         "scripts/native-release-*.mjs", "scripts/build-selected-wasm.mjs", "rust/tests/web/selected-source-wasm.test.mjs",
         "js/**", "data/seed/**", "rust/src/**",
@@ -521,13 +521,14 @@ jobs:
         if: matrix.label == 'windows-arm64'
         run: node "$FORMAL_AI_NATIVE_PROTOCOL_DIR/prefetch-windows-packaging.mjs" "$GITHUB_WORKSPACE/desktop" "$GITHUB_WORKSPACE/native-source/source-selection.json" --validate-only
       - name: Install desktop dependencies
-        env: {INSTALL_NODE_DEPENDENCIES_MODE: "${{ matrix.label == 'windows-arm64' && 'ci' || 'install' }}", PUPPETEER_SKIP_DOWNLOAD: "true", INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: "${{ runner.os == 'macOS' && '1' || '0' }}"}
+        env: {INSTALL_NODE_DEPENDENCIES_MODE: "${{ matrix.label == 'windows-arm64' && 'ci' || 'install' }}", PUPPETEER_SKIP_DOWNLOAD: "true", INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: "${{ runner.os == 'macOS' && '1' || '0' }}", INSTALL_NODE_DEPENDENCIES_WINDOWS_ARM_PACKAGING: "${{ matrix.label == 'windows-arm64' && '1' || '0' }}"}
         run: if [ "${{ matrix.label }}" = windows-arm64 ]; then bash "$FORMAL_AI_NATIVE_PROTOCOL_DIR/install-node-dependencies.sh" "$GITHUB_WORKSPACE/desktop"; else scripts/install-node-dependencies.sh desktop; fi
       - name: Prefetch electron-builder toolsets
         working-directory: desktop
         run: |
           node --test ../rust/tests/web/desktop-package-boundary.test.mjs
           node --test scripts/prefetch-electron.test.mjs
+          if [ -f scripts/check-package-dependencies.mjs ]; then node --test scripts/check-package-dependencies.mjs; fi
           node scripts/prefetch-electron.mjs
           if [ "${{ matrix.label }}" = windows-arm64 ]; then
             node "$FORMAL_AI_NATIVE_PROTOCOL_DIR/prefetch-windows-packaging.mjs" "$GITHUB_WORKSPACE/desktop" "$GITHUB_WORKSPACE/native-source/source-selection.json"

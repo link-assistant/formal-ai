@@ -148,7 +148,12 @@ test('actual Node Docker stand-in builds prebuilt once, preserves immutable full
  assert.ok(builds[0].args.includes('type=gha,scope=docker-image'));
  assert.ok(builds[1].args.includes('type=gha,mode=max,scope=docker-image'));
  assert.equal(calls.filter(call=>call.command==='cargo'&&call.args[0]==='build').length,1);
- assert.equal(docker.filter(call=>call.args.includes('verify-formal-ai-dind')).length,3);
+ assert.deepEqual(docker.filter(call=>call.args.includes('verify-formal-ai-dind')).map(call=>call.args),
+  [full.image,mirrored.sourceImage,mirrored.destinationImage].map(reference=>[
+   'run','--rm','--privileged','--cgroupns=private','--memory=2g',
+   '-e','FORMAL_AI_CI_VERBOSE','-e','FORMAL_AI_DIND_DELEGATE_CGROUP=1','-e','DIND_STORAGE_DRIVER=fuse-overlayfs',
+   reference,'verify-formal-ai-dind',
+  ]));
  }finally{f.close();
  }
 });

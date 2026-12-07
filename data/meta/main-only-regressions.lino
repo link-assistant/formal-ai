@@ -579,3 +579,24 @@ main-run 47648179790
       failed "The deadline interrupted the four adoption-ledger tests before the first case result gave any timing evidence"
       check rust/tests/web/ladder-registered-tests.test.mjs
       marker "the verifier retains opt-in test progress even when the exact test batch times out"
+main-run 47677623342
+  javascript-twin
+    regression release-image-runtime-cgroup-delegation
+      introduced-by "The full-image build smoke delegated cgroup controllers while release publication used a separate runtime launch"
+      failed "An immutable GHCR candidate was pushed but its nested runtime verifier could not enter an invalid cgroup v2 domain"
+      check rust/tests/web/prepared-release-factory.test.mjs
+      marker "preserves immutable full observations and mirrors without compilation"
+main-run 47677622963
+  javascript-twin
+    regression vsix-webview-chat-entry-and-seed-paths
+      introduced-by "The VS Code Webview kept loading the site root after the chat moved under app"
+      failed "The packaged Webview opened the landing page and its runtime rebased seed requests to a duplicate seed directory"
+      check rust/tests/web/release-extension-transfer.test.mjs
+      marker "import '../../../vscode/scripts/chat-view.test.mjs'"
+main-run 47694816025
+  javascript-twin
+    regression public-download-verification-coverage
+      introduced-by "The public download workflow could succeed solely by detecting an inactive Desktop producer"
+      failed "The green run had no public byte, macOS package or browser package check results"
+      check rust/tests/web/inactive-desktop-publication.test.mjs
+      marker "No public assets were verified"

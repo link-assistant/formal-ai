@@ -1,0 +1,19 @@
+✔ each bounded attempt retains the pinned raw transport, strict digest and original selectors (1.393711ms)
+✔ a download succeeding on attempt 1 extracts only its complete bytes (461.338803ms)
+✔ a download succeeding on attempt 2 extracts only its complete bytes (521.909178ms)
+✔ a download succeeding on attempt 3 extracts only its complete bytes (1354.035069ms)
+✔ persistent transport failure exhausts exactly three attempts and never extracts partial archives (189.699369ms)
+✔ cancellation prevents another download but still cleans its partial archive (164.623458ms)
+✔ a successful transport with a corrupt ZIP fails extraction without retrying or publishing a path (270.082328ms)
+✔ retry preserves {"artifact-ids":"42,43"} selection and producer authority (388.195767ms)
+✔ retry preserves {"pattern":"native-*"} selection and producer authority (402.270383ms)
+✔ retry preserves {} selection and producer authority (455.178141ms)
+✔ failed archive reset refuses another transport and never extracts the stale bytes (150.160448ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4497.822936

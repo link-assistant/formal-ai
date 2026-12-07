@@ -1,0 +1,15 @@
+VSCE 3.9.2 using the original built web files and the branch packaging code
+Released VSIX SHA-256 0eb093a7a0e13c9f3c3a6731aaf03b0806224ca427066a24cf08d977b5d91bff
+Rebuilt VSIX SHA-256 95696bd9fd6766110eb9a6a476dee3c054a446940a413963ea77917265322e86
+JavaScript files 309 to 100
+Total files 1627 to 1419
+Archive bytes 201482700 to 201357759
+All 199 bundled classic worker sources matched the original bytes
+Unchanged worker WASM SHA-256 fad6e5c6ebb1678edfd0ae4a936c669005341c584776deec10d0b380d0b5f166
+Unchanged original worker receipt SHA-256 fb88104dadaf346dea1e7e6f6cdf88531520d7cdd98285b5fd4d38dbbe01170f
+No VSCE warning
+{"app":true,"landing":false,"bridge":true,"composerEnabled":true,"engineUnavailable":false,"offlineAnswer":true}
+{"app":true,"landing":false,"bridge":true,"composerEnabled":true,"engineUnavailable":false,"offlineAnswer":true}
+Packaged Chromium 156.0.8078.4 rendered offline using packaged Playwright
+LivePagesWorkerReady {"startupElapsedMs":3932}
+  1 passed (7.0s)

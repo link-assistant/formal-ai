@@ -215,3 +215,28 @@ jobs:
             ${{ runner.temp }}/browser-public-evidence/engine-checksum.partial
           if-no-files-found: error
           retention-days: 14
+  verification-status:
+    name: Public Release Verification Status
+    needs: [resolve, all-public-bytes, macos-public-packages, browser-public-package]
+    if: '!cancelled() && needs.resolve.result == ''success'' && needs.resolve.outputs.active != ''false'''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require each public verification job
+        env:
+          ACTIVE: ${{ needs.resolve.outputs.active }}
+          ALL_PUBLIC_BYTES: ${{ needs.all-public-bytes.result }}
+          MACOS_PUBLIC_PACKAGES: ${{ needs.macos-public-packages.result }}
+          BROWSER_PUBLIC_PACKAGE: ${{ needs.browser-public-package.result }}
+        run: |
+          if [[ "$ACTIVE" != true ]]; then
+            echo '::error::Public release verification incomplete. The resolver did not report whether publication was active.'
+            exit 1
+          fi
+          if [[ "$ALL_PUBLIC_BYTES" != success || "$MACOS_PUBLIC_PACKAGES" != success || "$BROWSER_PUBLIC_PACKAGE" != success ]]; then
+            message="Public release verification incomplete (all assets=${ALL_PUBLIC_BYTES}, macOS=${MACOS_PUBLIC_PACKAGES}, browser=${BROWSER_PUBLIC_PACKAGE})."
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::$message"
+            exit 1
+          fi
+          echo 'All required public release checks passed.' >> "$GITHUB_STEP_SUMMARY"

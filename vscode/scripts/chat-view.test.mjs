@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { createRequire } from "node:module";
 
@@ -103,38 +104,61 @@ test("makeNonce returns a fresh 32-char hex string", () => {
   assert.notEqual(a, b);
 });
 
+test("the packaged Webview opens the real chat page and keeps its assets at the web root", async () => {
+  const [landing, app] = await Promise.all([
+    readFile(new URL("../../js/index.html", import.meta.url)),
+    readFile(new URL("../../js/app/index.html", import.meta.url)),
+  ]);
+  const files = new Map([
+    ["/ext/dist-web/index.html", landing],
+    ["/ext/dist-web/app/index.html", app],
+  ]);
+  const vscode = fakeVscode({ existing: new Set(files.keys()), files });
+  const webviewView = { webview: fakeWebview() };
+  await renderChatWebview({ vscode, context: fakeContext(), host: fakeHost(), webviewView });
+
+  const { html } = webviewView.webview;
+  assert.match(html, /id="root"/);
+  assert.match(html, /<script[^>]+src="app\.js\?v=9\.9\.9"/);
+  assert.doesNotMatch(html, /<script[^>]+src="landing\.js/);
+  assert.deepEqual([...html.matchAll(/<base\s+href="([^"]+)"/g)].map((match) => match[1]), [
+    "https://webview/ext/dist-web/",
+  ]);
+  assert.equal((html.match(/http-equiv="Content-Security-Policy"/g) ?? []).length, 1);
+});
+
 test("resourceRootCandidates prefers the packaged dist-web over the dev layout", () => {
   const vscode = fakeVscode();
   const candidates = resourceRootCandidates(vscode, fakeContext());
   assert.equal(candidates[0].web.path, "/ext/dist-web");
   assert.equal(candidates[0].seed.path, "/ext/dist-web/seed");
-  assert.equal(candidates[1].web.path, "/ext/../../js");
-  assert.equal(candidates[1].seed.path, "/ext/../../data/seed");
+  assert.equal(candidates[1].web.path, "/ext/../js");
+  assert.equal(candidates[1].seed.path, "/ext/../data/seed");
 });
 
-test("resolveResourceRoots picks the packaged layout when dist-web/index.html exists", async () => {
-  const vscode = fakeVscode({ existing: new Set(["/ext/dist-web/index.html"]) });
+test("resolveResourceRoots picks the packaged layout when dist-web/app/index.html exists", async () => {
+  const vscode = fakeVscode({ existing: new Set(["/ext/dist-web/app/index.html"]) });
   const roots = await resolveResourceRoots(vscode, fakeContext());
   assert.equal(roots.web.path, "/ext/dist-web");
   assert.equal(roots.seed.path, "/ext/dist-web/seed");
 });
 
-test("resolveResourceRoots falls back to the dev layout when only js exists", async () => {
-  const vscode = fakeVscode({ existing: new Set(["/ext/../../js/index.html"]) });
+test("resolveResourceRoots falls back to dev chat when the package has only the landing page", async () => {
+  const vscode = fakeVscode({ existing: new Set(["/ext/dist-web/index.html", "/ext/../js/app/index.html"]) });
   const roots = await resolveResourceRoots(vscode, fakeContext());
-  assert.equal(roots.web.path, "/ext/../../js");
-  assert.equal(roots.seed.path, "/ext/../../data/seed");
+  assert.equal(roots.web.path, "/ext/../js");
+  assert.equal(roots.seed.path, "/ext/../data/seed");
 });
 
 test("resolveResourceRoots defaults to the dev layout when nothing is found", async () => {
   const vscode = fakeVscode({ existing: new Set() });
   const roots = await resolveResourceRoots(vscode, fakeContext());
-  assert.equal(roots.web.path, "/ext/../../js");
+  assert.equal(roots.web.path, "/ext/../js");
 });
 
 test("readIndexHtml decodes the bytes as UTF-8", async () => {
   const vscode = fakeVscode({
-    files: new Map([["/ext/dist-web/index.html", new TextEncoder().encode("<html>café</html>")]]),
+    files: new Map([["/ext/dist-web/app/index.html", new TextEncoder().encode("<html>café</html>")]]),
   });
   const html = await readIndexHtml(vscode, { path: "/ext/dist-web" });
   assert.equal(html, "<html>café</html>");
@@ -142,8 +166,8 @@ test("readIndexHtml decodes the bytes as UTF-8", async () => {
 
 test("renderChatWebview wires options + sandboxed HTML with the shim and rebased base href", async () => {
   const vscode = fakeVscode({
-    existing: new Set(["/ext/dist-web/index.html"]),
-    files: new Map([["/ext/dist-web/index.html", new TextEncoder().encode(INDEX_HTML)]]),
+    existing: new Set(["/ext/dist-web/app/index.html"]),
+    files: new Map([["/ext/dist-web/app/index.html", new TextEncoder().encode(INDEX_HTML)]]),
   });
   const context = fakeContext();
   const host = fakeHost();
@@ -154,7 +178,7 @@ test("renderChatWebview wires options + sandboxed HTML with the shim and rebased
   assert.equal(webview.options.enableScripts, true);
   assert.equal(webview.options.localResourceRoots.length, 3);
   assert.ok(webview.html.includes("window.FormalAiDesktop"), "bridge shim is injected");
-  assert.ok(webview.html.includes("window.Worker = function"), "worker shim is injected");
+  assert.ok(webview.html.includes("window.Worker = createWorkerShim("), "worker shim is injected");
   // The base href is the asWebviewUri-mapped packaged web root.
   assert.ok(
     webview.html.includes('<base href="https://webview/ext/dist-web/" />'),
@@ -166,8 +190,8 @@ test("renderChatWebview wires options + sandboxed HTML with the shim and rebased
 
 test("the provider renders, registers its subscription, and reports the view to the host", async () => {
   const vscode = fakeVscode({
-    existing: new Set(["/ext/dist-web/index.html"]),
-    files: new Map([["/ext/dist-web/index.html", new TextEncoder().encode(INDEX_HTML)]]),
+    existing: new Set(["/ext/dist-web/app/index.html"]),
+    files: new Map([["/ext/dist-web/app/index.html", new TextEncoder().encode(INDEX_HTML)]]),
   });
   const context = fakeContext();
   let seenView = null;
@@ -184,8 +208,8 @@ test("the provider renders, registers its subscription, and reports the view to 
 
 test("the RPC pump dispatches requests through the bridge and answers with the result", async () => {
   const vscode = fakeVscode({
-    existing: new Set(["/ext/dist-web/index.html"]),
-    files: new Map([["/ext/dist-web/index.html", new TextEncoder().encode(INDEX_HTML)]]),
+    existing: new Set(["/ext/dist-web/app/index.html"]),
+    files: new Map([["/ext/dist-web/app/index.html", new TextEncoder().encode(INDEX_HTML)]]),
   });
   const context = fakeContext();
   const host = fakeHost();
@@ -209,8 +233,8 @@ test("the RPC pump dispatches requests through the bridge and answers with the r
 
 test("the RPC pump reports bridge errors back over the channel", async () => {
   const vscode = fakeVscode({
-    existing: new Set(["/ext/dist-web/index.html"]),
-    files: new Map([["/ext/dist-web/index.html", new TextEncoder().encode(INDEX_HTML)]]),
+    existing: new Set(["/ext/dist-web/app/index.html"]),
+    files: new Map([["/ext/dist-web/app/index.html", new TextEncoder().encode(INDEX_HTML)]]),
   });
   const context = fakeContext();
   const host = fakeHost();
@@ -228,8 +252,8 @@ test("the RPC pump reports bridge errors back over the channel", async () => {
 
 test("the RPC pump ignores messages that are not bridge requests", async () => {
   const vscode = fakeVscode({
-    existing: new Set(["/ext/dist-web/index.html"]),
-    files: new Map([["/ext/dist-web/index.html", new TextEncoder().encode(INDEX_HTML)]]),
+    existing: new Set(["/ext/dist-web/app/index.html"]),
+    files: new Map([["/ext/dist-web/app/index.html", new TextEncoder().encode(INDEX_HTML)]]),
   });
   const context = fakeContext();
   const host = fakeHost();

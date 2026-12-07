@@ -1,4 +1,4 @@
-# Files excluded from the packaged .vsix (dev/test artifacts only).
+# Files excluded from the packaged .vsix.
 .vscode/**
 node_modules/**
 !node_modules/playwright/**
@@ -9,3 +9,18 @@ scripts/**
 .gitignore
 .vscodeignore
 tsconfig.json
+# Sources already compiled into the Webview's app and vendor bundles.
+dist-web/vendor-entry.js
+dist-web/web-search-component-entry.js
+dist-web/ocr-entry.js
+dist-web/mermaid-entry.js
+dist-web/debugger-client.js
+dist-web/conversation-summary-history.js
+dist-web/app/application-constants.js
+dist-web/app/autocomplete.js
+dist-web/app/conversation-summary-details.js
+dist-web/app/desktop-read-only-tools.js
+dist-web/app/detected-failure.js
+dist-web/app/issue-report.js
+dist-web/app/rust-ui-bridge.js
+dist-web/app/theme.js
