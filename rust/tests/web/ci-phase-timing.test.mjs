@@ -24,6 +24,10 @@ test('steps classify into the phases the issue names; unnamed actions and post s
   const expected = {
     'Set up job': 'runner', 'Post Run actions/checkout@v7': 'runner', 'Run actions/checkout@v7': 'checkout', 'Checkout exact main source': 'checkout',
     'Run actions/setup-node@v7': 'install', 'Restore shared Cargo registry without an extra cache writer': 'install',
+    'Run oven-sh/setup-bun@v2': 'install',
+    'Run ./.github/actions/setup-bun-verified': 'install',
+    'Run ./.hive-protocol/.github/actions/setup-bun-verified': 'install',
+    'Run ./_protocol/.github/actions/setup-bun-verified': 'install',
     'Build current main binary in CI': 'compile', 'Download the authenticated shared build': 'compile', 'Reuse or await the single producer of this build identity': 'compile',
     'Extract exact shipped binary from immutable published runtime': 'compile', 'Build and verify actual same-source task image': 'image-prep',
     'Free hosted image space': 'image-prep', 'Publish the same-run task image delta': 'image-transfer', 'Download the same-run task image delta': 'image-transfer',

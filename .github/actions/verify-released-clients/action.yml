@@ -14,7 +14,8 @@ runs:
       with: {node-version: 22}
     - uses: actions/setup-python@v7
       with: {python-version: '3.12'}
-    - uses: oven-sh/setup-bun@v2
+    # Both staged callers check out the workflow revision in _protocol.
+    - uses: ./_protocol/.github/actions/setup-bun-verified
       with:
         bun-version-file: ${{ github.action_path }}/../../../.bun-version
         no-cache: true

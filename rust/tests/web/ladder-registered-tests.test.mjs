@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
+import {admission} from '../../../scripts/ci-pull-request-admission.mjs';
 import {registeredRustTestFilters} from '../../../scripts/lib/ladder-test-projection.mjs';
 import {ladderTestLogFilename} from '../../../scripts/lib/ladder-test-log-name.mjs';
 
@@ -77,6 +78,33 @@ test('the learning adoption leaf projects only tests that import the adoption le
     'the_adoption_ledger_records_a_real_capability_delta_in_every_language',
     'the_trends_corpus_unknown_rate_is_ratcheted_to_zero',
   ]);
+});
+test('the learning adoption ledger routes captured prompts offline with the native capture opt-in', () => {
+  const ledger = fs.readFileSync('rust/src/learning_adoption_ledger.rs', 'utf8');
+  assert.match(ledger, /solver\.config\.offline = true;/u);
+  assert.match(ledger, /adoption_pair\(&solver, item\)/u);
+  assert.match(ledger, /corpus_unknown_counts\(&solver, feed\)/u);
+  const replays = ledger.match(/answer_adoption_prompt\(solver, &\w+\.prompt\)/gu);
+  assert.equal(replays?.length, 2);
+  const answer = ledger.split('fn answer_adoption_prompt(')[1]?.split('\n}')[0];
+  assert.ok(answer);
+  assert.match(answer, /solve_with_standing_requirements\(solver, prompt, &\[\], &\[\]\)/u);
+  assert.match(
+    answer,
+    /record_native_response_if_enabled\(\s*"FormalAiEngine::answer_with_memory",\s*prompt,\s*&\[\],\s*&solver\.config,/u,
+  );
+});
+test('captured learning-adoption routes replay in the focused native reasoning contracts', async () => {
+  const {jobs} = await registeredRustTestFilters(path.resolve('.'), 'rust/src/learning_adoption_ledger.rs');
+  const adoptionFilters = target => jobs.filter(job => job.target === target &&
+    job.filter.startsWith('issue_701_learning_adoption::')).map(job => job.filter);
+  assert.equal(adoptionFilters('unit').length, 4);
+  assert.deepEqual(adoptionFilters('reasoning_contracts'), adoptionFilters('unit'));
+  for (const input of ['rust/tests/unit/issue_701_learning_adoption.rs',
+    'docs/case-studies/issue-701/replay/learning-frontier-google-trends.lino',
+    'docs/case-studies/issue-701/replay/learning-adoption-ledger.lino']) {
+    assert.equal(admission([input])['native-type-check'], true, input);
+  }
 });
 test('comments and literals cannot supply source import ownership', async () => {
   for (const source of ['// use formal_ai::answer::value;', 'const FAKE: &str = "use formal_ai::answer::value;";']) {

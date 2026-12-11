@@ -14,7 +14,7 @@
 //! syn = { version = "=2.0.119", features = ["full", "visit", "visit-mut", "clone-impls"] }
 //! quote = "=1.0.47"
 //! proc-macro2 = { version = "=1.0.107", features = ["span-locations"] }
-//! serde_json = "=1.0.151"
+//! serde_json = "=1.0.157"
 //! ```
 use quote::ToTokens;
 use std::collections::BTreeMap;

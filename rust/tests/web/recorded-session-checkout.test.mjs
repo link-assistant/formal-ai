@@ -23,6 +23,36 @@ test('live client legs keep time to upload partial evidence after a deadline', (
   assert.match(upload.with.path, /agentic_cli_matrix\/recorded/);
 });
 
+test('Aider installs and records its pinned executable with a runner-owned pipx already on PATH', t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'formal-ai-aider-pipx-'));
+  t.after(() => fs.rmSync(directory, {recursive: true, force: true}));
+  const bin = path.join(directory, 'bin');
+  const prefixRoot = path.join(directory, 'clients');
+  const resolved = path.join(directory, 'resolved');
+  fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, 'formal-ai'), '#!/bin/sh\necho \'[{"id":"aider","command":"aider"}]\'\n', {mode: 0o700});
+  fs.writeFileSync(path.join(bin, 'python3.12'), '#!/bin/sh\necho "Existing pipx should be reused" >&2\nexit 91\n', {mode: 0o700});
+  fs.writeFileSync(path.join(bin, 'pipx'), `#!/bin/bash
+set -eu
+[[ "$PIPX_HOME" != /opt/pipx ]] || { echo 'Permission denied: /opt/pipx/venvs' >&2; exit 1; }
+[[ "$PIPX_HOME" = "$MATRIX_PREFIX_ROOT/aider/pipx" ]]
+[[ "$PIPX_SHARED_LIBS" = "$PIPX_HOME/shared" ]]
+[[ "$PIPX_BIN_DIR" = "$MATRIX_PREFIX_ROOT/aider/bin" ]]
+[[ "$*" = "install --python python3.12 aider-chat==0.86.2" ]]
+mkdir -p "$PIPX_BIN_DIR"
+printf '#!/bin/sh\\nexit 0\\n' >"$PIPX_BIN_DIR/aider"
+chmod +x "$PIPX_BIN_DIR/aider"
+`, {mode: 0o700});
+  const run = spawnSync('bash', [harness + '/install_client.sh', 'aider'], {
+    cwd: root, encoding: 'utf8', timeout: 5000,
+    env: {...process.env, PATH: bin + path.delimiter + process.env.PATH, BIN: path.join(bin, 'formal-ai'),
+      MATRIX_PREFIX_ROOT: prefixRoot, MATRIX_RESOLVED_DIR: resolved,
+      PIPX_HOME: '/opt/pipx', PIPX_SHARED_LIBS: '/opt/pipx/shared', PIPX_BIN_DIR: '/opt/pipx/bin'},
+  });
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(fs.readFileSync(path.join(resolved, 'aider'), 'utf8').trim(), path.join(prefixRoot, 'aider/bin/aider'));
+});
+
 test('recorded replay reserves execution time within its original job budget and checks out only its source closure', () => {
   const job = workflow.jobs.replay;
   assert.equal(job['timeout-minutes'] * 60, failure.jobBudgetSeconds);

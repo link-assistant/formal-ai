@@ -117,6 +117,13 @@ test('the Telegram Docker run ID avoids the cryptographic nonce heuristic', () =
   }
 });
 
+test('only the Unix sandbox directory builder requires mutation', () => {
+  const sandbox = readFileSync(new URL('../../src/telegram_bot/sandbox.rs', import.meta.url), 'utf8');
+  const directoryBuilder = sandbox.match(/let (?:mut )?builder = std::fs::DirBuilder::new\(\);[\s\S]*?builder\.create/u)?.[0];
+  assert.match(directoryBuilder ?? '', /^let builder = std::fs::DirBuilder::new\(\);/u);
+  assert.match(directoryBuilder, /#\[cfg\(unix\)\]\s*let builder = \{\s*let mut builder = builder;\s*builder\.mode\(0o700\);/u);
+});
+
 test('the CodeQL job checks and preserves the exact reports produced by analysis', () => {
   const job = security();
   const analysis = job.steps.find(step => step.uses?.startsWith('github/codeql-action/analyze@'));

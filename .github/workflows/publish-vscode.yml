@@ -25,10 +25,12 @@ on:
       - .github/workflows/publish-vscode.yml
       - scripts/resolve-package-release.mjs
       - scripts/build-selected-wasm.mjs
+      - scripts/install-node-dependencies.sh
       - scripts/generate-web-distribution.py
       - rust/src/**
       - rust/embedded/**
       - rust/tests/web/selected-source-wasm.test.mjs
+      - rust/tests/web/installed-node-headers.test.mjs
       - scripts/release-extension-*.mjs
       - scripts/github-artifact-by-identifier.mjs
       - rust/tests/web/release-extension-transfer.test.mjs
@@ -143,9 +145,12 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$WASM_PROTOCOL_COMMIT"
           protocol_path="$RUNNER_TEMP/formal-ai-extension-wasm.mjs"
+          installer_path="$RUNNER_TEMP/formal-ai-extension-installer.sh"
           cp scripts/build-selected-wasm.mjs "$protocol_path"
+          cp scripts/install-node-dependencies.sh "$installer_path"
           bash scripts/verify-browser-artifact.sh --capture "$RUNNER_TEMP/formal-ai-browser-verification"
           echo "FORMAL_AI_WASM_PROTOCOL=$protocol_path" >> "$GITHUB_ENV"
+          echo "FORMAL_AI_VSCODE_INSTALLER=$installer_path" >> "$GITHUB_ENV"
       - name: Select the resolved release tag
         if: needs.resolve.outputs.tag != ''
         env:
@@ -174,14 +179,11 @@ jobs:
         timeout-minutes: 5
       - name: Install locked VS Code package dependencies
         env:
-          PACKAGE_RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
-        run: |
-          if [ -z "$PACKAGE_RELEASE_TAG" ]; then
-            INSTALL_NODE_DEPENDENCIES_MODE=ci bash scripts/install-node-dependencies.sh vscode
-          else
-            # A selected historical checkout can predate today's lifecycle policy.
-            npm ci --prefix vscode --no-audit --no-fund
-          fi
+          INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG: ${{ needs.resolve.outputs.tag }}
+          INSTALL_NODE_DEPENDENCIES_MODE: ci
+          INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: "1"
+          INSTALL_NODE_DEPENDENCIES_VERBOSE: "${{ vars.FORMAL_AI_CI_VERBOSE == 'true' && '1' || '0' }}"
+        run: bash "$FORMAL_AI_VSCODE_INSTALLER" vscode
       - name: Build web resources and extension
         run: |
           curl -fsSL https://bun.sh/install | bash
@@ -264,7 +266,13 @@ jobs:
           path: _package
           persist-credentials: false
       - name: Install original package publication tools
-        run: npm ci --prefix _package/vscode --no-audit --no-fund
+        working-directory: _package
+        env:
+          INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG: ${{ needs.resolve.outputs.tag }}
+          INSTALL_NODE_DEPENDENCIES_MODE: ci
+          INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: "1"
+          INSTALL_NODE_DEPENDENCIES_VERBOSE: "${{ vars.FORMAL_AI_CI_VERBOSE == 'true' && '1' || '0' }}"
+        run: bash ../_protocol/scripts/install-node-dependencies.sh vscode
       - name: Use verified producer bytes for downstream publication
         env:
           AUTHORITATIVE_PACKAGE: ${{ steps.transfer.outputs.package-path }}

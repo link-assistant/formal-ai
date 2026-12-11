@@ -19,8 +19,8 @@ mod fetch_read_receipt;
 mod work_item_read_receipt;
 use fetch_read_receipt::{legacy_fetch_notice, standalone_http_failure};
 use work_item_read_receipt::{
-    is_work_item_read_command, issue_view_command_url, rest_read_url, without_exit_sentinel,
-    work_item_read_failure_reason, work_item_read_url,
+    is_work_item_read_command, without_exit_sentinel, work_item_read_failure_reason,
+    work_item_read_url,
 };
 
 /// One observed client-owned tool execution in transcript order.
@@ -298,120 +298,6 @@ impl Progress {
                         .as_deref()
                         .is_none_or(|arguments| argument_url(arguments).is_none())
             })
-    }
-
-    /// Whether this turn already tried to read `url` with `gh issue|pr view`.
-    pub(super) fn attempted_work_item_read_of(&self, url: &str) -> bool {
-        self.attempted_work_item_reads
-            .iter()
-            .any(|attempted| attempted == url)
-    }
-
-    /// Why the work item at `url` could not be read, when no read of it succeeded (issue #1155).
-    pub(super) fn failed_work_item_read_of(&self, url: &str) -> Option<&str> {
-        if self.fetched_pages.iter().any(|(fetched, _)| fetched == url) {
-            return None;
-        }
-        self.failed_work_item_reads
-            .iter()
-            .rev()
-            .find(|(failed, _)| failed == url)
-            .map(|(_, reason)| reason.as_str())
-    }
-
-    /// Every read attempted for `url` this turn, as report lines — the command (or fetch) tried, what it answered, and why it was not page evidence.
-    pub(super) fn work_item_read_attempts(&self, url: &str) -> Vec<String> {
-        // Failed reads retain source order; consume Fetch reasons as well so
-        // each following shell read keeps its own observed failure.
-        let mut reasons = self
-            .failed_work_item_reads
-            .iter()
-            .filter(|(failed, _)| failed == url);
-        let mut lines = Vec::new();
-        for attempt in &self.attempts {
-            match attempt.capability {
-                Capability::Run => {
-                    let Some(command) = attempt
-                        .arguments
-                        .as_deref()
-                        .and_then(super::tool_result::command_argument)
-                    else {
-                        continue;
-                    };
-                    let targets_url = issue_view_command_url(&command)
-                        .or_else(|| rest_read_url(&command))
-                        .is_some_and(|read| read == url);
-                    if targets_url {
-                        let outcome = attempt.detail.lines().next().unwrap_or("").trim();
-                        let reason = reasons.next().map(|(_, reason)| reason.as_str());
-                        lines.push(reason.map_or_else(
-                            || {
-                                super::work_item_steps::fill(
-                                    "read_attempt_run_line",
-                                    &[
-                                        (concat!("{", "command}"), command.as_str()),
-                                        (concat!("{", "outcome}"), outcome),
-                                    ],
-                                )
-                            },
-                            |reason| {
-                                super::work_item_steps::fill(
-                                    "read_attempt_run_reason_line",
-                                    &[
-                                        (concat!("{", "command}"), command.as_str()),
-                                        (concat!("{", "reason}"), reason),
-                                        (concat!("{", "outcome}"), outcome),
-                                    ],
-                                )
-                            },
-                        ));
-                    }
-                }
-                Capability::Fetch => {
-                    // A fetch echoed without its `url` counts for the one page
-                    // this turn planned, the same reading
-                    // [`Progress::attempted_fetch_of`] makes — but only when
-                    // it is the only fetch, so an unrelated fetch never gets
-                    // reported as a read of this work item.
-                    let fetches = self
-                        .attempts
-                        .iter()
-                        .filter(|attempt| attempt.capability == Capability::Fetch)
-                        .count();
-                    let for_this_url = attempt
-                        .arguments
-                        .as_deref()
-                        .and_then(argument_url)
-                        .is_some_and(|fetched| fetched == url)
-                        || attempt
-                            .arguments
-                            .as_deref()
-                            .is_none_or(|arguments| argument_url(arguments).is_none())
-                            && fetches == 1;
-                    if for_this_url {
-                        let outcome = attempt.detail.lines().next().unwrap_or("").trim();
-                        lines.push(super::work_item_steps::fill(
-                            "read_attempt_fetch_line",
-                            &[
-                                (concat!("{", "url}"), url),
-                                (concat!("{", "outcome}"), outcome),
-                            ],
-                        ));
-                        if !attempt.succeeded
-                            && attempt
-                                .arguments
-                                .as_deref()
-                                .and_then(argument_url)
-                                .is_some_and(|fetched| fetched == url)
-                        {
-                            let _ = reasons.next();
-                        }
-                    }
-                }
-                _ => {}
-            }
-        }
-        lines
     }
 
     /// Latest declaration owns state, including a missing/failed/contradicted receipt.

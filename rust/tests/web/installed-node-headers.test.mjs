@@ -6,6 +6,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 import {boundedCommand} from '../../../js/server/bounded-command.mjs';
+import {nativeCompileInput} from '../../../scripts/ci-pull-request-admission.mjs';
 const YAML=createRequire(import.meta.url)('yaml');
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 function fixture(t){
@@ -24,7 +25,7 @@ function fixture(t){
  const npm=`#!${process.execPath}
 const fs=require('node:fs');const args=process.argv.slice(2);
 if(args.includes('--version')){console.log('11.9.0');process.exit(0);}
-fs.appendFileSync(process.env.CALL_LOG,JSON.stringify({args,nodedir:process.env.npm_package_config_node_gyp_nodedir,legacy:process.env.npm_config_nodedir,uppercase:process.env.NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR})+'\\n');
+fs.appendFileSync(process.env.CALL_LOG,JSON.stringify({args,cwd:process.cwd(),nodedir:process.env.npm_package_config_node_gyp_nodedir,legacy:process.env.npm_config_nodedir,uppercase:process.env.NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR,gypLoglevel:process.env.npm_package_config_node_gyp_loglevel})+'\\n');
 if(args.includes('config')){console.log(process.env.FAKE_CONFIG||'{}');process.exit(0);}
 process.stderr.write(process.env.FAKE_DIAGNOSTIC||'');console.log('added 1 package');process.exit(Number(process.env.FAKE_STATUS||0));
 `;
@@ -44,19 +45,37 @@ test('ordinary installs retain original arguments without reading or selecting h
  assert.equal(result.status,0);assert.equal(calls.length,1);
  assert.deepEqual(install.args,['--prefix',f.home,'install','--no-audit','--no-fund']);
  assert.equal(install.nodedir,undefined);assert.equal(install.legacy,undefined);
+ assert.equal(install.gypLoglevel,undefined);
 });
-test('the VS Code source build classifies reviewed npm warnings and keeps the tagged install compatible',async t=>{
+test('verbose packaging shows the native build phase when npm fails',async t=>{
+ const f=fixture(t),{result,install}=await run(f,{
+  INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS:'1',
+  INSTALL_NODE_DEPENDENCIES_VERBOSE:'1',
+  FAKE_DIAGNOSTIC:'npm error gyp verb created devDir\nnpm error gyp ERR! Completion callback never invoked!\n',
+  FAKE_STATUS:'6',
+ });
+ assert.equal(install.gypLoglevel,'verbose');
+ assert.equal(install.nodedir,f.prefix);
+ assert.equal(result.status,1);
+ assert.match(result.stderr.toString(),/gyp verb created devDir/u);
+ assert.match(result.stderr.toString(),/Completion callback never invoked/u);
+});
+test('both VS Code builds reuse headers and keep their npm diagnostics',async t=>{
  const workflow=YAML.parse(fs.readFileSync(path.join(root,'.github/workflows/publish-vscode.yml'),'utf8'));
- const step=workflow.jobs.publish.steps.find(step=>step.name==='Install locked VS Code package dependencies');
+ const steps=workflow.jobs.publish.steps;
+ const step=steps.find(step=>step.name==='Install locked VS Code package dependencies');
  assert.ok(step);
  const f=fixture(t);
- fs.mkdirSync(path.join(f.home,'scripts'));
- fs.copyFileSync(path.join(root,'scripts/install-node-dependencies.sh'),path.join(f.home,'scripts/install-node-dependencies.sh'));
+ const installer=path.join(f.home,'workflow-owned-installer.sh');
+ fs.copyFileSync(path.join(root,'scripts/install-node-dependencies.sh'),installer);
  fs.mkdirSync(path.join(f.home,'vscode'));
  for(const tag of ['','v0.359.5']){
   const result=await boundedCommand('/bin/bash',['-e','-o','pipefail','-c',step.run],{
    cwd:f.home,timeout:5000,maxBuffer:262144,
-   env:{...process.env,PATH:f.bin+path.delimiter+process.env.PATH,CALL_LOG:f.log,PACKAGE_RELEASE_TAG:tag,
+   env:{...process.env,PATH:f.bin+path.delimiter+process.env.PATH,CALL_LOG:f.log,FAKE_NODE_EXEC:path.join(f.bin,'node'),
+    INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG:tag,FORMAL_AI_VSCODE_INSTALLER:installer,
+    INSTALL_NODE_DEPENDENCIES_MODE:step.env.INSTALL_NODE_DEPENDENCIES_MODE,
+    INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS:step.env.INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS,
     FAKE_DIAGNOSTIC:tag===''?'npm warn deprecated glob@7.2.3: reviewed upstream warning\n'
       :'npm warn deprecated node-domexception@1.0.0: use the platform implementation\n'},
   });
@@ -67,10 +86,49 @@ test('the VS Code source build classifies reviewed npm warnings and keeps the ta
   }else assert.match(result.stderr.toString(),/npm warn deprecated node-domexception/);
  }
  const calls=fs.readFileSync(f.log,'utf8').trim().split('\n').map(JSON.parse);
- assert.deepEqual(calls.map(call=>call.args),[
+ assert.deepEqual(calls.filter(call=>call.args.includes('ci')).map(call=>call.nodedir),[f.prefix,f.prefix]);
+ assert.deepEqual(calls.filter(call=>!call.args.includes('config')).map(call=>call.args),[
   ['--prefix','vscode','ci','--no-audit','--no-fund'],
   ['ci','--prefix','vscode','--no-audit','--no-fund'],
  ]);
+ const capture=steps.findIndex(step=>step.run?.includes('cp scripts/install-node-dependencies.sh'));
+ assert(capture>=0 && capture<steps.findIndex(step=>step.name==='Select the resolved release tag'));
+ assert.equal(step.env.INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG,'${{ needs.resolve.outputs.tag }}');
+ assert.equal(step.env.INSTALL_NODE_DEPENDENCIES_MODE,'ci');
+ const failed=await boundedCommand('/bin/bash',['-e','-o','pipefail','-c',step.run],{
+  cwd:f.home,timeout:5000,maxBuffer:262144,
+  env:{...process.env,PATH:f.bin+path.delimiter+process.env.PATH,CALL_LOG:f.log,FAKE_NODE_EXEC:path.join(f.bin,'node'),
+   INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG:'v0.359.5',FORMAL_AI_VSCODE_INSTALLER:installer,
+   INSTALL_NODE_DEPENDENCIES_MODE:'ci',INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS:'1',
+   FAKE_DIAGNOSTIC:'npm error genuine failure\n',FAKE_STATUS:'17'},
+ });
+ assert.equal(failed.status,17);
+ assert.match(failed.stderr.toString(),/npm error genuine failure/u);
+});
+test('authoritative VS Code publication reuses headers while installing the attested source lock',async t=>{
+ const workflow=YAML.parse(fs.readFileSync(path.join(root,'.github/workflows/publish-vscode.yml'),'utf8'));
+ const steps=workflow.jobs['authoritative-publication'].steps;
+ const step=steps.find(step=>step.name==='Install original package publication tools');
+ const f=fixture(t),protocol=path.join(f.home,'_protocol/scripts');
+ fs.mkdirSync(protocol,{recursive:true});
+ fs.copyFileSync(path.join(root,'scripts/install-node-dependencies.sh'),path.join(protocol,'install-node-dependencies.sh'));
+ fs.mkdirSync(path.join(f.home,'_package/vscode'),{recursive:true});
+ const result=await boundedCommand('/bin/bash',['-e','-o','pipefail','-c',step.run],{
+  cwd:path.join(f.home,step['working-directory']??'.'),timeout:5000,maxBuffer:262144,
+  env:{...process.env,...step.env,PATH:f.bin+path.delimiter+process.env.PATH,CALL_LOG:f.log,
+   FAKE_NODE_EXEC:path.join(f.bin,'node'),INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG:step.env?.INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG?'v0.359.5':'',
+   FAKE_DIAGNOSTIC:'npm error publication tool install failed\n',FAKE_STATUS:'17'},
+ });
+ assert.equal(result.status,17);
+ assert.match(result.stderr.toString(),/npm error publication tool install failed/u);
+ const calls=fs.readFileSync(f.log,'utf8').trim().split('\n').map(JSON.parse);
+ const install=calls.find(call=>call.args.includes('ci'));
+ assert.equal(install.nodedir,f.prefix);
+ assert.deepEqual(install.args,['ci','--prefix','vscode','--no-audit','--no-fund']);
+ assert.equal(install.cwd,path.join(f.home,'_package'));
+ assert.equal(steps.find(value=>value.with?.path==='_protocol').with.ref,'${{ github.workflow_sha }}');
+ assert.equal(steps.find(value=>value.with?.path==='_package').with.ref,'${{ steps.transfer.outputs.source-commit }}');
+ assert.equal(step.env.INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG,'${{ needs.resolve.outputs.tag }}');
 });
 test('explicit host install reuses only matching installed headers through preferred scoped option',async t=>{
  const f=fixture(t),{result,install}=await run(f,{INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS:'1',INSTALL_NODE_DEPENDENCIES_MODE:'ci'});
@@ -142,32 +200,47 @@ test('pinned packaging can replay reviewed diagnostics from an older Desktop tag
  assert.match(current.result.stderr.toString(),/Unexpected npm stderr/u);
  assert.doesNotMatch(current.result.stdout.toString(),/::notice title=legacy Desktop/u);
 });
-test('desktop enables host-header selection only in the install step on macOS',()=>{
- const workflow=fs.readFileSync(path.join(root,'.github/workflows/desktop-release.yml'),'utf8');
- const start=workflow.indexOf('- name: Install desktop dependencies');
- const end=workflow.indexOf('- name: Prefetch electron-builder toolsets',start);
- const step=workflow.slice(start,end);
- assert(step.includes("INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: \"${{ runner.os == 'macOS' && '1' || '0' }}\""));
- assert(step.includes("INSTALL_NODE_DEPENDENCIES_WINDOWS_ARM_PACKAGING: \"${{ matrix.label == 'windows-arm64' && '1' || '0' }}\""));
- assert.equal(workflow.split('INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS').length,2);
+test('desktop release uses host headers for Linux and macOS dependency installs',()=>{
+ const workflow=YAML.parse(fs.readFileSync(path.join(root,'.github/workflows/desktop-release.yml'),'utf8'));
+ const steps=Object.values(workflow.jobs).flatMap(job=>job.steps ?? []);
+ const usingHeaders=steps.filter(step=>step.env?.INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS);
+ assert.deepEqual(usingHeaders.map(step=>step.name),['Install desktop dependencies','Install extension dependencies']);
+ const [desktop,extension]=usingHeaders;
+ assert.equal(desktop.env.INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS,"${{ runner.os != 'Windows' && '1' || '0' }}");
+ assert.equal(desktop.env.INSTALL_NODE_DEPENDENCIES_WINDOWS_ARM_PACKAGING,"${{ matrix.label == 'windows-arm64' && '1' || '0' }}");
+ assert.equal(extension.env.INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS,'1');
+ const prefetch=steps.find(step=>step.name==='Prefetch electron-builder toolsets');
+ const save=steps.find(step=>step.name==='Save completed Windows ARM packaging tool downloads');
+ assert.match(save.if,new RegExp('steps\\.'+prefetch.id+'\\.outcome == \'success\'','u'));
  const installer=fs.readFileSync(path.join(root,'scripts/install-node-dependencies.sh'),'utf8');
  assert.doesNotMatch(installer,/--ignore-scripts|GITHUB_ENV/u);
  assert(installer.includes('npm_package_config_node_gyp_nodedir=$host_node_headers'));
 });
-test('desktop and VS Code approve the locked SQLite fallback install script',()=>{
- for(const directory of ['desktop','vscode']){
-  const manifest=JSON.parse(fs.readFileSync(path.join(root,directory,'package.json'),'utf8'));
-  assert.equal(manifest.allowScripts['better-sqlite3'],true,directory);
- }
-});
-test('current Desktop and VS Code lockfiles drive their install-script reviews',()=>{
+test('desktop and VS Code install-script reviews follow the locks and include SQLite',()=>{
  for(const directory of ['desktop','vscode']){
   const manifest=JSON.parse(fs.readFileSync(path.join(root,directory,'package.json'),'utf8'));
   const lock=JSON.parse(fs.readFileSync(path.join(root,directory,'package-lock.json'),'utf8'));
-  for(const [location,entry]of Object.entries(lock.packages)){
-   if(entry.hasInstallScript!==true)continue;
-   const name=entry.name??location.split('node_modules/').at(-1);
-   assert.equal(manifest.allowScripts[name],true,`${directory} needs an install-script review for ${name}`);
+  const packages=Object.entries(lock.packages).filter(([location])=>location.startsWith('node_modules/'));
+  const name=(location,entry)=>entry.name??location.split('node_modules/').at(-1);
+  const lockedNames=new Set(packages.map(([location,entry])=>name(location,entry)));
+  for(const [allow,decision] of Object.entries(manifest.allowScripts)){
+   assert(lockedNames.has(allow),directory+' reviews a package absent from its lock: '+allow);
+   assert.equal(decision,true,directory+' needs a name-only review for '+allow);
   }
+  for(const [location,entry] of packages){
+   const packageName=name(location,entry);
+   // The extension lock omits hasInstallScript for better-sqlite3.
+   if(entry.hasInstallScript || packageName === 'better-sqlite3'){
+    assert.equal(manifest.allowScripts[packageName],true,directory+' has an unreviewed install script at '+location);
+   }
+  }
+ }
+});
+test('the native workflow target runs dependency reviews for changes to either workspace',()=>{
+ const nativeReview='rust/tests/unit/ci-cd/npm_packaging_policy.rs';
+ const source=fs.readFileSync(path.join(root,'rust/tests/unit/workflow_contracts.rs'),'utf8');
+ assert.match(source,/#\[path = "ci-cd\/npm_packaging_policy\.rs"\]\s+mod npm_packaging_policy;/u);
+ for(const file of [nativeReview,'desktop/package.json','desktop/package-lock.json','vscode/package.json','vscode/package-lock.json']){
+  assert.equal(nativeCompileInput(file),true,file);
  }
 });

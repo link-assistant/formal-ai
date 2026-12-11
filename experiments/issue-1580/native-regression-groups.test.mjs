@@ -298,7 +298,9 @@ test('the real JavaScript sparse checkout retains only the native weight evidenc
   const workflow = YAML.parse(readFileSync('.github/workflows/layered-ci.yml', 'utf8'));
   const checkouts = Object.values(workflow.jobs).flatMap(job => job.steps ?? [])
     .filter(step => step.with?.['sparse-checkout']?.includes('!/experiments/*/evidence/**/*.gz'));
-  assert.equal(checkouts.length, 1);
+  const [checkout, retry] = checkouts;
+  assert.deepEqual(checkouts.map(step => step.id), ['javascript-checkout', 'javascript-checkout-retry']);
+  assert.equal(retry.with['sparse-checkout'], checkout.with['sparse-checkout']);
   const directory = mkdtempSync(join(tmpdir(), 'formal-ai-hive-checkout-'));
   const evidence = 'experiments/issue-1580/evidence/ci/native-families-7fce5c19/job-136011692528.stdout.gz';
   const reasoningEvidence = 'experiments/issue-1580/evidence/checks/native-reasoning-budget/job-136423862321.stdout.gz';
@@ -327,7 +329,7 @@ test('the real JavaScript sparse checkout retains only the native weight evidenc
     run('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
       'commit', '--quiet', '-m', 'finite checkout fixture']);
     run('git', ['config', 'core.sparseCheckout', 'true']);
-    writeFileSync(join(directory, '.git/info/sparse-checkout'), checkouts[0].with['sparse-checkout']);
+    writeFileSync(join(directory, '.git/info/sparse-checkout'), checkout.with['sparse-checkout']);
     run('git', ['read-tree', '-mu', 'HEAD']);
     for (const path of [evidence, ...currentHiveEvidence, ...codingEvidence]) {
       assert(existsSync(join(directory, path)), 'each real weight derivation input must be checked out: ' + path);

@@ -73,6 +73,11 @@ run_audit() {
     sed -E $'s/\\x1b\\[[0-9;]*[[:alpha:]]//g' "$audit_log_dir/output" > "$audit_log_dir/plain"
     errors="$(grep -E '^[[:space:]]*error:' "$audit_log_dir/plain" || true)"
     if [[ -z "$errors" ]]; then return "$observed_status"; fi
+    # cargo-audit exits 1 after reporting vulnerabilities or denied warnings.
+    if [[ "$observed_status" -eq 1 ]] &&
+       ! grep -Evq '^[[:space:]]*error: [[:digit:]]+ (vulnerability|vulnerabilities|denied warnings?) found!$' <<< "$errors"; then
+      return "$observed_status"
+    fi
     if [[ "$observed_status" -eq 0 ]]; then observed_status=1; fi
     if grep -Evq "^[[:space:]]*error: couldn't check if the package is yanked:" <<< "$errors" ||
        ! grep -Eq 'connection reset|connection refused|timed out|timeout|temporarily unavailable' "$audit_log_dir/plain"; then

@@ -2,6 +2,7 @@ import '../../../experiments/issue-1580/native-rerun-concurrency.test.mjs';
 import '../../../experiments/issue-1580/large-change-admission.test.mjs';
 import './default-branch-build-policy/push-range-admission.test.mjs';
 import './default-branch-build-policy/package-version.test.mjs';
+import './default-branch-build-policy/published-source-checks.test.mjs';
 import '../../../experiments/issue-1580/stage-source-capture.test.mjs';
 // Replays the recorded release/PR topology without compiling or publishing products.
 import test from 'node:test';
@@ -19,6 +20,7 @@ import '../../../experiments/issue-1580/native-checkout-retry.test.mjs';
 import '../../../experiments/issue-1580/workflow-checkout-retry.test.mjs';
 import '../../../experiments/issue-1580/template-cpp-policy-result.test.mjs';
 import {nativeLibraryCommandLines, phpFollowupCommand, assertNativeSourceReplays} from './default-branch-build-policy/source-replays.mjs';
+import {evaluate} from './default-branch-build-policy/workflow-expression.mjs';
 import {admission, changedPaths, checkVersions, readBaseManifest} from '../../../scripts/ci-pull-request-admission.mjs';
 const read = path => readFileSync(path, 'utf8');
 const workflow = name => YAML.parse(read('.github/workflows/' + name));
@@ -58,54 +60,6 @@ test('Pages rustdoc from main run 45020746043 treats the grammar filename as lit
   assert.equal(bareFilename?.[0], undefined);
 });
 
-function evaluate(expression, event, ref, variables = {}, {results = {}, outputs: changed = {}, releaseMode = 'checks', isCancelled = false} = {}) {
-  if(typeof expression!=='string')return expression;
-  const source = String(expression).trim().replace(/^\$\{\{\s*|\s*\}\}$/gu, '')
-    .replace(/\.([a-zA-Z_][a-zA-Z0-9_-]*)/gu, (_, key) => '[' + JSON.stringify(key) + ']');
-  const outputs = new Proxy(changed, {get: (target, key) => target[key] ?? 'true'});
-  const needs = new Proxy(results, {get: (target, key) => ({result:target[key] ?? 'success', outputs})});
-  return new Script(source).runInNewContext({github:{event_name:event,ref,event:{inputs:{release_mode:releaseMode},workflow_run:{head_branch:'main'}}},
-    vars:{FORMAL_AI_FULL_PR_CI:'run',FORMAL_AI_FULL_INTEGRATION:'run',...variables}, needs,
-    inputs:{},cancelled:()=>isCancelled,always:()=>true,fromJSON:JSON.parse}, {timeout:100});
-}
-for (const [label, needs, expectedStatus] of [
-  ['successful and skipped dependencies', {lint: {result: 'success'}, test: {result: 'skipped'}}, 0],
-  ['a failed dependency', {lint: {result: 'failure'}}, 1],
-  ['a cancelled dependency', {'native-type-check': {result: 'cancelled'}}, 1],
-  ['an empty dependency map', {}, 1],
-  ['a missing dependency result', {lint: {}}, 1],
-  ['a null dependency record', {lint: null}, 1],
-  ['an unknown dependency result', {lint: {result: 'timed_out'}}, 1],
-  ['a malformed dependency result', {lint: {result: []}}, 1],
-  ['a dependency array', [{result: 'success'}], 1],
-  ['a non-object dependency map', true, 1],
-  ['a null dependency map', null, 1],
-  ['a mixed valid and unknown dependency map', {lint: {result: 'success'}, test: {result: 'unknown'}}, 1],
-]) {
-  test('pipeline status reports ' + label + ' on every branch', {timeout: 15000}, () => {
-    for (const isMain of ['true', 'false']) {
-      const result = spawnSync('bash', ['scripts/check-pipeline-status.sh'], {encoding: 'utf8', timeout: 5000,
-        env: {...process.env, NEEDS_JSON: JSON.stringify(needs), IS_MAIN: isMain}});
-      assert.equal(result.signal, null, result.stderr);
-      assert.equal(result.status, expectedStatus, `IS_MAIN=${isMain}: ${result.stdout}${result.stderr}`);
-      if (expectedStatus) assert.doesNotMatch(result.stdout, /All required jobs succeeded/u);
-    }
-  });
-}
-for (const [label, raw] of [
-  ['invalid JSON', '{'],
-  ['multiple JSON documents', '{"lint":{"result":"success"}}\n{"test":{"result":"success"}}'],
-]) {
-  test('pipeline status refuses ' + label, {timeout: 15000}, () => {
-    for (const isMain of ['true', 'false']) {
-      const result = spawnSync('bash', ['scripts/check-pipeline-status.sh'], {encoding: 'utf8', timeout: 5000,
-        env: {...process.env, NEEDS_JSON: raw, IS_MAIN: isMain}});
-      assert.equal(result.signal, null, result.stderr);
-      assert.notEqual(result.status, 0, result.stdout + result.stderr);
-      assert.doesNotMatch(result.stdout, /All required jobs succeeded/u);
-    }
-  });
-}
 test('all former heavy PR overrides remain closed, including bot branch dispatch', () => {
   const manifest = JSON.parse(read('data/benchmarks/fast-pull-request-retained-jobs.json'));
   for (const row of manifest.jobs) {

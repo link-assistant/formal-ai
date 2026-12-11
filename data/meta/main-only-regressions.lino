@@ -453,6 +453,32 @@ main-run 46354352645
       workflow .github/workflows/native-type-check.yml
       check rust/tests/web/main-only-regression-ledger.test.mjs
       marker "main run 46354352645 replays affected native contracts before merge"
+main-run 41768761745
+  javascript-twin
+    regression work-item-cold-runtime-transfer
+      introduced-by "Each work-item qualification job selected the complete Hive Mind image to run an already selected Hive checkout"
+      failed "The multi-gigabyte image exceeded the cold Docker pull deadline across the qualification matrix"
+      check rust/tests/web/work-item-hosted-effects.test.mjs
+      marker "work-item qualification selects the admitted slim platform digest within the compressed transfer budget"
+    regression work-item-runtime-before-effects
+      introduced-by "The original matrix created repository fixtures before qualifying the runtime"
+      failed "Cold image pull failure left synthetic task resources for cleanup"
+      check rust/tests/web/work-item-hosted-effects.test.mjs
+      marker "work-item qualification authenticates the runtime before any hosted write"
+main-run 46452184026
+  javascript-twin
+    regression benchmark-mbpp-cross-suite-source-cache
+      introduced-by "External suites reused the same unlocked source cache within a benchmark leg"
+      failed "MBPP case 5 could not launch Python and the suite recorded 19 of 20 passes"
+      check rust/tests/web/external-benchmark-admission.test.mjs
+      marker "a failed upstream suite leaves the next suite a fresh bounded source cache"
+main-run 46458657095
+  javascript-twin
+    regression main-required-check-rules
+      introduced-by "The active main rules omitted the three configured fast, native and aggregate PR contexts"
+      failed "Job Headroom detected that the required contexts were absent from live branch rules"
+      check rust/tests/web/stale-pull-request-report.test.mjs
+      marker "main fails with the exact command until the ruleset requires the three checks"
 main-run 46730431834
   javascript-twin
     regression telegram-container-name-security-scan
@@ -579,6 +605,18 @@ main-run 47648179790
       failed "The deadline interrupted the four adoption-ledger tests before the first case result gave any timing evidence"
       check rust/tests/web/ladder-registered-tests.test.mjs
       marker "the verifier retains opt-in test progress even when the exact test batch times out"
+    regression ladder-captured-adoption-live-lookups
+      introduced-by "Captured prompts used the default live-enabled production solver to measure route and topic recovery"
+      failed "The first adoption-ledger case exhausted the deadline after Cargo built and started the test harness"
+      check rust/tests/web/ladder-registered-tests.test.mjs
+      marker "the learning adoption ledger routes captured prompts offline with the native capture opt-in"
+  focused-native
+    regression ladder-captured-adoption-ledger
+      introduced-by "The scheduled ladder exercised a native adoption assertion outside the focused pre-merge lane"
+      failed "The verifier ended before it could compare the recorded routes and topics to the replay"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/ladder-registered-tests.test.mjs
+      marker "captured learning-adoption routes replay in the focused native reasoning contracts"
 main-run 47677623342
   javascript-twin
     regression release-image-runtime-cgroup-delegation
@@ -600,8 +638,27 @@ main-run 47694816025
       failed "The green run had no public byte, macOS package or browser package check results"
       check rust/tests/web/inactive-desktop-publication.test.mjs
       marker "No public assets were verified"
+main-run 47735922385
+  javascript-twin
+    regression aider-pipx-home-ownership
+      introduced-by "Aider inherited the hosted runner pipx installation and its writable directory defaults"
+      failed "The pinned install tried to write under /opt/pipx and exited before the Aider leg"
+      check rust/tests/web/recorded-session-checkout.test.mjs
+      marker "Aider installs and records its pinned executable with a runner-owned pipx already on PATH"
 main-run 47735922491
+  javascript-twin
+    regression vscode-lifecycle-review-follows-lock
+      introduced-by "The updated VS Code packaging dependency removed keytar and its diagnostic URL"
+      failed "Native CI still required the removed allowlist entry and diagnostic reference"
+      check rust/tests/web/installed-node-headers.test.mjs
+      marker "desktop and VS Code install-script reviews follow the locks and include SQLite"
   focused-native
+    regression vscode-lifecycle-native-review
+      introduced-by "Only main's full CI target ran the native lifecycle and diagnostic reviews"
+      failed "Packaging dependency changes passed the pull request without exercising the native reviews"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/installed-node-headers.test.mjs
+      marker "the native workflow target runs dependency reviews for changes to either workspace"
     regression npm-obsolete-vsce-warning-reference
       introduced-by "PR #1699 removed deprecated dependencies from the VS Code package"
       failed "The native Desktop policy test still expected the retired VSCE deprecation review"
@@ -614,3 +671,42 @@ main-run 47735922491
       workflow .github/workflows/native-type-check.yml
       check rust/tests/web/default-branch-build-policy.test.mjs
       marker "npm packaging contracts replay main run 47735922491 before merge"
+main-run 47750109783
+  javascript-twin
+    regression windows-sandbox-compile-warning
+      introduced-by "Sandbox directory creation shared a mutable binding with the Unix-only permission call"
+      failed "Windows x64 and Arm64 disabled the Unix call and rejected unused_mut under -D warnings"
+      check rust/tests/web/security-codeql-results.test.mjs
+      marker "only the Unix sandbox directory builder requires mutation"
+    regression desktop-stable-offline-import
+      introduced-by "Desktop consumers repeated the stable release lookup after authenticating the same-run bundle"
+      failed "The Intel macOS job exhausted GitHub API retries before compilation"
+      check rust/tests/web/native-release-artifact.test.mjs
+      marker "a stable offline consumer replays the producer authorization when GitHub is unavailable"
+  workflow-policy
+    regression desktop-linux-node-header-download
+      introduced-by "Desktop host dependency installs only selected local headers on macOS"
+      failed "Linux x64 and Arm64 entered node-gyp's header download and exited before better-sqlite3 could build"
+      workflow .github/workflows/desktop-release.yml
+      check rust/tests/web/installed-node-headers.test.mjs
+      marker "desktop release uses host headers for Linux and macOS dependency installs"
+    regression desktop-consumer-authorization
+      introduced-by "The workflow provided a source bundle without a separately bound authorization from its producer"
+      failed "The artifact could be valid while the consumer still failed to obtain stable release metadata"
+      workflow .github/workflows/desktop-release.yml
+      check rust/tests/web/native-release-source-transport.test.mjs
+      marker "every desktop source consumer uses the same producer authorization"
+main-run 47819096492
+  javascript-twin
+    regression planner-attachment-route-budget
+      introduced-by "PR #1704 added an independent settled planner route for read-only attachment intake"
+      failed "The main capability-routing gate measured 51 route arms while the ledger recorded 50"
+      check rust/tests/web/main-only-planner-twins.test.mjs
+      marker "the request and settled planner routes match the recorded capability budget"
+  workflow-policy
+    regression agent-cli-report-session-identity
+      introduced-by "The unwrapped Agent CLI reporting replay used a custom provider with Agent 0.27.0"
+      failed "The harness requested its native session but the server captured the turns under a content-derived dialog ID"
+      workflow .github/workflows/agent-cli-e2e.yml
+      check rust/tests/web/agent-cli-ladder-failure-evidence.test.mjs
+      marker "Agent CLI report replays share the resumed session identity with Formal AI"

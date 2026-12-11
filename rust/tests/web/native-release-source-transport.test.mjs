@@ -22,6 +22,17 @@ test('captured failing native targets consume the verified same-run history inst
   }
 });
 
+test('every desktop source consumer uses the same producer authorization', () => {
+  const outputs = workflow.jobs['native-source'].outputs;
+  assert.equal(outputs['authorized-source'], '${{ steps.authorize.outputs.authority }}');
+  for (const id of ['native', 'build', 'cli', 'vscode']) {
+    const job = workflow.jobs[id];
+    const sourceImport = job.steps.find(step => step.run?.includes('native-release-source.mjs" import-offline native-source'));
+    const env = {...job.env, ...sourceImport.env};
+    assert.equal(env.NATIVE_SOURCE_AUTHORITY, '${{ needs.native-source.outputs.authorized-source }}', id);
+  }
+});
+
 test('packaging console capture requires an attempted package operation and retains actual failures', () => {
   const steps = workflow.jobs.build.steps;
   const stage = steps.find(step => step.name === 'Stage redacted packaging console');

@@ -310,6 +310,14 @@ test('budgeted compiler cache workflows pass the diagnostic switch to their jobs
   assert.equal(ladder.env?.FORMAL_AI_CI_VERBOSE, "${{ inputs.verbose || vars.FORMAL_AI_CI_VERBOSE || 'false' }}");
 });
 
+test('main lint retains the opt-in cache backend response after unsuccessful gates', () => {
+  const workflow = YAML.parse(fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8'));
+  const retain = workflow.jobs.lint.steps.at(-1);
+  assert.equal(workflow.env.FORMAL_AI_CI_VERBOSE, "${{ vars.FORMAL_AI_CI_VERBOSE || 'false' }}");
+  assert.equal(retain.if, "${{ !cancelled() && env.FORMAL_AI_CI_VERBOSE == 'true' }}");
+  assert.equal(retain.run, 'bash scripts/check-sccache-write-health.sh');
+});
+
 test('diagnostic startup selects cache mode and write errors without compiler noise', t => {
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'sccache-diagnostic-filter-'));
   t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));

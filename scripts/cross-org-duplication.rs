@@ -43,7 +43,7 @@
 //! [package]
 //! edition = "2024"
 //! [dependencies]
-//! serde_json = "1"
+//! serde_json = "1.0.157"
 //! ```
 
 use std::collections::BTreeMap;

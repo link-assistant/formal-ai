@@ -28,7 +28,7 @@ assert(['identical','ahead'].includes(ancestry.status));assert.equal(ancestry.me
 // A prepared version commit need not have its own push pipeline: its producer and exact metadata delta do.
 const verification=await reader.read('repos/'+repository+'/actions/workflows/verify-release-downloads.yml/runs?per_page=1');
 assert.equal(verification.workflow_runs.length,1);
-const published=await observePublishedAdmission({repository,reader,verifiedRunId:verification.workflow_runs[0].id});
+const published=await observePublishedAdmission({repository,reader,verifiedRunId:verification.workflow_runs[0].id,requireSlimRuntime:true});
 assert.equal(published.admitted,true,'current release/CI qualification pending: '+JSON.stringify({reason:published.reason}));
 assert.equal(published.selected.source,source,'current main is not the qualified published source; never fall back to older code');
 const hiveSource=execFileSync('gh',['api','repos/link-assistant/hive-mind/commits/main','--jq','.sha'],

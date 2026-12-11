@@ -669,13 +669,15 @@ pub(super) fn plan_settled_routes(
         return Some(plan);
     }
     let general_plan = compose_general_change_plan(task);
-    if let Some(step) = general_plan.as_ref().and_then(|plan| {
-        plan_attachment_work_item_continuation(messages, tool_names, plan, result)
-    }) {
+    // Continue an attachment intake before answering from the same tool result.
+    if let Some(step) = general_plan
+        .as_ref()
+        .and_then(|plan| plan_attachment_work_item_continuation(messages, tool_names, plan, result))
+        .or_else(|| {
+            tool_result::latest_turn_answer(messages, tool_names, task).map(AgenticPlan::Final)
+        })
+    {
         return Some(step);
-    }
-    if let Some(answer) = tool_result::latest_turn_answer(messages, tool_names, task) {
-        return Some(AgenticPlan::Final(answer));
     }
     // A request that specifies what a document has to *cover* is answered by
     // composing that document. It sits here, after every route that could answer
@@ -686,8 +688,8 @@ pub(super) fn plan_settled_routes(
     if let Some(plan) = note_composition::plan_note_composition_step(task, messages, result) {
         return Some(plan);
     }
-    if let Some(plan) = general_plan
-        .map(|plan| plan_general_change_step(messages, tool_names, &plan, result))
+    if let Some(plan) =
+        general_plan.map(|plan| plan_general_change_step(messages, tool_names, &plan, result))
     {
         return Some(plan);
     }

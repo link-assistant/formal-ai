@@ -603,10 +603,8 @@ async function planOpenRoutes(task, messages, toolNames) {
     }
   }
   const general = composeGeneralChangePlan(task);
-  const attachmentStep = general === null ? null : planAttachmentWorkItemContinuation(messages, toolNames, general);
-  if (attachmentStep !== null) return attachmentStep;
-  const latest = await toolResult.latestTurnAnswer(messages, toolNames, task);
-  if (latest !== null) return finalAnswer(latest);
+  const settledResult = await planSettledToolResult(task, messages, toolNames, general);
+  if (settledResult !== null) return settledResult;
   const note = await noteComposition.planNoteCompositionStep(task, messages);
   if (note !== null) return note;
   if (general !== null) return await planGeneralChangeStep(messages, toolNames, general);
@@ -616,6 +614,14 @@ async function planOpenRoutes(task, messages, toolNames) {
     if (plan !== null) return plan;
   }
   return capabilityRouter.planRoutedCapabilityStep(task, messages, toolNames, capabilityRouter.RoutingStage.OpenWeb);
+}
+
+async function planSettledToolResult(task, messages, toolNames, general) {
+  // Continue an attachment intake before answering from the same tool result.
+  const attachmentStep = general === null ? null : planAttachmentWorkItemContinuation(messages, toolNames, general);
+  if (attachmentStep !== null) return attachmentStep;
+  const latest = await toolResult.latestTurnAnswer(messages, toolNames, task);
+  return latest === null ? null : finalAnswer(latest);
 }
 
 /**

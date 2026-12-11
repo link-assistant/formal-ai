@@ -86,7 +86,7 @@ jobs:
         run: node scripts/build-selected-wasm.mjs build
         timeout-minutes: 5
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: ./.github/actions/setup-bun-verified
         with:
           bun-version-file: .bun-version
       - name: Install web bundle dependencies

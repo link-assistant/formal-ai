@@ -8,6 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {spawn} from 'node:child_process';
 import {createCommandCapture} from './command-capture.mjs';
 import {createWorkItemPhaseBudget} from './phase-budget.mjs';
+import {acquireWorkItemRuntime, hiveRuntimeMounts, hiveSolveArgs, runtimeIsolation} from './published-runtime.mjs';
 import {startBroker} from './transport-broker.mjs';
 import {checkDocumentationCandidate} from './independent-oracle.mjs';
 import {prepareFixture,taskNames,ownedTaskBody} from './fixtures.mjs';
@@ -84,21 +85,12 @@ try{
   // Verify the exact runtime while failure is still free of GitHub write effects.
   resources.phase='acquiring-runtime';save();
   const hive=path.join(root,'.hive-mind');
-  assert.equal((await command('git',['-C',hive,'rev-parse','HEAD'])).stdout.toString().trim(),selection.hiveSource);
-  const version=JSON.parse(fs.readFileSync(hive+'/package.json')).version;
+  assert.equal(selection.publishedRuntime.source,selection.source);
+  const {image,imageId,imagePath,binarySha256,actualVersion,clientVersion}=await acquireWorkItemRuntime({
+    command,hive,hiveSource:selection.hiveSource,publishedRuntime:selection.publishedRuntime,tool});
+  const hiveVersion=JSON.parse(fs.readFileSync(hive+'/package.json')).version;
   const {buildDockerArgv,buildRunContextEnv,buildGitIdentityEnv}=await import(pathToFileURL(hive+'/scripts/formal-ai-draft.lib.mjs'));
   const {buildE2eSolveArgv}=await import(pathToFileURL(hive+'/scripts/e2e-hello-world.lib.mjs'));
-  const {resolveDraftImages}=await import(pathToFileURL(hive+'/scripts/formal-ai-draft-image.lib.mjs'));
-  const image=resolveDraftImages({version}).image;
-  await command('docker',['pull',image],{timeout:600000});
-  const imageId=JSON.parse((await command('docker',['image','inspect',image])).stdout)[0].Id;
-  assert.match(imageId,/^sha256:[a-f0-9]{64}$/u);
-  const binary=path.join(root,'rust/target/release/formal-ai'), binarySha256=sha(fs.readFileSync(binary));
-  assert.equal(binarySha256,selection.publishedRuntime.binarySha256,'downloaded binary must match admitted published bytes');
-  const actualVersion=(await command('docker',['run','--rm','--network','none','-v',binary+':/usr/local/bin/formal-ai:ro',
-    '--entrypoint','/usr/local/bin/formal-ai',imageId,'--version'])).stdout.toString().trim();
-  const imagePath=(await command('docker',['run','--rm','--network','none','--entrypoint','/bin/sh',imageId,'-c','printf "%s" "$PATH"'])).stdout.toString();
-  assert(!/[\r\n]/u.test(imagePath));
   resources.phase='creating-task';save();
   const tree=await api('repos/'+repository+'/git/trees',{method:'POST',body:{tree:files}});
   const commit=await api('repos/'+repository+'/git/commits',{method:'POST',body:{message:'Owned frozen work-item fixture',tree:tree.sha,parents:[]}});
@@ -128,8 +120,8 @@ try{
   fs.copyFileSync(new URL('./push-policy.mjs',import.meta.url),bin+'/push-policy.mjs');
   fs.writeFileSync(bin+'/client.mjs',client,{mode:0o755});fs.symlinkSync('client.mjs',bin+'/gh');fs.symlinkSync('client.mjs',bin+'/git');
   const workspace=owned+'/solver-workspace';fs.mkdirSync(workspace,{mode:0o777});fs.chmodSync(workspace,0o777);
-  const runtime={source:selection.source,hiveSource:selection.hiveSource,hiveVersion:version,image,imageId,binarySha256,
-    actualVersion,transportSha256:sha(client),network:'none',model:'formal-ai',tool,authorshipCredit:0};
+  const runtime={source:selection.source,hiveSource:selection.hiveSource,hiveVersion,image,imageId,binarySha256,
+    actualVersion,clientVersion,transportSha256:sha(client),network:'none',model:'formal-ai',tool,authorshipCredit:0};
   fs.writeFileSync(raw+'/runtime.json',JSON.stringify(runtime,null,2));
   broker=startBroker({directory:rpc,policy,capture:captureCommand,
     timeoutFor:(requested,program)=>{const allocation=phaseBudget.allocate(requested,'broker:'+program);
@@ -145,15 +137,15 @@ try{
     argv.push('--working-directory','/home/box/work-item','--attribution','none','--no-tool-update');
     const environment={...process.env,GH_TOKEN:'hosted-transport-placeholder'};
     // Host secret values and LLM service keys are never forwarded. The binary runs its own local endpoint.
-    const docker=buildDockerArgv({solveArgv:['/opt/current-hive/src/solve.mjs',...argv],solveCommand:'node',image:imageId,
+    const docker=buildDockerArgv({solveArgv:[...hiveSolveArgs,...argv],solveCommand:'node',image:imageId,
       hostLogDir:passDirectory,forwardEnv:[],setEnv:{...buildGitIdentityEnv(),...buildRunContextEnv(process.env),
         GH_TOKEN:environment.GH_TOKEN,FORMAL_AI_INSTALL_GRANT:'workspace',
         GH_REPO:repository,
         FORMAL_AI_DIALOG_LOG_DIR:'/home/box/logs/formal-ai-dialog',
         HIVE_MIND_SOLVE_NO_CHANGES_EXIT_CODE:pass===2?'0':'5',
         PATH:'/work-item-transport/bin:'+imagePath},
-      extraMounts:[transport+':/work-item-transport:ro',rpc+':/work-item-transport/rpc',bundles+':/work-item-transport/bundles',workspace+':/home/box/work-item',hive+':/opt/current-hive:ro',binary+':/usr/local/bin/formal-ai:ro']});
-    docker.splice(1,0,'--network','none','--cap-drop','ALL','--security-opt','no-new-privileges');
+      extraMounts:[transport+':/work-item-transport:ro',rpc+':/work-item-transport/rpc',bundles+':/work-item-transport/bundles',workspace+':/home/box/work-item',...hiveRuntimeMounts(hive)]});
+    docker.splice(1,0,...runtimeIsolation,'--entrypoint','');
     const imageIndex=docker.indexOf(imageId);
     docker.splice(imageIndex,0,'-v',mirror+':/work-item-transport/mirror.git:ro');
     const result=await command('docker',docker,{environment,timeout:540000,requireSuccess:false});

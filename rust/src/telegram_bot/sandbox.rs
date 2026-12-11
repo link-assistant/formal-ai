@@ -347,9 +347,13 @@ pub fn run(
     command.args(&invocation.arguments);
     let start_logs = if settings.sandbox_runner == SandboxRunner::Start {
         let directory = conversation.root.join(&invocation.container_name);
-        let mut builder = std::fs::DirBuilder::new();
+        let builder = std::fs::DirBuilder::new();
         #[cfg(unix)]
-        builder.mode(0o700);
+        let builder = {
+            let mut builder = builder;
+            builder.mode(0o700);
+            builder
+        };
         if let Err(error) = builder.create(&directory) {
             return SandboxOutcome::Refused {
                 backend: invocation.backend,

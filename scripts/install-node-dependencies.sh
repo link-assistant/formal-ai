@@ -16,8 +16,8 @@ set -euo pipefail
 # Keep both versions actionable so required native and browser installs are
 # reviewed before a package or test tries to use them.
 #
-# Set INSTALL_NODE_DEPENDENCIES_VERBOSE=1 to trace the classification of each
-# stderr line. Off by default so normal CI output stays quiet.
+# Set INSTALL_NODE_DEPENDENCIES_VERBOSE=1 to trace stderr classification and
+# capture node-gyp phases in a failed npm lifecycle. Off by default.
 
 directory="${1:?usage: install-node-dependencies.sh DIRECTORY}"
 verbose="${INSTALL_NODE_DEPENDENCIES_VERBOSE:-0}"
@@ -92,11 +92,30 @@ NODE
       exit 1
     fi
     if [[ -n "$host_node_headers" ]]; then
+      trace "using headers from the installed Node distribution"
       install_environment=(env "npm_package_config_node_gyp_nodedir=$host_node_headers")
+    else
+      trace "using caller-configured native build headers"
     fi
     ;;
   *) echo "Unsupported installed Node header selection mode" >&2; exit 2 ;;
 esac
+
+if [[ "$verbose" == "1" ]]; then
+  install_environment+=("npm_package_config_node_gyp_loglevel=verbose")
+fi
+
+# Published VS Code tags can predate the current lifecycle review. Keep their
+# npm diagnostics and exit status while using the same installed headers.
+historical_vscode_tag="${INSTALL_NODE_DEPENDENCIES_HISTORICAL_VSCODE_TAG:-}"
+if [[ -n "$historical_vscode_tag" ]]; then
+  if [[ "$directory" != "vscode" || "$mode" != "ci" || ! "$historical_vscode_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "Historical VS Code dependencies require a stable tag and the locked vscode install" >&2
+    exit 2
+  fi
+  "${install_environment[@]}" npm ci --prefix "$directory" --no-audit --no-fund
+  exit
+fi
 
 if ! "${install_environment[@]}" npm --prefix "$directory" "$mode" --no-audit --no-fund 2>>"$stderr_log"; then
   cat "$stderr_log" >&2

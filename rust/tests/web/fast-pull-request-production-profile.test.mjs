@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {Script} from 'node:vm';
 import YAML from 'yaml';
@@ -30,6 +30,22 @@ test('heavy original job bodies remain intact and default PR dispatches cannot a
   for (const row of manifest.jobs) {
     const job = workflow(row.file).jobs[row.id];
     const payload = {steps:job.steps,uses:job.uses,with:job.with,strategy:job.strategy};
+    if (['release.yml/test', 'release.yml/lint', 'layered-ci.yml/server-parity',
+      'proactive-failure-report-e2e.yml/agent-cli-failure-report'].includes(row.file + '/' + row.id)) {
+      payload.steps = structuredClone(job.steps);
+      const installer = payload.steps.filter(step => step.uses === './.github/actions/setup-bun-verified');
+      assert.equal(installer.length, 1, row.file + '/' + row.id);
+      // Check the retained payload against the original installer contract.
+      // The digest still covers its settings and every other field.
+      installer[0].uses = 'oven-sh/setup-bun@v2';
+    }
+    if (row.file === 'release.yml' && row.id === 'lint') {
+      assert.deepEqual(payload.steps.pop(), {
+        name: 'Retain opt-in lint compiler cache observations',
+        if: "${{ !cancelled() && env.FORMAL_AI_CI_VERBOSE == 'true' }}",
+        run: 'bash scripts/check-sccache-write-health.sh',
+      });
+    }
     if (row.file === 'links.yml' && row.id === 'link-checker') {
       // Whitelist only the reproduced terminal-observation repair. The original
       // digest still protects every other step field and all other job bodies.
@@ -56,18 +72,6 @@ test('heavy original job bodies remain intact and default PR dispatches cannot a
         run: 'node "$FORMAL_AI_RELEASE_PROTOCOL_DIR/scripts/publish-browser-engine.mjs" --check-archive ' + inventory,
       });
       pack.run = originalRun;
-    }
-    if (row.file === 'publish-vscode.yml' && row.id === 'publish') {
-      payload.steps = structuredClone(job.steps);
-      const buildIndex = payload.steps.findIndex(step => step.name === 'Build web resources and extension');
-      assert(buildIndex > 0);
-      const [install] = payload.steps.splice(buildIndex - 1, 1);
-      assert.equal(install.name, 'Install locked VS Code package dependencies');
-      assert.deepEqual(install.env, {PACKAGE_RELEASE_TAG: '${{ needs.resolve.outputs.tag }}'});
-      assert.match(install.run, /INSTALL_NODE_DEPENDENCIES_MODE=ci bash scripts\/install-node-dependencies\.sh vscode/u);
-      assert.match(install.run, /else[\s\S]*npm ci --prefix vscode --no-audit --no-fund/u);
-      const build = payload.steps[buildIndex - 1];
-      build.run = build.run.replace('bun run build:web\n', 'bun run build:web\nnpm ci --prefix vscode --no-audit --no-fund\n');
     }
     assert.equal(createHash('sha256').update(JSON.stringify(payload)).digest('hex'), row.payloadSha256, row.file+'/'+row.id+' retained payload');
     assert.equal(Boolean(evaluate(job.if, context('pull_request'))),false,row.file+'/'+row.id);
@@ -187,7 +191,7 @@ test('essential PR checkouts reserve their original test clocks and avoid unrela
     assert.equal(step.with['sparse-checkout-cone-mode'], false);
     assert.equal(step.with.ref, undefined, 'keep actual event source selection');
   };
-  for (const [job, minutes] of [[version,2],[javascript,5]]) {
+  for (const [job, minutes] of [[version,2],[javascript,2]]) {
     const checkout = job.steps[0];
     check(checkout,minutes);
     for (const mutate of [step=>step['timeout-minutes']=10,
@@ -205,6 +209,42 @@ test('essential PR checkouts reserve their original test clocks and avoid unrela
       .map(row => '/' + row.archivePath + '\n').join(''));
   assert.equal(javascript.steps.find(step=>step.name==='Run this shard of the JavaScript suites').env.TEST_BUDGET_SECONDS, 360);
   assert.match(release.jobs['version-check'].steps.at(-1).run, /ci-pull-request-admission[.]mjs version/u);
+});
+
+test('JavaScript sparse checkout retries a failed materialization with the same inputs', () => {
+  const [initial, retry, requireSuccess, next] = workflow('layered-ci.yml').jobs.js.steps;
+  assert.equal(initial.id, 'javascript-checkout');
+  assert.equal(retry.id, 'javascript-checkout-retry');
+  assert.equal(retry.uses, initial.uses);
+  assert.deepEqual(retry.env, initial.env);
+  assert.deepEqual(retry.with, initial.with);
+  assert.equal(retry.with['persist-credentials'], false);
+  assert.equal(initial['continue-on-error'], true);
+  assert.equal(retry['continue-on-error'], true);
+  assert.equal(initial['timeout-minutes'] + retry['timeout-minutes'], 5);
+  assert.equal(next.uses, 'actions/setup-node@v7');
+  assert.deepEqual(requireSuccess.env, {
+    INITIAL_OUTCOME: '${{ steps.javascript-checkout.outcome }}',
+    RETRY_OUTCOME: '${{ steps.javascript-checkout-retry.outcome }}',
+  });
+  for (const [outcome, cancelled, shouldRetry] of [
+    ['failure', false, true], ['success', false, false], ['failure', true, false],
+  ]) {
+    assert.equal(evaluate(retry.if, { steps: { [initial.id]: { outcome } }, cancelled: () => cancelled }), shouldRetry);
+  }
+  for (const [initialOutcome, retryOutcome, passes] of [
+    ['success', 'skipped', true], ['failure', 'success', true], ['failure', 'failure', false],
+    ['skipped', 'skipped', false],
+  ]) {
+    const result = spawnSync('bash', ['-e', '-c', requireSuccess.run], {
+      encoding: 'utf8',
+      env: { ...process.env, INITIAL_OUTCOME: initialOutcome, RETRY_OUTCOME: retryOutcome },
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, passes ? 0 : 1);
+    assert.equal(result.stderr, passes ? '' :
+      '::error::JavaScript input checkout failed after two bounded attempts.\n');
+  }
 });
 
 

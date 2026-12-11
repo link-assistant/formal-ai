@@ -44,6 +44,9 @@ matrix_require_tools() {
   for tool in jq curl timeout script sed awk; do
     command -v "$tool" > /dev/null 2>&1 || missing+=("$tool")
   done
+  if [ "${MATRIX_CANCEL_ON_PARENT_EXIT:-0}" = 1 ]; then
+    setpriv --pdeathsig TERM true > /dev/null 2>&1 || missing+=("setpriv with --pdeathsig")
+  fi
   [ ${#missing[@]} -eq 0 ] \
     || matrix_fail "the matrix harness needs these missing tools: ${missing[*]}"
   [ -x "$BIN" ] || matrix_fail "no formal-ai binary at $BIN (cargo build --release --bin formal-ai)"
@@ -477,6 +480,16 @@ matrix_observe_case() {
 
 MATRIX_CLIENT_LOG=""
 
+# GNU timeout starts a new process group. On Linux CI, let it receive TERM
+# when the leg cancels its parent so it can also stop the group it supervises.
+matrix_timeout() {
+  if [ "${MATRIX_CANCEL_ON_PARENT_EXIT:-0}" = 1 ]; then
+    setpriv --pdeathsig TERM timeout --kill-after=10 "$@"
+  else
+    timeout --kill-after=10 "$@"
+  fi
+}
+
 # One headless turn through `formal-ai with`, always with stdin closed: Codex
 # otherwise blocks on "Reading additional input from stdin...".
 matrix_run_headless() {
@@ -496,7 +509,7 @@ matrix_run_headless() {
   if declare -p MATRIX_TRAILING_ARGS > /dev/null 2>&1; then
     trailing=("${MATRIX_TRAILING_ARGS[@]}")
   fi
-  timeout --kill-after=10 "${CASE_TIMEOUT:-180}" "$BIN" with \
+  matrix_timeout "${CASE_TIMEOUT:-180}" "$BIN" with \
     --no-start-server --base-url "$BASE_URL" --non-interactive \
     "$client" "${extra[@]}" "$@" "$prompt" "${trailing[@]}" \
     > "$MATRIX_CLIENT_LOG" 2>&1 < /dev/null
@@ -537,7 +550,7 @@ matrix_run_interactive() {
   # output stable enough to assert on.
   local command="stty rows 40 cols 120 2> /dev/null; $BIN with --no-start-server --base-url $BASE_URL --interactive $client ${MATRIX_CLIENT_ARGS:-}"
   matrix_keystrokes "$@" \
-    | timeout --kill-after=10 "${CASE_TIMEOUT:-180}" script -qfec "$command" /dev/null \
+    | matrix_timeout "${CASE_TIMEOUT:-180}" script -qfec "$command" /dev/null \
       > "$MATRIX_CLIENT_LOG" 2>&1
   MATRIX_CLIENT_STATUS=$?
   printf '%s\n' "$MATRIX_CLIENT_STATUS" > "$ARTIFACTS/$case_name/client-status"

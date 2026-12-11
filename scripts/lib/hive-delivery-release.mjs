@@ -240,7 +240,8 @@ export async function observePublishedAdmission({
   reader,
   repository,
   verifiedRunId,
-  lateCompletionHead = null
+  lateCompletionHead = null,
+  requireSlimRuntime = false
 }) {
   assert.ok(Number.isSafeInteger(verifiedRunId) && verifiedRunId > 0);
   const prefix = 'repos/' + repository;
@@ -435,6 +436,13 @@ export async function observePublishedAdmission({
     tag: selection.tag,
     ciSource: main.head_sha
   };
+  const publishedRuntime = {image: image.image, source, binarySha256: image.expected.binarySha256};
+  if (requireSlimRuntime) {
+    const slim = await tinyAsset(reader, repository, release, 'slim-image-release-receipt.json');
+    publishedRuntime.slim = await verifyPublishedSlimRuntime(slim.value, {
+      source, version, binarySha256: publishedRuntime.binarySha256, run: main.id, attempt: main.run_attempt
+    });
+  }
   return {
     schema: admissionPolicy,
     admitted: true,
@@ -449,13 +457,37 @@ export async function observePublishedAdmission({
       attempt: verified.run_attempt,
       release: release.id
     },
-    publishedRuntime: {
-      image: image.image,
-      source,
-      binarySha256: image.expected.binarySha256
-    },
+    publishedRuntime,
     authorshipCredit: 0
   };
+}
+
+/** Qualify the exact linux/amd64 image against the staged publisher and executable. */
+export async function verifyPublishedSlimRuntime(receipt, expected, fetcher = boundedRegistryFetch) {
+  const {source, version, binarySha256, run, attempt} = expected;
+  assert.equal(receipt.version, 1);
+  assert.equal(receipt.source_commit, source);
+  assert.equal(receipt.package_version, version);
+  assert.equal(receipt.producer_run, String(run));
+  assert.equal(receipt.producer_attempt, String(attempt));
+  assert.deepEqual(receipt.executable, {path: '/usr/local/bin/formal-ai', sha256: binarySha256});
+  assert.equal(receipt.version_output.trim(), 'formal-ai ' + version);
+  const imageRepository = 'ghcr.io/link-assistant/formal-ai';
+  assert.match(receipt.image, /^ghcr\.io\/link-assistant\/formal-ai@sha256:[a-f0-9]{64}$/u);
+  let native;
+  await verifyAnonymousImageManifest(receipt.image, fetcher, index => {
+    const matches = index.manifests?.filter(({platform}) => platform?.os === 'linux' && platform.architecture === 'amd64');
+    assert.equal(matches?.length, 1, 'one published linux/amd64 slim manifest required');
+    native = matches[0].digest;
+  });
+  const image = imageRepository + '@' + native;
+  let compressedBytes;
+  await verifyAnonymousImageManifest(image, fetcher, manifest => {
+    assert.ok(manifest.layers?.length, 'slim manifest layers required');
+    compressedBytes = manifest.layers.reduce((sum, layer) => sum + layer.size, 0);
+    assert.ok(compressedBytes <= 2 * 1024 ** 3, 'slim runtime exceeds the 2 GiB transfer budget');
+  });
+  return {image, index: receipt.image, version, compressedBytes};
 }
 
 /** Validate authenticated identity separately from normal late-event source mismatch. */

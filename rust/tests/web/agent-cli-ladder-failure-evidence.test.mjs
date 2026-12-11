@@ -93,6 +93,35 @@ test('the ladder deadline leaves the in-progress native verifier evidence in the
 // capacity cohort pins the set of rust/tests/web owners.
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 
+test('Agent CLI report replays share the resumed session identity with Formal AI', () => {
+  const workflow = YAML.parse(fs.readFileSync(path.join(root, '.github/workflows/agent-cli-e2e.yml'), 'utf8'));
+  const steps = workflow.jobs['agent-cli-e2e'].steps;
+  const install = steps.find(step => step.name === 'Install @link-assistant/agent CLI');
+  const version = /@link-assistant\/agent@(\d+)\.(\d+)\.\d+(?=\s|$)/u.exec(install.run);
+  assert.ok(version && (Number(version[1]) > 0 || Number(version[2]) >= 28),
+    'the pinned client supports sendSessionId');
+  const replayInputs = steps.find(step => step.id === 'ledger').with.paths.trim().split(/\s+/u);
+
+  for (const script of [
+    'experiments/agent_cli_e2e/run_issue_687.sh',
+    'experiments/agent_cli_e2e/run_issue_771.sh',
+    'experiments/agent_cli_e2e/run_issue_822.sh',
+    'experiments/issue_714_agentic_mode/run_report_e2e.sh',
+  ]) {
+    assert.ok(steps.some(step => step.run === script), script);
+    assert.ok(replayInputs.includes(path.posix.dirname(script)), script);
+    const source = fs.readFileSync(path.join(root, script), 'utf8');
+    const configSource = source.match(/cat > opencode\.json <<EOF\n([\s\S]+?)\nEOF/u)?.[1];
+    assert.ok(configSource, script);
+    const options = JSON.parse(configSource.replaceAll('\\$', '$')
+      .replaceAll('$PORT', '8080')).provider['formal-ai'].options;
+    assert.equal(new URL(options.baseURL).hostname, '127.0.0.1', script);
+    assert.equal(options.sendSessionId, true, script);
+    assert.match(source, /FORMAL_AI_REPORT_CLIENT=agent/u, script);
+    assert.match(source, /agent_report_session "\$(?:FORMAL_AI_DIALOG_LOG_DIR|DIALOG_DIR)"/u, script);
+  }
+});
+
 test('issue #1656: the hosted client-execution report receives its persisted observations', async () => {
   const workflow = YAML.parse(fs.readFileSync(path.join(root, '.github/workflows/agent-cli-e2e.yml'), 'utf8'));
   const scenario = Object.values(workflow.jobs).flatMap(job => job.steps ?? [])
@@ -160,6 +189,56 @@ test('issue #1689: the hosted matrix rejects a missing installed-client pin', ()
   } finally {
     fs.rmSync(temp, {recursive: true, force: true});
   }
+});
+
+test('the hosted matrix leaves time for evidence after the leg deadline', () => {
+  const workflow = YAML.parse(fs.readFileSync(path.join(root, '.github/workflows/agentic-cli-matrix.yml'), 'utf8'));
+  const job = workflow.jobs.matrix;
+  const step = job.steps.find(step => step.run?.includes('experiments/agentic_cli_matrix/run_leg.sh'));
+  const upload = job.steps.find(step => step.name === 'Upload recorded transcripts');
+  assert.equal(step.env.MATRIX_CANCEL_ON_PARENT_EXIT, '1');
+  assert.ok(step.env.TEST_BUDGET_SECONDS + 25 < step['timeout-minutes'] * 60, 'allow the inner grace and kill checks');
+  assert.ok(step['timeout-minutes'] < job['timeout-minutes'], 'allow the job to upload partial evidence');
+  assert.match(upload.if, /always\(\)/u);
+});
+
+test('closing the leg also stops a client in a nested timeout group', {
+  skip: process.platform !== 'linux' || spawnSync('/usr/bin/setpriv', ['--pdeathsig', 'TERM', 'true']).status !== 0,
+}, () => {
+  const fixture = [
+    'source experiments/agentic_cli_matrix/lib.sh',
+    '"$1" 7 env CONFIG_DIR="fixture config" bash -c \'printf "client-started %s\\n" "$CONFIG_DIR"; sleep 5; echo client-escaped\'',
+    'exit "$?"',
+  ].join('\n');
+  // Wait for EOF even if the budget wrapper exited while the detached
+  // process still owns its pipe. The fixture itself always stops in seconds.
+  const capture = 'output="$("$@" 2>&1)"; status=$?; printf "%s\\n" "$output"; exit "$status"';
+  const run = launcher => spawnSync('bash', ['-c', capture, 'capture',
+    'bash', 'scripts/run-with-budget-warning.sh', '2', 'Agentic matrix fixture',
+    'bash', '-c', fixture, 'fixture', launcher,
+  ], {
+    cwd: root,
+    env: {
+      PATH: '/usr/bin:/bin',
+      HOME: os.homedir(),
+      MATRIX_CANCEL_ON_PARENT_EXIT: '1',
+      TEST_BUDGET_GRACE_SECONDS: '0',
+      TEST_BUDGET_POLL_SECONDS: '0.1',
+    },
+    encoding: 'utf8',
+    timeout: 12000,
+  });
+  const baseline = run('timeout');
+  assert.ifError(baseline.error);
+  assert.equal(baseline.status, 124, baseline.stdout);
+  assert.match(baseline.stdout, /^client-started fixture config$/mu);
+  assert.match(baseline.stdout, /^client-escaped$/mu);
+
+  const supervised = run('matrix_timeout');
+  assert.ifError(supervised.error);
+  assert.equal(supervised.status, 124, supervised.stdout);
+  assert.match(supervised.stdout, /^client-started fixture config$/mu);
+  assert.doesNotMatch(supervised.stdout, /^client-escaped$/mu);
 });
 
 // `computer-use --plan` and `computer-use --agent-mode` output for the first

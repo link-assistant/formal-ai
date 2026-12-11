@@ -1,13 +1,3 @@
-        id: version
-        if: steps.check.outputs.should_release == 'true' && steps.check.outputs.skip_bump != 'true'
-        env:
-          # Issue #1085 (D3.3): the ledger row names who opened each qualifying
-          # pull request, read through `gh` with the job token.
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          FORMAL_AI_PULL_REQUEST_AUTHOR_LOOKUP: gh
-        run: |
-          rust-script scripts/version-and-commit.rs \
-            --bump-type "${{ steps.bump_type.outputs.bump_type }}" \
             --resume-prepared \
             --branch main
       - name: Get current version
@@ -727,6 +717,43 @@
     with:
       push: true
       tag: ${{ needs.auto-release.outputs.container-tag || needs.manual-release.outputs.container-tag }}
+  dispatch-published-source-checks:
+    name: Dispatch checks on the published release source
+    needs: [auto-release, manual-release]
+    if: |
+      !cancelled() && github.ref == 'refs/heads/main' && (
+        (needs.auto-release.result == 'success' && needs.auto-release.outputs.container-tag != '') ||
+        (needs.manual-release.result == 'success' && needs.manual-release.outputs.container-tag != '')
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions: {actions: write, contents: read}
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          PUBLISHED_SOURCE_SHA: ${{ needs.auto-release.outputs.pages_sha || needs.manual-release.outputs.pages_sha }}
+          PUBLISHED_SOURCE_TAG: ${{ needs.auto-release.outputs.container-tag || needs.manual-release.outputs.container-tag }}
+        with:
+          script: |
+            const sha = process.env.PUBLISHED_SOURCE_SHA;
+            const tag = process.env.PUBLISHED_SOURCE_TAG;
+            if (!/^[0-9a-f]{40}$/.test(sha) || !/^v\d+\.\d+\.\d+$/.test(tag)) {
+              throw new Error('Missing published commit or version tag from release');
+            }
+            const {data: commit} = await github.rest.repos.getCommit({
+              ...context.repo, ref: `refs/tags/${tag}`, request: {timeout: 20000},
+            });
+            if (commit.sha !== sha) throw new Error('The release tag does not resolve to the published source');
+            // Dispatch is an explicit exception to GitHub's token recursion guard.
+            const {data} = await github.request('POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches', {
+              ...context.repo, workflow_id: 'release.yml', ref: tag,
+              inputs: {mode: 'checks', release_mode: 'checks', 'published-source-sha': sha},
+              headers: {'x-github-api-version': '2026-03-10'}, request: {timeout: 20000},
+            });
+            if (!Number.isSafeInteger(data?.workflow_run_id) || data.workflow_run_id < 1) {
+              throw new Error('GitHub did not return a workflow run ID for the release source dispatch');
+            }
+            core.notice(`Checks queued on ${tag} at ${sha} as run ${data.workflow_run_id}`);
   pipeline-status:
     name: Pipeline Status
     runs-on: ubuntu-24.04
@@ -734,7 +761,7 @@
     if: always()
     needs: [fast-pr-lint, native-type-check, hive-source-provenance, detect-changes, changelog, docker-build, docker-slim, secrets-scan,
             version-check, release-preflight, base, lint, test, doc-tests, macos-core-tests, build,
-            auto-release, manual-release, native-container-images,
+            auto-release, manual-release, native-container-images, dispatch-published-source-checks,
             changelog-pr, test-e2e-local, test-agent-cli-e2e,
             build-artifacts, native-response-observations, box-language-projects, build-pages, deploy-pages,
             test-e2e-pages, server-parity]
@@ -750,6 +777,7 @@
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
           IS_MAIN: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+          PUBLISHED_SOURCE_SHA: ${{ inputs.published-source-sha }}
         run: bash scripts/check-pipeline-status.sh
   self-authored-after-publication: {needs: ["auto-release","manual-release"], if: "${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.auto-release.result == 'success' || needs.manual-release.result == 'success') }}",
     uses: "./.github/workflows/self-authored-pull-request.yml", permissions: {"contents":"write","pull-requests":"write","issues":"write","actions":"write"},

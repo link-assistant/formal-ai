@@ -34,7 +34,7 @@
 //!
 //! [dependencies]
 //! serde = { version = "1", features = ["derive"] }
-//! serde_json = "1"
+//! serde_json = "1.0.157"
 //! walkdir = "2"
 //! ```
 

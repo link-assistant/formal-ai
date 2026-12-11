@@ -72,6 +72,8 @@ test('the Bun composite retries only an install that reported no Bun', () => {
   assert.equal(first['continue-on-error'], true);
   assert.equal(second.uses, 'oven-sh/setup-bun@v2');
   assert.equal(second['continue-on-error'], undefined, 'the second attempt is the last one');
+  assert.equal(bun.inputs['no-cache'].default, 'false');
+  assert.equal(first.with['no-cache'], '${{ inputs.no-cache }}');
   const retry = "${{ !cancelled() && steps.first.outputs.bun-path == '' }}";
   assert.equal(backoff.if, retry);
   assert.equal(second.if, retry);
@@ -110,6 +112,100 @@ test('both ladder Bun setups use the verified composite', () => {
     assert.deepEqual(step.with, {'no-cache': 'true'}, job);
   }
   assert.ok(!fs.readFileSync(path.join(root, '.github/workflows/issue-1028-agent-ladder.yml'), 'utf8').includes('oven-sh/setup-bun'));
+});
+
+test('uncached pinned E2E Bun installs retry interruptions before running clients', () => {
+  for (const file of ['agentic-cli-matrix', 'agent-cli-e2e', 'e2e-local', 'proactive-failure-report-e2e']) {
+    const workflow = load(`.github/workflows/${file}.yml`);
+    const steps = Object.values(workflow.jobs).flatMap(job => job.steps ?? []);
+    const setup = steps.find(step => step.with?.['bun-version-file'] === '.bun-version');
+    assert.ok(setup, file);
+    assert.equal(setup.uses, './.github/actions/setup-bun-verified', file);
+    assert.equal(setup.with['no-cache'], true, file);
+    assert.equal(setup['continue-on-error'], undefined, file);
+  }
+  const releaseCheck = load('.github/actions/verify-released-clients/action.yml');
+  const releaseSetup = releaseCheck.runs.steps.find(step => step.with?.['bun-version-file']);
+  assert.equal(releaseSetup.uses, './_protocol/.github/actions/setup-bun-verified');
+  assert.deepEqual(releaseSetup.with, {
+    'bun-version-file': '${{ github.action_path }}/../../../.bun-version',
+    'no-cache': true,
+  });
+  const staged = load('.github/workflows/release-staged.yml');
+  const callers = Object.values(staged.jobs).filter(job => job.steps?.some(step =>
+    step.uses === './_protocol/.github/actions/verify-released-clients'));
+  assert.equal(callers.length, 2);
+  for (const {steps} of callers) {
+    const checkout = steps.findIndex(step => step.uses?.startsWith('actions/checkout@') &&
+      step.with?.path === '_protocol' && step.with.ref === '${{ github.sha }}');
+    const verify = steps.findIndex(step => step.uses === './_protocol/.github/actions/verify-released-clients');
+    assert.ok(checkout >= 0 && checkout < verify);
+  }
+});
+
+test('pinned Bun installs use the verified installer even with caching enabled', () => {
+  const workflows = fs.readdirSync(path.join(root, '.github/workflows'))
+    .filter(name => /\.ya?ml$/u.test(name)).map(name => `.github/workflows/${name}`);
+  const actions = fs.readdirSync(path.join(root, '.github/actions'))
+    .map(name => `.github/actions/${name}/action.yml`).filter(file => fs.existsSync(path.join(root, file)));
+  const directInstalls = [];
+  for (const file of [...workflows, ...actions]) {
+    if (file === '.github/actions/setup-bun-verified/action.yml') continue;
+    const source = load(file);
+    const steps = source.runs?.steps ?? Object.values(source.jobs ?? {}).flatMap(job => job.steps ?? []);
+    for (const step of steps) {
+      if (step.uses?.startsWith('oven-sh/setup-bun@') && step.with?.['bun-version-file']) directInstalls.push(file);
+    }
+  }
+  assert.deepEqual(directInstalls, [], 'a cache miss can still use the same release download');
+
+  for (const [file, checkoutPath, ref, count] of [
+    ['hive-original-delivery', '.hive-protocol', '${{ github.workflow_sha }}', 7],
+    ['release-staged', '_protocol', '${{ github.sha }}', 2],
+    ['staged-release-authority-fixture', '_protocol', '${{ github.sha }}', 1],
+  ]) {
+    const workflow = load(`.github/workflows/${file}.yml`);
+    let observed = 0;
+    for (const {steps = []} of Object.values(workflow.jobs)) {
+      const setup = steps.findIndex(step => step.with?.['bun-version-file'] === `${checkoutPath}/.bun-version`);
+      if (setup < 0) continue;
+      observed++;
+      assert.equal(steps[setup].uses, `./${checkoutPath}/.github/actions/setup-bun-verified`, file);
+      assert.equal(steps[setup].with['no-cache'], undefined, file);
+      assert.ok(steps.slice(0, setup).some(step => step.uses?.startsWith('actions/checkout@') &&
+        step.with?.path === checkoutPath && step.with.ref === ref), file);
+    }
+    assert.equal(observed, count, file);
+  }
+});
+
+test('external authoring retries the floating Bun install without relying on the caller checkout', t => {
+  const {runs: {steps}} = load('.github/actions/author-with-formal-ai/action.yml');
+  const [first, second] = steps.filter(step => step.uses === 'oven-sh/setup-bun@v2');
+  const backoff = named(steps, 'Back off before the second Bun install');
+  const verify = named(steps, 'Verify Bun runs');
+  const task = "steps.task.outputs.number != ''";
+  assert.equal(first.if, task);
+  assert.equal(first.id, 'bun-first');
+  assert.equal(first['continue-on-error'], true);
+  assert.deepEqual(first.with, {'bun-version': 'latest', 'no-cache': true});
+  const retry = `${task} && steps.bun-first.outputs.bun-path == ''`;
+  assert.equal(backoff.if, retry);
+  assert.match(backoff.run, /\bsleep 5\b/u);
+  assert.equal(second.if, retry);
+  assert.equal(second.id, 'bun-second');
+  assert.equal(second['continue-on-error'], undefined);
+  assert.deepEqual(second.with, first.with);
+  assert.equal(verify.if, task);
+  assert.equal(verify.env.BUN_EXECUTABLE, '${{ steps.bun-first.outputs.bun-path || steps.bun-second.outputs.bun-path }}');
+  assert.ok(steps.indexOf(verify) < steps.indexOf(named(steps, 'Install the pinned Agent CLI')));
+  const missing = runStep(t, verify.run, {env: {BUN_EXECUTABLE: ''}});
+  assert.equal(missing.status, 1);
+  assert.match(missing.stdout, /::error title=Bun is not installed::/u);
+  const installed = runStep(t, verify.run, {env: {BUN_EXECUTABLE: './bin/bun'},
+    tools: {bun: '#!/bin/sh\necho 1.5.0\n'}});
+  assert.equal(installed.status, 0, installed.stderr);
+  assert.equal(installed.stdout, '1.5.0\n');
 });
 
 

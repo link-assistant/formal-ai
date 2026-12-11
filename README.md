@@ -741,6 +741,12 @@ agent --model formalai/formal-ai --permission-mode plan -p \
   "run ls to list files here"
 ```
 
+To include the matching server conversation in reports from a directly configured
+Agent CLI, use Agent 0.28.0 or later and add `"sendSessionId": true` to this
+local provider's `options`. Export `FORMAL_AI_REPORT_CLIENT=agent` before
+launching Agent so the report reads its native transcript. Enable session ID
+sharing for endpoints you trust with that ID.
+
 Run autonomous coding CLIs only in a repository, VM, or container where their
 file and shell actions are acceptable. formal-ai's local server answers model
 requests; it does not sandbox the client process that is driving tools. In

@@ -120,12 +120,43 @@ runs:
         EVENT_ISSUE: ${{ github.event.issue.number }}
       run: "$RUNNER_TEMP/resolve-formal-ai-task.sh"
 
+    # External callers resolve local actions from their own checkout. Keep
+    # both attempts within the shipped action so they work in those repos too.
     - name: Setup Bun
+      id: bun-first
       if: steps.task.outputs.number != ''
+      uses: oven-sh/setup-bun@v2
+      continue-on-error: true
+      with:
+        bun-version: latest
+        no-cache: true
+
+    - name: Back off before the second Bun install
+      if: steps.task.outputs.number != '' && steps.bun-first.outputs.bun-path == ''
+      shell: bash
+      run: |
+        echo '::warning title=Bun install retried::oven-sh/setup-bun ended without reporting an installed Bun; retrying once (issue #1702).'
+        sleep 5
+
+    - name: Retry Bun setup
+      id: bun-second
+      if: steps.task.outputs.number != '' && steps.bun-first.outputs.bun-path == ''
       uses: oven-sh/setup-bun@v2
       with:
         bun-version: latest
         no-cache: true
+
+    - name: Verify Bun runs
+      if: steps.task.outputs.number != ''
+      shell: bash
+      env:
+        BUN_EXECUTABLE: ${{ steps.bun-first.outputs.bun-path || steps.bun-second.outputs.bun-path }}
+      run: |
+        if [[ -z "$BUN_EXECUTABLE" ]]; then
+          echo '::error title=Bun is not installed::Both oven-sh/setup-bun attempts ended without reporting an installed Bun.'
+          exit 1
+        fi
+        "$BUN_EXECUTABLE" --version
 
     - name: Install the pinned Agent CLI
       if: steps.task.outputs.number != ''

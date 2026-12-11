@@ -21,9 +21,19 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WorkerHost } from '../../../js/server/worker-host.mjs';
 import { installNodeHost } from '../../../js/agentic/node-host.mjs';
+import { measurePlannerRouteArms } from '../../../scripts/lib/planner-route-measurement.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const read = relative => readFileSync(join(ROOT, relative), 'utf8');
+
+test('the request and settled planner routes match the recorded capability budget', () => {
+  const path = 'data/meta/capability-routing-ratchet.lino';
+  const recorded = read(path).match(/^    measure planner-route-arms\r?\n    value (\d+)\r?$/mu);
+  assert.ok(recorded, `planner-route-arms is recorded in ${path}`);
+  const measured = measurePlannerRouteArms(read);
+  assert.equal(measured, Number(recorded[1]),
+    `planner-route-arms measured ${measured}, ${path} records ${recorded[1]}`);
+});
 
 await installNodeHost(new WorkerHost());
 const { normalizedPayload, observedPayload } = await import('../../../js/agentic/tool_result.mjs');

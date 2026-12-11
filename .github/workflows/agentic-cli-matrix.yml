@@ -157,7 +157,7 @@ jobs:
 
       - name: Setup Bun
         if: ${{ needs.build.outputs.already-green != 'true' }}
-        uses: oven-sh/setup-bun@v2
+        uses: ./.github/actions/setup-bun-verified
         with:
           bun-version-file: .bun-version
           # Avoid racing the other jobs for setup-bun's shared executable key.
@@ -262,6 +262,9 @@ jobs:
 
       - name: Run ${{ matrix.client }} leg
         if: ${{ needs.build.outputs.already-green != 'true' }}
+        # Leave time for the transcript upload if the process group deadline
+        # cannot stop a client with its own session.
+        timeout-minutes: 17
         env:
           CLIENT: ${{ matrix.client }}
           BASE_PORT: ${{ matrix.base_port }}
@@ -270,6 +273,8 @@ jobs:
           # a download and a copy, not a hand edit.
           MATRIX_RECORD: '1'
           MATRIX_REQUIRE_PINNED_CLIENT: '1'
+          MATRIX_CANCEL_ON_PARENT_EXIT: '1'
+          FORMAL_AI_CI_VERBOSE: ${{ vars.FORMAL_AI_CI_VERBOSE || 'false' }}
           FORMAL_AI_OPENCODE_TEST_DEBUG: ${{ vars.FORMAL_AI_CI_VERBOSE == 'true' && '1' || '0' }}
           # Keep the installed clients.lock version during the controlled TUI run.
           OPENCODE_DISABLE_AUTOUPDATE: 'true'

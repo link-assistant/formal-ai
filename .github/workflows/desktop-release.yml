@@ -109,6 +109,7 @@ jobs:
       protocol-sha256: ${{ steps.seal.outputs.protocol-sha256 }}
       advertisement-protocol-sha256: ${{ steps.advertisement.outputs.protocol-sha256 }}
       package-version: ${{ steps.seal.outputs.package-version }}
+      authorized-source: ${{ steps.authorize.outputs.authority }}
       wasm-receipt-sha256: ${{ steps.selected_wasm.outputs.receipt-sha256 }}
     defaults:
       run:
@@ -151,11 +152,13 @@ jobs:
         run: |
           node scripts/release-advertisement.mjs capture "$GITHUB_WORKSPACE" "$RUNNER_TEMP/formal-ai-advertisement-protocol" "$NATIVE_PROTOCOL_COMMIT"
       - name: Independently authorize a published stable release source
+        id: authorize
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           NATIVE_RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
           NATIVE_REPOSITORY: ${{ github.repository }}
+          FORMAL_AI_CI_VERBOSE: ${{ vars.FORMAL_AI_CI_VERBOSE }}
         run: node "$FORMAL_AI_NATIVE_PROTOCOL_DIR/native-release-trust.mjs"
       - name: Select the triggering merge preview for a read-only pull-request build
         if: github.event_name == 'pull_request'
@@ -210,15 +213,6 @@ jobs:
           rustc -vV > "$NATIVE_COMPILER_FILE"
           mkdir native-source
           node "$FORMAL_AI_NATIVE_PROTOCOL_DIR/native-release-source.mjs" seal native-source
-          if [ -n "${NATIVE_AUTHORIZED_RELEASE_COMMIT:-}" ]; then
-            node --input-type=module - "$NATIVE_METADATA_FILE" "$NATIVE_RELEASE_TAG" <<'NODE'
-          import assert from 'node:assert/strict';
-          import {readFileSync} from 'node:fs';
-          const metadata=JSON.parse(readFileSync(process.argv[2],'utf8'));
-          const root=metadata.packages.find(item=>item.name==='formal-ai'&&metadata.workspace_members.includes(item.id));
-          assert.equal(root?.version,process.argv[3].replace(/^v/u,''),'published tag must match actual Cargo package version');
-          NODE
-          fi
           cp "$FORMAL_AI_NATIVE_PROTOCOL_DIR/protocol-selection.json" native-source/
           cp -R "$RUNNER_TEMP/formal-ai-advertisement-protocol" native-source/advertisement
           node --input-type=module - <<'NODE'
@@ -228,7 +222,7 @@ jobs:
           const protocol=readFileSync('native-source/protocol-selection.json');
           appendFileSync(process.env.GITHUB_OUTPUT,'package-version='+source.package_version+'\nprotocol-sha256='+createHash('sha256').update(protocol).digest('hex')+'\n');
           NODE
-      - {name: Stage complete selected Git history for offline CLI packaging, timeout-minutes: 5, run: 'node "$FORMAL_AI_NATIVE_PROTOCOL_DIR/native-release-source.mjs" export-history native-source native-source-history'}
+      - {name: Stage complete selected Git history for offline CLI packaging, timeout-minutes: 5, env: {NATIVE_SOURCE_AUTHORITY: "${{ steps.authorize.outputs.authority }}"}, run: 'node "$FORMAL_AI_NATIVE_PROTOCOL_DIR/native-release-source.mjs" export-history native-source native-source-history'}
       - name: Build worker from the exact selected Desktop source
         id: selected_wasm
         run: node "$FORMAL_AI_NATIVE_PROTOCOL_DIR/build-selected-wasm.mjs" build
@@ -280,6 +274,7 @@ jobs:
       SCCACHE_IDLE_TIMEOUT: '0'
       NATIVE_SELECTED_HEAD: ${{ needs.native-source.outputs.selected-head }}
       NATIVE_SELECTION_SHA256: ${{ needs.native-source.outputs.selection-sha256 }}
+      NATIVE_SOURCE_AUTHORITY: ${{ needs.native-source.outputs.authorized-source }}
     steps:
       - name: Enable long Windows checkout paths
         if: runner.os == 'Windows'
@@ -480,6 +475,7 @@ jobs:
         env:
           NATIVE_SELECTED_HEAD: ${{ needs.native-source.outputs.selected-head }}
           NATIVE_SELECTION_SHA256: ${{ needs.native-source.outputs.selection-sha256 }}
+          NATIVE_SOURCE_AUTHORITY: ${{ needs.native-source.outputs.authorized-source }}
         run: node "$FORMAL_AI_NATIVE_PROTOCOL_DIR/native-release-source.mjs" import-offline native-source
       - uses: ./.github/actions/release-web
         with: {mode: import}
@@ -521,9 +517,10 @@ jobs:
         if: matrix.label == 'windows-arm64'
         run: node "$FORMAL_AI_NATIVE_PROTOCOL_DIR/prefetch-windows-packaging.mjs" "$GITHUB_WORKSPACE/desktop" "$GITHUB_WORKSPACE/native-source/source-selection.json" --validate-only
       - name: Install desktop dependencies
-        env: {INSTALL_NODE_DEPENDENCIES_MODE: "${{ matrix.label == 'windows-arm64' && 'ci' || 'install' }}", PUPPETEER_SKIP_DOWNLOAD: "true", INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: "${{ runner.os == 'macOS' && '1' || '0' }}", INSTALL_NODE_DEPENDENCIES_WINDOWS_ARM_PACKAGING: "${{ matrix.label == 'windows-arm64' && '1' || '0' }}"}
+        env: {INSTALL_NODE_DEPENDENCIES_MODE: "${{ matrix.label == 'windows-arm64' && 'ci' || 'install' }}", PUPPETEER_SKIP_DOWNLOAD: "true", INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: "${{ runner.os != 'Windows' && '1' || '0' }}", INSTALL_NODE_DEPENDENCIES_WINDOWS_ARM_PACKAGING: "${{ matrix.label == 'windows-arm64' && '1' || '0' }}", INSTALL_NODE_DEPENDENCIES_VERBOSE: "${{ vars.FORMAL_AI_CI_VERBOSE == 'true' && '1' || '0' }}"}
         run: if [ "${{ matrix.label }}" = windows-arm64 ]; then bash "$FORMAL_AI_NATIVE_PROTOCOL_DIR/install-node-dependencies.sh" "$GITHUB_WORKSPACE/desktop"; else scripts/install-node-dependencies.sh desktop; fi
       - name: Prefetch electron-builder toolsets
+        id: prefetch_builder
         working-directory: desktop
         run: |
           node --test ../rust/tests/web/desktop-package-boundary.test.mjs
@@ -755,7 +752,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Save completed Windows ARM packaging tool downloads
-        if: ${{ !cancelled() && matrix.label == 'windows-arm64' && steps.windows_arm_tool_cache.outputs.cache-hit != 'true' }}
+        if: ${{ !cancelled() && matrix.label == 'windows-arm64' && steps.prefetch_builder.outcome == 'success' && steps.windows_arm_tool_cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
         with:
           path: |
@@ -956,6 +953,7 @@ jobs:
         env:
           NATIVE_SELECTED_HEAD: ${{ needs.native-source.outputs.selected-head }}
           NATIVE_SELECTION_SHA256: ${{ needs.native-source.outputs.selection-sha256 }}
+          NATIVE_SOURCE_AUTHORITY: ${{ needs.native-source.outputs.authorized-source }}
         run: node "$FORMAL_AI_NATIVE_PROTOCOL_DIR/native-release-source.mjs" import-offline native-source
       - name: Download the same-run target executable
         uses: ./.formal-ai-protocol-source/.github/actions/download-artifact
@@ -1104,6 +1102,7 @@ jobs:
         env:
           NATIVE_SELECTED_HEAD: ${{ needs.native-source.outputs.selected-head }}
           NATIVE_SELECTION_SHA256: ${{ needs.native-source.outputs.selection-sha256 }}
+          NATIVE_SOURCE_AUTHORITY: ${{ needs.native-source.outputs.authorized-source }}
         run: node "$FORMAL_AI_NATIVE_PROTOCOL_DIR/native-release-source.mjs" import-offline native-source
       - uses: ./.github/actions/release-web
         with: {mode: import}
@@ -1121,7 +1120,7 @@ jobs:
       # Install the committed extension lock through the warning classifier so
       # this package job exercises the exact production and build-tool graph.
       - name: Install extension dependencies
-        env: {INSTALL_NODE_DEPENDENCIES_MODE: ci}
+        env: {INSTALL_NODE_DEPENDENCIES_MODE: ci, INSTALL_NODE_DEPENDENCIES_USE_NODE_HEADERS: "1", INSTALL_NODE_DEPENDENCIES_VERBOSE: "${{ vars.FORMAL_AI_CI_VERBOSE == 'true' && '1' || '0' }}"}
         run: scripts/install-node-dependencies.sh vscode
       # Issue #1014: the source-only lint suite intentionally needs no install.
       # Exercise the real esbuild + Playwright graph here, after its locked

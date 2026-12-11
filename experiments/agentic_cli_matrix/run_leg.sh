@@ -238,7 +238,7 @@ case_globally() {
 
   # The alias must be accepted; issue #650 defect 4 was `--globally` being
   # rejected as an unknown flag.
-  HOME="$home_dir" timeout 60 "$BIN" with --globally --no-start-server \
+  HOME="$home_dir" matrix_timeout 60 "$BIN" with --globally --no-start-server \
     --base-url "http://127.0.0.1:$BASE_PORT" "$CLIENT" \
     > "$MATRIX_CLIENT_LOG" 2>&1 < /dev/null
   status=$?
@@ -253,7 +253,7 @@ case_globally() {
 
   # Undo must restore the home exactly, backups included — a global setup that
   # leaves residue is how a user's own client config gets quietly rewritten.
-  HOME="$home_dir" timeout 60 "$BIN" with --globally --undo --no-start-server \
+  HOME="$home_dir" matrix_timeout 60 "$BIN" with --globally --undo --no-start-server \
     --base-url "http://127.0.0.1:$BASE_PORT" "$CLIENT" \
     >> "$MATRIX_CLIENT_LOG" 2>&1 < /dev/null
   status=$?
@@ -290,7 +290,7 @@ case_relocated() {
   matrix_start_stack relocated "$port"
   scratch="$WORKDIR/relocate-scratch-$CLIENT"
   mkdir -p "$scratch"
-  HOME="$scratch" timeout 60 "$BIN" with --globally --no-start-server \
+  HOME="$scratch" matrix_timeout 60 "$BIN" with --globally --no-start-server \
     --base-url "$BASE_URL" "$CLIENT" > "$ARTIFACTS/relocated/setup.log" 2>&1 < /dev/null \
     || matrix_fail "relocated: --globally could not write $config_path"
   [ -f "$scratch/$config_path" ] \
@@ -341,8 +341,8 @@ case_relocated() {
     esac
     MATRIX_CLIENT_LOG="$ARTIFACTS/relocated/client-$variable.log"
     : > "$PROXY_LOG"
-    env HOME="$clean" "$key_env=formal-ai" "$variable=$value" \
-      timeout --kill-after=10 "${CASE_TIMEOUT:-180}" "$command" "${args[@]}" "hi" \
+    matrix_timeout "${CASE_TIMEOUT:-180}" env HOME="$clean" "$key_env=formal-ai" \
+      "$variable=$value" "$command" "${args[@]}" "hi" \
       > "$MATRIX_CLIENT_LOG" 2>&1 < /dev/null
     matrix_assert_proxy_ok "relocated ($variable)"
     [ ! -e "$clean/$config_path" ] \
@@ -518,6 +518,11 @@ case_mcp() {
 }
 
 FAILED=0
+matrix_trace_case() {
+  [ "${FORMAL_AI_CI_VERBOSE:-false}" = true ] || return 0
+  printf '%s\t%s\t%s\n' "$SECONDS" "$1" "$2" >> "$ARTIFACTS/matrix-progress.tsv"
+}
+
 # Each case runs in a subshell so a failed assertion ends that case, not the
 # leg: a red `read-file` must not hide whether `interactive` also broke. The
 # stack is torn down here in the parent, where the pid file is readable.
@@ -525,8 +530,11 @@ run_case() {
   local name="$1" started=$SECONDS
   shift
   matrix_note "case $name"
+  matrix_trace_case "$name" started
   ("$@") || FAILED=1
+  matrix_trace_case "$name" cleanup
   matrix_stop_stack
+  matrix_trace_case "$name" finished
   matrix_note "case $name finished after $((SECONDS - started))s"
 }
 

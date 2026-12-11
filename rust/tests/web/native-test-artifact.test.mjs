@@ -186,12 +186,14 @@ test('hosted artifact round trip uses the real raw adapter on all supported desk
 test('all workflow artifact consumers use the raw adapter with its complete local source',()=>{
  const root=new URL('../../../',import.meta.url),directory=new URL('.github/workflows/',root);
  let consumers=0;
+ const workItemTransfers=[];
  for(const file of readdirSync(directory).filter(name=>/\.ya?ml$/u.test(name))){
   const workflow=YAML.parse(readFileSync(new URL(file,directory),'utf8'));
   for(const [id,job] of Object.entries(workflow.jobs??{}))for(const [index,step] of (job.steps??[]).entries()){
    assert(!step.uses?.startsWith('actions/download-artifact@'),file+' '+id+' still uses the deprecated extractor');
    if(!step.uses?.endsWith('/.github/actions/download-artifact') && step.uses!=='./.github/actions/download-artifact')continue;
    consumers+=1;
+   if(file==='work-item-qualification.yml')workItemTransfers.push(step.with?.name);
    assert.equal(step.env?.NODE_OPTIONS,undefined,file+' '+id+' must not suppress diagnostics');
    assert.equal(step.with?.['digest-mismatch'],undefined,'strict digests are enforced by the shared adapter');
    const prefix=step.uses.slice(2,-'.github/actions/download-artifact'.length).replace(/\/$/u,'');
@@ -206,7 +208,9 @@ test('all workflow artifact consumers use the raw adapter with its complete loca
    }
   }
  }
- assert(consumers>=101,'retain the production transfers, hosted qualification, native contracts and benchmark ledger');
+ // The work-item binary now comes from the release-attested image.
+ assert.deepEqual(workItemTransfers,['work-item-admission'],'retain the work-item admission receipt transfer');
+ assert(consumers>=100,'retain the production transfers, hosted qualification, native contracts and benchmark ledger');
 });
 test('artifact setup preserves the caller Python environment and uses the selected interpreter explicitly',()=>{
  const adapter=YAML.parse(readFileSync(new URL('../../../.github/actions/download-artifact/action.yml',import.meta.url),'utf8'));

@@ -57,18 +57,21 @@ fn reviewed_dependency_warnings_are_narrowly_classified() {
     assert!(syntax.success());
 }
 
+fn locked_package_name<'a>(location: &'a str, entry: &'a serde_json::Value) -> Option<&'a str> {
+    location
+        .rsplit_once("node_modules/")
+        .map(|(_, directory)| entry["name"].as_str().unwrap_or(directory))
+}
+
 /// npm's advisory is a preview of an enforced check: "A future release will
-/// block unreviewed install scripts." When that lands, an undeclared
-/// `allowScripts` stops `node-pty` and `esbuild` from building their
-/// native halves and stops `puppeteer`/`@playwright/browser-chromium` from
-/// fetching their browsers -- a much quieter failure than a warning. Declaring
-/// the field now is what makes the two install steps forward-compatible, and
-/// it removes the advisory today: both projects reinstall with an empty stderr
-/// once the field is present.
+/// block unreviewed install scripts." Check the review list against the
+/// package lock so that a newly added script requires a review and a removed
+/// dependency no longer carries permission. Only the captured Windows ARM
+/// installer must share its workspace path with the prefetch step.
 #[test]
 fn every_installed_node_project_records_its_install_scripts_by_name() {
     let mut projects: Vec<String> = Vec::new();
-    for (_, workflow) in workflow_files() {
+    for (workflow_name, workflow) in workflow_files() {
         let mut bound_projects = Vec::new();
         let mut captured_projects = Vec::new();
         for line in workflow.lines() {
@@ -87,6 +90,8 @@ fn every_installed_node_project_records_its_install_scripts_by_name() {
                     _ => executable,
                 }
                 .trim_matches('"');
+                let captured_installer =
+                    script == "$FORMAL_AI_NATIVE_PROTOCOL_DIR/install-node-dependencies.sh";
                 let installer = script.ends_with("/install-node-dependencies.sh");
                 let binding =
                     executable == "node" && script.ends_with("/prefetch-windows-packaging.mjs");
@@ -100,14 +105,18 @@ fn every_installed_node_project_records_its_install_scripts_by_name() {
                     .strip_prefix("$GITHUB_WORKSPACE/")
                     .unwrap_or(directory);
                 assert!(!project.is_empty() && !project.starts_with('$'));
-                if binding || executable == "bash" {
-                    assert!(directory.starts_with("$GITHUB_WORKSPACE/"));
+                if binding || captured_installer {
+                    assert!(
+                        directory.starts_with("$GITHUB_WORKSPACE/"),
+                        "{workflow_name}: Windows ARM packaging must bind {project} \
+                         to the verified workspace"
+                    );
                 }
                 if binding {
                     bound_projects.push(project.to_string());
                     continue;
                 }
-                if executable == "bash" {
+                if captured_installer {
                     captured_projects.push(project.to_string());
                 }
                 if !projects.iter().any(|seen| seen == project) {
@@ -116,7 +125,10 @@ fn every_installed_node_project_records_its_install_scripts_by_name() {
             }
         }
         for project in captured_projects {
-            assert!(bound_projects.contains(&project));
+            assert!(
+                bound_projects.contains(&project),
+                "{workflow_name}: the captured installer for {project} needs a prefetch binding"
+            );
         }
     }
     projects.sort();
@@ -135,6 +147,12 @@ fn every_installed_node_project_records_its_install_scripts_by_name() {
         let manifest: serde_json::Value =
             serde_json::from_str(&repository_file(&format!("{project}/package.json")))
                 .unwrap_or_else(|error| panic!("{project}/package.json must parse: {error}"));
+        let lock: serde_json::Value =
+            serde_json::from_str(&repository_file(&format!("{project}/package-lock.json")))
+                .unwrap_or_else(|error| panic!("{project}/package-lock.json must parse: {error}"));
+        let locked_packages = lock["packages"]
+            .as_object()
+            .unwrap_or_else(|| panic!("{project}/package-lock.json must list locked packages"));
         let allow_scripts = manifest
             .get("allowScripts")
             .and_then(serde_json::Value::as_object)
@@ -161,24 +179,27 @@ fn every_installed_node_project_records_its_install_scripts_by_name() {
                 !package.trim_start_matches('@').contains('@'),
                 "{package} carries a version; `allowScripts` keys are package names"
             );
-        }
-        let lockfile: serde_json::Value =
-            serde_json::from_str(&repository_file(&format!("{project}/package-lock.json")))
-                .unwrap_or_else(|error| panic!("{project}/package-lock.json must parse: {error}"));
-        let packages = lockfile["packages"].as_object().expect("locked packages");
-        for (path, entry) in packages {
-            if entry["hasInstallScript"] != true {
-                continue;
-            }
-            let (_, package) = path
-                .rsplit_once("node_modules/")
-                .expect("locked dependency");
-            let package = entry["name"].as_str().unwrap_or(package);
-            assert_eq!(
-                allow_scripts.get(package),
-                Some(&serde_json::Value::Bool(true)),
-                "{package} runs an install script during `{project}`'s install and must stay recorded"
+            assert!(
+                locked_packages.iter().any(|(location, entry)| {
+                    locked_package_name(location, entry) == Some(package.as_str())
+                }),
+                "{project}/package.json reviews {package}, which is absent from its lock"
             );
+        }
+        for (location, entry) in locked_packages {
+            let package = locked_package_name(location, entry);
+            // The extension lock omits hasInstallScript for better-sqlite3.
+            if entry["hasInstallScript"].as_bool() == Some(true)
+                || package == Some("better-sqlite3")
+            {
+                let package = package
+                    .unwrap_or_else(|| panic!("unexpected locked install script at {location}"));
+                assert_eq!(
+                    allow_scripts.get(package),
+                    Some(&serde_json::Value::Bool(true)),
+                    "{project} has an unreviewed install script for {package}"
+                );
+            }
         }
     }
 }

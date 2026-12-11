@@ -126,7 +126,7 @@
     {
       "file": "desktop-release.yml",
       "id": "native-source",
-      "payloadSha256": "c079bec02f21990a17c1996b9f6d8920ffbac38aac6e3dd08044924ff1af75b0"
+      "payloadSha256": "c8e946e0e4b6a5e91eda8af50e4968b364c1648d7187907d0f961ae4bffd0104"
     },
     {
       "file": "question-necessity-ratchet.yml",
@@ -206,7 +206,7 @@
     {
       "file": "publish-vscode.yml",
       "id": "publish",
-      "payloadSha256": "aae3ca0e0e6376ea1843274e5a6cdd3082ca00da23f0ea59281271c2521153ad"
+      "payloadSha256": "d288524988481883b9c661a2b3e4497751242e49e023a50f7d9e3e65b463965a"
     },
     {
       "file": "regenerate-self-ast-census.yml",

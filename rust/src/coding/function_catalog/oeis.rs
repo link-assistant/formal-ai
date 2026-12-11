@@ -100,8 +100,7 @@ fn discover_query<T: SourceTransport>(
     source: &SourceRecord,
     query: &str,
 ) -> Result<(Vec<SequenceProgram>, Vec<String>), FetchError> {
-    let search = client.fetch(&source.api_url(&[("query", query)]))?;
-    let initial = parse_records(&search)?;
+    let (_, initial) = fetch_records(client, &source.api_url(&[("query", query)]), None)?;
     let mut ids = initial
         .first()
         .map(|record| vec![record.number])
@@ -117,27 +116,71 @@ fn discover_query<T: SourceTransport>(
     {
         let root = source.api.split("/search").next().unwrap_or(&source.api);
         let url = format!("{root}/A{id:06}?fmt=json");
-        let capture = match client.fetch(&url) {
-            Ok(capture) => capture,
+        let (capture, records) = match fetch_records(client, &url, Some(id)) {
+            Ok(result) => result,
             Err(error) => {
                 diagnostics.push(format!("oeis:{url}:{error}"));
                 continue;
             }
         };
-        let record = match parse_records(&capture) {
-            Ok(records) => records.into_iter().next(),
-            Err(error) => {
-                diagnostics.push(format!("oeis:{url}:{error}"));
-                continue;
-            }
+        let Some(record) = records.into_iter().next() else {
+            continue;
         };
-        let Some(record) = record else { continue };
         programs.extend(programs_for_record(spec, &record, &capture, source));
         if programs.len() >= 4 {
             break;
         }
     }
     Ok((programs, diagnostics))
+}
+
+fn fetch_records<T: SourceTransport>(
+    client: &CachedSourceClient<T>,
+    url: &str,
+    record_id: Option<u64>,
+) -> Result<(SourceCapture, Vec<Record>), FetchError> {
+    let capture = client
+        .fetch(url)
+        .inspect_err(|error| trace_records(record_id, None, Err(error)))?;
+    let records = parse_records(&capture);
+    trace_records(record_id, Some(&capture), records.as_ref().map(Vec::len));
+    Ok((capture, records?))
+}
+
+fn trace_records(
+    record_id: Option<u64>,
+    capture: Option<&SourceCapture>,
+    result: Result<usize, &FetchError>,
+) {
+    if !crate::solver_config::flag_enabled("FORMAL_AI_TRACE_REQUESTS") {
+        return;
+    }
+    let outcome = match result {
+        Ok(_) => "parsed",
+        Err(_) if capture.is_some() => "invalid_json",
+        Err(error) => error.kind(),
+    };
+    let http_status = match result {
+        Err(FetchError::HttpStatus { status, .. }) => Some(*status),
+        _ => None,
+    };
+    // Searches can contain user text. Record only the source outcome and
+    // public sequence number, even when verbose request tracing is enabled.
+    crate::dialog_log::structured_log::event(
+        "trace",
+        module_path!(),
+        || "oeis_discovery_fetch".to_owned(),
+        || {
+            serde_json::json!({
+                "operation": if record_id.is_some() { "record" } else { "search" },
+                "record_id": record_id,
+                "outcome": outcome,
+                "records": result.ok(),
+                "cached": capture.map(SourceCapture::cached),
+                "http_status": http_status,
+            })
+        },
+    );
 }
 
 /// The statements an OEIS record payload carries -- each record's name, its
