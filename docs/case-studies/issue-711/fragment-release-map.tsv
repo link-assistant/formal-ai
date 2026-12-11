@@ -1137,6 +1137,9 @@ changelog.d/20261204_084419_ci_regressions.md	0.359.3
 changelog.d/20261205_115500_restore_ci_qualification.md	0.359.5
 changelog.d/20261206_212500_verify_release_container_resources.md	0.359.8
 changelog.d/20261206_222700_restore_vscode_chat_resources.md	0.359.8
+changelog.d/20261207_062658_ci_regressions.md	0.359.9
+changelog.d/20261207_065500_work_item_attachment_evidence.md	0.359.9
+changelog.d/20261207_094700_serde_json_security.md	0.359.9
 changelog.d/ci-gate-citation-fixed.md	0.355.28
 changelog.d/desktop-package-source-boundary.md	0.355.17
 changelog.d/fast-pr-offline-e2e-admission.md	0.355.15
