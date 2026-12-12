@@ -1,0 +1,60 @@
+{
+  "schema": "formal-ai-agent-session-v1",
+  "cli": "opencode",
+  "target": "formal_ai",
+  "task": "Write requirements/issue-1.md. List the requirements that issue #1 asks for, as bullets. Read the issue body in issues-bodies/1-body.md and the comments in issues/1-comments.md.",
+  "model": "formal-ai",
+  "base_url": "http://127.0.0.1:8080",
+  "workspace": ".",
+  "program": "/home/konard/Archive/tmp/formal-ai-target/debug/formal-ai",
+  "args": [
+    "with",
+    "--orchestration",
+    "--base-url",
+    "http://127.0.0.1:8080",
+    "--model",
+    "formal-ai",
+    "--non-interactive",
+    "--orchestration-home",
+    "/home/konard/Archive/tmp/opencode/sessions/audit-workspace/.formal-ai-orchestration/native-sessions/opencode",
+    "opencode",
+    "Write requirements/issue-1.md. List the requirements that issue #1 asks for, as bullets. Read the issue body in issues-bodies/1-body.md and the comments in issues/1-comments.md."
+  ],
+  "status": "timed_out",
+  "exit_code": 137,
+  "wall_time_ms": 150007,
+  "stdout": "",
+  "stderr": "",
+  "changes": [],
+  "verification": [],
+  "events": [
+    {
+      "sequence": 0,
+      "kind": "permission_granted",
+      "detail": ".",
+      "previous_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "sha256": "594cfd75a17289096b5ce1617774bc5f7d756e69826aa032dc51c109f180db59"
+    },
+    {
+      "sequence": 1,
+      "kind": "adapter_selected",
+      "detail": "opencode",
+      "previous_sha256": "594cfd75a17289096b5ce1617774bc5f7d756e69826aa032dc51c109f180db59",
+      "sha256": "d9c958d44004ae68084cb432bd5ba711fb9751530f0b3a8c54e0403aca949b5f"
+    },
+    {
+      "sequence": 2,
+      "kind": "process_started",
+      "detail": "opencode",
+      "previous_sha256": "d9c958d44004ae68084cb432bd5ba711fb9751530f0b3a8c54e0403aca949b5f",
+      "sha256": "9cb686e75643f74b0ec343313b3b104fd09ff8f80487459424104d65623c4239"
+    },
+    {
+      "sequence": 3,
+      "kind": "process_timed_out",
+      "detail": "opencode",
+      "previous_sha256": "9cb686e75643f74b0ec343313b3b104fd09ff8f80487459424104d65623c4239",
+      "sha256": "194d0b2d16f1ff2a8ca7d116182d5f9042347c31a6b18c2e443354d1c3b72092"
+    }
+  ]
+}

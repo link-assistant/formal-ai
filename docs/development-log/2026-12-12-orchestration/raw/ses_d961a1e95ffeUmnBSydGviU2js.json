@@ -1,0 +1,59 @@
+{
+ "session_id": "ses_d961a1e95ffeUmnBSydGviU2js",
+ "provider": "strata",
+ "model": "qwen",
+ "directory": "/home/konard/Archive/tmp/opencode/sessions/audit-workspace",
+ "title": "Issue #1 requirements list",
+ "time_created": 1797073002861,
+ "parts": [
+  [
+   "reasoning",
+   "Let's read the file."
+  ],
+  [
+   "tool",
+   {
+    "tool": "?",
+    "status": "completed",
+    "title": "",
+    "input": {
+     "path": "issues-bodies/1-body.md"
+    },
+    "error_or_output": ""
+   }
+  ],
+  [
+   "tool",
+   {
+    "tool": "?",
+    "status": "completed",
+    "title": "",
+    "input": {
+     "path": "issues/1-comments.md"
+    },
+    "error_or_output": ""
+   }
+  ],
+  [
+   "tool",
+   {
+    "tool": "?",
+    "status": "completed",
+    "title": "",
+    "input": {
+     "path": "requirements/issue-1.md",
+     "content": "# Issue #1 requirements \u2014 `disk-space-saviour`\n\n- Build `disk-space-saviour` as a CLI and library that safely reclaims disk space on developer machines and CI/agent hosts, covering the top 20 language ecosystems, forgotten per-project build/dependency directories, and Docker (including Docker-in-Docker), applying the same safety rules at every level.\n- Provide an emergency mode for nearly-full disks: target a free-space goal (e.g. `--free 20G` or `--until 80%`), escalate through the tiers in order, and stop as soon as the goal is met.\n- Default to dry runs: `dss scan` only reports; deletion requires `dss clean` (with `--yes` for non-interactive use).\n- By default only delete regenerable data (caches, build outputs, dependencies restorable from a lockfile); never touch source files, git objects, or volumes with user data unless explicitly opted in.\n- Implement three safety tiers: `safe` (download caches, superseded build artifacts inside running containers via `docker exec`, incremental caches, dangling images, build cache); `moderate` (full `target/`, `node_modules/`, `.venv` in inactive projects, unused tagged images, stopped containers only after git clean+pushed verification, `docker logs` backup, and explicit confirmation); `aggressive` (everything regenerable, including active projects' build dirs, emergency only).\n- Perform liveness checks: skip or defer anything a running process is using (open files via `/proc/*/fd`, running cargo/gradle/npm/etc., recent mtime window), and never delete the newest artifact generation.\n- Be git-aware: before removing a workspace or container, verify there are no uncommitted changes, no unpushed commits, and no stashes; otherwise refuse and report. This check must run whenever a container would be removed, regardless of its exit code or `keepContainer*` flags \u2014 never trust \"exit 0\" as proof work is saved.\n- When scanning, report containers whose workspaces contain unsaved work as **protected** and suggest saving them (e.g. exporting `git diff` plus untracked files to a backup dir) rather than removing them.\n- Emergency mode must never escalate to removing containers with unsaved work, even with `--tier aggressive`; that requires an explicit per-container override.\n- Back up irrecoverable metadata (e.g. `docker logs` of removed containers) to a configurable directory.\n- Write a JSON audit log for every run, recording every deleted path, its size, and the reason.\n- Support the CLI surface: `dss scan [paths...] [--docker] [--depth N] [--json]`, `dss clean --tier safe|moderate|aggressive [--yes] [--docker] [--older-than 1h]`, `dss emergency --free 20G | --until 80%`, and `dss docker scan|clean [--container ID] [--recursive]`.\n- Expose a library API for embedding: `scan(options) \u2192 Report` and `clean(report, options) \u2192 AuditLog`.\n- Cover all 20 ecosystems (JavaScript/TypeScript, Python, Rust, Java/Kotlin, Go, C/C++, C#/.NET, PHP, Ruby, Swift/Xcode, Dart/Flutter, Haskell, Scala, Elixir/Erlang, OCaml, Lean, Julia, R, Zig, Perl/Lua/Nim/Crystal), each with both global/user caches (using the tool's own clean command when available) and per-project build/dependency directories, per the specified paths and native commands.\n- Also cover other common disk eaters: version managers holding superseded runtimes (nvm, pyenv, rbenv, sdkman, rustup, elan, ghcup, opam, swiftly \u2014 keeping pinned/default and project-referenced versions), browser automation downloads (Playwright, Puppeteer, Cypress), IDE/AI-tool caches (JetBrains, VS Code server builds, copilot, agent snapshot stores), and system-level items (apt/dnf caches, journal vacuum, core dumps, `/tmp` leftovers, Trash, brew cleanup, snap old revisions).\n- Scan configured roots for forgotten git repos (not modified in N days) and report their regenerable dirs (`node_modules`, `target`, `.venv`, \u2026) with sizes, like `npkill`/`kondo`.\n- Implement Rust stale-hash pruning: in `target/*/deps`, group files by `<crate>-<16-hex-hash>`, keep only the newest hash per crate, and delete older hashes only if untouched for longer than the mtime window (default 1 h).\n- Handle host Docker: `docker system df -v`, dangling images, build cache (`docker builder prune`), stopped containers, unused images (moderate tier), and anonymous volumes (opt-in only).\n- Never remove stopped containers automatically: inspect their filesystems without starting them (`docker cp` or streamed `docker export`), verify git workspaces are clean and pushed, show the owning session, save `docker logs`, and require explicit confirmation (`--remove-stopped-containers` or interactive yes) before `docker rm`; refuse if anything is unsaved.\n- Never stop, kill, restart, or remove running containers: reclaim space inside them via `docker exec` (copying the tool in as a static binary or running via shell/`find` so it works with nothing installed), applying liveness checks against processes inside the container, and re-checking build-tool liveness right before each deletion batch.\n- Inside live containers, prefer pruning superseded artifacts over wiping whole build directories, so running tasks don't lose incremental build state.\n- Report per container what was freed and what was left, so the operator can decide on anything beyond the safe tier.\n- Detect nested Docker-in-Docker daemons (`dockerd` in a container's process list, or `/var/run/docker.sock` present inside) and recurse through them with the same logic at each depth, with a configurable max depth.\n- Report which image layers hold caches (via `docker history` or analyzing image tar layers) so image authors can fix Dockerfiles; report only, never modify images.\n- Handle the containerd snapshotter and `fuse-overlayfs` (where `GraphDriver` is null and the upper dir is unreachable from the host), operating only through the Docker API/CLI.\n- Emergency mode should follow the same order: inside-container pruning and host caches first; removing stopped containers is only an operator-approved escalation step.\n- Acceptance: `scan` never deletes anything and its size estimates match `du` within 5%.\n- Acceptance: all 20 ecosystems plus the \"other\" list are covered, each with a unit test on a synthetic fixture tree.\n- Acceptance: Rust stale-hash pruning is implemented and tested (newest hash per crate kept, files within the mtime window skipped).\n- Acceptance: running containers are never stopped, killed, restarted, or removed; stopped containers are never removed without explicit confirmation.\n- Acceptance: the git safety check blocks deletion of workspaces or containers with uncommitted changes, unpushed commits, or stashes.\n- Acceptance: Docker containers are handled while running, stopped, and nested (dind depth \u2265 2), with an integration test in CI using dind.\n- Acceptance: emergency mode reaches the target and stops.\n- Acceptance: a JSON audit log is written for every run.\n- Acceptance: works on Linux and macOS; Windows paths for the main ecosystems are a stretch goal."
+    },
+    "error_or_output": ""
+   }
+  ],
+  [
+   "reasoning",
+   "Done. Summarize briefly."
+  ],
+  [
+   "text",
+   "Done. I read the issue body and the three comments, and wrote `requirements/issue-1.md` with a bullet list of all requirements, grouped roughly as:\n\n- **Core deliverable**: CLI + library `disk-space-saviour` with dry-run default, tiers, emergency mode, audit log, git-awareness\n- **Safety rules from the comments**: never kill running containers (prune inside via `docker exec`), liveness re-checks before deletion batches, superseded-artifact-first pruning, stopped containers require explicit confirmation, git check regardless of exit code, \"protected\" reporting for unsaved work, emergency-mode restrictions\n- **Ecosystem coverage**: the 20 ecosystems plus \"other\" disk eaters and forgotten-project scanning\n- **Docker specifics**: host daemon, stopped/running containers, dind recursion, image layer reporting, containerd/fuse-overlayfs\n- **Acceptance criteria**: all 9 checkboxes from the issue\n\nEach bullet closely paraphrases one requirement from the body or comments."
+  ]
+ ]
+}

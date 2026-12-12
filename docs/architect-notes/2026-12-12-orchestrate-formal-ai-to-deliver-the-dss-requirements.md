@@ -221,3 +221,37 @@ starts with: a fast, tool-free JavaScript model path; obligation derivation that
 treats analysis sub-steps as discharged by the task's deliverable; and the model
 selector default fix (`link-assistant/formal-ai` / `formal-ai`, `formalai/*` as a
 compatibility alias).
+
+### The conversation log, and the key requirements it fixes
+
+Every conversation captured while orchestrating — Formal AI failures, Formal AI
+successes, and the Qwen fallback/teacher runs — is preserved in full in
+[`docs/development-log/2026-12-12-orchestration/`](../development-log/2026-12-12-orchestration/),
+with the byte-exact session records under its `raw/` directory. Nothing is
+summarised away, so any detail can be referenced when improving the meta
+algorithm. The key requirements those conversations fix, stated so they are
+remembered:
+
+1. **A read-only task must still produce a workspace effect.** The completion
+   contract requires a `workspace_effect`; T1 (a pure question) failed with
+   `required_workspace_effect_missing`. Either read-only tasks are reframed to
+   write a findings file, or the contract gains an honest pure-answer outcome.
+2. **Analysis sub-steps are discharged by the deliverable, not by their own
+   artifact.** Batch A failed because the obligation ledger demanded an artifact
+   per clause; the context and read clauses named none and became
+   `no_artifact_in_clause` gaps. The ledger must treat clauses that are sub-steps
+   of one named deliverable as discharged by that deliverable.
+3. **The model backend must be fast and tool-free for agent tasks.** The Rust
+   backend took 178–466 s per request and ran a failing `web_search` each turn, so
+   Issue #1 timed out. The JavaScript server completes the same task in ~4–8 s and
+   is the practical path until the Rust path is fixed (Rust is the last step).
+4. **Batch extraction tasks small.** Qwen completed one issue and two issues per
+   batch but timed out on six; the extraction batches must stay small enough to
+   finish within one turn.
+5. **The model selector default is fixed.** `formalai/formal-ai` is a bug; the
+   default is `link-assistant/formal-ai` or plain `formal-ai`, with `formalai/*`
+   kept only as a compatibility alias.
+
+These five are the minimum sequence Formal AI must acquire to deliver the dss
+requirements; they are tracked here (in Formal AI) only as prerequisites for that
+delivery, while the full dss requirement inventory stays in the dss repository.
