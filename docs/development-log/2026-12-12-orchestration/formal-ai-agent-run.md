@@ -162,3 +162,72 @@ ceiling of 0 — and that failure is the intended JavaScript-first state, not a
 defect. It runs only in the main-only `lint` job, so it never blocks the pull
 request. Rust CI/CD is triggered only after the JavaScript checks pass, so nothing
 about Rust distracts the JavaScript-first approach.
+
+### Agent run: bun-first smoke test (reopened delivery, websearch robustness gap)
+- Status: `failed` | exit: `1` | wall: `14052 ms`
+- CLI: `opencode` | model: `formal-ai` | base_url: `http://127.0.0.1:8080` (bun-served JS server, `FORMAL_AI_OFFLINE=1`)
+- Task: Create a file named findings.txt inside the workspace. Its entire content must be the single line: formal-ai smoke test passed
+- Changes: (none)
+- Server: first run against the **bun** JS server on 8080 (the node debug server on 8081 was replaced to honour the bun-first directive).
+
+**Events:**
+- `permission_granted`: .
+- `adapter_selected`: opencode
+- `process_started`: opencode
+- `process_failed`: opencode
+
+**Diagnosis (recorded so the fix is traceable):**
+The formal-ai symbolic engine — the model behind `/api/openai/v1` — answered the
+one-line file-write task with a **`websearch` tool call** ("Let me search the web
+for Its entire content must be the single line: formal-ai smoke test passed.")
+instead of a file-write tool call. Headless opencode cannot answer the web-search
+permission prompt, so it cancelled the request ("Cancelled a request for input
+this run cannot answer: Web Search"), opencode exited 1, and the completion
+recorded `required_workspace_effect_missing` with `observable_postcondition
+{kind: workspace_effect, observed: false}`. The dialog capture is
+`~/.formal-ai/dialog-logs/ses_d93fd4433ffePYr1vYaEIwK3pM.conversation.lino`.
+
+This is the same task shape that **succeeded** earlier (T2 `notes.md`, the JS-server
+smoke `requirements/js-test.md`), so the planner's tool selection is not
+deterministically wrong — it intermittently routes a write task to `websearch`.
+Two distinct capability gaps are therefore on the record:
+
+1. **Headless robustness.** An orchestration run must never fail because the model
+   emitted an interactive tool (web search, input requests) that a headless CLI
+   cannot answer. Either the planner must not offer interactive tools in
+   orchestration mode, or the run must auto-resolve/deny them without aborting.
+2. **Planner tool selection.** A "write this file" task should select a write
+   tool, not a search tool. The `restate_postcondition` / `name_target_artifact`
+   / `decompose_into_leaf` recovery strategies did not repair it within 4 attempts.
+
+The delivery conclusion for disk-space-saviour is reopened by the architect and is
+not treated as achieved until these gaps are closed and the re-derivation is run.
+
+### Agent run: delegation write task (pipeline-check) — process_failed
+- Status: `failed` | exit: `1`
+- CLI: `opencode` | model: `formal-ai` | base_url: `http://127.0.0.1:8080` (bun, `FORMAL_AI_OFFLINE=1`)
+- Task: "Write exactly this text into a new file called pipeline-check.txt in the workspace: formal-ai delegation pipeline check passed."
+- Changes: (none) — no `pipeline-check.txt` produced.
+
+**Events:** `adapter_selected` → `process_started` → `process_failed` (opencode).
+
+**Diagnosis:** an authoritative-literal-write task still ends in `process_failed`
+with no workspace effect. This is the same class as the websearch mis-route above:
+the write route is not reliably reached/executed headlessly. Recorded as a
+reproducible failure for the bulk-fix pass.
+
+### Agent run: complex transcript-export task — "unparseable", no workspace effect
+- Status: process `succeeded` | exit: `0` | but **no workspace effect** (no `transcript.md`).
+- CLI: `opencode` | model: `formal-ai` | base_url: `http://127.0.0.1:8080` (bun, `FORMAL_AI_OFFLINE=1`)
+- Task: "Export the opencode conversation transcript for session … from the sqlite
+  database … into a markdown file called transcript.md in the workspace."
+- Dialog capture: `~/.formal-ai/dialog-logs/ses_d93d612b9ffeYvoKlB9Mi2iabB.conversation.lino`
+
+**Diagnosis:** the model answered *"I could not evaluate `<task>`: unparseable."*
+A multi-step task that requires querying a sqlite database and writing a derived
+file is not parseable/evaluatable by the current formal-ai symbolic engine, so it
+produces no action and no workspace effect. This is a **complex-task decomposition**
+gap: Formal AI must be able to decompose such a task into simpler steps (read the
+DB, format, write the file) rather than treating the whole request as one
+unparseable unit. Recorded as a failure for the bulk-fix pass; the manual fallback
+was used to produce the transcript in the meantime.

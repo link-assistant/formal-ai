@@ -510,3 +510,112 @@ build hung with no timeout. The build was unblocked by seeding the md5-verified
 cached tarball into the build's `OUT_DIR`, which trips the download-skip fast
 path in `lindera-dictionary`'s `assets.rs`; CI is unaffected because it downloads
 the archive successfully.
+
+## Addendum (same day, latest instructions): verify the delivery, deepen the meta algorithm
+
+The architect returned to the session after the Rust step landed and did not
+accept the "primary goal achieved" conclusion. The dss delivery looked
+*suspiciously* complete, and the meta algorithm had to become capable of proving
+or disproving that on its own. The directive, recorded and then applied:
+
+> Go with bun + js first approach for formal AI, and make sure it is capable to
+> double check results of dss pull request, as clearly I don't agree that
+> `primary goal achieved`. We need to make sure Formal AI is capable of checking
+> each statement in the repository, and understand which each statement depends
+> on (using our dependent logic idea), and also fact check and double check each
+> statement and requirement agains the code base. So we are capable of using
+> formal AI to scan repository for wrong statements or undelivered requirements
+> and be able to actually make sure everything that is wrong is fixed, and all
+> undelivered requirements are delivered. Add that to architect notes, and
+> re-read the summary of architect notes, decisions and undelivered requirements
+> and goals of our pull requests. At the moment dss looks suspiciously delivered,
+> I don't believe we collected all requirements from all the issues, resolved all
+> the conflicts between them (usually by overwriting with latest requirements),
+> deduplicated them, and checking each one that actually delivered. And we also
+> need to make sure Formal AI infrastructure is robust enough to do fast
+> iteration. We should also make sure all macos and windows tests for Formal AI
+> are only executed on default branch, so pull requests can iterate faster. So
+> once we are done with Formal AI infrastructure we should go back to dss and
+> recheck everything, but I want you to do all the analysis reading and changes
+> via Formal AI as subagent and if it fails actually make Formal AI capable. Do
+> reading and writing yourself only if absolutely necessary and Formal AI is not
+> yet capable. Also make sure our Formal AI is capable of decomposing complex
+> tasks into simpler tasks and so on. We should use all the latest ideas from
+> https://github.com/link-foundation/universal-translator,
+> https://github.com/link-foundation/meta-ontology and so on. Also I asked
+> previously to go away from `formalai` into `link-assistant/formal-ai` and
+> `formal-ai` in naming by default, that also was ignored, so I think we also
+> need to track all my messages from this opencode conversation, and yes Formal
+> AI also must be capable of doing so, it also must be capable of coding itself,
+> so you must before trying to do anything yourself try to do it via Formal AI
+> and we keep record what failing, fix that and go again and again, all
+> requirements must be tracked in both our pull requests and we need continue
+> deliver them, until we fully done. If it is hard for you to keep track of
+> things for each requirement start Qwen subagent that will do fixing of Formal
+> AI for each separate requirement, you can do that one by one, but we still need
+> to make sure my requirements are not ignored, and we also apply not only my
+> current requirements but also all previous requirements and so on. And try to
+> deliver them all in the best possible way, and up to the highest possible
+> standards.
+
+### What this changes, stated so it is not lost
+
+1. **The delivery conclusion is reopened, not accepted.** The earlier "all 54
+   requirements delivered" assessment is treated as unproven until Formal AI can
+   re-derive it: collect *every* requirement across the entire dss history (not
+   only the 54 previously extracted), resolve conflicts between them (the latest
+   requirement overwrites the earlier one), deduplicate, and then verify each one
+   against the actual code base — statement by statement, not batch by batch.
+   A requirement is "delivered" only when a concrete artifact in the repository
+   satisfies it; anything else is a gap to fix.
+2. **The meta algorithm gains verification capabilities.** Formal AI must be able
+   to (a) check each statement in a repository, (b) understand which statements
+   depend on which — the dependent-logic idea — (c) fact-check each statement and
+   requirement against the code base, (d) scan for wrong statements and
+   undelivered requirements, (e) decompose a complex task into simpler tasks,
+   (f) code itself, and (g) track the conversation's own messages. These are the
+   capabilities the dss recheck depends on, so they are tracked here as
+   prerequisites, exactly as the earlier five were.
+3. **The naming directive is reopened.** Moving away from `formalai` to
+   `link-assistant/formal-ai` / `formal-ai` as the default was requested earlier
+   and not delivered; it is back in scope and must be completed, with `formalai/*`
+   kept only as a compatibility alias.
+4. **Fast iteration is a requirement.** The Formal AI infrastructure must support
+   fast iteration, and the macOS and Windows test jobs must run only on the
+   default branch so pull requests iterate faster. This is a CI/workflow change.
+5. **The operating process is explicit.** All analysis reading and changes go
+   through Formal AI as a subagent; when Formal AI fails, the failure is recorded
+   and the meta algorithm is fixed, then the task is retried. Reading and writing
+   are done directly only when absolutely necessary and Formal AI is not yet
+   capable. A Qwen subagent may be started per requirement to fix Formal AI for
+   that requirement, one at a time. Every requirement — current and previous —
+   is tracked in both pull requests and delivered until the work is fully done.
+6. **External ideas are inputs.** The latest ideas from
+   `link-foundation/universal-translator` and `link-foundation/meta-ontology` (and
+   related repositories) are consulted as general inputs to the meta algorithm,
+   not as special-purpose paths.
+
+### The tracked requirement set for this phase
+
+The full dss inventory stays in the dss repository (`docs/REQUIREMENTS.md`); this
+Formal AI record tracks only the minimum capabilities needed to re-verify and
+deliver it. The phase requirements, in delivery order:
+
+- **R-A. Conversation tracking.** Capture every message of this opencode session
+  into the development log, and make Formal AI capable of tracking its own
+  conversation messages.
+- **R-B. Naming default.** `link-assistant/formal-ai` / `formal-ai` become the
+  default model name; `formalai/*` is kept only as a compatibility alias; the
+  user-facing naming (README, configs, examples) follows the new default.
+- **R-C. Fast-iteration CI.** macOS and Windows test jobs run only on the default
+  branch; pull-request jobs stay on the fast JavaScript lane.
+- **R-D. Verification capabilities.** Formal AI can check statements, model their
+  dependencies, fact-check against the code base, scan for wrong/undelivered
+  items, decompose tasks, and code itself.
+- **R-E. dss re-delivery.** Re-derive the full dss requirement set, resolve
+  conflicts, deduplicate, verify each against the code base, and fix every gap —
+  through Formal AI, recording and fixing its failures as they appear.
+
+Each is delivered only when honestly verified; the loop continues until the set is
+empty, and the "primary goal achieved" conclusion is revisited only after R-E
+proves it.
