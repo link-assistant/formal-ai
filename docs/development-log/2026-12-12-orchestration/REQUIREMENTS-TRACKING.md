@@ -4,7 +4,9 @@ This document records **every requirement** the user has stated across the whole
 opencode conversation (session `ses_d9e360a5bffeaaCX0UvsvCr0bx`, 73 user
 messages), deduplicated and concisely rephrased for quick refresh, followed by
 the verbatim log for reference. The full conversation transcript is committed
-alongside at `raw/conversation-transcript.md`.
+alongside as `raw/conversation-transcript.part-*.md` — 15 parts that split the
+byte-exact export so each file stays under the 1500-line size limit; concatenating
+the part bodies in order reconstructs the original.
 
 Authoritative requirement set and phase addendum (R-A…R-E): see
 `docs/architect-notes/2026-12-12-orchestrate-formal-ai-to-deliver-the-dss-requirements.md`.
@@ -159,7 +161,7 @@ delivery-sequence capabilities needed to deliver the dss requirements.
 ## Verbatim log (all 73 user messages, in order)
 
 > Source: opencode session `ses_d9e360a5bffeaaCX0UvsvCr0bx`. Full transcript with
-> assistant replies and tool calls: `raw/conversation-transcript.md`.
+> assistant replies and tool calls: `raw/conversation-transcript.part-*.md` (15 parts).
 
 See `raw/user-messages-verbatim.md` for the complete verbatim text of every user
 message.
