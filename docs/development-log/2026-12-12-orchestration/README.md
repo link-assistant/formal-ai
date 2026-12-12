@@ -48,6 +48,7 @@ These logs are the evidence behind the decisions and the observed blockers in
 | --- | --- | --- |
 | T2 small file write | `succeeded` (15 s) — `workspace_effect: notes.md` | A single imperative clause naming one artifact formalizes cleanly. |
 | JS-server smoke test | `succeeded` (4.4 s) — `workspace_effect: requirements/js-test.md` | Same task against the JavaScript server (port 8081) instead of the slow Rust backend. |
+| Issue #1 extraction, source-anchored synthesis (capability gate, re-run) | `succeeded` (34.6 s) — `workspace_effect: requirements/issue-1-e.md`, 34 clean bullets | The two JavaScript capabilities that close the gap above: source-anchored synthesis derives the deliverable from observed reads, and the read-envelope framing fix lets the synthesizer see the source lines. Read once → synthesize → write; the echo/re-read loop did not recur. |
 
 ### Qwen — fallback / teacher
 

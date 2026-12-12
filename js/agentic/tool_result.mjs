@@ -217,6 +217,26 @@ function openCodeSourceRead(raw, expectedPath) {
   return { source: numbered.map(row => row[2]).join('\n'), complete: first === 1 && numbered.length === total };
 }
 
+/**
+ * Decode the OpenCode read-tool line frame, never a typed raw source value. The
+ * tool prints `Read file <path>, lines <a>-<b>` then one `<n>: <line>` row per
+ * line; the row prefixes are transport, not source bytes. The frame carries no
+ * total line count, so it never certifies completeness on its own.
+ */
+function openCodeReadToolSource(raw, expectedPath) {
+  const frame = /^Read file ([^\n]+), lines ([0-9]+)-([0-9]+)\n([\s\S]*)$/u.exec(raw);
+  if (frame === null || frame[1] !== expectedPath) return null;
+  const body = frame[4] === '' ? [] : frame[4].split('\n');
+  const numbered = body.map(line => /^([0-9]+): (.*)$/u.exec(line));
+  if (numbered.some(row => row === null)) return null;
+  const first = Number(frame[2]);
+  const last = Number(frame[3]);
+  if (!Number.isSafeInteger(first) || !Number.isSafeInteger(last) || first < 1 || last < first) return null;
+  if (numbered.length !== last - first + 1) return null;
+  if (numbered.some((row, index) => Number(row[1]) !== first + index)) return null;
+  return { source: numbered.map(row => row[2]).join('\n'), complete: false };
+}
+
 export function sourceReadObservation(raw, explicitlyFailed, metadata = null, expectedPath = null) {
   // The file body never establishes its own provider status or metadata.
   const bound = isObject(metadata) && typeof expectedPath === 'string' && metadata.path === expectedPath;
@@ -227,13 +247,15 @@ export function sourceReadObservation(raw, explicitlyFailed, metadata = null, ex
   const status = error !== null ? SourceReadStatus.Failure
     : bound && metadata.success === true ? SourceReadStatus.Success : SourceReadStatus.Unknown;
   const openCode = metadata === null ? openCodeSourceRead(raw, expectedPath) : null;
+  const readTool = metadata === null ? openCodeReadToolSource(raw, expectedPath) : null;
   const framed = metadata === null ? sourceFromAgentReadResult(raw) : null;
   const boundary = raw.lastIndexOf('\n\n(');
   const numbered = boundary < 0 ? [] : raw.slice('<file>\n'.length, boundary).split('\n');
   const count = boundary < 0 ? NaN : Number(raw.slice(boundary + 3).split(/\s+/u)[5]);
   const wholeFrame = framed !== null && count === numbered.length
     && numbered.every((line, index) => Number(line.slice(0, line.indexOf('| '))) === index + 1);
-  const complete = error === null && (wholeFrame || openCode?.complete === true || (bound && status === SourceReadStatus.Success
+  const complete = error === null && (wholeFrame || openCode?.complete === true || readTool?.complete === true
+    || (bound && status === SourceReadStatus.Success
     && metadata.format === 'raw' && metadata.complete === true && !incompleteReceipt(receipt)));
   const absent = bound && status === SourceReadStatus.Failure && metadata.success === false
     && metadata.complete === false && metadata.format === 'raw' && metadata.error_code === 'ENOENT'
@@ -241,7 +263,7 @@ export function sourceReadObservation(raw, explicitlyFailed, metadata = null, ex
       .every(key => metadata[key] === undefined || metadata[key] === false)
     && (metadata.signal === undefined || metadata.signal === null || metadata.signal === '')
     && (metadata.stream_complete === undefined || metadata.stream_complete === true);
-  return { status, complete, absent, source: error === null ? framed ?? openCode?.source ?? raw : null, error };
+  return { status, complete, absent, source: error === null ? framed ?? openCode?.source ?? readTool?.source ?? raw : null, error };
 }
 
 const PROSE_FAILURE_PREFIX_CHARS = 512;

@@ -100,9 +100,14 @@ hardcoded solution with meta-algorithm output) — not a special-purpose path.
    runs the same task; its conversation log is studied to guide a similar-or-better
    approach in Formal AI. This is legally clean (local model) and teaches
    Formal AI how to code dss and itself.
-4. **JavaScript first, then translate to Rust.** Formal AI pull-request changes
-   are made in JavaScript first, verified on the JavaScript server, and only
-   translated to Rust once everything works as expected.
+4. **JavaScript first, then translate to Rust.** Formal AI changes are developed
+   only in JavaScript and verified on the JavaScript server; Rust is touched only
+   once the JavaScript solution works *and* the disk-space-saviour pull request
+   is fully delivered. JavaScript iterates faster — a targeted `node --test` run
+   needs no Rust recompilation — so while the JavaScript solution is still being
+   proven, the Rust surface (including the planner-twin gate) is allowed to keep
+   failing. That failure is an expected state of the JavaScript-first flow, not a
+   defect to fix early; the Rust translation is the last step, not a parallel one.
 5. **The model selector default is fixed.** `formalai/formal-ai` is treated as
    a bug. The default model name becomes `link-assistant/formal-ai` or plain
    `formal-ai`; `formalai/*` is kept only as a compatibility alias.
@@ -160,7 +165,43 @@ are recorded verbatim, then applied.
    and the changes are done only through Formal AI's new JavaScript version — not
    by Qwen directly, and not by the orchestrator.
 3. **Rust is last.** The Rust translation of the JavaScript changes is the final
-   step, once the disk-space-saviour pull request is fully finished.
+   step, once the disk-space-saviour pull request is fully finished. Until then
+   the Rust surface may keep failing — the planner-twin gate failing while the
+   JavaScript solution is still being proven is the expected state of the
+   JavaScript-first flow, not a defect to fix early.
+4. **Rust CI/CD is triggered only after all JavaScript checks pass.** This is a
+   hard workflow requirement, so nothing about Rust distracts the JavaScript-first
+   approach. The pull-request pipeline already enforces it, verified across every
+   workflow that triggers on a pull request:
+   - The only Rust *compile/type* job reachable on a pull request is
+     `native-type-check`, and it declares `needs: [detect-changes, fast-pr-lint]`
+     with `if: needs.fast-pr-lint.result == 'success' &&
+     needs.fast-pr-lint.outputs.tested-sha == github.sha`. The JavaScript fast
+     lane (`fast-pr-lint`) is the JavaScript gate on a pull request, so the Rust
+     check is reached only after the JavaScript checks have passed on the same
+     commit; if any JavaScript check fails, the Rust check is skipped, never run.
+     There is no way around it — `native-type-check` cannot start unless the
+     JavaScript fast lane succeeded on the exact commit.
+   - Every other Rust job is out of reach on a pull request: the heavy matrix
+     (`lint`, `test`, `doc-tests`, `build-artifacts`, coverage, coding-ladder,
+     question-necessity-ratchet, self-development-status, benchmark-corpus-gate,
+     evidence-check, provenance-native) is main-only or main-ref; the layered-ci
+     `js-rust` job is main-only *and* `needs: [changes, js]`, so even on main the
+     Rust leg waits for the JavaScript leg; `dependencies-latest` is
+     schedule/dispatch-only and `provenance-native-dependencies` is path-filtered
+     to its own files, so neither fires for a JavaScript change.
+   - The planner-twin gate (`check-planner-twins`, stage `web`) runs only inside
+     the main-only `lint` job, so the twin gate failing while the JavaScript
+     solution is still being proven never runs on, and never blocks, a pull
+     request. That is exactly the JavaScript-first state decision 3 describes.
+   - The one Rust-adjacent job that does run on a pull request without a
+     JavaScript dependency is `security.yml`'s `cargo-audit`, and it only audits
+     the committed `Cargo.lock` for advisories; it compiles no Rust, so it cannot
+     surface a Rust compile or type failure that would distract the JavaScript
+     work.
+   Local iteration matches this: JavaScript changes are proven with targeted
+   `node --test` runs and the JavaScript gates, with no Rust recompilation, until
+   the Rust translation is the deliberate final step.
 
 ### Requirements-tracking scope
 

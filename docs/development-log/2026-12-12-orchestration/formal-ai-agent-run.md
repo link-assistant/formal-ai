@@ -117,3 +117,48 @@ n34: \n35:\n```","time":{"end":1797075153256,"start":1797075153253},"type":"text
 {"attempts":4,"completion_state":"incomplete","observable_postcondition":{"expected":true,"kind":"workspace_effect","observed":false,"paths":[]},"rawMetadata":{"formalai":{"actual_endpoint":null,"endpoint":"http://127.0.0.1:8081/api/openai/v1","input_tokens":88191,"model":"formal-ai","output_tokens":16021}},"reason":"required_workspace_effect_missing","recovery":{"ledger":"/home/konard/.local/state/formal-ai/completion-recovery.lino","max_attempts":4,"strategies_available":["restate_postcondition","name_target_artifact","decompose_into_leaf"],"strategies_spent":["restate_postcondition","name_target_artifact","decompose_into_leaf"]},"type":"formal_ai_completion"}
 
 ```
+
+### Agent run: Issue #1 extraction, source-anchored synthesis (capability gate, PASSED)
+- Status: `succeeded` | exit: `0` | wall: `34609 ms`
+- CLI: `opencode` | model: `formal-ai` | base_url: `http://127.0.0.1:8081`
+- Session: `ses_d954d85d6ffeyj2GiWClBpFsGR`
+- Task: Read issues-bodies/1-body.md and issues/1-comments.md, then write requirements/issue-1-e.md listing the requirements those files describe as bullets.
+- Changes: `requirements/issue-1-e.md` written — 34 requirement bullets.
+- Completion: `completion_state: complete`, `reason: workspace_effect_observed`.
+
+This is the same capability-gate task as the failed run above, re-run after the two
+JavaScript capabilities landed. It is the success that closes the meta-algorithm
+gap the failed run exposed.
+
+**What fixed it (both in JavaScript, per the JavaScript-first rule):**
+1. **Source-anchored synthesis** (`js/agentic/source_synthesis.mjs`, wired into
+   `js/agentic/evidence_record.mjs`): when the request names local sources to read
+   and a deliverable whose content is described as derived from them, the planner
+   derives the deliverable from the observed source contents instead of echoing or
+   re-reading. The derivation is chosen by the deliverable's nature (the request
+   describes it as requirements), seeded from meaning — nothing names a project or
+   a file. The route claims the task before the echo-prone arms.
+2. **Read-envelope framing fix** (`js/agentic/tool_result.mjs`,
+   `openCodeReadToolSource` decoded inside `sourceReadObservation`): the opencode
+   read tool returns `Read file <path>, lines 1-N\n1: <line>`, which the old
+   observation did not decode, so the synthesizer saw no usable source lines. The
+   new decoder is path-bound, accepts contiguous `N:` rows, and marks
+   `complete: false` for a ranged read — safe because the synthesis path never
+   gates on `observation.complete`.
+
+**Result:** the run read both sources once, synthesized the requirements from the
+observed contents, and wrote the deliverable. 34 clean bullets, zero framing
+artifacts (no `lines A-B` / `N:` residue), and the first requirement present. The
+read→echo→re-read loop of the failed run did not recur.
+
+**JavaScript-first correction (recorded here and in the architect note):**
+the Rust twins for this capability were written first and then **reverted**, so the
+working state is JavaScript-only. The Rust surface is preserved at
+`/tmp/opencode/rust-deferred/` (`rust-changes.patch`, `source_synthesis.rs`) and is
+restored only as the deliberate final step, once the disk-space-saviour pull
+request is fully delivered. The planner-twin gate (`check-planner-twins`) now fails
+as expected — 5 exported `js/agentic/` functions without a Rust twin against a
+ceiling of 0 — and that failure is the intended JavaScript-first state, not a
+defect. It runs only in the main-only `lint` job, so it never blocks the pull
+request. Rust CI/CD is triggered only after the JavaScript checks pass, so nothing
+about Rust distracts the JavaScript-first approach.
