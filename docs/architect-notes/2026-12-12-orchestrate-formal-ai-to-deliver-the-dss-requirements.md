@@ -341,3 +341,89 @@ special-purpose path for this task):
 2. **Discharge the synthesis step.** After the source reads are observed, the
    next planned step must be the deliverable write, with its content derived from
    the observed file contents, rather than a re-read or a content echo.
+
+### Addendum (same day, even later): bun-first and the background-worker cap
+
+The architect added two further directives while the per-issue extraction was
+running. They are recorded verbatim, then applied.
+
+> Formal AI must use bun, not nodejs, locally AND in CI/CD — that must be fixed.
+> Not only JS-first but bun-first.
+
+> Where possible use background workers so that when running lots of tasks, the
+> number of workers is not more than the number of machine cores. bun +
+> concurrency should provide significant speedup for Formal AI.
+
+#### Bun-first
+
+JavaScript-first says the JavaScript surface is developed and proven before the
+Rust translation. Bun-first sharpens *which* JavaScript runtime carries that
+surface: bun, not node. The two directives compose — JavaScript is still the
+first language, but the runtime for the JavaScript path is bun.
+
+What is delivered now, and what is honestly deferred:
+
+- **The run and serve path is bun.** `package.json` `serve:js` runs
+  `bun js/server/main.mjs`, and `check:server-parity` runs
+  `bun scripts/check-server-parity.mjs`. Both were validated: bun 1.4.5 starts
+  the JavaScript server cleanly (health probe OK, no errors) and runs the
+  `node:test`-style test files. `check-server-parity` spawns the JavaScript
+  server through `process.execPath`, so under bun it spawns bun too — the parity
+  tool's JavaScript leg is bun end to end. This is the surface that *runs*
+  Formal AI, and it is now bun.
+- **The test suite and the CI ordered runner stay on `node:test` for now, and
+  that is a recorded follow-up, not an oversight.** The CI web-test lane runs
+  through `scripts/run-ordered-javascript-tests.mjs`, which uses node:test's
+  programmatic `run({ files, concurrency })` API and its event stream
+  (`test:enqueue`, `test:dequeue`, `test:pass`, `test:summary`, `test:fail`) to
+  shard, order longest-first, and budget the 924 web test files. Bun's test
+  runner does not replicate that orchestration API, so moving the suite to bun
+  is a rewrite of the ordered runner, not a drop-in swap. Keeping the local
+  `test:web` and `coverage:web` on the same runner as CI avoids a local/CI
+  mismatch while the migration is pending. The bun migration of the test lane —
+  rewriting the ordered runner onto `bun test` and switching the CI job's
+  runtime — is the next bun-first step, tracked alongside the Rust translation.
+
+So bun-first is delivered for the path that runs Formal AI (the server and the
+parity tool), with the test/CI lane migration recorded as the next step. The
+decision is general: nothing here names a project or a file; the runtime choice
+is "bun for the JavaScript path", applied wherever bun is a validated drop-in.
+
+#### The background-worker cap
+
+Running many tasks must not oversubscribe the machine. The worker count is read
+from the machine itself (`os.availableParallelism()`, falling back to
+`os.cpus().length`), never more than the cores and never fewer than one, so the
+same code adapts to any host.
+
+- **`js/agentic/worker_pool.mjs`** exports two general functions:
+  - `workerCount()` — the machine's core count, clamped to at least one.
+  - `settleWithWorkers(tasks, limit)` — runs every task thunk through a pool of
+    at most `limit` background workers (capped at `workerCount()`), returning one
+    settled result per task in the original order, exactly as `Promise.allSettled`
+    would, so a failing task never fails the whole burst.
+- **`dispatchAgents`** (`js/agentic/crate/orchestration_dispatch.mjs`) now runs
+  its candidates through `settleWithWorkers(..., workerCount())` instead of
+  starting every candidate's promise at once. A burst of candidates never grows
+  past the machine's cores, and the settled-result semantics (ordered results,
+  first error surfaces, `setupError` precedence) are unchanged — the dispatch
+  tests (`issue-0703-orchestration-dispatch`, `issue-0703-orchestration-committed`)
+  pass unchanged, and the worker-pool suite passes under both bun and node.
+
+This is the general concurrency primitive the extraction and any future
+multi-task run depend on: the worker pool is chosen by the caller and names no
+project, task, or runtime. Like the synthesis capability, it is developed in
+JavaScript first; its Rust twin is part of the deferred Rust translation (the
+planner-twin gate counts it among the JavaScript-first twin-less functions, which
+is the expected state until the Rust step).
+
+#### Short summary for the Formal AI pull request
+
+- **Bun-first:** the JavaScript run/serve path now uses bun (`serve:js`,
+  `check:server-parity`), validated on bun 1.4.5. The test/CI ordered-runner lane
+  stays on `node:test` until the ordered runner is rewritten onto `bun test` —
+  recorded as the next bun-first step, not dropped.
+- **Background workers:** a core-count-capped worker pool
+  (`js/agentic/worker_pool.mjs`) runs task bursts without oversubscribing the
+  machine, wired into `dispatchAgents`; semantics-preserving, tests pass under
+  bun and node.
