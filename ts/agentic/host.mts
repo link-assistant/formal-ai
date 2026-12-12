@@ -21,6 +21,8 @@
 // * `isDirectory(path)` / `isFile(path)` / `currentDirectory()` - the few
 //   filesystem probes the Rust planner makes (`Path::is_dir`, the server's
 //   own working directory). A browser host answers `false` / `null`;
+// * `coreCount()` - the machine's parallelism (`std::thread::available_parallelism`),
+//   read through the host so the planner stays host-agnostic; never fewer than one.
 // * `listDirectory(relative)` - the entries of a repository directory as
 //   `[{name, isDirectory}]` (the twin of build.rs's `fs::read_dir` over
 //   `rust/src` that embeds `OWNED_SOURCE_FILES`). A browser host answers `[]`.
@@ -36,7 +38,7 @@ const caches = new Map();
  * Install the host every planner module reads through.
  * @param {{readText: Function, parseLino: Function, realm: object,
  *   isDirectory?: Function, isFile?: Function, currentDirectory?: Function,
- *   listDirectory?: Function, planningObserver?: Function}} next
+ *   coreCount?: Function, listDirectory?: Function, planningObserver?: Function}} next
  */
 export function installHost(next) {
   current = next;
@@ -135,6 +137,16 @@ export function isFile(path) {
 /** `std::env::current_dir`, or null. */
 export function currentDirectory() {
   return current?.currentDirectory?.() ?? null;
+}
+
+/**
+ * `std::thread::available_parallelism`: the machine's parallelism, read through
+ * the installed host so this port stays host-agnostic, and never fewer than one.
+ * @returns {number}
+ */
+export function coreCount() {
+  const cores = current?.coreCount?.();
+  return typeof cores === 'number' && cores > 0 ? cores : 1;
 }
 
 /**

@@ -8,19 +8,17 @@
 // runtime: it serves any set of independent tasks, and the worker count is read
 // from the machine itself.
 
-import os from 'node:os';
+import { coreCount } from './host.mjs';
 
 /**
  * The number of parallel background workers to use: never more than the
- * machine's cores, and never fewer than one. The count is read from the machine,
- * so the same code adapts to any host.
+ * machine's cores, and never fewer than one. The count is read from the machine
+ * through the installed host, so this module stays host-agnostic and the same
+ * code adapts to any host.
  * @returns {number}
  */
 export function workerCount() {
-  const cores = typeof os.availableParallelism === 'function'
-    ? os.availableParallelism()
-    : os.cpus().length;
-  return Math.max(1, cores);
+  return coreCount();
 }
 
 /**

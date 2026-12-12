@@ -317,6 +317,46 @@ fn opencode_source_read(raw: &str, expected_path: &str) -> Option<(String, bool)
     Some((source.join("\n"), first == 1 && rows.len() == total))
 }
 
+/// Decode only the OpenCode read-tool line frame; its `<n>: ` row prefixes are
+/// transport, not source bytes. The frame carries no total line count, so it
+/// never certifies completeness on its own.
+fn opencode_read_tool_source(raw: &str, expected_path: &str) -> Option<(String, bool)> {
+    let (header, body) = raw.split_once('\n')?;
+    let (path, range) = header
+        .strip_prefix("Read file ")?
+        .split_once(", lines ")?;
+    if path != expected_path {
+        return None;
+    }
+    let (first_text, last_text) = range.split_once('-')?;
+    let first = first_text.parse::<usize>().ok()?;
+    let last = last_text.parse::<usize>().ok()?;
+    if first == 0 || last < first {
+        return None;
+    }
+    let rows = if body.is_empty() {
+        Vec::new()
+    } else {
+        body.split('\n').collect::<Vec<_>>()
+    };
+    if rows.len() != last - first + 1 {
+        return None;
+    }
+    let mut source = Vec::new();
+    for (index, row) in rows.iter().enumerate() {
+        let (number, text) = row.split_once(": ")?;
+        if number.is_empty() || !number.bytes().all(|byte| byte.is_ascii_digit()) {
+            return None;
+        }
+        let number = number.parse::<usize>().ok()?;
+        if number != first + index {
+            return None;
+        }
+        source.push(text);
+    }
+    Some((source.join("\n"), false))
+}
+
 /// A bare payload never declares provider success; typed metadata owns raw completeness.
 #[must_use]
 pub fn source_read_observation(
@@ -352,6 +392,10 @@ pub fn source_read_observation(
         .is_none()
         .then(|| opencode_source_read(raw, expected_path))
         .flatten();
+    let read_tool = metadata
+        .is_none()
+        .then(|| opencode_read_tool_source(raw, expected_path))
+        .flatten();
     let framed = metadata
         .is_none()
         .then(|| super::super::code_artifact::source_from_agent_read_result(raw))
@@ -376,6 +420,7 @@ pub fn source_read_observation(
     let complete = error.is_none()
         && (whole_frame
             || opencode.as_ref().is_some_and(|(_, complete)| *complete)
+            || read_tool.as_ref().is_some_and(|(_, complete)| *complete)
             || (status == SourceReadStatus::ReportedSuccess
                 && bound
                     .and_then(|value| value.get("format"))
@@ -391,6 +436,7 @@ pub fn source_read_observation(
     let source = error.is_none().then(|| {
         framed
             .or_else(|| opencode.map(|(source, _)| source))
+            .or_else(|| read_tool.map(|(source, _)| source))
             .unwrap_or_else(|| raw.to_owned())
     });
     let absent = error.is_some()

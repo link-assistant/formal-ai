@@ -464,3 +464,49 @@ The honest consequence, recorded here so it is not lost:
 4. The primary deliverable remains the dss `docs/REQUIREMENTS.md` + CI gate; the
    formal-ai pull request is kept open and inspectable as a draft while that work
    proceeds, and turns green at the Rust step.
+
+#### The Rust step is taken and the gates turn green (2026-12-12, completion)
+
+The dss pull request (#95) is delivered and fully green (27 pass / 6 skip / 0
+fail), so the JS-first condition is met and the Rust step proceeds. This batch
+lands the Rust delivery of the two `js/agentic/` capabilities and clears all
+three parity gates:
+
+- **Rust twins.** `rust/src/agentic_coding/source_synthesis.rs` (five exported
+  planner functions: `synthesis_sources`, `is_requirements_deliverable`,
+  `derive_requirements`, `render_requirements`, `plan_source_synthesis_step`) and
+  `rust/src/agentic_coding/worker_pool.rs` (`worker_count`, `settle_with_workers`)
+  are written and declared in `modules.rs` (`mod source_synthesis;`,
+  `pub mod worker_pool;`). `evidence_record.rs` wires the synthesis route after
+  workspace-discovery, mirroring the JavaScript; `tool_result/source_observation.rs`
+  gains the `opencode_read_tool_source` decoder for the `Read file …, lines A-B`
+  frame (marked incomplete, since the frame carries no total). `check-planner-twins`
+  passes (0/0).
+- **coreCount port routing.** The JavaScript-only refinement recorded above is
+  delivered: `coreCount()` is a port on `host.mjs` (fallback 1), implemented in
+  `node-host.mjs` via `node:os` (the exempt host-adapter), and `worker_pool.mjs`
+  reads it through the host instead of importing `node:os`.
+  `check-dependency-direction` passes (port-bypasses 19/19). The worker crate
+  host is regenerated and its line-budget ceiling raised 153 → 161 for the
+  reviewed `coreCount()` port.
+- **Translation.** `translate-js-rust.mjs --write --fetch` regenerates the
+  orchestration-dispatch fixture; `--verify` exits 0, and the translation and
+  blocker ledgers are updated. `check_js_rust_translation` passes.
+
+Verification before the single push: `cargo fmt --all --check` exits 0; the
+CI-faithful clippy profile (`--library-and-binaries`: `-D warnings` plus
+`-D correctness/suspicious/perf`) exits 0 with zero warnings; the cargo-audit
+gate exits 0 after the serde 1.0.229 → 1.0.230 yank bump across all three
+lockfiles; the JavaScript tests for the changed modules pass; and the full
+`local-gates` run is 138/144 with the six failures all pre-existing or
+environmental (node-20 artifacts, missing shellcheck, pre-existing advisories),
+none introduced by this batch.
+
+One environmental note worth keeping: the local Rust build pulls `lindera-jieba`,
+whose build script downloads `mecab-jieba-0.1.1.tar.gz` from `lindera.dev` at
+build time, and that host currently stalls the body transfer after roughly 20 KB.
+`FORMAL_AI_OFFLINE=1` does not govern this third-party build script, so a cold
+build hung with no timeout. The build was unblocked by seeding the md5-verified
+cached tarball into the build's `OUT_DIR`, which trips the download-skip fast
+path in `lindera-dictionary`'s `assets.rs`; CI is unaffected because it downloads
+the archive successfully.

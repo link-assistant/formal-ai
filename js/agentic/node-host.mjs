@@ -10,6 +10,7 @@ import { recordFor, toLino, answerDerivationId } from './crate/derivation.mjs';
 import { boundedCommandSync } from '../server/bounded-command.mjs';
 import { closeSync, fstatSync, lstatSync, openSync, readSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import {readNetworkAllowed} from '../server/read-access.mjs';
 import { REPO_ROOT, parseLino, readRepoFile } from '../server/lino.mjs';
 import { procedureCacheLocation } from '../server/procedure-cache.mjs';
@@ -331,6 +332,7 @@ export async function installNodeHost(worker, options = {}) {
     isDirectory: path => Boolean(stat(path)?.isDirectory()),
     isFile: path => Boolean(stat(path)?.isFile()),
     currentDirectory: () => process.cwd(),
+    coreCount: () => typeof os.availableParallelism === 'function' ? os.availableParallelism() : os.cpus().length,
     procedureCacheLocation: () => {
       const location = procedureCacheLocation();
       return location && readOnly ? { ...location, io: { readText: location.io.readText } } : location;

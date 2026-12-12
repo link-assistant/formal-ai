@@ -6,11 +6,17 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import os from 'node:os';
 
+import { installHost } from '../../../../js/agentic/host.mjs';
 import { workerCount, settleWithWorkers } from '../../../../js/agentic/worker_pool.mjs';
 
 const CORES = typeof os.availableParallelism === 'function'
   ? os.availableParallelism()
   : os.cpus().length;
+
+// workerCount() reads the machine's parallelism through the installed host, so
+// the suite installs a host reporting the real core count, exactly as the
+// production host in js/agentic/node-host.mjs does.
+installHost({ coreCount: () => CORES });
 
 /** A task that records how many tasks are in flight at its peak. */
 function trackingTask(state) {
