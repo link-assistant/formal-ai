@@ -96,3 +96,24 @@ ad file requirements/js-test.md, lines 1-1\n1: the single line: js-server-ok","t
 {"attempts":1,"completion_state":"complete","observable_postcondition":{"expected":true,"kind":"workspace_effect","observed":true,"paths":["requirements/js-test.md"]},"rawMetadata":{"formalai":{"actual_endpoint":null,"endpoint":"http://127.0.0.1:8081/api/openai/v1","input_tokens":7061,"model":"formal-ai","output_tokens":127}},"reason":"workspace_effect_observed","recovery":{"ledger":"/home/konard/.local/state/formal-ai/completion-recovery.lino","max_attempts":4,"strategies_available":["restate_postcondition","name_target_artifact","decompose_into_leaf"],"strategies_spent":[]},"type":"formal_ai_completion"}
 
 ```
+### Agent run: Issue #1 extraction, source-anchored framing (capability gate)
+- Status: `failed` | exit: `1` | wall: `103319 ms`
+- CLI: `opencode` | model: `formal-ai` | base_url: `http://127.0.0.1:8081`
+- Task: Read issues-bodies/1-body.md and issues/1-comments.md, then write requirements/issue-1-e.md listing the requirements those files describe as bullets.
+- Changes: (none)
+
+This is the capability-gate run. The planner issued two `read` calls (both source
+files) and both completed, but the model then echoed the file contents and re-read
+them in a loop instead of synthesizing the deliverable, so no `write` happened and
+the run failed with `required_workspace_effect_missing`. The transcript below shows
+the read→echo→re-read loop.
+
+**Loop summary:** 8 `read` tool calls, 4 content-echo text blocks, 0 `write` calls.
+
+**Transcript tail:**
+```
+n34: \n35:\n```","time":{"end":1797075153256,"start":1797075153253},"type":"text"},"sessionID":"ses_d96131f2bffeGjv0PTcz6jFuD2","timestamp":1797075153256,"type":"text"}
+{"part":{"cost":0,"id":"prt_26a06b16e0011R1F3x65HfGE3K","messageID":"msg_26a06977c001mGiTTcyM7kgRG5","reason":"stop","sessionID":"ses_d96131f2bffeGjv0PTcz6jFuD2","tokens":{"cache":{"read":0,"write":0},"input":88191,"output":16021,"reasoning":0},"type":"step-finish"},"sessionID":"ses_d96131f2bffeGjv0PTcz6jFuD2","timestamp":1797075153262,"type":"step_finish"}
+{"attempts":4,"completion_state":"incomplete","observable_postcondition":{"expected":true,"kind":"workspace_effect","observed":false,"paths":[]},"rawMetadata":{"formalai":{"actual_endpoint":null,"endpoint":"http://127.0.0.1:8081/api/openai/v1","input_tokens":88191,"model":"formal-ai","output_tokens":16021}},"reason":"required_workspace_effect_missing","recovery":{"ledger":"/home/konard/.local/state/formal-ai/completion-recovery.lino","max_attempts":4,"strategies_available":["restate_postcondition","name_target_artifact","decompose_into_leaf"],"strategies_spent":["restate_postcondition","name_target_artifact","decompose_into_leaf"]},"type":"formal_ai_completion"}
+
+```

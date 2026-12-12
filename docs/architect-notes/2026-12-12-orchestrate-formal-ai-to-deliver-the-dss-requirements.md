@@ -255,3 +255,48 @@ remembered:
 These five are the minimum sequence Formal AI must acquire to deliver the dss
 requirements; they are tracked here (in Formal AI) only as prerequisites for that
 delivery, while the full dss requirement inventory stays in the dss repository.
+
+### Capability gate result (state, 2026-12-12, later)
+
+The capability gate was then run directly against the JavaScript server (port
+8081, restarted with `FORMAL_AI_OFFLINE=1` so the solver stops attempting a
+network search). The result isolates the exact gap, and it is narrower than the
+earlier blockers suggested:
+
+- **Tool routing works.** Given a task that names local files, the agentic
+  planner issues the right tool calls. "Read issues-bodies/1-body.md and
+  issues/1-comments.md, then write requirements/issue-1-e.md listing the
+  requirements those files describe" produced **two `read` calls** (both source
+  files), and each read completed. A single-clause "write this exact content"
+  task produces a correct `write` call (the T2 path). So the planner *can* plan
+  multi-step file work and *can* anchor an information request to named local
+  files instead of the web — but only when the task says "read A and B, then
+  write C listing the requirements **those files describe**". A task that instead
+  says "list the requirements that issue #1 asks for" is routed to a forced
+  `websearch` with the raw prompt as the query, because the planner reads it as
+  an external information request.
+- **Synthesis is the gap.** After the reads complete, the model does **not**
+  synthesize a requirements list from the file contents. It echoes the raw file
+  contents as its answer, then **re-reads the same files in a loop**, never
+  advancing to the write step, until the run fails with
+  `required_workspace_effect_missing` (four attempts). The full transcript is in
+  the development log (`agent-run-issue-1-e`).
+
+So the precise minimum-sequence addition is: **the model must be able to produce
+a structured deliverable from the contents it has read**, not merely route tool
+calls and pass contents through. This is the synthesis step the dss extraction
+tasks depend on, and it is the one capability that is still missing once the
+fast JavaScript path and the obligation-derivation fix are in place. Until it is
+present, the capability gate honestly fails, and the dss deliverables are not
+produced by Formal AI — which is exactly what the gate is for.
+
+Two concrete, general directions follow from this observation (neither is a
+special-purpose path for this task):
+
+1. **Stop the degenerate forced search.** When a task names local files to read
+   and a read tool is available, an information request about those files must
+   not be force-answered with a web search whose query is the raw prompt. The
+   search route should yield to the named local sources.
+2. **Discharge the synthesis step.** After the source reads are observed, the
+   next planned step must be the deliverable write, with its content derived from
+   the observed file contents, rather than a re-read or a content echo.
