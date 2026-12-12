@@ -11,10 +11,10 @@
 # `unlock` rows are the greedy order: lifting the constructs down to a row
 # together leaves `cumulative` items with nothing refused by this scan.
 translation_blockers
-  carried_items 2682
+  carried_items 2683
   scanned_clear 15
   blockers_per_item 0 15
-  blockers_per_item 1 846
+  blockers_per_item 1 847
   blockers_per_item 2 267
   blockers_per_item 3 309
   blockers_per_item 4 227
@@ -53,7 +53,7 @@ construct "field access" items 994 only 26
 construct "call of an imported function" items 721 only 19
 construct "null" items 636 only 5
 construct "object without a $ tag" items 605 only 27
-construct "arrow function" items 398 only 2
+construct "arrow function" items 399 only 2
 construct "import of names its module carries" items 364 only 364
 construct "method call .map()" items 329 only 0
 construct "method call .push()" items 317 only 4
@@ -66,7 +66,7 @@ construct "sibling value" items 246 only 17
 construct "nullish coalescing" items 237 only 0
 construct "arrow callback of .filter()" items 226 only 0
 construct "method call .join()" items 213 only 0
-construct "import from outside the module directory" items 205 only 205
+construct "import from outside the module directory" items 206 only 206
 construct "method call .some()" items 201 only 0
 construct "arrow callback of .some()" items 193 only 0
 construct "undefined" items 184 only 0
@@ -264,7 +264,6 @@ construct "PATH_FIELDS.includes" items 1 only 0
 construct "PATH_PROPERTIES.includes" items 1 only 0
 construct "PHATIC_ROLES.flatMap" items 1 only 0
 construct "PIN_IDS.find" items 1 only 0
-construct "Promise.allSettled" items 1 only 0
 construct "QUOTATIONS.find" items 1 only 0
 construct "QUOTATION_OPENERS_AFTER.includes" items 1 only 0
 construct "REGEX_CONTEXT_KEYWORDS.includes" items 1 only 0
@@ -394,27 +393,27 @@ construct "new SystemExplanation" items 1 only 0
 construct "new Uint8Array" items 1 only 0
 construct "new WeakMap" items 1 only 1
 unlock 1 "import of names its module carries" unlocked 364 cumulative 364
-unlock 2 "import from outside the module directory" unlocked 205 cumulative 569
-unlock 3 "regular expression" unlocked 43 cumulative 612
-unlock 4 "call of a sibling function" unlocked 39 cumulative 651
-unlock 5 "field access" unlocked 43 cumulative 694
-unlock 6 "call of an imported function" unlocked 43 cumulative 737
-unlock 7 "null" unlocked 62 cumulative 799
-unlock 8 "object without a $ tag" unlocked 58 cumulative 857
-unlock 9 "JSDoc type {…}" unlocked 48 cumulative 905
-unlock 10 "arrow function" unlocked 44 cumulative 949
-unlock 11 "sibling value" unlocked 38 cumulative 987
-unlock 12 "new Set" unlocked 36 cumulative 1023
-unlock 13 "Object.freeze" unlocked 36 cumulative 1059
-unlock 14 "method call .push()" unlocked 34 cumulative 1093
-unlock 15 "method call .slice()" unlocked 37 cumulative 1130
-unlock 16 "method call .test()" unlocked 36 cumulative 1166
-unlock 17 "method call .indexOf()" unlocked 28 cumulative 1194
-unlock 18 "nullish coalescing" unlocked 27 cumulative 1221
-unlock 19 "method call .replace()" unlocked 28 cumulative 1249
-unlock 20 "global call String()" unlocked 30 cumulative 1279
-unlock 21 "undefined" unlocked 26 cumulative 1305
-unlock 22 "method call .join()" unlocked 24 cumulative 1329
-unlock 23 "Array.from" unlocked 28 cumulative 1357
-unlock 24 "destructuring" unlocked 20 cumulative 1377
-unlock 25 "assignment of a field or element" unlocked 30 cumulative 1407
+unlock 2 "import from outside the module directory" unlocked 206 cumulative 570
+unlock 3 "regular expression" unlocked 43 cumulative 613
+unlock 4 "call of a sibling function" unlocked 39 cumulative 652
+unlock 5 "field access" unlocked 43 cumulative 695
+unlock 6 "call of an imported function" unlocked 43 cumulative 738
+unlock 7 "null" unlocked 62 cumulative 800
+unlock 8 "object without a $ tag" unlocked 58 cumulative 858
+unlock 9 "JSDoc type {…}" unlocked 48 cumulative 906
+unlock 10 "arrow function" unlocked 44 cumulative 950
+unlock 11 "sibling value" unlocked 38 cumulative 988
+unlock 12 "new Set" unlocked 36 cumulative 1024
+unlock 13 "Object.freeze" unlocked 36 cumulative 1060
+unlock 14 "method call .push()" unlocked 34 cumulative 1094
+unlock 15 "method call .slice()" unlocked 37 cumulative 1131
+unlock 16 "method call .test()" unlocked 36 cumulative 1167
+unlock 17 "method call .indexOf()" unlocked 28 cumulative 1195
+unlock 18 "nullish coalescing" unlocked 27 cumulative 1222
+unlock 19 "method call .replace()" unlocked 28 cumulative 1250
+unlock 20 "global call String()" unlocked 30 cumulative 1280
+unlock 21 "undefined" unlocked 26 cumulative 1306
+unlock 22 "method call .join()" unlocked 24 cumulative 1330
+unlock 23 "Array.from" unlocked 28 cumulative 1358
+unlock 24 "destructuring" unlocked 20 cumulative 1378
+unlock 25 "assignment of a field or element" unlocked 30 cumulative 1408

@@ -19,6 +19,7 @@ import { planRecordReadbackStep } from './evidence_record/record_observation.mjs
 import { workspaceDiscoveryStep } from './workspace_discovery.mjs';
 import { FinalDisposition, canDeliverFinal, planOne, resolvedFinalAnswer, writeArguments } from './plan.mjs';
 import { planNumberedSourceRequirements } from './numbered_source_requirements.mjs';
+import { planSourceSynthesisStep } from './source_synthesis.mjs';
 import { instructionEnd } from './positional_edit.mjs';
 import { route as learningReportRoute } from './learning_report.mjs';
 import { planChatStepResolved, planSettledRoutes } from './planner.mjs';
@@ -201,6 +202,16 @@ export async function planEvidenceRecordStep(task, messages, toolNames) {
       return resolvedFinalAnswer(discovery.answer, FinalDisposition.Gap, 'workspace_discovery_unqualified');
     }
     return planOne(writeTool, writeArguments(obligation.target, renderObligation(obligation, discovery.answer)));
+  }
+  // Synthesis: once every named source is observed, derive the deliverable from
+  // the observed source contents instead of echoing them or re-reading
+  // (architect note 2026-12-12, direction 2). Returns null when the request is
+  // not source-anchored authoring or a source is not yet observed, so the reads
+  // and the residual are planned as before.
+  const synthesis = planSourceSynthesisStep(task, obligation, messages, toolNames);
+  if (synthesis !== null) {
+    traceRoute('evidence_record', 'source_synthesis');
+    return synthesis;
   }
   let observed = null;
   if (parseObligation(obligation.residual) === null && workspaceInspectionSearchForTask(obligation.residual) !== null) {

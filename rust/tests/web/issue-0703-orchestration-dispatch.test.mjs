@@ -37,6 +37,9 @@ import {
   bootHost, cleanupTemps, executableScript, fixtureCommand, makeTemp, runCli, pathWith, writeFixture,
   FIXTURE_RELEASE_ENV, FIXTURE_STARTED_ENV,
 } from './support/issue-0703-orchestration.mjs';
+// Worker-pool regressions live under ./agentic/ so the pinned issue-1580 web
+// test inventory keeps its owners (imported here, not scheduled alone).
+import './agentic/worker-pool.test.mjs';
 
 let fixture;
 

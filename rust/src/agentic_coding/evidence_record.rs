@@ -363,6 +363,21 @@ pub(super) fn plan_evidence_record_step(
     ) {
         return Some(plan);
     }
+    // Synthesis: once every named source is observed, derive the deliverable from
+    // the observed source contents instead of echoing them or re-reading
+    // (architect note 2026-12-12, direction 2). Returns None when the request is
+    // not source-anchored authoring or a source is not yet observed, so the reads
+    // and the residual are planned as before. Mirrors the JavaScript wiring.
+    if let Some(plan) = super::source_synthesis::plan_source_synthesis_step(
+        task,
+        &obligation.target,
+        &obligation.residual,
+        messages,
+        tool_names,
+    ) {
+        trace_route("evidence_record", "source_synthesis");
+        return Some(plan);
+    }
     let observed = parse_obligation(&obligation.residual)
         .is_none()
         .then(|| {

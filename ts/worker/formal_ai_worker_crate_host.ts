@@ -25,6 +25,8 @@
 // * `isDirectory(path)` / `isFile(path)` / `currentDirectory()` - the few
 //   filesystem probes the Rust planner makes (`Path::is_dir`, the server's
 //   own working directory). A browser host answers `false` / `null`;
+// * `coreCount()` - the machine's parallelism (`std::thread::available_parallelism`),
+//   read through the host so the planner stays host-agnostic; never fewer than one.
 // * `listDirectory(relative)` - the entries of a repository directory as
 //   `[{name, isDirectory}]` (the twin of build.rs's `fs::read_dir` over
 //   `rust/src` that embeds `OWNED_SOURCE_FILES`). A browser host answers `[]`.
@@ -38,7 +40,7 @@ const caches = new Map();
  * Install the host every planner module reads through.
  * @param {{readText: Function, parseLino: Function, realm: object,
  *   isDirectory?: Function, isFile?: Function, currentDirectory?: Function,
- *   listDirectory?: Function, planningObserver?: Function}} next
+ *   coreCount?: Function, listDirectory?: Function, planningObserver?: Function}} next
  */
 function installHost(next) {
   current = next;
@@ -125,6 +127,15 @@ function currentDirectory() {
   return current?.currentDirectory?.() ?? null;
 }
 /**
+ * `std::thread::available_parallelism`: the machine's parallelism, read through
+ * the installed host so this port stays host-agnostic, and never fewer than one.
+ * @returns {number}
+ */
+function coreCount() {
+  const cores = current?.coreCount?.();
+  return typeof cores === 'number' && cores > 0 ? cores : 1;
+}
+/**
  * The entries of the repository directory `relative` (`fs::read_dir`), or
  * `[]` when the host cannot list it.
  * @param {string} relative
@@ -144,7 +155,7 @@ function childValue(node, name) {
 return Object.freeze({
   installHost, host, validateProgram, sourceCstTransformCommand,
   sourceUnaryConsolidationCommand, hasHost, readText, parseLino, realm, cached,
-  solve, isDirectory, isFile, currentDirectory, listDirectory, childrenNamed,
-  childValue,
+  solve, isDirectory, isFile, currentDirectory, coreCount, listDirectory,
+  childrenNamed, childValue,
 });
 };
