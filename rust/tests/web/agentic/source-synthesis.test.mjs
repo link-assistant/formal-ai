@@ -10,13 +10,13 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 
-import { WorkerHost } from '../../../js/server/worker-host.mjs';
-import { installNodeHost } from '../../../js/agentic/node-host.mjs';
+import { WorkerHost } from '../../../../js/server/worker-host.mjs';
+import { installNodeHost } from '../../../../js/agentic/node-host.mjs';
 import {
   synthesisSources, isRequirementsDeliverable, deriveRequirements, renderRequirements,
   planSourceSynthesisStep,
-} from '../../../js/agentic/source_synthesis.mjs';
-import { sourceReadObservation } from '../../../js/agentic/tool_result.mjs';
+} from '../../../../js/agentic/source_synthesis.mjs';
+import { sourceReadObservation } from '../../../../js/agentic/tool_result.mjs';
 
 before(async () => {
   await installNodeHost(new WorkerHost());
