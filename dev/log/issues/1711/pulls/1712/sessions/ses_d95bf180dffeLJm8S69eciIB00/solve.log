@@ -5048,3 +5048,34 @@ remote:
 [2026-12-12T12:37:58.635Z] [INFO]   📁 Log file too large for inline comment (766KB), using gh-upload-log
 [2026-12-12T12:37:58.636Z] [INFO]   📎 Uploading log using gh-upload-log...
 [2026-12-12T12:37:58.973Z] [INFO]   🔍 Repository visibility: public, log upload will be public
+[2026-12-12T12:38:01.792Z] [INFO]   🧼 Streamed sanitize: 786671 bytes in 1 block(s)
+[2026-12-12T12:38:01.794Z] [INFO]   ℹ️  The GitHub token is an installation token, which cannot create gists or read the authenticated user; publishing the log on the pull request branch instead of running gh-upload-log
+[2026-12-12T12:38:02.057Z] [INFO]   🧾 Preserving the complete sanitized log on the pull request branch
+[2026-12-12T12:38:02.059Z] [INFO] 🔍 Development log finalize: issue #1711, PR #1712, branch issue-1711-ab3b078f7887, session ses_d95bf180dffeLJm8S69eciIB00, log slice from byte 0
+[2026-12-12T12:38:07.179Z] [INFO] 🧾 Development log artifacts written to dev/log/issues/1711/pulls/1712/sessions/ses_d95bf180dffeLJm8S69eciIB00 (log bytes 0-786671)
+[2026-12-12T12:38:07.180Z] [INFO] 🧾 Development log artifacts written to ./dev/log/issues/1711/pulls/1712
+[2026-12-12T12:38:07.965Z] [STDOUT] [issue-1711-ab3b078f7887 e5b9d8c43] Add development log for issue #1711 PR #1712
+ 2 files changed, 63 insertions(+), 6 deletions(-)
+[2026-12-12T12:38:07.968Z] [INFO] ✅ Development log committed
+[2026-12-12T12:38:09.926Z] [STDOUT] To https://github.com/link-assistant/formal-ai.git
+   0dd1f8ad0..e5b9d8c43  issue-1711-ab3b078f7887 -> issue-1711-ab3b078f7887
+[2026-12-12T12:38:09.931Z] [INFO] ✅ Development log pushed
+[2026-12-12T12:38:09.949Z] [STDERR] [use-m] use('fs') joined an in-flight load (alias fs-v-latest)
+[2026-12-12T12:38:10.600Z] [INFO]   ✅ Solution draft log uploaded to Pull Request as public Repository (comment id=7651713510)
+[2026-12-12T12:38:10.601Z] [INFO]   🔗 Log URL: https://github.com/link-assistant/formal-ai/blob/e5b9d8c43a468670ac11e4f5b3c0158544202d07/dev/log/issues/1711/pulls/1712/sessions/ses_d95bf180dffeLJm8S69eciIB00/solve.log
+[2026-12-12T12:38:10.602Z] [INFO]   📊 Log size: 766KB
+[2026-12-12T12:38:10.625Z] [INFO] 📈 Resource usage (log upload end):
+[2026-12-12T12:38:10.625Z] [INFO]    CPU load: 2.07 2.11 1.19 (4 CPUs)
+[2026-12-12T12:38:10.625Z] [INFO]    Memory: 13.9 GB available / 15.6 GB total (1.7 GB used)
+[2026-12-12T12:38:10.625Z] [INFO]    Process RSS: 495 MB, V8 heap: 260 MB used of 4.1 GB limit (6.2%)
+[2026-12-12T12:38:10.625Z] [INFO]    Disk (/): 45.8 GB available / 144.3 GB total (68.2% used)
+[2026-12-12T12:38:10.625Z] [INFO]    Agent snapshot stores (/home/box/.local/share/link-assistant-agent): 1 store(s), 22 MB
+[2026-12-12T12:38:10.625Z] [INFO]    Container memory (cgroup v2): 5.7 GB used of no limit of its own, peak 5.8 GB; processes killed by the OOM killer so far: 0
+[2026-12-12T12:38:10.625Z] [INFO] 📈 [RESOURCES] phase=log_upload_end ts=2026-12-12T12%3A38%3A10.603Z load1=2.07 load5=2.11 load15=1.19 cpuCount=4 memTotalBytes=16760315904 memAvailableBytes=14927962112 memUsedBytes=1832353792 processRssBytes=519315456 processHeapUsedBytes=273006864 processHeapTotalBytes=344727552 processExternalBytes=27221387 processHeapLimitBytes=4395630592 processHeapUsedPercent=6.210869141207397 diskPath=%2F diskTotalBytes=154894188544 diskAvailableBytes=49200984064 diskUsedBytes=105676427264 diskUsedPercent=68.22491421876751 mem=13.9%20GB%20available%20%2F%2015.6%20GB%20total heap=260%20MB%20used%20of%204.1%20GB%20limit%20(6.2%25) disk=45.8%20GB%20available%20%2F%20144.3%20GB%20total agentStatePath=%2Fhome%2Fbox%2F.local%2Fshare%2Flink-assistant-agent agentStoreCount=1 agentStoreBytes=22763068 cgroupVersion=2 cgroupMemLimitBytes=null cgroupMemCurrentBytes=6123089920 cgroupMemPeakBytes=6264344576 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-12T12:38:10.628Z] [INFO] 📍 URL: https://github.com/link-assistant/formal-ai/pull/1712
+[2026-12-12T12:38:10.629Z] [INFO] 📎 Solution draft log has been attached to the Pull Request
+[2026-12-12T12:38:10.631Z] [INFO]   ℹ️  PR #1712 stays a draft: this run finished without changes
+[2026-12-12T12:38:10.632Z] [INFO] 
+[2026-12-12T12:38:10.633Z] [WARNING] ⚠️  Finished without changes
+[2026-12-12T12:38:10.633Z] [INFO] 📁 Full log file: /home/box/logs/solve-2026-12-12T12-34-39-591Z.log
+[2026-12-12T12:38:10.739Z] [INFO] 🔍 Development log finalize: issue #1711, PR #1712, branch issue-1711-ab3b078f7887, session ses_d95bf180dffeLJm8S69eciIB00, log slice from byte 0
