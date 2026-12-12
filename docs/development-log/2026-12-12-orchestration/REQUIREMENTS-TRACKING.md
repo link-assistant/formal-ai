@@ -163,3 +163,44 @@ delivery-sequence capabilities needed to deliver the dss requirements.
 
 See `raw/user-messages-verbatim.md` for the complete verbatim text of every user
 message.
+---
+
+## Addendum (2026-12-13): JS-first rule + new requirements
+
+### D77 — JavaScript-first is the rule for ALL three projects (dss, formal-ai, start)
+Do NOT conclude that Rust parity is required to start. The JS-first gate
+(`start/scripts/check-javascript-first.mjs`) only enforces that Rust CI is a
+later stage gated behind a green JavaScript stage (`rust.yml` is
+`workflow_call`-only; `rust-stage` needs `pipeline-status` success). Rule:
+**JS/bun first; Rust parity is a separate, later concern.** If a repo is not
+yet JS-first, make it JS-first like Formal AI. Root cause of prior Rust
+distraction: reading `check-feature-parity.mjs`'s `validateManifest` (full
+JS+Rust inventory) and mistaking it for a "start with Rust" requirement. Noted
+here and in architect-notes so it does not recur.
+
+### R-F — Shadow mode: per-prompt folders (start repo, issue #284)
+One collection folder (`START_SHADOW_LOG_DIR`); each task `$ <task>` generates
+its own auto-named subfolder (e.g. `list-me-files`). Inside: the command/prompt
+as Markdown (`prompt.md`) plus a log subfolder per target (`formal-ai/`,
+`qwen/`) with timestamped logs. Short names get `-_-` inserted in the middle.
+Data accumulates in a tidy structure usable for a Formal AI pull-request draft.
+
+### R-G — Teaching dataset (formal-ai repo)
+Analyse the whole conversation, extract all previous commands, reformulate them
+in natural language, add to a teaching dataset (NL -> command mapping) so
+Formal AI learns the universal `$` NL interface. Delegated to a subagent.
+
+### R-H — Install `$` globally and test (start repo)
+Install the local start-command globally (`npm link` from `js/`), configure
+shadow mode globally, and run tasks so all data needed to improve Formal AI is
+collected. DONE: `$` linked at node bin, `$ --version` works.
+
+### R-I — dss issues from real `dss scan` / `dss clean --dry-run` output
+- Dry-run safe tier does NOT list the folders/files that would be deleted ->
+  not user-friendly; hard to understand what is going on. Must list them.
+- "Swap: ... (managed by macOS)" printed on a Linux host -> wrong OS detection.
+- Scan reports ERRORS (EACCES on /var/lib/snapd/cache; 30 skipped dirs) and
+  210 unreadable processes; surface/handle clearly.
+- Everything BLOCKED, reclaimable safe/moderate/aggressive = 0 B.
+- Use a subagent to report an issue to dss ONCE all previous dss requirements
+  are delivered.

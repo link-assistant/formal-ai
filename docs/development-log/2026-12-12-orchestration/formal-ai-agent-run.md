@@ -231,3 +231,38 @@ gap: Formal AI must be able to decompose such a task into simpler steps (read th
 DB, format, write the file) rather than treating the whole request as one
 unparseable unit. Recorded as a failure for the bulk-fix pass; the manual fallback
 was used to produce the transcript in the meantime.
+
+### Agent run: shadow-mode design task — hollow workspace effect (degenerate content)
+- Status: process `succeeded` | exit: `0` | `workspace_effect` observed (`shadow-design.md`).
+- CLI: `opencode` | model: `formal-ai` | base_url: `http://127.0.0.1:8080` (bun, `FORMAL_AI_OFFLINE=1`)
+- Task: "Write a short design note into shadow-design.md describing how a shadow-mode option could route a task to formal-ai and qwen with saved logs."
+
+**Diagnosis:** Formal AI produced a workspace effect, but the file content is
+degenerate — just `saved logs.` — not a real design note. So a *successful* run can
+still be a **quality failure**: the effect is observed but the deliverable is
+trivial. This is a distinct gap from the earlier `process_failed` / `unparseable`
+failures: the planner reaches a write route, but the generated content is not
+meaningful. Recorded for the bulk-fix pass (content-quality / grounding gap).
+Manual fallback used for the design in the meantime.
+
+### Agent run: shadow-mode issue-body draft — agent_run_failed
+- Status: `failed` | exit: `1` | no workspace effect (no `issue-body.md`).
+- CLI: `opencode` | model: `formal-ai` | base_url: `http://127.0.0.1:8080` (bun, `FORMAL_AI_OFFLINE=1`)
+- Task: "Write a GitHub issue body into issue-body.md … global shadow-mode configuration … formal-ai + qwen with saved logs … configurable PR folder … formal-ai only / qwen only."
+
+**Diagnosis:** a multi-paragraph content-generation task ends in `agent_run_failed`
+with no workspace effect. Consistent with the earlier `unparseable` and hollow
+failures: long-form generation is not reliably reachable headlessly. Recorded for
+the bulk-fix pass; manual fallback used to draft the issue.
+
+### Agent run: shadow-folder slugify (small task) — process_failed / agent_run_failed
+- Status: `failed` | exit: `1` | no workspace effect (no `shadow-folder.js`).
+- CLI: `opencode` | model: `formal-ai` | base_url: `http://127.0.0.1:8080` (bun, `FORMAL_AI_OFFLINE=1`)
+- Task (decomposed small): "Create shadow-folder.js exporting slugifyRequest(request) → kebab-case
+  'list-me-files'; insert '-_-' in the middle when slug < 3 chars; promptFolderName(base, takenSet)
+  appending '-2','-3'; add bun:test."
+
+**Diagnosis:** even a small, well-scoped code-generation task ends in `process_failed` with no
+workspace effect. Confirms headless code-gen is not reliably reachable. Per the improve-by-
+delegation rule, the same task is sent to qwen (:9932) as the comparison/teacher signal; the
+difference between qwen's answer and the manual fallback is the improvement input for Formal AI.

@@ -619,3 +619,28 @@ deliver it. The phase requirements, in delivery order:
 Each is delivered only when honestly verified; the loop continues until the set is
 empty, and the "primary goal achieved" conclusion is revisited only after R-E
 proves it.
+### Addendum (2026-12-13): the JavaScript-first rule, and the Rust distraction it ended
+
+All three projects — **dss, formal-ai and start** — are JavaScript-first. A
+requirement is implemented and tested in JavaScript/bun first; Rust parity is a
+later, separate step (by translation, or by a port that names its JavaScript
+original). We never *start* with Rust. This restates the standing doctrine in
+`2026-10-06-javascript-first-full-parity.md` for this phase.
+
+**Root cause of the earlier Rust distraction.** The assistant read start's
+`scripts/check-feature-parity.mjs` — whose `validateManifest` inventories every
+`js/src/*.js` file and, per `parity/features.json`'s policy, asks for evidence in
+both languages — and concluded "we must write Rust now." That was wrong. The
+actual JavaScript-first gate (`scripts/check-javascript-first.mjs`) only enforces
+that Rust CI is a *later stage* gated behind a green JavaScript stage
+(`rust.yml` is `workflow_call`-only; `rust-stage` needs `pipeline-status`). The
+both-language evidence is parity maintenance that *follows* JavaScript; it is not
+a "start with Rust" rule.
+
+**Fix so it does not recur.** start's parity gate carries a JavaScript-first
+escape hatch: a feature may land with JavaScript evidence first and its Rust
+parity tracked as debt against a backlog issue, instead of blocking the change.
+JavaScript lands first; Rust parity is then addressed as the planned second
+step. The rule is noted here, in dss `docs/DECISIONS.md`, in
+`REQUIREMENTS-TRACKING.md` (D77), and in start's `AGENTS.md` /
+`parity/features.json` policy.
