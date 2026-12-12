@@ -427,3 +427,40 @@ is the expected state until the Rust step).
   (`js/agentic/worker_pool.mjs`) runs task bursts without oversubscribing the
   machine, wired into `dispatchAgents`; semantics-preserving, tests pass under
   bun and node.
+
+#### The parity gates and the sequencing decision (2026-12-12, addendum)
+
+The repository enforces JavaScript/Rust parity through three CI gates, and the
+two new `js/agentic/` capabilities trip all three until their Rust twins exist:
+
+- `check-planner-twins` (ceiling 0, only falls): the seven exported planner
+  functions — five in `source_synthesis.mjs`, two in `worker_pool.mjs` — have no
+  Rust twin. `rust/src/` already carries synthesis modules
+  (`rule_synthesis.rs`, `solver_synthesis.rs`, `meta_reasoner/synthesis.rs`), so
+  the JavaScript is a mirror of an established Rust concept and cannot be
+  `exempt`-ed honestly; the ratchet states a new planner function "cannot land in
+  JavaScript alone."
+- `check-dependency-direction` (port-bypass ceiling 19): `worker_pool.mjs`
+  imports `node:os` for the core count, reaching past the host port.
+- `check_js_rust_translation`: the committed translation is out of sync with the
+  new JavaScript.
+
+The architect's rule is explicit and repeated: Rust is the **last** step, touched
+only when the JavaScript works **and** the dss pull request is fully delivered.
+The dss pull request is not yet delivered, so the Rust twins are not written now.
+The honest consequence, recorded here so it is not lost:
+
+1. The two capabilities land JavaScript-first and stay in this pull request —
+   they are its substance — and this pull request's CI is **red on exactly these
+   three gates** until the Rust step. That red state is expected, not a defect.
+2. The Rust twins (`source_synthesis.rs`, the `workerCount`/`settleWithWorkers`
+   twins) are a **follow-up** taken once the dss pull request is delivered, at
+   which point the JS-first condition is met and the translation step begins.
+   The preserved drafts live in `/tmp/opencode/rust-deferred/`.
+3. A JavaScript-only refinement is recorded for the follow-up: route the core
+   count through the host port (a `coreCount` capability on `host.mjs` /
+   `node-host.mjs`, both exempt modules) so `worker_pool.mjs` stops importing
+   `node:os` directly, clearing the dependency-direction gate without Rust.
+4. The primary deliverable remains the dss `docs/REQUIREMENTS.md` + CI gate; the
+   formal-ai pull request is kept open and inspectable as a draft while that work
+   proceeds, and turns green at the Rust step.
