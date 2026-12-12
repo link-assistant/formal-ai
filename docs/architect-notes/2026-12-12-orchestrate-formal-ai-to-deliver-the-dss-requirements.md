@@ -133,3 +133,91 @@ hardcoded solution with meta-algorithm output) — not a special-purpose path.
   answers `hi` with "Hi, how may I help you?" (the T0 expectation).
 - Branches created: disk-space-saviour `requirements-audit`, formal-ai
   `orchestrated-requirements-audit`. Draft pull requests are opened from these.
+
+## Addendum (same day, later instructions)
+
+The architect added two further instructions while the audit was running. They
+are recorded verbatim, then applied.
+
+> Also make sure that we rallback changes from Qwen, and use it conversation to
+> teach Formal AI to do similar or better, and only proceed to next smallest
+> task only once Formal AI is capable, so such flow will guarantee we actually
+> do reading and changes only via Formal AI new JavaScript version. The Rust
+> version update is last step once dss pull request is fully finished.
+
+> Make sure my previous architect note is also recordered, and in Formal AI pull
+> request we make it clear that all requirements tracking is in context of dss
+> repository. In Formal AI itself we track only minimum sequence of requirements
+> to actually deliver dss requirements using Formal AI.
+
+### The flow, made explicit
+
+1. **Qwen is the fallback and the teacher.** When Formal AI cannot do a task,
+   the Qwen4 local model runs it (the fallback change), and its conversation log
+   is studied to teach Formal AI a similar-or-better approach.
+2. **Capability is the gate.** The next smallest task is only started once
+   Formal AI is actually capable of the current one. This guarantees the reading
+   and the changes are done only through Formal AI's new JavaScript version — not
+   by Qwen directly, and not by the orchestrator.
+3. **Rust is last.** The Rust translation of the JavaScript changes is the final
+   step, once the disk-space-saviour pull request is fully finished.
+
+### Requirements-tracking scope
+
+This pull request tracks requirements in two clearly separated places, and the
+split is deliberate:
+
+- **All requirements tracking lives in the disk-space-saviour repository.** The
+  full inventory — every requirement discovered across the entire dss history
+  (issues #1–#82, pull requests #2–#94, README, docs, CHANGELOG) and its honest
+  delivery state — is `docs/REQUIREMENTS.md` in the dss requirements-audit pull
+  request, enforced by the dss CI/CD gate. That is the single source of truth for
+  what dss owes and what is delivered.
+- **Formal AI tracks only the minimum sequence of requirements needed to deliver
+  the dss requirements using Formal AI.** Formal AI does *not* adopt the dss
+  requirement inventory as its own backlog. Its own tracked work is the smallest
+  ordered set of meta-algorithm capabilities it must acquire to perform the dss
+  tasks (read the corpus, extract requirements, write `REQUIREMENTS.md`, apply
+  fixes, verify). Each such capability is a Formal AI requirement only insofar as
+  it is a prerequisite for delivering a dss requirement; nothing is tracked in
+  Formal AI that does not serve that delivery.
+
+So the dss pull request answers "what does dss owe, and is it delivered?", and
+this Formal AI pull request answers "what is the minimum Formal AI must become
+capable of, to deliver those dss requirements?" The two documents cross-reference
+each other and never duplicate the full inventory.
+
+### Observed blockers (state, 2026-12-12)
+
+These are the concrete reasons Formal AI is not yet "capable" of the dss tasks,
+and what the minimum-sequence work must address:
+
+- **The model backend is too slow for multi-turn agent tasks.** A single
+  `chat/completions` request against the Rust server (port 8080, `--agent-mode`,
+  debug build) takes **178–466 seconds** (server log `elapsed_ms`), and the model
+  attempts a `web_search` on every turn that then fails with a transport error.
+  An agent task with several model turns cannot finish inside a sane timeout. The
+  JavaScript server (port 8081) answers a minimal request in ~7.6 s, so the
+  JavaScript path is the practical one for now — consistent with "JavaScript
+  first".
+- **The obligation ledger stalls on analysis tasks.** `derive_expectation`
+  (`rust/src/obligation_ledger/derivation.rs`, mirrored in
+  `js/agentic/crate/obligation_ledger.mjs` and `js/worker/formal_ai_worker_obligations.js`)
+  returns `Underivable { no_artifact_in_clause }` for any clause that names no
+  artifact — e.g. "You are auditing the project history." A multi-clause
+  analysis/extraction task is formalized into per-clause obligations, and the
+  sub-step clauses (read this, extract that) have no artifact of their own, so the
+  ledger reports gaps and the run fails (`required_workspace_effect_missing`,
+  four attempts). Qwen, by contrast, simply reads and writes without formalizing
+  obligations and completes the same task. The general fix is to let clauses that
+  are sub-steps of a single named deliverable be discharged by that deliverable,
+  rather than demanding an artifact per clause.
+- **The read tool truncates one-line files.** A single-line `issues-index.json`
+  is cut at 2000 characters, so the corpus was split into per-issue body files
+  (`issues-bodies/<N>-body.md`) before extraction.
+
+The minimum sequence for Formal AI to deliver the dss requirements therefore
+starts with: a fast, tool-free JavaScript model path; obligation derivation that
+treats analysis sub-steps as discharged by the task's deliverable; and the model
+selector default fix (`link-assistant/formal-ai` / `formal-ai`, `formalai/*` as a
+compatibility alias).
