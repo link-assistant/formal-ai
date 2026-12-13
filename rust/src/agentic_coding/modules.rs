@@ -30,6 +30,7 @@ pub mod diagram;
 mod directory_listing;
 mod document_recipe;
 mod documentation_acceptance;
+mod destructive_command_guard;
 pub mod dreaming_audit;
 pub mod driver;
 mod edit_scope;
