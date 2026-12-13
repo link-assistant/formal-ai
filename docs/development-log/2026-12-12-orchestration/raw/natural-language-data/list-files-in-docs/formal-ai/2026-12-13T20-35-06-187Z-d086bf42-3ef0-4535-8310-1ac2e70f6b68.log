@@ -1,0 +1,193 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-13 20:35:06.187
+Task: list-files-in-docs
+Target: formal-ai
+Request: list files in docs
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+==================================================
+
+Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+Request messages:
+  [user] list files in docs
+Response status: 200
+Response body:
+{
+  "id": "chatcmpl_4de9afc196a4897c",
+  "object": "chat.completion",
+  "created": 1797194108,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "I’ll run `ls`.",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        },
+        "tool_calls": [
+          {
+            "id": "call_17b1934431b319ac",
+            "type": "function",
+            "function": {
+              "name": "run_shell_command",
+              "arguments": "{\"command\":\"ls 'docs'\"}"
+            }
+          }
+        ]
+      },
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 18,
+    "completion_tokens": 54,
+    "total_tokens": 72
+  }
+}
+Executed run_shell_command (id call_17b1934431b319ac) ok=true:
+{"exit_code":0,"stdout":"guide.md\n"}
+
+--- Round 2 ---
+Request messages:
+  [user] list files in docs
+  [assistant] I’ll run `ls`.
+    tool_call run_shell_command({"command":"ls 'docs'"})
+  [tool run_shell_command -> call_17b1934431b319ac] {"exit_code":0,"stdout":"guide.md\n"}
+  [user] please continue
+Response status: 200
+Response body:
+{
+  "id": "chatcmpl_9d2e7766c715bc98",
+  "object": "chat.completion",
+  "created": 1797194109,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls 'docs'\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"guide.md\\n\"}",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        }
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 84,
+    "completion_tokens": 243,
+    "total_tokens": 327
+  },
+  "output_projection": {
+    "content": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls 'docs'\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"guide.md\\n\"}",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls 'docs'\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"guide.md\\n\"}"
+        }
+      ],
+      "source": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls 'docs'\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"guide.md\\n\"}"
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\\nStep: run_shell_command {\\\"command\\\":\\\"ls 'docs'\\\"}\\nLast result:\\n{\\\"exit_code\\\":0,\\\"stdout\\\":\\\"guide.md\\\\n\\\"}\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": [
+        "sentence-length",
+        "explicit-references"
+      ]
+    },
+    "text": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls 'docs'\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"guide.md\\n\"}"
+  }
+}
+
+Executed tool calls: 1
+  round 1: run_shell_command ok=true args={"command":"ls 'docs'"}
+
+{
+  "id": "chatcmpl_9d2e7766c715bc98",
+  "object": "chat.completion",
+  "created": 1797194109,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls 'docs'\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"guide.md\\n\"}",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        }
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 84,
+    "completion_tokens": 243,
+    "total_tokens": 327
+  },
+  "output_projection": {
+    "content": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls 'docs'\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"guide.md\\n\"}",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls 'docs'\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"guide.md\\n\"}"
+        }
+      ],
+      "source": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls 'docs'\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"guide.md\\n\"}"
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\\nStep: run_shell_command {\\\"command\\\":\\\"ls 'docs'\\\"}\\nLast result:\\n{\\\"exit_code\\\":0,\\\"stdout\\\":\\\"guide.md\\\\n\\\"}\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": [
+        "sentence-length",
+        "explicit-references"
+      ]
+    },
+    "text": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls 'docs'\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"guide.md\\n\"}"
+  }
+}
+
+==================================================
+Finished: 2026-12-13 20:35:11.033

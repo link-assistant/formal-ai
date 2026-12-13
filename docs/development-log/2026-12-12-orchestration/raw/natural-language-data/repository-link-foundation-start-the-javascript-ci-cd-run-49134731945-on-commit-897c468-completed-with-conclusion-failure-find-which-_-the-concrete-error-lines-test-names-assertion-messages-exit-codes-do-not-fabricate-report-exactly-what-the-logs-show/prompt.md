@@ -1,0 +1,5 @@
+# Repository link-foundation/start. The JavaScript CI/CD run 49134731945 on commit 897c468 completed with conclusion failure. Find which job failed: gh run view 49134731945 --repo link-foundation/start --json jobs --jq showing each job name and conclusion, then fetch the log of every failed job with gh run view 49134731945 --repo link-foundation/start --log-failed and report the exact failing step name and the concrete error lines (test names, assertion messages, exit codes). Do not fabricate; report exactly what the logs show.
+
+```text
+Repository link-foundation/start. The JavaScript CI/CD run 49134731945 on commit 897c468 completed with conclusion failure. Find which job failed: gh run view 49134731945 --repo link-foundation/start --json jobs --jq showing each job name and conclusion, then fetch the log of every failed job with gh run view 49134731945 --repo link-foundation/start --log-failed and report the exact failing step name and the concrete error lines (test names, assertion messages, exit codes). Do not fabricate; report exactly what the logs show.
+```

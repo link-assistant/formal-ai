@@ -1,0 +1,5 @@
+# Work in /home/konard/Archive/formal-ai on branch orchestrated-requirements-audit. Read-only CI status check: no edits, no commits, no pushes, do not restart any server. Use gh api to list the workflow runs and the check runs for branch orchestrated-requirements-audit at head sha 3df71e1f3: report every run name, status and conclusion, plus every failing check name. Also report whether the CI/CD Pipeline run and the Native contracts hive-2 check are still in progress or now settled. HARD BUDGET: at most 6 exploratory tool calls.
+
+```text
+Work in /home/konard/Archive/formal-ai on branch orchestrated-requirements-audit. Read-only CI status check: no edits, no commits, no pushes, do not restart any server. Use gh api to list the workflow runs and the check runs for branch orchestrated-requirements-audit at head sha 3df71e1f3: report every run name, status and conclusion, plus every failing check name. Also report whether the CI/CD Pipeline run and the Native contracts hive-2 check are still in progress or now settled. HARD BUDGET: at most 6 exploratory tool calls.
+```
