@@ -644,3 +644,35 @@ JavaScript lands first; Rust parity is then addressed as the planned second
 step. The rule is noted here, in dss `docs/DECISIONS.md`, in
 `REQUIREMENTS-TRACKING.md` (D77), and in start's `AGENTS.md` /
 `parity/features.json` policy.
+
+### Addendum (2026-12-13): operational shadow mode — Formal AI executes, Qwen double-checks
+
+Shadow mirroring is no longer only data collection; it is the **operational mode**
+for every task. The orchestrator gives a task in **natural language** with the
+short form `$ <natural-language task>`. No per-call flag is needed: the shadow
+targets and endpoints are configured **globally**
+(`~/.config/start-command/shadow.json`, enabled, targets `formal-ai` + `qwen`), so
+each task runs as:
+
+1. **Formal AI executes first** — the primary engine.
+2. **Qwen executes the same task** in the same place — the double-check.
+3. **The two are compared.** Only when the Qwen agent reports **no gap** do we
+   make **no changes** to Formal AI. When Formal AI **fails or leaves gaps**
+   after execution, that gap is **queued for a fix**.
+4. **Keep executing while fixing.** We continue to run real commands via
+   Formal AI + Qwen while we fix Formal AI itself, so capability growth and data
+   collection advance together instead of alternating.
+5. **Stabilize.** We are done only when everything stabilizes and the next fixes
+   no longer require changing Formal AI's **meta algorithm** — fixes stay at the
+   handler/seed layer, never at the meta layer.
+
+**Failed runs are the backlog, not noise.** Every failed Formal AI run is kept and
+logged into the shadow-data captures (`docs/development-log/.../raw/shadow-data/`),
+never discarded. That log is the tracking backlog we close one by one. Collecting
+the data already matters more than fixing any single failure.
+
+**Orchestrator role.** The assistant only **gives tasks and reviews results**. All
+reading and writing for task work is delegated through `$` in natural language
+(Formal AI primary, Qwen fallback and double-check); the assistant does not edit
+project files directly for task work. Everything recorded here is pushed to the
+formal-ai repository.

@@ -156,6 +156,23 @@ delivery-sequence capabilities needed to deliver the dss requirements.
   **highest possible standards**. Continue autonomously until everything is fully
   done, in deep detail.
 
+### 10. Operational shadow mode (standing approach, 2026-12-13)
+- Shadow mirroring is the **operational mode**, not just data collection. Give a
+  task with the short form **`$ <natural-language task>`**; the global shadow
+  config (enabled, targets `formal-ai` + `qwen`) routes it — no per-call flag.
+- **Formal AI executes first**, then **Qwen executes the same task** (double-check).
+- **Qwen reports no gap → no changes to Formal AI.** Formal AI fails/leaves a gap
+  → **queue it for a fix**.
+- **Keep executing via Formal AI + Qwen while fixing** Formal AI, so capability
+  growth and data collection advance together.
+- Done only when everything **stabilizes** and next fixes need **no meta-algorithm
+  change** (fixes stay at the handler/seed layer).
+- Failed Formal AI runs are **kept and logged** (shadow-data) as the fix backlog;
+  collecting the data already matters more than fixing any single failure.
+- Orchestrator **only gives tasks and reviews**; all task reading/writing is
+  delegated through `$` in natural language. Full detail: architect-notes
+  `2026-12-12-orchestrate-...md`, addendum "operational shadow mode".
+
 ---
 
 ## Verbatim log (all 73 user messages, in order)
