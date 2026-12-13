@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:34:09.636
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-9cb3ad117aaa4b96b53a19b0", "object": "chat.completion", "created": 1797114850, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "hi\n\n(If you were hoping I'd actually run that in a shell — I can't, I don't have a terminal here. But if you want help with a command or a script, I'm happy to write or debug one.)", "reasoning_content": "The user typed \"echo hi\" — this looks like they might be thinking they're in a terminal, or they're just testing me. It's a very short message. The most natural interpretation: they're joking/testing, or they want me to run a shell command (which I can't do without tools).\n\nI should respond in a friendly, brief way. Maybe just output \"hi\" playfully, or note that I don't have a shell. Keep it short — matching the terse energy.\n\nI think a light, brief response works: \"hi\" — plus maybe a note that if they wanted an actual shell command, I can't run it. Keep it short."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 190, "total_tokens": 214, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 140}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 139.7, "prompt_per_token_ms": 34.925, "prompt_per_second": 28.6, "predicted_n": 190, "predicted_ms": 1782.9, "predicted_per_token_ms": 9.384, "predicted_per_second": 106.6, "draft_n": 145, "draft_n_accepted": 92}}
+
+==================================================
+Finished: 2026-12-12 22:34:30.361

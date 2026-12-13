@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:55:43.927
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-3ac7f7e8c1504afdba1793df", "object": "chat.completion", "created": 1797116144, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "hi", "reasoning_content": "The user typed \"echo hi\" — this looks like a shell command. They might be testing, or expecting me to output \"hi\". I should just respond naturally. Probably just print \"hi\".\n\nI could respond with \"hi\" — that's what echo would output. Keep it short."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 63, "total_tokens": 87, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 61}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 25.6, "prompt_per_token_ms": 6.4, "prompt_per_second": 156.2, "predicted_n": 63, "predicted_ms": 479.7, "predicted_per_token_ms": 7.614, "predicted_per_second": 131.3, "draft_n": 46, "draft_n_accepted": 33}}
+
+==================================================
+Finished: 2026-12-12 22:55:45.406

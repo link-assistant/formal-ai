@@ -180,12 +180,44 @@ distraction: reading `check-feature-parity.mjs`'s `validateManifest` (full
 JS+Rust inventory) and mistaking it for a "start with Rust" requirement. Noted
 here and in architect-notes so it does not recur.
 
+### D78 — CRITICAL: bun-first + JavaScript-first + ES-modules-first, all three projects
+
+Every change in **all three** repos (dss, formal-ai, start) uses **bun** as the
+runtime and package manager, **JavaScript** as the source of truth, and **ES
+modules** (`.mjs`, `import`) as the module format. We never fall back to `.cjs` /
+CommonJS (`require`), never reach for `node`/`npm` where `bun` works, and never
+start a change in Rust. This is a hard rule, not a preference, and CI/CD must
+enforce it so a change can never silently degrade to the old stack:
+
+- **bun-first** — `bun run` / `bun test` locally and in CI/CD; `node`/`npm` only
+  as an explicitly documented compatibility fallback (e.g. npm publishing).
+  Enforced by dss `scripts/check-package-manager.mjs` and start's package-manager
+  checks.
+- **JavaScript-first** — develop in JS; Rust is a later parity step gated behind a
+  green JavaScript stage. Enforced by `start/scripts/check-javascript-first.mjs`
+  (D77) and formal-ai `scripts/check-specification-in-javascript.mjs`.
+- **ES-modules-first** — new and changed scripts are `.mjs` ESM (`import`), never
+  `.cjs` and never CommonJS `require()` inside an `.mjs`. dss lint already sets
+  `sourceType: 'module'`; the CI enforcement to keep is a guard that rejects
+  CommonJS `require()` inside `.mjs` and blocks introducing new `.cjs` files.
+  Legacy `.cjs` (test fixtures, `experiments/`, Electron examples) are
+  grandfathered and migrated later; they are **not** a model for new work.
+
+Root cause this prevents: writing a helper as `.cjs`/CommonJS or starting from the
+Rust twin instead of the `.mjs` JS source, which breaks the bun-first lane and the
+JS→Rust parity direction. Recorded here and in dss `docs/DECISIONS.md` so it does
+not recur.
+
 ### R-F — Shadow mode: per-prompt folders (start repo, issue #284)
 One collection folder (`START_SHADOW_LOG_DIR`); each task `$ <task>` generates
 its own auto-named subfolder (e.g. `list-me-files`). Inside: the command/prompt
 as Markdown (`prompt.md`) plus a log subfolder per target (`formal-ai/`,
-`qwen/`) with timestamped logs. Short names get `-_-` inserted in the middle.
-Data accumulates in a tidy structure usable for a Formal AI pull-request draft.
+`qwen/`) with timestamped logs. Folder names are plain kebab-case (`hi` -> `hi`,
+`long task` -> `long-task`); `-_-` is used **only** when the name would exceed
+the absolute filesystem filename limit (255 bytes), keeping the leading and
+trailing words and omitting the middle (`super long task ... must go to` ->
+`super-long-task-_-must-go-to`). Data accumulates in a tidy structure usable for
+a Formal AI pull-request draft.
 
 ### R-G — Teaching dataset (formal-ai repo)
 Analyse the whole conversation, extract all previous commands, reformulate them
@@ -206,3 +238,61 @@ collected. DONE: `$` linked at node bin, `$ --version` works.
 - Everything BLOCKED, reclaimable safe/moderate/aggressive = 0 B.
 - Use a subagent to report an issue to dss ONCE all previous dss requirements
   are delivered.
+
+### R-J — Capability growth: Formal AI vs Qwen gap analysis + bulk-fix list
+
+**Method.** `$` mirrors every task to **both** formal-ai and qwen (shadow mode);
+we compare their answers on the same task. Where formal-ai bails and qwen answers,
+that is a Formal AI capability gap. Data: per-task shadow logs
+(`prompt.md` + `formal-ai/` + `qwen/`) plus the comparison rows in
+`gap-report.jsonl`. This is the loop that grows Formal AI's meta-algorithm.
+
+**Data committed.** The captures live byte-exact under
+`docs/development-log/2026-12-12-orchestration/raw/shadow-data/` (whitelisted in
+`.gitignore` like the case-study logs), with the comparison harness
+`shadow-compare.mjs` (bun-first, D78) beside them. The folders were normalised
+before committing: the buggy `h-_-i` duplicate removed, five 60-char truncations
+renamed to full kebab names, dedup suffixes kept — all per the corrected slug
+rule in R-F. See the directory README for the layout and normalisation history.
+
+**Observed gaps (2026-12-13 run).**
+- formal-ai **bails on general reasoning/QA** ("a function doubles its input,
+  f(7)?", "capital of France") → empty `content` + the unknown narrative; qwen
+  answers fully (step-by-step). Defect class **#865**.
+- formal-ai **falls through on some terminal/file tasks** ("count lines in
+  /etc/hostname") even though the `wc -l` intent already exists in vocabulary.
+- formal-ai **does answer** tasks it has handlers for (list files, write a file).
+
+**Root cause (#865).** An unrecognized task routes to the *unknown handler*:
+seeded boilerplate "I could not determine `{focus}`…" plus the headline "I wasn't
+sure how to handle this one yet, so I explained what I can do." The task is never
+executed. `isInconclusive` (`js/agentic/crate/engine_answer.mjs:12`) treats
+`unknown` as inconclusive, so the agentic planner escalates instead of answering.
+
+**Bulk-fix list (JS-first; Rust parity follows once dss is delivered, per D77).**
+1. **Terminal/file tasks** — the `wc -l` intent exists
+   (`data/seed/shell-intents.lino:744-753`, cues "count lines"/"number of lines")
+   but argument matching in `detectSemanticShellCommand` / `claimRouteAdmits`
+   (`js/worker/formal_ai_worker_wikipedia_and_shell_commands.js:595`) fails when a
+   path is present. Fix: argument matching so the seeded intent fires. JS + Rust
+   mirror (`rust/src/solver.rs`).
+2. **General reasoning/QA** — add one deterministic, rule-based handler
+   immediately before the unknown fallback (`js/worker/formal_ai_worker_solve.js:846`),
+   reusing a conclusive intent (e.g. `calculation`/`agent_suggestion`) so
+   `isInconclusive` and `ROUTE_NARRATIVES` need no new keys. Rust mirror before
+   `answer_unknown_prompt` (`rust/src/solver.rs` ~582). Must be rule-based
+   (deterministic-symbolic), not generative.
+3. **Parity + pins** — both engines + shared seed data, with pins in
+   `rust/tests/unit` and `rust/tests/web` (the #865 test style:
+   `assert shellCommand(prompt) === …` plus negative pins). Any new intent needs
+   en/ru/hi/zh/es seeds, else `thinkingNarrative` degrades to generic prose.
+
+**Constraints.** The twin-parity gate compares Rust vs JS stdout/stderr/exit, so a
+behavior fix must land in **both** engines; JS-first means JS lands first and Rust
+parity follows (dss PR delivered). New code is `.mjs` ESM + bun, never `.cjs` /
+CommonJS / Rust-first (D78).
+
+**Infra note.** qwen baseline ≈19 s; the shadow fetch timeout is 30 s
+(`js/src/lib/shadow-mode.js:127`), so complex qwen tasks abort and the comparison
+is partial until that timeout is raised or qwen speeds up. formal-ai's own gap is
+independent of this (its bail is the defect).

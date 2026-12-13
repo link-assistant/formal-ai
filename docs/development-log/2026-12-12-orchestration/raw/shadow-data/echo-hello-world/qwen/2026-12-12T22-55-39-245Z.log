@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:55:39.245
+Task: echo-hello-world
+Target: qwen
+Request: echo hello world
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-75d178e64c9e43b4843ebb45", "object": "chat.completion", "created": 1797116140, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Running that in a shell prints:\n\n```\nhello world\n```\n\nA few notes on variations:\n\n| Command | Output |\n|---|---|\n| `echo hello world` | `hello world` |\n| `echo \"hello world\"` | `hello world` (quoted — safest) |\n| `echo hello   world` | `hello   world` (bash keeps internal spacing unless unquoted expansion happens) |\n| `echo -n \"hello\"` | `hello` with no trailing newline |\n\nIf you meant something else — e.g., writing it in a script, a Dockerfile, or CI config — let me know.", "reasoning_content": "The user says \"echo hello world\". This is a bit ambiguous — it could be a command they want me to explain, or they might be in a coding context. Most likely they just want the output of running `echo hello world` in a shell.\n\nI should just answer directly: it prints \"hello world\". Let me give the output and a brief note about variations (quotes, etc.).\n\nKeep it concise."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 25, "completion_tokens": 225, "total_tokens": 250, "prompt_tokens_details": {"cached_tokens": 21}, "completion_tokens_details": {"reasoning_tokens": 87}}, "timings": {"cache_n": 21, "prompt_n": 4, "prompt_ms": 63.0, "prompt_per_token_ms": 15.75, "prompt_per_second": 63.5, "predicted_n": 225, "predicted_ms": 1658.3, "predicted_per_token_ms": 7.37, "predicted_per_second": 135.7, "draft_n": 158, "draft_n_accepted": 123}}
+
+==================================================
+Finished: 2026-12-12 22:55:41.838

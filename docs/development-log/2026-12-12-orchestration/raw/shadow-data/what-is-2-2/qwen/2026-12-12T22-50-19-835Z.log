@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:50:19.835
+Task: what-is-2-2
+Target: qwen
+Request: What is 2 + 2?
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-120eea822d5745a2997de5ae", "object": "chat.completion", "created": 1797115820, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "2 + 2 = 4.", "reasoning_content": "The user asks a simple question: \"What is 2 + 2?\" I should just answer: 4. Keep it brief and natural."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 30, "completion_tokens": 40, "total_tokens": 70, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 31}}, "timings": {"cache_n": 0, "prompt_n": 30, "prompt_ms": 184.5, "prompt_per_token_ms": 6.15, "prompt_per_second": 162.6, "predicted_n": 40, "predicted_ms": 429.5, "predicted_per_token_ms": 10.738, "predicted_per_second": 93.1, "draft_n": 32, "draft_n_accepted": 23}}
+
+==================================================
+Finished: 2026-12-12 22:50:30.794

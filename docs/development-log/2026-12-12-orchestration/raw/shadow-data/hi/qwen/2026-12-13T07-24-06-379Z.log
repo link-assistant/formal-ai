@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-13 07:24:06.379
+Task: hi
+Target: qwen
+Request: hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-ade2be6b791a49f093fe91be", "object": "chat.completion", "created": 1797146647, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Hi! How's it going? Is there something I can help you with — a question, a piece of writing, code, or just a chat?", "reasoning_content": "The user just said \"hi\". I should respond in a friendly, natural way and invite them to share what they'd like to talk about or work on. Keep it brief."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 23, "completion_tokens": 69, "total_tokens": 92, "prompt_tokens_details": {"cached_tokens": 19}, "completion_tokens_details": {"reasoning_tokens": 37}}, "timings": {"cache_n": 19, "prompt_n": 4, "prompt_ms": 96.8, "prompt_per_token_ms": 24.2, "prompt_per_second": 41.3, "predicted_n": 69, "predicted_ms": 517.9, "predicted_per_token_ms": 7.506, "predicted_per_second": 133.2, "draft_n": 53, "draft_n_accepted": 39}}
+
+==================================================
+Finished: 2026-12-13 07:24:17.750

@@ -85,6 +85,12 @@ ci-logs/
 !docs/case-studies/**/logs/
 !docs/case-studies/**/ci-logs/
 
+# Shadow-mode mirror logs from the `$` orchestration runs, committed as
+# byte-exact teaching evidence under the development log (R-J): per-task
+# captures (`prompt.md` + `formal-ai/` + `qwen/` logs). The directories are
+# not excluded, so this file-level negation is sufficient.
+!docs/development-log/2026-12-12-orchestration/raw/shadow-data/**/*.log
+
 # Development-log CI evidence used to be committed under dev/log/ alongside
 # the analysis that cited it (see dev/log/issues/*/pulls/*/ci-logs/README.md).
 # Issue #1088 moves that evidence to link-assistant/formal-ai-evidence: the

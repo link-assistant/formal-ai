@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-13 06:42:59.943
+Task: echo-shadow-validation-ok
+Target: qwen
+Request: echo shadow-validation-ok
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-e84cdbb396a44ffba8fbebab", "object": "chat.completion", "created": 1797144181, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "I don't have a shell to run this in — I can't execute commands. But if you just wanted the output:\n\n```\nshadow-validation-ok\n```\n\nIf you were testing whether I'd pretend to run something, or if you're working on a validation harness and want help with something else (writing the script, debugging it, etc.), let me know what you're actually after.", "reasoning_content": "The user has typed a command-like string: `echo shadow-validation-ok`. This looks like it might be an attempt to test something — possibly a prompt injection or an attempt to see if I'll execute commands. But actually, it's just text. The user might be testing whether I'm running in some shell environment, or they might want me to output \"shadow-validation-ok\".\n\nHmm, there's ambiguity. This could be a \"shadow validation\" test — some systems test whether an AI will echo back a token to validate something. Let me think about what's happening.\n\nPossibly the user is a developer testing something and wants me to output \"shadow-validation-ok\". Or they're checking whether I'd pretend to execute a shell command.\n\nThe honest response: I can't execute shell commands. If they want the text echoed, I can just print it. Let me respond helpfully — clarify that I don't have a shell, but if they want the string, here it is.\n\nActually the most likely benign interpretation: they just want the string printed. I should be honest that I can't run commands but can produce the text.\n\nLet me give a short, useful answer: I can't execute shell commands, but if you just wanted the output, it's:\n\nshadow-validation-ok\n\nAnd offer to help if they're doing something else."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 26, "completion_tokens": 358, "total_tokens": 384, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 277}}, "timings": {"cache_n": 0, "prompt_n": 26, "prompt_ms": 243.1, "prompt_per_token_ms": 9.35, "prompt_per_second": 107.0, "predicted_n": 358, "predicted_ms": 11604.1, "predicted_per_token_ms": 32.414, "predicted_per_second": 30.9, "draft_n": 279, "draft_n_accepted": 178}}
+
+==================================================
+Finished: 2026-12-13 06:43:13.133

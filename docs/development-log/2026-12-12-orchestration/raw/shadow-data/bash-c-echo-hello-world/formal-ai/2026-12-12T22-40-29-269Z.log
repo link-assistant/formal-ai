@@ -1,0 +1,149 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:40:29.269
+Task: bash-c-echo-hello-world
+Target: formal-ai
+Request: bash -c echo hello world
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+==================================================
+
+Status: 200
+
+{
+  "id": "chatcmpl_da61fc8bed8fe2ce",
+  "object": "chat.completion",
+  "created": 1797115230,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Here is a minimal C hello world program:\n\n```c\n#include <stdio.h>\n\nint main(void) {\n    puts(\"Hello, world!\");\n    return 0;\n}\n```\n\nExecution status: not probed in this environment.\nCheck command: `gcc main.c -o main`\nRun command: `./main`\nOutput, not observed in this environment:\n```text\nHello, world!\n```\n\nHow it works:\nThe program prints the text `Hello, world!` to standard output and then exits.\n\nHow to test it yourself:\n1. Install a C compiler such as GCC from https://gcc.gnu.org/ or your package manager.\n2. Save the code above to a file named `main.c`.\n3. Check that it compiles: `gcc main.c -o main`.\n4. Run it: `./main`.\n5. Compare the output with the expected output shown above.",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        },
+        "thinking_steps": [
+          {
+            "id": "thinking_step_bcc55e02bf19d1de",
+            "order": 0,
+            "step": "impulse",
+            "detail": "bash -c echo hello world",
+            "summary": "Read the request: \"bash -c echo hello world\".",
+            "level": "high",
+            "source_event": "impulse"
+          },
+          {
+            "id": "thinking_step_98d6c31b7eee9797",
+            "order": 1,
+            "step": "detect_language",
+            "detail": "en",
+            "summary": "Detect the request language: English.",
+            "level": "high",
+            "source_event": "language"
+          },
+          {
+            "id": "thinking_step_09103579aad54161",
+            "order": 2,
+            "step": "formalize",
+            "detail": "write_program",
+            "summary": "Formalize the request as a write program task.",
+            "level": "high",
+            "source_event": "intent_formalization:route"
+          },
+          {
+            "id": "thinking_step_34e76d5310dbebbd",
+            "order": 3,
+            "step": "dispatch_handler",
+            "detail": "write_program",
+            "summary": "Route to the write program handler.",
+            "level": "high",
+            "source_event": "intent"
+          },
+          {
+            "id": "thinking_step_912723a23e0a6c26",
+            "order": 4,
+            "step": "program_plan",
+            "detail": "write_program(language=c, task=hello_world)",
+            "summary": "Plan the program: write program(language=c, task=hello world).",
+            "level": "high",
+            "source_event": "program_parameters"
+          },
+          {
+            "id": "thinking_step_1f10f570ec3d1752",
+            "order": 5,
+            "step": "dispatch_handler",
+            "detail": "hello_world_c",
+            "summary": "Route to the hello world c handler.",
+            "level": "high",
+            "source_event": "legacy_intent"
+          },
+          {
+            "id": "thinking_step_f6fb5ea452287094",
+            "order": 6,
+            "step": "rule_verification",
+            "detail": "",
+            "summary": "Verify the result against the rules.",
+            "level": "detailed",
+            "source_event": "validation",
+            "source_origin": "validation:answer"
+          },
+          {
+            "id": "thinking_step_d288207bd00e157d",
+            "order": 7,
+            "step": "deformalize",
+            "detail": "Here is a minimal C hello world program: ```c #include <stdio.h> int main(void) { puts(\"Hello, world!\"); return 0; } ``` Execution status: not probed in this environment. Check command: `gcc main.c -o main` Run command: `./main` Output, not observed in this environment: ```text Hello, world! ``` How it works: The program prints the text `Hello, world!` to standard output and then exits. How to test it yourself: 1. Install a C compiler such as GCC from https://gcc.gnu.org/ or your package manager. 2. Save the code above to a file named `main.c`. 3. Check that it compiles: `gcc main.c -o main`. 4. Run it: `./main`. 5. Compare the output with the expected output shown above.",
+            "summary": "Compose the answer: \"Here is a minimal C hello world program: ```c #include <stdio.h> int main(void) { puts(\"Hello, world!\"); return 0; } ``` Execution status: not probed in this environment. Check command: `gcc main.c -o main` Run command: `./main` Output, not observed in this environment: ```text Hello, world! ``` How it works: The program prints the text `Hello, world!` to standard output and then exits. How to test it yourself: 1. Install a C compiler such as GCC from https://gcc.gnu.org/ or your package manager. 2. Save the code above to a file named `main.c`. 3. Check that it compiles: `gcc main.c -o main`.…\".",
+            "level": "high",
+            "source_event": "response"
+          }
+        ],
+        "reasoning_content": "You asked for code, so I planned it and wrote the program.\nRead the request: \"bash -c echo hello world\".\nDetect the request language: English.\nFormalize the request as a write program task.\nRoute to the write program handler.\nPlan the program: write program(language=c, task=hello world).\nRoute to the hello world c handler.\nVerify the result against the rules.\nCompose the answer: \"Here is a minimal C hello world program: ```c #include <stdio.h> int main(void) { puts(\"Hello, world!\"); return 0; } ``` Execution status: not probed in this environment. Check command: `gcc main.c -o main` Run command: `./main` Output, not observed in this environment: ```text Hello, world! ``` How it works: The program prints the text `Hello, world!` to standard output and then exits. How to test it yourself: 1. Install a C compiler such as GCC from https://gcc.gnu.org/ or your package manager. 2. Save the code above to a file named `main.c`. 3. Check that it compiles: `gcc main.c -o main`.…\".",
+        "reasoning": "You asked for code, so I planned it and wrote the program.\nRead the request: \"bash -c echo hello world\".\nDetect the request language: English.\nFormalize the request as a write program task.\nRoute to the write program handler.\nPlan the program: write program(language=c, task=hello world).\nRoute to the hello world c handler.\nVerify the result against the rules.\nCompose the answer: \"Here is a minimal C hello world program: ```c #include <stdio.h> int main(void) { puts(\"Hello, world!\"); return 0; } ``` Execution status: not probed in this environment. Check command: `gcc main.c -o main` Run command: `./main` Output, not observed in this environment: ```text Hello, world! ``` How it works: The program prints the text `Hello, world!` to standard output and then exits. How to test it yourself: 1. Install a C compiler such as GCC from https://gcc.gnu.org/ or your package manager. 2. Save the code above to a file named `main.c`. 3. Check that it compiles: `gcc main.c -o main`.…\"."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 24,
+    "completion_tokens": 693,
+    "total_tokens": 717
+  },
+  "output_projection": {
+    "content": "Here is a minimal C hello world program:\n\n```c\n#include <stdio.h>\n\nint main(void) {\n    puts(\"Hello, world!\");\n    return 0;\n}\n```\n\nExecution status: not probed in this environment.\nCheck command: `gcc main.c -o main`\nRun command: `./main`\nOutput, not observed in this environment:\n```text\nHello, world!\n```\n\nHow it works:\nThe program prints the text `Hello, world!` to standard output and then exits.\n\nHow to test it yourself:\n1. Install a C compiler such as GCC from https://gcc.gnu.org/ or your package manager.\n2. Save the code above to a file named `main.c`.\n3. Check that it compiles: `gcc main.c -o main`.\n4. Run it: `./main`.\n5. Compare the output with the expected output shown above.",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "Here is a minimal C hello world program:\n\n```c\n#include <stdio.h>\n\nint main(void) {\n    puts(\"Hello, world!\");\n    return 0;\n}\n```\n\nExecution status: not probed in this environment.\nCheck command: `gcc main.c -o main`\nRun command: `./main`\nOutput, not observed in this environment:\n```text\nHello, world!\n```\n\nHow it works:\nThe program prints the text `Hello, world!` to standard output and then exits.\n\nHow to test it yourself:\n1. Install a C compiler such as GCC from https://gcc.gnu.org/ or your package manager.\n2. Save the code above to a file named `main.c`.\n3. Check that it compiles: `gcc main.c -o main`.\n4. Run it: `./main`.\n5. Compare the output with the expected output shown above."
+        }
+      ],
+      "source": "Here is a minimal C hello world program:\n\n```c\n#include <stdio.h>\n\nint main(void) {\n    puts(\"Hello, world!\");\n    return 0;\n}\n```\n\nExecution status: not probed in this environment.\nCheck command: `gcc main.c -o main`\nRun command: `./main`\nOutput, not observed in this environment:\n```text\nHello, world!\n```\n\nHow it works:\nThe program prints the text `Hello, world!` to standard output and then exits.\n\nHow to test it yourself:\n1. Install a C compiler such as GCC from https://gcc.gnu.org/ or your package manager.\n2. Save the code above to a file named `main.c`.\n3. Check that it compiles: `gcc main.c -o main`.\n4. Run it: `./main`.\n5. Compare the output with the expected output shown above."
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Here is a minimal C hello world program:\\n\\n```c\\n#include <stdio.h>\\n\\nint main(void) {\\n    puts(\\\"Hello, world!\\\");\\n    return 0;\\n}\\n```\\n\\nExecution status: not probed in this environment.\\nCheck command: `gcc main.c -o main`\\nRun command: `./main`\\nOutput, not observed in this environment:\\n```text\\nHello, world!\\n```\\n\\nHow it works:\\nThe program prints the text `Hello, world!` to standard output and then exits.\\n\\nHow to test it yourself:\\n1. Install a C compiler such as GCC from https://gcc.gnu.org/ or your package manager.\\n2. Save the code above to a file named `main.c`.\\n3. Check that it compiles: `gcc main.c -o main`.\\n4. Run it: `./main`.\\n5. Compare the output with the expected output shown above.\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": [
+        "explicit-references"
+      ]
+    },
+    "text": "Here is a minimal C hello world program:\n\n```c\n#include <stdio.h>\n\nint main(void) {\n    puts(\"Hello, world!\");\n    return 0;\n}\n```\n\nExecution status: not probed in this environment.\nCheck command: `gcc main.c -o main`\nRun command: `./main`\nOutput, not observed in this environment:\n```text\nHello, world!\n```\n\nHow it works:\nThe program prints the text `Hello, world!` to standard output and then exits.\n\nHow to test it yourself:\n1. Install a C compiler such as GCC from https://gcc.gnu.org/ or your package manager.\n2. Save the code above to a file named `main.c`.\n3. Check that it compiles: `gcc main.c -o main`.\n4. Run it: `./main`.\n5. Compare the output with the expected output shown above."
+  }
+}
+
+==================================================
+Finished: 2026-12-12 22:40:30.915

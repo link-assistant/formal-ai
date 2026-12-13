@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:35:30.457
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-4466c90e610a46099d02522e", "object": "chat.completion", "created": 1797114931, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "I don't have a shell to run commands in — I can't execute `echo hi`. But I'm happy to help with what it's for:\n\n- **If you're testing:** `hi` 👋\n- **If you want to run it yourself:** open a terminal and type it — in bash/zsh it prints `hi`; in Windows CMD it prints `hi` too (PowerShell's `echo` is an alias for `Write-Output`).\n- **If you're debugging a script:** paste the code and I'll tell you what's wrong.\n\nWhat are you actually trying to do?", "reasoning_content": "The user typed \"echo hi\" — this looks like a shell command. They may be testing, or they may want me to run it, but I have no tool access here. I should respond naturally.\n\nThe most likely interpretation: they're typing a command they expect to be executed, or it's a test. I should clarify briefly and helpfully. Probably just respond in a friendly way: I can't run shell commands, but here's what that would do, or ask what they need.\n\nKeep it short."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 236, "total_tokens": 260, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 108}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 111.9, "prompt_per_token_ms": 27.975, "prompt_per_second": 35.7, "predicted_n": 236, "predicted_ms": 1899.3, "predicted_per_token_ms": 8.048, "predicted_per_second": 124.3, "draft_n": 177, "draft_n_accepted": 118}}
+
+==================================================
+Finished: 2026-12-12 22:35:42.630

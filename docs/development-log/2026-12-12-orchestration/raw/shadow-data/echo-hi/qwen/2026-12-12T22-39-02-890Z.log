@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:39:02.890
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-0e88ad8e84184b6cbe2ab6f5", "object": "chat.completion", "created": 1797115143, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "```\nhi\n```\n\nIf you meant something else — like running that in a shell, or a specific command you want help with — let me know.", "reasoning_content": "The user typed \"echo hi\". This is ambiguous — it could be a shell command they meant to run in a terminal, or they might be testing something. There's no tool available here, and no system prompt context. It's a short, ambiguous message.\n\nBest approach: just respond helpfully and briefly. I could play along with what \"echo hi\" would output — \"hi\" — and ask if they wanted something else, or explain what echo does.\n\nKeep it short."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 134, "total_tokens": 158, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 101}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 111.1, "prompt_per_token_ms": 27.775, "prompt_per_second": 36.0, "predicted_n": 134, "predicted_ms": 1043.7, "predicted_per_token_ms": 7.789, "predicted_per_second": 128.4, "draft_n": 99, "draft_n_accepted": 70}}
+
+==================================================
+Finished: 2026-12-12 22:39:19.188

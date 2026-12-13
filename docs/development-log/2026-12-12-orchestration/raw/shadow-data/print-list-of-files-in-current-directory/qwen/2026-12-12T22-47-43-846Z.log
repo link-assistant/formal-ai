@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:47:43.846
+Task: print-list-of-files-in-current-directory
+Target: qwen
+Request: print list of files in current directory
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-3c25562d5eef4cc2ba8e6e3d", "object": "chat.completion", "created": 1797115666, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Here are a few ways, depending on your environment:\n\n**Shell (Linux/macOS)**\n```bash\nls\nls -la          # include hidden files, detailed info\nls *.txt        # only .txt files\n```\n\n**Shell (Windows CMD / PowerShell)**\n```cmd\ndir\n```\n```powershell\nGet-ChildItem   # or ls\n```\n\n**Python**\n```python\nimport os\n\n# names only\nprint(os.listdir(\".\"))\n\n# sorted, one per line\nfor name in sorted(os.listdir(\".\")):\n    print(name)\n```\n\nOr with `pathlib` (more control over what you see):\n```python\nfrom pathlib import Path\n\nfor p in sorted(Path(\".\").iterdir()):\n    print(p.name + (\"/\" if p.is_dir() else \"\"))\n```\n\n**Node.js**\n```js\nconst fs = require(\"fs\");\nconsole.log(fs.readdirSync(\".\"));\n```\n\n**Bash script**\n```bash\n#!/bin/bash\nfor f in *; do\n  echo \"$f\"\ndone\n```\n\nNote: I can't run these for you here — I have no shell access. Let me know your language/OS if you want something more specific (e.g., recursive listing, filtering by extension, or excluding hidden files).", "reasoning_content": "The user wants to print a list of files in the current directory. They didn't specify a language. I should probably give a concise answer — maybe both shell and a couple of common languages. But the request is terse, suggesting they want a quick command or code snippet. Let me give the shell command plus Python/Node/bash snippets briefly.\n\nI'll keep it concise with a few options.\n\nNote: I can't actually run commands here — I should clarify I can't execute, but provide the code. Actually, do I have tools? No tools available in this conversation. So just provide commands.\n\nLet me be concise but useful."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 29, "completion_tokens": 410, "total_tokens": 439, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 132}}, "timings": {"cache_n": 0, "prompt_n": 29, "prompt_ms": 175.8, "prompt_per_token_ms": 6.062, "prompt_per_second": 165.0, "predicted_n": 410, "predicted_ms": 3150.7, "predicted_per_token_ms": 7.685, "predicted_per_second": 130.1, "draft_n": 314, "draft_n_accepted": 218}}
+
+==================================================
+Finished: 2026-12-12 22:48:03.499

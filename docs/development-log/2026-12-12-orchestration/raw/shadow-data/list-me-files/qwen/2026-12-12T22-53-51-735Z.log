@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:53:51.735
+Task: list-me-files
+Target: qwen
+Request: list me files
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-2ec769f218914dbba47bb8ca", "object": "chat.completion", "created": 1797116032, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "I don't have access to your file system or any directory, so I can't list files on my own. I can only see content you paste or upload into this conversation.\n\nIf you'd like help, you could:\n\n- **Upload files** here, and I'll work with what you share.\n- **Paste the output** of a command you run locally, e.g.:\n  - `ls` (macOS/Linux) or `dir` (Windows)\n  - `ls -la` for details, `tree` for a nested view\n  - `find . -type f -name \"*.js\"` to filter by type\n- **Tell me what you're looking for** — if you're trying to find specific files in a project, describe it and I can suggest a command or help you interpret the results.\n\nWhat did you have in mind?", "reasoning_content": "The user said \"list me files\" — they want me to list files. But I don't have any file system access or tools available in this conversation. I have no tools, no working directory context, no uploaded files mentioned. I should ask for clarification or explain that I don't have access to their file system.\n\nI should be honest: I can't see files unless they share them. Let me respond helpfully and concisely.\n\nI should not pretend to run a command or fabricate output. Ask what they mean — files in a project directory, files they uploaded, etc."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 25, "completion_tokens": 305, "total_tokens": 330, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 123}}, "timings": {"cache_n": 0, "prompt_n": 25, "prompt_ms": 183.6, "prompt_per_token_ms": 7.344, "prompt_per_second": 136.2, "predicted_n": 305, "predicted_ms": 5443.8, "predicted_per_token_ms": 17.849, "predicted_per_second": 56.0, "draft_n": 233, "draft_n_accepted": 159}}
+
+==================================================
+Finished: 2026-12-12 22:53:58.319

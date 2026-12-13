@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:55:41.894
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-62a248bd863a416d8caf5ada", "object": "chat.completion", "created": 1797116142, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "`hi`\n\nThat's what `echo hi` would print. (I don't have a shell to run commands in, but happy to explain or help with anything else.)", "reasoning_content": "The user typed \"echo hi\" — this looks like a command they might expect me to run, or they might be testing. There's no shell/tool available here in this conversation (no tools defined). I should respond conversationally. Probably they want the output \"hi\". I can just respond simply. Maybe they're checking if I execute commands. I should explain I can't run shell commands but the output of `echo hi` would be `hi`.\n\nKeep it short and friendly."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 137, "total_tokens": 161, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 100}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 64.0, "prompt_per_token_ms": 16.0, "prompt_per_second": 62.5, "predicted_n": 137, "predicted_ms": 1003.6, "predicted_per_token_ms": 7.326, "predicted_per_second": 136.5, "draft_n": 103, "draft_n_accepted": 75}}
+
+==================================================
+Finished: 2026-12-12 22:55:43.887

@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:33:23.014
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-1dca55527aa946a4835d8ae8", "object": "chat.completion", "created": 1797114804, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "`echo hi` prints:\n\n```\nhi\n```\n\nIf you were trying to run that in a shell, you'll want to type it into your terminal — I can't execute commands here. But if there's something you'd like help with (a script, a command that isn't working, etc.), let me know.", "reasoning_content": "The user typed \"echo hi\". This is a shell command. They might want me to explain what it does, or they might be testing something, or they might have mistakenly typed a command into the chat. The most natural response: just respond naturally. Perhaps they want to know what the command outputs, or they want me to run it. I can't run commands, so I should just explain or play along.\n\nI think a brief, friendly response: the command outputs `hi` (plus a newline). Ask if they want something else? Keep it short."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 185, "total_tokens": 209, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 116}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 96.0, "prompt_per_token_ms": 24.0, "prompt_per_second": 41.7, "predicted_n": 185, "predicted_ms": 6579.6, "predicted_per_token_ms": 35.565, "predicted_per_second": 28.1, "draft_n": 151, "draft_n_accepted": 95}}
+
+==================================================
+Finished: 2026-12-12 22:33:39.563
