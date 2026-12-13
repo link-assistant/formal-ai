@@ -1,0 +1,14 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-13 11:22:11.495
+Task: what-is-17-plus-25
+Target: qwen
+Request: What is 17 plus 25?
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-b29738ddd97645d99c517955", "object": "chat.completion", "created": 1797160933, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "17 + 25 = **42**", "reasoning_content": "The user asks a simple arithmetic question: 17 + 25 = 42.\n\nI should just answer directly."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 32, "completion_tokens": 40, "total_tokens": 72, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 28}}, "timings": {"cache_n": 0, "prompt_n": 32, "prompt_ms": 208.0, "prompt_per_token_ms": 6.5, "prompt_per_second": 153.8, "predicted_n": 40, "predicted_ms": 570.7, "predicted_per_token_ms": 14.268, "predicted_per_second": 70.1, "draft_n": 30, "draft_n_accepted": 25}}
+
+==================================================
+Finished: 2026-12-13 11:22:42.533
