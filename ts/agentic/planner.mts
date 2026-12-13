@@ -68,6 +68,7 @@ import * as moduleFunction from './module_function.mjs';
 import * as mutatingAction from './mutating_action.mjs';
 import * as noteComposition from './note_composition.mjs';
 import { agenticMessage } from './messages.mjs';
+import { guardDestructiveCommand } from './destructive_command_guard.mjs';
 import { FinalDisposition, finalAnswer, isToolCalls, jsonText, planOne, projectPlan, resolvedFinalAnswer } from './plan.mjs';
 import { continuedAgentTask, isContinuationCue, traceRoute } from './planner/continuation.mjs';
 import * as positionalEdit from './positional_edit.mjs';
@@ -643,6 +644,17 @@ export function planShellStep(messages, toolNames, command) {
       if (recovery !== null) return recovery;
     }
     return resolvedFinalAnswer(toolResult.render(command, raw, latestUserRequest(messages) ?? ''), toolResult.stepOutcome(raw) === toolResult.StepOutcome.Failed ? FinalDisposition.Failure : FinalDisposition.Finding, 'shell_result_observed');
+  }
+  // The destructive-command guardrail (js/agentic/destructive_command_guard.mjs):
+  // a composed `rm`, `rm -rf`, force push, or tree-wiping command never
+  // becomes a run_shell_command call unless an explicit grant is active.
+  const guard = guardDestructiveCommand(command);
+  if (!guard.allowed) {
+    return resolvedFinalAnswer(jsonText({
+      schema: 'destructive-command-guard/v1',
+      command,
+      reason: guard.reason
+    }), FinalDisposition.Gap, 'destructive_command_blocked');
   }
   const tool = toolFor(toolNames, Capability.Run);
   if (tool !== null) return planOne(tool, jsonText({
