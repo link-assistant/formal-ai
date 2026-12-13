@@ -1,4 +1,4 @@
-// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=5628b7c8caaec9d7b8af4eedeb999acd0cfee34f4dbff1f0f569c141c931c3c6 bytes=1203
+// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=8fa99927fb79508d40f78aeb314d61434cd84bc0a49a4d7f4346db49c0675c4e bytes=1224
 // formal-ai:projection translated blocks verbatim; carried items keep their marker and refused construct (scripts/translate-js-rust.mjs)
 
 // meta-language:prelude begin
