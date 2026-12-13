@@ -282,21 +282,37 @@ function shellComposeSedSubstitution(prompt) {
 }
 
 /**
- * A counting request ("count .lino files") pipes the composition into
- * `wc -l`, explained from wc's manual record (Rust `counted`).
+ * A counting request ("count .lino files") pipes the find composition into
+ * `wc -l`. A count over a named path with no findable pattern ("count the
+ * lines in /etc/hostname") composes the standalone `wc -l < path` instead,
+ * explained from wc's manual record (Rust `counted`). The "." search-root
+ * fallback is rejected: only a path the request itself names is counted
+ * directly.
  * @param {Array<string>} tokens request tokens
- * @param {object|null} composed the composition
- * @returns {object|null} the composition, piped when counted
+ * @param {string} prompt raw prompt
+ * @returns {object|null} the composition, or null when nothing covers it
  */
-function shellComposeCounted(tokens, composed) {
-  if (composed === null) return null;
+function shellComposeCounted(tokens, prompt) {
   const countAt = shellComposeFind(tokens, shellComposeRoleWords("count"));
   const manual = shellComposeManual("wc");
-  if (countAt === -1 || manual === null) return composed;
-  composed.command += " | wc -l";
-  composed.rows.push([codeTaskEcho(tokens, countAt, countAt), "| wc -l"]);
-  composed.pipe = { tool: "wc", manual: manual, explained: shellComposeExplainedFlags(manual, ["-l"]) };
-  return composed;
+  const found = shellComposeFindFiles(tokens, prompt);
+  // A find composition stands on its own; a count request pipes it into wc -l.
+  if (found !== null) {
+    if (countAt !== -1 && manual !== null) {
+      found.command += " | wc -l";
+      found.rows.push([codeTaskEcho(tokens, countAt, countAt), "| wc -l"]);
+      found.pipe = { tool: "wc", manual: manual, explained: shellComposeExplainedFlags(manual, ["-l"]) };
+    }
+    return found;
+  }
+  // No find pattern: a count over a named path counts its lines directly.
+  if (countAt === -1 || manual === null) return null;
+  const path = shellComposeRootPath(prompt);
+  if (path === ".") return null;
+  return shellComposeComposed("wc -l < " + path, manual, [
+    [codeTaskEcho(tokens, countAt, countAt), "wc -l"],
+    [path, "< " + path],
+  ], shellComposeExplainedFlags(manual, ["-l"]));
 }
 
 /**
@@ -479,7 +495,7 @@ function handleShellCommandCompose(prompt, normalized) {
   codeTaskLogAppend(log, "shell_command_compose:request", "action + file context");
   let composed = substitution === null ? shellComposeLineSlice(tokens, prompt) : substitution;
   if (composed === null) composed = shellComposeGrepSearch(tokens, prompt);
-  if (composed === null) composed = shellComposeCounted(tokens, shellComposeFindFiles(tokens, prompt));
+  if (composed === null) composed = shellComposeCounted(tokens, prompt);
   if (composed === null) composed = shellComposeLsListing(tokens, prompt);
   if (composed === null) {
     codeTaskLogAppend(log, "shell_command_compose:refusal", "no manual-page entry covers the request");
