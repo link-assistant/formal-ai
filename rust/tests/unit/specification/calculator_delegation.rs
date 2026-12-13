@@ -153,6 +153,17 @@ fn calculator_fuzzy_prefix_is_not_limited_to_one_spelling() {
 }
 
 #[test]
+fn an_unparseable_task_is_inconclusive_not_a_finding() {
+    // An unevaluable task text must never bless a succeeded verdict: the
+    // harness reads `is_inconclusive` (through `AnswerMetadata::from_symbolic`)
+    // to decide whether an answer certifies work. `calculation_error` is the
+    // intent an unparseable task text resolves to, so it is inconclusive.
+    let answer = answer("Calcualte 2+");
+    assert_eq!(answer.intent, "calculation_error");
+    assert!(answer.is_inconclusive());
+}
+
+#[test]
 fn calculator_error_keeps_fuzzy_interpretation() {
     assert_calculation_error(
         "Calcualte 2+",

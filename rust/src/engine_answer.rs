@@ -105,6 +105,7 @@ impl SymbolicAnswer {
                 | "concept_lookup_unresolved"
                 | "meta_reasoning_open"
                 | "meta_reasoned_program_unverified"
+                | "calculation_error"
         ) || self.asks_for_clarification()
             || (self.intent == "verifiable_task"
                 && !self

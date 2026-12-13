@@ -13,6 +13,11 @@ from raw logs here; this script instead verifies the report stays consistent:
   fabricated-verdict       formal-ai returned a success over fabricated
                            commands (searching for a file named "2.6", running
                            `git log` outside any git repository);
+  unparseable-verdict      formal-ai could not parse the task text, answered
+                           "I could not evaluate `...`: unparseable." with zero
+                           tool calls, and the session still recorded a
+                           succeeded verdict (see
+                           session-failures-2026-12-13-unparseable-task.md);
   background-violation     the corrector backgrounded work with nohup, output
                            redirection to a file and `sleep` polling after a
                            tool timeout, violating the foreground-only rule
@@ -36,8 +41,21 @@ FABRICATED_VERDICT_DIRS = {
     'anything-do-not-restart-any-server',
 }
 
+UNPARSEABLE_RE = re.compile(r'I could not evaluate `.+?`: unparseable', re.S)
+
 BACKGROUND_CALL_RE = re.compile(r'nohup .*> */\S+ 2>&1 &')
 SLEEP_POLL_RE = re.compile(r'sleep \d+; ps -p ')
+
+
+def has_unparseable_answer(task_dir):
+    fdir = os.path.join(BASE, task_dir, 'formal-ai')
+    if not os.path.isdir(fdir):
+        return False
+    logs = sorted(f for f in os.listdir(fdir) if f.endswith('.log'))
+    if not logs:
+        return False
+    raw = open(os.path.join(fdir, logs[-1]), encoding='utf-8').read()
+    return bool(UNPARSEABLE_RE.search(raw))
 
 
 def has_background_violation(task_dir):
@@ -67,6 +85,14 @@ def main():
             sys.exit(f'expected fabricated-verdict for {d[:60]}')
         if not has_background_violation(d):
             sys.exit(f'expected a background violation in {d[:60]}/qwen')
+    for row in rows:
+        if row['verdict'] != 'unparseable-verdict':
+            continue
+        if not has_unparseable_answer(row['dir']):
+            sys.exit(f'expected an unparseable answer in {row["dir"][:60]}/formal-ai')
+    unparseable = [r for r in rows if r['verdict'] == 'unparseable-verdict']
+    if len(unparseable) != 2:
+        sys.exit(f'expected exactly 2 unparseable-verdict rows, found {len(unparseable)}')
     tally = {}
     for row in rows:
         tally[row['verdict']] = tally.get(row['verdict'], 0) + 1

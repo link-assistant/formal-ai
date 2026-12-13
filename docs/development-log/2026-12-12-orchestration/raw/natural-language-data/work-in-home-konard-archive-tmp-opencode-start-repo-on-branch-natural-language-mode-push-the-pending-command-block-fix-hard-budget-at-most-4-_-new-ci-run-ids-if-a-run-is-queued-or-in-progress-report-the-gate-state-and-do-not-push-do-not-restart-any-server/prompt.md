@@ -1,0 +1,5 @@
+# Work in /home/konard/Archive/tmp/opencode/start-repo on branch natural-language-mode. Push the pending command-block fix. HARD BUDGET: at most 4 exploratory tool calls. Check the CI runs for the natural-language-mode branch: if no run is queued or in progress, push origin natural-language-mode once, which carries commit 7dcf790, the command-line-attaches-to-spine fix. Report the push result and the new CI run ids. If a run is queued or in progress, report the gate state and do not push. Do not restart any server.
+
+```text
+Work in /home/konard/Archive/tmp/opencode/start-repo on branch natural-language-mode. Push the pending command-block fix. HARD BUDGET: at most 4 exploratory tool calls. Check the CI runs for the natural-language-mode branch: if no run is queued or in progress, push origin natural-language-mode once, which carries commit 7dcf790, the command-line-attaches-to-spine fix. Report the push result and the new CI run ids. If a run is queued or in progress, report the gate state and do not push. Do not restart any server.
+```
