@@ -40,7 +40,7 @@ const formalAiWorkerScriptPrerequisites = Object.freeze([
   },
   {
     "script": "js/worker/formal_ai_worker_solve.js",
-    "sourceSha256": "4782c829e59f7892a896756023913c63e6b42be1ee91ba34a16e3bdd33c04407",
+    "sourceSha256": "3f4a6d100d16c2032c60a0fa8da0c8b71a514c218b015ae4b13478e79bf88ecb",
     "requires": [
       {
         "script": "js/worker/formal_ai_worker_web_providers_and_wasm_calls.js",
