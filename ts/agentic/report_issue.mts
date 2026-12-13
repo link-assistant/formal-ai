@@ -17,7 +17,7 @@ import { localizedResponse, responseValuesFor } from './crate/seed.mjs';
 import { agentInfoValue } from './crate/seed_agent_info.mjs';
 import { mentionsRole, wordsForRole } from './crate/seed_meanings.mjs';
 import { agenticMessage } from './messages.mjs';
-import { finalAnswer, jsonText, planOne } from './plan.mjs';
+import { FinalDisposition, finalAnswer, jsonText, planOne, resolvedFinalAnswer } from './plan.mjs';
 import { Progress } from './progress.mjs';
 import { quoteShellWord as shellQuote } from './portable/string_contracts.mjs';
 import { observedPayload, StepOutcome, stepOutcome } from './tool_result.mjs';
@@ -202,11 +202,18 @@ function askOrRender(toolNames, language, id, questionIntent, optionsIntent, mul
       }],
     }));
   }
-  const options = localizedOptions(optionsIntent, language);
-  // Keep every choice and its description within clients' concise output limits.
-  const text = localized(questionIntent, language) + '\n' + options.map(([label, description], index) =>
-    `${index + 1}. ${label} — ${description}`).join('  ');
-  return finalAnswer(text);
+  // A structured gap answer replaces the plain-text menu: clients without a
+  // question tool report the missing capability as machine-readable metadata
+  // instead of a menu they cannot act on (issue #1654).
+  return resolvedFinalAnswer(jsonText({
+    schema: 'report-question-gap/v1',
+    question_id: id,
+    question_intent: questionIntent,
+    options_intent: optionsIntent,
+    options: localizedOptions(optionsIntent, language).map(([label, description]) => ({ label, description })),
+    multiple,
+    reason: 'ask_user_tool_unavailable',
+  }), FinalDisposition.Gap, 'report_question_gap');
 }
 
 /** Mirrors `fn localized`. */

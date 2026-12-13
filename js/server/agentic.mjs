@@ -24,6 +24,9 @@ import { turnActionNarration } from '../agentic/narration.mjs';
 import { ensureNodeHost } from './node-host-install.mjs';
 import { agenticMessage } from '../agentic/messages.mjs';
 import { planSymbolicCommandReroute } from '../agentic/command_reroute.mjs';
+import { planShellStep } from '../agentic/planner.mjs';
+import { toolFor } from '../agentic/capability_router.mjs';
+import { FinalDisposition, jsonText, resolvedFinalAnswer } from '../agentic/plan.mjs';
 import { planUnverifiedProcedureResearch, researchingProcedure } from '../agentic/web_research.mjs';
 import { planTextReportFlow } from '../agentic/report_issue.mjs';
 import { suppliedFileAnswer } from '../agentic/file_read/supplied.mjs';
@@ -216,6 +219,8 @@ export async function commandReroutePlan(ctx, request, symbolic) {
   const toolNames = requestedToolNames(request);
   const rerouted = await planSymbolicCommandReroute(request.messages, toolNames, symbolic);
   if (rerouted) return rerouted;
+  const composed = shellComposerStep(request.messages, toolNames, symbolic);
+  if (composed !== null) return composed;
   // Issue #1654: a procedure the solver could not verify is researched with the
   // client's own web tools. A hosted tool (Codex `web_search`) is not executed
   // by the client, so it cannot carry this research.
@@ -230,6 +235,28 @@ export async function commandReroutePlan(ctx, request, symbolic) {
   }
   return research;
 }
+
+/**
+ * Route a symbolic answer composed by the shell composer through the client's
+ * real run tool: a `shell_command_compose` answer embeds the composed command,
+ * so the response becomes a genuine run_shell_command tool call. A refusal, or
+ * a request with no grounded Run tool, reports a structured gap instead of text.
+ */
+function shellComposerStep(messages, toolNames, symbolic) {
+  const intent = typeof symbolic?.intent === 'string' ? symbolic.intent : '';
+  if (intent !== 'shell_command_compose' && intent !== 'shell_compose_refusal') return null;
+  const command = typeof symbolic.answer === 'string' ? symbolic.answer.trim() : '';
+  if (intent === 'shell_compose_refusal' || command === '' || toolFor(toolNames, Capability.Run) === null) {
+    return resolvedFinalAnswer(jsonText({
+      schema: 'shell-compose-gap/v1',
+      intent,
+      command,
+      reason: intent === 'shell_compose_refusal' ? 'shell_compose_refused' : 'run_tool_unavailable'
+    }), FinalDisposition.Gap, 'shell_compose_gap');
+  }
+  return planShellStep(messages, toolNames, command);
+}
+
 function logPlanTerminal(ctx, plan) {
   const terminal = observedPlanTerminal(plan) ?? {
     reason: 'planned_not_executed',
