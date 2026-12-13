@@ -676,3 +676,36 @@ reading and writing for task work is delegated through `$` in natural language
 (Formal AI primary, Qwen fallback and double-check); the assistant does not edit
 project files directly for task work. Everything recorded here is pushed to the
 formal-ai repository.
+
+### Addendum (2026-12-13): natural language mode — rename + multi-agent semantics
+
+**The name is now "natural language mode".** The feature previously called "shadow
+mode" is never named "shadow mode" anywhere from now on. In `$` (start command) it is
+**natural language mode** — the multi-agent form of `$`. This covers code, config, env
+vars, CLI flags, docs, and parity entries. (Full requirement set: R-K in
+`REQUIREMENTS-TRACKING.md`.)
+
+**Two modes of `$`, routed by global config (no per-call flag required):**
+
+1. **Default mode (unchanged).** `$ <input>` keeps start command's defaults: the input
+   runs as a real shell command, pattern recognition (substitutions / aliases) enabled.
+   All previously working code is preserved.
+2. **Natural language mode.** `$ <input>` treats the input as **natural language only**
+   and passes it **directly to the agents** — Formal AI first, then Qwen. The **shell
+   contract no longer works** in this mode (the input is not executed as a shell
+   command), and pattern recognition is **disabled** (the input is not a command). This
+   mode is meant to be comfortable for developing Formal AI.
+
+**Execution order is configurable, sequential by default.** Formal AI answers first,
+then Qwen double-checks the same task; parallel is opt-in.
+
+**Request timeout raised to 5 minutes** (300000 ms), configurable via env / config, a
+single value for both targets — resolving the 30 s abort that left qwen comparisons
+partial.
+
+**Queue.** Tasks can be put in the queue of execution in any place in multi-agent mode.
+
+**Naming scheme.** Files `natural-language-{mode,config,cli}.js`; CLI flag
+`--natural-language`; config `~/.config/start-command/natural-language.json`; env
+prefix `START_NL_`; JS identifiers `runNaturalLanguageMode` /
+`loadNaturalLanguageConfig` / `maybeRunNaturalLanguageMode`.

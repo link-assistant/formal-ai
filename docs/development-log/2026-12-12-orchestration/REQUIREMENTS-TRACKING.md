@@ -156,8 +156,8 @@ delivery-sequence capabilities needed to deliver the dss requirements.
   **highest possible standards**. Continue autonomously until everything is fully
   done, in deep detail.
 
-### 10. Operational shadow mode (standing approach, 2026-12-13)
-- Shadow mirroring is the **operational mode**, not just data collection. Give a
+### 10. Operational natural language mode (standing approach, 2026-12-13 — formerly named "shadow mode", renamed per R-K)
+- Natural language mode is the **operational mode**, not just data collection. Give a
   task with the short form **`$ <natural-language task>`**; the global shadow
   config (enabled, targets `formal-ai` + `qwen`) routes it — no per-call flag.
 - **Formal AI executes first**, then **Qwen executes the same task** (double-check).
@@ -313,3 +313,55 @@ CommonJS / Rust-first (D78).
 (`js/src/lib/shadow-mode.js:127`), so complex qwen tasks abort and the comparison
 is partial until that timeout is raised or qwen speeds up. formal-ai's own gap is
 independent of this (its bail is the defect).
+
+---
+
+### R-K — Natural language mode (rename from "shadow mode") + multi-agent semantics (start repo, `$`)
+
+**Naming (hard rule, 2026-12-13).** The feature previously called "shadow mode" is
+**never named "shadow mode" anywhere from now on**. In `$` (start command) it is
+called **natural language mode** — the multi-agent form of `$`. All code, config,
+env vars, CLI flags, docs, and parity entries use the new name. Old captures under
+`raw/shadow-data/` keep their historical path (a later pass may rename them); all
+new data and all forward references use the new name.
+
+**Mode semantics.** `$` has a mode, routed by **global config** (no per-call flag
+required):
+- **Default mode (unchanged).** `$ <input>` keeps start command's defaults: the
+  input runs as a real shell command and pattern recognition (substitutions /
+  aliases) is enabled. **All previously working code is preserved.**
+- **Natural language mode.** `$ <input>` treats the input as **natural language
+  only** and passes it **directly to the agents** (Formal AI first, then Qwen). The
+  **shell contract no longer works** in this mode (the input is not executed as a
+  shell command). Pattern recognition is **disabled** (the input is not a command,
+  so command-pattern rewriting would corrupt it). Natural language mode is meant to
+  be comfortable for developing Formal AI.
+
+**Execution order.** Parallel vs sequential must be **configurable**, and
+**sequential is the default**: Formal AI answers first, then Qwen double-checks the
+same task. Parallel is opt-in for operators who want both at once.
+
+**Request timeout.** Raised from 30 s to **5 minutes (300000 ms)**, configurable via
+env / config file; a single value applies to both targets. The old 30 s bound aborted
+qwen (~19 s baseline) on complex tasks, leaving the comparison partial. (Resolves the
+R-J infra note above.)
+
+**Queue.** Tasks must be able to be **put in the queue of execution in any place** in
+multi-agent mode.
+
+**Naming scheme (decisions, adjustable).**
+- Files: `natural-language-mode.js`, `natural-language-config.js`,
+  `natural-language-cli.js` (were `shadow-*`); tests renamed to match.
+- CLI flag: `--natural-language` (was `--shadow`); the global config is the primary
+  router, the flag is an optional override.
+- Config file: `~/.config/start-command/natural-language.json` (was `shadow.json`).
+- Env prefix: `START_NL_` (NL = natural language): `START_NL_MODE`,
+  `START_NL_TARGETS`, `START_NL_LOG_DIR`, `START_NL_TIMEOUT_MS`,
+  `START_NL_FORMAL_AI_BASE_URL`, `START_NL_QWEN_BASE_URL`.
+- JS identifiers: `runNaturalLanguageMode`, `loadNaturalLanguageConfig`,
+  `maybeRunNaturalLanguageMode`.
+
+**Interpretation note (patterns).** The requirement "in natural language mode
+[$ command patterns] should be disabled, but by default … enabled" is read as:
+patterns are **enabled by default** (default shell mode) and **disabled in natural
+language mode**. Recorded here so it does not recur.
