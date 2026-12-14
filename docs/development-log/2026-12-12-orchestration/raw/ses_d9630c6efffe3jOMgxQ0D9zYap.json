@@ -1,0 +1,18 @@
+{
+ "session_id": "ses_d9630c6efffe3jOMgxQ0D9zYap",
+ "provider": "tmptest",
+ "model": "formal-ai",
+ "directory": "/home/konard/Archive/tmp/opencode",
+ "title": "Cannot satisfy output constraint (Reply with a title for it and nothing else: one line, no quotes...",
+ "time_created": 1797071517989,
+ "parts": [
+  [
+   "reasoning",
+   "You said hello, so I greeted you back.\nRead the request: \"hi\".\nDetect the request language: English.\nFormalize the request as a greeting task.\nRoute to the greeting handler.\nVerify the result against the rules.\nCompose the answer: \"Hi, how may I help you?\"."
+  ],
+  [
+   "text",
+   "Hi, how may I help you?"
+  ]
+ ]
+}

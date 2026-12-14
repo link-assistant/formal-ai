@@ -1,0 +1,122 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 23:04:19.108
+Task: echo-hi
+Target: formal-ai
+Request: echo hi
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+==================================================
+
+Status: 200
+
+{
+  "id": "chatcmpl_b0f350cd92f2777f",
+  "object": "chat.completion",
+  "created": 1797116659,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "It looks like you want to run a terminal command: `echo hi`.\n\nRunning shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands.\n\nSwitch to Agent mode and grant the `shell` capability so I can run `echo hi`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically).",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        },
+        "thinking_steps": [
+          {
+            "id": "thinking_step_ab052255016093bb",
+            "order": 0,
+            "step": "impulse",
+            "detail": "echo hi",
+            "summary": "Read the request: \"echo hi\".",
+            "level": "high",
+            "source_event": "impulse"
+          },
+          {
+            "id": "thinking_step_98d6c31b7eee9797",
+            "order": 1,
+            "step": "detect_language",
+            "detail": "en",
+            "summary": "Detect the request language: English.",
+            "level": "high",
+            "source_event": "language"
+          },
+          {
+            "id": "thinking_step_deb241ce831350fa",
+            "order": 2,
+            "step": "dispatch_handler",
+            "detail": "agent_suggestion",
+            "summary": "Route to the agent suggestion handler.",
+            "level": "high",
+            "source_event": "intent"
+          },
+          {
+            "id": "thinking_step_9f6ba835cd396e75",
+            "order": 3,
+            "step": "rule_verification",
+            "detail": "",
+            "summary": "Verify the result against the rules.",
+            "level": "detailed",
+            "source_event": "validation",
+            "source_origin": "validation:answer"
+          },
+          {
+            "id": "thinking_step_2f1da904b0c3987d",
+            "order": 4,
+            "step": "deformalize",
+            "detail": "It looks like you want to run a terminal command: `echo hi`. Running shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands. Switch to Agent mode and grant the `shell` capability so I can run `echo hi`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically).",
+            "summary": "Compose the answer: \"It looks like you want to run a terminal command: `echo hi`. Running shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands. Switch to Agent mode and grant the `shell` capability so I can run `echo hi`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically).\".",
+            "level": "high",
+            "source_event": "response"
+          }
+        ],
+        "reasoning_content": "I read this as an agent suggestion request and replied.\nRead the request: \"echo hi\".\nDetect the request language: English.\nRoute to the agent suggestion handler.\nVerify the result against the rules.\nCompose the answer: \"It looks like you want to run a terminal command: `echo hi`. Running shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands. Switch to Agent mode and grant the `shell` capability so I can run `echo hi`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically).\".",
+        "reasoning": "I read this as an agent suggestion request and replied.\nRead the request: \"echo hi\".\nDetect the request language: English.\nRoute to the agent suggestion handler.\nVerify the result against the rules.\nCompose the answer: \"It looks like you want to run a terminal command: `echo hi`. Running shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands. Switch to Agent mode and grant the `shell` capability so I can run `echo hi`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically).\"."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7,
+    "completion_tokens": 357,
+    "total_tokens": 364
+  },
+  "output_projection": {
+    "content": "It looks like you want to run a terminal command: `echo hi`.\n\nRunning shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands.\n\nSwitch to Agent mode and grant the `shell` capability so I can run `echo hi`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically).",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "It looks like you want to run a terminal command: `echo hi`.\n\nRunning shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands.\n\nSwitch to Agent mode and grant the `shell` capability so I can run `echo hi`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically)."
+        }
+      ],
+      "source": "It looks like you want to run a terminal command: `echo hi`.\n\nRunning shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands.\n\nSwitch to Agent mode and grant the `shell` capability so I can run `echo hi`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically)."
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"It looks like you want to run a terminal command: `echo hi`.\\n\\nRunning shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands.\\n\\nSwitch to Agent mode and grant the `shell` capability so I can run `echo hi`? Use the mode radio in the toolbar to pick \\\"Agent\\\" (or \\\"Full Auto\\\" to run commands automatically).\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": [
+        "explicit-references"
+      ]
+    },
+    "text": "It looks like you want to run a terminal command: `echo hi`.\n\nRunning shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands.\n\nSwitch to Agent mode and grant the `shell` capability so I can run `echo hi`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically)."
+  }
+}
+
+==================================================
+Finished: 2026-12-12 23:04:20.117

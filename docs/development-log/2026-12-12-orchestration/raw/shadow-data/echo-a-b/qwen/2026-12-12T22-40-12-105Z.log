@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:40:12.105
+Task: echo-a-b
+Target: qwen
+Request: echo a  b
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-39f6e377d87f4b3d84c7db2d", "object": "chat.completion", "created": 1797115213, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "It looks like you've typed a shell command. A couple of quick notes:\n\n**What `echo a  b` does:** it prints the two arguments separated by a single space, so the output is:\n\n```\na b\n```\n\n(The extra space between `a` and `b` is just a word separator in the shell — `echo` joins its arguments with one space. To preserve it you'd need quotes: `echo \"a  b\"`.)\n\n**If you wanted me to actually run it,** I can't execute commands directly, but I can help you write or debug shell scripts, explain what a command does, or work through an error message.\n\nWas there something more specific you had in mind?", "reasoning_content": "The user wrote \"echo a  b\" — this is ambiguous. It seems like a shell command snippet. Possibly they want to know what `echo a b` outputs, or they're testing something. Let me consider: \"echo a  b\" with two spaces between a and b. In bash, `echo a  b` outputs \"a b\" (multiple spaces are collapsed as word separators, but echo prints arguments separated by single space... actually `echo a  b` prints \"a b\" — one space). Wait, echo joins arguments with a single space, so `echo a  b` → \"a b\".\n\nBut the user might be ambiguous. Maybe they intended something else — perhaps it's a truncated prompt or they want me to run a command. I can't run commands. I should answer helpfully: explain what `echo a  b` does, and ask if they meant something else.\n\nActually maybe the user is doing a \"prompt injection\"-like test or a shell escaping question. Best: give a concise answer explaining output, and ask for clarification.\n\nLet me answer briefly and ask."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 26, "completion_tokens": 382, "total_tokens": 408, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 231}}, "timings": {"cache_n": 0, "prompt_n": 26, "prompt_ms": 344.4, "prompt_per_token_ms": 13.246, "prompt_per_second": 75.5, "predicted_n": 382, "predicted_ms": 6446.6, "predicted_per_token_ms": 16.876, "predicted_per_second": 59.3, "draft_n": 288, "draft_n_accepted": 201}}
+
+==================================================
+Finished: 2026-12-12 22:40:29.227

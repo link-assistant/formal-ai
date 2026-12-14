@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:50:34.717
+Task: in-draft-txt-replace-draft-with-verified
+Target: qwen
+Request: In draft.txt, replace «draft» with «verified».
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-35880f11ec4a4066a3e826d1", "object": "chat.completion", "created": 1797115837, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "I don't have access to `draft.txt` — no file was attached or pasted in our conversation, and I can't read files from your computer directly.\n\nTwo ways I can help:\n\n1. **Paste the contents here** (or attach the file) and I'll return the text with every instance of `draft` replaced by `verified`.\n2. **Run it yourself** — from the directory containing the file:\n   - Linux/macOS: `sed -i 's/draft/verified/g' draft.txt`\n   - macOS (BSD sed): `sed -i '' 's/draft/verified/g' draft.txt`\n\nOne thing worth deciding first: should the replacement be case-sensitive and whole-word only? `draft` appears inside words like `drafting` or `drafts`, and `Draft`/`DRAFT` may need separate handling. Let me know and I'll match your intent.", "reasoning_content": "The user says: \"In draft.txt, replace «draft» with «verified».\" But I don't have any file. There's no file attached, no context. I need to ask for the file or point out I can't access it.\n\nI should respond clearly that I don't have access to draft.txt — no attachment or content was provided. Ask them to paste the contents or upload the file.\n\nAlso I should note: I can't edit files on their computer. I can produce the modified text if they share it.\n\nLet me be concise and helpful.\n\nAlso, maybe they want a command? Like sed? I could offer: `sed -i 's/draft/verified/g' draft.txt`. That might be useful. Offer both options.\n\nKeep it short."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 34, "completion_tokens": 358, "total_tokens": 392, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 164}}, "timings": {"cache_n": 0, "prompt_n": 34, "prompt_ms": 1048.7, "prompt_per_token_ms": 30.844, "prompt_per_second": 32.4, "predicted_n": 358, "predicted_ms": 8215.9, "predicted_per_token_ms": 22.949, "predicted_per_second": 43.6, "draft_n": 269, "draft_n_accepted": 191}}
+
+==================================================
+Finished: 2026-12-12 22:51:02.170

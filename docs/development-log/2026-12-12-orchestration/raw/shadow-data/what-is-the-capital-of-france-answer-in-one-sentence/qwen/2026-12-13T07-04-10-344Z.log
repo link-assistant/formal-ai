@@ -1,0 +1,12 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-13 07:04:10.344
+Task: what-is-the-capital-of-france-answer-in-one-sentence
+Target: qwen
+Request: What is the capital of France? Answer in one sentence.
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Error: The operation was aborted.
+
+==================================================
+Finished: 2026-12-13 07:04:43.580

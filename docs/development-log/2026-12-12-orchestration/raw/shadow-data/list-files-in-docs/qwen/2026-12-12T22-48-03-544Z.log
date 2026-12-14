@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:48:03.544
+Task: list-files-in-docs
+Target: qwen
+Request: list files in docs
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-96fc0c9339c1450fb5a7a601", "object": "chat.completion", "created": 1797115684, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "I don't have access to your filesystem or any repository in this conversation, so I can't see a `docs` folder directly. A couple of options:\n\n**Run one of these yourself:**\n\n```bash\n# Linux / macOS / Git Bash\nls -la docs\n\n# Recursive listing\nls -R docs          # or: find docs -type f\n\n# Tree view (if installed)\ntree docs\n\n# Windows PowerShell\nGet-ChildItem docs -Recurse\n\n# Windows cmd\ndir docs /s\n```\n\n**Or tell me more** — if you paste the output of `ls -la docs` (or the file tree), I can help you interpret it, organize it, or work with the contents.", "reasoning_content": "The user says \"list files in docs\". This is ambiguous — I don't have any tool access mentioned, and no context about a repository or directory. I should ask for clarification or explain how they can do it themselves.\n\nI have no tools available in this conversation. So I should explain that I can't access their filesystem and ask which environment/repo they mean, or give commands.\n\nLet me be helpful: give commands for listing files in a docs directory across common OSes/tools, and ask for clarification.\n\nKeep it concise."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 26, "completion_tokens": 264, "total_tokens": 290, "prompt_tokens_details": {"cached_tokens": 22}, "completion_tokens_details": {"reasoning_tokens": 111}}, "timings": {"cache_n": 22, "prompt_n": 4, "prompt_ms": 108.0, "prompt_per_token_ms": 27.0, "prompt_per_second": 37.0, "predicted_n": 264, "predicted_ms": 2053.7, "predicted_per_token_ms": 7.779, "predicted_per_second": 128.5, "draft_n": 202, "draft_n_accepted": 139}}
+
+==================================================
+Finished: 2026-12-12 22:48:21.614

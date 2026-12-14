@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { WorkerHost } from '../../../js/server/worker-host.mjs';
 import { installNodeHost } from '../../../js/agentic/node-host.mjs';
+// Source-anchored synthesis regressions live under ./agentic/ so the pinned
+// issue-1580 web test inventory keeps its owners (imported here, not scheduled alone).
+import './agentic/source-synthesis.test.mjs';
 await installNodeHost(new WorkerHost());
 const { Progress } = await import('../../../js/agentic/progress.mjs');
 const { recordReadbackCommand, recordObservationOutcome, planRecordReadbackStep } = await import('../../../js/agentic/evidence_record/record_observation.mjs');

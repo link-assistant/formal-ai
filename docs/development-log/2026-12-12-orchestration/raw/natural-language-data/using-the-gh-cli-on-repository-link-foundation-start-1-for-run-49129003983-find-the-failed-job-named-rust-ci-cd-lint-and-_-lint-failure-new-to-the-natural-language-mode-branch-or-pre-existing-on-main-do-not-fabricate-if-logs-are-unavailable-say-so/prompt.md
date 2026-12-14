@@ -1,0 +1,5 @@
+# Using the gh CLI on repository link-foundation/start: (1) For run 49129003983, find the failed job named 'Rust CI/CD / Lint and Format Check' and fetch its step logs; report the exact failing command and the first concrete error lines (cargo fmt or clippy output). (2) Check the most recent Rust CI/CD workflow run on the main branch and report whether 'Lint and Format Check' also failed there. (3) Conclude explicitly: is the Rust lint failure NEW to the natural-language-mode branch or PRE-EXISTING on main? Do not fabricate; if logs are unavailable, say so.
+
+```text
+Using the gh CLI on repository link-foundation/start: (1) For run 49129003983, find the failed job named 'Rust CI/CD / Lint and Format Check' and fetch its step logs; report the exact failing command and the first concrete error lines (cargo fmt or clippy output). (2) Check the most recent Rust CI/CD workflow run on the main branch and report whether 'Lint and Format Check' also failed there. (3) Conclude explicitly: is the Rust lint failure NEW to the natural-language-mode branch or PRE-EXISTING on main? Do not fabricate; if logs are unavailable, say so.
+```

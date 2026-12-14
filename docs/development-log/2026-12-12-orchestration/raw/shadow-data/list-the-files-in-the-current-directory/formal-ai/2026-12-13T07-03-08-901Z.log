@@ -1,0 +1,122 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-13 07:03:08.901
+Task: list-the-files-in-the-current-directory
+Target: formal-ai
+Request: List the files in the current directory.
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+==================================================
+
+Status: 200
+
+{
+  "id": "chatcmpl_9a9ee9b46a6899a9",
+  "object": "chat.completion",
+  "created": 1797145390,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Composed shell command:\n\n    ls .\n\nFlags, from the coreutils manual:\nManual: https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html\n\nDerivation:   - '.' -> .\n\nNot executed: this is a composed suggestion — run it yourself and inspect the output.",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        },
+        "thinking_steps": [
+          {
+            "id": "thinking_step_228f5d991cb15683",
+            "order": 0,
+            "step": "impulse",
+            "detail": "List the files in the current directory.",
+            "summary": "Read the request: \"List the files in the current directory.\".",
+            "level": "high",
+            "source_event": "impulse"
+          },
+          {
+            "id": "thinking_step_98d6c31b7eee9797",
+            "order": 1,
+            "step": "detect_language",
+            "detail": "en",
+            "summary": "Detect the request language: English.",
+            "level": "high",
+            "source_event": "language"
+          },
+          {
+            "id": "thinking_step_0682578915ce3727",
+            "order": 2,
+            "step": "dispatch_handler",
+            "detail": "shell_command_compose",
+            "summary": "Route to the shell command compose handler.",
+            "level": "high",
+            "source_event": "intent"
+          },
+          {
+            "id": "thinking_step_9f6ba835cd396e75",
+            "order": 3,
+            "step": "rule_verification",
+            "detail": "",
+            "summary": "Verify the result against the rules.",
+            "level": "detailed",
+            "source_event": "validation",
+            "source_origin": "validation:answer"
+          },
+          {
+            "id": "thinking_step_5d543ee41b7dd5a1",
+            "order": 4,
+            "step": "deformalize",
+            "detail": "Composed shell command: ls . Flags, from the coreutils manual: Manual: https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html Derivation: - '.' -> . Not executed: this is a composed suggestion — run it yourself and inspect the output.",
+            "summary": "Compose the answer: \"Composed shell command: ls . Flags, from the coreutils manual: Manual: https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html Derivation: - '.' -> . Not executed: this is a composed suggestion — run it yourself and inspect the output.\".",
+            "level": "high",
+            "source_event": "response"
+          }
+        ],
+        "reasoning_content": "I read this as a shell command compose request and replied.\nRead the request: \"List the files in the current directory.\".\nDetect the request language: English.\nRoute to the shell command compose handler.\nVerify the result against the rules.\nCompose the answer: \"Composed shell command: ls . Flags, from the coreutils manual: Manual: https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html Derivation: - '.' -> . Not executed: this is a composed suggestion — run it yourself and inspect the output.\".",
+        "reasoning": "I read this as a shell command compose request and replied.\nRead the request: \"List the files in the current directory.\".\nDetect the request language: English.\nRoute to the shell command compose handler.\nVerify the result against the rules.\nCompose the answer: \"Composed shell command: ls . Flags, from the coreutils manual: Manual: https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html Derivation: - '.' -> . Not executed: this is a composed suggestion — run it yourself and inspect the output.\"."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 40,
+    "completion_tokens": 264,
+    "total_tokens": 304
+  },
+  "output_projection": {
+    "content": "Composed shell command:\n\n    ls .\n\nFlags, from the coreutils manual:\nManual: https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html\n\nDerivation:   - '.' -> .\n\nNot executed: this is a composed suggestion — run it yourself and inspect the output.",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "Composed shell command:\n\n    ls .\n\nFlags, from the coreutils manual:\nManual: https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html\n\nDerivation:   - '.' -> .\n\nNot executed: this is a composed suggestion — run it yourself and inspect the output."
+        }
+      ],
+      "source": "Composed shell command:\n\n    ls .\n\nFlags, from the coreutils manual:\nManual: https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html\n\nDerivation:   - '.' -> .\n\nNot executed: this is a composed suggestion — run it yourself and inspect the output."
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Composed shell command:\\n\\n    ls .\\n\\nFlags, from the coreutils manual:\\nManual: https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html\\n\\nDerivation:   - '.' -> .\\n\\nNot executed: this is a composed suggestion — run it yourself and inspect the output.\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": [
+        "explicit-references"
+      ]
+    },
+    "text": "Composed shell command:\n\n    ls .\n\nFlags, from the coreutils manual:\nManual: https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html\n\nDerivation:   - '.' -> .\n\nNot executed: this is a composed suggestion — run it yourself and inspect the output."
+  }
+}
+
+==================================================
+Finished: 2026-12-13 07:03:10.373

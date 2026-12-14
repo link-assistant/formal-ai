@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:47:23.797
+Task: list-files-in-docs
+Target: qwen
+Request: list files in docs
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-f9558be2820d4775934255ba", "object": "chat.completion", "created": 1797115644, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "I don't have access to your filesystem or any tools in this conversation, so I can't list directory contents directly. A couple of ways to get what you need:\n\n**If you mean a `docs/` folder on your machine**, run one of:\n- Linux/macOS: `ls docs` (or `ls -la docs` for hidden files, `tree docs` for a full hierarchy)\n- Windows: `dir docs` (PowerShell: `Get-ChildItem docs`)\n- Recursive: `ls -R docs` or `find docs -type f`\n\n**If you meant something else**, let me know:\n- Paste the output of the command above and I can help you interpret, organize, or clean it up\n- If \"docs\" refers to documentation for a specific library/tool/project, tell me which one and I can describe what's typically there (or answer questions about it)\n- If you expected me to read a repository you've shared, I'd need the files pasted into the chat — I can't fetch them\n\nWhich is it?", "reasoning_content": "The user says \"list files in docs\". This is ambiguous — they may mean a directory named \"docs\" in the current working directory. I don't have any tools available in this conversation, so I can't actually list files. I should ask for clarification or explain I can't access their filesystem.\n\nLet me be helpful: I should note I don't have access to their filesystem/tools, and ask what they mean — e.g., a `docs/` folder in a project, documentation for something, etc. Also I could offer how they can do it themselves with commands (ls, dir, etc.).\n\nKeep it concise."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 26, "completion_tokens": 356, "total_tokens": 382, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 130}}, "timings": {"cache_n": 0, "prompt_n": 26, "prompt_ms": 169.6, "prompt_per_token_ms": 6.523, "prompt_per_second": 153.3, "predicted_n": 356, "predicted_ms": 2712.6, "predicted_per_token_ms": 7.62, "predicted_per_second": 131.2, "draft_n": 278, "draft_n_accepted": 191}}
+
+==================================================
+Finished: 2026-12-12 22:47:34.528

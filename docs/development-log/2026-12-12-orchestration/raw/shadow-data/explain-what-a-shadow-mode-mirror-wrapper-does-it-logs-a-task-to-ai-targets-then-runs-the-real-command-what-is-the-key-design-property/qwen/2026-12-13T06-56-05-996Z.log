@@ -1,0 +1,12 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-13 06:56:05.996
+Task: explain-what-a-shadow-mode-mirror-wrapper-does-it-logs-a-tas
+Target: qwen
+Request: Explain what a shadow-mode MIRROR wrapper does: it logs a task to AI targets then runs the real command. What is the key design property?
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Error: The operation was aborted.
+
+==================================================
+Finished: 2026-12-13 06:56:38.288

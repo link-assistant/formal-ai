@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:53:11.936
+Task: echo-hello
+Target: qwen
+Request: echo hello
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-73b99538a96e4b3fbcc05444", "object": "chat.completion", "created": 1797115992, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Running `echo hello` in a shell prints:\n\n```\nhello\n```\n\nI don't have the ability to execute commands directly in this conversation, but if you were expecting output — that's it: the literal string `hello` followed by a newline.\n\nA few related notes, in case they're useful:\n\n- `echo` is a shell builtin, so it's usually the shell's own version rather than `/bin/echo`.\n- `printf 'hello\\n'` is more portable across shells (some older `echo` implementations mangle backslash escapes).\n- `echo \"hello world\"` with quotes preserves the space; unquoted arguments get word-split and joined by spaces anyway, but quotes matter for things like `echo \"  spaced  \"`.\n\nLet me know if you wanted something else — debugging a script, explaining shell behavior, or something along those lines.", "reasoning_content": "The user typed \"echo hello\". This looks like a command they might want me to run, or they might be testing something. But I don't have a tool to execute shell commands — there's no tool available in this conversation. So I should respond helpfully.\n\nLet me think about what the user actually wants. \"echo hello\" is a shell command. They may be expecting me to act as a terminal. I should explain I can't execute commands directly, but I can tell them what it does: it prints \"hello\" to standard output.\n\nKeep it concise and friendly."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 304, "total_tokens": 328, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 121}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 25.9, "prompt_per_token_ms": 6.475, "prompt_per_second": 154.4, "predicted_n": 304, "predicted_ms": 2346.4, "predicted_per_token_ms": 7.718, "predicted_per_second": 129.6, "draft_n": 224, "draft_n_accepted": 159}}
+
+==================================================
+Finished: 2026-12-12 22:53:15.237

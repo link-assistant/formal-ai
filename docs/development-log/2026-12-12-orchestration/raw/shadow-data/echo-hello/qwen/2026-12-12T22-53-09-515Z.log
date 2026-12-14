@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:53:09.515
+Task: echo-hello
+Target: qwen
+Request: echo hello
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-cafc7bbefcdc43e084c74315", "object": "chat.completion", "created": 1797115990, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "```\nhello\n```\n\nIf you ran that in a shell, `echo hello` prints `hello` followed by a newline. A few variations:\n\n- `echo \"hello world\"` → `hello world`\n- `echo -n hello` → `hello` (no trailing newline)\n- `echo hello > file.txt` → writes to a file instead of the terminal\n\nLet me know if you meant something else by it.", "reasoning_content": "The user typed \"echo hello\" — presumably they want the output, or they're testing something. Likely they're in a shell context? I should just respond helpfully: output would be \"hello\".\n\nI'll give the output and maybe explain.\n\nKeep it brief."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 149, "total_tokens": 173, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 57}}, "timings": {"cache_n": 0, "prompt_n": 24, "prompt_ms": 189.3, "prompt_per_token_ms": 7.888, "prompt_per_second": 126.8, "predicted_n": 149, "predicted_ms": 1107.4, "predicted_per_token_ms": 7.432, "predicted_per_second": 134.5, "draft_n": 111, "draft_n_accepted": 82}}
+
+==================================================
+Finished: 2026-12-12 22:53:11.854

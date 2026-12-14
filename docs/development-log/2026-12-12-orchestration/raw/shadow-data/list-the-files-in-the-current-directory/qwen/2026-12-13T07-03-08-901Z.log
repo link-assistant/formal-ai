@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-13 07:03:08.901
+Task: list-the-files-in-the-current-directory
+Target: qwen
+Request: List the files in the current directory.
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-fe57fbf303f346cfba5c6ffe", "object": "chat.completion", "created": 1797145390, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "I don't have access to a shell or filesystem in this conversation, so I can't run the command myself. Here's what to run on your end:\n\n**Linux / macOS**\n```bash\nls          # simple listing\nls -la      # include hidden files, permissions, sizes\nls -l       # detailed listing\n```\n\n**Windows (Command Prompt)**\n```cmd\ndir\ndir /a      # include hidden files\n```\n\n**Windows (PowerShell)**\n```powershell\nGet-ChildItem        # or: ls, dir\nGet-ChildItem -Force # include hidden items\n```\n\n**Recursive / tree view**\n```bash\ntree -L 2           # or: find . -maxdepth 2\n```\n\nIf you paste the output here, I can help you interpret it, filter it, or clean up your directory structure.", "reasoning_content": "The user asks me to \"list the files in the current directory.\" I don't have a shell/tool access indicated here — there's no tool provided in this conversation. I should explain that I can't run commands without tools, and ask what environment they're in, or give them the command to run.\n\nI should be helpful: provide the command for various shells/OS, and offer to interpret output if they paste it.\n\nKeep it concise."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 30, "completion_tokens": 277, "total_tokens": 307, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 93}}, "timings": {"cache_n": 0, "prompt_n": 30, "prompt_ms": 197.3, "prompt_per_token_ms": 6.577, "prompt_per_second": 152.1, "predicted_n": 277, "predicted_ms": 8149.1, "predicted_per_token_ms": 29.419, "predicted_per_second": 34.0, "draft_n": 214, "draft_n_accepted": 149}}
+
+==================================================
+Finished: 2026-12-13 07:03:21.616

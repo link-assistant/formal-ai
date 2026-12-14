@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:55:30.357
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-c3a2802f6b544f2e9736b941", "object": "chat.completion", "created": 1797116131, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "`hi`\n\nI don't have a shell to run here, but that's what it would print. If you were trying to get output from a command you're running elsewhere, or you want help with a script — let me know what you're working on.", "reasoning_content": "The user just typed \"echo hi\" — this looks like a command they might expect me to run, or maybe they're testing. I don't have a tool to run shell commands here (no tools are provided in this conversation). So I should respond helpfully — they might be expecting output. I can just tell them what it would output, or ask what they need.\n\nThe best response: keep it brief. \"hi\" is what `echo hi` would output. Maybe they want me to simulate a terminal. I'll respond concisely and offer help."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 172, "total_tokens": 196, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 117}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 26.0, "prompt_per_token_ms": 6.5, "prompt_per_second": 153.8, "predicted_n": 172, "predicted_ms": 2595.6, "predicted_per_token_ms": 15.091, "predicted_per_second": 66.3, "draft_n": 129, "draft_n_accepted": 86}}
+
+==================================================
+Finished: 2026-12-12 22:55:34.471

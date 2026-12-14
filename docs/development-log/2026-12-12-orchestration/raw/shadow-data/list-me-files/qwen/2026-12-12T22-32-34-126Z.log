@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:32:34.126
+Task: list-me-files
+Target: qwen
+Request: list me files
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-ee9a9972ce404b4caca78959", "object": "chat.completion", "created": 1797114755, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "I don't have access to your file system in this conversation, so I can't list files directly. A couple of ways I can help:\n\n**If you want the command to run yourself:**\n\n```bash\nls          # basic listing\nls -la      # include hidden files, show details\nls -R       # recurse into subdirectories\ntree        # visual directory tree (if installed)\n```\n\nOn Windows (PowerShell or CMD):\n```powershell\ndir\nGet-ChildItem -Recurse -Name\n```\n\n**If you want me to list your files:** paste the output of `ls -la` (or `tree`) here and I can help you analyze, organize, or clean it up.\n\nAlso — did you mean something more specific, like files in a particular project, or files of a certain type (e.g. all `.py` files)? Let me know and I'll tailor the command.", "reasoning_content": "The user says \"list me files\" — very short request. There's no context about a directory or project. I don't have tools available in this conversation (no tool definitions provided). So I should ask for clarification, or explain that I can't list files without access.\n\nActually, I should consider: do I have any tool access? In this conversation, no tools are defined. So I can't actually run `ls`. I should ask what directory / what they want, and note I can't run commands myself — but I can tell them the command to use.\n\nBest response: brief clarifying question + offer the command.\n\nLet me be helpful: explain I don't have file-system access here, ask what directory they mean and what OS/shell, and give commands.\n\nKeep it concise."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 25, "completion_tokens": 363, "total_tokens": 388, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 167}}, "timings": {"cache_n": 0, "prompt_n": 25, "prompt_ms": 312.8, "prompt_per_token_ms": 12.512, "prompt_per_second": 79.9, "predicted_n": 363, "predicted_ms": 21530.2, "predicted_per_token_ms": 59.312, "predicted_per_second": 16.9, "draft_n": 281, "draft_n_accepted": 195}}
+
+==================================================
+Finished: 2026-12-12 22:33:00.076

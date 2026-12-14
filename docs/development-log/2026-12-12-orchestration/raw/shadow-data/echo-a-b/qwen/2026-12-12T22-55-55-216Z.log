@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:55:55.216
+Task: echo-a-b
+Target: qwen
+Request: echo a  b
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-4b41b6f7442c4b788be6a897", "object": "chat.completion", "created": 1797116156, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Running that in a shell prints:\n\n```\na b\n```\n\n`echo` joins its arguments with a single space, so the double space between `a` and `b` collapses. If you need the two spaces preserved, quote the string:\n\n```bash\necho \"a  b\"     # a  b\n```\n\nOr use `printf '%s\\n' 'a  b'`.\n\nWere you after something else (e.g., echoing the *values* of variables `a` and `b`, as in `echo \"$a $b\"`)? Let me know and I'll tailor it.", "reasoning_content": "The user typed \"echo a  b\" — this seems like a shell command or a request. It's ambiguous. Possibly they want me to output \"a  b\" via echo? Or they're testing. Hmm.\n\nThe instruction \"echo a  b\" in bash would output \"a b\" (with a single space since multiple spaces collapse as word separators... actually `echo a  b` outputs \"a b\" — yes, echo joins arguments with single spaces).\n\nMaybe the user wants me to act as a terminal? Let me just answer helpfully: explain what `echo a  b` prints, and ask if they meant something else.\n\nI'll give a concise answer."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 26, "completion_tokens": 271, "total_tokens": 297, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 143}}, "timings": {"cache_n": 0, "prompt_n": 26, "prompt_ms": 132.1, "prompt_per_token_ms": 5.081, "prompt_per_second": 196.8, "predicted_n": 271, "predicted_ms": 3338.4, "predicted_per_token_ms": 12.319, "predicted_per_second": 81.2, "draft_n": 212, "draft_n_accepted": 148}}
+
+==================================================
+Finished: 2026-12-12 22:55:59.660

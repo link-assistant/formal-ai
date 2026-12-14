@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:48:21.670
+Task: book-me-a-flight-to-paris
+Target: qwen
+Request: book me a flight to Paris
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-7077bdbdbda34b1db72cc45b", "object": "chat.completion", "created": 1797115703, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "I can't actually book flights — I don't have the ability to browse the web, access booking sites, or make payments. But I can help you get there fast in other ways.\n\n**What I *can* do:**\n- Help you figure out the best airport in Paris (CDG, Orly, Beauvais — Orly is usually more convenient for the city)\n- Suggest booking strategies: when to fly, which sites to compare, how to avoid the classic pitfalls\n- Draft an email or message if you're going through a travel agent\n- Help plan the rest of the trip — itinerary, neighborhoods, transport from the airport\n\n**To give useful advice, I'd need:**\n- Where you're departing from\n- Rough travel dates (or a rough window)\n- Number of travelers and budget ballpark\n- Any preferences — direct flights, layover tolerance, checked bags\n\nIf you just want to book right now, Google Flights (flights.google.com) or Skyscanner are the fastest starting points, and airline sites directly are often competitive or cheaper once you add your own loyalty account.\n\nWhere are you flying from?", "reasoning_content": "The user wants me to book a flight to Paris. I don't have the ability to book flights — no tools are available in this conversation. Also, I lack critical details: origin city, dates, number of passengers, budget, preferences.\n\nI should be honest about my limitations, and then be maximally helpful: ask for the details I'd need, and offer to help in ways I actually can — e.g., help plan the trip, explain how to book, suggest strategies, draft things.\n\nI shouldn't pretend I can do it. I also shouldn't over-ask — but here the missing info is genuinely essential. Let me be concise and useful.\n\nLet me give a short, warm response: I can't book flights (no payment/browsing access), but here's what I can do. And ask the key questions.\n\nFormat: brief, a few bullet points. Not overly long."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 28, "completion_tokens": 426, "total_tokens": 454, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 187}}, "timings": {"cache_n": 0, "prompt_n": 28, "prompt_ms": 161.0, "prompt_per_token_ms": 5.75, "prompt_per_second": 173.9, "predicted_n": 426, "predicted_ms": 3467.9, "predicted_per_token_ms": 8.141, "predicted_per_second": 122.8, "draft_n": 325, "draft_n_accepted": 214}}
+
+==================================================
+Finished: 2026-12-12 22:48:32.454

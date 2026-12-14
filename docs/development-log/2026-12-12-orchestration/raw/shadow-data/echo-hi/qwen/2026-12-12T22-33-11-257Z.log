@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:33:11.257
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-c4ab386cea6c4d3285cd1a97", "object": "chat.completion", "created": 1797114794, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "hi\n\n(Though I should note I can't actually run shell commands — but if you want help with `echo` or anything else in bash, I'm happy to dig in.)", "reasoning_content": "The user typed \"echo hi\" — this looks like a shell command. They might be testing whether I execute commands, or it could be a playful way of saying hi. I should respond naturally. I can't execute commands, but I can echo it back. Let me just respond in a friendly way that matches the spirit — output \"hi\".\n\nI shouldn't pretend to have a terminal. But it's a harmless playful prompt. I'll respond with \"hi\" and note I don't have a shell, or just playfully echo it back.\n\nBest: keep it short. Maybe: `hi` — and briefly note that I can't run shell commands but I'm happy to help if they want something.\n\nLet me be concise."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 191, "total_tokens": 215, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 153}}, "timings": {"cache_n": 0, "prompt_n": 24, "prompt_ms": 223.0, "prompt_per_token_ms": 9.292, "prompt_per_second": 107.6, "predicted_n": 191, "predicted_ms": 4922.1, "predicted_per_token_ms": 25.77, "predicted_per_second": 38.8, "draft_n": 156, "draft_n_accepted": 90}}
+
+==================================================
+Finished: 2026-12-12 22:33:22.961

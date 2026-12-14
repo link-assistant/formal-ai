@@ -74,6 +74,26 @@ test("a seeded counting cue pipes the find into wc -l", async () => {
   }
 });
 
+test("a count over a named path with no findable pattern counts its lines directly", async () => {
+  // Issue #865: a count naming a specific path (no -name/size/mtime pattern)
+  // composes the standalone `wc -l < path` instead of falling to the unknown
+  // fallback. The "." search root is never counted directly.
+  for (const [prompt, path] of [
+    ["write a shell command that counts the lines in /etc/hostname", "/etc/hostname"],
+    ["write a shell command that counts the lines in /var/log/syslog", "/var/log/syslog"],
+  ]) {
+    const engine = await solve(prompt);
+    assert.equal(engine.intent, "shell_command_compose", prompt);
+    for (const answer of [engine.content, handle(prompt)]) {
+      assert.ok(answer.includes(`wc -l < ${path}\n`), answer);
+      assert.ok(answer.includes("https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html"), answer);
+      assert.ok(answer.includes("`-l`"), answer);
+      assert.ok(answer.includes("Not executed"), answer);
+      assert.ok(!answer.includes("find "), answer);
+    }
+  }
+});
+
 test("content searches compose grep with the requested flags", () => {
   const answer = handle("search for TODO in files under /src ignoring case");
   assert.ok(answer.includes("    grep -r -i 'TODO' /src\n"), answer);

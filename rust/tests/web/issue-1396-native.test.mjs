@@ -390,7 +390,9 @@ test("native HTTP calculates dated currency pairs only from publisher captures",
     return (await response.json()).choices[0].message;
   }
 
-  assert.match((await ask(currencyExamples.at(-1)[0])).content, /verified JPY\/CAD exchange rate is unavailable/u);
+  // An inconclusive calculation error is Unanswered, so the text is reported in refusal.
+  const unavailable = await ask(currencyExamples.at(-1)[0]);
+  assert.match(unavailable.refusal ?? unavailable.content, /verified JPY\/CAD exchange rate is unavailable/u);
   for (const [source, body] of currencyCaptures) storeCapture(cache, source, body);
   for (const [prompt, result, pair, rate] of [...currencyExamples, ...localizedUsdToEur]) {
     const answer = await ask(prompt);

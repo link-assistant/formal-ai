@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:55:47.650
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-20181906982a4cb79ecb55f6", "object": "chat.completion", "created": 1797116148, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "hi\n\n(Nice try, though — I'm not a shell. If you wanted actual command output, you'll need a terminal. Happy to help with anything else!)", "reasoning_content": "The user typed \"echo hi\" — this looks like they might think I'm a terminal/shell. Or it's a playful command. I should respond naturally. The literal output of `echo hi` would be `hi`. I can play along or clarify.\n\nBest: give the expected output, and note that I'm not a shell but happy to help. Keep it brief.\n\nActually, a fun and concise approach: respond with \"hi\" and a short note. Let me be light-hearted but clear."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 141, "total_tokens": 165, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 106}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 26.6, "prompt_per_token_ms": 6.65, "prompt_per_second": 150.4, "predicted_n": 141, "predicted_ms": 1337.5, "predicted_per_token_ms": 9.486, "predicted_per_second": 105.4, "draft_n": 114, "draft_n_accepted": 56}}
+
+==================================================
+Finished: 2026-12-12 22:55:50.160

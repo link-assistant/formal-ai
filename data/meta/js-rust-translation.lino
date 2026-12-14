@@ -18,7 +18,7 @@ js_rust_translation
   translated_items 347
   workaround_items 37
   inferred_signatures 3
-  carried_items 2682
+  carried_items 2683
   translated_modules 116
   fully_translated_modules 1
   refused_modules 50
@@ -100,7 +100,7 @@ module js/agentic/crate/obligation_ledger.mjs translated 0 workaround 1 inferred
 module js/agentic/crate/operation_owner.mjs translated 0 workaround 0 inferred 0 carried 9
 module js/agentic/crate/orchestration_analysis.mjs translated 2 workaround 1 inferred 0 carried 26
 module js/agentic/crate/orchestration_attribution.mjs translated 5 workaround 0 inferred 0 carried 14
-module js/agentic/crate/orchestration_dispatch.mjs translated 0 workaround 0 inferred 0 carried 26
+module js/agentic/crate/orchestration_dispatch.mjs translated 0 workaround 0 inferred 0 carried 27
 module js/agentic/crate/orchestration_dispatch_error.mjs translated 0 workaround 0 inferred 0 carried 7
 module js/agentic/crate/orchestration_incremental.mjs translated 1 workaround 0 inferred 0 carried 25
 module js/agentic/crate/orchestration_json_stream.mjs translated 1 workaround 0 inferred 0 carried 11
@@ -194,7 +194,7 @@ module js/worker/formal_ai_worker_meta_reasoner.js translated 1 workaround 0 inf
 module js/worker/formal_ai_worker_meta_synthesis.js translated 0 workaround 0 inferred 0 carried 26
 refusal "import of names its module does not translate" 364
 refusal "JSDoc type {…}" 219
-refusal "import from '…'" 217
+refusal "import from '…'" 218
 refusal "null" 195
 refusal "arrow function" 142
 refusal "type: unknown name (a sibling item or an import)" 124

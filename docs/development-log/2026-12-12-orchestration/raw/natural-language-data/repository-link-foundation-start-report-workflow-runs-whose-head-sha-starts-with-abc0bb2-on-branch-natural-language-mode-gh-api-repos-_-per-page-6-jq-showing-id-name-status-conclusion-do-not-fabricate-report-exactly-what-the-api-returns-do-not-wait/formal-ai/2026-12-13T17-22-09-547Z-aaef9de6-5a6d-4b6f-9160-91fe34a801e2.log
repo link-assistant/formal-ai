@@ -1,0 +1,141 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-13 17:22:09.547
+Task: repository-link-foundation-start-report-workflow-runs-whose-head-sha-starts-with-abc0bb2-on-branch-natural-language-mode-gh-api-repos-_-per-page-6-jq-showing-id-name-status-conclusion-do-not-fabricate-report-exactly-what-the-api-returns-do-not-wait
+Target: formal-ai
+Request: Repository link-foundation/start. Report workflow runs whose head_sha starts with abc0bb2 on branch natural-language-mode: gh api repos/link-foundation/start/actions/runs?branch=natural-language-mode&per_page=6 --jq showing id, name, status, conclusion. Do not fabricate; report exactly what the API returns. Do not wait.
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+==================================================
+
+Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+Request messages:
+  [user] Repository link-foundation/start. Report workflow runs whose head_sha starts with abc0bb2 on branch natural-language-mode: gh api repos/link-foundation/start/actions/runs?branch=natural-language-mode&per_page=6 --jq showing id, name, status, conclusion. Do not fabricate; report exactly what the API returns. Do not wait.
+Response status: 200
+Response body:
+{
+  "id": "chatcmpl_f31b66dbff14ae7f",
+  "object": "chat.completion",
+  "created": 1797182530,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "What would you like to report? Select one or more.\n1. Harness log — Export the complete agentic harness log.  2. Server log — Export the matching Formal AI server log.  3. GitHub issue — File an issue with complete context.  4. Report to Formal AI — Store the report so this instance can learn.",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        }
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 321,
+    "completion_tokens": 294,
+    "total_tokens": 615
+  },
+  "output_projection": {
+    "content": "What would you like to report? Select one or more.\n1. Harness log — Export the complete agentic harness log.  2. Server log — Export the matching Formal AI server log.  3. GitHub issue — File an issue with complete context.  4. Report to Formal AI — Store the report so this instance can learn.",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "What would you like to report? Select one or more.\n1. Harness log — Export the complete agentic harness log.  2. Server log — Export the matching Formal AI server log.  3. GitHub issue — File an issue with complete context.  4. Report to Formal AI — Store the report so this instance can learn."
+        }
+      ],
+      "source": "What would you like to report? Select one or more.\n1. Harness log — Export the complete agentic harness log.  2. Server log — Export the matching Formal AI server log.  3. GitHub issue — File an issue with complete context.  4. Report to Formal AI — Store the report so this instance can learn."
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"What would you like to report? Select one or more.\\n1. Harness log — Export the complete agentic harness log.  2. Server log — Export the matching Formal AI server log.  3. GitHub issue — File an issue with complete context.  4. Report to Formal AI — Store the report so this instance can learn.\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": [
+        "explicit-references"
+      ]
+    },
+    "text": "What would you like to report? Select one or more.\n1. Harness log — Export the complete agentic harness log.  2. Server log — Export the matching Formal AI server log.  3. GitHub issue — File an issue with complete context.  4. Report to Formal AI — Store the report so this instance can learn."
+  }
+}
+
+Executed tool calls: 0
+
+{
+  "id": "chatcmpl_f31b66dbff14ae7f",
+  "object": "chat.completion",
+  "created": 1797182530,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "What would you like to report? Select one or more.\n1. Harness log — Export the complete agentic harness log.  2. Server log — Export the matching Formal AI server log.  3. GitHub issue — File an issue with complete context.  4. Report to Formal AI — Store the report so this instance can learn.",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        }
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 321,
+    "completion_tokens": 294,
+    "total_tokens": 615
+  },
+  "output_projection": {
+    "content": "What would you like to report? Select one or more.\n1. Harness log — Export the complete agentic harness log.  2. Server log — Export the matching Formal AI server log.  3. GitHub issue — File an issue with complete context.  4. Report to Formal AI — Store the report so this instance can learn.",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "What would you like to report? Select one or more.\n1. Harness log — Export the complete agentic harness log.  2. Server log — Export the matching Formal AI server log.  3. GitHub issue — File an issue with complete context.  4. Report to Formal AI — Store the report so this instance can learn."
+        }
+      ],
+      "source": "What would you like to report? Select one or more.\n1. Harness log — Export the complete agentic harness log.  2. Server log — Export the matching Formal AI server log.  3. GitHub issue — File an issue with complete context.  4. Report to Formal AI — Store the report so this instance can learn."
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"What would you like to report? Select one or more.\\n1. Harness log — Export the complete agentic harness log.  2. Server log — Export the matching Formal AI server log.  3. GitHub issue — File an issue with complete context.  4. Report to Formal AI — Store the report so this instance can learn.\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": [
+        "explicit-references"
+      ]
+    },
+    "text": "What would you like to report? Select one or more.\n1. Harness log — Export the complete agentic harness log.  2. Server log — Export the matching Formal AI server log.  3. GitHub issue — File an issue with complete context.  4. Report to Formal AI — Store the report so this instance can learn."
+  }
+}
+
+==================================================
+Finished: 2026-12-13 17:22:15.347

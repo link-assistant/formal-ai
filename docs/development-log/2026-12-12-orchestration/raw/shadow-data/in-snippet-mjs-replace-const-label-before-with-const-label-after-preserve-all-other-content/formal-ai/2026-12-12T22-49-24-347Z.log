@@ -1,0 +1,131 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:49:24.347
+Task: in-snippet-mjs-replace-const-label-before-with-const-label-a
+Target: formal-ai
+Request: In snippet.mjs, replace «const label = "before";» with «const label = "after";». Preserve all other content.
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+==================================================
+
+Status: 200
+
+{
+  "id": "chatcmpl_cd3c05d66efb6424",
+  "object": "chat.completion",
+  "created": 1797115765,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        },
+        "thinking_steps": [
+          {
+            "id": "thinking_step_5312a75eb0d65f04",
+            "order": 0,
+            "step": "impulse",
+            "detail": "In snippet.mjs, replace «const label = \"before\";» with «const label = \"after\";». Preserve all other content.",
+            "summary": "Read the request: \"In snippet.mjs, replace «const label = \"before\";» with «const label = \"after\";». Preserve all other content.\".",
+            "level": "high",
+            "source_event": "impulse"
+          },
+          {
+            "id": "thinking_step_98d6c31b7eee9797",
+            "order": 1,
+            "step": "detect_language",
+            "detail": "en",
+            "summary": "Detect the request language: English.",
+            "level": "high",
+            "source_event": "language"
+          },
+          {
+            "id": "thinking_step_4abf45024224e56c",
+            "order": 2,
+            "step": "formalize",
+            "detail": "text_manipulation",
+            "summary": "Formalize the request as a text manipulation task.",
+            "level": "high",
+            "source_event": "intent_formalization:route"
+          },
+          {
+            "id": "thinking_step_63ab3390f9232c9c",
+            "order": 3,
+            "step": "dispatch_handler",
+            "detail": "memory_program_gap",
+            "summary": "Route to the memory program gap handler.",
+            "level": "high",
+            "source_event": "intent"
+          },
+          {
+            "id": "thinking_step_519d9737d6760c06",
+            "order": 4,
+            "step": "rule_verification",
+            "detail": "",
+            "summary": "Verify the result against the rules.",
+            "level": "detailed",
+            "source_event": "validation",
+            "source_origin": "validation:answer"
+          },
+          {
+            "id": "thinking_step_5966cb4b5ae6f1af",
+            "order": 5,
+            "step": "deformalize",
+            "detail": "I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family",
+            "summary": "Compose the answer: \"I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family\".",
+            "level": "high",
+            "source_event": "response"
+          }
+        ],
+        "reasoning_content": "I read this as a memory program gap request and replied.\nRead the request: \"In snippet.mjs, replace «const label = \"before\";» with «const label = \"after\";». Preserve all other content.\".\nDetect the request language: English.\nFormalize the request as a text manipulation task.\nRoute to the memory program gap handler.\nVerify the result against the rules.\nCompose the answer: \"I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family\".",
+        "reasoning": "I read this as a memory program gap request and replied.\nRead the request: \"In snippet.mjs, replace «const label = \"before\";» with «const label = \"after\";». Preserve all other content.\".\nDetect the request language: English.\nFormalize the request as a text manipulation task.\nRoute to the memory program gap handler.\nVerify the result against the rules.\nCompose the answer: \"I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family\"."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 108,
+    "completion_tokens": 102,
+    "total_tokens": 210
+  },
+  "output_projection": {
+    "content": "I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family"
+        }
+      ],
+      "source": "I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family"
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": [
+        "explicit-references"
+      ]
+    },
+    "text": "I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family"
+  }
+}
+
+==================================================
+Finished: 2026-12-12 22:49:25.878

@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:55:13.916
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-092cff55dd214bf9990928fa", "object": "chat.completion", "created": 1797116115, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "`hi` — that's what it'd print. 🙂\n\nJust so you know, I can't run commands myself, but if you're debugging a shell script, Dockerfile, CI config, or something else where `echo` is showing up, paste it here and I'll help you sort it out.", "reasoning_content": "The user typed \"echo hi\". This seems like a command-line style message. They might be testing something, or want me to interpret it literally. It's ambiguous. I should respond helpfully — probably just note what `echo hi` outputs, or ask what they want.\n\nI think the best response is brief: `hi` is what echo prints, and ask if they want something else. Or they might be trying to get me to run a command — I can't execute commands. Let me be concise and friendly."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 172, "total_tokens": 196, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 108}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 26.5, "prompt_per_token_ms": 6.625, "prompt_per_second": 150.9, "predicted_n": 172, "predicted_ms": 2159.1, "predicted_per_token_ms": 12.553, "predicted_per_second": 79.7, "draft_n": 125, "draft_n_accepted": 85}}
+
+==================================================
+Finished: 2026-12-12 22:55:17.564
