@@ -24,11 +24,15 @@ the queue itself as a standing requirement); verbatim user wording is in
   `node_modules` and changes apply on the next `s`/`start`. Tooling is delivered
   (`serve:js:watch` script in place); the server restart under `bun watch` is
   pending. *(R-L)*
-- [~] **CI native checkout flake fix** — formal-ai native type and lint jobs fail
-  on a partial-clone checkout flake (curl error 28, bad pack header). Workflow
-  hardening landed: checkout retry steps are in place and the aggressive
-  `GIT_HTTP_LOW_SPEED_LIMIT` throttle was removed from the native checkout steps;
-  awaiting a clean CI run to close. *(R-L)*
+- [x] **CI native checkout flake fix** — delivered. formal-ai native type and lint
+  jobs failed on a partial-clone checkout flake (curl error 28, bad pack header).
+  Workflow hardening landed: checkout retry steps are in place and the aggressive
+  `GIT_HTTP_LOW_SPEED_LIMIT` throttle was removed from the native checkout steps.
+  The throttle removal is confirmed working: the native type and lint checkout
+  succeeded on the first attempt in all 16 jobs of run 49228301933. *(R-L)*
+- [ ] **CI replay coverage blocker** — new blocker: the step `Replay localized
+  procedures and issue reporting against the native CLI` exits 1 with a coverage
+  miss of 1 in the Rust compile inputs changed job, blocking PR 1710. *(R-L)*
 - [ ] **start-repo prettier bump + parity fixes** — bump prettier 3.10.2 → 3.10.3
   across `js/package.json`, `package-lock.json` and `bun.lock`, apply the
   `rust/tests/regression_265.rs` parity change, and fix the `execution-control`,
