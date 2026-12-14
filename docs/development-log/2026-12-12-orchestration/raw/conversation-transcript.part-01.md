@@ -1,6 +1,6 @@
-# Conversation transcript — part 1 of 22
+# Conversation transcript — part 1 of 26
 
-> Session `ses_d9e360a5bffeaaCX0UvsvCr0bx` · original lines 1–1389 of 30040
+> Session `ses_d9e360a5bffeaaCX0UvsvCr0bx` · original lines 1–1389 of 35015
 > Concatenate the part bodies in order to reconstruct the full export.
 
 ---
@@ -8,7 +8,7 @@
 # Conversation transcript
 
 Session: `ses_d9e360a5bffeaaCX0UvsvCr0bx`
-Messages: 5552
+Messages: 6489
 
 Exported for the requirements audit / failure-accumulation record.
 

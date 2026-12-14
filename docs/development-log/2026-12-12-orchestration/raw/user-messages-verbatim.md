@@ -775,3 +775,19 @@ poll 7 pending=1
 [seq 72044] That way summarization agent should never fail, as that will be default algorithm for large contexts.
 
 [seq 72045] Use up to 4 s/$/start commands in foreground to continue with updated vision autonomoustly (I trust you to make your own choices in the scope of our vision).
+
+[seq 72279] We should make only single line at the end of summary that is added by our command, that is folder to where we write all logs and so on, including full log of CLI output, which we should been using for summary. So we write 2 agents CLI output, summary of formal ai based on 2 agents CLI output we generated in s command, after that summary of qwen based already on 2 task agents and 1 summary agent, and we should also draw some line of indication where end the content given to first summarizer and second summarizer. So previously developed perfect CLI output of s command should be used for summarization, we do it in layers, so each next agent has ability to fix work after previous agents, that works both for task and summary agent types. Our s command should control agents via https://github.com/link-assistant/agent-commander and by default use https://github.com/link-assistant/agent, if we see any errors or missing features we report them in these repositories while still implementing workarounds. Also double check that we can configure not only endpoint and model, but also agentic CLI tool itself, like claude/codex/opencode/agent and so on, of what supported in agent-commander. So s command operates with agents via our universal library for that. Also for our configuration I guess we can keep opencode or what we were using at the moment. Double check all the logs saved correctly nothing is missing, all stages of s command work simply and correctly. So we are sure we have it as the most stable foundation possible, that will allow us to make sure we can continue development of Formal AI smoothly and ensure data collection for even more improvements. 
+
+[seq 72280] Make sure our vision recordered in all relavant places in our pull requests, also make sure we upload this conversation again in Formal AI, commit everything and push and so on.
+
+[seq 72281] So we can stack any agents in such flow and as many as we like, so that will work perfectly but for now only Formal AI + Qwen in our local configuration. Docs must have examples on how to use all configurations (task only agents, task + summary agents and so on), so our experience is recordered in docs.
+
+[seq 72282] Also we should move with smaller tasks, to iterate quickly. And make it easier for Formal AI to execute them and also easier to help it work. So for formal AI we start by fixing prompts which are smallest in size, and also where Qwen log example is smallest in size, so we make sure we start with most easy fixes and grow from there.
+
+[seq 72283] Also double check that our algorithm of map-reduce summary worked on latest biggest task.
+
+[seq 72284] We also need to make sure we correctly estimate token sizes and context limitations of AI models in our configuration
+
+[seq 72285] So we can correctly decide how to split summarization source.
+
+[seq 72286] Use up to 4 s/$/start commands in foreground to continue with updated vision autonomoustly (I trust you to make your own choices in the scope of our vision). 

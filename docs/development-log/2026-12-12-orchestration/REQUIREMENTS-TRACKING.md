@@ -520,3 +520,34 @@ This addendum records two new requirements from user messages seq 71581 and
   summaries recursively.
 - **Default algorithm for large contexts.** This is the **default algorithm**, so
   the summarization agent should never fail on large contexts.
+
+### R-Q — (2026-12-14) Layered summarization, agent-commander integration, configurable CLI, and correct token estimation
+
+- **Single closing line in the final summary.** The summary ends with exactly one
+  line added by our command: the folder where all logs are written, including the
+  **full CLI output log** (seq 72279).
+- **Summarization is layered, and the full CLI output logs are the source.** Two
+  agents' CLI output are written to the log folder; the Formal AI summarization is
+  generated from the 2 agents' CLI output, then the Qwen summarization is
+  generated from the 2 task agents plus the Formal AI summary (seq 72279). The
+  full CLI output logs are the summarization source.
+- **Layered fixing with boundary lines.** Summarization is layered so that **each
+  next agent can fix the work of previous agents**, with **boundary lines
+  marking what each summarizer receives** (seq 72279).
+- **Agent-commander integration.** The `s` command controls agents via
+  **link-assistant/agent-commander**, using **link-assistant/agent** by default;
+  gaps in those repositories must be **reported**, while **workarounds are
+  implemented** locally.
+- **Configurable agentic CLI tool.** The agentic CLI tool itself must be
+  **configurable per target**, such as `claude`, `codex`, `opencode`, or `agent`.
+- **Arbitrary agent stacks.** Any number of agents can be stacked in the flow;
+  **Formal AI + Qwen is the current local configuration** (seq 72281).
+- **Docs examples for all configurations.** Docs must include examples of how to
+  use all configurations (task-only agents, task + summary agents, and so on), so
+  our experience is recorded in docs (seq 72281).
+- **Smallest fixes first.** Formal AI fixes start with the **smallest prompts in
+  size** and the **smallest Qwen log examples in size**, so we start with the
+  easiest fixes and grow from there (seq 72282).
+- **Token and context estimation.** Token sizes and context limitations of the AI
+  models in our configuration must be estimated correctly, so we can **correctly
+  decide how to split the summarization source** (seq 72284, 72285).

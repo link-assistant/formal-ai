@@ -152,3 +152,24 @@ the queue itself as a standing requirement); verbatim user wording is in
   that item remains an open backlog entry in the Formal AI prompt-support
   backlog. *(R-L, R-Q; the composition-instead-of-execution behaviour stays
   `[ ]`)*
+
+## Queue additions 2026-12-14 (R-Q vision)
+
+- [ ] **Layered summarization output** — the final summary ends with exactly one
+  line added by our command pointing to the folder where all logs are written,
+  including the full CLI output log; summarization is layered so each next agent
+  can fix the work of previous agents, with boundary lines marking what each
+  summarizer receives, and the full CLI output logs are the summarization source.
+  *(R-Q, seq 72279)*
+- [ ] **Agent-commander integration** — the `s` command controls agents via
+  link-assistant/agent-commander using link-assistant/agent by default; report
+  gaps in those repositories while implementing workarounds. *(R-Q)*
+- [ ] **Configurable agentic CLI tool** — the agentic CLI tool itself must be
+  configurable per target, such as claude, codex, opencode, or agent. *(R-Q)*
+- [ ] **Token and context estimation** — estimate token sizes and context
+  limitations of the AI models in our configuration correctly, so the
+  summarization source can be split correctly. *(R-Q, seq 72284, 72285)*
+- [ ] **Docs examples for all agent stack configurations** — docs must include
+  examples of all configurations (task-only agents, task + summary agents, and so
+  on); any number of agents can be stacked in the flow, with Formal AI + Qwen as
+  the current local configuration. *(R-Q, seq 72281)*

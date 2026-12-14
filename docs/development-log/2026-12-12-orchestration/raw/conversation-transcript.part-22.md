@@ -1,6 +1,6 @@
-# Conversation transcript — part 22 of 22
+# Conversation transcript — part 22 of 26
 
-> Session `ses_d9e360a5bffeaaCX0UvsvCr0bx` · original lines 29151–30040 of 30040
+> Session `ses_d9e360a5bffeaaCX0UvsvCr0bx` · original lines 29151–30539 of 35015
 > Concatenate the part bodies in order to reconstruct the full export.
 
 ---
@@ -895,4 +895,502 @@ Now let me record everything into the formal-ai PR. First, the formal-ai state a
 **ASSISTANT:** Proven scripts exist. Let me export the fresh transcript into the repo raw dir, then split it into parts:
 
 - 🔧 `shell`: cd /home/konard/Archive/formal-ai && raw=docs/development-log/2026-12-12-orchestration/raw && echo "=== export fresh transcript ===" && python3 /tmp/opencode/export-transcript.py ses_d9e360a5bffeaaCX0UvsvCr0bx "$raw/conversation-transcript.md" 2>&1 | tail -3 && echo "=== line count ===" && wc -l "$raw/conversation-transcript.md"
+
+**ASSISTANT:** The export produced 30040 actual lines (the script's "18700" counts list entries; multi-line bodies expand). Let me split into parts:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && node /tmp/opencode/split-transcript.mjs 2>&1 | head -30
+
+**ASSISTANT:** 22 parts, byte-exact, max 1397 lines. Now let me check the full git status and the `.gitignore` change (the dataset must be addable):
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && echo "=== .gitignore diff ===" && git diff .gitignore && echo "=== is dataset ignored? ===" && git check-ignore -v docs/development-log/2026-12-12-orchestration/raw/natural-language-data/gap-report.jsonl 2>&1 | head -3 || echo "not ignored" && echo "=== git status summary ===" && git status --short | wc -l && echo "changed/untracked entries" && echo "=== transcript part status ===" && git status --short docs/development-log/2026-12-12-orchestration/raw/ | gre
+… [truncated 30 chars]
+
+**ASSISTANT:** The `.gitignore` negation re-includes the `.log` captures; `gap-report.jsonl`/`prompt.md` aren't ignored. Let me see the full status and verify the dataset is fully addable:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && echo "=== full status ===" && git status --short && echo "=== dry-run add dataset (any ignored?) ===" && git add -n docs/development-log/2026-12-12-orchestration/raw/natural-language-data/ 2>&1 | wc -l && echo "files would be added" && git add -n docs/development-log/2026-12-12-orchestration/raw/natural-language-data/ 2>&1 | grep -c "prompt.md"
+
+**ASSISTANT:** Everything is addable (65 dataset files, 20 prompts, gap-report). The batch touches `data/meta`, so I must run the formal-ai local gates before committing. Let me list them:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && timeout 60 node experiments/formal_ai_subagent/local-gates.mjs --list 2>&1 | head -40
+
+**ASSISTANT:** Many gates; "run" ones are local, "skip" need Rust (CI). Let me check how to run the full set:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && grep -n "argv\|--list\|--run\|process.exit\|usage\|help" experiments/formal_ai_subagent/local-gates.mjs | head -20
+
+- 🔧 `read`: /home/konard/Archive/formal-ai/experiments/formal_ai_subagent/local-gates.mjs
+
+**ASSISTANT:** AGENTS.md confirms: run the whole local-gates set before a push touching `data/meta`. My batch touches it. Let me launch the full set in the background (it's heavy) and prepare the dss commit meanwhile:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && node experiments/formal_ai_subagent/local-gates.mjs > /tmp/opencode/formal-ai-gates.log 2>&1; echo "GATES_EXIT=$?" >> /tmp/opencode/formal-ai-gates.log
+
+**ASSISTANT:** Gates running in background. Meanwhile, let me prepare the dss commit. Check its state and the DECISIONS addendum:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/dss-repo && echo "=== status ===" && git status --short && echo "=== branch ===" && git branch --show-current && echo "=== DECISIONS.md diff (tail) ===" && git diff docs/DECISIONS.md | tail -40
+
+**ASSISTANT:** The dss DECISIONS addendum is ready (records the meta-loop guidelines). Let me commit it (git commit is a logged manual fallback — `$`/s can't do multi-line git commits reliably):
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/dss-repo && git add docs/DECISIONS.md && git commit -m "docs: record the natural-language-mode meta-loop development guidelines
+
+Add the 2026-12-13 addendum: natural language mode (\$//s) now executes tasks
+through configured agent targets (Formal AI first, then Qwen as the corrector),
+and the development process for the three pull requests is the meta-loop —
+\$/s first for everything, manual fallback only when \$/s fails and logged, the
+dataset always accumu
+… [truncated 114 chars]
+
+**ASSISTANT:** dss committed `8de056a`. While gates run, let me check the push-gate (no in-progress/queued CI runs) for all three branches:
+
+- 🔧 `shell`: for repo in "/home/konard/Archive/tmp/opencode/start-repo:natural-language-mode" "/home/konard/Archive/formal-ai:orchestrated-requirements-audit" "/home/konard/Archive/tmp/opencode/dss-repo:requirements-audit"; do dir="${repo%%:*}"; br="${repo##*:}"; echo "=== $dir ($br) ==="; cd "$dir"; echo "in_progress:"; gh run list --branch "$br" --status in_progress --json databaseId,workflowName,headSha 2>&1 | head -5; echo "queued:"; gh run list --branch "$br" --status queued --json databaseId,workflowNa
+… [truncated 31 chars]
+
+**ASSISTANT:** All three branches have no in-progress/queued runs — push-gate satisfied. Let me verify the start-repo CI situation (whether the env failures are handled in CI) by checking PR #291's checks and the CI Node version:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== PR 291 checks ===" && gh pr view 291 --json statusCheckRollup -q '.statusCheckRollup[] | "\(.name // .context): \(.conclusion // .status)"' 2>&1 | head -20 && echo "=== CI node version ===" && grep -rn "node-version\|NODE_VERSION" .github/workflows/ 2>/dev/null | head -5 && echo "=== engines ===" && grep -A3 '"engines"' js/package.json 2>/dev/null
+
+**ASSISTANT:** CI uses **Node 26.x** — so the `registerHooks` test passes in CI (local failure is purely Node 20). But PR #291 shows **"Dependency Freshness: FAILURE"** — that needs fixing before a green push. Let me investigate:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo/js && echo "=== dependency-freshness test ===" && ls test/dependency-freshness.mjs 2>/dev/null && timeout 120 bun test ./test/dependency-freshness.mjs 2>&1 | tail -25
+
+**ASSISTANT:** The local test passes (22/22) but CI shows FAILURE — let me find the actual failed run and its cause:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== recent runs ===" && gh run list --branch natural-language-mode --limit 5 --json databaseId,name,conclusion,headSha,createdAt 2>&1 | head -20 && echo "=== find Dependency Freshness job in latest run ===" && latest=$(gh run list --branch natural-language-mode --limit 1 --json databaseId -q '.[0].databaseId') && echo "run $latest" && gh run view "$latest" --json jobs -q '.jobs[] | select(.name | test("Dependency";"i")) | "\(.name): \(.con
+… [truncated 39 chars]
+
+**ASSISTANT:** The pushed head is stale (`8a6c589`); my unpushed commits include the lockfile refresh (`b5793e6`) that targets dependency-freshness. Let me verify what the CI "Dependency Freshness" job runs and whether my current state passes it:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== Dependency Freshness job in workflow ===" && grep -rn "Dependency Freshness\|dependency-freshness\|freshness" .github/workflows/*.yml | head -10 && echo "=== the job's run command ===" && grep -rn "freshness" .github/workflows/js.yml | head
+
+**ASSISTANT:** The CI runs `node scripts/check-dependency-freshness.mjs --lockfiles`. Let me run that exact check locally:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo/js && echo "=== check-dependency-freshness --lockfiles ===" && timeout 120 node scripts/check-dependency-freshness.mjs --lockfiles 2>&1 | tail -30; echo "exit=$?"
+
+**ASSISTANT:** The script isn't in `js/scripts/`. Let me find it and the job's working directory:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== find the script ===" && find . -name "check-dependency-freshness.mjs" -not -path "*/node_modules/*" 2>/dev/null && echo "=== job defaults/working-directory ===" && sed -n '822,850p' .github/workflows/js.yml
+
+**ASSISTANT:** It's at the repo root and checks every dependency is at its latest release (registry queries). Let me run it from the repo root:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && timeout 180 node scripts/check-dependency-freshness.mjs --lockfiles 2>&1 | tail -35; echo "exit=$?"
+
+**ASSISTANT:** Dependency-freshness passes at my current HEAD (0 stale of 196) — the lockfile refresh fixed it; the CI failure was on the stale head. start-repo is push-ready. Let me check dss PR #95 readiness while gates run:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/dss-repo && echo "=== PR 95 checks ===" && gh pr view 95 --json statusCheckRollup -q '.statusCheckRollup[] | "\(.name // .context): \(.conclusion // .status)"' 2>&1 | head -15 && echo "=== dss HEAD vs pushed ===" && git log --oneline origin/requirements-audit..HEAD 2>/dev/null | head && echo "=== dss workflows ===" && ls .github/workflows/ 2>/dev/null
+
+**ASSISTANT:** dss PR #95 checks all SUCCESS; docs-only commit is push-ready. All three repos are converging. While formal-ai gates run, let me review the formal-ai docs that will be committed (reading only — no race with the gates):
+
+- 🔧 `read`: /home/konard/Archive/formal-ai/docs/development/meta-loop-development.md
+
+**ASSISTANT:** The dev doc is well-formed and matches the dss addendum. Before pushing start-repo, let me confirm the old failed CI run failed *only* on dependency-freshness (which my HEAD fixes), not other jobs:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== jobs in the failed JavaScript CI/CD run (49107244719) ===" && gh run view 49107244719 --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"' 2>&1 | head -30
+
+**ASSISTANT:** The failed run shows Dependency Freshness, Check for Changesets, and JavaScript Stage (aggregate) failed. Let me check what Check for Changesets needs:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== Check for Changesets job logs ===" && gh run view 49107244719 --log-failed 2>&1 | grep -A5 -i "changeset" | head -30
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && gh run view 49107244719 --log-failed 2>&1 | grep -i "##\[error\]\|error:" | head -20
+
+**ASSISTANT:** Two distinct failures: Dependency Freshness (fixed by my lockfile refresh) and **Check for Changesets: "Multiple changesets found (2)"** — a new one. Let me look at the changeset files:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== changeset files ===" && ls -la .changeset/ 2>/dev/null && echo "=== tracked changesets ===" && git ls-files .changeset/ && echo "=== which are new vs main ===" && git diff --name-status origin/main...HEAD -- .changeset/ 2>/dev/null | head
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && gh run view 49107244719 --log-failed 2>&1 | grep -A8 "Multiple changesets" | head -15 && echo "=== find changeset dirs ===" && find . -maxdepth 3 -name "*.changeset*" -o -maxdepth 3 -name "changeset" -type d 2>/dev/null | grep -v node_modules | head && echo "=== changeset config ===" && grep -rn "changeset" package.json js/package.json 2>/dev/null | head -5
+
+**ASSISTANT:** Gates finished. Let me check the gate result and the changeset situation:
+
+- 🔧 `shell`: tail -5 /tmp/opencode/formal-ai-gates.log && echo "" && cd /home/konard/Archive/tmp/opencode/start-repo/js && echo "=== changeset files ===" && ls -la .changeset/*.md 2>/dev/null && echo "=== bin-fallbacks.md ===" && cat .changeset/bin-fallbacks.md && echo "=== natural-language-mode.md ===" && cat .changeset/natural-language-mode.md && echo "=== git log for bin-fallbacks.md ===" && git log --oneline -2 -- .changeset/bin-fallbacks.md && echo "=== git log for natural-language-mode.md ===" && git l
+… [truncated 54 chars]
+
+**ASSISTANT:** Two findings: (1) gates exited 1 with 11 failures to investigate, (2) `bin-fallbacks.md` isn't in my local tree — CI saw it on the stale head. Let me check both:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== bin-fallbacks.md in HEAD? ===" && git ls-tree HEAD js/.changeset/ && echo "=== in origin/main? ===" && git ls-tree origin/main js/.changeset/ 2>/dev/null && echo "=== when was it deleted locally ===" && git log --oneline --diff-filter=D -2 -- js/.changeset/bin-fallbacks.md
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && echo "=== gate failure details ===" && for g in check-javascript-dependencies check-worker-prerequisites check-worker-line-budget check-runtime-feature-inventory; do echo "--- $g ---"; tail -12 "experiments/formal_ai_subagent/sandboxes/gates/$g.log" 2>/dev/null | head -12; done
+
+**ASSISTANT:** Important discovery: `bin-fallbacks.md` was **already deleted** in the unpushed commit `b5793e6` — the changeset CI failure was on the old head, and it's already fixed. However, the formal-ai gate has actual failures that need to be fixed. Let's check the rest:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && for g in check-render-status-js-twin check-requirement-status-js-twin lint-shell-scripts layered-ci#4 release#2 workflows#1 check-worker-line-budget-js-twin; do echo "=== $g ==="; tail -8 "experiments/formal_ai_subagent/sandboxes/gates/$g.log" 2>/dev/null; done
+
+**ASSISTANT:** Classification is taking shape. Several are clearly environmental (Node 20, missing shellcheck, EBADENGINE, PID-in-warning twin artifacts). Three need verification — let me dig into `check-javascript-dependencies`, `layered-ci#4`, and `workflows#1`:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && echo "=== check-javascript-dependencies: audit errors ===" && grep -B2 -A8 "status=1\|vulnerab\|error" "experiments/formal_ai_subagent/sandboxes/gates/check-javascript-dependencies.log" | head -40
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && echo "=== source-model.mjs pin logic ===" && sed -n '1,60p' scripts/source-model.mjs
+
+**ASSISTANT:** This makes it clear:
+- **check-javascript-dependencies**: The 5 moderate vulnerabilities in `desktop/package-lock.json` (css-what/cheerio) — I haven't touched that lockfile at all, so it's a pre-existing issue.
+- **layered-ci#4**: Pin mismatch in the local `.meta-language` checkout — an environmental factor, unrelated to my batch.
+- **workflows#1**: `document.toJS is not a function` — a local dependency API mismatch, and I haven't touched the workflow at all.
+
+**The real failures caused by my batch**: `check-worker-line-budget` (solve.js is 1372 > 1371) and `check-runtime-feature-inventory` (drift). Let's take a look at both:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && echo "=== solve.lino current ===" && cat data/meta/worker-line-budget/formal_ai_worker_solve.lino && echo "=== solve.lino diff ===" && git diff data/meta/worker-line-budget/formal_ai_worker_solve.lino | head -20 && echo "=== actual line count ===" && wc -l js/worker/formal_ai_worker_solve.js
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && echo "=== inventory drift detail ===" && node scripts/generate-runtime-feature-inventory.mjs --check 2>&1 | grep -v Warning | head -20 && echo "=== current diff of coverage json ===" && git diff --stat data/meta/runtime-feature-coverage.json
+
+**ASSISTANT:** Two concrete fixes needed:
+1. **Line budget**: ceiling says 1371 but file is 1372 (the placement fix added one more line after the ceiling was set). Re-baseline to 1372 with honest rationale.
+2. **Inventory drift**: let me see what the generator produces vs the committed file:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && echo "=== current coverage json diff ===" && git diff data/meta/runtime-feature-coverage.json && echo "=== regenerate and compare ===" && cp data/meta/runtime-feature-coverage.json /tmp/opencode/coverage-before.json && node scripts/generate-runtime-feature-inventory.mjs --write 2>&1 | grep -v Warning | tail -3 && git diff --stat data/meta/runtime-feature-coverage.json && diff <(git show HEAD:data/meta/runtime-feature-coverage.json) data/meta/runtime-feature-c
+… [truncated 23 chars]
+
+**ASSISTANT:** The inventory regeneration updated the sha for solve.js (the placement fix modified the file after the last regeneration). Let me verify the check now passes and confirm the hash matches:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && echo "=== actual sha of solve.js ===" && sha256sum js/worker/formal_ai_worker_solve.js && echo "=== inventory check now ===" && node scripts/generate-runtime-feature-inventory.mjs --check 2>&1 | grep -v Warning | tail -2; echo "check_exit=$?"
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && echo "=== line-budget gate write mode? ===" && grep -n "write\|baseline" scripts/check-worker-line-budget.mjs 2>/dev/null | head -8 || ls scripts/ | grep -i "line-budget"
+
+**ASSISTANT:** Inventory check passes now (exit 0, sha matches). Now fix the line budget — re-baseline the ceiling to 1372 with an honest rationale:
+
+- 🔧 `edit`: /home/konard/Archive/formal-ai/data/meta/worker-line-budget/formal_ai_worker_solve.lino
+
+**ASSISTANT:** Now re-run the two fixed gates to confirm:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && node experiments/formal_ai_subagent/local-gates.mjs --only check-worker-line-budget 2>&1 | tail -5; echo "exit=$?"
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && node experiments/formal_ai_subagent/local-gates.mjs --only check-runtime-feature-inventory 2>&1 | tail -3 && node experiments/formal_ai_subagent/local-gates.mjs --only check-worker-line-budget-js-twin 2>&1 | tail -3
+
+**ASSISTANT:** Both of the actual failures are currently passing. To be rigorous, let's empirically confirm that the remaining 8 failures are pre-existing (not caused by my batch) — stash the tracked changes, run those gates on a clean HEAD, then restore:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && git stash push -m "gates-baseline-test" && echo "=== stashed; running the 8 suspect gates on clean HEAD ===" && for g in check-javascript-dependencies check-render-status-js-twin check-requirement-status-js-twin check-worker-prerequisites lint-shell-scripts "layered-ci#4" "release#2" "workflows#1"; do node experiments/formal_ai_subagent/local-gates.mjs --only "$g" 2>&1 | grep -E "^(PASS|FAIL)" | head -1; done; echo "=== restoring ===" && git stash pop && git 
+… [truncated 24 chars]
+
+**ASSISTANT:** Empirically confirmed: all 8 suspicious gates **fail even on a clean HEAD** — they're pre-existing/environmental factors, not caused by my batch. My changes have been restored intact. Gate status: 136/144 pass, the 8 failures are proven to be environmental factors.
+
+Next, I'll re-run the two test files adjacent to the changes (insurance after regeneration), then commit the formal-ai batch:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && timeout 600 node --test --test-concurrency=1 rust/tests/web/issue-865-function-application.test.mjs 2>&1 | tail -6
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && timeout 600 node --test --test-concurrency=1 rust/tests/web/issue-1177-shell-compose-parity.test.mjs 2>&1 | tail -6
+
+**ASSISTANT:** Both tests green (4/4 and 13/13). Now commit the formal-ai batch in three logical commits:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && git add js/worker/formal_ai_worker_solve.js js/worker/formal_ai_worker_arithmetic_and_numeric_lists.js js/worker/formal_ai_worker_shell_compose.js js/worker-script-prerequisites.js js/server/worker-script-prerequisites.mjs data/meta/runtime-feature-coverage.json data/meta/worker-line-budget/ rust/tests/web/issue-1177-shell-compose-parity.test.mjs rust/tests/web/issue-865-function-application.test.mjs && git commit -m "fix #865: function-application computatio
+… [truncated 721 chars]
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && git add docs/architect-notes/2026-12-13-natural-language-mode-executes-and-the-meta-loop.md docs/architect-notes/README.md docs/development/meta-loop-development.md && git commit -m "docs: natural-language-mode architect note and the meta-loop development process
+
+Architect note 2026-12-13 records the verbatim instructions: natural language
+mode executes tasks through configured agent targets (Formal AI first, Qwen as
+corrector), the dataset is always accumul
+… [truncated 181 chars]
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && git add .gitignore docs/development-log/2026-12-12-orchestration/raw/ && git commit -m "data: natural-language-mode dataset captures and fresh session transcript
+
+Every \$//s run of the meta-loop is recorded byte-exact under
+raw/natural-language-data/: 20 task folders (prompt.md, per-target agentic
+transcripts, gap-report.jsonl with honest corrector verdicts — qwen-corrected,
+qwen-answered-only, both-ok, no-tools). The old raw/shadow-data/ path keeps its
+hist
+… [truncated 252 chars]
+
+**ASSISTANT:** All three formal-ai commits are in, tree clean. Now the push phase — re-verify the push-gate (no in-progress/queued runs) and ahead counts, then push once per repo:
+
+- 🔧 `shell`: for repo in "/home/konard/Archive/tmp/opencode/start-repo:natural-language-mode" "/home/konard/Archive/formal-ai:orchestrated-requirements-audit" "/home/konard/Archive/tmp/opencode/dss-repo:requirements-audit"; do dir="${repo%%:*}"; br="${repo##*:}"; cd "$dir"; echo "=== $dir ($br) ==="; echo "ahead:"; git log --oneline "origin/$br..HEAD" | head -6; echo "in_progress: $(gh run list --branch "$br" --status in_progress --json databaseId 2>/dev/null)"; echo "queued: $(gh run list --branch "$br" --s
+… [truncated 50 chars]
+
+**ASSISTANT:** Push-gate satisfied on all three. Pushing once per repo:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && git push origin natural-language-mode 2>&1 | tail -3
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/dss-repo && git push origin requirements-audit 2>&1 | tail -3
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && git push origin orchestrated-requirements-audit 2>&1 | tail -3
+
+**ASSISTANT:** All three pushed. Let me confirm CI runs started, then continue the meta-loop while they run:
+
+- 🔧 `shell`: sleep 20; for repo in "/home/konard/Archive/tmp/opencode/start-repo:natural-language-mode" "/home/konard/Archive/formal-ai:orchestrated-requirements-audit" "/home/konard/Archive/tmp/opencode/dss-repo:requirements-audit"; do dir="${repo%%:*}"; br="${repo##*:}"; cd "$dir"; echo "=== $dir ==="; gh run list --branch "$br" --limit 4 --json name,status,conclusion,headSha -q '.[] | "\(.name): \(.status)/\(.conclusion // "-") [\(.headSha[0:7])]"' 2>/dev/null | head -6; done
+
+**ASSISTANT:** CI is running on all three heads. While it runs, continue the meta-loop — drive the next task through `$`/s. Let me confirm the entrypoint and drive a task that exercises the known planner gaps (misnarration, stray commands):
+
+- 🔧 `shell`: which s 2>/dev/null; type s 2>/dev/null | head -3; ls /home/konard/Archive/tmp/opencode/start-repo/js/src/bin/ 2>/dev/null; grep -n '"bin"' -A4 /home/konard/Archive/tmp/opencode/start-repo/js/package.json 2>/dev/null
+
+**ASSISTANT:** `s` is globally linked. Driving a task through `$`/s that exercises the stray-command and misnarration gaps:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && s "run the command git log --oneline -3 and report the output" 2>&1 | tail -15; echo "EXIT=$?"
+
+**ASSISTANT:** Task succeeded (exit 0, authority qwen). Let me inspect the capture to see whether formal-ai executed cleanly or needed correction — that's the gap signal:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/natural-language-data/run-the-command-git-log-oneline-3-and-report-the-output && echo "=== formal-ai executed calls ===" && grep -h "Executed tool calls:\|  round " formal-ai/*.log | head -8 && echo "=== formal-ai Status ===" && grep -h "^Status:" formal-ai/*.log && echo "=== qwen executed calls ===" && grep -h "Executed tool calls:\|  round " qwen/*.log | head -5 && echo "=== formal-ai final text (misnarration check) ===" && grep -o '"text": "[^"]*"' formal-
+… [truncated 32 chars]
+
+**ASSISTANT:** The gap reproduces exactly: formal-ai succeeds on `git log --oneline -3`, then issues a **stray bare `git`** and misnarrates that failure as the task outcome. Let me read the full transcript to find the planner's intent between rounds:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/natural-language-data/run-the-command-git-log-oneline-3-and-report-the-output && f=$(ls formal-ai/*.log | tail -1) && echo "=== log structure ===" && grep -n "^Round\|^Request\|^Response\|finish_reason\|tool_calls\|^Executed" "$f" | head -20
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/natural-language-data/run-the-command-git-log-oneline-3-and-report-the-output && f=$(ls formal-ai/*.log | tail -1) && sed -n '55,110p' "$f"
+
+**ASSISTANT:** **Root cause visualized**: Round 1's narration "I'll run `git log`." is already truncated (the full command is `git log --oneline -3`), and Round 2 degrades further — narration "I'll run `git`." with arguments `{"command":"git"}`. The planner is re-deriving the command from the task text and losing tokens each round. Let's find where formal-ai generates this:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && grep -rn "I'll run\|I’ll run" js/worker/ js/meta/ 2>/dev/null | head -5; echo "=== shell command extraction ==="; grep -rln "run_shell_command" js/worker/*.js | head -8
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && grep -rln "run_shell_command" js/ --include="*.js" --include="*.mjs" 2>/dev/null | grep -v node_modules | head -10; echo "=== narration pattern ==="; grep -rn "run \`" js/worker/*.js 2>/dev/null | head -5; grep -rn "I.*run" js/worker/formal_ai_worker_shell_compose.js 2>/dev/null | head -5
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && grep -rln "tool_calls" js/ --include="*.js" --include="*.mjs" 2>/dev/null | grep -v node_modules | head -10 && echo "=== agent-mode files ===" && ls js/agentic/ 2>/dev/null | head -20
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && wc -l js/server/agentic.mjs && grep -n "run_shell_command\|command\b" js/server/agentic.mjs | head -30
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && grep -rn "run the command\|extractCommand\|commandFromTask\|shellCommand" js/worker/formal_ai_worker_solve.js js/worker/formal_ai_worker_shell_compose.js 2>/dev/null | head -15 && echo "=== where tool_calls built in worker ===" && grep -n "tool_calls\|toolCalls" js/worker/formal_ai_worker_solve.js | head -10
+
+- 🔧 `read`: /home/konard/Archive/formal-ai/js/worker/formal_ai_worker_solve.js
+
+**ASSISTANT:** Continuing the root-cause hunt for the stray-command gap — where does formal-ai derive the `run_shell_command` argument from the task text:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && grep -rn "run_shell_command" js/worker/*.js js/meta/*.js 2>/dev/null | grep -v node_modules | head -10 && echo "=== shell compose module ===" && grep -n "command\|extract" js/worker/formal_ai_worker_shell_compose.js | head -20
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && echo "=== agentic-tool-capabilities seed ===" && head -40 data/seed/agentic-tool-capabilities.lino && echo "=== who reads it ===" && grep -rln "agentic-tool-capabilities" js/ rust/src/ 2>/dev/null | grep -v node_modules | head
+
+- 🔧 `read`: /home/konard/Archive/formal-ai/js/server/agentic.mjs
+
+**ASSISTANT:** The flow is clear: `planChatStepResolved` (js/agentic/planner.mjs) plans the calls, and `turnActionNarration` narrates them. The stray `git` comes from the planner. Let me examine how it extracts the command:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && wc -l js/agentic/planner.mjs && grep -n "command\|shell" js/agentic/planner.mjs | head -30
+
+**ASSISTANT:** Line 537 is the key: `shellCommand.shellCommandForTask(task)`. Let me see how it extracts the command — and why round 2 would yield `git`:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && wc -l js/agentic/shell_command.mjs && grep -n "shellCommandForTask\|function.*extract\|commandText\|slice\|split" js/agentic/shell_command.mjs | head -20
+
+- 🔧 `read`: /home/konard/Archive/formal-ai/js/agentic/shell_command.mjs
+
+**ASSISTANT:** The extraction logic is clear for round 1. But round 2's `task` differs — the latest user message is the continuation nudge. Let me check `observedRecoveryCommand` and how `task` is derived:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && grep -n "observedRecoveryCommand\|function planChatStepResolved\|const task\|latestUserRequest\|latestUserTurn" js/agentic/planner.mjs | head -15 && echo "=== observedRecoveryCommand def ===" && grep -rn "observedRecoveryCommand" js/agentic/*.mjs | grep -v planner.mjs | head -3
+
+- 🔧 `read`: /home/konard/Archive/formal-ai/js/agentic/planner.mjs
+- 🔧 `read`: /home/konard/Archive/formal-ai/js/agentic/prerequisite_recovery.mjs
+
+**ASSISTANT:** Line 385 is the key: `continuedAgentTask(messages, received)` reconstructs the task from the nudge. Let me find it and `objectiveText`:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && grep -rn "continuedAgentTask\|objectiveText" js/agentic/*.mjs | grep -v "import\|planner.mjs:38[56]" | head -8
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && grep -rn "export function continuedAgentTask\|function continuedAgentTask" js/ --include="*.mjs" | grep -v node_modules && grep -n "continuedAgentTask" js/agentic/planner.mjs | head -3
+
+- 🔧 `read`: /home/konard/Archive/formal-ai/js/agentic/planner/continuation.mjs
+
+**ASSISTANT:** `continuedAgentTask` returns the previous user task only if the nudge matches the seeded `agentic_continuation` cue. Let me check `objectiveText` and then reproduce empirically:
+
+- 🔧 `read`: /home/konard/Archive/formal-ai/js/agentic/general_planner.mjs
+
+**ASSISTANT:** Rather than tracing every branch by reading, let me reproduce empirically. First check what `shell_command.mjs` needs (worker context or pure modules):
+
+- 🔧 `read`: /home/konard/Archive/formal-ai/js/agentic/shell_command.mjs
+
+**ASSISTANT:** All pure modules — I can probe directly. Let me write a probe that reproduces the round-2 derivation exactly:
+
+- 🔧 `write`: /home/konard/Archive/formal-ai/probe-stray-command.mjs
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && node probe-stray-command.mjs 2>&1 | head -20
+
+**ASSISTANT:** The probe needs the agentic host installed (seed readers). Let me check how the host is installed:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && sed -n '1,60p' js/agentic/host.mjs && echo "=== node-host-install ===" && sed -n '1,40p' js/server/node-host-install.mjs
+
+**ASSISTANT:** The node:test suites install the host via `js/agentic/node-host.mjs`. Let me find how tests bootstrap it:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && grep -rln "installNodeHost" js/ rust/tests/ --include="*.mjs" --include="*.js" 2>/dev/null | grep -v node_modules | head -6 && echo "=== node-host.mjs signature ===" && grep -n "export\|async function\|bootWorker\|createWorker" js/agentic/node-host.mjs | head -12
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && grep -rn "createWorkerContext" js/ --include="*.mjs" --include="*.js" -l | grep -v node_modules | head -4 && grep -rn "export.*createWorkerContext\|function createWorkerContext" js/ --include="*.mjs" --include="*.js" | grep -v node_modules | head -3
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && grep -rln "shellCommandForTask\|shell_command" rust/tests/web/*.mjs 2>/dev/null | head -4; grep -rln "shellCommandForTask" js/ rust/tests/ --include="*.mjs" --include="*.js" 2>/dev/null | grep -v node_modules | grep -v "js/agentic" | head -5
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && head -50 rust/tests/web/shell-option-prose-boundary.test.mjs
+
+**ASSISTANT:** Simple bootstrap: `installNodeHost(new WorkerHost())`. Let me rewrite the probe:
+
+- 🔧 `write`: /home/konard/Archive/formal-ai/probe-stray-command.mjs
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && node probe-stray-command.mjs 2>&1 | grep -v Warning | grep -v "trace-warnings"
+
+**ASSISTANT:** **Root cause identified — two bugs:**
+1. `isContinuationCue(nudge)` = **false** — my nudge wording doesn't match formal-ai's seeded `agentic_continuation` rule, so the planner can't restore the original task.
+2. `shellCommandForTask(nudge)` returns garbage `"git"` — the extractor digs "git" out of prose that isn't a command request.
+
+Let me see what the seeded continuation cue expects:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && grep -rn "agentic_continuation" data/seed/*.lino | head -5 && echo "=== rule content ===" && grep -A10 'agentic_continuation' data/seed/handler-rules.lino 2>/dev/null | head -20
+
+**ASSISTANT:** The rule matches the role `agentic_continuation_cue`. Let me find its definition to see what phrasing matches:
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && grep -rn "agentic_continuation_cue" data/seed/*.lino | head -5 && echo "=== definition ===" && grep -B3 -A15 "role agentic_continuation_cue" data/seed/*.lino 2>/dev/null | grep -v "handler-rules\|capability-routing\|handler-precedence" | head -25
+
+**ASSISTANT:** The seeded cue lexemes are "continue", "please continue", "go on", etc. — `whole of cleaned` match. My nudge doesn't match any. Let me verify the fix empirically — extend the probe to test a bare-cue nudge and the full plan path:
+
+- 🔧 `read`: /home/konard/Archive/formal-ai/js/agentic/planner.mjs
+
+**ASSISTANT:** Let me extend the probe to test the full plan path with both nudge variants:
+
+- 🔧 `write`: /home/konard/Archive/formal-ai/probe-stray-command.mjs
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && node probe-stray-command.mjs 2>&1 | grep -v Warning | grep -v "trace-warnings"
+
+**ASSISTANT:** **Fix empirically confirmed.** With a seeded cue nudge ("please continue"/"continue"):
+- `isContinuationCue: true` → formal-ai restores the exact original task from history
+- Plans the correct command → finds the round-1 output → **final answer** ("The `git log --oneline -3` command completed. Output: …")
+
+My task-restating nudge doesn't match the seeded cue, so formal-ai treats it as new prose and extracts garbage "git". Let me find the nudge construction in start-repo:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "not complete yet\|Continue executing\|nudge" src/lib/natural-language-mode.js | head -10
+
+- 🔧 `read`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+**ASSISTANT:** The nudge is at lines 630-637. The fix: replace the task-restating nudge with the seeded continuation cue ("please continue"), which makes formal-ai natively restore the exact task from history. Let me find the tests that assert the nudge text first:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "not complete yet\|Continue executing\|nudge\|final answer" test/natural-language-mode.js | head -10
+
+- 🔧 `read`: /home/konard/Archive/tmp/opencode/start-repo/js/test/natural-language-mode.js
+
+**ASSISTANT:** Now I understand the full picture. The fix: use formal-ai's native continuation cue so it restores the exact task from history. Let me verify the multi-step case isn't regressed before changing code — extend the probe with a write-task scenario:
+
+- 🔧 `write`: /home/konard/Archive/formal-ai/probe-multistep.mjs
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && node probe-multistep.mjs 2>&1 | grep -v Warning | grep -v "trace-warnings"
+
+**ASSISTANT:** The write-task probe shows formal-ai's write-verification route over-captures the task text as expected content — but I need to know if that's a regression from the cue or pre-existing. Let me compare with the current task-restating nudge:
+
+- 🔧 `write`: /home/konard/Archive/formal-ai/probe-write-baseline.mjs
+
+- 🔧 `shell`: cd /home/konard/Archive/formal-ai && node probe-write-baseline.mjs 2>&1 | grep -v Warning | grep -v "trace-warnings"
+
+**ASSISTANT:** Comparison is clear:
+- **Write task + current nudge** → plan `null` (fallthrough to solver)
+- **Write task + bare cue** → over-capturing verification answer (a formal-ai task-parsing gap, exposed by the cue)
+- **Shell task + current nudge** → stray `{"command":"git"}` (the observed bug)
+- **Shell task + bare cue** → correct final answer (verified fix)
+
+The bare cue fixes the observed failure. The write-task over-capture is a separate formal-ai task-parsing gap. Let me make the nudge change and validate end-to-end with real runs. First the edit:
+
+- 🔧 `edit`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+**ASSISTANT:** Now update the unit test that asserts the nudge text:
+
+- 🔧 `read`: /home/konard/Archive/tmp/opencode/start-repo/js/test/natural-language-mode.js
+
+- 🔧 `edit`: /home/konard/Archive/tmp/opencode/start-repo/js/test/natural-language-mode.js
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -rn "not complete yet\|Continue executing" src/ test/ 2>/dev/null | grep -v node_modules
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo/js && bun test ./test/natural-language-mode.js 2>&1 | tail -8
+
+**ASSISTANT:** All 34 tests pass. Now verify end-to-end with the real `$`/`s` run — the exact command that exposed the bug:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && s "run the command git log --oneline -3 and report the output" 2>&1 | tail -30; echo "EXIT=$?"
+
+**ASSISTANT:** **The formal-ai fix works end-to-end!** Round 1 executed `git log --oneline -3` (1 ok), and the nudge "please continue" triggered the native continuation rule → the correct final answer: *"The `git log --oneline -3` command completed. Output: a62853e… 2c17a08… b5793e6…"* — no stray `git`, no misnarration.
+
+But **qwen (final authority) went rogue**: 24 tool calls (test runs, eslint, changeset checks, sleeps) — it hit the round cap without a final answer, so `final authority: qwen (failed)`. Let me inspect the capture to understand qwen's behavior:
+
+- 🔧 `shell`: ls -la /home/konard/Archive/tmp/opencode/natural-language-data/run-the-command-git-log-oneline-3-and-report-the-output/ && echo "=== latest qwen log ===" && ls -t /home/konard/Archive/tmp/opencode/natural-language-data/run-the-command-git-log-oneline-3-and-report-the-output/*qwen* 2>/dev/null | head -3
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/natural-language-data/run-the-command-git-log-oneline-3-and-report-the-output/qwen && wc -l 2026-12-13T14-51-24-911Z-aa615d77-5edb-4950-b739-813be42d157c.log && grep -n "round\|narration\|finish_reason\|command" 2026-12-13T14-51-24-911Z-aa615d77-5edb-4950-b739-813be42d157c.log | head -40
+
+**ASSISTANT:** Now I see qwen's exact failure: it ran `git log --oneline -3` correctly in round 1, but then read the bare "please continue" as **ambiguous** ("probably they want me to continue exploring the repository… It's ambiguous") and drifted into exploring, running tests, checking diffs — 24 rounds, hit the cap, no final answer → failed.
+
+The tension is clear:
+- **formal-ai** needs the *exact* seeded cue (whole-message match) to restore the task internally.
+- **qwen** has no internal task restoration, so a bare cue is ambiguous → it needs the task restated.
+
+No single string works for both (formal-ai requires whole-message match). The fix is a **target-aware nudge**. Let me look at the code structure and config to implement it cleanly:
+
+- 🔧 `read`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+**ASSISTANT:** The `target` parameter is available. Let me check the config schema and how targets flow, plus the current nudge site:
+
+- 🔧 `read`: /home/konard/.config/start-command/natural-language.json
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "runAgentTarget\|agentTargets\|FORMAL_AI\|formal-ai\|targetName\|target ===" src/lib/natural-language-mode.js | head -30
+
+**ASSISTANT:** There's already a target-specific precedent at lines 230/233. Let me see it:
+
+- 🔧 `read`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+**ASSISTANT:** Clean precedent exists. I'll add a `continuationNudge(target, request)` helper following the same pattern. Let me read the current nudge site first:
+
+- 🔧 `read`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+**ASSISTANT:** Now I'll add the target-aware nudge helper, following the `targetBaseUrl` pattern:
+
+- 🔧 `edit`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+---
+
+## USER (seq 63076)
+
+We should remove or increase limits.
+
+**ASSISTANT:** The user wants the limits addressed. Given the just-surfaced failure (qwen hit the 24-round cap), let me look at all the limits in play before deciding which to remove or raise:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "MAX_AGENT_ROUNDS\|DEFAULT_TIMEOUT_MS\|DEFAULT_COMMAND_TIMEOUT_MS\|TIMEOUT\|_MS =\|LIMIT\|MAX_" src/lib/natural-language-mode.js | head -30
+
+- 🔧 `read`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+**ASSISTANT:** Let me understand how the config drives these limits before deciding how to remove/raise them:
+
+- 🔧 `read`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-config.js
+
+---
+
+## USER (seq 63112)
+
+We should limit only time and by default it should be 24 hours.
+
+**ASSISTANT:** The user wants: **remove the round cap, bound agent execution by time only, default 24 hours.** Let me read the dispatch section (how options flow into `runAgentTarget`) and the tests that reference `MAX_AGENT_ROUNDS` before implementing:
+
+- 🔧 `read`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+---
+
+## USER (seq 63126)
+
+I mean by default only time limits
+
+**ASSISTANT:** The user wants: **by default, only time limits** (no round cap), defaulting to **24 hours**. Let me check the tests and exports that reference `MAX_AGENT_ROUNDS` before restructuring:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -rn "MAX_AGENT_ROUNDS\|timeBudget\|24\b\|rounds\b" test/natural-language-mode.js | head -30
+
+---
+
+## USER (seq 63140)
+
+So both agents have around 24+24 hours cap.
+
+**ASSISTANT:** The user wants each agent (formal-ai and qwen) to have its own ~24-hour time cap, with no round cap. Let me read the runaway test and imports to plan the change correctly:
+
+- 🔧 `read`: /home/konard/Archive/tmp/opencode/start-repo/js/test/natural-language-mode.js
+
+**ASSISTANT:** Now I understand the design: per-agent time budget (24h default), no round cap. Let me check where `Date.now` is used in the request/tool paths so I can make the runaway test deterministic:
+
+- 🔧 `read`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "Date.now\|timestamp()\|fileStamp\|new Date" src/lib/natural-language-mode.js
+
+**ASSISTANT:** `Date.now` is only in `timestamp()`/`fileStamp()` (used by `runNaturalLanguageMode`, not the agent loop). Let me verify the test helpers don't call `Date.now` so a clock mock in the runaway test stays deterministic:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "Date.now\|new Date\|function chatResponse\|function toolCallMessage\|function tempDir\|const chatResponse\|const toolCallMessage\|const tempDir" test/natural-language-mode.js && echo "=== helper bodies ===" && sed -n '1,60p' test/natural-language-mode.js
+
+**ASSISTANT:** Test helpers don't touch `Date.now`, so a clock mock in the runaway test will be deterministic. Let me check all `MAX_AGENT_ROUNDS` consumers and whether config has tests, before restructuring:
+
+- 🔧 `shell`: cd /home/konard/Archive/tmp/opencode/start-repo && grep -rn "MAX_AGENT_ROUNDS\|agentTimeBudget\|START_NL_TIMEOUT\|loadNaturalLanguageConfig" js/src js/test scripts 2>/dev/null | grep -v node_modules | head -30 && echo "=== config tests? ===" && ls js/test/ | grep -i "config\|natural"
+
+**ASSISTANT:** There's a config test file too. Let me re-read the current `runAgentTarget` loop (line numbers shifted after my `continuationNudge` edit) to make precise edits:
+
+- 🔧 `read`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+**ASSISTANT:** Now I'll implement. Starting with the config (add the 24-hour agent time budget, configurable like `timeoutMs`):
+
+- 🔧 `edit`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-config.js
+
+- 🔧 `edit`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-config.js
+
+- 🔧 `edit`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-config.js
+
+- 🔧 `edit`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-config.js
+
+**ASSISTANT:** Now the mode file. First the import and the bounds comment (remove `MAX_AGENT_ROUNDS`):
+
+- 🔧 `edit`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+- 🔧 `edit`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+**ASSISTANT:** Now update `runAgentTarget`. Let me read its JSDoc start to add the `timeBudgetMs` param:
+
+- 🔧 `read`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+- 🔧 `edit`: /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+**ASSISTANT:** Now the destructuring and loop structure — replace the round cap with a time budget:
 
