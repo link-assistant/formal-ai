@@ -128,3 +128,27 @@ the queue itself as a standing requirement); verbatim user wording is in
   command boundaries (no content broken in the middle), summarize each part
   recursively, and join the summaries recursively; make this the default
   algorithm so the summarization agent never fails on large contexts. *(R-P)*
+
+## Queue additions 2026-12-14 (R-Q)
+
+- [x] **Run-record gap fully closed** — delivered. The gap between what Formal AI
+  records and what was asked of it is fully closed and verified end-to-end: the
+  latest run record contains the task prompt, both summarization prompts
+  (formal-ai and qwen), and the qwen summarization response text, as added in
+  start repository commit 97e356c. Data recording verification (the R-O data
+  recording item) is therefore satisfied for prompt and response capture, with
+  the full trace still retained in the log files. *(R-Q, closes R-O data
+  recording verification)*
+- [x] **Executing-agent request context bounded** — delivered in start repository
+  commit bd4bb6e. The executing-agent request context is bounded by a
+  three-phase pruning algorithm, with the bound configurable through the new
+  `agentContextBudget` option, so an over-long agent context is pruned rather
+  than sent whole. *(R-Q)*
+- [x] **Global `formal-ai` command installed (npm link)** — delivered. The global
+  `formal-ai` command is installed via `npm link` and resolves on `PATH`, which
+  eliminates the fabricated exit-127 failure mode: the agent no longer
+  composes a statement-audit command that cannot be found. Residual gap, still
+  open: the agent still composes plans instead of executing on simple tasks, so
+  that item remains an open backlog entry in the Formal AI prompt-support
+  backlog. *(R-L, R-Q; the composition-instead-of-execution behaviour stays
+  `[ ]`)*
