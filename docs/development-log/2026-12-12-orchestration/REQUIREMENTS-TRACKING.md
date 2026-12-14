@@ -551,3 +551,61 @@ This addendum records two new requirements from user messages seq 71581 and
 - **Token and context estimation.** Token sizes and context limitations of the AI
   models in our configuration must be estimated correctly, so we can **correctly
   decide how to split the summarization source** (seq 72284, 72285).
+
+### R-R — (2026-12-14) Log accumulation fix, push blocker diagnosis, and agent-commander routing fix
+
+This addendum records three findings from the orchestration run: where the
+development logs actually accumulate, why the pending commits cannot be pushed,
+and how agent-commander routing was fixed for the Qwen context overflow. It is
+purely additive: no existing line above is changed.
+
+#### Log accumulation fix — `prDir` must point at the formal-ai dataset directory
+
+- The development-log accumulation step resolves its target directory from a
+  **`prDir`** value. When `prDir` did not point at the formal-ai dataset
+  directory, captured logs (task output, failed runs, agent conversations) were
+  written somewhere other than the tracked dataset and were therefore not
+  accumulated into the dataset used by the orchestration work.
+- **Fix:** `prDir` must point at the **formal-ai dataset directory**, so every
+  capture lands inside the dataset that is committed and carried in the pull
+  request. This is the same accumulation path required by R-A (record all failed
+  and successful Formal AI conversations and Qwen conversations) and R-J
+  (`docs/development-log/2026-12-12-orchestration/raw/shadow-data/`).
+- Consequence if it regresses: logs look like they are being collected while the
+  dataset stays empty, and the gap analysis in R-J silently loses its inputs.
+
+#### Push blocker diagnosis — `gh` credential helper hangs on a missing token + broken D-Bus keyring
+
+- Pushing the pending commits to `origin` fails because the **`gh` credential
+  helper hangs** instead of returning credentials. Two causes were diagnosed:
+  - **No token available.** There is no usable GitHub token in the environment or
+    in the git credential configuration, so the helper has nothing to supply and
+    blocks waiting on an interactive login prompt that never gets answered.
+  - **Broken D-Bus keyring.** The helper's secret storage path is unusable on this
+    host — the **D-Bus session/keyring is broken**, so even a stored token cannot
+    be retrieved; the call stalls rather than failing fast.
+- Net effect: the push never authenticates. Any attempt with the `gh` helper is
+  expected to hang (no fast error), which is why a **credential-free attempt must
+  be made and the exact error reported** rather than left hanging.
+- Remedy (when a credential becomes available): set an explicit token via
+  environment or `git config credential.helper`, or disable the broken keyring
+  path so the helper fails fast instead of hanging. Until then the commits stay
+  local and are reported as blocked.
+
+#### Agent-commander routing fix — Qwen context overflow
+
+- Routing through **link-assistant/agent-commander** (per R-Q) previously
+  forwarded the full accumulated context to the target agent. For **Qwen** this
+  exceeded the model's context limit, producing a **context overflow** and a
+  failed or truncated answer — which then looked like a Formal AI capability gap
+  in the comparison data.
+- **Fix:** the agent-commander route now sizes and splits the payload so it stays
+  within the target agent's context budget, reusing the recursive map-reduce
+  split rule from R-P (split into 2, 4, or 8 parts at whole message and command
+  boundaries, summarize each part, join the summaries). This relies on the
+  correct token and context estimation recorded in R-Q, which is what decides the
+  split.
+- Effect: Qwen returns a usable answer instead of overflowing, so the R-J
+  comparison reflects real gaps in Formal AI rather than a routing defect. Gaps
+  found in agent-commander remain **reported upstream** while the local
+  workaround stays in place, as R-Q requires.
