@@ -3,7 +3,7 @@
   "priorFloorFixture": "experiments/issue-1580/fixtures/hosted-javascript-e46254ac/prior-scheduling-floor.lino",
   "formula": "ceil((priorFamilyFloor + observedOwnerSeconds * allowanceFactor) * 10) / 10",
   "candidateLimit": 66,
-  "allowanceFactor": 0.45,
+  "allowanceFactor": 0.32,
   "scope": [
     "rust/tests/web/cnl-solver-dialogue.test.mjs",
     "rust/tests/web/cnl-solver-dialogue-b.test.mjs",
@@ -27,29 +27,29 @@
     "retainedCohorts": true
   },
   "conservativeQueues": [
-    359.8999999999999,
-    359.89999999999986,
-    359.89999999999986,
-    359.8999999999998,
-    359.9001142909998,
-    359.89999999999986,
-    359.89999999999986,
-    359.8999999999998,
-    359.89999999999986
+    359.1999999999998,
+    359.09999999999997,
+    359.09999999999985,
+    359.0999999999999,
+    359.1999999999998,
+    359.1999999999998,
+    359.0999999999998,
+    359.0999999999999,
+    359.0999999999999
   ],
   "cohortMaximumSeconds": {
     "hosted-javascript-2809ce65": 224.491954921,
     "hosted-javascript-53816c9e-partial": 261.82829702000004,
     "hosted-javascript-754fd314": 237.23686102300002,
-    "hosted-javascript-79a024bf": 247.72706102699993,
+    "hosted-javascript-79a024bf": 242.74885540099993,
     "hosted-javascript-8d8": 261.051126073,
     "hosted-javascript-9e945": 267.049706496,
     "hosted-javascript-a558f834": 239.035575143,
     "hosted-javascript-bbc0ac4d": 269.317165196,
     "hosted-javascript-c55a5f9c": 237.15638529,
-    "hosted-javascript-c90f94ca": 223.84680091299998,
-    "hosted-javascript-de79e6ec": 222.27170322699996,
-    "hosted-javascript-e46254ac": 269.07357519999994
+    "hosted-javascript-c90f94ca": 221.467057531,
+    "hosted-javascript-de79e6ec": 216.63415995299997,
+    "hosted-javascript-e46254ac": 264.920880627
   },
   "modeledSourceChanges": [
     {

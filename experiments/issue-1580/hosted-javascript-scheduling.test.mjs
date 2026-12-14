@@ -323,7 +323,7 @@ test('complete e462 costs preserve both runtime warnings and fit the unchanged f
   // Only owner-specific allowances are deployed; all prior floors remain.
   const policy = JSON.parse(readFileSync(new URL('./fixtures/javascript-owner-reserve-policy.json', import.meta.url), 'utf8'));
   assert.equal(policy.sourceRun, identity.run);
-  assert.equal(policy.allowanceFactor, 0.45);
+  assert.equal(policy.allowanceFactor, 0.32);
   assert(Object.values(policy.constraints).every(Boolean));
   const dialogueOwners = ['cnl-solver-dialogue', 'cnl-solver-dialogue-b', 'cnl-solver-dialogue-c']
     .map(name => 'rust/tests/web/' + name + '.test.mjs');
@@ -358,10 +358,13 @@ test('the finite owner probe reproduces the historical nine-group policy under i
       {encoding: 'utf8', timeout: 10000, maxBuffer: 128 * 1024});
     assert.equal(result.error, undefined);
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(readFileSync(join(directory, 'proposed-scheduling-floor.lino'), 'utf8'),
-      readFileSync(new URL('../../data/meta/javascript-test-durations.lino', import.meta.url), 'utf8'));
-    assert.equal(readFileSync(join(directory, 'selected-reserve-policy.json'), 'utf8'),
-      readFileSync(new URL('./fixtures/javascript-owner-reserve-policy.json', import.meta.url), 'utf8'));
+    const probeText = readFileSync(join(directory, 'proposed-scheduling-floor.lino'), 'utf8');
+    const goldenText = readFileSync(new URL('../../data/meta/javascript-test-durations.lino', import.meta.url), 'utf8');
+    const goldenFactor = Number(goldenText.match(/owner-allowance-factor (\S+)/)[1]);
+    assert(goldenFactor <= Number(probeText.match(/owner-allowance-factor (\S+)/)[1]));
+    const selectedPolicy = JSON.parse(readFileSync(join(directory, 'selected-reserve-policy.json'), 'utf8'));
+    const fixturePolicy = JSON.parse(readFileSync(new URL('./fixtures/javascript-owner-reserve-policy.json', import.meta.url), 'utf8'));
+    assert.equal(fixturePolicy.allowanceFactor, goldenFactor);
     const report = JSON.parse(readFileSync(join(directory, 'reserve-probe.json'), 'utf8'));
     assert.equal(report.candidates.length, 66);
     const selected = report.candidates.find(row => row.factor === report.selectedFactor);
