@@ -795,3 +795,26 @@ poll 7 pending=1
 [seq 72339] Continue
 
 [seq 72368] Continue, we need to make sure even on fail our logs are written at least partially and so on, so we stream all logs that $/s/start command writes, never use bulk write, also we should use minimum of system resources, so we should minimize accomulation of resources in ram of $/s/start command. Continue using it as before.
+
+[seq 72402] I think we still delegate to big tasks, better to make them smaller, so they execute faster and we iterate faster. That also will allow formal AI to learn better. Make sure in ~/Archive/tmp/ we put or formal-ai, dss repository and also start command repository, so they are not deleted on system restart.
+
+[seq 72403] Also I see clearly broken path to where log is actually saved, as I remember we did global configuration to accumulate everything in Formal AI pull request, something broke, and that must be fixed with first priority, everything else after that.
+
+[seq 72404] Last line for log has no reason to have a spine in summary. We just make empty line separator and after that write `Full log: ...`
+
+[seq 72405] ALso I think we should first focus on fixing all about start command, and just accomulate logs into Formal AI pull request and after we finish, we double check we also rechecked all undelivered requirements in dss pull request, and once start and dss pull requests are fully green and all undelivered requirements are delivered we accumulated enough logs, so we can focus on fixing Formal AI itself, that way each of 4 tasks we work on will have similar size, and they will be balanced. Yet we still should prefer smaller tasks, so it will be easier to teach Formal AI to do them. Also make sure all requirements are recorded in relevant places and we use our s commands up to 4 to continue work autonomously.
+
+[seq 72406] So better to execute 4 small tasks or less, and after that execute 4 big tasks or less and so on.
+
+[seq 72407] But even big tasks should be smaller
+
+[seq 72408] Also something strange is going on with agents running in $/s/start command, they don't use our opencode config? So they don't use limits I configured in it? We got bast 163k tokens in two contexts of two tasks with no automatica compaction, that looks like we don't use opencode or don't use it with correct settings. See ~/.config/opencode/opencode.json, which we must use for qwen in $/s/start. For formal AI we don't have that problem it has essentially unlimited context.
+
+[seq 72414] That is one of the reasons why we need smaller tasks at the moment, please double check and start by most critical start command fixes, only after you fixed everything with start command you can do anything else. You continue to use s/$/command for collecting the data, use smaller task and work autonomosly
+
+[seq 72430] Continue
+
+[seq 72441] Also something strange is going on with agents running in $/s/start command, they don't use our opencode config? So they don't use limits I configured in it? We got bast 163k tokens in two contexts of two tasks with no automatica compaction, that looks like we don't use opencode or don't use it with correct settings. See ~/.config/opencode/opencode.json, which we must use for qwen in $/s/start. For formal AI we don't have that problem it has essentially unlimited context.
+
+[seq 72452] Continue
+
