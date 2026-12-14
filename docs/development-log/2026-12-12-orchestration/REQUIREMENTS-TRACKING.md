@@ -477,3 +477,16 @@ This addendum records two new requirements from user messages seq 71581 and
   `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`, maintained
   smallest-first with status markers, and carried in the pull requests together
   with this requirements tracking document.
+
+### R-N — (2026-12-14) Parallel limit raised from 3 to 4 foreground `s`/`start` commands
+
+- The user raised the parallel limit to **up to 4 `s` or `start` commands in the
+  foreground** (from 3). Verbatim source, user message seq 71742: "Use up to 4
+  s/$/start commands in foreground to continue with updated vision autonomoustly
+  (no question asked, I will correct you if I see something wrong)."
+- This **updates the standing guideline** that always applies — "At most 3 `s` or
+  `start` commands in parallel" — and the 2026-12-14 requirement to use up to 3
+  parallel foreground `s` commands. Both earlier 3-command statements are left
+  untouched as the record of what was said at the time; **4 is the current ceiling**.
+- Nothing else changes: commands stay foreground only (no background shell
+  commands, 24-hour timeout), and every command is recorded in the task queue.

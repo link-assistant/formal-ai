@@ -762,3 +762,5 @@ poll 7 pending=1
 
 [seq 71582] Use $/s/start commands to continue with updated vision autonomoustly (no question asked, I will correct you if I see something wrong).
 
+[seq 71742] Use up to 4 s/$/start commands in foreground to continue with updated vision autonomoustly (no question asked, I will correct you if I see something wrong).
+
