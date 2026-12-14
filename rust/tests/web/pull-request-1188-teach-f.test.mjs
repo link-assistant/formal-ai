@@ -371,6 +371,21 @@ describe('G75: a command is a listing or a search by its own word, never by a wo
     assert.equal(await quietRun('ls empty'), 'This folder is empty.');
     assert.equal(await quietRun('ls'), 'This folder is empty.');
   });
+
+  test('a file-creation task after a silent ls is created, never answered with the empty folder', async () => {
+    const messages = [{ role: 'user', content: 'Create a file named notes.txt with the text hello.' }];
+    messages.push({
+      role: 'assistant',
+      content: '',
+      tool_calls: [{ id: 'c0', type: 'function', function: { name: 'bash', arguments: JSON.stringify({ command: 'ls' }) } }],
+    });
+    messages.push({ role: 'tool', tool_call_id: 'c0', content: '' });
+    const plan = await planChatStep(messages, TOOLS);
+    assert.equal(plan.answer ?? null, null);
+    assert.equal(plan.calls.length, 1);
+    assert.equal(plan.calls[0].tool, 'write');
+    assert.match(plan.calls[0].arguments, /notes\.txt/);
+  });
 });
 
 describe('G51: a file inserted after an unquoted anchor line that follows another', () => {

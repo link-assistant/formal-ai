@@ -3,6 +3,7 @@
 use serde_json::Value;
 
 use super::local_search;
+use super::write_request;
 use crate::protocol::ChatMessage;
 use crate::seed::{
     ROLE_TOOL_RESULT_DETAIL_REQUEST, ROLE_TOOL_RESULT_FAILURE_SIGNAL,
@@ -212,6 +213,22 @@ pub(super) fn latest_turn_answer(
         return None;
     }
     let label = result_label(messages, index);
+    // A file-creation task is not answered by an empty listing: when the
+    // request itself states a write action and target, a successful listing
+    // with no output is not this turn's answer -- the write route must still
+    // plan the creation, and the turn never ends with "This folder is empty."
+    if is_listing(&label)
+        && write_request::states_write_action(prompt)
+        && write_request::stated_write_target(prompt).is_some()
+    {
+        let normalized = normalize(&result.content.plain_text());
+        if normalized.error.is_none()
+            && matches!(normalized.exit_code, None | Some(0))
+            && normalized.payload.trim().is_empty()
+        {
+            return None;
+        }
+    }
     Some(render(&label, &result.content.plain_text(), prompt))
 }
 

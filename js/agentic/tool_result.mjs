@@ -10,6 +10,7 @@ import { classifyTool, isWorkspaceCreationTool } from './capability_router.mjs';
 import { Capability } from './capability.mjs';
 import { findToolDefinition } from './protocol_policy.mjs';
 import { requestFor as localSearchRequestFor } from './local_search.mjs';
+import { statedWriteTarget, statesWriteAction } from './write_request.mjs';
 import { normalizePrompt } from './crate/engine.mjs';
 import { detect, fallbackLanguage, proseWords } from './crate/language.mjs';
 import { cached, childValue, childrenNamed, readText } from './host.mjs';
@@ -369,7 +370,16 @@ export function latestTurnAnswer(messages, toolNames, prompt) {
   const index = lastIndexWhere(messages, isTool, start + 1);
   if (index < 0) return null;
   if (isWriteRunRecipe(messages, toolNames)) return null;
-  return render(resultLabel(messages, index), plainText(messages[index].content), prompt);
+  const label = resultLabel(messages, index);
+  // A file-creation task is not answered by an empty listing: when the
+  // request itself states a write action and target, a successful listing
+  // with no output is not this turn's answer -- the write route must still
+  // plan the creation, and the turn never ends with "This folder is empty."
+  if (isListing(label) && statesWriteAction(prompt) && statedWriteTarget(prompt) !== null) {
+    const result = normalize(plainText(messages[index].content));
+    if (result.error === null && (result.exit_code === null || result.exit_code === 0) && !trim(result.payload)) return null;
+  }
+  return render(label, plainText(messages[index].content), prompt);
 }
 
 /**
