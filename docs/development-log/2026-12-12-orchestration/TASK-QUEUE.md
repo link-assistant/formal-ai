@@ -18,6 +18,20 @@ the queue itself as a standing requirement); verbatim user wording is in
   is printed in the CLI until the last summarizer decides the shape of the final
   output. Enable it globally once implemented, so Formal AI is also taught to
   produce good summarizations. *(R-M; user messages seq 71557, 71581)*
+- [x] **Empty-folder refusal on file-creation tasks** — delivered in commit
+  f55522d21. The fix adds a listing guard in `latest_turn_answer` in both
+  `rust/src/agentic_coding/tool_result.rs` and `js/agentic/tool_result.mjs`: an
+  empty directory listing no longer terminates a turn as the answer, so a
+  file-creation task plans the write instead of answering "This folder is
+  empty." A regression test lands in
+  `rust/tests/web/pull-request-1188-teach-f.test.mjs` covering a file-creation
+  task after a silent `ls`. *(R-L)*
+- [x] **Global `formal-ai` command installed** — delivered. The command is
+  installed via `npm link`, so `formal-ai` resolves at the nvm node bin directory
+  (`/home/konard/.nvm/versions/node/v20.15.1/bin/formal-ai`, symlinked to
+  `js/server/main.mjs` through the `bin` field in `package.json`). The fabricated
+  exit-127 failure mode is eliminated: the binary exists on `PATH`, so the agent
+  no longer composes a statement-audit command that cannot be found. *(R-L)*
 - [~] **formal-ai hot reload + global `bin`** — bun `watch serve` script so a
   Formal AI server restart is not needed between iterations, plus a global `bin`
   entry in `package.json` so the repository can be linked into global
@@ -62,9 +76,13 @@ the queue itself as a standing requirement); verbatim user wording is in
 - When the enabled key is missing, the `s` command degrades to direct shell mode
   and executes task text as bash — a safety gap worth fixing.
 - The formal-ai agent repeatedly fabricates a formal-ai statement-audit command
-  that exits 127 instead of using its tools.
+  that exits 127 instead of using its tools. *(Delivered: the global `formal-ai`
+  command is installed via `npm link` and resolves at the nvm node bin directory,
+  so the fabricated exit-127 failure mode is eliminated.)*
 - The formal-ai agent answered a file-writing task with "This folder is empty"
-  and performed no work.
+  and performed no work. *(Delivered in commit f55522d21: a listing guard in
+  `latest_turn_answer` in `rust/src/agentic_coding/tool_result.rs` and
+  `js/agentic/tool_result.mjs` makes file-creation tasks plan the write.)*
 - The formal-ai agent produced hallucinated unit-incompatibility answers
   unrelated to the task.
 - The formal-ai server restart under `bun watch` is pending because no systemd
