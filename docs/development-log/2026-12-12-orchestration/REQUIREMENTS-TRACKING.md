@@ -490,3 +490,23 @@ This addendum records two new requirements from user messages seq 71581 and
   untouched as the record of what was said at the time; **4 is the current ceiling**.
 - Nothing else changes: commands stay foreground only (no background shell
   commands, 24-hour timeout), and every command is recorded in the task queue.
+
+### R-O — (2026-12-14) Plain-text default summary, configurable prompts, and prompt recording
+
+- **Plain text by default.** The final summary should be plain text for now, with
+  no markdown, and there is no timeline spine — that makes every line **two
+  symbols shorter**. Verbatim source, user message seq 71988: "We also can prefer
+  summary in plain text for now, with no markdown, make sure we do that by
+  default."
+- **Configurable summary format.** The plain-text choice is the default but must
+  stay configurable for the future, so the summary format can be changed later
+  without code edits.
+- **Configurable agent system prompts.** The system prompts of both the **executing
+  agent** and the **summarizing agent** must be configurable, so that when an agent
+  is asked to summarize it summarizes the way the system prompt defines. This
+  applies to **both Formal AI and Qwen**.
+- **Prompt recording must be verified.** Double check that Formal AI collects data
+  correctly: not only the **task prompts** but also the **summarization prompts**
+  must be recorded for **both Formal AI and Qwen**.
+- **Everything committed and pushed.** All uncommitted changes must be committed and
+  pushed in all pull requests, so the record itself is always up to date.

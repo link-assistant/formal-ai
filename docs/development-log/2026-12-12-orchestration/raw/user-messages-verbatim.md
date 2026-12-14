@@ -764,3 +764,7 @@ poll 7 pending=1
 
 [seq 71742] Use up to 4 s/$/start commands in foreground to continue with updated vision autonomoustly (no question asked, I will correct you if I see something wrong).
 
+[seq 71988] I think our summary may be even shorter, as we don't need to write a timeline spine for the summary, so it can be 2 symbols less on each line. We also can prefer summary in plain text for now, with no markdown, make sure we do that by default. Make sure it will be configurable for the future and so on. So for executing agent and summarizing agent we should be able to configure their system prompts, so when they asked to do summarization, they do it like we define in system prompt. Both formal AI and Qwen. Also double check we correctly collect the data in Formal AI, and we have not only tasks prompts recordered, but also summarization prompts recordered both for Formal AI and Qwen AI, everything also must be committed and pushed in all our pull requests for all uncommitted changes.
+
+[seq 71989] Use up to 4 s/$/start commands in foreground to continue with updated vision autonomoustly (no question asked, I will correct you if I see something wrong). 
+

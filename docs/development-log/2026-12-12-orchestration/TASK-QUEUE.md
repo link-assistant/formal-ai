@@ -87,3 +87,15 @@ the queue itself as a standing requirement); verbatim user wording is in
   `js/server/tracked-source-transaction-backend.mjs`.
 - Capability to record: natural-language mode should support running with
   formal-ai only or qwen only, selected via the `targets` config array.
+
+## Queue additions 2026-12-14 (R-O)
+
+- [ ] **Configurable summary format** — make the final summary plain text by
+  default (no markdown, no timeline spine, so each line is two symbols shorter)
+  while keeping the format configurable for the future. *(R-O, seq 71988)*
+- [ ] **Configurable agent system prompts** — the system prompts of the executing
+  agent and the summarizing agent must be configurable for both formal-ai and
+  qwen, so a summarization runs the way the configured prompt defines it. *(R-O)*
+- [ ] **Data recording verification** — double check Formal AI records not only
+  task prompts but also summarization prompts for both formal-ai and qwen, and
+  commit and push all uncommitted changes in every pull request. *(R-O)*
