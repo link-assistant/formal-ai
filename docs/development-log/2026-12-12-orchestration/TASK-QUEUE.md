@@ -64,3 +64,13 @@ the queue itself as a standing requirement); verbatim user wording is in
 - The formal-ai server restart under `bun watch` is pending because no systemd
   unit exists and background processes are not allowed by the standing rules, so
   the `serve:js:watch` script is delivered but not yet active.
+- The formal-ai write tool destructively overwrote
+  `docs/development-log/2026-12-12-orchestration/raw/user-messages-verbatim.md`
+  with a composed `wc -l` snippet, deleting 760 lines of recorded messages;
+  qwen restored the file from HEAD before appending. This is the clearest
+  evidence of the destructive-write failure mode and must be fixed.
+- Investigation findings for the prompt-support backlog: `EditToolUnavailable`
+  fires when the request advertises no edit-capable tool, and the fix is
+  client-side tool advertising; the fabricated formal-ai statement-audit exit
+  127 comes from `statement_audit.mjs` building the command unconditionally with
+  no registered binary.
