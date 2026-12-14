@@ -510,3 +510,13 @@ This addendum records two new requirements from user messages seq 71581 and
   must be recorded for **both Formal AI and Qwen**.
 - **Everything committed and pushed.** All uncommitted changes must be committed and
   pushed in all pull requests, so the record itself is always up to date.
+
+### R-P — (2026-12-14) Recursive map-reduce summarization for large contexts
+
+- **Recursive map-reduce for large content.** When content for summarization is
+  large, it must be handled by **recursive map-reduce**: split the content into
+  **2, 4, or 8 parts** at **whole message and command boundaries** so no content
+  is broken in the middle, summarize each part recursively, and join the
+  summaries recursively.
+- **Default algorithm for large contexts.** This is the **default algorithm**, so
+  the summarization agent should never fail on large contexts.

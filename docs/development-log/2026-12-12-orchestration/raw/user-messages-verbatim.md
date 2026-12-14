@@ -768,3 +768,10 @@ poll 7 pending=1
 
 [seq 71989] Use up to 4 s/$/start commands in foreground to continue with updated vision autonomoustly (no question asked, I will correct you if I see something wrong). 
 
+[seq 72042] If we see big containt for summarization we can summarize 2 halves, after that we summaraize them together and so on, if even bigger we do 4 or 8 parts and so on, so all joined recursively.
+
+[seq 72043] We should try to split them by whole messages/commands and so on, so no content is broken in between.
+
+[seq 72044] That way summarization agent should never fail, as that will be default algorithm for large contexts.
+
+[seq 72045] Use up to 4 s/$/start commands in foreground to continue with updated vision autonomoustly (I trust you to make your own choices in the scope of our vision).

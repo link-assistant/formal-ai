@@ -99,3 +99,11 @@ the queue itself as a standing requirement); verbatim user wording is in
 - [ ] **Data recording verification** — double check Formal AI records not only
   task prompts but also summarization prompts for both formal-ai and qwen, and
   commit and push all uncommitted changes in every pull request. *(R-O)*
+
+## Queue additions 2026-12-14 (R-P)
+
+- [ ] **Recursive map-reduce summarization** — handle large summarization content
+  by recursive map-reduce: split into 2, 4, or 8 parts at whole message and
+  command boundaries (no content broken in the middle), summarize each part
+  recursively, and join the summaries recursively; make this the default
+  algorithm so the summarization agent never fails on large contexts. *(R-P)*
