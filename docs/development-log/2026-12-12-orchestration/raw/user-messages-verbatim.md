@@ -791,3 +791,7 @@ poll 7 pending=1
 [seq 72285] So we can correctly decide how to split summarization source.
 
 [seq 72286] Use up to 4 s/$/start commands in foreground to continue with updated vision autonomoustly (I trust you to make your own choices in the scope of our vision). 
+
+[seq 72339] Continue
+
+[seq 72368] Continue, we need to make sure even on fail our logs are written at least partially and so on, so we stream all logs that $/s/start command writes, never use bulk write, also we should use minimum of system resources, so we should minimize accomulation of resources in ram of $/s/start command. Continue using it as before.
