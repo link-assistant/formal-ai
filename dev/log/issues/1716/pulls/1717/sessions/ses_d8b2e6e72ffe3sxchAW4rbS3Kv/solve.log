@@ -9358,3 +9358,34 @@ remote:
 [2026-12-14T13:52:33.718Z] [INFO]   📁 Log file too large for inline comment (1MB), using gh-upload-log
 [2026-12-14T13:52:33.721Z] [INFO]   📎 Uploading log using gh-upload-log...
 [2026-12-14T13:52:34.148Z] [INFO]   🔍 Repository visibility: public, log upload will be public
+[2026-12-14T13:52:38.064Z] [INFO]   🧼 Streamed sanitize: 1374930 bytes in 2 block(s)
+[2026-12-14T13:52:38.065Z] [INFO]   ℹ️  The GitHub token is an installation token, which cannot create gists or read the authenticated user; publishing the log on the pull request branch instead of running gh-upload-log
+[2026-12-14T13:52:38.304Z] [INFO]   🧾 Preserving the complete sanitized log on the pull request branch
+[2026-12-14T13:52:38.305Z] [INFO] 🔍 Development log finalize: issue #1716, PR #1717, branch issue-1716-3d146f777f78, session ses_d8b2e6e72ffe3sxchAW4rbS3Kv, log slice from byte 0
+[2026-12-14T13:52:45.873Z] [INFO] 🧾 Development log artifacts written to dev/log/issues/1716/pulls/1717/sessions/ses_d8b2e6e72ffe3sxchAW4rbS3Kv (log bytes 0-1374930)
+[2026-12-14T13:52:45.874Z] [INFO] 🧾 Development log artifacts written to ./dev/log/issues/1716/pulls/1717
+[2026-12-14T13:52:46.433Z] [STDOUT] [issue-1716-3d146f777f78 26a661276] Add development log for issue #1716 PR #1717
+ 2 files changed, 63 insertions(+), 6 deletions(-)
+[2026-12-14T13:52:46.435Z] [INFO] ✅ Development log committed
+[2026-12-14T13:52:48.631Z] [STDOUT] To https://github.com/link-assistant/formal-ai.git
+   20a0058cd..26a661276  issue-1716-3d146f777f78 -> issue-1716-3d146f777f78
+[2026-12-14T13:52:48.635Z] [INFO] ✅ Development log pushed
+[2026-12-14T13:52:48.649Z] [STDERR] [use-m] use('fs') joined an in-flight load (alias fs-v-latest)
+[2026-12-14T13:52:49.361Z] [INFO]   ✅ Solution draft log uploaded to Pull Request as public Repository (comment id=7701199125)
+[2026-12-14T13:52:49.362Z] [INFO]   🔗 Log URL: https://github.com/link-assistant/formal-ai/blob/26a661276bfa1291e89a5e1f045348ead2db4ce0/dev/log/issues/1716/pulls/1717/sessions/ses_d8b2e6e72ffe3sxchAW4rbS3Kv/solve.log
+[2026-12-14T13:52:49.363Z] [INFO]   📊 Log size: 1341KB
+[2026-12-14T13:52:49.378Z] [INFO] 📈 Resource usage (log upload end):
+[2026-12-14T13:52:49.378Z] [INFO]    CPU load: 1.22 1.82 1.11 (4 CPUs)
+[2026-12-14T13:52:49.378Z] [INFO]    Memory: 13.5 GB available / 15.3 GB total (1.8 GB used)
+[2026-12-14T13:52:49.378Z] [INFO]    Process RSS: 487 MB, V8 heap: 285 MB used of 4.1 GB limit (6.8%)
+[2026-12-14T13:52:49.378Z] [INFO]    Disk (/): 47.8 GB available / 144.3 GB total (66.8% used)
+[2026-12-14T13:52:49.378Z] [INFO]    Agent snapshot stores (/home/box/.local/share/link-assistant-agent): 1 store(s), 22 MB
+[2026-12-14T13:52:49.378Z] [INFO]    Container memory (cgroup v2): 5.3 GB used of no limit of its own, peak 5.6 GB; processes killed by the OOM killer so far: 0
+[2026-12-14T13:52:49.378Z] [INFO] 📈 [RESOURCES] phase=log_upload_end ts=2026-12-14T13%3A52%3A49.364Z load1=1.22 load5=1.82 load15=1.11 cpuCount=4 memTotalBytes=16464277504 memAvailableBytes=14528602112 memUsedBytes=1935675392 processRssBytes=510246912 processHeapUsedBytes=298448808 processHeapTotalBytes=360218624 processExternalBytes=22056579 processHeapLimitBytes=4395630592 processHeapUsedPercent=6.789669917739985 diskPath=%2F diskTotalBytes=154894188544 diskAvailableBytes=51339272192 diskUsedBytes=103538139136 diskUsedPercent=66.84443109793526 mem=13.5%20GB%20available%20%2F%2015.3%20GB%20total heap=285%20MB%20used%20of%204.1%20GB%20limit%20(6.8%25) disk=47.8%20GB%20available%20%2F%20144.3%20GB%20total agentStatePath=%2Fhome%2Fbox%2F.local%2Fshare%2Flink-assistant-agent agentStoreCount=1 agentStoreBytes=22763068 cgroupVersion=2 cgroupMemLimitBytes=null cgroupMemCurrentBytes=5671792640 cgroupMemPeakBytes=6062342144 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-14T13:52:49.380Z] [INFO] 📍 URL: https://github.com/link-assistant/formal-ai/pull/1717
+[2026-12-14T13:52:49.381Z] [INFO] 📎 Solution draft log has been attached to the Pull Request
+[2026-12-14T13:52:49.383Z] [INFO]   ℹ️  PR #1717 stays a draft: this run finished without changes
+[2026-12-14T13:52:49.384Z] [INFO] 
+[2026-12-14T13:52:49.385Z] [WARNING] ⚠️  Finished without changes
+[2026-12-14T13:52:49.385Z] [INFO] 📁 Full log file: /home/box/logs/solve-2026-12-14T13-49-08-791Z.log
+[2026-12-14T13:52:49.491Z] [INFO] 🔍 Development log finalize: issue #1716, PR #1717, branch issue-1716-3d146f777f78, session ses_d8b2e6e72ffe3sxchAW4rbS3Kv, log slice from byte 0
