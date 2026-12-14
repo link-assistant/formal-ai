@@ -365,3 +365,115 @@ multi-agent mode.
 [$ command patterns] should be disabled, but by default … enabled" is read as:
 patterns are **enabled by default** (default shell mode) and **disabled in natural
 language mode**. Recorded here so it does not recur.
+
+### R-L — (2026-12-14) Fast iteration tooling, requirements recording, and the undelivered backlog
+
+This addendum records what is still undelivered as of 2026-12-14, the standing
+guidelines that always apply, and the new user requirements stated on
+2026-12-14. It follows the same deduplicated, concisely rephrased style as the
+addenda above.
+
+#### Undelivered requirements as of 2026-12-14
+
+- [ ] Formal AI server hot reload via a bun `watch serve` script plus a global `bin`
+      entry in `package.json` — **in progress this iteration**
+- [ ] formal-ai global `bin` entry so the package can be linked into global
+      `node_modules` from the repository — **in progress this iteration**
+- [ ] formal-ai CI native type and lint jobs failing on a checkout flake (curl
+      error 28 and bad pack header during partial clone); needs a workflow retry or
+      a throttle fix
+- [ ] start-repo prettier bump from 3.10.2 to 3.10.3 across `js/package.json`,
+      `package-lock.json` and `bun.lock`, plus the `rust/tests/regression_265.rs`
+      parity change
+- [ ] start-repo parity errors for the `execution-control`, `execution-resume` and
+      `status` features via `parity/features.json`
+- [ ] The Formal AI prompt-support backlog, fixed **smallest-first**:
+      `program_gap:no_complete_seeded_family`; "expression could not be parsed";
+      fabricated statement-audit exit 127; composed shell command suggestions
+      instead of executing; `EditToolUnavailable` because natural-language mode
+      offers no edit tool; and multi-file-edit refusal
+- [ ] The goal: Formal AI **matching or exceeding Qwen with no gap** in the recorded
+      log, once the handoff trace carries real completed work
+
+#### Standing guidelines that always apply
+
+- Every action goes through the `s` or `start` command; there are no direct file or
+  shell tools for own work. The only exception is manual work after a confirmed `s`
+  failure in the conversation log.
+- Never use background shell commands: every command stays foreground, and `s` runs
+  use a 24-hour shell timeout.
+- At most 3 `s` or `start` commands in parallel.
+- Task text inline, avoiding shell-hostile characters.
+- JS-first, bun-first and ES-modules-first across all three repos (dss, formal-ai,
+  start) per D77 and D78.
+- One agent pushes, and never push while earlier runs for the same branch are queued
+  or in progress.
+- Preserve commit history and raw CI logs; no force-push of formal-ai history
+  without explicit go-ahead.
+- The golden capacity factor stays at 0.32, and frozen fixtures stay frozen.
+- Agents edit one file per request, with per-file scoped tasks.
+- Formal AI executes first and Qwen double-checks; failed runs are kept as the fix
+  backlog, and fixes prefer generalization.
+- The operational mode is called **natural language mode** — never "shadow mode"
+  (R-K).
+
+#### New user requirements of 2026-12-14
+
+The user asked for:
+
+- **Tooling updates in the `package.json` of both formal-ai and start-command** so
+  each is easily globally installed pointing at its repository, with changes
+  applying immediately on the next `s` or `start` invocation — including hot
+  reloading of the Formal AI server without a manual restart.
+- **Recording of all user messages and all new requirements** in all relevant
+  places.
+- **A markdown summary in the Formal AI pull request** of all requirements not yet
+  delivered and all guidelines that always apply.
+- **Relax requirements a bit** to be less wrong and less strict, while continuing
+  autonomously without asking questions.
+- **Fix all CI/CD**, including preexisting failures and Windows flakes,
+  autonomously.
+- **Pass Formal AI output to Qwen** through the global config handoff trace, which
+  is verified wired and enabled.
+- **Fix at least one smallest prompt-support issue per iteration**, using smaller
+  tasks.
+- **Use up to 3 parallel foreground `s` commands** while recording every task and
+  working the failure backlog smallest-first.
+
+### R-M — (2026-12-14) Summarization chaining + the task queue as a standing requirement
+
+This addendum records two new requirements from user messages seq 71581 and
+71582. It is purely additive: no existing line above is changed.
+
+#### Summarization chaining
+
+- Regular agents keep printing their full agentic output, which already works
+  well. When **summarizer agents are chained to the end** of an `s`/`start` agent
+  sequence, the **final output of the command is replaced by a summary**.
+- The **full trace must still be available in a log file** whenever it is needed;
+  summarization replaces only the CLI output, never the recorded trace.
+- **The link to the full log is always printed** by the `s`/`start` command, so
+  the complete output is one click away even when only the summary is shown.
+- When any summarizer is chained, **nothing is printed in the CLI until the last
+  summarizer decides the shape of the final output** — no intermediate streaming.
+- Motivation: smaller command output means less context consumed and faster
+  iteration.
+- Once chaining is implemented it is **enabled globally**, so Formal AI is taught
+  not only to solve tasks but also to produce good summarizations; if a summarizer
+  adds nothing (no statements or arguments changed), the summarization algorithm
+  stops improving for that specific task.
+- First implementation attempt: chain 2 extra agents into the `s`/`start`
+  sequence, summarizing the output of the first 2 agents that executed the
+  microtask (Formal AI summarizes first, Qwen summarizes for 3-agent output),
+  keeping content that must be read completely intact while commands and similar
+  noise are summarized away.
+
+#### Task queue in the pull requests
+
+- **Keep a queue of tasks in markdown documents in the Formal AI pull requests**:
+  all undelivered requirements plus the standing guidelines that always apply must
+  be recorded in markdown and updated as work lands.
+- The queue file is
+  `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`, maintained
+  smallest-first with status markers, and carried in the pull requests together
+  with this requirements tracking document.
