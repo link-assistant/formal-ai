@@ -30,9 +30,11 @@ the queue itself as a standing requirement); verbatim user wording is in
   `GIT_HTTP_LOW_SPEED_LIMIT` throttle was removed from the native checkout steps.
   The throttle removal is confirmed working: the native type and lint checkout
   succeeded on the first attempt in all 16 jobs of run 49228301933. *(R-L)*
-- [ ] **CI replay coverage blocker** — new blocker: the step `Replay localized
-  procedures and issue reporting against the native CLI` exits 1 with a coverage
-  miss of 1 in the Rust compile inputs changed job, blocking PR 1710. *(R-L)*
+- [x] **CI replay coverage blocker** — delivered. The fix read the
+  currency-unavailable answer from the refusal field in
+  `rust/tests/web/issue-1396-native.test.mjs`, and CI run 49238198592 on commit
+  f98f6eaaa is fully green. PR 1710 is now mergeable with merge state CLEAN and
+  46 passing checks and 0 failing. *(R-L)*
 - [ ] **start-repo prettier bump + parity fixes** — bump prettier 3.10.2 → 3.10.3
   across `js/package.json`, `package-lock.json` and `bun.lock`, apply the
   `rust/tests/regression_265.rs` parity change, and fix the `execution-control`,
@@ -102,7 +104,8 @@ the queue itself as a standing requirement); verbatim user wording is in
 
 ## Queue additions 2026-12-14 (R-P)
 
-- [ ] **Recursive map-reduce summarization** — handle large summarization content
+- [x] **Recursive map-reduce summarization** — delivered in the start repository
+  commit ac84dfe with 89 tests passing. Handle large summarization content
   by recursive map-reduce: split into 2, 4, or 8 parts at whole message and
   command boundaries (no content broken in the middle), summarize each part
   recursively, and join the summaries recursively; make this the default
