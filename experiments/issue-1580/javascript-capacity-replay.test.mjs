@@ -11,13 +11,15 @@ const read = file => readFileSync(new URL(file, fixture), 'utf8');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 // Historical cohorts are frozen inventories captured before newer suite files
 // existed; they must never drift with `rust/tests/web`. The current tree adds
-// orchestrated-command-reroute-gap.test.mjs and issue-865-function-application
-// .test.mjs after the 922-observation cohorts were recorded, so replay keeps
-// the fixture inventory internally consistent and lets the scheduling probe
-// cover the live file list.
+// orchestrated-command-reroute-gap.test.mjs, issue-865-function-application
+// .test.mjs, and destructive-command-guard.test.mjs after the
+// 922-observation cohorts were recorded, so replay keeps the fixture
+// inventory internally consistent and lets the scheduling probe cover the
+// live file list.
 const UNOBSERVED_AFTER_COHORTS = new Set([
   'rust/tests/web/issue-865-function-application.test.mjs',
   'rust/tests/web/orchestrated-command-reroute-gap.test.mjs',
+  'rust/tests/web/destructive-command-guard.test.mjs',
 ]);
 const observedFiles = rows => {
   assert.deepEqual(rows.map(row => row.file).sort(), [...new Set(rows.map(row => row.file))].sort(),
@@ -60,9 +62,10 @@ test('the smallest finite capacity repair fits all retained observations without
     const report = JSON.parse(readFileSync(output, 'utf8'));
     assert.equal(report.candidateLimit, 8);
     assert.equal(report.candidates.length, 8);
-    // 922 cohort observations plus the two suite files added after the
-    // hosted cohorts were captured (orchestrated-command-reroute-gap and
-    // issue-865-function-application); the probe schedules the live inventory.
+    // 922 cohort observations plus the three suite files added after the
+    // hosted cohorts were captured (orchestrated-command-reroute-gap,
+    // issue-865-function-application, and destructive-command-guard); the
+    // probe schedules the live inventory.
     assert.equal(report.sourceOwners, 922 + UNOBSERVED_AFTER_COHORTS.size);
     assert.equal(report.executionProof, false);
     const job = YAML.parse(readFileSync('.github/workflows/layered-ci.yml', 'utf8')).jobs.js;

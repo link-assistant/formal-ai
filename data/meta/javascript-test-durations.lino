@@ -1,5 +1,5 @@
 # Scheduling weights retain prior floors; only the three dialogue owners gain
-# an allowance of 32% of their observed cost over their prior family floor.
+# an allowance of 45% of their observed cost over their prior family floor.
 # Complete nine-job observations and the unchanged runner allowance are retained in
 # experiments/issue-1580/fixtures/hosted-javascript-e46254ac/.
 javascript-test-durations
@@ -10,12 +10,12 @@ javascript-test-durations
   observed-run 45240466225
   default-seconds 0.4
   test "rust/tests/web/cnl-solver-dialogue-c.test.mjs"
-    seconds 323.9
+    seconds 340.1
     estimate-kind observed-owner-allowance-over-prior-family-floor
     source-run 45240466225
     prior-family-floor 284
     observed-owner-seconds 124.65305008
-    owner-allowance-factor 0.32
+    owner-allowance-factor 0.45
   test "rust/tests/web/meta-reasoner.test.mjs"
     seconds 323.1
   test "rust/tests/web/full-provenance-archived-cli.test.mjs"
@@ -29,19 +29,19 @@ javascript-test-durations
     seconds 316.415456503
     bound-from "rust/tests/web/full-provenance-cli.test.mjs"
   test "rust/tests/web/cnl-solver-dialogue.test.mjs"
-    seconds 299.2
+    seconds 305.4
     estimate-kind observed-owner-allowance-over-prior-family-floor
     source-run 45240466225
     prior-family-floor 284
     observed-owner-seconds 47.474293328
-    owner-allowance-factor 0.32
+    owner-allowance-factor 0.45
   test "rust/tests/web/cnl-solver-dialogue-b.test.mjs"
-    seconds 295.8
+    seconds 300.5
     estimate-kind observed-owner-allowance-over-prior-family-floor
     source-run 45240466225
     prior-family-floor 284
     observed-owner-seconds 36.605133486
-    owner-allowance-factor 0.32
+    owner-allowance-factor 0.45
   test "rust/tests/web/recipe-resume-protocols.test.mjs"
     seconds 285.8
   test "rust/tests/web/issue-1165-production-research.test.mjs"

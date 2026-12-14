@@ -323,7 +323,7 @@ test('complete e462 costs preserve both runtime warnings and fit the unchanged f
   // Only owner-specific allowances are deployed; all prior floors remain.
   const policy = JSON.parse(readFileSync(new URL('./fixtures/javascript-owner-reserve-policy.json', import.meta.url), 'utf8'));
   assert.equal(policy.sourceRun, identity.run);
-  assert.equal(policy.allowanceFactor, 0.32);
+  assert.equal(policy.allowanceFactor, 0.45);
   assert(Object.values(policy.constraints).every(Boolean));
   const dialogueOwners = ['cnl-solver-dialogue', 'cnl-solver-dialogue-b', 'cnl-solver-dialogue-c']
     .map(name => 'rust/tests/web/' + name + '.test.mjs');

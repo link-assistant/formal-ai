@@ -128,9 +128,13 @@ describe('R1021-3/4/5/9: shell requests on the agentic planner', () => {
   });
 
   test('a cue that names its object still takes a plain name', async () => {
+    // The destructive-command guard (js/agentic/destructive_command_guard.mjs)
+    // blocks `rmdir` and `rm` with an operand: planShellStep declines them
+    // with `policy:destructive_command_blocked` instead of a tool call, so the
+    // guard-aware shell command is null unless a destructive grant is active.
     for (const [prompt, expected] of [
-      ['remove the directory build', 'rmdir build'],
-      ['delete the file old.txt', 'rm old.txt'],
+      ['remove the directory build', null],
+      ['delete the file old.txt', null],
       ['copy a.txt to b.txt', 'cp a.txt b.txt'],
       ['rename old.txt to new.txt', 'mv old.txt new.txt'],
       ['create a symbolic link from a to b', 'ln -s a b'],

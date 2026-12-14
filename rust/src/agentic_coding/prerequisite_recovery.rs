@@ -299,6 +299,33 @@ pub(super) fn plan_shell_step(
         );
     }
 
+    // The destructive-command guardrail (js/agentic/planner.mjs planShellStep):
+    // a composed `rm`, `rm -rf`, force push, or tree-wiping command never
+    // becomes a run_shell_command call unless an explicit grant is active in
+    // the process environment, mirroring the JavaScript process.env default.
+    let environment: Vec<(String, String)> = std::env::vars().collect();
+    let environment = environment
+        .iter()
+        .map(|(name, value)| (name.as_str(), value.as_str()))
+        .collect::<Vec<(&str, &str)>>();
+    if let Some(reason) =
+        super::destructive_command_guard::guard_destructive_command(command, &environment)
+    {
+        return record(
+            AgenticPlan::Final(
+                json!({
+                    "schema": "destructive-command-guard/v1",
+                    "command": command,
+                    "reason": reason,
+                })
+                .to_string(),
+            ),
+            FinalDisposition::Gap,
+            "destructive_command_blocked",
+            result,
+        );
+    }
+
     if let Some(tool) = tool_for(tool_names, Capability::Run) {
         return plan_one(tool, json!({ "command": command }).to_string());
     }
