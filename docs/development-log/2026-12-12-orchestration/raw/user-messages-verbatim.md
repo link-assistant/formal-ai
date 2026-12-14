@@ -818,3 +818,5 @@ poll 7 pending=1
 
 [seq 72452] Continue
 
+[seq 72478] As I told we need to fix context issue, make sure we don't use API directly in s/$/start command it was never the requirement, we need to use agent-commander as component and carefully use opencode global config for connected models.
+
