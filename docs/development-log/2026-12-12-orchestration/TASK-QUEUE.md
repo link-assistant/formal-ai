@@ -73,4 +73,13 @@ the queue itself as a standing requirement); verbatim user wording is in
   fires when the request advertises no edit-capable tool, and the fix is
   client-side tool advertising; the fabricated formal-ai statement-audit exit
   127 comes from `statement_audit.mjs` building the command unconditionally with
-  no registered binary.
+  no registered binary.- Write-tool root cause and fix plan: the `wrote N byte(s)` handler is the Rust
+  `rust/src/agentic_coding/driver.rs` lines 353 to 358 `write_file` branch calling
+  `workspace.create_file`, and the JS write is `js/server/mcp.mjs` `fs.write` with
+  a byte-equality postcondition that forces a full overwrite. The smallest
+  safe-write fix is to route agent writes through the existing
+  `atomic-record-append/v1` append contract in `js/agentic/append_contract.mjs` or
+  the pre-image-verified `replaceBytes` helper in
+  `js/server/tracked-source-transaction-backend.mjs`.
+- Capability to record: natural-language mode should support running with
+  formal-ai only or qwen only, selected via the `targets` config array.
