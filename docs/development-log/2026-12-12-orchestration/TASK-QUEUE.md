@@ -21,7 +21,9 @@ the queue itself as a standing requirement); verbatim user wording is in
 - [~] **formal-ai hot reload + global `bin`** — bun `watch serve` script so a
   Formal AI server restart is not needed between iterations, plus a global `bin`
   entry in `package.json` so the repository can be linked into global
-  `node_modules` and changes apply on the next `s`/`start`. *(R-L)*
+  `node_modules` and changes apply on the next `s`/`start`. Tooling is delivered
+  (`serve:js:watch` script in place); the server restart under `bun watch` is
+  pending. *(R-L)*
 - [~] **CI native checkout flake fix** — formal-ai native type and lint jobs fail
   on a partial-clone checkout flake (curl error 28, bad pack header). Workflow
   hardening landed: checkout retry steps are in place and the aggressive
@@ -46,3 +48,19 @@ the queue itself as a standing requirement); verbatim user wording is in
   backlog and the standing guidelines are always in markdown documents.
 - Pick the smallest ready item; work up to 3 parallel foreground `s` commands and
   record every task and failure.
+
+## Incidents and new failure modes 2026-12-14
+
+- The global natural-language config file was truncated to zero bytes by a read
+  tool call and restored manually with the full key set plus `summarize true`.
+- When the enabled key is missing, the `s` command degrades to direct shell mode
+  and executes task text as bash — a safety gap worth fixing.
+- The formal-ai agent repeatedly fabricates a formal-ai statement-audit command
+  that exits 127 instead of using its tools.
+- The formal-ai agent answered a file-writing task with "This folder is empty"
+  and performed no work.
+- The formal-ai agent produced hallucinated unit-incompatibility answers
+  unrelated to the task.
+- The formal-ai server restart under `bun watch` is pending because no systemd
+  unit exists and background processes are not allowed by the standing rules, so
+  the `serve:js:watch` script is delivered but not yet active.
