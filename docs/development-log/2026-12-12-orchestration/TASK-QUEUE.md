@@ -173,3 +173,13 @@ the queue itself as a standing requirement); verbatim user wording is in
   examples of all configurations (task-only agents, task + summary agents, and so
   on); any number of agents can be stacked in the flow, with Formal AI + Qwen as
   the current local configuration. *(R-Q, seq 72281)*
+
+## Queue additions 2026-12-14 (delivered)
+
+- [x] **Full-log footer rendering** — delivered in start repository commit
+  cdee73c. The full-log footer now renders as an empty line followed by
+  `Full log: <path>` with no spine. *(closes part of R-Q vision layered
+  summarization output footer requirement)*
+- [x] **Log accumulation config fix** — delivered. `prDir` now points at the
+  formal-ai dataset directory, so task folders accumulate into the pull request
+  and the run records land in the dataset where they are expected.
