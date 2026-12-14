@@ -10,7 +10,8 @@ the queue itself as a standing requirement); verbatim user wording is in
 
 ## Queue
 
-- [~] **Summarization chaining** — chain summarizer agents to the end of an
+- [x] **Summarization chaining** — delivered via the experimental `summarize`
+  config option in start-repo; chain summarizer agents to the end of an
   `s`/`start` agent sequence so the final CLI output is a short summary instead
   of the full agentic dump. The full trace must remain in the log files, and the
   link to the full log is always printed. When any summarizer is chained, nothing
@@ -21,9 +22,11 @@ the queue itself as a standing requirement); verbatim user wording is in
   Formal AI server restart is not needed between iterations, plus a global `bin`
   entry in `package.json` so the repository can be linked into global
   `node_modules` and changes apply on the next `s`/`start`. *(R-L)*
-- [!] **CI native checkout flake fix** — formal-ai native type and lint jobs fail
-  on a partial-clone checkout flake (curl error 28, bad pack header); needs a
-  workflow retry or a throttle fix. *(R-L)*
+- [~] **CI native checkout flake fix** — formal-ai native type and lint jobs fail
+  on a partial-clone checkout flake (curl error 28, bad pack header). Workflow
+  hardening landed: checkout retry steps are in place and the aggressive
+  `GIT_HTTP_LOW_SPEED_LIMIT` throttle was removed from the native checkout steps;
+  awaiting a clean CI run to close. *(R-L)*
 - [ ] **start-repo prettier bump + parity fixes** — bump prettier 3.10.2 → 3.10.3
   across `js/package.json`, `package-lock.json` and `bun.lock`, apply the
   `rust/tests/regression_265.rs` parity change, and fix the `execution-control`,
