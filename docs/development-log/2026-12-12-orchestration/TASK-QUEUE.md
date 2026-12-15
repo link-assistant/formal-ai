@@ -183,3 +183,16 @@ the queue itself as a standing requirement); verbatim user wording is in
 - [x] **Log accumulation config fix** — delivered. `prDir` now points at the
   formal-ai dataset directory, so task folders accumulate into the pull request
   and the run records land in the dataset where they are expected.
+
+## Queue additions 2026-12-15 (delivered)
+
+- [x] **Run records and summary artifacts accumulate into the dataset** —
+  delivered in commit ab8dac5. Run records and summary artifacts now accumulate
+  into the dataset instead of being scattered outside it.
+- [x] **Per-summarizer prompt and response logs** — delivered in commit 3f8e76a.
+  Each summarizer agent writes its own prompt and response log, so every
+  summarization step keeps a verbatim record of what it was asked and what it
+  answered.
+- [x] **Agent-commander dispatch via bun wrapper** — delivered in commit 4e33d8f.
+  Agent-commander dispatch works via a bun wrapper, closing the dispatch gap for
+  agent-commander integration.
