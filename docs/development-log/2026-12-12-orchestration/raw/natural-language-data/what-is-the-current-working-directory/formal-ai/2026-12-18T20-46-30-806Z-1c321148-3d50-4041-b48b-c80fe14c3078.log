@@ -1,0 +1,34 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-18 20:46:30.806
+Task: what-is-the-current-working-directory
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+Round cap: (none)
+
+=== Prompts ===
+  Request: What is the current working directory?
+==================================================
+
+  Status: 0
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] What is the current working directory?
+  Response status: 0
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {"id":"start-agent-bun-1797626812097","object":"chat.completion","model":"formal-ai","choices":[{"index":0,"message":{"role":"assistant","content":"/home/konard"},"finish_reason":"stop"}]}
+
+=== Final speech ===
+  /home/konard
+
+=== Raw receipt body (appendix) ===
+  {"id":"start-agent-bun-1797626812097","object":"chat.completion","model":"formal-ai","choices":[{"index":0,"message":{"role":"assistant","content":"/home/konard"},"finish_reason":"stop"}]}
+
+==================================================
+Finished: 2026-12-18 20:47:05.135
