@@ -1,0 +1,246 @@
+### formal-ai
+status: ok
+final answer:
+I could not evaluate `First run gh run view 49242820816 and report the final status and conclusion of the JavaScript CI/CD run on commit fb3b004, listing any failed jobs with first error lines, especially the Rust CI/CD jobs, the Bun test matrices, JS Coverage, and the CodeQL check, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is fully green or what still blocks it`: unparseable.
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+Read-only check complete. Both commands plus follow-ups ran; nothing was modified.
+
+## 1. Run 49242820816 — JavaScript CI/CD on fb3b004
+
+Not finished yet: `status=in_progress`, `conclusion` empty. Head SHA confirmed as `fb3b00405fef90bbf2f93a97973e96dab92e8a22`.
+
+**No failed jobs.** 17 completed jobs all `success`, 2 `skipped`, 2 still `in_progress`.
+
+The jobs you flagged:
+- **Rust CI/CD (main)** — `skipped`, not failed. It completed with a skip conclusion, so there are no error lines to report.
+- **Bun test matrix** — windows-2025 ✓ 2m18s; ubuntu-26.04 and macos-26 both `in_progress`. No failure surfaced.
+- **Code Coverage (JavaScript)** — ✓ 3m56s, artifact `javascript-line-coverage`.
+- **CodeQL** — both matrix jobs pass: `Security / CodeQL (javascript-typescript)` ✓ 1m20s, `Security / CodeQL (actions)` ✓ 44s.
+
+One annotation, a warning rather than a failure:
+```
+Security / Dependency Review: Skipping dependency review because GitHub denied
+dependency graph access (HTTP 403). Enable Dependency graph under Settings >
+Advanced Security for link-foundation/start using a repository administrator
+account, then re-run the Security workflow. The Bun audit still runs.
+```
+That job is marked `success` despite skipping the review.
+
+## 2. PR 291
+
+`state=OPEN`, `mergeable=MERGEABLE`, `mergeStateStatus=BLOCKED`, `reviewDecision` empty, `auto-merge=disabled`. Reviewers: github-advanced-security (Commented).
+
+Check rollup, 22 checks:
+- **Passing: 17**
+- **Failing: 0**
+- **Pending: 2** — `Test (Bun on ubuntu-26.04)`, `Test (Bun on macos-26)`
+- **Skipped: 2** — `Create Changeset PR`, `Rust CI/CD (main)`
+- **Neutral: 1** — `CodeQL`
+
+No failing check. Commit status API reports `state=pending` with zero status contexts, so the pending count is entirely the two in-progress check runs.
+
+## 3. CodeQL "configurations not found"
+
+Yes, still reported, as a neutral aggregate check on the commit. Title: **`2 configurations not found`**, with summary:
+
+> **Warning**: Code scanning cannot determine the alerts introduced by this pull request, because 2 configurations present on `refs/heads/main` were not found:
+>
+> ### Actions workflow (`security.yml`)
+> * `.github/workflows/security.yml:codeql/language:rust`
+>
+> ### Actions workflow (`js.yml`)
+> * `.github/workflows/js.yml:rust-codeql`
+
+Both are Rust CodeQL configurations that exist on `main` but are gone from the branch. This is consistent with the skipped `Rust CI/CD (main)` job — the Rust CodeQL configs were removed or renamed on this branch while `main` still references them. The warning is informational; it does not fail the PR.
+
+## Verdict
+
+PR 291 is **not fully green**. There are zero failing checks and zero failed jobs, but two things block it:
+
+1. **Two Bun test jobs still running** (ubuntu-26.04, macos-26) — merge is gated until they finish.
+2. **`mergeStateStatus=BLOCKED`** with `reviewDecision` empty, indicating a required-review gate rather than a CI failure.
+
+Worth noting alongside the green state: the CodeQL aggregate is neutral with a "2 configurations not found" warning, and `Security / Dependency Review` succeeded only by skipping due to the HTTP 403 dependency-graph restriction. Neither blocks merge, but both mean some scanning coverage is missing on this PR. The two skipped jobs (`Create Changeset PR`, `Rust CI/CD (main)`) are expected skips, not problems.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run view 49242820816 and report the final status and conclusion of the JavaScript CI/CD run on commit fb3b004, listing any failed jobs with first error lines, especially the Rust CI/CD jobs, the Bun test matrices, JS Coverage, and the CodeQL check, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. If the CodeQL check still reports configurations not found, report the exact message and which configurations. Report whether PR 291 is fully green or what still blocks it.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+I could not evaluate `First run gh run view 49242820816 and report the final status and conclusion of the JavaScript CI/CD run on commit fb3b004, listing any failed jobs with first error lines, especially the Rust CI/CD jobs, the Bun test matrices, JS Coverage, and the CodeQL check, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is fully green or what still blocks it`: unparseable.
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+Read-only check complete. Both commands plus follow-ups ran; nothing was modified.
+
+## 1. Run 49242820816 — JavaScript CI/CD on fb3b004
+
+Not finished yet: `status=in_progress`, `conclusion` empty. Head SHA confirmed as `fb3b00405fef90bbf2f93a97973e96dab92e8a22`.
+
+**No failed jobs.** 17 completed jobs all `success`, 2 `skipped`, 2 still `in_progress`.
+
+The jobs you flagged:
+- **Rust CI/CD (main)** — `skipped`, not failed. It completed with a skip conclusion, so there are no error lines to report.
+- **Bun test matrix** — windows-2025 ✓ 2m18s; ubuntu-26.04 and macos-26 both `in_progress`. No failure surfaced.
+- **Code Coverage (JavaScript)** — ✓ 3m56s, artifact `javascript-line-coverage`.
+- **CodeQL** — both matrix jobs pass: `Security / CodeQL (javascript-typescript)` ✓ 1m20s, `Security / CodeQL (actions)` ✓ 44s.
+
+One annotation, a warning rather than a failure:
+```
+Security / Dependency Review: Skipping dependency review because GitHub denied
+dependency graph access (HTTP 403). Enable Dependency graph under Settings >
+Advanced Security for link-foundation/start using a repository administrator
+account, then re-run the Security workflow. The Bun audit still runs.
+```
+That job is marked `success` despite skipping the review.
+
+## 2. PR 291
+
+`state=OPEN`, `mergeable=MERGEABLE`, `mergeStateStatus=BLOCKED`, `reviewDecision` empty, `auto-merge=disabled`. Reviewers: github-advanced-security (Commented).
+
+Check rollup, 22 checks:
+- **Passing: 17**
+- **Failing: 0**
+- **Pending: 2** — `Test (Bun on ubuntu-26.04)`, `Test (Bun on macos-26)`
+- **Skipped: 2** — `Create Changeset PR`, `Rust CI/CD (main)`
+- **Neutral: 1** — `CodeQL`
+
+No failing check. Commit status API reports `state=pending` with zero status contexts, so the pending count is entirely the two in-progress check runs.
+
+## 3. CodeQL "configurations not found"
+
+Yes, still reported, as a neutral aggregate check on the commit. Title: **`2 configurations not found`**, with summary:
+
+> **Warning**: Code scanning cannot determine the alerts introduced by this pull request, because 2 configurations present on `refs/heads/main` were not found:
+>
+> ### Actions workflow (`security.yml`)
+> * `.github/workflows/security.yml:codeql/language:rust`
+>
+> ### Actions workflow (`js.yml`)
+> * `.github/workflows/js.yml:rust-codeql`
+
+Both are Rust CodeQL configurations that exist on `main` but are gone from the branch. This is consistent with the skipped `Rust CI/CD (main)` job — the Rust CodeQL configs were removed or renamed on this branch while `main` still references them. The warning is informational; it does not fail the PR.
+
+## Verdict
+
+PR 291 is **not fully green**. There are zero failing checks and zero failed jobs, but two things block it:
+
+1. **Two Bun test jobs still running** (ubuntu-26.04, macos-26) — merge is gated until they finish.
+2. **`mergeStateStatus=BLOCKED`** with `reviewDecision` empty, indicating a required-review gate rather than a CI failure.
+
+Worth noting alongside the green state: the CodeQL aggregate is neutral with a "2 configurations not found" warning, and `Security / Dependency Review` succeeded only by skipping due to the HTTP 403 dependency-graph restriction. Neither blocks merge, but both mean some scanning coverage is missing on this PR. The two skipped jobs (`Create Changeset PR`, `Rust CI/CD (main)`) are expected skips, not problems.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run view 49242820816 and report the final status and conclusion of the JavaScript CI/CD run on commit fb3b004, listing any failed jobs with first error lines, especially the Rust CI/CD jobs, the Bun test matrices, JS Coverage, and the CodeQL check, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. If the CodeQL check still reports configurations not found, report the exact message and which configurations. Report whether PR 291 is fully green or what still blocks it.
+
+Formal AI output:
+I could not evaluate `First run gh run view 49242820816 and report the final status and conclusion of the JavaScript CI/CD run on commit fb3b004, listing any failed jobs with first error lines, especially the Rust CI/CD jobs, the Bun test matrices, JS Coverage, and the CodeQL check, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is fully green or what still blocks it`: unparseable.
+
+Qwen output:
+Read-only check complete. Both commands plus follow-ups ran; nothing was modified.
+
+## 1. Run 49242820816 — JavaScript CI/CD on fb3b004
+
+Not finished yet: `status=in_progress`, `conclusion` empty. Head SHA confirmed as `fb3b00405fef90bbf2f93a97973e96dab92e8a22`.
+
+**No failed jobs.** 17 completed jobs all `success`, 2 `skipped`, 2 still `in_progress`.
+
+The jobs you flagged:
+- **Rust CI/CD (main)** — `skipped`, not failed. It completed with a skip conclusion, so there are no error lines to report.
+- **Bun test matrix** — windows-2025 ✓ 2m18s; ubuntu-26.04 and macos-26 both `in_progress`. No failure surfaced.
+- **Code Coverage (JavaScript)** — ✓ 3m56s, artifact `javascript-line-coverage`.
+- **CodeQL** — both matrix jobs pass: `Security / CodeQL (javascript-typescript)` ✓ 1m20s, `Security / CodeQL (actions)` ✓ 44s.
+
+One annotation, a warning rather than a failure:
+```
+Security / Dependency Review: Skipping dependency review because GitHub denied
+dependency graph access (HTTP 403). Enable Dependency graph under Settings >
+Advanced Security for link-foundation/start using a repository administrator
+account, then re-run the Security workflow. The Bun audit still runs.
+```
+That job is marked `success` despite skipping the review.
+
+## 2. PR 291
+
+`state=OPEN`, `mergeable=MERGEABLE`, `mergeStateStatus=BLOCKED`, `reviewDecision` empty, `auto-merge=disabled`. Reviewers: github-advanced-security (Commented).
+
+Check rollup, 22 checks:
+- **Passing: 17**
+- **Failing: 0**
+- **Pending: 2** — `Test (Bun on ubuntu-26.04)`, `Test (Bun on macos-26)`
+- **Skipped: 2** — `Create Changeset PR`, `Rust CI/CD (main)`
+- **Neutral: 1** — `CodeQL`
+
+No failing check. Commit status API reports `state=pending` with zero status contexts, so the pending count is entirely the two in-progress check runs.
+
+## 3. CodeQL "configurations not found"
+
+Yes, still reported, as a neutral aggregate check on the commit. Title: **`2 configurations not found`**, with summary:
+
+> **Warning**: Code scanning cannot determine the alerts introduced by this pull request, because 2 configurations present on `refs/heads/main` were not found:
+>
+> ### Actions workflow (`security.yml`)
+> * `.github/workflows/security.yml:codeql/language:rust`
+>
+> ### Actions workflow (`js.yml`)
+> * `.github/workflows/js.yml:rust-codeql`
+
+Both are Rust CodeQL configurations that exist on `main` but are gone from the branch. This is consistent with the skipped `Rust CI/CD (main)` job — the Rust CodeQL configs were removed or renamed on this branch while `main` still references them. The warning is informational; it does not fail the PR.
+
+## Verdict
+
+PR 291 is **not fully green**. There are zero failing checks and zero failed jobs, but two things block it:
+
+1. **Two Bun test jobs still running** (ubuntu-26.04, macos-26) — merge is gated until they finish.
+2. **`mergeStateStatus=BLOCKED`** with `reviewDecision` empty, indicating a required-review gate rather than a CI failure.
+
+Worth noting alongside the green state: the CodeQL aggregate is neutral with a "2 configurations not found" warning, and `Security / Dependency Review` succeeded only by skipping due to the HTTP 403 dependency-graph restriction. Neither blocks merge, but both mean some scanning coverage is missing on this PR. The two skipped jobs (`Create Changeset PR`, `Rust CI/CD (main)`) are expected skips, not problems.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+I could not evaluate `First run gh run view 49242820816 and report the final status and conclusion of the JavaScript CI/CD run on commit fb3b004, listing any failed jobs with first error lines, especially the Rust CI/CD jobs, the Bun test matrices, JS Coverage, and the CodeQL check, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is fully green or what still blocks it`: unparseable. Both commands plus follow-ups ran; nothing was modified. ## 1. **No failed jobs. ** 17 completed jobs all `success`, 2 `skipped`, 2 still `in_progress`. The jobs you flagged:
+- **Rust CI/CD (main)** — `skipped`, not failed. It completed with a skip conclusion, so there are no error lines to report. No failure surfaced. - **CodeQL** — both matrix jobs pass: `Security / CodeQL (javascript-typescript)` ✓ 1m20s, `Security / CodeQL (actions)` ✓ 44s. ## 2. Reviewers: github-advanced-security (Commented). Check rollup, 22 checks:
+- **Passing: 17**
+- **Failing: 0**
+- **Pending: 2** — `Test (Bun on ubuntu-26.04)`, `Test (Bun on macos-26)`
+- **Skipped: 2** — `Create Changeset PR`, `Rust CI/CD (main)`
+- **Neutral: 1** — `CodeQL`
+
+No failing check. yml`)
+> * `.

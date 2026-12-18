@@ -1,0 +1,349 @@
+### formal-ai
+status: failed
+failure: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+final answer:
+(no output)
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+## CI & PR Check Report — PR 291 (`natural-language-mode` @ a1c3f0f)
+
+### 1. JavaScript CI/CD run for commit a1c3f0f
+Found via `gh run list --limit 6` (with JSON fields to confirm head SHA `a1c3f0fba34c…`):
+
+- **Run ID:** 49282658408
+- **Workflow:** JavaScript CI/CD
+- **Status:** completed (28m23s, started 2026-12-14T12:08:21Z)
+- **Conclusion:** **failure**
+
+Since it completed, here are the final job results:
+
+**Passed (JavaScript side — all green):**
+- Detect Changes, Check for Manual Version Changes, Dependency Freshness, Behavioral Parity and Translation, JavaScript Syntax Pre-Check, Lint and Format Check (JS), Check for Changesets
+- Security: Secrets Scan, JS Dependency Audit, CodeQL (javascript-typescript), CodeQL (actions), Dependency Review, Pipeline Status — all success
+- Code Coverage (JavaScript): success
+- **Bun test jobs: all three passed** — Test (Bun on windows-2025), Test (Bun on ubuntu-26.04), Test (Bun on macos-26) ✅
+- JavaScript Stage: success
+
+**Rust CI/CD jobs — they DID run** (the branch's Rust changes triggered them after the JS Stage), and **the fixes from aa3f7b1 did NOT make them pass**:
+- ✅ Rust CI/CD: CodeQL (Rust), Cargo Audit, Detect Changes, JS Syntax Pre-Check, Check for Manual Version Changes, Feature Parity and Test Count Signal, Changelog Fragment Check — all pass
+- ❌ **Rust Lint (`Lint and Format Check`): FAIL** — "Process completed with exit code 101" (cargo error; logs blocked by 403 — no admin rights for run logs, so exit code + annotation is the first error info available)
+- ❌ **Rust Test (ubuntu-26.04): FAIL** — exit code 101
+- ❌ **Rust Test (macos-26): FAIL** — exit code 101 (annotation also notes macOS arm64 queue capacity constraints)
+- ❌ **Rust Test (windows-2025): FAIL** — exit code 1
+- ❌ **Rust Coverage (`Code Coverage (Rust, Linux only)`): FAIL** — exit code 1
+- ❌ Rust Stage (rollup): FAIL — "required coverage: failure / required test: failure / required lint: failure"
+- Skipped: Rust Build Package, Manual Release, Auto Release, Create Changeset PR, Rust CI/CD (main), Release, Instant Release
+
+So, directly answering the key question: **No — the Rust Lint, Test, and Coverage jobs still fail with the aa3f7b1 fixes**; the JS-side fixes clearly worked (all Bun tests, JS lint, JS coverage, and security jobs pass), but every Rust cargo-based job still exits non-zero (exit 101 on Linux/macOS lint/test suggests a cargo-level error, e.g., compile/test failure). Exact error lines couldn't be retrieved because run logs require admin rights (HTTP 403).
+
+### 2. PR 291 status
+`gh pr view 291` failed with HTTP 401 (GraphQL auth), so I used the equivalent read-only REST endpoint `gh api repos/{owner}/{repo}/pulls/291`:
+
+- **State:** open
+- **Mergeable:** `true` (GitHub will allow merging), `mergeable_state: "unstable"` (mergeable but with non-passing/unrequired checks)
+- **Checks on head commit a1c3f0f (30 total):**
+  - ✅ Passing: **16**
+  - ❌ Failing: **6** — Rust CI/CD / Lint and Format Check, Test (ubuntu-26.04), Test (macos-26), Test (windows-2025), Code Coverage (Rust, Linux only), Rust Stage
+  - ⏳ Pending: **0**
+  - ⚪ Skipped: **7** (+1 neutral)
+
+### Verdict: is PR 291 progressing toward green?
+**Partially.** The JS pipeline is fully green now (Bun tests on all three OSes, JS lint/coverage, all security checks), and the Rust CI/CD jobs did run and half of them (CodeQL, Cargo Audit, feature parity, changelog checks) pass. But the PR is **not** yet fully green: all three Rust Test jobs, Rust Lint, Rust Coverage, and the Rust Stage rollup still fail, so `mergeable_state` is "unstable". Another commit is needed to fix the remaining Rust cargo failures before PR 291 goes fully green.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit a1c3f0f on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially the Rust CI/CD jobs which should now run because the branch contains Rust changes, and the Bun test jobs. If it completed, report the final conclusion and any failed jobs with first error lines, especially whether the Rust Lint, Test, and Coverage jobs now pass with the fixes from commit aa3f7b1. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is progressing toward green.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+$ cd /home/konard/Archive/tmp/opencode/start-repo && gh run list --limit 6
+
+completed success Natural language mode: rename shadow mode and implement multi-agent semantics Broken Link Checker natural-language-mode pull_request 49282658461 20s 2026-12-14T12:08:21Z
+completed failure Natural language mode: rename shadow mode and implement multi-agent semantics JavaScript CI/CD natural-language-mode pull_request 49282658408 28m23s 2026-12-14T12:08:21Z
+completed failure Natural language mode: rename shadow mode and implement multi-agent semantics JavaScript CI/CD natural-language-mode pull_request 49247362222 25m5s 2026-12-14T08:46:27Z
+completed success Natural language mode: rename shadow mode and implement multi-agent semantics Broken Link Checker natural-language-mode pull_request 49247361774 31s 2026-12-14T08:46:27Z
+completed failure Natural language mode: rename shadow mode and implement multi-agent semantics JavaScript CI/CD natural-language-mode pull_request 49242820816 19m50s 2026-12-14T08:18:06Z
+completed success Natural language mode: rename shadow mode and implement multi-agent semantics Broken Link Checker natural-language-mode pull_request 49242820492 15s 2026-12-14T08:18:06Z
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && gh pr view 291
+
+HTTP 401: Requires authentication (https://api.github.com/graphql)
+Try authenticating with: gh auth login -h github.com
+
+✗ (exit 1)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && gh run list --limit 6 --json databaseId,headSha,name,status,conclusion,workflow,branch,createdAt
+
+Unknown JSON field: "workflow"
+Available fields:
+attempt
+conclusion
+createdAt
+databaseId
+displayTitle
+event
+headBranch
+headSha
+name
+number
+startedAt
+status
+updatedAt
+url
+workflowDatabaseId
+workflowName
+
+✗ (exit 1)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && gh pr view 291 --json mergeable,state,title 2>&1 | head -20; echo "---retry with -R---"; gh pr view 291 2>&1 | head -30
+
+HTTP 401: Requires authentication (https://api.github.com/graphql)
+Try authenticating with: gh auth login -h github.com
+---retry with -R---
+HTTP 401: Requires authentication (https://api.github.com/graphql)
+Try authenticating with: gh auth login -h github.com
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && gh run list --limit 6 --json databaseId,headSha,name,workflowName,status,conclusion,headBranch,createdAt,displayTitle
+
+[{"conclusion":"success","createdAt":"2026-12-14T12:08:21Z","databaseId":49282658461,"displayTitle":"Natural language mode: rename shadow mode and implement multi-agent semantics","headBranch":"natural-language-mode","headSha":"a1c3f0fba34c27eaf634915e5fdbecf6987cd5fe","name":"Broken Link Checker","status":"completed","workflowName":"Broken Link Checker"},{"conclusion":"failure","createdAt":"2026-12-14T12:08:21Z","databaseId":49282658408,"displayTitle":"Natural language mode: rename shadow mode and implement multi-agent semantics","headBranch":"natural-language-mode","headSha":"a1c3f0fba34c27eaf634915e5fdbecf6987cd5fe","name":"JavaScript CI/CD","status":"completed","workflowName":"JavaScript CI/CD"},{"conclusion":"failure","createdAt":"2026-12-14T08:46:27Z","databaseId":49247362222,"displayTitle":"Natural language mode: rename shadow mode and implement multi-agent semantics","headBranch":"natural-language-mode","headSha":"bd4bb6ef6fa7b748c6f975b3334e0a4a69ee68af","name":"JavaScript CI/CD","status":"completed","workflowName":"JavaScript CI/CD"},{"conclusion":"success","createdAt":"2026-12-14T08:46:27Z","databaseId":49247361774,"displayTitle":"Natural language mode: rename shadow mode and implement multi-agent semantics","headBranch":"natural-language-mode","headSha":"bd4bb6ef6fa7b748c6f975b3334e0a4a69ee68af","name":"Broken Link Checker","status":"completed","workflowName":"Broken Link Checker"},{"conclusion":"failure","createdAt":"2026-12-14T08:18:06Z","databaseId":49242820816,"displayTitle":"Natural language mode: rename shadow mode and implement multi-agent semantics","headBranch":"natural-language-mode","headSha":"fb3b00405fef90bbf2f93a97973e96dab92e8a22","name":"JavaScript CI/CD","status":"completed","workflowName":"JavaScript CI/CD"},{"conclusion":"success","createdAt":"2026-12-14T08:18:06Z","databaseId":49242820492,"displayTitle":"Natural language mode: rename shadow mode and implement multi-agent semantics","headBranch":"natural-language-mode","headSha":"fb3b00405fef90bbf2f93a97973e96dab92e8a22","name":"Broken Link Checker","status":"completed","workflowName":"Broken Link Checker"}]
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && gh api repos/{owner}/{repo}/pulls/291 --jq '{number,title,state,mergeable,mergeable_state,head_sha,base:.base.ref}' 2>&1
+
+{"base":"main","head_sha":null,"mergeable":true,"mergeable_state":"unstable","number":291,"state":"open","title":"Natural language mode: rename shadow mode and implement multi-agent semantics"}
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && gh run view 49282658408 --json jobs --jq '.jobs[] | {name, conclusion, startedAt, completedAt}'
+
+{"completedAt":"2026-12-14T12:08:43Z","conclusion":"success","name":"Detect Changes","startedAt":"2026-12-14T12:08:25Z"}
+{"completedAt":"2026-12-14T12:08:35Z","conclusion":"success","name":"Check for Manual Version Changes","startedAt":"2026-12-14T12:08:25Z"}
+{"completedAt":"2026-12-14T12:08:48Z","conclusion":"success","name":"Dependency Freshness","startedAt":"2026-12-14T12:08:24Z"}
+{"completedAt":"2026-12-14T12:10:08Z","conclusion":"success","name":"Behavioral Parity and Translation","startedAt":"2026-12-14T12:08:24Z"}
+{"completedAt":"2026-12-14T12:08:44Z","conclusion":"success","name":"JavaScript Syntax Pre-Check","startedAt":"2026-12-14T12:08:24Z"}
+{"completedAt":"2026-12-14T12:08:34Z","conclusion":"success","name":"Security / Secrets Scan","startedAt":"2026-12-14T12:08:24Z"}
+{"completedAt":"2026-12-14T12:08:34Z","conclusion":"success","name":"Security / JavaScript Dependency Audit","startedAt":"2026-12-14T12:08:24Z"}
+{"completedAt":"2026-12-14T12:09:38Z","conclusion":"success","name":"Security / CodeQL (javascript-typescript)","startedAt":"2026-12-14T12:08:24Z"}
+{"completedAt":"2026-12-14T12:09:10Z","conclusion":"success","name":"Security / CodeQL (actions)","startedAt":"2026-12-14T12:08:24Z"}
+{"completedAt":"2026-12-14T12:08:32Z","conclusion":"success","name":"Security / Dependency Review","startedAt":"2026-12-14T12:08:24Z"}
+{"completedAt":"2026-12-14T12:08:22Z","conclusion":"skipped","name":"Create Changeset PR","startedAt":"2026-12-14T12:08:23Z"}
+{"completedAt":"2026-12-14T12:08:22Z","conclusion":"skipped","name":"Rust CI/CD (main)","startedAt":"2026-12-14T12:08:23Z"}
+{"completedAt":"2026-12-14T12:09:12Z","conclusion":"success","name":"Lint and Format Check","startedAt":"2026-12-14T12:08:45Z"}
+{"completedAt":"2026-12-14T12:09:05Z","conclusion":"success","name":"Check for Changesets","startedAt":"2026-12-14T12:08:45Z"}
+{"completedAt":"2026-12-14T12:12:42Z","conclusion":"success","name":"Code Coverage (JavaScript)","startedAt":"2026-12-14T12:09:07Z"}
+{"completedAt":"2026-12-14T12:10:53Z","conclusion":"success","name":"Test (Bun on windows-2025)","startedAt":"2026-12-14T12:09:07Z"}
+{"completedAt":"2026-12-14T12:22:52Z","conclusion":"success","name":"Test (Bun on ubuntu-26.04)","startedAt":"2026-12-14T12:09:07Z"}
+{"completedAt":"2026-12-14T12:16:36Z","conclusion":"success","name":"Test (Bun on macos-26)","startedAt":"2026-12-14T12:09:09Z"}
+{"completedAt":"2026-12-14T12:09:52Z","conclusion":"success","name":"Security / Pipeline Status","startedAt":"2026-12-14T12:09:41Z"}
+{"completedAt":"2026-12-14T12:23:05Z","conclusion":"success","name":"JavaScript Stage","startedAt":"2026-12-14T12:22:55Z"}
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && gh api repos/{owner}/{repo}/commits/a1c3f0fba34c27eaf634915e5fdbecf6987cd5fe/check-runs --jq '[.check_runs[] | {name, status, conclusion}] | {total: length, passing: [.[] | select(.conclusion=="success")] | length, failing: [.[] | select(.conclusion=="failure")] | length, pending: [.[] | select(.status!="completed")] | length, skipped: [.[] | select(.conclusion=="skipped" or .conclusion=="neutral")] | length, failed_names: [.[] | select(.conclusion=="failure") | .name]}'
+
+{"failed_names":["Rust CI/CD / Rust Stage","Rust CI/CD / Test (windows-2025)","Rust CI/CD / Test (macos-26)","Rust CI/CD / Code Coverage (Rust, Linux only)","Rust CI/CD / Test (ubuntu-26.04)","Rust CI/CD / Lint and Format Check"],"failing":6,"passing":16,"pending":0,"skipped":8,"total":30}
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && gh run view 49282658408 --log-failed 2>&1 | head -100
+
+failed to get run log: HTTP 403: Must have admin rights to Repository. (https://api.github.com/repos/link-foundation/start/actions/runs/49282658408/logs)
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && gh api repos/{owner}/{repo}/commits/a1c3f0fba34c27eaf634915e5fdbecf6987cd5fe/check-runs --jq '.check_runs[] | select(.conclusion=="failure") | "\(.id) \(.name)"' > /tmp/failed_checks.txt; cat /tmp/failed_checks.txt
+
+151646716997 Rust CI/CD / Rust Stage
+151638550060 Rust CI/CD / Test (windows-2025)
+151638549934 Rust CI/CD / Test (macos-26)
+151638549906 Rust CI/CD / Code Coverage (Rust, Linux only)
+151638549864 Rust CI/CD / Test (ubuntu-26.04)
+151638438167 Rust CI/CD / Lint and Format Check
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && while read id name; do echo "== $name =="; gh api repos/{owner}/{repo}/check-runs/$id/annotations --jq '.[].message' 2>&1 | head -5; done < /tmp/failed_checks.txt
+
+== Rust CI/CD / Rust Stage ==
+Process completed with exit code 1.
+required coverage: failure
+required test: failure
+required lint: failure
+coverage: failure
+== Rust CI/CD / Test (windows-2025) ==
+Process completed with exit code 1.
+== Rust CI/CD / Test (macos-26) ==
+Process completed with exit code 101.
+Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+== Rust CI/CD / Code Coverage (Rust, Linux only) ==
+Process completed with exit code 1.
+Process completed with exit code 1.
+== Rust CI/CD / Test (ubuntu-26.04) ==
+Process completed with exit code 101.
+== Rust CI/CD / Lint and Format Check ==
+Process completed with exit code 101.
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && gh api repos/{owner}/{repo}/commits/a1c3f0fba34c27eaf634915e5fdbecf6987cd5fe/check-runs --jq '[.check_runs[] | .conclusion] | group_by(.) | map({(.[0]): length}) | add'
+
+{"failure":6,"neutral":1,"skipped":7,"success":16}
+
+✓
+│
+│
+│ ## CI & PR Check Report — PR 291 (`natural-language-mode` @ a1c3f0f)
+│ ### 1. JavaScript CI/CD run for commit a1c3f0f
+│ Found via `gh run list --limit 6` (with JSON fields to confirm head SHA `a1c3f0fba34c…`):
+│ - **Run ID:** 49282658408
+│ - **Workflow:** JavaScript CI/CD
+│ - **Status:** completed (28m23s, started 2026-12-14T12:08:21Z)
+│ - **Conclusion:** **failure**
+│ Since it completed, here are the final job results:
+│ **Passed (JavaScript side — all green):**
+│ - Detect Changes, Check for Manual Version Changes, Dependency Freshness, Behavioral Parity and Translation, JavaScript Syntax Pre-Check, Lint and Format Check (JS), Check for Changesets
+│ - Security: Secrets Scan, JS Dependency Audit, CodeQL (javascript-typescript), CodeQL (actions), Dependency Review, Pipeline Status — all success
+│ - Code Coverage (JavaScript): success
+│ - **Bun test jobs: all three passed** — Test (Bun on windows-2025), Test (Bun on ubuntu-26.04), Test (Bun on macos-26) ✅
+│ - JavaScript Stage: success
+│ **Rust CI/CD jobs — they DID run** (the branch's Rust changes triggered them after the JS Stage), and **the fixes from aa3f7b1 did NOT make them pass**:
+│ - ✅ Rust CI/CD: CodeQL (Rust), Cargo Audit, Detect Changes, JS Syntax Pre-Check, Check for Manual Version Changes, Feature Parity and Test Count Signal, Changelog Fragment Check — all pass
+│ - ❌ **Rust Lint (`Lint and Format Check`): FAIL** — "Process completed with exit code 101" (cargo error; logs blocked by 403 — no admin rights for run logs, so exit code + annotation is the first error info available)
+│ - ❌ **Rust Test (ubuntu-26.04): FAIL** — exit code 101
+│ - ❌ **Rust Test (macos-26): FAIL** — exit code 101 (annotation also notes macOS arm64 queue capacity constraints)
+│ - ❌ **Rust Test (windows-2025): FAIL** — exit code 1
+│ - ❌ **Rust Coverage (`Code Coverage (Rust, Linux only)`): FAIL** — exit code 1
+│ - ❌ Rust Stage (rollup): FAIL — "required coverage: failure / required test: failure / required lint: failure"
+│ - Skipped: Rust Build Package, Manual Release, Auto Release, Create Changeset PR, Rust CI/CD (main), Release, Instant Release
+│ So, directly answering the key question: **No — the Rust Lint, Test, and Coverage jobs still fail with the aa3f7b1 fixes**; the JS-side fixes clearly worked (all Bun tests, JS lint, JS coverage, and security jobs pass), but every Rust cargo-based job still exits non-zero (exit 101 on Linux/macOS lint/test suggests a cargo-level error, e.g., compile/test failure). Exact error lines couldn't be retrieved because run logs require admin rights (HTTP 403).
+│ ### 2. PR 291 status
+│ `gh pr view 291` failed with HTTP 401 (GraphQL auth), so I used the equivalent read-only REST endpoint `gh api repos/{owner}/{repo}/pulls/291`:
+│ - **State:** open
+│ - **Mergeable:** `true` (GitHub will allow merging), `mergeable_state: "unstable"` (mergeable but with non-passing/unrequired checks)
+│ - **Checks on head commit a1c3f0f (30 total):**
+│   - ✅ Passing: **16**
+│   - ❌ Failing: **6** — Rust CI/CD / Lint and Format Check, Test (ubuntu-26.04), Test (macos-26), Test (windows-2025), Code Coverage (Rust, Linux only), Rust Stage
+│   - ⏳ Pending: **0**
+│   - ⚪ Skipped: **7** (+1 neutral)
+│ ### Verdict: is PR 291 progressing toward green?
+│ **Partially.** The JS pipeline is fully green now (Bun tests on all three OSes, JS lint/coverage, all security checks), and the Rust CI/CD jobs did run and half of them (CodeQL, Cargo Audit, feature parity, changelog checks) pass. But the PR is **not** yet fully green: all three Rust Test jobs, Rust Lint, Rust Coverage, and the Rust Stage rollup still fail, so `mergeable_state` is "unstable". Another commit is needed to fix the remaining Rust cargo failures before PR 291 goes fully green.
+│
+✓
+│ agent     qwen
+│ verdict   succeeded — settled after 9 round(s)
+=== END OF FIRST SUMMARIZER CONTENT ===
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+=== BEGIN SECOND SUMMARIZER CONTENT ===
+
+Task: In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit a1c3f0f on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially the Rust CI/CD jobs which should now run because the branch contains Rust changes, and the Bun test jobs. If it completed, report the final conclusion and any failed jobs with first error lines, especially whether the Rust Lint, Test, and Coverage jobs now pass with the fixes from commit aa3f7b1. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is progressing toward green.
+
+Formal AI output:
+(no output)
+
+Qwen output:
+## CI & PR Check Report — PR 291 (`natural-language-mode` @ a1c3f0f)
+
+### 1. JavaScript CI/CD run for commit a1c3f0f
+Found via `gh run list --limit 6` (with JSON fields to confirm head SHA `a1c3f0fba34c…`):
+
+- **Run ID:** 49282658408
+- **Workflow:** JavaScript CI/CD
+- **Status:** completed (28m23s, started 2026-12-14T12:08:21Z)
+- **Conclusion:** **failure**
+
+Since it completed, here are the final job results:
+
+**Passed (JavaScript side — all green):**
+- Detect Changes, Check for Manual Version Changes, Dependency Freshness, Behavioral Parity and Translation, JavaScript Syntax Pre-Check, Lint and Format Check (JS), Check for Changesets
+- Security: Secrets Scan, JS Dependency Audit, CodeQL (javascript-typescript), CodeQL (actions), Dependency Review, Pipeline Status — all success
+- Code Coverage (JavaScript): success
+- **Bun test jobs: all three passed** — Test (Bun on windows-2025), Test (Bun on ubuntu-26.04), Test (Bun on macos-26) ✅
+- JavaScript Stage: success
+
+**Rust CI/CD jobs — they DID run** (the branch's Rust changes triggered them after the JS Stage), and **the fixes from aa3f7b1 did NOT make them pass**:
+- ✅ Rust CI/CD: CodeQL (Rust), Cargo Audit, Detect Changes, JS Syntax Pre-Check, Check for Manual Version Changes, Feature Parity and Test Count Signal, Changelog Fragment Check — all pass
+- ❌ **Rust Lint (`Lint and Format Check`): FAIL** — "Process completed with exit code 101" (cargo error; logs blocked by 403 — no admin rights for run logs, so exit code + annotation is the first error info available)
+- ❌ **Rust Test (ubuntu-26.04): FAIL** — exit code 101
+- ❌ **Rust Test (macos-26): FAIL** — exit code 101 (annotation also notes macOS arm64 queue capacity constraints)
+- ❌ **Rust Test (windows-2025): FAIL** — exit code 1
+- ❌ **Rust Coverage (`Code Coverage (Rust, Linux only)`): FAIL** — exit code 1
+- ❌ Rust Stage (rollup): FAIL — "required coverage: failure / required test: failure / required lint: failure"
+- Skipped: Rust Build Package, Manual Release, Auto Release, Create Changeset PR, Rust CI/CD (main), Release, Instant Release
+
+So, directly answering the key question: **No — the Rust Lint, Test, and Coverage jobs still fail with the aa3f7b1 fixes**; the JS-side fixes clearly worked (all Bun tests, JS lint, JS coverage, and security jobs pass), but every Rust cargo-based job still exits non-zero (exit 101 on Linux/macOS lint/test suggests a cargo-level error, e.g., compile/test failure). Exact error lines couldn't be retrieved because run logs require admin rights (HTTP 403).
+
+### 2. PR 291 status
+`gh pr view 291` failed with HTTP 401 (GraphQL auth), so I used the equivalent read-only REST endpoint `gh api repos/{owner}/{repo}/pulls/291`:
+
+- **State:** open
+- **Mergeable:** `true` (GitHub will allow merging), `mergeable_state: "unstable"` (mergeable but with non-passing/unrequired checks)
+- **Checks on head commit a1c3f0f (30 total):**
+  - ✅ Passing: **16**
+  - ❌ Failing: **6** — Rust CI/CD / Lint and Format Check, Test (ubuntu-26.04), Test (macos-26), Test (windows-2025), Code Coverage (Rust, Linux only), Rust Stage
+  - ⏳ Pending: **0**
+  - ⚪ Skipped: **7** (+1 neutral)
+
+### Verdict: is PR 291 progressing toward green?
+**Partially.** The JS pipeline is fully green now (Bun tests on all three OSes, JS lint/coverage, all security checks), and the Rust CI/CD jobs did run and half of them (CodeQL, Cargo Audit, feature parity, changelog checks) pass. But the PR is **not** yet fully green: all three Rust Test jobs, Rust Lint, Rust Coverage, and the Rust Stage rollup still fail, so `mergeable_state` is "unstable". Another commit is needed to fix the remaining Rust cargo failures before PR 291 goes fully green.
+
+qwen summarization response:
+## Summary of run record
+
+**Task:** Read-only CI/PR check in `/home/konard/Archive/tmp/opencode/start-repo` for commit `a1c3f0f` on branch `natural-language-mode`, plus PR 291 status.
+
+**Result (from Qwen output; the formal AI output was empty):**
+
+**JavaScript CI/CD run** — ID **49282658408**, completed in 28m23s (started 2026-12-14T12:08:21Z), conclusion **failure**.
+
+- JS side fully green: Detect Changes, manual-version check, dependency freshness, behavioral parity/translation, JS syntax pre-check, JS lint & format, changesets check, Code Coverage (JS), JS Stage; all security jobs (secrets scan, JS dependency audit, CodeQL js/ts + actions, dependency review) passed. **All three Bun test jobs passed** (windows-2025, ubuntu-26.04, macos-26).
+- Rust CI/CD jobs **did run**, but the `aa3f7b1` fixes did **not** make them pass. Passing: Rust CodeQL, Cargo Audit, Detect Changes, JS syntax pre-check, manual-version check, feature parity/test count signal, changelog fragment check. Failing: **Rust Lint ("Lint and Format Check", exit 101)**, **Rust Test ubuntu-26.04 (101)**, **macos-26 (101, with macOS arm64 queue-capacity note)**, **windows-2025 (1)**, **Code Coverage (Rust, Linux only) (1)**, and the **Rust Stage** rollup (required lint/test/coverage all failed). Skipped: Rust Build Package, Manual Release, Auto Release, Create Changeset PR, Rust CI/CD (main), Release, Instant Release.
+- Exact first error lines could not be retrieved: run logs returned HTTP 403 (no admin rights), so only exit codes/annotations were available.
+
+**PR 291** — `gh pr view` failed with 401 (GraphQL auth), so the read-only REST endpoint `gh api repos/{owner}/{repo}/pulls/291` was used instead.
+
+- State: open; mergeable: `true`; `mergeable_state: "unstable"`.
+- Checks on `a1c3f0f` (30 total): **16 passing, 6 failing, 0 pending, 7 skipped** (+1 neutral).
+- Failing checks: Rust CI/CD — Lint and Format Check, Test (ubuntu-26.04), Test (macos-26), Test (windows-2025), Code Coverage (Rust, Linux only), Rust Stage.
+
+**Verdict:** PR 291 is only partially progressing toward green — the JS pipeline (including all Bun tests) is fully green and some Rust auxiliary checks pass, but Rust Lint, all three Rust Test jobs, Rust Coverage, and the Rust Stage rollup still fail, keeping the PR `unstable`. Another commit is needed to fix the remaining cargo-level Rust failures before it goes fully green.

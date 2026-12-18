@@ -1,0 +1,430 @@
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+This is a read-only check and all data is collected. Here is the full report.
+
+## CI & PR check — `formal-ai` @ commit `f55522d21`, branch `orchestrated-requirements-audit`
+
+**Commit identity:** `f55522d21c2e2e8b33a9d05e0f31ce4bbd78bae7` = *"Fix the empty-folder refusal on file-creation tasks"* — this is the current head SHA of PR 1710.
+**Files it changed:** `js/agentic/tool_result.mjs` (+11/−1), **`rust/src/agentic_coding/tool_result.rs` (+17/−0)**, `rust/tests/web/pull-request-1188-teach-f.test.mjs` (+15/−0).
+
+### 1. CI runs triggered by the push of `f55522d21`
+`gh run list --limit 8` (default) showed only the 8 most-recent rows; I pulled all 28 workflow runs on this branch that carry head SHA `f55522d21`:
+
+| Run id | Workflow | Status | Conclusion |
+|---|---|---|---|
+| 49245168483 | Issue 1028 Agent CLI binary-tree ladder | completed | **skipped** |
+| 49245168485 | Publish VS Code extension | completed | success |
+| 49245168488 | **Layered CI** | completed | **failure** (job failed) |
+| 49245168558 | External Benchmarks | completed | success |
+| 49245168576 | Source scanner qualification and debt inventory | completed | success |
+| 49245168584 | Observe read-only GitHub authorization profiles | completed | success |
+| 49245168631 | Documentation policy | completed | success |
+| 49245168632 | Security | completed | success |
+| 49245168639 | Native provenance interoperability and performance | completed | success |
+| 49245168642 | Workflows | completed | success |
+| 49245168643 | Stock Rust Install | completed | success |
+| 49245168657 | Coverage | completed | success |
+| 49245168658 | Regenerate native session projections | completed | success |
+| 49245168661 | Question necessity ratchet | completed | success |
+| 49245168664 | Publish browser engine | completed | success |
+| 49245168678 | container-images | completed | success |
+| 49245168690 | Proactive failure report Agent CLI E2E | completed | success |
+| 49245168704 | Summarization Ratchet | completed | success |
+| 49245168723 | Self-development status | completed | success |
+| 49245168806 | Guarded staged release authority refusal | completed | success |
+| 49245168823 | Benchmark Corpus Gate | completed | success |
+| 49245168827 | Agentic CLI Matrix | completed | success |
+| 49245168839 | Publish source networks | completed | success |
+| 49245168905 | Verify full readable source content | completed | success |
+| 49245169021 | Broken Link Checker | completed | success |
+| 49245169062 | Self-hosting evidence | completed | success |
+| 49245169158 | CI/CD Pipeline | in_progress | (Rust compile jobs still running) |
+| 49245169414 | Desktop Release | completed | success |
+
+Net: 26 success, 1 skipped, 1 failed (Layered CI), CI/CD Pipeline still in progress.
+
+### 2. Did any **Rust compile or test job** fail due to the `tool_result.rs` change?
+**No Rust compile or Rust unit-test job failed.** The Rust jobs under *CI/CD Pipeline* (`Native type and lint check / Rust compile inputs changed`, `Compile focused native contracts once`, `Native source binding and operand readers`) are all **still `in_progress`**, none have failed.
+
+The single failure is a **JavaScript/TypeScript tier job**, not a Rust compile/test job — but it is caused by the `tool_result` edit, via the JS↔TS projection-parity test:
+
+- **Failing check:** `js tier (node --check over js, suite group 2)` (run 49245168488, job 151501291437)
+- First error lines:
+  ```
+  [test-file] failed rust/tests/web/typescript-runtime.test.mjs {"duration_ms":1579.892369}
+  ✖ actual TS-source worker and planner match JS, with no owned-JS fallback
+    AssertionError [ERR_ASSERTION]: genuine TypeScript projection: ts/agentic/tool_result.mts
+  ##[error]Process completed with exit code 1.
+  ```
+  **Root cause:** the edit to `tool_result` left the TypeScript projection `ts/agentic/tool_result.mts` out of sync with the JS source (the projection drift check trips on it) — i.e. the `translate-es` projection was not regenerated for the `tool_result` change.
+
+### 3. PR 1710 — mergeable state and check counts
+- **Mergeable state:** `MERGEABLE` (state OPEN, still DRAFT)
+- Check rollup (live snapshot, 147 checks): **passing = 55, failing = 1, pending = 4, skipped = 87**
+  - Failing check: **`js tier (node --check over js, suite group 2)`** (the TS-projection parity failure above)
+  - The ~4 pending are the Rust compile jobs under CI/CD Pipeline still running; counts will shift as they settle.
+
+### 4. Is PR 1710 still fully green after the empty-folder fix?
+**No.** After the empty-folder fix (`f55522d21`) the PR is **not green**: it has **1 failing check** — `js tier (node --check over js, suite group 2)`, a TypeScript-projection drift on `ts/agentic/tool_result.mts` triggered by the `tool_result` change — and 4 checks (the Rust compile jobs) are still pending. It is mergeable, but the red JS/TS tier check must be cleared (regenerate the `ts/agentic/tool_result.mts` projection) before it can be considered fully green.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/formal-ai do a read-only CI and PR check. First run gh run list --limit 8 and find the CI runs triggered by the push of commit f55522d21 on branch orchestrated-requirements-audit. Report each run id, status, and conclusion, and specifically whether any Rust compile or test job failed due to the change in rust/src/agentic_coding/tool_result.rs, with first error lines if so. Second run gh pr view 1710 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 1710 is still fully green after the empty-folder fix.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+This is a read-only check and all data is collected. Here is the full report.
+
+## CI & PR check — `formal-ai` @ commit `f55522d21`, branch `orchestrated-requirements-audit`
+
+**Commit identity:** `f55522d21c2e2e8b33a9d05e0f31ce4bbd78bae7` = *"Fix the empty-folder refusal on file-creation tasks"* — this is the current head SHA of PR 1710.
+**Files it changed:** `js/agentic/tool_result.mjs` (+11/−1), **`rust/src/agentic_coding/tool_result.rs` (+17/−0)**, `rust/tests/web/pull-request-1188-teach-f.test.mjs` (+15/−0).
+
+### 1. CI runs triggered by the push of `f55522d21`
+`gh run list --limit 8` (default) showed only the 8 most-recent rows; I pulled all 28 workflow runs on this branch that carry head SHA `f55522d21`:
+
+| Run id | Workflow | Status | Conclusion |
+|---|---|---|---|
+| 49245168483 | Issue 1028 Agent CLI binary-tree ladder | completed | **skipped** |
+| 49245168485 | Publish VS Code extension | completed | success |
+| 49245168488 | **Layered CI** | completed | **failure** (job failed) |
+| 49245168558 | External Benchmarks | completed | success |
+| 49245168576 | Source scanner qualification and debt inventory | completed | success |
+| 49245168584 | Observe read-only GitHub authorization profiles | completed | success |
+| 49245168631 | Documentation policy | completed | success |
+| 49245168632 | Security | completed | success |
+| 49245168639 | Native provenance interoperability and performance | completed | success |
+| 49245168642 | Workflows | completed | success |
+| 49245168643 | Stock Rust Install | completed | success |
+| 49245168657 | Coverage | completed | success |
+| 49245168658 | Regenerate native session projections | completed | success |
+| 49245168661 | Question necessity ratchet | completed | success |
+| 49245168664 | Publish browser engine | completed | success |
+| 49245168678 | container-images | completed | success |
+| 49245168690 | Proactive failure report Agent CLI E2E | completed | success |
+| 49245168704 | Summarization Ratchet | completed | success |
+| 49245168723 | Self-development status | completed | success |
+| 49245168806 | Guarded staged release authority refusal | completed | success |
+| 49245168823 | Benchmark Corpus Gate | completed | success |
+| 49245168827 | Agentic CLI Matrix | completed | success |
+| 49245168839 | Publish source networks | completed | success |
+| 49245168905 | Verify full readable source content | completed | success |
+| 49245169021 | Broken Link Checker | completed | success |
+| 49245169062 | Self-hosting evidence | completed | success |
+| 49245169158 | CI/CD Pipeline | in_progress | (Rust compile jobs still running) |
+| 49245169414 | Desktop Release | completed | success |
+
+Net: 26 success, 1 skipped, 1 failed (Layered CI), CI/CD Pipeline still in progress.
+
+### 2. Did any **Rust compile or test job** fail due to the `tool_result.rs` change?
+**No Rust compile or Rust unit-test job failed.** The Rust jobs under *CI/CD Pipeline* (`Native type and lint check / Rust compile inputs changed`, `Compile focused native contracts once`, `Native source binding and operand readers`) are all **still `in_progress`**, none have failed.
+
+The single failure is a **JavaScript/TypeScript tier job**, not a Rust compile/test job — but it is caused by the `tool_result` edit, via the JS↔TS projection-parity test:
+
+- **Failing check:** `js tier (node --check over js, suite group 2)` (run 49245168488, job 151501291437)
+- First error lines:
+  ```
+  [test-file] failed rust/tests/web/typescript-runtime.test.mjs {"duration_ms":1579.892369}
+  ✖ actual TS-source worker and planner match JS, with no owned-JS fallback
+    AssertionError [ERR_ASSERTION]: genuine TypeScript projection: ts/agentic/tool_result.mts
+  ##[error]Process completed with exit code 1.
+  ```
+  **Root cause:** the edit to `tool_result` left the TypeScript projection `ts/agentic/tool_result.mts` out of sync with the JS source (the projection drift check trips on it) — i.e. the `translate-es` projection was not regenerated for the `tool_result` change.
+
+### 3. PR 1710 — mergeable state and check counts
+- **Mergeable state:** `MERGEABLE` (state OPEN, still DRAFT)
+- Check rollup (live snapshot, 147 checks): **passing = 55, failing = 1, pending = 4, skipped = 87**
+  - Failing check: **`js tier (node --check over js, suite group 2)`** (the TS-projection parity failure above)
+  - The ~4 pending are the Rust compile jobs under CI/CD Pipeline still running; counts will shift as they settle.
+
+### 4. Is PR 1710 still fully green after the empty-folder fix?
+**No.** After the empty-folder fix (`f55522d21`) the PR is **not green**: it has **1 failing check** — `js tier (node --check over js, suite group 2)`, a TypeScript-projection drift on `ts/agentic/tool_result.mts` triggered by the `tool_result` change — and 4 checks (the Rust compile jobs) are still pending. It is mergeable, but the red JS/TS tier check must be cleared (regenerate the `ts/agentic/tool_result.mts` projection) before it can be considered fully green.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/formal-ai do a read-only CI and PR check. First run gh run list --limit 8 and find the CI runs triggered by the push of commit f55522d21 on branch orchestrated-requirements-audit. Report each run id, status, and conclusion, and specifically whether any Rust compile or test job failed due to the change in rust/src/agentic_coding/tool_result.rs, with first error lines if so. Second run gh pr view 1710 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 1710 is still fully green after the empty-folder fix.
+
+Formal AI output:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+
+Qwen output:
+This is a read-only check and all data is collected. Here is the full report.
+
+## CI & PR check — `formal-ai` @ commit `f55522d21`, branch `orchestrated-requirements-audit`
+
+**Commit identity:** `f55522d21c2e2e8b33a9d05e0f31ce4bbd78bae7` = *"Fix the empty-folder refusal on file-creation tasks"* — this is the current head SHA of PR 1710.
+**Files it changed:** `js/agentic/tool_result.mjs` (+11/−1), **`rust/src/agentic_coding/tool_result.rs` (+17/−0)**, `rust/tests/web/pull-request-1188-teach-f.test.mjs` (+15/−0).
+
+### 1. CI runs triggered by the push of `f55522d21`
+`gh run list --limit 8` (default) showed only the 8 most-recent rows; I pulled all 28 workflow runs on this branch that carry head SHA `f55522d21`:
+
+| Run id | Workflow | Status | Conclusion |
+|---|---|---|---|
+| 49245168483 | Issue 1028 Agent CLI binary-tree ladder | completed | **skipped** |
+| 49245168485 | Publish VS Code extension | completed | success |
+| 49245168488 | **Layered CI** | completed | **failure** (job failed) |
+| 49245168558 | External Benchmarks | completed | success |
+| 49245168576 | Source scanner qualification and debt inventory | completed | success |
+| 49245168584 | Observe read-only GitHub authorization profiles | completed | success |
+| 49245168631 | Documentation policy | completed | success |
+| 49245168632 | Security | completed | success |
+| 49245168639 | Native provenance interoperability and performance | completed | success |
+| 49245168642 | Workflows | completed | success |
+| 49245168643 | Stock Rust Install | completed | success |
+| 49245168657 | Coverage | completed | success |
+| 49245168658 | Regenerate native session projections | completed | success |
+| 49245168661 | Question necessity ratchet | completed | success |
+| 49245168664 | Publish browser engine | completed | success |
+| 49245168678 | container-images | completed | success |
+| 49245168690 | Proactive failure report Agent CLI E2E | completed | success |
+| 49245168704 | Summarization Ratchet | completed | success |
+| 49245168723 | Self-development status | completed | success |
+| 49245168806 | Guarded staged release authority refusal | completed | success |
+| 49245168823 | Benchmark Corpus Gate | completed | success |
+| 49245168827 | Agentic CLI Matrix | completed | success |
+| 49245168839 | Publish source networks | completed | success |
+| 49245168905 | Verify full readable source content | completed | success |
+| 49245169021 | Broken Link Checker | completed | success |
+| 49245169062 | Self-hosting evidence | completed | success |
+| 49245169158 | CI/CD Pipeline | in_progress | (Rust compile jobs still running) |
+| 49245169414 | Desktop Release | completed | success |
+
+Net: 26 success, 1 skipped, 1 failed (Layered CI), CI/CD Pipeline still in progress.
+
+### 2. Did any **Rust compile or test job** fail due to the `tool_result.rs` change?
+**No Rust compile or Rust unit-test job failed.** The Rust jobs under *CI/CD Pipeline* (`Native type and lint check / Rust compile inputs changed`, `Compile focused native contracts once`, `Native source binding and operand readers`) are all **still `in_progress`**, none have failed.
+
+The single failure is a **JavaScript/TypeScript tier job**, not a Rust compile/test job — but it is caused by the `tool_result` edit, via the JS↔TS projection-parity test:
+
+- **Failing check:** `js tier (node --check over js, suite group 2)` (run 49245168488, job 151501291437)
+- First error lines:
+  ```
+  [test-file] failed rust/tests/web/typescript-runtime.test.mjs {"duration_ms":1579.892369}
+  ✖ actual TS-source worker and planner match JS, with no owned-JS fallback
+    AssertionError [ERR_ASSERTION]: genuine TypeScript projection: ts/agentic/tool_result.mts
+  ##[error]Process completed with exit code 1.
+  ```
+  **Root cause:** the edit to `tool_result` left the TypeScript projection `ts/agentic/tool_result.mts` out of sync with the JS source (the projection drift check trips on it) — i.e. the `translate-es` projection was not regenerated for the `tool_result` change.
+
+### 3. PR 1710 — mergeable state and check counts
+- **Mergeable state:** `MERGEABLE` (state OPEN, still DRAFT)
+- Check rollup (live snapshot, 147 checks): **passing = 55, failing = 1, pending = 4, skipped = 87**
+  - Failing check: **`js tier (node --check over js, suite group 2)`** (the TS-projection parity failure above)
+  - The ~4 pending are the Rust compile jobs under CI/CD Pipeline still running; counts will shift as they settle.
+
+### 4. Is PR 1710 still fully green after the empty-folder fix?
+**No.** After the empty-folder fix (`f55522d21`) the PR is **not green**: it has **1 failing check** — `js tier (node --check over js, suite group 2)`, a TypeScript-projection drift on `ts/agentic/tool_result.mts` triggered by the `tool_result` change — and 4 checks (the Rust compile jobs) are still pending. It is mergeable, but the red JS/TS tier check must be cleared (regenerate the `ts/agentic/tool_result.mts` projection) before it can be considered fully green.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . lino` exited with code 127. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+This is a read-only check and all data is collected. Here is the full report. **Files it changed:** `js/agentic/tool_result. mjs` (+11/−1), **`rust/src/agentic_coding/tool_result. rs` (+17/−0)**, `rust/tests/web/pull-request-1188-teach-f. CI runs triggered by the push of `f55522d21`
+`gh run list --limit 8` (default) showed only the 8 most-recent rows; I pulled all 28 workflow runs on this branch that carry head SHA `f55522d21`:
+
+| Run id | Workflow | Status | Conclusion |
+|---|---|---|---|
+| 49245168483 | Issue 1028 Agent CLI binary-tree ladder | completed | **skipped** |
+| 49245168485 | Publish VS Code extension | completed | success |
+| 49245168488 | **Layered CI** | completed | **failure** (job failed) |
+| 49245168558 | External Benchmarks | completed | success |
+| 49245168576 | Source scanner qualification and debt inventory | completed | success |
+| 49245168584 | Observe read-only GitHub authorization profiles | completed | success |
+| 49245168631 | Documentation policy | completed | success |
+| 49245168632 | Security | completed | success |
+| 49245168639 | Native provenance interoperability and performance | completed | success |
+| 49245168642 | Workflows | completed | success |
+| 49245168643 | Stock Rust Install | completed | success |
+| 49245168657 | Coverage | completed | success |
+| 49245168658 | Regenerate native session projections | completed | success |
+| 49245168661 | Question necessity ratchet | completed | success |
+| 49245168664 | Publish browser engine | completed | success |
+| 49245168678 | container-images | completed | success |
+| 49245168690 | Proactive failure report Agent CLI E2E | completed | success |
+| 49245168704 | Summarization Ratchet | completed | success |
+| 49245168723 | Self-development status | completed | success |
+| 49245168806 | Guarded staged release authority refusal | completed | success |
+| 49245168823 | Benchmark Corpus Gate | completed | success |
+| 49245168827 | Agentic CLI Matrix | completed | success |
+| 49245168839 | Publish source networks | completed | success |
+| 49245168905 | Verify full readable source content | completed | success |
+| 49245169021 | Broken Link Checker | completed | success |
+| 49245169062 | Self-hosting evidence | completed | success |
+| 49245169158 | CI/CD Pipeline | in_progress | (Rust compile jobs still running) |
+| 49245169414 | Desktop Release | completed | success |
+
+Net: 26 success, 1 skipped, 1 failed (Layered CI), CI/CD Pipeline still in progress. ### 2. Did any **Rust compile or test job** fail due to the `tool_result. The single failure is a **JavaScript/TypeScript tier job**, not a Rust compile/test job — but it is caused by the `tool_result` edit, via the JS↔TS projection-parity test:
+
+- **Failing check:** `js tier (node --check over js, suite group 2)` (run 49245168488, job 151501291437)
+- First error lines:
+  ```
+  [test-file] failed rust/tests/web/typescript-runtime.
+
+qwen summarization response:
+**Run record — read-only CI/PR check in `/home/konard/Archive/formal-ai`**
+
+Two agents ran; both completed without error at the tool level.
+
+**formal-ai** — did not perform the check. Its only command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited 127 (`/bin/sh: 1: formal-ai: not found`). Missing prerequisite; workspace installation would need `FORMAL_AI_INSTALL_GRANT=workspace`, and no pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it.
+
+**qwen** — produced the requested full report.
+
+Commit identity: `f55522d21c2e2e8b33a9d05e0f31ce4bbd78bae7` = "Fix the empty-folder refusal on file-creation tasks", the current head SHA of PR 1710. Files changed: `js/agentic/tool_result.mjs` (+11/−1), `rust/src/agentic_coding/tool_result.rs` (+17/−0), `rust/tests/web/pull-request-1188-teach-f.test.mjs` (+15/−0).
+
+### 1. CI runs on push of `f55522d21`
+`gh run list --limit 8` showed only the 8 newest rows; all 28 branch runs with that head SHA were pulled:
+
+| Run id | Workflow | Status | Conclusion |
+|---|---|---|---|
+| 49245168483 | Issue 1028 Agent CLI binary-tree ladder | completed | **skipped** |
+| 49245168485 | Publish VS Code extension | completed | success |
+| 49245168488 | **Layered CI** | completed | **failure** |
+| 49245168558 | External Benchmarks | completed | success |
+| 49245168576 | Source scanner qualification and debt inventory | completed | success |
+| 49245168584 | Observe read-only GitHub authorization profiles | completed | success |
+| 49245168631 | Documentation policy | completed | success |
+| 49245168632 | Security | completed | success |
+| 49245168639 | Native provenance interoperability and performance | completed | success |
+| 49245168642 | Workflows | completed | success |
+| 49245168643 | Stock Rust Install | completed | success |
+| 49245168657 | Coverage | completed | success |
+| 49245168658 | Regenerate native session projections | completed | success |
+| 49245168661 | Question necessity ratchet | completed | success |
+| 49245168664 | Publish browser engine | completed | success |
+| 49245168678 | container-images | completed | success |
+| 49245168690 | Proactive failure report Agent CLI E2E | completed | success |
+| 49245168704 | Summarization Ratchet | completed | success |
+| 49245168723 | Self-development status | completed | success |
+| 49245168806 | Guarded staged release authority refusal | completed | success |
+| 49245168823 | Benchmark Corpus Gate | completed | success |
+| 49245168827 | Agentic CLI Matrix | completed | success |
+| 49245168839 | Publish source networks | completed | success |
+| 49245168905 | Verify full readable source content | completed | success |
+| 49245169021 | Broken Link Checker | completed | success |
+| 49245169062 | Self-hosting evidence | completed | success |
+| 49245169158 | CI/CD Pipeline | in_progress | (Rust compile jobs still running) |
+| 49245169414 | Desktop Release | completed | success |
+
+Net: 26 success, 1 skipped, 1 failed (Layered CI), CI/CD Pipeline in progress.
+
+### 2. Rust compile/test failures from the `tool_result.rs` change?
+**No.** Rust jobs under CI/CD Pipeline (`Native type and lint check / Rust compile inputs changed`, `Compile focused native contracts once`, `Native source binding and operand readers`) are all `in_progress`, none failed.
+
+The one failure is a JS/TS tier job, still traceable to the `tool_result` edit via the JS↔TS projection-parity test:
+- Failing check: `js tier (node --check over js, suite group 2)` (run 49245168488, job 151501291437)
+- First error lines:
+  ```
+  [test-file] failed rust/tests/web/typescript-runtime.test.mjs {"duration_ms":1579.892369}
+  ✖ actual TS-source worker and planner match JS, with no owned-JS fallback
+    AssertionError [ERR_ASSERTION]: genuine TypeScript projection: ts/agentic/tool_result.mts
+  ##[error]Process completed with exit code 1.
+  ```
+- Root cause: `ts/agentic/tool_result.mts` not regenerated after the JS edit, so projection drift trips.
+
+### 3. PR 1710
+Mergeable state `MERGEABLE` (OPEN, still DRAFT). 147 checks: **passing 55, failing 1, pending 4, skipped 87**. Failing check: `js tier (node --check over js, suite group 2)`. The ~4 pending are the Rust compile jobs under CI/CD Pipeline.
+
+### 4. Fully green after the empty-folder fix?
+**No.** 1 failing check (TS-projection drift on `ts/agentic/tool_result.mts`) plus 4 pending Rust compile jobs. Mergeable, but the red JS/TS tier check must be cleared by regenerating the `ts/agentic/tool_result.mts` projection before the PR can count as green.

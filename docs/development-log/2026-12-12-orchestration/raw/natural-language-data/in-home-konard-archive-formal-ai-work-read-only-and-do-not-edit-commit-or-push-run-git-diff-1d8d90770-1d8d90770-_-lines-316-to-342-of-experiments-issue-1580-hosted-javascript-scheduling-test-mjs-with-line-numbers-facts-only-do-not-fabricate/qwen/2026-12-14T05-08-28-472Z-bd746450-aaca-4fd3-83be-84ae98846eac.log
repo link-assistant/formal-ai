@@ -1,0 +1,168 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 05:08:28.472
+Task: in-home-konard-archive-formal-ai-work-read-only-and-do-not-edit-commit-or-push-run-git-diff-1d8d90770-1d8d90770-_-lines-316-to-342-of-experiments-issue-1580-hosted-javascript-scheduling-test-mjs-with-line-numbers-facts-only-do-not-fabricate
+Target: qwen
+Endpoint: http://127.0.0.1:9932/v1
+
+=== System message ===
+  Trace of previous target formal-ai.
+  - run_shell_command: failed
+  Final answer: Nothing is in progress to continue. Tell me the task and I will start it.
+  Do not recheck this work; it is already done. Continue only with what remains.
+
+=== Prompts ===
+  Request: In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Run git diff 1d8d90770^ 1d8d90770 -- experiments/issue-1580/hosted-javascript-scheduling.test.mjs and report the exact changed lines with context. Then print lines 316 to 342 of experiments/issue-1580/hosted-javascript-scheduling.test.mjs with line numbers. Facts only, do not fabricate.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+- run_shell_command: failed
+Final answer: Nothing is in progress to continue. Tell me the task and I will start it.
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Run git diff 1d8d90770^ 1d8d90770 -- experiments/issue-1580/hosted-javascript-scheduling.test.mjs and report the exact changed lines with context. Then print lines 316 to 342 of experiments/issue-1580/hosted-javascript-scheduling.test.mjs with line numbers. Facts only, do not fabricate.
+  Response status: 200
+  Round thinking: The task: read-only operations in /home/konard/Archive/formal-ai. Run git diff. Let me do it.
+
+Wait — the working directory is /home/user/repos/api, but user says work in /home/konard/Archive/formal-ai. Let me check.
+  Executed run_shell_command (id call_de7872f8e6234231bad6975e) ok=true, exit_code=0:
+    diff --git a/experiments/issue-1580/hosted-javascript-scheduling.test.mjs b/experiments/issue-1580/hosted-javascript-scheduling.test.mjs
+    index 7f5473572..557e8694e 100644
+    --- a/experiments/issue-1580/hosted-javascript-scheduling.test.mjs
+    +++ b/experiments/issue-1580/hosted-javascript-scheduling.test.mjs
+    @@ -323,7 +323,7 @@ test('complete e462 costs preserve both runtime warnings and fit the unchanged f
+    // Only owner-specific allowances are deployed; all prior floors remain.
+    const policy = JSON.parse(readFileSync(new URL('./fixtures/javascript-owner-reserve-policy.json', import.meta.url), 'utf8'));
+    assert.equal(policy.sourceRun, identity.run);
+    -  assert.equal(policy.allowanceFactor, 0.32);
+    +  assert.equal(policy.allowanceFactor, 0.45);
+    assert(Object.values(policy.constraints).every(Boolean));
+    const dialogueOwners = ['cnl-solver-dialogue', 'cnl-solver-dialogue-b', 'cnl-solver-dialogue-c']
+    .map(name => 'rust/tests/web/' + name + '.test.mjs');
+  Executed run_shell_command (id call_eae1c4ef5f8445a9b15ab02c) ok=true, exit_code=0:
+    1	  const weights = parseTestDurations(recorded);
+    2	  for (const [file, seconds] of parseTestDurations(priorText))
+    3	    assert(weights.get(file) >= seconds, 'prior scheduling floor ' + file);
+    4	  const defaultSeconds = Number(recorded.match(/^ {2}default-seconds (\S+)$/mu)[1]);
+    5	  assert(defaultSeconds >= Number(priorText.match(/^ {2}default-seconds (\S+)$/mu)[1]));
+    6	  assert.equal(identity.schedulingFactor, 1.65);
+    7	  // The immutable identity records the rejected uniform 65% proposal.
+    8	  // Only owner-specific allowances are deployed; all prior floors remain.
+    9	  const policy = JSON.parse(readFileSync(new URL('./fixtures/javascript-owner-reserve-policy.json', import.meta.url), 'utf8'));
+    10	  assert.equal(policy.sourceRun, identity.run);
+    11	  assert.equal(policy.allowanceFactor, 0.45);
+    12	  assert(Object.values(policy.constraints).every(Boolean));
+    13	  const dialogueOwners = ['cnl-solver-dialogue', 'cnl-solver-dialogue-b', 'cnl-solver-dialogue-c']
+    14	    .map(name => 'rust/tests/web/' + name + '.test.mjs');
+    15	  assert.deepEqual(policy.scope, dialogueOwners);
+    16	  const prior = parseTestDurations(priorText);
+    17	  for (const row of observations.filter(row => dialogueOwners.includes(row.file)))
+    18	    assert.equal(weights.get(row.file), Math.ceil((prior.get(row.file) + row.seconds * policy.allowanceFactor) * 10) / 10,
+    19	      'owner allowance over unchanged family floor ' + row.file);
+    20	  for (const [file, seconds] of prior)
+    21	    if (!dialogueOwners.includes(file)) assert.equal(weights.get(file), seconds, 'unchanged historical cost ' + file);
+    22	  assert.equal(weights.size, prior.size, 'no unrelated cost imports');
+    23	  const files = readdirSync(new URL('../../rust/tests/web/', import.meta.url)).filter(file => file.endsWith('.test.mjs'))
+    24	    .map(file => 'rust/tests/web/' + file);
+    25	  const {shards} = planShards(files, deployedShardCount,
+    26	    durationLookup(weights, Number(recorded.match(/^ {2}default-seconds (\S+)$/mu)[1])));
+    27	  assert.deepEqual(partitionProblems(files, shards), {missing: [], repeated: [], extra: []});
+
+--- Round 2 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+- run_shell_command: failed
+Final answer: Nothing is in progress to continue. Tell me the task and I will start it.
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Run git diff 1d8d90770^ 1d8d90770 -- experiments/issue-1580/hosted-javascript-scheduling.test.mjs and report the exact changed lines with context. Then print lines 316 to 342 of experiments/issue-1580/hosted-javascript-scheduling.test.mjs with line numbers. Facts only, do not fabricate.
+  [thinking] The task: read-only operations in /home/konard/Archive/formal-ai. Run git diff. Let me do it.
+
+Wait — the working directory is /home/user/repos/api, but user says work in /home/konard/Archive/formal-ai. Let me check.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && git --no-pager diff 1d8d90770^ 1d8d90770 -- experiments/issue-1580/hosted-javascript-scheduling.test.mjs"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && sed -n '316,342p' experiments/issue-1580/hosted-javascript-scheduling.test.mjs | cat -n"})
+  [tool run_shell_command -> call_de7872f8e6234231bad6975e] {"exit_code":0,"stdout":"diff --git a/experiments/issue-1580/hosted-javascript-scheduling.test.mjs b/experiments/issue-1580/hosted-javascript-scheduling.test.mjs\nindex 7f5473572..557e8694e 100644\n--- a/experiments/issue-1580/hosted-javascript-scheduling.test.mjs\n+++ b/experiments/issue-1580/hosted-javascript-scheduling.test.mjs\n@@ -323,7 +323,7 @@ test('complete e462 costs preserve both runtime warnings and fit the unchanged f\n   // Only owner-specific allowances are deployed; all prior floors remain.\n   const policy = JSON.parse(readFileSync(new URL('./fixtures/javascript-owner-reserve-policy.json', import.meta.url), 'utf8'));\n   assert.equal(policy.sourceRun, identity.run);\n-  assert.equal(policy.allowanceFactor, 0.32);\n+  assert.equal(policy.allowanceFactor, 0.45);\n   assert(Object.values(policy.constraints).every(Boolean));\n   const dialogueOwners = ['cnl-solver-dialogue', 'cnl-solver-dialogue-b', 'cnl-solver-dialogue-c']\n     .map(name => 'rust/tests/web/' + name + '.test.mjs');\n"}
+  [tool run_shell_command -> call_eae1c4ef5f8445a9b15ab02c] {"exit_code":0,"stdout":"     1\t  const weights = parseTestDurations(recorded);\n     2\t  for (const [file, seconds] of parseTestDurations(priorText))\n     3\t    assert(weights.get(file) >= seconds, 'prior scheduling floor ' + file);\n     4\t  const defaultSeconds = Number(recorded.match(/^ {2}default-seconds (\\S+)$/mu)[1]);\n     5\t  assert(defaultSeconds >= Number(priorText.match(/^ {2}default-seconds (\\S+)$/mu)[1]));\n     6\t  assert.equal(identity.schedulingFactor, 1.65);\n     7\t  // The immutable identity records the rejected uniform 65% proposal.\n     8\t  // Only owner-specific allowances are deployed; all prior floors remain.\n     9\t  const policy = JSON.parse(readFileSync(new URL('./fixtures/javascript-owner-reserve-policy.json', import.meta.url), 'utf8'));\n    10\t  assert.equal(policy.sourceRun, identity.run);\n    11\t  assert.equal(policy.allowanceFactor, 0.45);\n    12\t  assert(Object.values(policy.constraints).every(Boolean));\n    13\t  const dialogueOwners = ['cnl-solver-dialogue', 'cnl-solver-dialogue-b', 'cnl-solver-dialogue-c']\n    14\t    .map(name => 'rust/tests/web/' + name + '.test.mjs');\n    15\t  assert.deepEqual(policy.scope, dialogueOwners);\n    16\t  const prior = parseTestDurations(priorText);\n    17\t  for (const row of observations.filter(row => dialogueOwners.includes(row.file)))\n    18\t    assert.equal(weights.get(row.file), Math.ceil((prior.get(row.file) + row.seconds * policy.allowanceFactor) * 10) / 10,\n    19\t      'owner allowance over unchanged family floor ' + row.file);\n    20\t  for (const [file, seconds] of prior)\n    21\t    if (!dialogueOwners.includes(file)) assert.equal(weights.get(file), seconds, 'unchanged historical cost ' + file);\n    22\t  assert.equal(weights.size, prior.size, 'no unrelated cost imports');\n    23\t  const files = readdirSync(new URL('../../rust/tests/web/', import.meta.url)).filter(file => file.endsWith('.test.mjs'))\n    24\t    .map(file => 'rust/tests/web/' + file);\n    25\t  const {shards} = planShards(files, deployedShardCount,\n    26\t    durationLookup(weights, Number(recorded.match(/^ {2}default-seconds (\\S+)$/mu)[1])));\n    27\t  assert.deepEqual(partitionProblems(files, shards), {missing: [], repeated: [], extra: []});\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Run git diff 1d8d90770^ 1d8d90770 -- experiments/issue-1580/hosted-javascript-scheduling.test.mjs and report the exact changed lines with context. Then print lines 316 to 342 of experiments/issue-1580/hosted-javascript-scheduling.test.mjs with line numbers. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: Both parts done. Report. Note line numbers: sed -n 316,342 gave 27 lines (316..342). Provide with absolute line numbers 316-342.
+
+Executed tool calls: 2
+  round 1: run_shell_command ok=true args={"command":"cd /home/konard/Archive/formal-ai && git --no-pager diff 1d8d90770^ 1d8d90770 -- experiments/issue-1580/hosted-javascript-scheduling.test.mjs"}
+  round 1: run_shell_command ok=true args={"command":"cd /home/konard/Archive/formal-ai && sed -n '316,342p' experiments/issue-1580/hosted-javascript-scheduling.test.mjs | cat -n"}
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {"id": "chatcmpl-ded4f4d03c58420baf98ba0a", "object": "chat.completion", "created": 1797224914, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "The task: read-only operations in /home/konard/Archive/formal-ai. Run git diff. Let me do it.\n\nWait — the working directory is /home/user/repos/api, but user says work in /home/konard/Archive/formal-ai. Let me check.", "tool_calls": [{"id": "call_de7872f8e6234231bad6975e", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/formal-ai && git --no-pager diff 1d8d90770^ 1d8d90770 -- experiments/issue-1580/hosted-javascript-scheduling.test.mjs\"}"}}, {"id": "call_eae1c4ef5f8445a9b15ab02c", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/formal-ai && sed -n '316,342p' experiments/issue-1580/hosted-javascript-scheduling.test.mjs | cat -n\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 523, "completion_tokens": 221, "total_tokens": 744, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 63}}, "timings": {"cache_n": 0, "prompt_n": 523, "prompt_ms": 3022.7, "prompt_per_token_ms": 5.78, "prompt_per_second": 173.0, "predicted_n": 221, "predicted_ms": 9595.4, "predicted_per_token_ms": 43.418, "predicted_per_second": 23.0, "draft_n": 175, "draft_n_accepted": 149}}
+  Round 2 response body:
+  {"id": "chatcmpl-0210c59c3c6d43139dcf202d", "object": "chat.completion", "created": 1797224926, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Completed in `/home/konard/Archive/formal-ai`, read-only (no edits, commits, or pushes).\n\n## 1. `git diff 1d8d90770^ 1d8d90770 -- experiments/issue-1580/hosted-javascript-scheduling.test.mjs`\n\n```\ndiff --git a/experiments/issue-1580/hosted-javascript-scheduling.test.mjs b/experiments/issue-1580/hosted-javascript-scheduling.test.mjs\nindex 7f5473572..557e8694e 100644\n--- a/experiments/issue-1580/hosted-javascript-scheduling.test.mjs\n+++ b/experiments/issue-1580/hosted-javascript-scheduling.test.mjs\n@@ -323,7 +323,7 @@ test('complete e462 costs preserve both runtime warnings and fit the unchanged f\n   // Only owner-specific allowances are deployed; all prior floors remain.\n   const policy = JSON.parse(readFileSync(new URL('./fixtures/javascript-owner-reserve-policy.json', import.meta.url), 'utf8'));\n   assert.equal(policy.sourceRun, identity.run);\n-  assert.equal(policy.allowanceFactor, 0.32);\n+  assert.equal(policy.allowanceFactor, 0.45);\n   assert(Object.values(policy.constraints).every(Boolean));\n   const dialogueOwners = ['cnl-solver-dialogue', 'cnl-solver-dialogue-b', 'cnl-solver-dialogue-c']\n     .map(name => 'rust/tests/web/' + name + '.test.mjs');\n```\n\nThe diff contains exactly one changed line: `assert.equal(policy.allowanceFactor, 0.32);` → `assert.equal(policy.allowanceFactor, 0.45);`, in hunk `@@ -323,7 +323,7 @@` (test named `complete e462 costs preserve both runtime warnings and fit the unchanged f...`).\n\n## 2. Lines 316–342 of `experiments/issue-1580/hosted-javascript-scheduling.test.mjs`\n\n```\n316:   const weights = parseTestDurations(recorded);\n317:   for (const [file, seconds] of parseTestDurations(priorText))\n318:     assert(weights.get(file) >= seconds, 'prior scheduling floor ' + file);\n319:   const defaultSeconds = Number(recorded.match(/^ {2}default-seconds (\\S+)$/mu)[1]);\n320:   assert(defaultSeconds >= Number(priorText.match(/^ {2}default-seconds (\\S+)$/mu)[1]));\n321:   assert.equal(identity.schedulingFactor, 1.65);\n322:   // The immutable identity records the rejected uniform 65% proposal.\n323:   // Only owner-specific allowances are deployed; all prior floors remain.\n324:   const policy = JSON.parse(readFileSync(new URL('./fixtures/javascript-owner-reserve-policy.json', import.meta.url), 'utf8'));\n325:   assert.equal(policy.sourceRun, identity.run);\n326:   assert.equal(policy.allowanceFactor, 0.45);\n327:   assert(Object.values(policy.constraints).every(Boolean));\n328:   const dialogueOwners = ['cnl-solver-dialogue', 'cnl-solver-dialogue-b', 'cnl-solver-dialogue-c']\n329:     .map(name => 'rust/tests/web/' + name + '.test.mjs');\n330:   assert.deepEqual(policy.scope, dialogueOwners);\n331:   const prior = parseTestDurations(priorText);\n332:   for (const row of observations.filter(row => dialogueOwners.includes(row.file)))\n333:     assert.equal(weights.get(row.file), Math.ceil((prior.get(row.file) + row.seconds * policy.allowanceFactor) * 10) / 10,\n334:       'owner allowance over unchanged family floor ' + row.file);\n335:   for (const [file, seconds] of prior)\n336:     if (!dialogueOwners.includes(file)) assert.equal(weights.get(file), seconds, 'unchanged historical cost ' + file);\n337:   assert.equal(weights.size, prior.size, 'no unrelated cost imports');\n338:   const files = readdirSync(new URL('../../rust/tests/web/', import.meta.url)).filter(file => file.endsWith('.test.mjs'))\n339:     .map(file => 'rust/tests/web/' + file);\n340:   const {shards} = planShards(files, deployedShardCount,\n341:     durationLookup(weights, Number(recorded.match(/^ {2}default-seconds (\\S+)$/mu)[1])));\n342:   assert.deepEqual(partitionProblems(files, shards), {missing: [], repeated: [], extra: []});\n```\n\nLine 326 is the line changed by commit `1d8d90770` (currently `0.45` in the working tree, matching the post-commit diff).", "reasoning_content": "Both parts done. Report. Note line numbers: sed -n 316,342 gave 27 lines (316..342). Provide with absolute line numbers 316-342."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 1895, "completion_tokens": 1207, "total_tokens": 3102, "prompt_tokens_details": {"cached_tokens": 743}, "completion_tokens_details": {"reasoning_tokens": 50}}, "timings": {"cache_n": 743, "prompt_n": 1152, "prompt_ms": 3671.4, "prompt_per_token_ms": 3.187, "prompt_per_second": 313.8, "predicted_n": 1207, "predicted_ms": 11894.6, "predicted_per_token_ms": 9.855, "predicted_per_second": 101.5, "draft_n": 1004, "draft_n_accepted": 850}}
+
+=== Final speech ===
+  Completed in `/home/konard/Archive/formal-ai`, read-only (no edits, commits, or pushes).
+  
+  ## 1. `git diff 1d8d90770^ 1d8d90770 -- experiments/issue-1580/hosted-javascript-scheduling.test.mjs`
+  
+  ```
+  diff --git a/experiments/issue-1580/hosted-javascript-scheduling.test.mjs b/experiments/issue-1580/hosted-javascript-scheduling.test.mjs
+  index 7f5473572..557e8694e 100644
+  --- a/experiments/issue-1580/hosted-javascript-scheduling.test.mjs
+  +++ b/experiments/issue-1580/hosted-javascript-scheduling.test.mjs
+  @@ -323,7 +323,7 @@ test('complete e462 costs preserve both runtime warnings and fit the unchanged f
+     // Only owner-specific allowances are deployed; all prior floors remain.
+     const policy = JSON.parse(readFileSync(new URL('./fixtures/javascript-owner-reserve-policy.json', import.meta.url), 'utf8'));
+     assert.equal(policy.sourceRun, identity.run);
+  -  assert.equal(policy.allowanceFactor, 0.32);
+  +  assert.equal(policy.allowanceFactor, 0.45);
+     assert(Object.values(policy.constraints).every(Boolean));
+     const dialogueOwners = ['cnl-solver-dialogue', 'cnl-solver-dialogue-b', 'cnl-solver-dialogue-c']
+       .map(name => 'rust/tests/web/' + name + '.test.mjs');
+  ```
+  
+  The diff contains exactly one changed line: `assert.equal(policy.allowanceFactor, 0.32);` → `assert.equal(policy.allowanceFactor, 0.45);`, in hunk `@@ -323,7 +323,7 @@` (test named `complete e462 costs preserve both runtime warnings and fit the unchanged f...`).
+  
+  ## 2. Lines 316–342 of `experiments/issue-1580/hosted-javascript-scheduling.test.mjs`
+  
+  ```
+  316:   const weights = parseTestDurations(recorded);
+  317:   for (const [file, seconds] of parseTestDurations(priorText))
+  318:     assert(weights.get(file) >= seconds, 'prior scheduling floor ' + file);
+  319:   const defaultSeconds = Number(recorded.match(/^ {2}default-seconds (\S+)$/mu)[1]);
+  320:   assert(defaultSeconds >= Number(priorText.match(/^ {2}default-seconds (\S+)$/mu)[1]));
+  321:   assert.equal(identity.schedulingFactor, 1.65);
+  322:   // The immutable identity records the rejected uniform 65% proposal.
+  323:   // Only owner-specific allowances are deployed; all prior floors remain.
+  324:   const policy = JSON.parse(readFileSync(new URL('./fixtures/javascript-owner-reserve-policy.json', import.meta.url), 'utf8'));
+  325:   assert.equal(policy.sourceRun, identity.run);
+  326:   assert.equal(policy.allowanceFactor, 0.45);
+  327:   assert(Object.values(policy.constraints).every(Boolean));
+  328:   const dialogueOwners = ['cnl-solver-dialogue', 'cnl-solver-dialogue-b', 'cnl-solver-dialogue-c']
+  329:     .map(name => 'rust/tests/web/' + name + '.test.mjs');
+  330:   assert.deepEqual(policy.scope, dialogueOwners);
+  331:   const prior = parseTestDurations(priorText);
+  332:   for (const row of observations.filter(row => dialogueOwners.includes(row.file)))
+  333:     assert.equal(weights.get(row.file), Math.ceil((prior.get(row.file) + row.seconds * policy.allowanceFactor) * 10) / 10,
+  334:       'owner allowance over unchanged family floor ' + row.file);
+  335:   for (const [file, seconds] of prior)
+  336:     if (!dialogueOwners.includes(file)) assert.equal(weights.get(file), seconds, 'unchanged historical cost ' + file);
+  337:   assert.equal(weights.size, prior.size, 'no unrelated cost imports');
+  338:   const files = readdirSync(new URL('../../rust/tests/web/', import.meta.url)).filter(file => file.endsWith('.test.mjs'))
+  339:     .map(file => 'rust/tests/web/' + file);
+  340:   const {shards} = planShards(files, deployedShardCount,
+  341:     durationLookup(weights, Number(recorded.match(/^ {2}default-seconds (\S+)$/mu)[1])));
+  342:   assert.deepEqual(partitionProblems(files, shards), {missing: [], repeated: [], extra: []});
+  ```
+  
+  Line 326 is the line changed by commit `1d8d90770` (currently `0.45` in the working tree, matching the post-commit diff).
+
+=== Thinking ===
+  Both parts done. Report. Note line numbers: sed -n 316,342 gave 27 lines (316..342). Provide with absolute line numbers 316-342.
+
+=== Raw receipt body (appendix) ===
+  {"id": "chatcmpl-0210c59c3c6d43139dcf202d", "object": "chat.completion", "created": 1797224926, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Completed in `/home/konard/Archive/formal-ai`, read-only (no edits, commits, or pushes).\n\n## 1. `git diff 1d8d90770^ 1d8d90770 -- experiments/issue-1580/hosted-javascript-scheduling.test.mjs`\n\n```\ndiff --git a/experiments/issue-1580/hosted-javascript-scheduling.test.mjs b/experiments/issue-1580/hosted-javascript-scheduling.test.mjs\nindex 7f5473572..557e8694e 100644\n--- a/experiments/issue-1580/hosted-javascript-scheduling.test.mjs\n+++ b/experiments/issue-1580/hosted-javascript-scheduling.test.mjs\n@@ -323,7 +323,7 @@ test('complete e462 costs preserve both runtime warnings and fit the unchanged f\n   // Only owner-specific allowances are deployed; all prior floors remain.\n   const policy = JSON.parse(readFileSync(new URL('./fixtures/javascript-owner-reserve-policy.json', import.meta.url), 'utf8'));\n   assert.equal(policy.sourceRun, identity.run);\n-  assert.equal(policy.allowanceFactor, 0.32);\n+  assert.equal(policy.allowanceFactor, 0.45);\n   assert(Object.values(policy.constraints).every(Boolean));\n   const dialogueOwners = ['cnl-solver-dialogue', 'cnl-solver-dialogue-b', 'cnl-solver-dialogue-c']\n     .map(name => 'rust/tests/web/' + name + '.test.mjs');\n```\n\nThe diff contains exactly one changed line: `assert.equal(policy.allowanceFactor, 0.32);` → `assert.equal(policy.allowanceFactor, 0.45);`, in hunk `@@ -323,7 +323,7 @@` (test named `complete e462 costs preserve both runtime warnings and fit the unchanged f...`).\n\n## 2. Lines 316–342 of `experiments/issue-1580/hosted-javascript-scheduling.test.mjs`\n\n```\n316:   const weights = parseTestDurations(recorded);\n317:   for (const [file, seconds] of parseTestDurations(priorText))\n318:     assert(weights.get(file) >= seconds, 'prior scheduling floor ' + file);\n319:   const defaultSeconds = Number(recorded.match(/^ {2}default-seconds (\\S+)$/mu)[1]);\n320:   assert(defaultSeconds >= Number(priorText.match(/^ {2}default-seconds (\\S+)$/mu)[1]));\n321:   assert.equal(identity.schedulingFactor, 1.65);\n322:   // The immutable identity records the rejected uniform 65% proposal.\n323:   // Only owner-specific allowances are deployed; all prior floors remain.\n324:   const policy = JSON.parse(readFileSync(new URL('./fixtures/javascript-owner-reserve-policy.json', import.meta.url), 'utf8'));\n325:   assert.equal(policy.sourceRun, identity.run);\n326:   assert.equal(policy.allowanceFactor, 0.45);\n327:   assert(Object.values(policy.constraints).every(Boolean));\n328:   const dialogueOwners = ['cnl-solver-dialogue', 'cnl-solver-dialogue-b', 'cnl-solver-dialogue-c']\n329:     .map(name => 'rust/tests/web/' + name + '.test.mjs');\n330:   assert.deepEqual(policy.scope, dialogueOwners);\n331:   const prior = parseTestDurations(priorText);\n332:   for (const row of observations.filter(row => dialogueOwners.includes(row.file)))\n333:     assert.equal(weights.get(row.file), Math.ceil((prior.get(row.file) + row.seconds * policy.allowanceFactor) * 10) / 10,\n334:       'owner allowance over unchanged family floor ' + row.file);\n335:   for (const [file, seconds] of prior)\n336:     if (!dialogueOwners.includes(file)) assert.equal(weights.get(file), seconds, 'unchanged historical cost ' + file);\n337:   assert.equal(weights.size, prior.size, 'no unrelated cost imports');\n338:   const files = readdirSync(new URL('../../rust/tests/web/', import.meta.url)).filter(file => file.endsWith('.test.mjs'))\n339:     .map(file => 'rust/tests/web/' + file);\n340:   const {shards} = planShards(files, deployedShardCount,\n341:     durationLookup(weights, Number(recorded.match(/^ {2}default-seconds (\\S+)$/mu)[1])));\n342:   assert.deepEqual(partitionProblems(files, shards), {missing: [], repeated: [], extra: []});\n```\n\nLine 326 is the line changed by commit `1d8d90770` (currently `0.45` in the working tree, matching the post-commit diff).", "reasoning_content": "Both parts done. Report. Note line numbers: sed -n 316,342 gave 27 lines (316..342). Provide with absolute line numbers 316-342."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 1895, "completion_tokens": 1207, "total_tokens": 3102, "prompt_tokens_details": {"cached_tokens": 743}, "completion_tokens_details": {"reasoning_tokens": 50}}, "timings": {"cache_n": 743, "prompt_n": 1152, "prompt_ms": 3671.4, "prompt_per_token_ms": 3.187, "prompt_per_second": 313.8, "predicted_n": 1207, "predicted_ms": 11894.6, "predicted_per_token_ms": 9.855, "predicted_per_second": 101.5, "draft_n": 1004, "draft_n_accepted": 850}}
+
+==================================================
+Finished: 2026-12-14 05:09:02.311

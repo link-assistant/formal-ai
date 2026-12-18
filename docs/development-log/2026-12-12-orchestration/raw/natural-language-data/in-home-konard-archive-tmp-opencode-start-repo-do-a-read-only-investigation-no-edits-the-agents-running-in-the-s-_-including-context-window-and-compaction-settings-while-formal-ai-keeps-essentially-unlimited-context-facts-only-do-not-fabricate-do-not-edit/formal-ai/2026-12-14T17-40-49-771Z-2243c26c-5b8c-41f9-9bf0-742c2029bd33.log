@@ -1,0 +1,24 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 17:40:49.770
+Task: in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-investigation-no-edits-the-agents-running-in-the-s-_-including-context-window-and-compaction-settings-while-formal-ai-keeps-essentially-unlimited-context-facts-only-do-not-fabricate-do-not-edit
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. The agents running in the s command appear not to use the opencode configuration limits: a qwen context reached 163k tokens across two tasks with no automatic compaction. First read ~/.config/opencode/opencode.json and report what limits and settings it defines, such as context window, compaction, and model settings. Second, report how the s command currently sends requests to qwen in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js, and whether it reads the opencode config at all. Third, report the smallest change so qwen requests in the s command respect the limits in ~/.config/opencode/opencode.json, including context window and compaction settings, while formal-ai keeps essentially unlimited context. Facts only, do not fabricate, do not edit.
+==================================================
+
+  Error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. The agents running in the s command appear not to use the opencode configuration limits: a qwen context reached 163k tokens across two tasks with no automatic compaction. First read ~/.config/opencode/opencode.json and report what limits and settings it defines, such as context window, compaction, and model settings. Second, report how the s command currently sends requests to qwen in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js, and whether it reads the opencode config at all. Third, report the smallest change so qwen requests in the s command respect the limits in ~/.config/opencode/opencode.json, including context window and compaction settings, while formal-ai keeps essentially unlimited context. Facts only, do not fabricate, do not edit.
+  Response status: error
+  Response error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+
+Executed tool calls: 0
+
+==================================================
+Finished: 2026-12-14 17:44:14.418

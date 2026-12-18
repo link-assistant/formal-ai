@@ -1,0 +1,201 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-13 22:09:19.175
+Task: list-files
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+Request: list files
+==================================================
+
+Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+Request messages:
+  [user] list files
+Response status: 200
+Response body:
+{
+  "id": "chatcmpl_c55ec66d6ada579a",
+  "object": "chat.completion",
+  "created": 1797199763,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "I’ll run `ls`.",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        },
+        "tool_calls": [
+          {
+            "id": "call_f03de502f3a23c99",
+            "type": "function",
+            "function": {
+              "name": "run_shell_command",
+              "arguments": "{\"command\":\"ls\"}"
+            }
+          }
+        ]
+      },
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 10,
+    "completion_tokens": 47,
+    "total_tokens": 57
+  }
+}
+Executed run_shell_command (id call_f03de502f3a23c99) ok=true:
+{"exit_code":0,"stdout":"a b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n"}
+
+--- Round 2 ---
+Request messages:
+  [user] list files
+  [assistant] I’ll run `ls`.
+    tool_call run_shell_command({"command":"ls"})
+  [tool run_shell_command -> call_f03de502f3a23c99] {"exit_code":0,"stdout":"a b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n"}
+  [user] please continue
+Response status: 200
+Response body:
+{
+  "id": "chatcmpl_9d2e7766c715bc98",
+  "object": "chat.completion",
+  "created": 1797199764,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"a b.txt\\ndocs\\nnotes.txt\\npackage.json\\nREADME.md\\nsrc\\nsub dir\\nünï cødé.md\\n\"}",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        }
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 144,
+    "completion_tokens": 304,
+    "total_tokens": 448
+  },
+  "output_projection": {
+    "content": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"a b.txt\\ndocs\\nnotes.txt\\npackage.json\\nREADME.md\\nsrc\\nsub dir\\nünï cødé.md\\n\"}",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"a b.txt\\ndocs\\nnotes.txt\\npackage.json\\nREADME.md\\nsrc\\nsub dir\\nünï cødé.md\\n\"}"
+        }
+      ],
+      "source": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"a b.txt\\ndocs\\nnotes.txt\\npackage.json\\nREADME.md\\nsrc\\nsub dir\\nünï cødé.md\\n\"}"
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\\nStep: run_shell_command {\\\"command\\\":\\\"ls\\\"}\\nLast result:\\n{\\\"exit_code\\\":0,\\\"stdout\\\":\\\"a b.txt\\\\ndocs\\\\nnotes.txt\\\\npackage.json\\\\nREADME.md\\\\nsrc\\\\nsub dir\\\\nünï cødé.md\\\\n\\\"}\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": [
+        "sentence-length",
+        "explicit-references"
+      ]
+    },
+    "text": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"a b.txt\\ndocs\\nnotes.txt\\npackage.json\\nREADME.md\\nsrc\\nsub dir\\nünï cødé.md\\n\"}"
+  }
+}
+
+Executed tool calls: 1
+  round 1: run_shell_command ok=true args={"command":"ls"}
+
+=== Final speech ===
+This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.
+Step: run_shell_command {"command":"ls"}
+Last result:
+{"exit_code":0,"stdout":"a b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n"}
+
+{
+  "id": "chatcmpl_9d2e7766c715bc98",
+  "object": "chat.completion",
+  "created": 1797199764,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"a b.txt\\ndocs\\nnotes.txt\\npackage.json\\nREADME.md\\nsrc\\nsub dir\\nünï cødé.md\\n\"}",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        }
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 144,
+    "completion_tokens": 304,
+    "total_tokens": 448
+  },
+  "output_projection": {
+    "content": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"a b.txt\\ndocs\\nnotes.txt\\npackage.json\\nREADME.md\\nsrc\\nsub dir\\nünï cødé.md\\n\"}",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"a b.txt\\ndocs\\nnotes.txt\\npackage.json\\nREADME.md\\nsrc\\nsub dir\\nünï cødé.md\\n\"}"
+        }
+      ],
+      "source": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"a b.txt\\ndocs\\nnotes.txt\\npackage.json\\nREADME.md\\nsrc\\nsub dir\\nünï cødé.md\\n\"}"
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\\nStep: run_shell_command {\\\"command\\\":\\\"ls\\\"}\\nLast result:\\n{\\\"exit_code\\\":0,\\\"stdout\\\":\\\"a b.txt\\\\ndocs\\\\nnotes.txt\\\\npackage.json\\\\nREADME.md\\\\nsrc\\\\nsub dir\\\\nünï cødé.md\\\\n\\\"}\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": [
+        "sentence-length",
+        "explicit-references"
+      ]
+    },
+    "text": "This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.\nStep: run_shell_command {\"command\":\"ls\"}\nLast result:\n{\"exit_code\":0,\"stdout\":\"a b.txt\\ndocs\\nnotes.txt\\npackage.json\\nREADME.md\\nsrc\\nsub dir\\nünï cødé.md\\n\"}"
+  }
+}
+
+==================================================
+Finished: 2026-12-13 22:09:28.837

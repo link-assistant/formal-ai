@@ -1,0 +1,321 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 07:29:15.697
+Task: in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-check-first-run-gh-run-view-49234874313-and-report-the-_-count-of-passing-failing-pending-and-skipped-checks-naming-any-failing-check-report-whether-pr-291-is-now-fully-green-and-mergeable
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.
+  Response status: 200
+  Round thinking: I read this as a calculation error request and replied.
+Read the request: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.".
+Detect the request language: English.
+Formalize the request as a web search task.
+Compute First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.
+Route to the calculation error handler.
+Verify the result against the rules.
+Compose the answer: "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.".
+I read this as a calculation error request and replied.
+Read the request: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.".
+Detect the request language: English.
+Formalize the request as a web search task.
+Compute First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.
+Route to the calculation error handler.
+Verify the result against the rules.
+Compose the answer: "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.".
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_ff8e079e136b81a5",
+  "object": "chat.completion",
+  "created": 1797233371,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "thinking_steps": [
+  {
+  "id": "thinking_step_22d45315cc6af1d7",
+  "order": 0,
+  "step": "impulse",
+  "detail": "In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.",
+  "summary": "Read the request: \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.\".",
+  "level": "high",
+  "source_event": "impulse"
+  },
+  {
+  "id": "thinking_step_98d6c31b7eee9797",
+  "order": 1,
+  "step": "detect_language",
+  "detail": "en",
+  "summary": "Detect the request language: English.",
+  "level": "high",
+  "source_event": "language"
+  },
+  {
+  "id": "thinking_step_395788f4f2a7018e",
+  "order": 2,
+  "step": "formalize",
+  "detail": "web_search",
+  "summary": "Formalize the request as a web search task.",
+  "level": "high",
+  "source_event": "intent_formalization:route"
+  },
+  {
+  "id": "thinking_step_21a42059557d9e75",
+  "order": 3,
+  "step": "compute",
+  "detail": "First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable",
+  "summary": "Compute First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.",
+  "level": "high",
+  "source_event": "calculation"
+  },
+  {
+  "id": "thinking_step_9469d82fbc8b3496",
+  "order": 4,
+  "step": "dispatch_handler",
+  "detail": "calculation_error",
+  "summary": "Route to the calculation error handler.",
+  "level": "high",
+  "source_event": "intent"
+  },
+  {
+  "id": "thinking_step_6410c0f826dcaa6b",
+  "order": 5,
+  "step": "rule_verification",
+  "detail": "",
+  "summary": "Verify the result against the rules.",
+  "level": "detailed",
+  "source_event": "validation",
+  "source_origin": "validation:answer"
+  },
+  {
+  "id": "thinking_step_b3db56814ab59a4f",
+  "order": 6,
+  "step": "deformalize",
+  "detail": "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.",
+  "summary": "Compose the answer: \"I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.\".",
+  "level": "high",
+  "source_event": "response"
+  }
+  ],
+  "reasoning_content": "I read this as a calculation error request and replied.\nRead the request: \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.\".\nDetect the request language: English.\nFormalize the request as a web search task.\nCompute First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.\".",
+  "reasoning": "I read this as a calculation error request and replied.\nRead the request: \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.\".\nDetect the request language: English.\nFormalize the request as a web search task.\nCompute First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.\"."
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 470,
+  "completion_tokens": 436,
+  "total_tokens": 906
+  },
+  "output_projection": {
+  "content": "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable."
+  }
+  ],
+  "source": "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable."
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "explicit-references",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": [
+  "sentence-length"
+  ]
+  },
+  "text": "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable."
+  }
+  }
+
+=== Final speech ===
+  I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.
+
+=== Thinking ===
+  I read this as a calculation error request and replied.
+  Read the request: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.".
+  Detect the request language: English.
+  Formalize the request as a web search task.
+  Compute First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.
+  Route to the calculation error handler.
+  Verify the result against the rules.
+  Compose the answer: "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.".
+  I read this as a calculation error request and replied.
+  Read the request: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.".
+  Detect the request language: English.
+  Formalize the request as a web search task.
+  Compute First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.
+  Route to the calculation error handler.
+  Verify the result against the rules.
+  Compose the answer: "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.".
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_ff8e079e136b81a5",
+    "object": "chat.completion",
+    "created": 1797233371,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          },
+          "thinking_steps": [
+            {
+              "id": "thinking_step_22d45315cc6af1d7",
+              "order": 0,
+              "step": "impulse",
+              "detail": "In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.",
+              "summary": "Read the request: \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.\".",
+              "level": "high",
+              "source_event": "impulse"
+            },
+            {
+              "id": "thinking_step_98d6c31b7eee9797",
+              "order": 1,
+              "step": "detect_language",
+              "detail": "en",
+              "summary": "Detect the request language: English.",
+              "level": "high",
+              "source_event": "language"
+            },
+            {
+              "id": "thinking_step_395788f4f2a7018e",
+              "order": 2,
+              "step": "formalize",
+              "detail": "web_search",
+              "summary": "Formalize the request as a web search task.",
+              "level": "high",
+              "source_event": "intent_formalization:route"
+            },
+            {
+              "id": "thinking_step_21a42059557d9e75",
+              "order": 3,
+              "step": "compute",
+              "detail": "First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable",
+              "summary": "Compute First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.",
+              "level": "high",
+              "source_event": "calculation"
+            },
+            {
+              "id": "thinking_step_9469d82fbc8b3496",
+              "order": 4,
+              "step": "dispatch_handler",
+              "detail": "calculation_error",
+              "summary": "Route to the calculation error handler.",
+              "level": "high",
+              "source_event": "intent"
+            },
+            {
+              "id": "thinking_step_6410c0f826dcaa6b",
+              "order": 5,
+              "step": "rule_verification",
+              "detail": "",
+              "summary": "Verify the result against the rules.",
+              "level": "detailed",
+              "source_event": "validation",
+              "source_origin": "validation:answer"
+            },
+            {
+              "id": "thinking_step_b3db56814ab59a4f",
+              "order": 6,
+              "step": "deformalize",
+              "detail": "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.",
+              "summary": "Compose the answer: \"I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.\".",
+              "level": "high",
+              "source_event": "response"
+            }
+          ],
+          "reasoning_content": "I read this as a calculation error request and replied.\nRead the request: \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.\".\nDetect the request language: English.\nFormalize the request as a web search task.\nCompute First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.\".",
+          "reasoning": "I read this as a calculation error request and replied.\nRead the request: \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.\".\nDetect the request language: English.\nFormalize the request as a web search task.\nCompute First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.\"."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 470,
+      "completion_tokens": 436,
+      "total_tokens": 906
+    },
+    "output_projection": {
+      "content": "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable."
+          }
+        ],
+        "source": "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable."
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable.\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "explicit-references",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": [
+          "sentence-length"
+        ]
+      },
+      "text": "I could not evaluate `First run gh run view 49234874313 and report the final status and conclusion of the JavaScript CI/CD run on commit 12ef9ab, listing any failed jobs with first error lines, or confirming fully green. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green and mergeable`: unparseable."
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 07:30:26.978

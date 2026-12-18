@@ -1,0 +1,203 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 06:44:47.951
+Task: in-home-konard-archive-formal-ai-update-docs-development-log-2026-12-12-orchestration-task-queue-md-only-add-a-bullet-to-_-other-file-commit-with-the-message-record-write-tool-fix-plan-and-single-target-capability-do-not-push-report-the-commit-hash
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/formal-ai update docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md only. Add a bullet to the Incidents and new failure modes 2026-12-14 subsection recording the write-tool root cause and fix plan: the wrote N byte(s) handler is Rust rust/src/agentic_coding/driver.rs lines 353 to 358 calling workspace.create_file, the JS write is js/server/mcp.mjs fs.write with a byte-equality postcondition that forces full overwrite, and the smallest safe-write fix is to route agent writes through the existing atomic-record-append/v1 append contract in js/agentic/append_contract.mjs or the pre-image-verified replaceBytes helper in js/server/tracked-source-transaction-backend.mjs. Also add a bullet noting the capability that natural-language mode should support using formal-ai only or qwen only via the targets config array. Do not edit any other file. Commit with the message Record write-tool fix plan and single-target capability. Do not push; report the commit hash.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/formal-ai update docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md only. Add a bullet to the Incidents and new failure modes 2026-12-14 subsection recording the write-tool root cause and fix plan: the wrote N byte(s) handler is Rust rust/src/agentic_coding/driver.rs lines 353 to 358 calling workspace.create_file, the JS write is js/server/mcp.mjs fs.write with a byte-equality postcondition that forces full overwrite, and the smallest safe-write fix is to route agent writes through the existing atomic-record-append/v1 append contract in js/agentic/append_contract.mjs or the pre-image-verified replaceBytes helper in js/server/tracked-source-transaction-backend.mjs. Also add a bullet noting the capability that natural-language mode should support using formal-ai only or qwen only via the targets config array. Do not edit any other file. Commit with the message Record write-tool fix plan and single-target capability. Do not push; report the commit hash.
+  Response status: 200
+  Round thinking: Match the standing requirement plan rule.
+Match the standing requirement support rule.
+Match the standing requirement plan rule.
+Match the standing requirement support rule.
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_0f2c6b7fbbb34940",
+  "object": "chat.completion",
+  "created": 1797230698,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "This edit names several files (`js/agentic/append_contract.mjs`, `js/server/tracked-source-transaction-backend.mjs`), and one edit request changes one file, so nothing was changed. Ask for the edit once for each file.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "thinking_steps": [
+  {
+  "id": "thinking_step_8f415942912ed2a7",
+  "order": 0,
+  "step": "match_rule",
+  "detail": "standing_requirement:plan",
+  "summary": "Match the standing requirement plan rule.",
+  "level": "high",
+  "source_event": "meta_algorithm_amendment:amendment_a5e84c0db713a4b2"
+  },
+  {
+  "id": "thinking_step_327bf5f2a3381449",
+  "order": 1,
+  "step": "match_rule",
+  "detail": "standing_requirement:support",
+  "summary": "Match the standing requirement support rule.",
+  "level": "high",
+  "source_event": "meta_algorithm_amendment:amendment_11b17b9125e871a8"
+  }
+  ],
+  "reasoning_content": "Match the standing requirement plan rule.\nMatch the standing requirement support rule.",
+  "reasoning": "Match the standing requirement plan rule.\nMatch the standing requirement support rule."
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 997,
+  "completion_tokens": 217,
+  "total_tokens": 1214
+  },
+  "output_projection": {
+  "content": "This edit names several files (`js/agentic/append_contract.mjs`, `js/server/tracked-source-transaction-backend.mjs`), and one edit request changes one file, so nothing was changed. Ask for the edit once for each file.",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "This edit names several files (`js/agentic/append_contract.mjs`, `js/server/tracked-source-transaction-backend.mjs`), and one edit request changes one file, so nothing was changed. Ask for the edit once for each file."
+  }
+  ],
+  "source": "This edit names several files (`js/agentic/append_contract.mjs`, `js/server/tracked-source-transaction-backend.mjs`), and one edit request changes one file, so nothing was changed. Ask for the edit once for each file."
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"This edit names several files (`js/agentic/append_contract.mjs`, `js/server/tracked-source-transaction-backend.mjs`), and one edit request changes one file, so nothing was changed. Ask for the edit once for each file.\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": [
+  "explicit-references"
+  ]
+  },
+  "text": "This edit names several files (`js/agentic/append_contract.mjs`, `js/server/tracked-source-transaction-backend.mjs`), and one edit request changes one file, so nothing was changed. Ask for the edit once for each file."
+  }
+  }
+
+=== Final speech ===
+  This edit names several files (`js/agentic/append_contract.mjs`, `js/server/tracked-source-transaction-backend.mjs`), and one edit request changes one file, so nothing was changed. Ask for the edit once for each file.
+
+=== Thinking ===
+  Match the standing requirement plan rule.
+  Match the standing requirement support rule.
+  Match the standing requirement plan rule.
+  Match the standing requirement support rule.
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_0f2c6b7fbbb34940",
+    "object": "chat.completion",
+    "created": 1797230698,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "This edit names several files (`js/agentic/append_contract.mjs`, `js/server/tracked-source-transaction-backend.mjs`), and one edit request changes one file, so nothing was changed. Ask for the edit once for each file.",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          },
+          "thinking_steps": [
+            {
+              "id": "thinking_step_8f415942912ed2a7",
+              "order": 0,
+              "step": "match_rule",
+              "detail": "standing_requirement:plan",
+              "summary": "Match the standing requirement plan rule.",
+              "level": "high",
+              "source_event": "meta_algorithm_amendment:amendment_a5e84c0db713a4b2"
+            },
+            {
+              "id": "thinking_step_327bf5f2a3381449",
+              "order": 1,
+              "step": "match_rule",
+              "detail": "standing_requirement:support",
+              "summary": "Match the standing requirement support rule.",
+              "level": "high",
+              "source_event": "meta_algorithm_amendment:amendment_11b17b9125e871a8"
+            }
+          ],
+          "reasoning_content": "Match the standing requirement plan rule.\nMatch the standing requirement support rule.",
+          "reasoning": "Match the standing requirement plan rule.\nMatch the standing requirement support rule."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 997,
+      "completion_tokens": 217,
+      "total_tokens": 1214
+    },
+    "output_projection": {
+      "content": "This edit names several files (`js/agentic/append_contract.mjs`, `js/server/tracked-source-transaction-backend.mjs`), and one edit request changes one file, so nothing was changed. Ask for the edit once for each file.",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "This edit names several files (`js/agentic/append_contract.mjs`, `js/server/tracked-source-transaction-backend.mjs`), and one edit request changes one file, so nothing was changed. Ask for the edit once for each file."
+          }
+        ],
+        "source": "This edit names several files (`js/agentic/append_contract.mjs`, `js/server/tracked-source-transaction-backend.mjs`), and one edit request changes one file, so nothing was changed. Ask for the edit once for each file."
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"This edit names several files (`js/agentic/append_contract.mjs`, `js/server/tracked-source-transaction-backend.mjs`), and one edit request changes one file, so nothing was changed. Ask for the edit once for each file.\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": [
+          "explicit-references"
+        ]
+      },
+      "text": "This edit names several files (`js/agentic/append_contract.mjs`, `js/server/tracked-source-transaction-backend.mjs`), and one edit request changes one file, so nothing was changed. Ask for the edit once for each file."
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 06:45:52.533

@@ -1,0 +1,76 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+$ read /home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md
+
+# Task queue — undelivered work (2026-12-14)
+This is the markdown task queue that must be kept in the Formal AI pull requests.
+It lists the work that is currently **not delivered**, smallest-first, so every
+iteration can pick up the next item without asking questions. Status markers:
+`[ ]` pending, `[~]` in progress, `[x]` delivered, `[!]` blocked/flaky.
+Requirement provenance lives in `REQUIREMENTS-TRACKING.md` (addendum R-M records
+the queue itself as a standing requirement); verbatim user wording is in
+`raw/user-messages-verbatim.md`.
+## Queue
+- [x] **Summarization chaining** — delivered via the experimental `summarize`
+config option in start-repo; chain summarizer agents to the end of an
+`s`/`start` agent sequence so the final CLI output is a short summary instead
+of the full agentic dump. The full trace must remain in the log files, and the
+link to the full log is always printed. When any summarizer is chained, nothing
+is printed in the CLI until the last summarizer decides the shape of the final
+output. Enable it globally once implemented, so Formal AI is also taught to
+produce good summarizations. *(R-M; user messages seq 71557, 71581)*
+- [x] **Empty-folder refusal on file-creation tasks** — delivered in commit
+f55522d21. The fix adds a listing guard in `latest_turn_answer` in both
+`rust/src/agentic_coding/tool_result.rs` and `js/agentic/tool_result.mjs`: an
+…
+
+✓
+│
+$ edit /home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md
+
+/home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md written
+
+✓
+│
+$ cd /home/konard/Archive/formal-ai && git status --porcelain && git add docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md && git commit -m "Record the footer fix and log accumulation" && git rev-parse HEAD
+
+M docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md
+?? docs/development-log/2026-12-12-orchestration/raw/natural-language-data/answer-definitively-whether-xray-core-or-sing-box-config-json-can-contain-a-full-vless-share-link-as-a-value-in-any-field-_-cite-the-schema-fields-or-code-examined-use-the-binaries-at-home-konard-local-bin-xray-and-home-konard-local-bin-sing-box/
+?? docs/development-log/2026-12-12-orchestration/raw/natural-language-data/in-home-konard-archive-tmp-opencode-start-repo-fix-the-final-log-footer-line-the-last-line-of-the-s-command-output-must-not-_-or-hangs-report-the-push-is-gated-and-do-not-retry-report-what-changed-the-test-results-the-commit-hash-and-the-push-outcome/
+?? docs/development-log/2026-12-12-orchestration/raw/natural-language-data/in-home-konard-archive-tmp-opencode-start-repo-make-the-agent-commander-integration-real-the-s-command-currently-falls-_-not-fabricate-success-report-the-install-result-whether-dispatch-now-goes-through-agent-commander-and-any-repository-change-needed/
+?? docs/development-log/2026-12-12-orchestration/raw/natural-language-data/in-home-konard-do-a-read-only-investigation-no-edits-of-why-gh-authentication-resets-after-a-computer-restart-the-symptom-_-keyring-or-switching-to-a-token-file-that-the-bounded-credential-helper-reads-facts-only-do-not-fabricate-do-not-edit/
+[orchestrated-requirements-audit b7755d641] Record the footer fix and log accumulation
+1 file changed, 10 insertions(+)
+b7755d6416b9cc8b6c46a0aa53aa46f4324f6948
+
+✓
+│
+$ cd /home/konard/Archive/formal-ai && GIT_TERMINAL_PROMPT=0 timeout 45 git push; echo "PUSH_EXIT=$?"
+
+PUSH_EXIT=128
+
+✓
+│
+│
+│ The task is now complete. Summary:
+│ **File update** — Only `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md` was edited. A new "Queue additions 2026-12-14 (delivered)" section was appended with two `[x]` entries:
+│ 1. **Full-log footer rendering** — delivered in start repository commit `cdee73c`; the footer now renders as an empty line followed by `Full log: <path>` with no spine.
+│ 2. **Log accumulation config fix** — `prDir` now points at the formal-ai dataset directory so task folders accumulate into the pull request.
+│ **Commit** — Committed on branch `orchestrated-requirements-audit` with message "Record the footer fix and log accumulation".
+│ - **Commit hash:** `b7755d6416b9cc8b6c46a0aa53aa46f4324f6948` (1 file changed, 10 insertions). No other files were touched (several untracked natural-language-data directories exist in the tree but were deliberately left out of the commit).
+│ **Push** — Attempted once with a bounded timeout (45s) and prompts disabled: it failed with exit code 128 (authentication failure, consistent with the broken GitHub auth). Per instructions, I did not retry. **The push is gated.**
+│
+✓
+│ agent     qwen
+│ verdict   succeeded — settled after 5 round(s)

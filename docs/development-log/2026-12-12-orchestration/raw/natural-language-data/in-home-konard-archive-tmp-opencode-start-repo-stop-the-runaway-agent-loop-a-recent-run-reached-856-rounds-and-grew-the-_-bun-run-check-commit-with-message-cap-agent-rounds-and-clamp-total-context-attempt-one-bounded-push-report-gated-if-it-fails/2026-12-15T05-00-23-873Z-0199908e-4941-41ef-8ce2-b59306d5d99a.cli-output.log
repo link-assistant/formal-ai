@@ -1,0 +1,4444 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+$ ls /home/konard/Archive/tmp/opencode/start-repo && ls /home/konard/Archive/tmp/opencode/start-repo/js/src/lib | head -50
+
+AGENTS.md
+ARCHITECTURE.md
+CHANGELOG.md
+ci-logs
+CLAUDE.md
+CONTRIBUTING.md
+dev
+docs
+eslint.config.mjs
+examples
+experiments
+js
+LICENSE
+parity
+README.md
+REQUIREMENTS.md
+rust
+scripts
+args-parser.js
+args-parser-queries.js
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && git status && git log --oneline -3
+
+On branch natural-language-mode
+Your branch is ahead of 'origin/natural-language-mode' by 5 commits.
+(use "git push" to publish your local commits)
+nothing to commit, working tree clean
+3f8e76a Log summarization agent prompts and responses
+ab8dac5 Accumulate run records and summary artifacts into the dataset
+cdee73c Render the full-log footer without a spine
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+/**
+* Natural-language-mode execution for start-command (issue #284).
+*
+* The task is passed to the configured targets (formal-ai and/or qwen), saving
+* one log per target into a per-task folder named from the task; each target is
+* called through its OpenAI-compatible chat completions endpoint when
+* configured. The mode is the single source of console rendering: it streams
+* every session, the summary block and the final authority answer. With
+* `config.summarize` (experimental) streaming and the summary block are
+* silenced and a two-step summarization chain (formal-ai, then qwen; plain chat
+* completions, no tools) prints only its final summary plus the log locations.
+*
+* Agent targets receive the task with the agentic tool set advertised; each
+* planned call is executed here (shell, file read, file write) and fed back
+* until the target stops planning. Agent targets are opt-in (`agentTargets` /
+* START_NL_AGENT_TARGETS); every round is logged byte-exact for the record.
+*/
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && ls test 2>/dev/null | grep -i natural; ls src/lib | grep -i natural; grep -rl "natural-language-mode" --include=*.js -r src test 2>/dev/null | head
+
+natural-language-agent-commander.js
+natural-language-config.js
+natural-language-console.js
+natural-language-context.js
+natural-language-mode.js
+natural-language-store.js
+natural-language-summary.js
+natural-language-trace.js
+natural-language-agent-commander.js
+natural-language-chat.js
+natural-language-cli.js
+natural-language-config.js
+natural-language-console.js
+natural-language-context.js
+natural-language-mode.js
+natural-language-store.js
+natural-language-summary.js
+natural-language-trace.js
+src/lib/natural-language-config.js
+src/lib/natural-language-trace.js
+…
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-config.js
+
+/**
+* Global natural-language-mode configuration for start-command (issue #284).
+*
+* Natural language mode is the multi-agent form of `$`: each task is passed to
+* the configured AI targets (formal-ai and/or qwen) with a saved log per target,
+* into a configurable folder that can be turned into a pull request. It is
+* configured globally — through a config file and/or environment — rather than
+* as a one-time per-call flag, so the user does not retype symbols on every
+* invocation.
+*
+* Precedence: environment variables win over the config file, which wins over
+* the built-in defaults.
+*/
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+const KNOWN_TARGETS = Object.freeze(['formal-ai', 'qwen']);
+const DEFAULT_TARGETS = Object.freeze(['formal-ai', 'qwen']);
+// Which targets execute the task instead of only answering it. Agent targets
+// get the agentic tool set advertised: the target plans tool calls that
+…
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-context.js
+
+/**
+* Request-context bounding for the executing agent (issue #284).
+*
+* The agent loop resends the whole dialog on every round, so a long task grows
+* the request until the target refuses it: one qwen round failed at 196917
+* tokens against its 196608-token limit. `boundAgentMessages` keeps every
+* request under a safe character budget (the `agentContextBudget` config key,
+* `START_NL_AGENT_CONTEXT_BUDGET`, default
+* DEFAULT_AGENT_CONTEXT_BUDGET) by bounding the assembled messages in three
+* escalating phases:
+*
+* 1. Reasoning content (`reasoning_content`, `reasoning`, `thinking`) is
+* stripped from assistant messages outside the recent window. The model's
+* thinking is already recorded in the per-target log, so dropping it from
+* the request costs nothing for the record.
+* 2. Older tool results are compacted: the message stays in place (its
+* `tool_call_id` and `name` must keep pairing with the assistant
+* tool-call message) but its content becomes a short pruned marker.
+* 3. If the request is still over budget, whole older rounds are dropped,
+* oldest first: an assistant tool-call message goes together with the tool
+…
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-agent-commander.js
+
+/**
+* Agent-commander routing for natural-language mode (context overflow fix).
+*
+* Agent control is routed through agent-commander (the `start-agent` CLI of
+* the `@link-assistant/agent-commander` package) instead of direct chat
+* completions POSTs: agent-commander owns the connection to the configured
+* models, reads the opencode global config (~/.config/opencode/opencode.json)
+* and applies each connected model's context window, so a qwen request never
+* overflows its context (one round failed at 214035 tokens against the
+* 196608-token limit) while formal-ai keeps essentially unlimited context.
+*
+* Availability: agent-commander is found in this order — the configured
+* override (START_NL_AGENT_COMMANDER / the `agentCommander` config key), the
+* `start-agent` CLI on PATH, then the `@link-assistant/agent-commander`
+* package in node_modules. When none is present the direct-HTTP chat
+* completions path stays the fallback; when one is present every agent round
+* is dispatched through it and falls back to direct HTTP if the dispatch
+* fails.
+*
+* Model limits come from the opencode global config: each provider model may
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && wc -l test/natural-language-mode.js src/lib/natural-language-mode.js src/lib/natural-language-config.js && cat package.json | head -40 && grep -n "runAgentTarget" test/natural-language-mode.js | head
+
+958 test/natural-language-mode.js
+998 src/lib/natural-language-mode.js
+681 src/lib/natural-language-config.js
+2637 total
+{
+"name": "start-command",
+"version": "1.0.1",
+"description": "Gamification of coding, execute any command with ability to auto-report issues on GitHub",
+"type": "module",
+"main": "src/bin/cli.js",
+"exports": {
+".": "./src/bin/cli.js",
+"./execution-store": "./src/lib/execution-store.js"
+},
+"bin": {
+"$": "./src/bin/cli.js",
+"s": "./src/bin/cli.js",
+"start": "./src/bin/cli.js"
+},
+"scripts": {
+…
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/test/natural-language-mode.js
+
+import { describe, it, expect, afterEach } from 'bun:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { HANDOFF_SEPARATOR_WIDTH } from '../src/lib/output-blocks.js';
+import {
+accumulateTaskFolder,
+promptFolderName,
+promptMarkdown,
+resolveDatasetDir,
+resolveTaskDir,
+} from '../src/lib/natural-language-store.js';
+import {
+slugifyRequest,
+runNaturalLanguageMode,
+executeToolCall,
+parseToolCallArguments,
+runAgentTarget,
+AGENT_TOOLS,
+SLUG_BYTE_LIMIT,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && cat scripts/check-file-size.mjs 2>/dev/null | head -60 && cat .prettierrc* prettier.config* 2>/dev/null; ls js/.prettierrc* 2>/dev/null; git log --oneline -5
+
+#!/usr/bin/env bun
+/**
+* Check for files exceeding the maximum allowed line count
+* Exits with error code 1 if any files exceed the limit
+*
+* Usage: bun scripts/check-file-size.mjs [--type <js|rust>]
+*/
+import { readdir, readFile } from 'fs/promises';
+import { join, relative, sep } from 'path';
+// Parse command line arguments
+const args = process.argv.slice(2);
+let checkType = 'all'; // Default to checking all
+for (let i = 0; i < args.length; i++) {
+if (args[i] === '--type' && args[i + 1]) {
+checkType = args[i + 1];
+i++;
+}
+}
+const MAX_LINES = 1000;
+const JS_EXTENSIONS = ['.js', '.mjs', '.cjs'];
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -n "maxRounds\|agentMaxRounds\|MAX_ROUNDS" -r js/src js/test scripts 2>/dev/null | head; wc -l js/src/lib/*.js js/test/*.js | sort -n | tail -15
+
+864 js/test/regression-263.js
+888 js/src/lib/isolation.js
+895 js/src/lib/args-parser.js
+904 js/src/lib/status-formatter.js
+908 js/src/lib/natural-language-console.js
+908 js/test/args-parser.js
+909 js/test/regression-176.js
+911 js/test/isolation.js
+927 js/test/regression-265.js
+938 js/src/lib/execution-resume.js
+950 js/test/session-name-status.js
+958 js/test/natural-language-mode.js
+975 js/src/lib/execution-store.js
+998 js/src/lib/natural-language-mode.js
+68331 total
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n 60,120p scripts/check-file-size.mjs && wc -l js/src/lib/natural-language-config.js js/src/lib/natural-language-context.js js/src/lib/agent-commander.js scripts/*.mjs
+
+const fullPath = join(dir, entry.name);
+const relativePath = toRepoRelative(fullPath);
+// Skip excluded directories and files
+if (
+filesToExclude.some((pattern) =>
+relativePath.includes(pattern.replace(/\*\*/g, ''))
+)
+) {
+continue;
+}
+if (entry.isDirectory()) {
+files.push(...(await findJavaScriptFiles(fullPath, filesToExclude)));
+} else if (FILE_EXTENSIONS.some((ext) => entry.name.endsWith(ext))) {
+files.push(fullPath);
+}
+}
+return files;
+}
+/**
+* Count lines in a file
+…
+
+✗ (exit 1)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && ls js/src/lib | grep -i commander; ls js/src; find js -name "agent-commander*" -not -path "*/node_modules/*"
+
+natural-language-agent-commander.js
+bin
+lib
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-config.js
+
+/**
+* Global natural-language-mode configuration for start-command (issue #284).
+*
+* Natural language mode is the multi-agent form of `$`: each task is passed to
+* the configured AI targets (formal-ai and/or qwen) with a saved log per target,
+* into a configurable folder that can be turned into a pull request. It is
+* configured globally — through a config file and/or environment — rather than
+* as a one-time per-call flag, so the user does not retype symbols on every
+* invocation.
+*
+* Precedence: environment variables win over the config file, which wins over
+* the built-in defaults.
+*/
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+const KNOWN_TARGETS = Object.freeze(['formal-ai', 'qwen']);
+const DEFAULT_TARGETS = Object.freeze(['formal-ai', 'qwen']);
+// Which targets execute the task instead of only answering it. Agent targets
+// get the agentic tool set advertised: the target plans tool calls that
+…
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-agent-commander.js
+
+/**
+* Agent-commander routing for natural-language mode (context overflow fix).
+*
+* Agent control is routed through agent-commander (the `start-agent` CLI of
+* the `@link-assistant/agent-commander` package) instead of direct chat
+* completions POSTs: agent-commander owns the connection to the configured
+* models, reads the opencode global config (~/.config/opencode/opencode.json)
+* and applies each connected model's context window, so a qwen request never
+* overflows its context (one round failed at 214035 tokens against the
+* 196608-token limit) while formal-ai keeps essentially unlimited context.
+*
+* Availability: agent-commander is found in this order — the configured
+* override (START_NL_AGENT_COMMANDER / the `agentCommander` config key), the
+* `start-agent` CLI on PATH, then the `@link-assistant/agent-commander`
+* package in node_modules. When none is present the direct-HTTP chat
+* completions path stays the fallback; when one is present every agent round
+* is dispatched through it and falls back to direct HTTP if the dispatch
+* fails.
+*
+* Model limits come from the opencode global config: each provider model may
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && wc -l src/lib/natural-language-mode.js && grep -n "clampMessagesToBudget\|runAgentTarget\|for (let\|maxRounds\|1000\|request\|contextBudget\|effectiveContextBudget\|agentCommander\|dispatchAgentRound" src/lib/natural-language-mode.js
+
+998 src/lib/natural-language-mode.js
+58: dispatchAgentRound,
+59: effectiveContextBudget,
+174:function continuationNudge(target, request) {
+178: return `The task is not complete yet. The task is: "${request}". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.`;
+452:// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+460:async function runAgentTarget(baseUrl, target, request, options = {}) {
+471: contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+472: agentCommander: commanderOption,
+478: const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);
+488: messages.push({ role: 'user', content: request });
+503: // Bound the assembled request before it goes out: older tool results are
+505: // safe budget, so the request can never overflow the target's window. The
+508: const requestMessages = boundAgentMessages(messages, contextBudget);
+511: receipt = await dispatchAgentRound(
+516: requestMessages,
+523: request: { messages: requestMessages.map((entry) => ({ ...entry })) },
+619: content: continuationNudge(target, request),
+636:// runs both at once when configured. Options: {request, config, cwd,
+641: request,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 440,640p src/lib/natural-language-mode.js
+
+const parsed = JSON.parse(body);
+const message = parsed?.choices?.[0]?.message;
+return message !== null && typeof message === 'object' ? message : null;
+} catch {
+return null;
+}
+}
+// Run the agentic loop for one agent target: post the task with the tool set
+// advertised, execute every planned tool call locally, feed the results back,
+// and continue until the target stops planning or the wall-clock budget
+// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,
+// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+// modelLimits}. Agent control routes through agent-commander when available
+// (resolved once and passed in, or resolved here); direct HTTP is only the
+// fallback. Each round's budget is the configured `agentContextBudget`
+// tightened to the target's opencode connected-model limit (qwen: context
+// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long
+// task never overflows the window. Returns {receipt, rounds, executed,
+// settled, progress}.
+async function runAgentTarget(baseUrl, target, request, options = {}) {
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "boundAgentMessages\|DEFAULT_AGENT_CONTEXT_BUDGET\|agentContextBudgetFor\|DEFAULT_AGENT_TIME_BUDGET_MS\|DEFAULT_TIMEOUT_MS\|DEFAULT_COMMAND_TIMEOUT_MS" src/lib/natural-language-mode.js | head -20 && sed -n 1,175p src/lib/natural-language-mode.js
+
+28: DEFAULT_TIMEOUT_MS,
+30: DEFAULT_AGENT_TIME_BUDGET_MS,
+31: DEFAULT_AGENT_CONTEXT_BUDGET,
+86: agentContextBudgetFor,
+87: boundAgentMessages,
+103:const DEFAULT_COMMAND_TIMEOUT_MS = 60000;
+220: commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS
+462: timeoutMs = DEFAULT_TIMEOUT_MS,
+463: commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
+464: timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+471: contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+508: const requestMessages = boundAgentMessages(messages, contextBudget);
+748: contextBudget: agentContextBudgetFor(config),
+968: DEFAULT_AGENT_TIME_BUDGET_MS,
+969: DEFAULT_AGENT_CONTEXT_BUDGET,
+974: agentContextBudgetFor,
+975: boundAgentMessages,
+/**
+* Natural-language-mode execution for start-command (issue #284).
+*
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -n "MAX\|LIMIT\|lines" scripts/check-file-size.mjs | head -20 && grep -n "\"check\"\|\"test\"" js/package.json
+
+24:const MAX_LINES = 1000;
+83: * Count lines in a file
+85: * @returns {Promise<number>} Number of lines
+118: `\nChecking ${fileTypesStr} files for maximum ${MAX_LINES} lines...\n`
+126: if (lineCount > MAX_LINES) {
+129: lines: lineCount,
+141: ` ${violation.file}: ${violation.lines} lines (exceeds ${MAX_LINES})`
+145: `\nPlease refactor these files to be under ${MAX_LINES} lines\n`
+17: "test": "bun ../scripts/run-js-tests.mjs",
+25: "check": "bun run lint && bun run lint:scripts && bun run format:check && bun run format:check:scripts && bun run check:file-size",
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && cat src/lib/natural-language-context.js && grep -n "agentContextBudgetFor\|DEFAULT_AGENT_CONTEXT_BUDGET\|agentContextBudget\|agentTimeBudget\|agentMaxRounds\|DEFAULT_AGENT_TIME_BUDGET_MS" src/lib/natural-language-config.js
+
+/**
+* Request-context bounding for the executing agent (issue #284).
+*
+* The agent loop resends the whole dialog on every round, so a long task grows
+* the request until the target refuses it: one qwen round failed at 196917
+* tokens against its 196608-token limit. `boundAgentMessages` keeps every
+* request under a safe character budget (the `agentContextBudget` config key,
+* `START_NL_AGENT_CONTEXT_BUDGET`, default
+* DEFAULT_AGENT_CONTEXT_BUDGET) by bounding the assembled messages in three
+* escalating phases:
+*
+* 1. Reasoning content (`reasoning_content`, `reasoning`, `thinking`) is
+* stripped from assistant messages outside the recent window. The model's
+* thinking is already recorded in the per-target log, so dropping it from
+* the request costs nothing for the record.
+* 2. Older tool results are compacted: the message stays in place (its
+* `tool_call_id` and `name` must keep pairing with the assistant
+* tool-call message) but its content becomes a short pruned marker.
+* 3. If the request is still over budget, whole older rounds are dropped,
+* oldest first: an assistant tool-call message goes together with the tool
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 380,470p src/lib/natural-language-config.js && sed -n 700,760p src/lib/natural-language-mode.js && grep -n "contextCharacters\|agentContextBudgetFor" src/lib/natural-language-mode.js
+
+/**
+* Read the optional JSON config file, tolerating a missing or malformed file.
+* @param {string} file - Config file path
+* @returns {object} Parsed config, or an empty object
+*/
+function readFileConfig(file) {
+try {
+const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+if (
+typeof parsed === 'object' &&
+parsed !== null &&
+!Array.isArray(parsed)
+) {
+return parsed;
+}
+} catch {
+// A missing or malformed config file simply contributes no overrides.
+}
+return {};
+}
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 560,700p src/lib/natural-language-mode.js && sed -n 1,100p src/lib/natural-language-config.js
+
+tool_calls: calls,
+};
+// The thinking trace rides back under the target's reasoning field.
+for (const field of THINKING_FIELDS) {
+if (message[field] !== undefined) {
+assistantMessage[field] = message[field];
+}
+}
+messages.push(assistantMessage);
+// Intermediate speech sits inside the spine (new spec, part 1).
+for (const line of renderer.spacedSpeech(speech)) {
+note(line);
+}
+for (const call of calls) {
+const name = call?.function?.name ?? 'unknown';
+const args = call?.function?.arguments ?? null;
+const result = executeToolCall(call, cwd, commandTimeoutMs);
+// The command block breaks the spine, drawn as one piece (part 3).
+for (const line of renderer.result(name, args, result)) {
+note(line);
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "agentFinalNote\|receipt =\|settled\|for (let rounds\|while\|roundNumber" src/lib/natural-language-mode.js | head -30
+
+268: const receipt = {
+459:// settled, progress}.
+497: // Settled: ok receipt with no tool calls; else unsettled.
+498: let settled = false;
+500: let roundNumber = 0;
+502: roundNumber += 1;
+511: receipt = await dispatchAgentRound(
+522: round: roundNumber,
+538: roundNumber,
+549: settled = receipt.ok && calls.length === 0;
+552: if (settled && speech.trim() === '') {
+582: round: roundNumber,
+626: settled,
+652: // Experimental summarization chaining: when enabled, nothing prints while
+695: receipt.agent.settled === true
+755: const receipt = agent?.receipt;
+762: agent?.settled === true
+763: ? `settled after ${agent.rounds?.length ?? 0} round(s)`
+781: const receipt = await postChatCompletion(baseUrl, target, request, {
+799: let settled = [];
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 444,530p src/lib/natural-language-mode.js && sed -n 600,632p src/lib/natural-language-mode.js
+
+return null;
+}
+}
+// Run the agentic loop for one agent target: post the task with the tool set
+// advertised, execute every planned tool call locally, feed the results back,
+// and continue until the target stops planning or the wall-clock budget
+// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,
+// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+// modelLimits}. Agent control routes through agent-commander when available
+// (resolved once and passed in, or resolved here); direct HTTP is only the
+// fallback. Each round's budget is the configured `agentContextBudget`
+// tightened to the target's opencode connected-model limit (qwen: context
+// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long
+// task never overflows the window. Returns {receipt, rounds, executed,
+// settled, progress}.
+async function runAgentTarget(baseUrl, target, request, options = {}) {
+const {
+timeoutMs = DEFAULT_TIMEOUT_MS,
+commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
+timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && cat src/lib/natural-language-agent-commander.js && grep -n "export" src/lib/natural-language-mode.js && sed -n 555,660p src/lib/natural-language-config.js
+
+/**
+* Agent-commander routing for natural-language mode (context overflow fix).
+*
+* Agent control is routed through agent-commander (the `start-agent` CLI of
+* the `@link-assistant/agent-commander` package) instead of direct chat
+* completions POSTs: agent-commander owns the connection to the configured
+* models, reads the opencode global config (~/.config/opencode/opencode.json)
+* and applies each connected model's context window, so a qwen request never
+* overflows its context (one round failed at 214035 tokens against the
+* 196608-token limit) while formal-ai keeps essentially unlimited context.
+*
+* Availability: agent-commander is found in this order — the configured
+* override (START_NL_AGENT_COMMANDER / the `agentCommander` config key), the
+* `start-agent` CLI on PATH, then the `@link-assistant/agent-commander`
+* package in node_modules. When none is present the direct-HTTP chat
+* completions path stays the fallback; when one is present every agent round
+* is dispatched through it and falls back to direct HTTP if the dispatch
+* fails.
+*
+* Model limits come from the opencode global config: each provider model may
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "normalizeNaturalLanguageConfig\|agentTimeBudgetMs\|agentContextBudget" src/lib/natural-language-config.js | head && grep -n "runAgentTarget\|agentTimeBudgetMs\|agentContextBudget" src/lib/natural-language-mode.js | head -20 && sed -n 960,1010p src/lib/natural-language-mode.js
+
+89:// Configurable via the `agentContextBudget` config key or
+405: * @returns {{enabled: boolean, targets: string[], agentTargets: string[], logDir: string|null, prDir: string|null, formalAiBaseUrl: string|null, qwenBaseUrl: string|null, timeoutMs: number, agentTimeBudgetMs: number, executionMode: string, handoffTrace: boolean, summarize: boolean, summaryFormat: string, summarySpine: boolean, timelineStyle: string, embedJson: boolean, agentContextBudget: number, targetEnv: object, agentSystemPrompts: object}}
+434: agentTimeBudgetMs: parseTimeoutMs(
+436: parseTimeoutMs(fileConfig.agentTimeBudgetMs, DEFAULT_AGENT_TIME_BUDGET_MS)
+458: agentContextBudget: parsePositiveInt(
+461: fileConfig.agentContextBudget,
+86: agentContextBudgetFor,
+455:// fallback. Each round's budget is the configured `agentContextBudget`
+460:async function runAgentTarget(baseUrl, target, request, options = {}) {
+736: agent = await runAgentTarget(baseUrl, target, request, {
+738: timeBudgetMs: config.agentTimeBudgetMs,
+748: contextBudget: agentContextBudgetFor(config),
+974: agentContextBudgetFor,
+990: runAgentTarget,
+failures,
+authority: authority?.target ?? null,
+succeeded,
+};
+}
+export {
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 400,475p src/lib/natural-language-config.js && sed -n 720,770p src/lib/natural-language-mode.js && grep -n "parsePositiveInt" src/lib/natural-language-config.js | head -5
+
+}
+/**
+* Load the effective natural-language-mode configuration.
+* @param {object} [env] - Environment (process.env)
+* @returns {{enabled: boolean, targets: string[], agentTargets: string[], logDir: string|null, prDir: string|null, formalAiBaseUrl: string|null, qwenBaseUrl: string|null, timeoutMs: number, agentTimeBudgetMs: number, executionMode: string, handoffTrace: boolean, summarize: boolean, summaryFormat: string, summarySpine: boolean, timelineStyle: string, embedJson: boolean, agentContextBudget: number, targetEnv: object, agentSystemPrompts: object}}
+*/
+function loadNaturalLanguageConfig(env = process.env) {
+const fileConfig = readFileConfig(configFilePath(env));
+const setting = (key, fileKey) =>
+env[key] ||
+(typeof fileConfig[fileKey] === 'string' && fileConfig[fileKey]) ||
+null;
+return {
+enabled: parseEnabled(
+env.START_NL_MODE,
+parseEnabled(fileConfig.enabled, false)
+),
+targets: parseTargets(
+env.START_NL_TARGETS,
+parseTargets(fileConfig.targets, DEFAULT_TARGETS)
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 60,140p src/lib/natural-language-mode.js && sed -n 240,300p src/lib/natural-language-mode.js && sed -n 875,884p src/lib/natural-language-config.js && grep -n "DEFAULT_AGENT_CONTEXT_BUDGET\|DEFAULT_AGENT_MAX_ROUNDS" src/lib/natural-language-config.js src/lib/natural-language-mode.js
+
+opencodeConfigPath,
+readOpenCodeModelLimits,
+resolveAgentCommander,
+} from './natural-language-agent-commander.js';
+// The summarization chain lives in its sibling module (line budget). Its
+// default algorithm is the recursive map-reduce summarization (summarizeContent),
+// applied to both the formal-ai and qwen steps inside the chain.
+import {
+SUMMARY_INSTRUCTION,
+buildRunRecord,
+createStreamLog,
+planSummaryParts,
+renderSummaryLines,
+runSummarizationChain,
+splitIntoParts,
+stripMarkdown,
+summarizeContent,
+} from './natural-language-summary.js';
+import {
+handoffMessage,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 1,60p src/lib/natural-language-mode.js && sed -n 460,520p src/lib/natural-language-mode.js && sed -n 650,690p src/lib/natural-language-config.js
+
+/**
+* Natural-language-mode execution for start-command (issue #284).
+*
+* The task is passed to the configured targets (formal-ai and/or qwen), saving
+* one log per target into a per-task folder named from the task; each target is
+* called through its OpenAI-compatible chat completions endpoint when
+* configured. The mode is the single source of console rendering: it streams
+* every session, the summary block and the final authority answer. With
+* `config.summarize` (experimental) streaming and the summary block are
+* silenced and a two-step summarization chain (formal-ai, then qwen; plain chat
+* completions, no tools) prints only its final summary plus the log locations.
+*
+* Agent targets receive the task with the agentic tool set advertised; each
+* planned call is executed here (shell, file read, file write) and fed back
+* until the target stops planning. Agent targets are opt-in (`agentTargets` /
+* START_NL_AGENT_TARGETS); every round is logged byte-exact for the record.
+*/
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 520,640p src/lib/natural-language-mode.js && sed -n 960,997p src/lib/natural-language-mode.js
+
+const calls = Array.isArray(message?.tool_calls) ? message.tool_calls : [];
+const round = {
+round: roundNumber,
+request: { messages: requestMessages.map((entry) => ({ ...entry })) },
+receipt,
+// The model's thinking for this round, never lost from the log.
+reasoning: reasoningTextOf(message),
+toolCalls: calls.map((call) => ({
+id: call?.id ?? null,
+name: call?.function?.name ?? null,
+arguments: call?.function?.arguments ?? null,
+})),
+toolResults: [],
+};
+rounds.push(round);
+// A failed round receipt is narrated before breaking: marker plus text.
+if (!receipt.ok) {
+for (const line of renderer.roundFailure(
+roundNumber,
+receipt.error || 'no error text'
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 1,60p test/natural-language-mode.js && grep -n "runAgentTarget\|contextBudget\|timeBudgetMs" test/natural-language-mode.js | head -30 && grep -n "export\|function " src/lib/natural-language-context.js | head -30
+
+import { describe, it, expect, afterEach } from 'bun:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { HANDOFF_SEPARATOR_WIDTH } from '../src/lib/output-blocks.js';
+import {
+accumulateTaskFolder,
+promptFolderName,
+promptMarkdown,
+resolveDatasetDir,
+resolveTaskDir,
+} from '../src/lib/natural-language-store.js';
+import {
+slugifyRequest,
+runNaturalLanguageMode,
+executeToolCall,
+parseToolCallArguments,
+runAgentTarget,
+AGENT_TOOLS,
+SLUG_BYTE_LIMIT,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 427,560p test/natural-language-mode.js && sed -n 880,960p test/natural-language-mode.js
+
+describe('natural-language-mode runAgentTarget', () => {
+const realFetch = globalThis.fetch;
+afterEach(() => {
+globalThis.fetch = realFetch;
+});
+it('advertises the tool set, executes planned calls, and feeds results back', async () => {
+const tmp = tempDir();
+const payloads = [];
+globalThis.fetch = async (url, init) => {
+payloads.push(JSON.parse(init.body));
+if (payloads.length === 1) {
+return toolCallResponse('call-1', 'write_file', {
+path: 'proof.txt',
+content: 'hello world',
+});
+}
+if (payloads.length === 2) {
+return toolCallResponse('call-2', 'read_file', { path: 'proof.txt' });
+}
+return stopResponse('done');
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 444,460p src/lib/natural-language-mode.js && grep -n "boundAgentMessages\|contextCharacters\|clampMessagesToBudget" src/lib/natural-language-mode.js && sed -n 249,290p src/lib/natural-language-context.js && grep -n "agentContextBudgetFor\|contextCharacters" src/lib/natural-language-mode.js | head
+
+return null;
+}
+}
+// Run the agentic loop for one agent target: post the task with the tool set
+// advertised, execute every planned tool call locally, feed the results back,
+// and continue until the target stops planning or the wall-clock budget
+// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,
+// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+// modelLimits}. Agent control routes through agent-commander when available
+// (resolved once and passed in, or resolved here); direct HTTP is only the
+// fallback. Each round's budget is the configured `agentContextBudget`
+// tightened to the target's opencode connected-model limit (qwen: context
+// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long
+// task never overflows the window. Returns {receipt, rounds, executed,
+// settled, progress}.
+async function runAgentTarget(baseUrl, target, request, options = {}) {
+87: boundAgentMessages,
+88: contextCharacters,
+508: const requestMessages = boundAgentMessages(messages, contextBudget);
+975: boundAgentMessages,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 700,760p src/lib/natural-language-mode.js && grep -n "\"scripts\"" -A 15 package.json && sed -n 820,905p test/natural-language-mode.js
+
+// Sessions stream live in configured order; summarize routes to streamNote.
+let sessionBlocks = 0;
+const announce = (lines) => {
+for (const line of lines) {
+streamNote(line);
+}
+};
+const separateSessions = () => {
+if (sessionBlocks > 0) {
+announce(renderer.handoffSeparator());
+}
+sessionBlocks += 1;
+};
+const closeSession = (target, ok, detail) =>
+announce(renderer.footer(target, ok, detail));
+// No separator line is drawn after the header.
+const openSession = (target, detail) =>
+announce(sessionHeaderLines(target, detail));
+const callTarget = async (target) => {
+const baseUrl = targetBaseUrl(target, config);
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n 1,60p scripts/check-file-size.mjs && ls scripts/ && cat package.json | sed -n 1,30p
+
+#!/usr/bin/env bun
+/**
+* Check for files exceeding the maximum allowed line count
+* Exits with error code 1 if any files exceed the limit
+*
+* Usage: bun scripts/check-file-size.mjs [--type <js|rust>]
+*/
+import { readdir, readFile } from 'fs/promises';
+import { join, relative, sep } from 'path';
+// Parse command line arguments
+const args = process.argv.slice(2);
+let checkType = 'all'; // Default to checking all
+for (let i = 0; i < args.length; i++) {
+if (args[i] === '--type' && args[i + 1]) {
+checkType = args[i + 1];
+i++;
+}
+}
+const MAX_LINES = 1000;
+const JS_EXTENSIONS = ['.js', '.mjs', '.cjs'];
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n 60,140p scripts/check-file-size.mjs
+
+const fullPath = join(dir, entry.name);
+const relativePath = toRepoRelative(fullPath);
+// Skip excluded directories and files
+if (
+filesToExclude.some((pattern) =>
+relativePath.includes(pattern.replace(/\*\*/g, ''))
+)
+) {
+continue;
+}
+if (entry.isDirectory()) {
+files.push(...(await findJavaScriptFiles(fullPath, filesToExclude)));
+} else if (FILE_EXTENSIONS.some((ext) => entry.name.endsWith(ext))) {
+files.push(fullPath);
+}
+}
+return files;
+}
+/**
+* Count lines in a file
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && bun scripts/check-file-size.mjs 2>&1 | tail -20
+
+Checking JavaScript and Rust files for maximum 1000 lines...
+✓ All files are within the line limit
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && bun test test/natural-language-mode.js 2>&1 | tail -8
+
+bun test v1.4.5 (a7733435c)
+The following filters did not match any test files in --cwd="/home/konard/Archive/tmp/opencode/start-repo/js":
+test/natural-language-mode.js
+258 files were searched [10.00ms]
+note: Tests need ".test", "_test_", ".spec" or "_spec_" in the filename (ex: "MyApp.test.ts")
+note: To treat the "test/natural-language-mode.js" filter as a path, run "bun test ./test/natural-language-mode.js"
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && wc -l src/lib/natural-language-mode.js test/natural-language-mode.js && bun test ./test/natural-language-mode.js 2>&1 | tail -6
+
+998 src/lib/natural-language-mode.js
+958 test/natural-language-mode.js
+1956 total
+bun test v1.4.5 (a7733435c)
+38 pass
+0 fail
+155 expect() calls
+Ran 38 tests across 1 file. [9.79s]
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "DEFAULT_AGENT\|agentTimeBudget\|agentContextBudget\|agentMaxRounds\|normalizeNaturalLanguageConfig\|export function normalize" src/lib/natural-language-config.js | head -40
+
+28:const DEFAULT_AGENT_TARGETS = Object.freeze([]);
+41:const DEFAULT_AGENT_TIME_BUDGET_MS = 24 * 60 * 60 * 1000;
+89:// Configurable via the `agentContextBudget` config key or
+91:const DEFAULT_AGENT_CONTEXT_BUDGET = 240000;
+154:const DEFAULT_AGENT_SYSTEM_PROMPTS = Object.freeze({
+361: for (const key of Object.keys(DEFAULT_AGENT_SYSTEM_PROMPTS)) {
+371: : DEFAULT_AGENT_SYSTEM_PROMPTS[key].executing,
+375: : DEFAULT_AGENT_SYSTEM_PROMPTS[key].summarizing,
+405: * @returns {{enabled: boolean, targets: string[], agentTargets: string[], logDir: string|null, prDir: string|null, formalAiBaseUrl: string|null, qwenBaseUrl: string|null, timeoutMs: number, agentTimeBudgetMs: number, executionMode: string, handoffTrace: boolean, summarize: boolean, summaryFormat: string, summarySpine: boolean, timelineStyle: string, embedJson: boolean, agentContextBudget: number, targetEnv: object, agentSystemPrompts: object}}
+424: parseTargets(fileConfig.agentTargets, DEFAULT_AGENT_TARGETS)
+434: agentTimeBudgetMs: parseTimeoutMs(
+436: parseTimeoutMs(fileConfig.agentTimeBudgetMs, DEFAULT_AGENT_TIME_BUDGET_MS)
+458: agentContextBudget: parsePositiveInt(
+461: fileConfig.agentContextBudget,
+462: DEFAULT_AGENT_CONTEXT_BUDGET
+651: DEFAULT_AGENT_TARGETS,
+653: DEFAULT_AGENT_TIME_BUDGET_MS,
+664: DEFAULT_AGENT_CONTEXT_BUDGET,
+665: DEFAULT_AGENT_SYSTEM_PROMPTS,
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "DEFAULT_AGENT\|agentContextBudgetFor\|boundAgentMessages\|contextCharacters\|normalizeNaturalLanguageConfig\|agentCommander\|dispatchAgentRound\|clampMessagesToBudget\|export async function runAgentTarget" src/lib/natural-language-mode.js
+
+29: DEFAULT_AGENT_TARGETS,
+30: DEFAULT_AGENT_TIME_BUDGET_MS,
+31: DEFAULT_AGENT_CONTEXT_BUDGET,
+58: dispatchAgentRound,
+86: agentContextBudgetFor,
+87: boundAgentMessages,
+88: contextCharacters,
+452:// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+464: timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+471: contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+472: agentCommander: commanderOption,
+508: const requestMessages = boundAgentMessages(messages, contextBudget);
+511: receipt = await dispatchAgentRound(
+675: : DEFAULT_AGENT_TARGETS;
+681: const agentCommander = resolveAgentCommander(
+682: config.agentCommander ?? process.env
+748: contextBudget: agentContextBudgetFor(config),
+749: agentCommander,
+968: DEFAULT_AGENT_TIME_BUDGET_MS,
+969: DEFAULT_AGENT_CONTEXT_BUDGET,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 444,560p src/lib/natural-language-mode.js && sed -n 60,100p src/lib/natural-language-mode.js
+
+return null;
+}
+}
+// Run the agentic loop for one agent target: post the task with the tool set
+// advertised, execute every planned tool call locally, feed the results back,
+// and continue until the target stops planning or the wall-clock budget
+// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,
+// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+// modelLimits}. Agent control routes through agent-commander when available
+// (resolved once and passed in, or resolved here); direct HTTP is only the
+// fallback. Each round's budget is the configured `agentContextBudget`
+// tightened to the target's opencode connected-model limit (qwen: context
+// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long
+// task never overflows the window. Returns {receipt, rounds, executed,
+// settled, progress}.
+async function runAgentTarget(baseUrl, target, request, options = {}) {
+const {
+timeoutMs = DEFAULT_TIMEOUT_MS,
+commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
+timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "boundAgentMessages\|agentContextBudgetFor\|contextCharacters" src/lib/natural-language-context.js | head && sed -n "$(grep -n 'function boundAgentMessages' src/lib/natural-language-context.js | cut -d: -f1),+40p" src/lib/natural-language-context.js
+
+6: * tokens against its 196608-token limit. `boundAgentMessages` keeps every
+56:function agentContextBudgetFor(config) {
+82:function contextCharacters(messages) {
+211: const total = () => contextCharacters(messages);
+249:function boundAgentMessages(
+257: const limit = agentContextBudgetFor({ agentContextBudget: budget });
+259: if (contextCharacters(current) <= limit) {
+264: if (contextCharacters(current) <= limit) {
+271: if (contextCharacters(current) <= limit) {
+292: agentContextBudgetFor,
+function boundAgentMessages(
+messages,
+budget,
+keepMessages = CONTEXT_KEEP_MESSAGES
+) {
+if (!Array.isArray(messages)) {
+return [];
+}
+const limit = agentContextBudgetFor({ agentContextBudget: budget });
+let current = messages.map((message) => ({ ...message }));
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 560,660p src/lib/natural-language-mode.js
+
+tool_calls: calls,
+};
+// The thinking trace rides back under the target's reasoning field.
+for (const field of THINKING_FIELDS) {
+if (message[field] !== undefined) {
+assistantMessage[field] = message[field];
+}
+}
+messages.push(assistantMessage);
+// Intermediate speech sits inside the spine (new spec, part 1).
+for (const line of renderer.spacedSpeech(speech)) {
+note(line);
+}
+for (const call of calls) {
+const name = call?.function?.name ?? 'unknown';
+const args = call?.function?.arguments ?? null;
+const result = executeToolCall(call, cwd, commandTimeoutMs);
+// The command block breaks the spine, drawn as one piece (part 3).
+for (const line of renderer.result(name, args, result)) {
+note(line);
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 400,470p src/lib/natural-language-config.js && sed -n 640,670p src/lib/natural-language-config.js && wc -l src/lib/natural-language-config.js test/natural-language-mode.js
+
+}
+/**
+* Load the effective natural-language-mode configuration.
+* @param {object} [env] - Environment (process.env)
+* @returns {{enabled: boolean, targets: string[], agentTargets: string[], logDir: string|null, prDir: string|null, formalAiBaseUrl: string|null, qwenBaseUrl: string|null, timeoutMs: number, agentTimeBudgetMs: number, executionMode: string, handoffTrace: boolean, summarize: boolean, summaryFormat: string, summarySpine: boolean, timelineStyle: string, embedJson: boolean, agentContextBudget: number, targetEnv: object, agentSystemPrompts: object}}
+*/
+function loadNaturalLanguageConfig(env = process.env) {
+const fileConfig = readFileConfig(configFilePath(env));
+const setting = (key, fileKey) =>
+env[key] ||
+(typeof fileConfig[fileKey] === 'string' && fileConfig[fileKey]) ||
+null;
+return {
+enabled: parseEnabled(
+env.START_NL_MODE,
+parseEnabled(fileConfig.enabled, false)
+),
+targets: parseTargets(
+env.START_NL_TARGETS,
+parseTargets(fileConfig.targets, DEFAULT_TARGETS)
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n 1,59p scripts/check-file-size.mjs
+
+#!/usr/bin/env bun
+/**
+* Check for files exceeding the maximum allowed line count
+* Exits with error code 1 if any files exceed the limit
+*
+* Usage: bun scripts/check-file-size.mjs [--type <js|rust>]
+*/
+import { readdir, readFile } from 'fs/promises';
+import { join, relative, sep } from 'path';
+// Parse command line arguments
+const args = process.argv.slice(2);
+let checkType = 'all'; // Default to checking all
+for (let i = 0; i < args.length; i++) {
+if (args[i] === '--type' && args[i + 1]) {
+checkType = args[i + 1];
+i++;
+}
+}
+const MAX_LINES = 1000;
+const JS_EXTENSIONS = ['.js', '.mjs', '.cjs'];
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "DEFAULT_AGENT_CONTEXT_BUDGET =\|DEFAULT_AGENT_TIME_BUDGET_MS =\|DEFAULT_MAX_AGENT_ROUNDS" src/lib/natural-language-config.js && grep -n "runAgentTarget(" src/lib/natural-language-mode.js && sed -n 880,958p test/natural-language-mode.js
+
+41:const DEFAULT_AGENT_TIME_BUDGET_MS = 24 * 60 * 60 * 1000;
+91:const DEFAULT_AGENT_CONTEXT_BUDGET = 240000;
+460:async function runAgentTarget(baseUrl, target, request, options = {}) {
+736: agent = await runAgentTarget(baseUrl, target, request, {
+: stopResponse('read every file');
+};
+return { stub, payloads };
+}
+// Every tool result must still pair with the assistant tool call that asked
+// for it, or the endpoint rejects the request.
+function expectPaired(messages) {
+for (const message of messages) {
+if (message.role !== 'tool') {
+continue;
+}
+const asker = messages.find(
+(entry) =>
+entry.role === 'assistant' &&
+Array.isArray(entry.tool_calls) &&
+entry.tool_calls.some((call) => call.id === message.tool_call_id)
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n 60,160p scripts/check-file-size.mjs
+
+const fullPath = join(dir, entry.name);
+const relativePath = toRepoRelative(fullPath);
+// Skip excluded directories and files
+if (
+filesToExclude.some((pattern) =>
+relativePath.includes(pattern.replace(/\*\*/g, ''))
+)
+) {
+continue;
+}
+if (entry.isDirectory()) {
+files.push(...(await findJavaScriptFiles(fullPath, filesToExclude)));
+} else if (FILE_EXTENSIONS.some((ext) => entry.name.endsWith(ext))) {
+files.push(fullPath);
+}
+}
+return files;
+}
+/**
+* Count lines in a file
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 1,120p test/natural-language-mode.js
+
+import { describe, it, expect, afterEach } from 'bun:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { HANDOFF_SEPARATOR_WIDTH } from '../src/lib/output-blocks.js';
+import {
+accumulateTaskFolder,
+promptFolderName,
+promptMarkdown,
+resolveDatasetDir,
+resolveTaskDir,
+} from '../src/lib/natural-language-store.js';
+import {
+slugifyRequest,
+runNaturalLanguageMode,
+executeToolCall,
+parseToolCallArguments,
+runAgentTarget,
+AGENT_TOOLS,
+SLUG_BYTE_LIMIT,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && cat package.json && grep -rn "check" ../package.json 2>/dev/null | head
+
+{
+"name": "start-command",
+"version": "1.0.1",
+"description": "Gamification of coding, execute any command with ability to auto-report issues on GitHub",
+"type": "module",
+"main": "src/bin/cli.js",
+"exports": {
+".": "./src/bin/cli.js",
+"./execution-store": "./src/lib/execution-store.js"
+},
+"bin": {
+"$": "./src/bin/cli.js",
+"s": "./src/bin/cli.js",
+"start": "./src/bin/cli.js"
+},
+"scripts": {
+"test": "bun ../scripts/run-js-tests.mjs",
+"lint": "bunx --bun --no-install eslint . --max-warnings 0",
+"lint:fix": "bunx --bun --no-install eslint . --fix",
+"format": "bunx --bun --no-install prettier --write .",
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && timeout 120 bun run check 2>&1 | tail -25; echo "EXIT:$?"
+
+error: Script not found "check"
+EXIT:0
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && timeout 300 bun run check 2>&1 | tail -30; echo "EXIT:$?"
+
+$ bun run lint && bun run lint:scripts && bun run format:check && bun run format:check:scripts && bun run check:file-size
+│
+$ bunx --bun --no-install eslint . --max-warnings 0
+│
+$ cd .. && bunx --bun --no-install eslint . --max-warnings 0
+│
+$ bunx --bun --no-install prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+│
+$ cd .. && bunx --bun --no-install prettier --check "scripts/**/*.{js,mjs,cjs}"
+Checking formatting...
+All matched files use Prettier code style!
+│
+$ cd .. && bun scripts/check-file-size.mjs
+Checking JavaScript and Rust files for maximum 1000 lines...
+✓ All files are within the line limit
+EXIT:0
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && wc -l src/lib/natural-language-mode.js test/natural-language-mode.js src/lib/natural-language-config.js src/lib/natural-language-context.js src/lib/natural-language-agent-commander.js 2>/dev/null; ls src/lib | grep -i "agent-commander\|natural"
+
+998 src/lib/natural-language-mode.js
+958 test/natural-language-mode.js
+681 src/lib/natural-language-config.js
+300 src/lib/natural-language-context.js
+353 src/lib/natural-language-agent-commander.js
+3290 total
+natural-language-agent-commander.js
+natural-language-chat.js
+natural-language-cli.js
+natural-language-config.js
+natural-language-console.js
+natural-language-context.js
+natural-language-mode.js
+natural-language-store.js
+natural-language-summary.js
+natural-language-trace.js
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && timeout 300 bun test test/natural-language-mode.js 2>&1 | tail -10; echo EXIT:$?
+
+bun test v1.4.5 (a7733435c)
+The following filters did not match any test files in --cwd="/home/konard/Archive/tmp/opencode/start-repo/js":
+test/natural-language-mode.js
+258 files were searched [4.00ms]
+note: Tests need ".test", "_test_", ".spec" or "_spec_" in the filename (ex: "MyApp.test.ts")
+note: To treat the "test/natural-language-mode.js" filter as a path, run "bun test ./test/natural-language-mode.js"
+EXIT:0
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "runAgentTarget\|round\|Round\|while\|for (\|maxRounds\|clampMessagesToBudget\|contextBudget\|dispatchAgentRound\|agentCommander" src/lib/natural-language-mode.js
+
+16: * START_NL_AGENT_TARGETS); every round is logged byte-exact for the record.
+58: dispatchAgentRound,
+170:// Continuation nudge after a tool round: formal-ai's planner matches its seeded
+452:// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+455:// fallback. Each round's budget is the configured `agentContextBudget`
+458:// task never overflows the window. Returns {receipt, rounds, executed,
+460:async function runAgentTarget(baseUrl, target, request, options = {}) {
+471: contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+472: agentCommander: commanderOption,
+478: const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);
+489: const rounds = [];
+500: let roundNumber = 0;
+501: for (;;) {
+502: roundNumber += 1;
+507: // the most recent rounds stay byte-exact.
+508: const requestMessages = boundAgentMessages(messages, contextBudget);
+511: receipt = await dispatchAgentRound(
+521: const round = {
+522: round: roundNumber,
+525: // The model's thinking for this round, never lost from the log.
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 450,630p src/lib/natural-language-mode.js
+
+// and continue until the target stops planning or the wall-clock budget
+// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,
+// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+// modelLimits}. Agent control routes through agent-commander when available
+// (resolved once and passed in, or resolved here); direct HTTP is only the
+// fallback. Each round's budget is the configured `agentContextBudget`
+// tightened to the target's opencode connected-model limit (qwen: context
+// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long
+// task never overflows the window. Returns {receipt, rounds, executed,
+// settled, progress}.
+async function runAgentTarget(baseUrl, target, request, options = {}) {
+const {
+timeoutMs = DEFAULT_TIMEOUT_MS,
+commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
+timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+cwd = process.cwd(),
+note: rawNote = () => {},
+renderer = createRenderers({}),
+traceMessage: trace = null,
+env = null,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "boundAgentMessages\|contextCharacters\|messageCharacters\|export function\|const DEFAULT" src/lib/natural-language-context.js | head -30 && sed -n "$(grep -n 'function boundAgentMessages' src/lib/natural-language-context.js | cut -d: -f1),+50p" src/lib/natural-language-context.js
+
+6: * tokens against its 196608-token limit. `boundAgentMessages` keeps every
+69:function messageCharacters(message) {
+82:function contextCharacters(messages) {
+84: (total, message) => total + messageCharacters(message),
+211: const total = () => contextCharacters(messages);
+217: (a, b) => messageCharacters(messages[b]) - messageCharacters(messages[a])
+249:function boundAgentMessages(
+259: if (contextCharacters(current) <= limit) {
+264: if (contextCharacters(current) <= limit) {
+271: if (contextCharacters(current) <= limit) {
+293: boundAgentMessages,
+295: contextCharacters,
+297: messageCharacters,
+function boundAgentMessages(
+messages,
+budget,
+keepMessages = CONTEXT_KEEP_MESSAGES
+) {
+if (!Array.isArray(messages)) {
+return [];
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "agentMaxRounds\|maxRounds\|DEFAULT_AGENT_MAX_ROUNDS\|agentTimeBudgetMs\|agentContextBudgetFor\|DEFAULT_AGENT_CONTEXT_BUDGET\|DEFAULT_AGENT_TIME_BUDGET_MS" src/lib/natural-language-config.js src/lib/natural-language-mode.js | head -30
+
+src/lib/natural-language-config.js:41:const DEFAULT_AGENT_TIME_BUDGET_MS = 24 * 60 * 60 * 1000;
+src/lib/natural-language-config.js:91:const DEFAULT_AGENT_CONTEXT_BUDGET = 240000;
+src/lib/natural-language-config.js:405: * @returns {{enabled: boolean, targets: string[], agentTargets: string[], logDir: string|null, prDir: string|null, formalAiBaseUrl: string|null, qwenBaseUrl: string|null, timeoutMs: number, agentTimeBudgetMs: number, executionMode: string, handoffTrace: boolean, summarize: boolean, summaryFormat: string, summarySpine: boolean, timelineStyle: string, embedJson: boolean, agentContextBudget: number, targetEnv: object, agentSystemPrompts: object}}
+src/lib/natural-language-config.js:434: agentTimeBudgetMs: parseTimeoutMs(
+src/lib/natural-language-config.js:436: parseTimeoutMs(fileConfig.agentTimeBudgetMs, DEFAULT_AGENT_TIME_BUDGET_MS)
+src/lib/natural-language-config.js:462: DEFAULT_AGENT_CONTEXT_BUDGET
+src/lib/natural-language-config.js:653: DEFAULT_AGENT_TIME_BUDGET_MS,
+src/lib/natural-language-config.js:664: DEFAULT_AGENT_CONTEXT_BUDGET,
+src/lib/natural-language-mode.js:30: DEFAULT_AGENT_TIME_BUDGET_MS,
+src/lib/natural-language-mode.js:31: DEFAULT_AGENT_CONTEXT_BUDGET,
+src/lib/natural-language-mode.js:86: agentContextBudgetFor,
+src/lib/natural-language-mode.js:464: timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+src/lib/natural-language-mode.js:471: contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+src/lib/natural-language-mode.js:738: timeBudgetMs: config.agentTimeBudgetMs,
+src/lib/natural-language-mode.js:748: contextBudget: agentContextBudgetFor(config),
+src/lib/natural-language-mode.js:968: DEFAULT_AGENT_TIME_BUDGET_MS,
+src/lib/natural-language-mode.js:969: DEFAULT_AGENT_CONTEXT_BUDGET,
+src/lib/natural-language-mode.js:974: agentContextBudgetFor,
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n 1,80p scripts/check-file-size.mjs; sed -n 1,40p js/package.json
+
+#!/usr/bin/env bun
+/**
+* Check for files exceeding the maximum allowed line count
+* Exits with error code 1 if any files exceed the limit
+*
+* Usage: bun scripts/check-file-size.mjs [--type <js|rust>]
+*/
+import { readdir, readFile } from 'fs/promises';
+import { join, relative, sep } from 'path';
+// Parse command line arguments
+const args = process.argv.slice(2);
+let checkType = 'all'; // Default to checking all
+for (let i = 0; i < args.length; i++) {
+if (args[i] === '--type' && args[i + 1]) {
+checkType = args[i + 1];
+i++;
+}
+}
+const MAX_LINES = 1000;
+const JS_EXTENSIONS = ['.js', '.mjs', '.cjs'];
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 700,775p src/lib/natural-language-mode.js
+
+// Sessions stream live in configured order; summarize routes to streamNote.
+let sessionBlocks = 0;
+const announce = (lines) => {
+for (const line of lines) {
+streamNote(line);
+}
+};
+const separateSessions = () => {
+if (sessionBlocks > 0) {
+announce(renderer.handoffSeparator());
+}
+sessionBlocks += 1;
+};
+const closeSession = (target, ok, detail) =>
+announce(renderer.footer(target, ok, detail));
+// No separator line is drawn after the header.
+const openSession = (target, detail) =>
+announce(sessionHeaderLines(target, detail));
+const callTarget = async (target) => {
+const baseUrl = targetBaseUrl(target, config);
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 1,60p test/natural-language-mode.js && grep -n "function makeServer\|function serve\|agentCommander" test/natural-language-mode.js | head -20
+
+import { describe, it, expect, afterEach } from 'bun:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { HANDOFF_SEPARATOR_WIDTH } from '../src/lib/output-blocks.js';
+import {
+accumulateTaskFolder,
+promptFolderName,
+promptMarkdown,
+resolveDatasetDir,
+resolveTaskDir,
+} from '../src/lib/natural-language-store.js';
+import {
+slugifyRequest,
+runNaturalLanguageMode,
+executeToolCall,
+parseToolCallArguments,
+runAgentTarget,
+AGENT_TOOLS,
+SLUG_BYTE_LIMIT,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && wc -l js/src/lib/natural-language-mode.js js/test/natural-language-mode.js js/src/lib/natural-language-config.js && sed -n 80,200p scripts/check-file-size.mjs
+
+998 js/src/lib/natural-language-mode.js
+958 js/test/natural-language-mode.js
+681 js/src/lib/natural-language-config.js
+2637 total
+}
+/**
+* Count lines in a file
+* @param {string} filePath - Path to the file
+* @returns {Promise<number>} Number of lines
+*/
+async function countLines(filePath) {
+const content = await readFile(filePath, 'utf-8');
+return content.split('\n').length;
+}
+/**
+* Main function
+*/
+async function main() {
+const excludePatterns = [
+'node_modules',
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "parsePositiveInt\|parseCount\|Math.floor(Number\|positive" src/lib/natural-language-config.js | head && sed -n 85,100p src/lib/natural-language-config.js && sed -n 425,470p src/lib/natural-language-config.js
+
+237: * Interpret a positive whole number (character counts, part counts), falling
+238: * back when it is absent or not a positive finite number.
+243:function parsePositiveInt(value, fallback) {
+255: * Interpret a positive request timeout in milliseconds, falling back when it is
+256: * absent or not a positive finite number.
+458: agentContextBudget: parsePositiveInt(
+460: parsePositiveInt(
+465: summaryInputBudget: parsePositiveInt(
+467: parsePositiveInt(
+472: summaryParts: parsePositiveInt(
+// message, the handoff trace, the task prompt and the most recent rounds are
+// never dropped. At roughly three to four characters per token, 240000
+// characters is about 60000–80000 tokens: comfortably under a typical
+// 200k-token window with room for the tool schemas and the target's answer.
+// Configurable via the `agentContextBudget` config key or
+// START_NL_AGENT_CONTEXT_BUDGET.
+const DEFAULT_AGENT_CONTEXT_BUDGET = 240000;
+// Base part count for the map step: content over the budget splits into 2
+// parts by default, escalating to 4 parts when the content is over four
+// budgets and 8 parts when it is over eight budgets. Configurable via the
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -rn "boundAgentMessages" src test | grep -v "natural-language-mode.js:" ; grep -n "slice\|truncat" src/lib/natural-language-mode.js | head -20; sed -n "$(grep -n 'function contextCharacters' src/lib/natural-language-mode.js | cut -d: -f1),+8p" src/lib/natural-language-mode.js
+
+src/lib/natural-language-context.js:6: * tokens against its 196608-token limit. `boundAgentMessages` keeps every
+src/lib/natural-language-context.js:249:function boundAgentMessages(
+src/lib/natural-language-context.js:293: boundAgentMessages,
+test/natural-language-context.js:18: boundAgentMessages,
+test/natural-language-context.js:105:describe('natural-language-context boundAgentMessages', () => {
+test/natural-language-context.js:108: const bounded = boundAgentMessages(original);
+test/natural-language-context.js:120: const bounded = boundAgentMessages(original, 4000, 6);
+test/natural-language-context.js:148: const bounded = boundAgentMessages(history(), 400, 6);
+test/natural-language-context.js:165: const bounded = boundAgentMessages(original, 10, 6);
+test/natural-language-context.js:173: expect(boundAgentMessages(null)).toEqual([]);
+test/natural-language-context.js:174: expect(boundAgentMessages(undefined, 100)).toEqual([]);
+203: return `${head}\n[truncated at ${MAX_TOOL_OUTPUT_BYTES} bytes]`;
+388: content.slice(0, index) +
+390: content.slice(index + args.old_string.length);
+656: // (complete, never a truncated excerpt, never buffered until the end): a
+
+✗ (exit 1)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 430,530p src/lib/natural-language-mode.js
+
+}
+return {
+ok: false,
+output: JSON.stringify({ error: `unsupported tool: ${name}` }),
+};
+}
+// The first choice's assistant message from a chat-completions body, or null.
+function assistantMessageOf(body) {
+try {
+const parsed = JSON.parse(body);
+const message = parsed?.choices?.[0]?.message;
+return message !== null && typeof message === 'object' ? message : null;
+} catch {
+return null;
+}
+}
+// Run the agentic loop for one agent target: post the task with the tool set
+// advertised, execute every planned tool call locally, feed the results back,
+// and continue until the target stops planning or the wall-clock budget
+// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 530,640p src/lib/natural-language-mode.js
+
+arguments: call?.function?.arguments ?? null,
+})),
+toolResults: [],
+};
+rounds.push(round);
+// A failed round receipt is narrated before breaking: marker plus text.
+if (!receipt.ok) {
+for (const line of renderer.roundFailure(
+roundNumber,
+receipt.error || 'no error text'
+)) {
+note(line);
+}
+}
+const speech =
+receipt.ok && message && typeof message.content === 'string'
+? message.content
+: '';
+if (!receipt.ok || calls.length === 0) {
+settled = receipt.ok && calls.length === 0;
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 230,300p src/lib/natural-language-context.js && sed -n 1,60p src/lib/natural-language-mode.js
+
+}
+messages[index] = {
+...message,
+content: `${message.content.slice(0, keep)}\n${CLAMPED_CONTENT}`,
+};
+}
+return messages;
+}
+/**
+* Bound one agent round's assembled messages to the safe character budget,
+* keeping the system message, the handoff trace, the original task prompt and
+* the most recent rounds intact. Returns a copy: the caller's history is never
+* modified, so later rounds and the log still hold the full transcript.
+* @param {object[]} messages - The assembled request messages
+* @param {number} [budget] - Safe character budget (config agentContextBudget)
+* @param {number} [keepMessages] - Trailing messages kept byte-exact
+* @returns {object[]} The bounded request messages
+*/
+function boundAgentMessages(
+messages,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 1,40p test/natural-language-mode.js && grep -n "runAgentTarget\|makeServer\|Bun.serve\|http" test/natural-language-mode.js | head -30
+
+import { describe, it, expect, afterEach } from 'bun:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { HANDOFF_SEPARATOR_WIDTH } from '../src/lib/output-blocks.js';
+import {
+accumulateTaskFolder,
+promptFolderName,
+promptMarkdown,
+resolveDatasetDir,
+resolveTaskDir,
+} from '../src/lib/natural-language-store.js';
+import {
+slugifyRequest,
+runNaturalLanguageMode,
+executeToolCall,
+parseToolCallArguments,
+runAgentTarget,
+AGENT_TOOLS,
+SLUG_BYTE_LIMIT,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 400,560p test/natural-language-mode.js
+
+const result = executeToolCall(
+{
+function: {
+name: 'read_file',
+arguments: JSON.stringify({ path: 'absent.txt' }),
+},
+},
+tmp
+);
+expect(result.ok).toBe(false);
+expect(result.sourceRead.success).toBe(false);
+expect(result.sourceRead.error).toContain('ENOENT');
+cleanup(tmp);
+});
+it('rejects unsupported tools with an error receipt', () => {
+const tmp = tempDir();
+const result = executeToolCall(
+{ function: { name: 'delete_everything', arguments: '{}' } },
+tmp
+);
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 60,110p src/lib/natural-language-config.js && sed -n 420,480p src/lib/natural-language-config.js && grep -n "DEFAULT_AGENT_CONTEXT_BUDGET\|DEFAULT_AGENT_TIME_BUDGET_MS\|^export\|export {" src/lib/natural-language-config.js | head -20 && grep -n "parsePositiveInt\|positiveNumber\|function parse" src/lib/natural-language-config.js | head
+
+// markdown formatting of the summary text. Configurable via the `summaryFormat`
+// config key or START_NL_SUMMARY_FORMAT.
+const SUMMARY_FORMATS = Object.freeze(['plain', 'markdown']);
+const DEFAULT_SUMMARY_FORMAT = 'plain';
+// Whether the summary lines carry the timeline spine prefix (`│ `). Off by
+// default so the summary prints as bare lines; operators opt in via the
+// `summarySpine` config key or START_NL_SUMMARY_SPINE.
+const DEFAULT_SUMMARY_SPINE = false;
+// Safe input budget (characters) for one summarization request. The recursive
+// map-reduce summarization keeps every request under this budget so the
+// summarizing agent never fails on big content: content over the budget is
+// split into parts at whole message and command boundaries and each part is
+// summarized separately. Twelve thousand characters stays well under the
+// agent context window even with the instruction and system prompt overhead.
+// Configurable via the `summaryInputBudget` config key or
+// START_NL_SUMMARY_INPUT_BUDGET.
+const DEFAULT_SUMMARY_INPUT_BUDGET = 12000;
+// Safe request budget (characters) for one executing-agent round. The agent
+// loop resends the whole dialog every round, so a long task grows the request
+// until the target refuses it: one qwen round failed at 196917 tokens against
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 255,450p src/lib/natural-language-mode.js
+
+return {
+ok: false,
+output: JSON.stringify({
+exit_code: null,
+stdout: '',
+stderr: error.message,
+error: error.message,
+}),
+};
+}
+const timedOut =
+result.signal === 'SIGTERM' && result.error?.code === 'ETIMEDOUT';
+const exitCode = typeof result.status === 'number' ? result.status : null;
+const receipt = {
+exit_code: exitCode,
+stdout: clampToolOutput(result.stdout ?? ''),
+};
+// stderr only on failure: Formal AI treats non-empty stderr as an error.
+if (exitCode !== 0 || timedOut) {
+receipt.stderr = clampToolOutput(result.stderr ?? '');
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 243,262p src/lib/natural-language-config.js && sed -n 646,690p src/lib/natural-language-config.js && grep -n "runAgentTarget\|agentTimeBudgetMs" src/lib/natural-language-mode.js && grep -rn "natural-language-config" test/*.js | head -5
+
+function parsePositiveInt(value, fallback) {
+if (value === undefined || value === null || value === '') {
+return fallback;
+}
+const parsed = Number(value);
+if (!Number.isFinite(parsed) || parsed <= 0) {
+return fallback;
+}
+return Math.floor(parsed);
+}
+/**
+* Interpret a positive request timeout in milliseconds, falling back when it is
+* absent or not a positive finite number.
+* @param {unknown} value - Raw value (string or number)
+* @param {number} fallback - Value used when `value` is absent/invalid
+* @returns {number}
+*/
+function parseTimeoutMs(value, fallback) {
+if (value === undefined || value === null || value === '') {
+export {
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 1,40p src/lib/natural-language-mode.js && sed -n 720,760p src/lib/natural-language-mode.js
+
+/**
+* Natural-language-mode execution for start-command (issue #284).
+*
+* The task is passed to the configured targets (formal-ai and/or qwen), saving
+* one log per target into a per-task folder named from the task; each target is
+* called through its OpenAI-compatible chat completions endpoint when
+* configured. The mode is the single source of console rendering: it streams
+* every session, the summary block and the final authority answer. With
+* `config.summarize` (experimental) streaming and the summary block are
+* silenced and a two-step summarization chain (formal-ai, then qwen; plain chat
+* completions, no tools) prints only its final summary plus the log locations.
+*
+* Agent targets receive the task with the agentic tool set advertised; each
+* planned call is executed here (shell, file read, file write) and fed back
+* until the target stops planning. Agent targets are opt-in (`agentTargets` /
+* START_NL_AGENT_TARGETS); every round is logged byte-exact for the record.
+*/
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 1,45p test/natural-language-mode.js && sed -n 230,270p test/natural-language-mode.js && grep -n "toolCallResponse\|stopResponse" test/natural-language-mode.js | head -5
+
+import { describe, it, expect, afterEach } from 'bun:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { HANDOFF_SEPARATOR_WIDTH } from '../src/lib/output-blocks.js';
+import {
+accumulateTaskFolder,
+promptFolderName,
+promptMarkdown,
+resolveDatasetDir,
+resolveTaskDir,
+} from '../src/lib/natural-language-store.js';
+import {
+slugifyRequest,
+runNaturalLanguageMode,
+executeToolCall,
+parseToolCallArguments,
+runAgentTarget,
+AGENT_TOOLS,
+SLUG_BYTE_LIMIT,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 40,120p test/natural-language-mode.js && sed -n 400,470p test/natural-language-mode.js
+
+// Shared config for the two-target integration scenarios: both agent targets
+// configured, logs in the given folder, bounded request timeouts.
+const agentConfig = (logDir, targets = ['formal-ai', 'qwen']) => ({
+enabled: true,
+targets,
+agentTargets: targets,
+logDir,
+formalAiBaseUrl: 'http://formal-ai.test/v1',
+qwenBaseUrl: 'http://qwen.test/v1',
+timeoutMs: 5000,
+});
+// A single-tool-call chat response: one assistant message planning one call.
+const jsonResponse = (body) =>
+new Response(JSON.stringify(body), {
+status: 200,
+headers: { 'content-type': 'application/json' },
+});
+const toolCallResponse = (id, name, args, content = '') =>
+jsonResponse({
+choices: [
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 80,140p src/lib/natural-language-config.js && sed -n 400,470p src/lib/natural-language-config.js && grep -n "DEFAULT_AGENT_TIME_BUDGET_MS\|DEFAULT_AGENT_CONTEXT_BUDGET" src/lib/natural-language-config.js && sed -n 630,700p src/lib/natural-language-mode.js
+
+// Safe request budget (characters) for one executing-agent round. The agent
+// loop resends the whole dialog every round, so a long task grows the request
+// until the target refuses it: one qwen round failed at 196917 tokens against
+// its 196608-token limit. The assembled request is kept under this budget —
+// older tool results are compacted and older reasoning dropped, the system
+// message, the handoff trace, the task prompt and the most recent rounds are
+// never dropped. At roughly three to four characters per token, 240000
+// characters is about 60000–80000 tokens: comfortably under a typical
+// 200k-token window with room for the tool schemas and the target's answer.
+// Configurable via the `agentContextBudget` config key or
+// START_NL_AGENT_CONTEXT_BUDGET.
+const DEFAULT_AGENT_CONTEXT_BUDGET = 240000;
+// Base part count for the map step: content over the budget splits into 2
+// parts by default, escalating to 4 parts when the content is over four
+// budgets and 8 parts when it is over eight budgets. Configurable via the
+// `summaryParts` config key or START_NL_SUMMARY_PARTS.
+const DEFAULT_SUMMARY_PARTS = 2;
+// How the console timeline is drawn. 'single' (default) is the current
+// one-layer timeline built on the output-blocks.js helpers; 'nested' restores
+// the git-log-graph style renderer: a bar spine with branch connectors, the
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "function parsePositiveInt" -A 10 src/lib/natural-language-config.js && sed -n 645,700p src/lib/natural-language-config.js && grep -n "agentContextBudgetFor\|contextCharacters\|boundAgentMessages" src/lib/natural-language-mode.js src/lib/natural-language-context.js
+
+243:function parsePositiveInt(value, fallback) {
+244- if (value === undefined || value === null || value === '') {
+245- return fallback;
+246- }
+247- const parsed = Number(value);
+248- if (!Number.isFinite(parsed) || parsed <= 0) {
+249- return fallback;
+250- }
+251- return Math.floor(parsed);
+252-}
+253-
+export {
+KNOWN_TARGETS,
+SLUG_BYTE_LIMIT,
+TRUNCATION_MARKER,
+DEFAULT_TARGETS,
+DEFAULT_AGENT_TARGETS,
+DEFAULT_TIMEOUT_MS,
+DEFAULT_AGENT_TIME_BUDGET_MS,
+DEFAULT_HANDOFF_TRACE,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -n "MAX_LINES\|max\|900\|1000\|limit" scripts/check-file-size.mjs | head -20 && wc -l js/src/lib/natural-language-mode.js js/test/natural-language-mode.js js/src/lib/natural-language-config.js
+
+4: * Check for files exceeding the maximum allowed line count
+5: * Exits with error code 1 if any files exceed the limit
+24:const MAX_LINES = 1000;
+106: // repository's source, so the refactoring limit does not apply to them
+118: `\nChecking ${fileTypesStr} files for maximum ${MAX_LINES} lines...\n`
+126: if (lineCount > MAX_LINES) {
+135: console.log('✓ All files are within the line limit\n');
+138: console.error('✗ Found files exceeding the line limit:\n');
+141: ` ${violation.file}: ${violation.lines} lines (exceeds ${MAX_LINES})`
+145: `\nPlease refactor these files to be under ${MAX_LINES} lines\n`
+998 js/src/lib/natural-language-mode.js
+958 js/test/natural-language-mode.js
+681 js/src/lib/natural-language-config.js
+2637 total
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 1,120p src/lib/natural-language-context.js
+
+/**
+* Request-context bounding for the executing agent (issue #284).
+*
+* The agent loop resends the whole dialog on every round, so a long task grows
+* the request until the target refuses it: one qwen round failed at 196917
+* tokens against its 196608-token limit. `boundAgentMessages` keeps every
+* request under a safe character budget (the `agentContextBudget` config key,
+* `START_NL_AGENT_CONTEXT_BUDGET`, default
+* DEFAULT_AGENT_CONTEXT_BUDGET) by bounding the assembled messages in three
+* escalating phases:
+*
+* 1. Reasoning content (`reasoning_content`, `reasoning`, `thinking`) is
+* stripped from assistant messages outside the recent window. The model's
+* thinking is already recorded in the per-target log, so dropping it from
+* the request costs nothing for the record.
+* 2. Older tool results are compacted: the message stays in place (its
+* `tool_call_id` and `name` must keep pairing with the assistant
+* tool-call message) but its content becomes a short pruned marker.
+* 3. If the request is still over budget, whole older rounds are dropped,
+* oldest first: an assistant tool-call message goes together with the tool
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 190,300p src/lib/natural-language-context.js && wc -l src/lib/natural-language-context.js
+
+* that exceeds the budget on its own. When that happens, the largest unpinned
+* contents are clamped (largest first) until the request fits the connected
+* model's window. Pinned messages (the system prompt, the handoff trace and
+* the task prompt) are never touched, and when no single message is oversized
+* the bounded list is returned as is — older rounds were already dropped, and
+* the newest round stays byte-exact.
+* @param {object[]} messages - The bounded messages (cloned)
+* @param {number} limit - Character budget
+* @returns {object[]} The clamped messages
+*/
+function clampOversizedContents(messages, limit) {
+const oversized = (list) =>
+list.some(
+(message, index) =>
+typeof message?.content === 'string' &&
+message.content.length > limit &&
+!pinnedIndexes(list).has(index)
+);
+if (!oversized(messages)) {
+return messages;
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 455,530p src/lib/natural-language-mode.js && sed -n 55,100p src/lib/natural-language-mode.js && sed -n 965,998p src/lib/natural-language-mode.js
+
+// fallback. Each round's budget is the configured `agentContextBudget`
+// tightened to the target's opencode connected-model limit (qwen: context
+// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long
+// task never overflows the window. Returns {receipt, rounds, executed,
+// settled, progress}.
+async function runAgentTarget(baseUrl, target, request, options = {}) {
+const {
+timeoutMs = DEFAULT_TIMEOUT_MS,
+commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
+timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+cwd = process.cwd(),
+note: rawNote = () => {},
+renderer = createRenderers({}),
+traceMessage: trace = null,
+env = null,
+systemPrompt: rawSystemPrompt = '',
+contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+agentCommander: commanderOption,
+modelLimits: limitsOption,
+} = options;
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 530,645p src/lib/natural-language-mode.js
+
+arguments: call?.function?.arguments ?? null,
+})),
+toolResults: [],
+};
+rounds.push(round);
+// A failed round receipt is narrated before breaking: marker plus text.
+if (!receipt.ok) {
+for (const line of renderer.roundFailure(
+roundNumber,
+receipt.error || 'no error text'
+)) {
+note(line);
+}
+}
+const speech =
+receipt.ok && message && typeof message.content === 'string'
+? message.content
+: '';
+if (!receipt.ok || calls.length === 0) {
+settled = receipt.ok && calls.length === 0;
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "natural-language-config" -A 6 src/lib/natural-language-mode.js | head -20 && grep -n "timeBudgetMs\|agentTimeBudgetMs\|runAgentTarget(" src/lib/natural-language-mode.js | head
+
+39:} from './natural-language-config.js';
+40-// Rendering helpers live in the sibling module (line budget).
+41-import {
+42- agentVerdict,
+43- createRenderers,
+44- renderAgentTranscript,
+45- sessionHeaderLines,
+451:// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,
+460:async function runAgentTarget(baseUrl, target, request, options = {}) {
+464: timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+614: if (Date.now() - startedAt >= timeBudgetMs) {
+736: agent = await runAgentTarget(baseUrl, target, request, {
+738: timeBudgetMs: config.agentTimeBudgetMs,
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 240,300p src/lib/natural-language-config.js && sed -n 640,700p src/lib/natural-language-config.js && grep -n "agentContextBudget\|agentTimeBudgetMs\|agentMaxRounds\|MAX_ROUNDS\|maxRounds" src/lib/natural-language-config.js
+
+* @param {number} fallback - Value used when `value` is absent/invalid
+* @returns {number}
+*/
+function parsePositiveInt(value, fallback) {
+if (value === undefined || value === null || value === '') {
+return fallback;
+}
+const parsed = Number(value);
+if (!Number.isFinite(parsed) || parsed <= 0) {
+return fallback;
+}
+return Math.floor(parsed);
+}
+/**
+* Interpret a positive request timeout in milliseconds, falling back when it is
+* absent or not a positive finite number.
+* @param {unknown} value - Raw value (string or number)
+* @param {number} fallback - Value used when `value` is absent/invalid
+* @returns {number}
+*/
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 448,480p src/lib/natural-language-mode.js && sed -n 725,750p src/lib/natural-language-mode.js && sed -n 968,1000p src/lib/natural-language-mode.js
+
+// Run the agentic loop for one agent target: post the task with the tool set
+// advertised, execute every planned tool call locally, feed the results back,
+// and continue until the target stops planning or the wall-clock budget
+// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,
+// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+// modelLimits}. Agent control routes through agent-commander when available
+// (resolved once and passed in, or resolved here); direct HTTP is only the
+// fallback. Each round's budget is the configured `agentContextBudget`
+// tightened to the target's opencode connected-model limit (qwen: context
+// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long
+// task never overflows the window. Returns {receipt, rounds, executed,
+// settled, progress}.
+async function runAgentTarget(baseUrl, target, request, options = {}) {
+const {
+timeoutMs = DEFAULT_TIMEOUT_MS,
+commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
+timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+cwd = process.cwd(),
+note: rawNote = () => {},
+renderer = createRenderers({}),
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "Bun.serve\|serve(" test/natural-language-mode.js | head && grep -n "tool_call\|toolCallResponse\|function serve\|makeServer" test/natural-language-mode.js | head -20 && sed -n 1,30p test/natural-language-mode.js
+
+58:const toolCallResponse = (id, name, args, content = '') =>
+65: tool_calls: [
+73: finish_reason: 'tool_calls',
+440: return toolCallResponse('call-1', 'write_file', {
+446: return toolCallResponse('call-2', 'read_file', { path: 'proof.txt' });
+479: expect(payloads[1].messages[2].tool_call_id).toBe('call-1');
+496: return toolCallResponse(`call-${calls}`, 'read_file', {
+559: ? toolCallResponse('c1', 'run_shell_command', { command: 'exit 7' })
+613: const toolCallRound = (id, name, args) => toolCallResponse(id, name, args);
+633: const firstRound = toolCallResponse(
+766: ? toolCallResponse('c1', 'run_shell_command', {
+877: ? toolCallResponse(`c${calls}`, 'read_file', {
+895: Array.isArray(entry.tool_calls) &&
+896: entry.tool_calls.some((call) => call.id === message.tool_call_id)
+import { describe, it, expect, afterEach } from 'bun:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { HANDOFF_SEPARATOR_WIDTH } from '../src/lib/output-blocks.js';
+import {
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 560,648p src/lib/natural-language-mode.js
+
+tool_calls: calls,
+};
+// The thinking trace rides back under the target's reasoning field.
+for (const field of THINKING_FIELDS) {
+if (message[field] !== undefined) {
+assistantMessage[field] = message[field];
+}
+}
+messages.push(assistantMessage);
+// Intermediate speech sits inside the spine (new spec, part 1).
+for (const line of renderer.spacedSpeech(speech)) {
+note(line);
+}
+for (const call of calls) {
+const name = call?.function?.name ?? 'unknown';
+const args = call?.function?.arguments ?? null;
+const result = executeToolCall(call, cwd, commandTimeoutMs);
+// The command block breaks the spine, drawn as one piece (part 3).
+for (const line of renderer.result(name, args, result)) {
+note(line);
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 410,540p test/natural-language-mode.js && sed -n 448,470p src/lib/natural-language-config.js && sed -n 84,92p src/lib/natural-language-config.js && sed -n 28,39p src/lib/natural-language-mode.js
+
+expect(result.sourceRead.success).toBe(false);
+expect(result.sourceRead.error).toContain('ENOENT');
+cleanup(tmp);
+});
+it('rejects unsupported tools with an error receipt', () => {
+const tmp = tempDir();
+const result = executeToolCall(
+{ function: { name: 'delete_everything', arguments: '{}' } },
+tmp
+);
+expect(result.ok).toBe(false);
+expect(JSON.parse(result.output).error).toContain('unsupported tool');
+cleanup(tmp);
+});
+});
+describe('natural-language-mode runAgentTarget', () => {
+const realFetch = globalThis.fetch;
+afterEach(() => {
+globalThis.fetch = realFetch;
+});
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 480,562p src/lib/natural-language-mode.js
+
+const note = spineGuardedNote(rawNote);
+const messages = [];
+if (typeof rawSystemPrompt === 'string' && rawSystemPrompt !== '') {
+messages.push({ role: 'system', content: rawSystemPrompt });
+}
+if (trace) {
+messages.push(trace);
+}
+messages.push({ role: 'user', content: request });
+const rounds = [];
+const executed = [];
+// Per-target progress counts plus the final speech (verdict input).
+let okCalls = 0;
+let failedCalls = 0;
+let finalSpeech = '';
+// The loop always runs at least once and assigns receipt before it is read.
+let receipt;
+// Settled: ok receipt with no tool calls; else unsettled.
+let settled = false;
+const startedAt = Date.now();
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 430,480p src/lib/natural-language-mode.js && grep -n "function boundAgentMessages\|function messageCharacters\|function compactToolResult" src/lib/natural-language-context.js && sed -n "$(grep -n 'function boundAgentMessages' src/lib/natural-language-context.js | cut -d: -f1),+45p" src/lib/natural-language-context.js
+
+}
+return {
+ok: false,
+output: JSON.stringify({ error: `unsupported tool: ${name}` }),
+};
+}
+// The first choice's assistant message from a chat-completions body, or null.
+function assistantMessageOf(body) {
+try {
+const parsed = JSON.parse(body);
+const message = parsed?.choices?.[0]?.message;
+return message !== null && typeof message === 'object' ? message : null;
+} catch {
+return null;
+}
+}
+// Run the agentic loop for one agent target: post the task with the tool set
+// advertised, execute every planned tool call locally, feed the results back,
+// and continue until the target stops planning or the wall-clock budget
+// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && git status --short && git log --oneline -5 && git diff --stat HEAD | tail -5
+
+3f8e76a Log summarization agent prompts and responses
+ab8dac5 Accumulate run records and summary artifacts into the dataset
+cdee73c Render the full-log footer without a spine
+2f0300c Use array literal instead of vec! in output_blocks test
+fd952ca Route agent control through agent-commander with opencode config
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 562,600p src/lib/natural-language-mode.js && grep -n "effectiveContextBudget\|readOpenCodeModelLimits\|resolveAgentCommander\|dispatchAgentRound" src/lib/natural-language-mode.js | head
+
+// The thinking trace rides back under the target's reasoning field.
+for (const field of THINKING_FIELDS) {
+if (message[field] !== undefined) {
+assistantMessage[field] = message[field];
+}
+}
+messages.push(assistantMessage);
+// Intermediate speech sits inside the spine (new spec, part 1).
+for (const line of renderer.spacedSpeech(speech)) {
+note(line);
+}
+for (const call of calls) {
+const name = call?.function?.name ?? 'unknown';
+const args = call?.function?.arguments ?? null;
+const result = executeToolCall(call, cwd, commandTimeoutMs);
+// The command block breaks the spine, drawn as one piece (part 3).
+for (const line of renderer.result(name, args, result)) {
+note(line);
+}
+executed.push({
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 480,520p src/lib/natural-language-mode.js && sed -n 600,648p src/lib/natural-language-mode.js && sed -n 28,66p src/lib/natural-language-mode.js
+
+const note = spineGuardedNote(rawNote);
+const messages = [];
+if (typeof rawSystemPrompt === 'string' && rawSystemPrompt !== '') {
+messages.push({ role: 'system', content: rawSystemPrompt });
+}
+if (trace) {
+messages.push(trace);
+}
+messages.push({ role: 'user', content: request });
+const rounds = [];
+const executed = [];
+// Per-target progress counts plus the final speech (verdict input).
+let okCalls = 0;
+let failedCalls = 0;
+let finalSpeech = '';
+// The loop always runs at least once and assigns receipt before it is read.
+let receipt;
+// Settled: ok receipt with no tool calls; else unsettled.
+let settled = false;
+const startedAt = Date.now();
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "settled = true\|settled =\|break" src/lib/natural-language-mode.js | sed -n 1,20p && sed -n 520,562p src/lib/natural-language-mode.js
+
+498: let settled = false;
+535: // A failed round receipt is narrated before breaking: marker plus text.
+549: settled = receipt.ok && calls.length === 0;
+555: break;
+577: // The command block breaks the spine, drawn as one piece (part 3).
+615: break;
+695: receipt.agent.settled === true
+762: agent?.settled === true
+799: let settled = [];
+801: settled = await Promise.allSettled(config.targets.map(callTarget));
+893: authority.ok && authority.settled === true,
+const calls = Array.isArray(message?.tool_calls) ? message.tool_calls : [];
+const round = {
+round: roundNumber,
+request: { messages: requestMessages.map((entry) => ({ ...entry })) },
+receipt,
+// The model's thinking for this round, never lost from the log.
+reasoning: reasoningTextOf(message),
+toolCalls: calls.map((call) => ({
+id: call?.id ?? null,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && cat scripts/check-file-size.mjs | sed -n 1,80p && grep -rn "check-file-size\|bun run check\|\"check\"" package.json js/package.json scripts/check.mjs 2>/dev/null | head; ls scripts
+
+#!/usr/bin/env bun
+/**
+* Check for files exceeding the maximum allowed line count
+* Exits with error code 1 if any files exceed the limit
+*
+* Usage: bun scripts/check-file-size.mjs [--type <js|rust>]
+*/
+import { readdir, readFile } from 'fs/promises';
+import { join, relative, sep } from 'path';
+// Parse command line arguments
+const args = process.argv.slice(2);
+let checkType = 'all'; // Default to checking all
+for (let i = 0; i < args.length; i++) {
+if (args[i] === '--type' && args[i + 1]) {
+checkType = args[i + 1];
+i++;
+}
+}
+const MAX_LINES = 1000;
+const JS_EXTENSIONS = ['.js', '.mjs', '.cjs'];
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "runAgentTarget\|serveOnce\|makeServer\|toolCallResponse\|stopResponse\|Bun.serve" test/natural-language-mode.js | head -40 && sed -n 1,35p test/natural-language-mode.js
+
+19: runAgentTarget,
+58:const toolCallResponse = (id, name, args, content = '') =>
+79:const stopResponse = (content) =>
+427:describe('natural-language-mode runAgentTarget', () => {
+440: return toolCallResponse('call-1', 'write_file', {
+446: return toolCallResponse('call-2', 'read_file', { path: 'proof.txt' });
+448: return stopResponse('done');
+451: const agent = await runAgentTarget(
+496: return toolCallResponse(`call-${calls}`, 'read_file', {
+512: const agent = await runAgentTarget(
+535: const agent = await runAgentTarget(
+559: ? toolCallResponse('c1', 'run_shell_command', { command: 'exit 7' })
+560: : stopResponse('the command failed');
+563: await runAgentTarget('http://example.test/v1', 'formal-ai', 'task', {
+583: globalThis.fetch = async () => stopResponse('done');
+613: const toolCallRound = (id, name, args) => toolCallResponse(id, name, args);
+614: const stopRound = (content) => stopResponse(content);
+633: const firstRound = toolCallResponse(
+766: ? toolCallResponse('c1', 'run_shell_command', {
+769: : stopResponse('');
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 36,90p test/natural-language-mode.js && sed -n 485,535p test/natural-language-mode.js && sed -n 855,915p test/natural-language-mode.js
+
+formalAiBaseUrl: null,
+qwenBaseUrl: null,
+});
+// Shared config for the two-target integration scenarios: both agent targets
+// configured, logs in the given folder, bounded request timeouts.
+const agentConfig = (logDir, targets = ['formal-ai', 'qwen']) => ({
+enabled: true,
+targets,
+agentTargets: targets,
+logDir,
+formalAiBaseUrl: 'http://formal-ai.test/v1',
+qwenBaseUrl: 'http://qwen.test/v1',
+timeoutMs: 5000,
+});
+// A single-tool-call chat response: one assistant message planning one call.
+const jsonResponse = (body) =>
+new Response(JSON.stringify(body), {
+status: 200,
+headers: { 'content-type': 'application/json' },
+});
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 722,745p src/lib/natural-language-mode.js && sed -n 448,562p src/lib/natural-language-mode.js | grep -n "contextBudget\|timeBudget\|boundAgentMessages\|for (\|roundNumber\|settled\|break"
+
+if (!baseUrl) {
+const failure = 'endpoint not configured';
+separateSessions();
+// Header metadata then the failed footer; nothing ran.
+openSession(target, failure);
+closeSession(target, false, failure);
+return { target, baseUrl, ok: false, error: failure };
+}
+separateSessions();
+openSession(target, baseUrl);
+if (agentTargets.includes(target)) {
+// Agent targets execute with the agentic tool set; trace rides along.
+let agent;
+try {
+agent = await runAgentTarget(baseUrl, target, request, {
+timeoutMs: config.timeoutMs,
+timeBudgetMs: config.agentTimeBudgetMs,
+cwd,
+note: streamNote,
+renderer,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "DEFAULT_AGENT_CONTEXT_BUDGET\|DEFAULT_AGENT_TIME_BUDGET_MS\|agentContextBudgetFor\|agentContextBudget\b\|agentTimeBudgetMs\|parsePositiveInt\|function normalizeNaturalLanguageConfig\|contextCharacters" src/lib/natural-language-config.js | head -30
+
+41:const DEFAULT_AGENT_TIME_BUDGET_MS = 24 * 60 * 60 * 1000;
+89:// Configurable via the `agentContextBudget` config key or
+91:const DEFAULT_AGENT_CONTEXT_BUDGET = 240000;
+243:function parsePositiveInt(value, fallback) {
+405: * @returns {{enabled: boolean, targets: string[], agentTargets: string[], logDir: string|null, prDir: string|null, formalAiBaseUrl: string|null, qwenBaseUrl: string|null, timeoutMs: number, agentTimeBudgetMs: number, executionMode: string, handoffTrace: boolean, summarize: boolean, summaryFormat: string, summarySpine: boolean, timelineStyle: string, embedJson: boolean, agentContextBudget: number, targetEnv: object, agentSystemPrompts: object}}
+434: agentTimeBudgetMs: parseTimeoutMs(
+436: parseTimeoutMs(fileConfig.agentTimeBudgetMs, DEFAULT_AGENT_TIME_BUDGET_MS)
+458: agentContextBudget: parsePositiveInt(
+460: parsePositiveInt(
+461: fileConfig.agentContextBudget,
+462: DEFAULT_AGENT_CONTEXT_BUDGET
+465: summaryInputBudget: parsePositiveInt(
+467: parsePositiveInt(
+472: summaryParts: parsePositiveInt(
+474: parsePositiveInt(fileConfig.summaryParts, DEFAULT_SUMMARY_PARTS)
+653: DEFAULT_AGENT_TIME_BUDGET_MS,
+664: DEFAULT_AGENT_CONTEXT_BUDGET,
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "boundAgentMessages\|messageCharacters\|effectiveContextBudget\|contextCharacters" src/lib/natural-language-mode.js | head && sed -n "$(grep -n 'function boundAgentMessages' src/lib/natural-language-context.js | cut -d: -f1),+40p" src/lib/natural-language-context.js && sed -n "$(grep -n 'function effectiveContextBudget' src/lib/natural-language-mode.js | cut -d: -f1),+15p" src/lib/natural-language-mode.js
+
+59: effectiveContextBudget,
+87: boundAgentMessages,
+88: contextCharacters,
+478: const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);
+508: const requestMessages = boundAgentMessages(messages, contextBudget);
+975: boundAgentMessages,
+977: contextCharacters,
+function boundAgentMessages(
+messages,
+budget,
+keepMessages = CONTEXT_KEEP_MESSAGES
+) {
+if (!Array.isArray(messages)) {
+return [];
+}
+const limit = agentContextBudgetFor({ agentContextBudget: budget });
+let current = messages.map((message) => ({ ...message }));
+if (contextCharacters(current) <= limit) {
+return current;
+}
+…
+
+✗ (exit 1)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -n "MAX_LINES\|maxLines\|LIMIT\|900\|1000\|1200\|limit" scripts/check-file-size.mjs | head && sed -n 80,110p src/lib/natural-language-mode.js 2>/dev/null; cd js && sed -n 80,120p src/lib/natural-language-mode.js
+
+5: * Exits with error code 1 if any files exceed the limit
+24:const MAX_LINES = 1000;
+106: // repository's source, so the refactoring limit does not apply to them
+118: `\nChecking ${fileTypesStr} files for maximum ${MAX_LINES} lines...\n`
+126: if (lineCount > MAX_LINES) {
+135: console.log('✓ All files are within the line limit\n');
+138: console.error('✗ Found files exceeding the line limit:\n');
+141: ` ${violation.file}: ${violation.lines} lines (exceeds ${MAX_LINES})`
+145: `\nPlease refactor these files to be under ${MAX_LINES} lines\n`
+reasoningTextOf,
+THINKING_FIELDS,
+} from './natural-language-trace.js';
+// Request-context bounding lives in the sibling module (line budget).
+import {
+PRUNED_TOOL_RESULT,
+agentContextBudgetFor,
+boundAgentMessages,
+contextCharacters,
+} from './natural-language-context.js';
+// Task-folder storage lives in the sibling module (line budget).
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "function runAgentTarget\|function effectiveContextBudget\|agentCommander\|dispatchAgentRound\|maxRounds\|DEFAULT_AGENT_MAX_ROUNDS" src/lib/natural-language-mode.js src/lib/natural-language-agent-commander.js src/lib/natural-language-config.js 2>/dev/null
+
+src/lib/natural-language-mode.js:58: dispatchAgentRound,
+src/lib/natural-language-mode.js:452:// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+src/lib/natural-language-mode.js:460:async function runAgentTarget(baseUrl, target, request, options = {}) {
+src/lib/natural-language-mode.js:472: agentCommander: commanderOption,
+src/lib/natural-language-mode.js:511: receipt = await dispatchAgentRound(
+src/lib/natural-language-mode.js:681: const agentCommander = resolveAgentCommander(
+src/lib/natural-language-mode.js:682: config.agentCommander ?? process.env
+src/lib/natural-language-mode.js:749: agentCommander,
+src/lib/natural-language-agent-commander.js:13: * override (START_NL_AGENT_COMMANDER / the `agentCommander` config key), the
+src/lib/natural-language-agent-commander.js:145:function effectiveContextBudget(target, configuredBudget, limits) {
+src/lib/natural-language-agent-commander.js:318:function dispatchAgentRound(
+src/lib/natural-language-agent-commander.js:345: dispatchAgentRound,
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 452,562p src/lib/natural-language-mode.js
+
+// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+// modelLimits}. Agent control routes through agent-commander when available
+// (resolved once and passed in, or resolved here); direct HTTP is only the
+// fallback. Each round's budget is the configured `agentContextBudget`
+// tightened to the target's opencode connected-model limit (qwen: context
+// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long
+// task never overflows the window. Returns {receipt, rounds, executed,
+// settled, progress}.
+async function runAgentTarget(baseUrl, target, request, options = {}) {
+const {
+timeoutMs = DEFAULT_TIMEOUT_MS,
+commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
+timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+cwd = process.cwd(),
+note: rawNote = () => {},
+renderer = createRenderers({}),
+traceMessage: trace = null,
+env = null,
+systemPrompt: rawSystemPrompt = '',
+contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && wc -l src/lib/natural-language-mode.js test/natural-language-mode.js src/lib/natural-language-config.js && sed -n 562,650p src/lib/natural-language-mode.js
+
+998 src/lib/natural-language-mode.js
+958 test/natural-language-mode.js
+681 src/lib/natural-language-config.js
+2637 total
+// The thinking trace rides back under the target's reasoning field.
+for (const field of THINKING_FIELDS) {
+if (message[field] !== undefined) {
+assistantMessage[field] = message[field];
+}
+}
+messages.push(assistantMessage);
+// Intermediate speech sits inside the spine (new spec, part 1).
+for (const line of renderer.spacedSpeech(speech)) {
+note(line);
+}
+for (const call of calls) {
+const name = call?.function?.name ?? 'unknown';
+const args = call?.function?.arguments ?? null;
+const result = executeToolCall(call, cwd, commandTimeoutMs);
+// The command block breaks the spine, drawn as one piece (part 3).
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 25,60p src/lib/natural-language-mode.js && sed -n 740,770p src/lib/natural-language-mode.js && grep -n "DEFAULT_AGENT_TIME_BUDGET_MS\|DEFAULT_AGENT_CONTEXT_BUDGET" src/lib/natural-language-config.js src/lib/natural-language-mode.js | head
+
+import { defaultShellQuotingStyle } from './shell-utils.js';
+import {
+DEFAULT_TIMEOUT_MS,
+DEFAULT_AGENT_TARGETS,
+DEFAULT_AGENT_TIME_BUDGET_MS,
+DEFAULT_AGENT_CONTEXT_BUDGET,
+SLUG_BYTE_LIMIT,
+TRUNCATION_MARKER,
+agentSystemPromptFor,
+slugifyRequest,
+slugTruncated,
+targetBaseUrl,
+targetEnvFor,
+} from './natural-language-config.js';
+// Rendering helpers live in the sibling module (line budget).
+import {
+agentVerdict,
+createRenderers,
+renderAgentTranscript,
+sessionHeaderLines,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -n "\"scripts\"" -A 12 package.json; cd js && grep -n "runAgentTarget\|agentTimeBudgetMs\|serve(" test/natural-language-mode.js | head -20
+
+19: runAgentTarget,
+427:describe('natural-language-mode runAgentTarget', () => {
+451: const agent = await runAgentTarget(
+512: const agent = await runAgentTarget(
+535: const agent = await runAgentTarget(
+563: await runAgentTarget('http://example.test/v1', 'formal-ai', 'task', {
+908: const agent = await runAgentTarget(
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 36,46p src/lib/natural-language-config.js && sed -n 410,470p src/lib/natural-language-config.js && sed -n 630,681p src/lib/natural-language-config.js
+
+// runs as many rounds as it needs until it stops planning or this budget
+// elapses — there is no round cap, so a long multi-step task is never cut off
+// by an arbitrary count. Twenty-four hours is a generous runaway guard, not a
+// practical bound (real tasks finish in minutes). Configurable (env / config
+// file) like the request timeout.
+const DEFAULT_AGENT_TIME_BUDGET_MS = 24 * 60 * 60 * 1000;
+// Whether the next target's request carries a compact trace of what the
+// previous agent target did (executed tool calls, final answer, failures), so
+// it does not recheck work already done. Off by default: the shared golden
+// contract pins the plain request shape; operators enable it via the
+env[key] ||
+(typeof fileConfig[fileKey] === 'string' && fileConfig[fileKey]) ||
+null;
+return {
+enabled: parseEnabled(
+env.START_NL_MODE,
+parseEnabled(fileConfig.enabled, false)
+),
+targets: parseTargets(
+env.START_NL_TARGETS,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "timeBudgetMs\|agentTimeBudgetMs" src/lib/natural-language-mode.js && sed -n 427,475p test/natural-language-mode.js && sed -n 1,25p test/natural-language-mode.js
+
+451:// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,
+464: timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+614: if (Date.now() - startedAt >= timeBudgetMs) {
+738: timeBudgetMs: config.agentTimeBudgetMs,
+describe('natural-language-mode runAgentTarget', () => {
+const realFetch = globalThis.fetch;
+afterEach(() => {
+globalThis.fetch = realFetch;
+});
+it('advertises the tool set, executes planned calls, and feeds results back', async () => {
+const tmp = tempDir();
+const payloads = [];
+globalThis.fetch = async (url, init) => {
+payloads.push(JSON.parse(init.body));
+if (payloads.length === 1) {
+return toolCallResponse('call-1', 'write_file', {
+path: 'proof.txt',
+content: 'hello world',
+});
+}
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 452,562p src/lib/natural-language-mode.js
+
+// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+// modelLimits}. Agent control routes through agent-commander when available
+// (resolved once and passed in, or resolved here); direct HTTP is only the
+// fallback. Each round's budget is the configured `agentContextBudget`
+// tightened to the target's opencode connected-model limit (qwen: context
+// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long
+// task never overflows the window. Returns {receipt, rounds, executed,
+// settled, progress}.
+async function runAgentTarget(baseUrl, target, request, options = {}) {
+const {
+timeoutMs = DEFAULT_TIMEOUT_MS,
+commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
+timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+cwd = process.cwd(),
+note: rawNote = () => {},
+renderer = createRenderers({}),
+traceMessage: trace = null,
+env = null,
+systemPrompt: rawSystemPrompt = '',
+contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 562,650p src/lib/natural-language-mode.js
+
+// The thinking trace rides back under the target's reasoning field.
+for (const field of THINKING_FIELDS) {
+if (message[field] !== undefined) {
+assistantMessage[field] = message[field];
+}
+}
+messages.push(assistantMessage);
+// Intermediate speech sits inside the spine (new spec, part 1).
+for (const line of renderer.spacedSpeech(speech)) {
+note(line);
+}
+for (const call of calls) {
+const name = call?.function?.name ?? 'unknown';
+const args = call?.function?.arguments ?? null;
+const result = executeToolCall(call, cwd, commandTimeoutMs);
+// The command block breaks the spine, drawn as one piece (part 3).
+for (const line of renderer.result(name, args, result)) {
+note(line);
+}
+executed.push({
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "function boundAgentMessages\|function contextCharacters\|function messageCharacters\|function compactToolResult\|function reasoningTextOf\|function assistantMessageOf" src/lib/natural-language-mode.js src/lib/natural-language-context.js && sed -n "$(grep -n 'function boundAgentMessages' src/lib/natural-language-context.js | cut -d: -f1),+55p" src/lib/natural-language-context.js
+
+src/lib/natural-language-mode.js:438:function assistantMessageOf(body) {
+src/lib/natural-language-context.js:69:function messageCharacters(message) {
+src/lib/natural-language-context.js:82:function contextCharacters(messages) {
+src/lib/natural-language-context.js:139:function compactToolResults(messages, keepFrom) {
+src/lib/natural-language-context.js:249:function boundAgentMessages(
+function boundAgentMessages(
+messages,
+budget,
+keepMessages = CONTEXT_KEEP_MESSAGES
+) {
+if (!Array.isArray(messages)) {
+return [];
+}
+const limit = agentContextBudgetFor({ agentContextBudget: budget });
+let current = messages.map((message) => ({ ...message }));
+if (contextCharacters(current) <= limit) {
+return current;
+}
+const recentStart = () => Math.max(0, current.length - keepMessages);
+current = withoutReasoning(current, recentStart());
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "runAgentTarget" test/natural-language-mode.js | head -20 && grep -n "function toolCallResponse\|function stopResponse\|function serve\|Bun.serve\|function makeServer" test/natural-language-mode.js && sed -n 1,30p test/natural-language-mode.js
+
+19: runAgentTarget,
+427:describe('natural-language-mode runAgentTarget', () => {
+451: const agent = await runAgentTarget(
+512: const agent = await runAgentTarget(
+535: const agent = await runAgentTarget(
+563: await runAgentTarget('http://example.test/v1', 'formal-ai', 'task', {
+908: const agent = await runAgentTarget(
+
+✗ (exit 1)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 427,560p test/natural-language-mode.js && sed -n 860,960p test/natural-language-mode.js
+
+describe('natural-language-mode runAgentTarget', () => {
+const realFetch = globalThis.fetch;
+afterEach(() => {
+globalThis.fetch = realFetch;
+});
+it('advertises the tool set, executes planned calls, and feeds results back', async () => {
+const tmp = tempDir();
+const payloads = [];
+globalThis.fetch = async (url, init) => {
+payloads.push(JSON.parse(init.body));
+if (payloads.length === 1) {
+return toolCallResponse('call-1', 'write_file', {
+path: 'proof.txt',
+content: 'hello world',
+});
+}
+if (payloads.length === 2) {
+return toolCallResponse('call-2', 'read_file', { path: 'proof.txt' });
+}
+return stopResponse('done');
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && git status --short && git log --oneline -3 && wc -l js/src/lib/natural-language-mode.js js/test/natural-language-mode.js js/src/lib/natural-language-config.js && cat package.json | head -30
+
+3f8e76a Log summarization agent prompts and responses
+ab8dac5 Accumulate run records and summary artifacts into the dataset
+cdee73c Render the full-log footer without a spine
+998 js/src/lib/natural-language-mode.js
+958 js/test/natural-language-mode.js
+681 js/src/lib/natural-language-config.js
+2637 total
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 452,540p src/lib/natural-language-mode.js
+
+// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+// modelLimits}. Agent control routes through agent-commander when available
+// (resolved once and passed in, or resolved here); direct HTTP is only the
+// fallback. Each round's budget is the configured `agentContextBudget`
+// tightened to the target's opencode connected-model limit (qwen: context
+// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long
+// task never overflows the window. Returns {receipt, rounds, executed,
+// settled, progress}.
+async function runAgentTarget(baseUrl, target, request, options = {}) {
+const {
+timeoutMs = DEFAULT_TIMEOUT_MS,
+commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
+timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+cwd = process.cwd(),
+note: rawNote = () => {},
+renderer = createRenderers({}),
+traceMessage: trace = null,
+env = null,
+systemPrompt: rawSystemPrompt = '',
+contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "DEFAULT_AGENT_MAX_ROUNDS\|agentMaxRounds\|contextCharacters\|clampMessagesToBudget\|timeBudgetMs =\|contextBudget: rawBudget\|maxRounds" src/lib/natural-language-mode.js src/lib/natural-language-config.js | head -30 && grep -n "function parsePositiveInt\|function parseInteger\|function intFrom" src/lib/natural-language-config.js
+
+src/lib/natural-language-mode.js:88: contextCharacters,
+src/lib/natural-language-mode.js:464: timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+src/lib/natural-language-mode.js:471: contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+src/lib/natural-language-mode.js:977: contextCharacters,
+243:function parsePositiveInt(value, fallback) {
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 1,30p scripts/check-file-size.mjs 2>/dev/null || sed -n 1,30p ../scripts/check-file-size.mjs; grep -n "\"check\"" ../package.json
+
+#!/usr/bin/env bun
+/**
+* Check for files exceeding the maximum allowed line count
+* Exits with error code 1 if any files exceed the limit
+*
+* Usage: bun scripts/check-file-size.mjs [--type <js|rust>]
+*/
+import { readdir, readFile } from 'fs/promises';
+import { join, relative, sep } from 'path';
+// Parse command line arguments
+const args = process.argv.slice(2);
+let checkType = 'all'; // Default to checking all
+for (let i = 0; i < args.length; i++) {
+if (args[i] === '--type' && args[i + 1]) {
+checkType = args[i + 1];
+i++;
+}
+}
+const MAX_LINES = 1000;
+const JS_EXTENSIONS = ['.js', '.mjs', '.cjs'];
+…
+
+✗ (exit 2)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "MAX_LINES\|900\|1000\|1100" ../scripts/check-file-size.mjs 2>/dev/null; grep -rn "natural-language-mode" ../scripts/check-file-size.mjs 2>/dev/null; ls ../scripts 2>/dev/null | head; grep -n "runAgentTarget" test/natural-language-mode.js | head; grep -n "DEFAULT_AGENT_CONTEXT_BUDGET\|DEFAULT_AGENT_MAX_ROUNDS" src/lib/natural-language-mode.js | head
+
+24:const MAX_LINES = 1000;
+118: `\nChecking ${fileTypesStr} files for maximum ${MAX_LINES} lines...\n`
+126: if (lineCount > MAX_LINES) {
+141: ` ${violation.file}: ${violation.lines} lines (exceeds ${MAX_LINES})`
+145: `\nPlease refactor these files to be under ${MAX_LINES} lines\n`
+backfill-release-notes.mjs
+bounded-cargo.mjs
+bump-version.mjs
+cargo-lock-version.mjs
+changeset-version.mjs
+check-dependency-freshness.mjs
+check-doc-examples.mjs
+check-feature-parity.mjs
+check-file-size.mjs
+check-javascript-first.mjs
+19: runAgentTarget,
+427:describe('natural-language-mode runAgentTarget', () => {
+451: const agent = await runAgentTarget(
+512: const agent = await runAgentTarget(
+535: const agent = await runAgentTarget(
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 427,470p test/natural-language-mode.js && sed -n 890,940p test/natural-language-mode.js
+
+describe('natural-language-mode runAgentTarget', () => {
+const realFetch = globalThis.fetch;
+afterEach(() => {
+globalThis.fetch = realFetch;
+});
+it('advertises the tool set, executes planned calls, and feeds results back', async () => {
+const tmp = tempDir();
+const payloads = [];
+globalThis.fetch = async (url, init) => {
+payloads.push(JSON.parse(init.body));
+if (payloads.length === 1) {
+return toolCallResponse('call-1', 'write_file', {
+path: 'proof.txt',
+content: 'hello world',
+});
+}
+if (payloads.length === 2) {
+return toolCallResponse('call-2', 'read_file', { path: 'proof.txt' });
+}
+return stopResponse('done');
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "function roundStub\|function agentConfig\|function expectPaired\|function seedFiles\|function tempDir\|function cleanup" test/natural-language-mode.js && sed -n "$(grep -n 'function roundStub' test/natural-language-mode.js | cut -d: -f1),+45p" test/natural-language-mode.js && sed -n "$(grep -n 'function agentConfig' test/natural-language-mode.js | cut -d: -f1),+20p" test/natural-language-mode.js
+
+25:function tempDir() {
+29:function cleanup(dir) {
+858: function seedFiles(tmp, markers) {
+870: function roundStub(markers) {
+887: function expectPaired(messages) {
+function roundStub(markers) {
+const payloads = [];
+let calls = 0;
+const stub = async (_url, init) => {
+payloads.push(JSON.parse(init.body));
+calls += 1;
+return calls <= markers.length
+? toolCallResponse(`c${calls}`, 'read_file', {
+path: `${markers[calls - 1]}.txt`,
+})
+: stopResponse('read every file');
+};
+return { stub, payloads };
+}
+// Every tool result must still pair with the assistant tool call that asked
+…
+
+✗ (exit 1)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "function agentConfig" -A 20 test/natural-language-mode.js | head -30 && sed -n 400,460p src/lib/natural-language-mode.js
+
+};
+}
+}
+if (WRITE_TOOL_NAMES.has(name.toLowerCase())) {
+const target =
+typeof args.path === 'string' && args.path.trim()
+? path.resolve(cwd, args.path.trim())
+: '';
+if (!target) {
+return { ok: false, output: JSON.stringify({ error: 'missing path' }) };
+}
+const content = typeof args.content === 'string' ? args.content : '';
+try {
+fs.mkdirSync(path.dirname(target), { recursive: true });
+fs.writeFileSync(target, content, 'utf8');
+return {
+ok: true,
+output: JSON.stringify({
+ok: true,
+path: args.path,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "agentConfig" test/natural-language-mode.js | head -8 && sed -n "$(grep -n 'const agentConfig' test/natural-language-mode.js | head -1 | cut -d: -f1),+18p" test/natural-language-mode.js && sed -n 33,60p test/natural-language-mode.js
+
+42:const agentConfig = (logDir, targets = ['formal-ai', 'qwen']) => ({
+587: config: agentConfig(logDir),
+644: ...agentConfig(logDir, ['formal-ai']),
+686: config: agentConfig(logDir),
+718: config: agentConfig(logDir),
+749: config: agentConfig(logDir),
+774: ...agentConfig(logDir, ['formal-ai']),
+797: ...agentConfig(logDir, ['formal-ai']),
+const agentConfig = (logDir, targets = ['formal-ai', 'qwen']) => ({
+enabled: true,
+targets,
+agentTargets: targets,
+logDir,
+formalAiBaseUrl: 'http://formal-ai.test/v1',
+qwenBaseUrl: 'http://qwen.test/v1',
+timeoutMs: 5000,
+});
+// A single-tool-call chat response: one assistant message planning one call.
+const jsonResponse = (body) =>
+new Response(JSON.stringify(body), {
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "while\|for (\|settled\|break\|timeBudgetMs\|contextBudget\|roundNumber\|rounds.push\|Date.now()" src/lib/natural-language-mode.js | sed -n 1,40p
+
+451:// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,
+452:// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+459:// settled, progress}.
+464: timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+471: contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+478: const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);
+497: // Settled: ok receipt with no tool calls; else unsettled.
+498: let settled = false;
+499: const startedAt = Date.now();
+500: let roundNumber = 0;
+501: for (;;) {
+502: roundNumber += 1;
+508: const requestMessages = boundAgentMessages(messages, contextBudget);
+522: round: roundNumber,
+534: rounds.push(round);
+535: // A failed round receipt is narrated before breaking: marker plus text.
+537: for (const line of renderer.roundFailure(
+538: roundNumber,
+549: settled = receipt.ok && calls.length === 0;
+552: if (settled && speech.trim() === '') {
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 460,520p src/lib/natural-language-mode.js && sed -n 605,630p src/lib/natural-language-mode.js && sed -n 730,755p src/lib/natural-language-mode.js
+
+async function runAgentTarget(baseUrl, target, request, options = {}) {
+const {
+timeoutMs = DEFAULT_TIMEOUT_MS,
+commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
+timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+cwd = process.cwd(),
+note: rawNote = () => {},
+renderer = createRenderers({}),
+traceMessage: trace = null,
+env = null,
+systemPrompt: rawSystemPrompt = '',
+contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+agentCommander: commanderOption,
+modelLimits: limitsOption,
+} = options;
+const commander = commanderOption ?? resolveAgentCommander();
+const modelLimits = limitsOption ?? readOpenCodeModelLimits();
+// Never exceed the connected model's window (qwen bounded, formal-ai not).
+const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);
+// Spine invariant (docs/output-guidelines.md).
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n "$(grep -n 'function boundAgentMessages' src/lib/natural-language-context.js | cut -d: -f1),+60p" src/lib/natural-language-context.js
+
+function boundAgentMessages(
+messages,
+budget,
+keepMessages = CONTEXT_KEEP_MESSAGES
+) {
+if (!Array.isArray(messages)) {
+return [];
+}
+const limit = agentContextBudgetFor({ agentContextBudget: budget });
+let current = messages.map((message) => ({ ...message }));
+if (contextCharacters(current) <= limit) {
+return current;
+}
+const recentStart = () => Math.max(0, current.length - keepMessages);
+current = withoutReasoning(current, recentStart());
+if (contextCharacters(current) <= limit) {
+return current;
+}
+current = compactToolResults(current, recentStart());
+// Escalating phase: whole older rounds go, oldest first, until the request
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "^export\|export {" src/lib/natural-language-mode.js | head && grep -n "agentContextBudgetFor\|agentTimeBudgetMs\|DEFAULT_AGENT_CONTEXT_BUDGET\|DEFAULT_AGENT_TIME_BUDGET_MS" src/lib/natural-language-config.js | head && sed -n 580,650p test/natural-language-mode.js
+
+966:export {
+41:const DEFAULT_AGENT_TIME_BUDGET_MS = 24 * 60 * 60 * 1000;
+91:const DEFAULT_AGENT_CONTEXT_BUDGET = 240000;
+405: * @returns {{enabled: boolean, targets: string[], agentTargets: string[], logDir: string|null, prDir: string|null, formalAiBaseUrl: string|null, qwenBaseUrl: string|null, timeoutMs: number, agentTimeBudgetMs: number, executionMode: string, handoffTrace: boolean, summarize: boolean, summaryFormat: string, summarySpine: boolean, timelineStyle: string, embedJson: boolean, agentContextBudget: number, targetEnv: object, agentSystemPrompts: object}}
+434: agentTimeBudgetMs: parseTimeoutMs(
+436: parseTimeoutMs(fileConfig.agentTimeBudgetMs, DEFAULT_AGENT_TIME_BUDGET_MS)
+462: DEFAULT_AGENT_CONTEXT_BUDGET
+653: DEFAULT_AGENT_TIME_BUDGET_MS,
+664: DEFAULT_AGENT_CONTEXT_BUDGET,
+const tmp = tempDir();
+const logDir = tempDir();
+const realFetch = globalThis.fetch;
+globalThis.fetch = async () => stopResponse('done');
+const notes = [];
+await runNaturalLanguageMode({
+request: 'say done',
+config: agentConfig(logDir),
+cwd: tmp,
+note: (m) => notes.push(m),
+});
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n "$(grep -n 'function agentContextBudgetFor' src/lib/natural-language-config.js | cut -d: -f1),+15p" src/lib/natural-language-config.js && sed -n 455,465p src/lib/natural-language-config.js && grep -n "function parsePositiveInt" -A 8 src/lib/natural-language-config.js && grep -n "agentContextBudget:" src/lib/natural-language-config.js
+
+sed: -e expression #1, char 1: unknown command: `,'
+
+✗ (exit 1)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "const agentConfig" test/natural-language-mode.js && sed -n "$(grep -n 'const agentConfig' test/natural-language-mode.js | head -1 | cut -d: -f1),+22p" test/natural-language-mode.js && sed -n "$(grep -n 'const toolCallResponse' test/natural-language-mode.js | head -1 | cut -d: -f1),+20p" test/natural-language-mode.js
+
+42:const agentConfig = (logDir, targets = ['formal-ai', 'qwen']) => ({
+const agentConfig = (logDir, targets = ['formal-ai', 'qwen']) => ({
+enabled: true,
+targets,
+agentTargets: targets,
+logDir,
+formalAiBaseUrl: 'http://formal-ai.test/v1',
+qwenBaseUrl: 'http://qwen.test/v1',
+timeoutMs: 5000,
+});
+// A single-tool-call chat response: one assistant message planning one call.
+const jsonResponse = (body) =>
+new Response(JSON.stringify(body), {
+status: 200,
+headers: { 'content-type': 'application/json' },
+});
+const toolCallResponse = (id, name, args, content = '') =>
+jsonResponse({
+choices: [
+{
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "agentContextBudgetFor\|parsePositiveInt\|agentContextBudget" src/lib/natural-language-config.js | head -20 && sed -n 440,470p src/lib/natural-language-config.js
+
+89:// Configurable via the `agentContextBudget` config key or
+243:function parsePositiveInt(value, fallback) {
+405: * @returns {{enabled: boolean, targets: string[], agentTargets: string[], logDir: string|null, prDir: string|null, formalAiBaseUrl: string|null, qwenBaseUrl: string|null, timeoutMs: number, agentTimeBudgetMs: number, executionMode: string, handoffTrace: boolean, summarize: boolean, summaryFormat: string, summarySpine: boolean, timelineStyle: string, embedJson: boolean, agentContextBudget: number, targetEnv: object, agentSystemPrompts: object}}
+458: agentContextBudget: parsePositiveInt(
+460: parsePositiveInt(
+461: fileConfig.agentContextBudget,
+465: summaryInputBudget: parsePositiveInt(
+467: parsePositiveInt(
+472: summaryParts: parsePositiveInt(
+474: parsePositiveInt(fileConfig.summaryParts, DEFAULT_SUMMARY_PARTS)
+parseExecutionMode(fileConfig.executionMode, DEFAULT_EXECUTION_MODE)
+),
+handoffTrace: parseEnabled(
+env.START_NL_HANDOFF_TRACE,
+parseEnabled(fileConfig.handoffTrace, DEFAULT_HANDOFF_TRACE)
+),
+summarize: parseEnabled(
+env.START_NL_SUMMARIZE,
+parseEnabled(fileConfig.summarize, DEFAULT_SUMMARIZE)
+),
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 525,565p src/lib/natural-language-mode.js && sed -n 720,760p src/lib/natural-language-mode.js && grep -n "DEFAULT_AGENT_CONTEXT_BUDGET\|from './natural-language-config'" src/lib/natural-language-mode.js | head
+
+// The model's thinking for this round, never lost from the log.
+reasoning: reasoningTextOf(message),
+toolCalls: calls.map((call) => ({
+id: call?.id ?? null,
+name: call?.function?.name ?? null,
+arguments: call?.function?.arguments ?? null,
+})),
+toolResults: [],
+};
+rounds.push(round);
+// A failed round receipt is narrated before breaking: marker plus text.
+if (!receipt.ok) {
+for (const line of renderer.roundFailure(
+roundNumber,
+receipt.error || 'no error text'
+)) {
+note(line);
+}
+}
+const speech =
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n 1,60p scripts/check-file-size.mjs && grep -n '"check"' package.json && sed -n 1,20p package.json
+
+#!/usr/bin/env bun
+/**
+* Check for files exceeding the maximum allowed line count
+* Exits with error code 1 if any files exceed the limit
+*
+* Usage: bun scripts/check-file-size.mjs [--type <js|rust>]
+*/
+import { readdir, readFile } from 'fs/promises';
+import { join, relative, sep } from 'path';
+// Parse command line arguments
+const args = process.argv.slice(2);
+let checkType = 'all'; // Default to checking all
+for (let i = 0; i < args.length; i++) {
+if (args[i] === '--type' && args[i + 1]) {
+checkType = args[i + 1];
+i++;
+}
+}
+const MAX_LINES = 1000;
+const JS_EXTENSIONS = ['.js', '.mjs', '.cjs'];
+…
+
+✗ (exit 2)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n "$(grep -n 'runs the agent loop' test/natural-language-mode.js | head -1 | cut -d: -f1),+60p" test/natural-language-mode.js && sed -n "$(grep -n 'const roundStub' test/natural-language-mode.js | head -1 | cut -d: -f1),+35p" test/natural-language-mode.js
+
+sed: -e expression #1, char 1: unknown command: `,'
+
+✗ (exit 1)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && ls && cat package.json 2>/dev/null | head -20; ls js | head; cat js/package.json 2>/dev/null | head -20
+
+AGENTS.md
+ARCHITECTURE.md
+CHANGELOG.md
+ci-logs
+CLAUDE.md
+CONTRIBUTING.md
+dev
+docs
+eslint.config.mjs
+examples
+experiments
+js
+LICENSE
+parity
+README.md
+REQUIREMENTS.md
+rust
+scripts
+bunfig.toml
+bun.lock
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "agent loop\|never settle\|runs an agent" test/natural-language-mode.js | head && sed -n 480,530p test/natural-language-mode.js
+
+902: it('bounds every round the agent loop sends', async () => {
+expect(payloads[1].messages[3].content).toBe('please continue');
+expect(agent.rounds).toHaveLength(3);
+expect(agent.executed).toHaveLength(2);
+expect(agent.executed.every((entry) => entry.ok)).toBe(true);
+expect(fs.readFileSync(path.join(tmp, 'proof.txt'), 'utf8')).toBe(
+'hello world'
+);
+expect(agent.receipt.ok).toBe(true);
+cleanup(tmp);
+});
+it('stops at the time budget when the target never stops planning', async () => {
+const tmp = tempDir();
+let calls = 0;
+globalThis.fetch = async () => {
+calls += 1;
+return toolCallResponse(`call-${calls}`, 'read_file', {
+path: 'absent.txt',
+});
+};
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 436,470p src/lib/natural-language-mode.js && sed -n 520,615p src/lib/natural-language-mode.js
+
+// The first choice's assistant message from a chat-completions body, or null.
+function assistantMessageOf(body) {
+try {
+const parsed = JSON.parse(body);
+const message = parsed?.choices?.[0]?.message;
+return message !== null && typeof message === 'object' ? message : null;
+} catch {
+return null;
+}
+}
+// Run the agentic loop for one agent target: post the task with the tool set
+// advertised, execute every planned tool call locally, feed the results back,
+// and continue until the target stops planning or the wall-clock budget
+// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,
+// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+// modelLimits}. Agent control routes through agent-commander when available
+// (resolved once and passed in, or resolved here); direct HTTP is only the
+// fallback. Each round's budget is the configured `agentContextBudget`
+// tightened to the target's opencode connected-model limit (qwen: context
+// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 470,520p src/lib/natural-language-mode.js && sed -n 615,665p src/lib/natural-language-mode.js
+
+systemPrompt: rawSystemPrompt = '',
+contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+agentCommander: commanderOption,
+modelLimits: limitsOption,
+} = options;
+const commander = commanderOption ?? resolveAgentCommander();
+const modelLimits = limitsOption ?? readOpenCodeModelLimits();
+// Never exceed the connected model's window (qwen bounded, formal-ai not).
+const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);
+// Spine invariant (docs/output-guidelines.md).
+const note = spineGuardedNote(rawNote);
+const messages = [];
+if (typeof rawSystemPrompt === 'string' && rawSystemPrompt !== '') {
+messages.push({ role: 'system', content: rawSystemPrompt });
+}
+if (trace) {
+messages.push(trace);
+}
+messages.push({ role: 'user', content: request });
+const rounds = [];
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 1,40p src/lib/natural-language-mode.js && grep -n "dispatchAgentRound\|function postChatMessages" src/lib/natural-language-mode.js | head && sed -n "$(grep -n 'async function dispatchAgentRound' src/lib/natural-language-mode.js | cut -d: -f1),+30p" src/lib/natural-language-mode.js
+
+/**
+* Natural-language-mode execution for start-command (issue #284).
+*
+* The task is passed to the configured targets (formal-ai and/or qwen), saving
+* one log per target into a per-task folder named from the task; each target is
+* called through its OpenAI-compatible chat completions endpoint when
+* configured. The mode is the single source of console rendering: it streams
+* every session, the summary block and the final authority answer. With
+* `config.summarize` (experimental) streaming and the summary block are
+* silenced and a two-step summarization chain (formal-ai, then qwen; plain chat
+* completions, no tools) prints only its final summary plus the log locations.
+*
+* Agent targets receive the task with the agentic tool set advertised; each
+* planned call is executed here (shell, file read, file write) and fed back
+* until the target stops planning. Agent targets are opt-in (`agentTargets` /
+* START_NL_AGENT_TARGETS); every round is logged byte-exact for the record.
+*/
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+…
+
+✗ (exit 1)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 250,320p src/lib/natural-language-config.js && sed -n "$(grep -n 'DEFAULT_AGENT_CONTEXT_BUDGET:' src/lib/natural-language-config.js | cut -d: -f1),+10p" src/lib/natural-language-config.js && grep -n "DEFAULT_AGENT_CONTEXT_BUDGET\b" src/lib/natural-language-config.js
+
+}
+return Math.floor(parsed);
+}
+/**
+* Interpret a positive request timeout in milliseconds, falling back when it is
+* absent or not a positive finite number.
+* @param {unknown} value - Raw value (string or number)
+* @param {number} fallback - Value used when `value` is absent/invalid
+* @returns {number}
+*/
+function parseTimeoutMs(value, fallback) {
+if (value === undefined || value === null || value === '') {
+return fallback;
+}
+const parsed = Number(value);
+if (!Number.isFinite(parsed) || parsed <= 0) {
+return fallback;
+}
+return Math.floor(parsed);
+}
+…
+
+✗ (exit 1)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && { grep -n "DEFAULT_AGENT_CONTEXT_BUDGET\|DEFAULT_AGENT_TIME_BUDGET_MS\|agentContextBudget\|contextCharacters" src/lib/natural-language-config.js; echo ---; grep -n "DEFAULT_AGENT_MAX_ROUNDS\|agentMaxRounds\|contextCharacters\|effectiveContextBudget" src/lib/natural-language-mode.js; echo ---; grep -n "agentConfig\|toolCallResponse\|stopResponse\|contextCharacters\|runAgentTarget\|from '" test/natural-language-mode.js | head -60; } > /tmp/probe1.txt 2>&1; wc -l /tmp/probe1.txt
+
+57 /tmp/probe1.txt
+
+✓
+│
+$ read /tmp/probe1.txt
+
+41:const DEFAULT_AGENT_TIME_BUDGET_MS = 24 * 60 * 60 * 1000;
+89:// Configurable via the `agentContextBudget` config key or
+91:const DEFAULT_AGENT_CONTEXT_BUDGET = 240000;
+405: * @returns {{enabled: boolean, targets: string[], agentTargets: string[], logDir: string|null, prDir: string|null, formalAiBaseUrl: string|null, qwenBaseUrl: string|null, timeoutMs: number, agentTimeBudgetMs: number, executionMode: string, handoffTrace: boolean, summarize: boolean, summaryFormat: string, summarySpine: boolean, timelineStyle: string, embedJson: boolean, agentContextBudget: number, targetEnv: object, agentSystemPrompts: object}}
+436: parseTimeoutMs(fileConfig.agentTimeBudgetMs, DEFAULT_AGENT_TIME_BUDGET_MS)
+458: agentContextBudget: parsePositiveInt(
+461: fileConfig.agentContextBudget,
+462: DEFAULT_AGENT_CONTEXT_BUDGET
+653: DEFAULT_AGENT_TIME_BUDGET_MS,
+664: DEFAULT_AGENT_CONTEXT_BUDGET,
+---
+59: effectiveContextBudget,
+88: contextCharacters,
+478: const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);
+977: contextCharacters,
+---
+1:import { describe, it, expect, afterEach } from 'bun:test';
+2:import fs from 'node:fs';
+3:import os from 'node:os';
+4:import path from 'node:path';
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && { sed -n 85,95p src/lib/natural-language-config.js; sed -n 430,465p src/lib/natural-language-config.js; sed -n 640,670p src/lib/natural-language-config.js; echo ---MODE-470-540---; sed -n 470,545p src/lib/natural-language-mode.js; echo ---MODE-545-640---; sed -n 545,640p src/lib/natural-language-mode.js; echo ---TEST-427-560---; sed -n 427,560p test/natural-language-mode.js; echo ---TEST-860-960---; sed -n 860,960p test/natural-language-mode.js; } > /tmp/probe2.txt 2>&1; wc -l /tmp/probe2.txt
+
+487 /tmp/probe2.txt
+
+✓
+│
+$ read /tmp/probe2.txt
+
+// message, the handoff trace, the task prompt and the most recent rounds are
+// never dropped. At roughly three to four characters per token, 240000
+// characters is about 60000–80000 tokens: comfortably under a typical
+// 200k-token window with room for the tool schemas and the target's answer.
+// Configurable via the `agentContextBudget` config key or
+// START_NL_AGENT_CONTEXT_BUDGET.
+const DEFAULT_AGENT_CONTEXT_BUDGET = 240000;
+// Base part count for the map step: content over the budget splits into 2
+// parts by default, escalating to 4 parts when the content is over four
+// budgets and 8 parts when it is over eight budgets. Configurable via the
+timeoutMs: parseTimeoutMs(
+env.START_NL_TIMEOUT_MS,
+parseTimeoutMs(fileConfig.timeoutMs, DEFAULT_TIMEOUT_MS)
+),
+agentTimeBudgetMs: parseTimeoutMs(
+env.START_NL_AGENT_TIME_BUDGET_MS,
+parseTimeoutMs(fileConfig.agentTimeBudgetMs, DEFAULT_AGENT_TIME_BUDGET_MS)
+),
+executionMode: parseExecutionMode(
+env.START_NL_EXECUTION_MODE,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && { sed -n "$(grep -n 'function boundAgentMessages' src/lib/natural-language-context.js | cut -d: -f1),+90p" src/lib/natural-language-context.js; echo ---CFG-parsePositiveInt---; grep -n "function parsePositiveInt" -A 15 src/lib/natural-language-config.js; echo ---CFG-effectiveContextBudget---; grep -rn "effectiveContextBudget" src/lib/*.js | head -5; echo ---MODE-opts---; sed -n 455,475p src/lib/natural-language-mode.js; echo ---MODE-callers---; grep -n "runAgentTarget(" src/lib/natural-language-mode.js | head; echo ---MODE-950-990---; sed -n 950,995p src/lib/natural-language-mode.js; echo ---CHECK---; cat ../scripts/check-file-size.mjs 2>/dev/null | head -60; ls ../scripts; echo ---GIT---; git -C .. status --short; git -C .. log --oneline -2; git -C .. remote -v; echo ---TEST-HEAD---; sed -n 1,100p test/natural-language-mode.js; } > /tmp/probe3.txt 2>&1; wc -l /tmp/probe3.txt
+
+370 /tmp/probe3.txt
+
+✓
+│
+$ read /tmp/probe3.txt
+
+function boundAgentMessages(
+messages,
+budget,
+keepMessages = CONTEXT_KEEP_MESSAGES
+) {
+if (!Array.isArray(messages)) {
+return [];
+}
+const limit = agentContextBudgetFor({ agentContextBudget: budget });
+let current = messages.map((message) => ({ ...message }));
+if (contextCharacters(current) <= limit) {
+return current;
+}
+const recentStart = () => Math.max(0, current.length - keepMessages);
+current = withoutReasoning(current, recentStart());
+if (contextCharacters(current) <= limit) {
+return current;
+}
+current = compactToolResults(current, recentStart());
+// Escalating phase: whole older rounds go, oldest first, until the request
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { wc -l js/src/lib/natural-language-mode.js js/src/lib/natural-language-config.js js/src/lib/natural-language-context.js js/test/natural-language-mode.js; echo ---MODE-700-790---; sed -n 700,790p js/src/lib/natural-language-mode.js; echo ---CFG-fileConfig---; sed -n 400,435p js/src/lib/natural-language-config.js; echo ---CFG-exports-tail---; sed -n 660,700p js/src/lib/natural-language-config.js; echo ---MODE-imports---; sed -n 40,75p js/src/lib/natural-language-mode.js; echo ---MODE-DEFAULT---; grep -n "DEFAULT_AGENT_TIME_BUDGET_MS\|DEFAULT_AGENT_CONTEXT_BUDGET" js/src/lib/natural-language-mode.js; } > /tmp/probe4.txt 2>&1; cat /tmp/probe4.txt | head -c 1
+
+✓
+│
+$ read /tmp/probe4.txt
+
+998 js/src/lib/natural-language-mode.js
+681 js/src/lib/natural-language-config.js
+300 js/src/lib/natural-language-context.js
+958 js/test/natural-language-mode.js
+2937 total
+---MODE-700-790---
+// Sessions stream live in configured order; summarize routes to streamNote.
+let sessionBlocks = 0;
+const announce = (lines) => {
+for (const line of lines) {
+streamNote(line);
+}
+};
+const separateSessions = () => {
+if (sessionBlocks > 0) {
+announce(renderer.handoffSeparator());
+}
+sessionBlocks += 1;
+};
+const closeSession = (target, ok, detail) =>
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && { echo ---MODE-25-40---; sed -n 25,40p src/lib/natural-language-mode.js; echo ---MODE-475-615---; sed -n 475,615p src/lib/natural-language-mode.js; echo ---CFG-435-475---; sed -n 435,475p src/lib/natural-language-config.js; echo ---CFG-agentContextBudgetFor---; grep -n "function agentContextBudgetFor" -A 20 src/lib/natural-language-config.js; echo ---TEST-845-958---; sed -n 845,958p test/natural-language-mode.js; } > /tmp/probe5.txt 2>&1; echo done
+
+done
+
+✓
+│
+$ read /tmp/probe5.txt
+
+---MODE-25-40---
+import { defaultShellQuotingStyle } from './shell-utils.js';
+import {
+DEFAULT_TIMEOUT_MS,
+DEFAULT_AGENT_TARGETS,
+DEFAULT_AGENT_TIME_BUDGET_MS,
+DEFAULT_AGENT_CONTEXT_BUDGET,
+SLUG_BYTE_LIMIT,
+TRUNCATION_MARKER,
+agentSystemPromptFor,
+slugifyRequest,
+slugTruncated,
+targetBaseUrl,
+targetEnvFor,
+} from './natural-language-config.js';
+// Rendering helpers live in the sibling module (line budget).
+---MODE-475-615---
+const commander = commanderOption ?? resolveAgentCommander();
+const modelLimits = limitsOption ?? readOpenCodeModelLimits();
+// Never exceed the connected model's window (qwen bounded, formal-ai not).
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { echo ---CONTEXT-FULL---; cat js/src/lib/natural-language-context.js; echo ---CHECKFILE---; cat scripts/check-file-size.mjs; echo ---PKG---; cat package.json; echo ---MODE-450-478---; sed -n 450,478p js/src/lib/natural-language-mode.js; echo ---MODE-610-680---; sed -n 610,680p js/src/lib/natural-language-mode.js; echo ---CFG-DEFAULTS---; grep -n "DEFAULT_AGENT_CONTEXT_BUDGET =\|DEFAULT_AGENT_TIME_BUDGET_MS =" js/src/lib/natural-language-config.js; echo ---AGENTCOMMANDER-budget---; grep -n "function effectiveContextBudget" -A 25 js/src/lib/natural-language-agent-commander.js; } > /tmp/probe6.txt 2>&1; echo ok
+
+ok
+
+✓
+│
+$ read /tmp/probe6.txt
+
+---CONTEXT-FULL---
+/**
+* Request-context bounding for the executing agent (issue #284).
+*
+* The agent loop resends the whole dialog on every round, so a long task grows
+* the request until the target refuses it: one qwen round failed at 196917
+* tokens against its 196608-token limit. `boundAgentMessages` keeps every
+* request under a safe character budget (the `agentContextBudget` config key,
+* `START_NL_AGENT_CONTEXT_BUDGET`, default
+* DEFAULT_AGENT_CONTEXT_BUDGET) by bounding the assembled messages in three
+* escalating phases:
+*
+* 1. Reasoning content (`reasoning_content`, `reasoning`, `thinking`) is
+* stripped from assistant messages outside the recent window. The model's
+* thinking is already recorded in the per-target log, so dropping it from
+* the request costs nothing for the record.
+* 2. Older tool results are compacted: the message stays in place (its
+* `tool_call_id` and `name` must keep pairing with the assistant
+* tool-call message) but its content becomes a short pruned marker.
+* 3. If the request is still over budget, whole older rounds are dropped,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { echo ---MODE-IMPORTS---; sed -n 1,60p js/src/lib/natural-language-mode.js; echo ---MODE-680-830---; sed -n 680,830p js/src/lib/natural-language-mode.js; echo ---CFG-80-100---; sed -n 80,100p js/src/lib/natural-language-config.js; echo ---CFG-PARSE-HELPERS---; grep -n "parsePositiveInt\|parseTimeBudget\|function parse" js/src/lib/natural-language-config.js | head; echo ---WC---; wc -l js/src/lib/natural-language-mode.js js/src/lib/natural-language-config.js js/src/lib/natural-language-context.js js/test/natural-language-mode.test.js; echo ---CFG-EXPORTS---; grep -n "^export\|^};" js/src/lib/natural-language-config.js | tail -5; echo ---CFG-EXPORT-BLOCK---; awk '/^export \{/,/^\};/' js/src/lib/natural-language-config.js | grep -n "AGENT"; } > /tmp/probe7.txt 2>&1; echo ok
+
+ok
+
+✓
+│
+$ read /tmp/probe7.txt
+
+---MODE-IMPORTS---
+/**
+* Natural-language-mode execution for start-command (issue #284).
+*
+* The task is passed to the configured targets (formal-ai and/or qwen), saving
+* one log per target into a per-task folder named from the task; each target is
+* called through its OpenAI-compatible chat completions endpoint when
+* configured. The mode is the single source of console rendering: it streams
+* every session, the summary block and the final authority answer. With
+* `config.summarize` (experimental) streaming and the summary block are
+* silenced and a two-step summarization chain (formal-ai, then qwen; plain chat
+* completions, no tools) prints only its final summary plus the log locations.
+*
+* Agent targets receive the task with the agentic tool set advertised; each
+* planned call is executed here (shell, file read, file write) and fed back
+* until the target stops planning. Agent targets are opt-in (`agentTargets` /
+* START_NL_AGENT_TARGETS); every round is logged byte-exact for the record.
+*/
+import fs from 'node:fs';
+import path from 'node:path';
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { echo ---TESTDIR---; ls js/test 2>&1 | grep -i "natural" | head; echo ---PKG---; cat js/package.json 2>/dev/null | head -30; ls package.json js/package.json 2>&1; echo ---STATUS---; git status --short | head; git stash list | head -3; echo ---CHECK-SCRIPT---; grep -n '"check"' js/package.json package.json 2>/dev/null; echo ---GITLOG---; git log --oneline -5; echo ---ROUNDS-FN---; grep -n "function runAgentTarget\|agentContextBudgetFor\|effectiveContextBudget\|while (" js/src/lib/natural-language-mode.js | head -20; } > /tmp/probe8.txt 2>&1; echo ok
+
+ok
+
+✓
+│
+$ read /tmp/probe8.txt
+
+---TESTDIR---
+natural-language-agent-commander.js
+natural-language-config.js
+natural-language-console.js
+natural-language-context.js
+natural-language-mode.js
+natural-language-store.js
+natural-language-summary.js
+natural-language-trace.js
+---PKG---
+{
+"name": "start-command",
+"version": "1.0.1",
+"description": "Gamification of coding, execute any command with ability to auto-report issues on GitHub",
+"type": "module",
+"main": "src/bin/cli.js",
+"exports": {
+".": "./src/bin/cli.js",
+"./execution-store": "./src/lib/execution-store.js"
+},
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { echo ---MODE-455-560---; sed -n 455,560p js/src/lib/natural-language-mode.js; echo ---MODE-560-680---; sed -n 560,680p js/src/lib/natural-language-mode.js; echo ---CFG-240-260---; sed -n 240,260p js/src/lib/natural-language-config.js; echo ---CFG-450-470---; sed -n 450,470p js/src/lib/natural-language-config.js; echo ---ACF---; grep -n "function agentContextBudgetFor" -A 15 js/src/lib/natural-language-config.js; echo ---CFG-DEFAULTS-EXPORT---; grep -n "DEFAULT_AGENT_MAX_ROUNDS\|DEFAULT_AGENT_TIME" js/src/lib/natural-language-config.js; } > /tmp/probe9.txt 2>&1; echo ok
+
+ok
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '1,200p' /tmp/probe9.txt
+
+---MODE-455-560---
+// fallback. Each round's budget is the configured `agentContextBudget`
+// tightened to the target's opencode connected-model limit (qwen: context
+// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long
+// task never overflows the window. Returns {receipt, rounds, executed,
+// settled, progress}.
+async function runAgentTarget(baseUrl, target, request, options = {}) {
+const {
+timeoutMs = DEFAULT_TIMEOUT_MS,
+commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
+timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+cwd = process.cwd(),
+note: rawNote = () => {},
+renderer = createRenderers({}),
+traceMessage: trace = null,
+env = null,
+systemPrompt: rawSystemPrompt = '',
+contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+agentCommander: commanderOption,
+modelLimits: limitsOption,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '200,260p' /tmp/probe9.txt; echo ===; grep -n "DEFAULT_AGENT" js/src/lib/natural-language-config.js js/src/lib/natural-language-mode.js | head -20; echo ===; grep -n "agentMaxRounds\|maxRounds" js/src -r js/test 2>/dev/null | head; echo ===; grep -n "contextCharacters\|function boundAgentMessages" js/src/lib/natural-language-context.js | head
+
+const note = spineGuardedNote(rawNote);
+// Experimental summarization chaining: when enabled, nothing prints while
+// targets execute; the summarization chain below replaces the summary print.
+const summarizeEnabled = config.summarize === true;
+// The full CLI output of the run is streamed to disk as it is produced
+// (complete, never a truncated excerpt, never buffered until the end): a
+// streaming CLI-output log is opened the moment the task log folder opens
+// and every line is flushed immediately, so the log holds the complete
+// output even when the run fails or is interrupted. Lines produced before
+// the folder opens are collected and flushed into the log as it opens.
+const cliOutputLines = [];
+let cliOutputLog = null;
+const streamToCliLog = (line) => {
+if (cliOutputLog) {
+cliOutputLog.writeLine(String(line ?? ''));
+return;
+}
+cliOutputLines.push(String(line ?? ''));
+};
+const streamNote = summarizeEnabled ? streamToCliLog : note;
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { sed -n 60,300p js/src/lib/natural-language-context.js; echo ===CFG-455-470===; sed -n 455,470p js/src/lib/natural-language-config.js; echo ===CFG-ENV===; grep -n "START_NL_AGENT_CONTEXT\|AGENT_CONTEXT_BUDGET" js/src/lib/natural-language-config.js; echo ===CALLERS===; grep -n "contextBudget\|timeBudgetMs" js/src/lib/natural-language-mode.js | sed -n 1,30p; echo ===MODE-OPTS-CALL===; grep -n "runAgentTarget(" js/src/lib/natural-language-mode.js; echo ===CFG-CONTEXT===; grep -n "agentContextBudget" js/src/lib/natural-language-config.js; } > /tmp/p10.txt 2>&1; sed -n 1,300p /tmp/p10.txt
+
+: DEFAULT_AGENT_CONTEXT_BUDGET;
+}
+/**
+* Characters one message contributes to the assembled request: its JSON is the
+* text the endpoint actually receives, so it is the size that matters.
+* @param {object} message - One chat message
+* @returns {number} The message size in characters
+*/
+function messageCharacters(message) {
+try {
+return JSON.stringify(message ?? '').length;
+} catch {
+return String(message?.content ?? '').length;
+}
+}
+/**
+* Total characters of an assembled request.
+* @param {object[]} messages - Chat messages
+* @returns {number} The request size in characters
+*/
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { sed -n '725,760p' js/src/lib/natural-language-mode.js; echo ===MODE-388-400===; sed -n '386,398p' js/src/lib/natural-language-mode.js; echo ===TEST-FILE===; ls js/test/ | head -40; echo ===TEST-RUNAGENT===; grep -rn "runAgentTarget" js/test | head -20; } > /tmp/p11.txt 2>&1; sed -n 1,100p /tmp/p11.txt
+
+// Header metadata then the failed footer; nothing ran.
+openSession(target, failure);
+closeSession(target, false, failure);
+return { target, baseUrl, ok: false, error: failure };
+}
+separateSessions();
+openSession(target, baseUrl);
+if (agentTargets.includes(target)) {
+// Agent targets execute with the agentic tool set; trace rides along.
+let agent;
+try {
+agent = await runAgentTarget(baseUrl, target, request, {
+timeoutMs: config.timeoutMs,
+timeBudgetMs: config.agentTimeBudgetMs,
+cwd,
+note: streamNote,
+renderer,
+traceMessage: previousAgentTrace,
+env: targetEnvFor(target, config),
+// The configured executing system prompt for this target (empty
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { sed -n '400,570p' js/test/natural-language-mode.js; } > /tmp/p12.txt 2>&1; sed -n 1,200p /tmp/p12.txt
+
+const result = executeToolCall(
+{
+function: {
+name: 'read_file',
+arguments: JSON.stringify({ path: 'absent.txt' }),
+},
+},
+tmp
+);
+expect(result.ok).toBe(false);
+expect(result.sourceRead.success).toBe(false);
+expect(result.sourceRead.error).toContain('ENOENT');
+cleanup(tmp);
+});
+it('rejects unsupported tools with an error receipt', () => {
+const tmp = tempDir();
+const result = executeToolCall(
+{ function: { name: 'delete_everything', arguments: '{}' } },
+tmp
+);
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { grep -n 'agentTimeBudgetMs\|agentTimeBudget\|timeoutMs' js/src/lib/config.js | head -30; echo ===; sed -n '680,740p' js/src/lib/config.js; echo ===ENV=; grep -n 'START_NL_' js/src/lib/config.js | head -30; } > /tmp/p13.txt 2>&1; sed -n 1,150p /tmp/p13.txt
+
+grep: js/src/lib/config.js: No such file or directory
+===
+sed: can't read js/src/lib/config.js: No such file or directory
+===ENV=
+grep: js/src/lib/config.js: No such file or directory
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { grep -n 'agentTimeBudgetMs\|DEFAULT_AGENT_TIME' js/src/lib/natural-language-config.js | head -30; echo ===; grep -n 'START_NL_AGENT_TIME_BUDGET\|START_NL_AGENT_CONTEXT' js/src/lib/natural-language-config.js; echo ===PARSE===; grep -n 'fileConfig\|readConfigFile\|start.config' js/src/lib/natural-language-config.js | head -20; } > /tmp/p14.txt 2>&1; sed -n 1,90p /tmp/p14.txt
+
+41:const DEFAULT_AGENT_TIME_BUDGET_MS = 24 * 60 * 60 * 1000;
+405: * @returns {{enabled: boolean, targets: string[], agentTargets: string[], logDir: string|null, prDir: string|null, formalAiBaseUrl: string|null, qwenBaseUrl: string|null, timeoutMs: number, agentTimeBudgetMs: number, executionMode: string, handoffTrace: boolean, summarize: boolean, summaryFormat: string, summarySpine: boolean, timelineStyle: string, embedJson: boolean, agentContextBudget: number, targetEnv: object, agentSystemPrompts: object}}
+434: agentTimeBudgetMs: parseTimeoutMs(
+436: parseTimeoutMs(fileConfig.agentTimeBudgetMs, DEFAULT_AGENT_TIME_BUDGET_MS)
+653: DEFAULT_AGENT_TIME_BUDGET_MS,
+===
+90:// START_NL_AGENT_CONTEXT_BUDGET.
+435: env.START_NL_AGENT_TIME_BUDGET_MS,
+459: env.START_NL_AGENT_CONTEXT_BUDGET,
+===PARSE===
+408: const fileConfig = readFileConfig(configFilePath(env));
+411: (typeof fileConfig[fileKey] === 'string' && fileConfig[fileKey]) ||
+416: parseEnabled(fileConfig.enabled, false)
+420: parseTargets(fileConfig.targets, DEFAULT_TARGETS)
+424: parseTargets(fileConfig.agentTargets, DEFAULT_AGENT_TARGETS)
+432: parseTimeoutMs(fileConfig.timeoutMs, DEFAULT_TIMEOUT_MS)
+436: parseTimeoutMs(fileConfig.agentTimeBudgetMs, DEFAULT_AGENT_TIME_BUDGET_MS)
+440: parseExecutionMode(fileConfig.executionMode, DEFAULT_EXECUTION_MODE)
+444: parseEnabled(fileConfig.handoffTrace, DEFAULT_HANDOFF_TRACE)
+448: parseEnabled(fileConfig.summarize, DEFAULT_SUMMARIZE)
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { echo ===BOUND===; grep -n "boundAgentMessages" -A 40 js/src/lib/natural-language-context.js | head -60; echo ===CFG-BLOCK===; sed -n '400,500p' js/src/lib/natural-language-config.js; echo ===PKG===; grep -n '"scripts"' -A 10 package.json js/package.json 2>/dev/null; echo ===TESTCFG===; ls js/test | grep -i config; grep -rn "agentContextBudget\|agentMaxRounds" js/test | head; echo ===MODE-HEAD===; sed -n '1,40p' js/src/lib/natural-language-mode.js; echo ===MODE-CALLSITE===; grep -n "runAgentTarget(" js/src/lib/natural-language-mode.js; echo ===CFG-90===; sed -n '80,100p' js/src/lib/natural-language-config.js; } > /tmp/p15.txt 2>&1; sed -n 1,220p /tmp/p15.txt
+
+===BOUND===
+6: * tokens against its 196608-token limit. `boundAgentMessages` keeps every
+7- * request under a safe character budget (the `agentContextBudget` config key,
+8- * `START_NL_AGENT_CONTEXT_BUDGET`, default
+9- * DEFAULT_AGENT_CONTEXT_BUDGET) by bounding the assembled messages in three
+10- * escalating phases:
+11- *
+12- * 1. Reasoning content (`reasoning_content`, `reasoning`, `thinking`) is
+13- * stripped from assistant messages outside the recent window. The model's
+14- * thinking is already recorded in the per-target log, so dropping it from
+15- * the request costs nothing for the record.
+16- * 2. Older tool results are compacted: the message stays in place (its
+17- * `tool_call_id` and `name` must keep pairing with the assistant
+18- * tool-call message) but its content becomes a short pruned marker.
+19- * 3. If the request is still over budget, whole older rounds are dropped,
+20- * oldest first: an assistant tool-call message goes together with the tool
+21- * results that answer it, so no pairing is ever left dangling, and
+22- * continuation nudges go on their own.
+23- * 4. If a single recent tool result still exceeds the budget on its own,
+24- * the largest contents are clamped in place (unpinned first, largest
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { echo ===TOEQUAL===; grep -n "toEqual({" js/test/natural-language-config.js | head; echo ===CHECKSIZE===; sed -n '1,40p' scripts/check-file-size.mjs; echo ===SIZES===; wc -l js/src/lib/natural-language-mode.js js/src/lib/natural-language-context.js js/src/lib/natural-language-config.js js/test/natural-language-mode.js; echo ===MODE-IMPORTS===; sed -n '28,80p' js/src/lib/natural-language-mode.js; echo ===CALLSITE===; grep -n "agentTimeBudgetMs\|agentContextBudget\|runAgentTarget(" js/src/lib/natural-language-mode.js; echo ===CFG80-95===; sed -n '80,95p' js/src/lib/natural-language-config.js; echo ===CFG-EXPORTS===; sed -n '640,680p' js/src/lib/natural-language-config.js; echo ===TESTIMPORTS===; sed -n '1,40p' js/test/natural-language-mode.js; echo ===HELPER===; grep -n "function toolCallResponse\|function toolCallPayload\|function tempDir" js/test/natural-language-mode.js; } > /tmp/p16.txt 2>&1; sed -n 1,200p /tmp/p16.txt
+
+===TOEQUAL===
+255: expect(targetEnvFor('formal-ai', loadNaturalLanguageConfig(env))).toEqual({
+273: expect(cfg.targetEnv).toEqual({
+277: expect(targetEnvFor('formal-ai', cfg)).toEqual({
+280: expect(targetEnvFor('qwen', cfg)).toEqual({ QWEN_TOKEN: 'secret' });
+282: expect(targetEnvFor('other', cfg)).toEqual({});
+302: expect(targetEnvFor('formal-ai', cfg)).toEqual({ GRANT: 'workspace' });
+320: expect(targetEnvFor('formal-ai', cfg)).toEqual({
+323: expect(targetEnvFor('qwen', cfg)).toEqual({});
+324: expect(targetEnvFor('other', cfg)).toEqual({});
+433: expect(cfg.agentSystemPrompts).toEqual({
+===CHECKSIZE===
+#!/usr/bin/env bun
+/**
+* Check for files exceeding the maximum allowed line count
+* Exits with error code 1 if any files exceed the limit
+*
+* Usage: bun scripts/check-file-size.mjs [--type <js|rust>]
+*/
+import { readdir, readFile } from 'fs/promises';
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { echo ===CMP===; grep -n "MAX_LINES\|length >\|lines >" scripts/check-file-size.mjs; echo ===CTX-IMPORT===; grep -n "natural-language-context" js/src/lib/natural-language-mode.js; sed -n '80,100p' js/src/lib/natural-language-mode.js; echo ===AGENT-FN===; sed -n '450,515p' js/src/lib/natural-language-mode.js; echo ===CALLSITE===; sed -n '728,755p' js/src/lib/natural-language-mode.js; echo ===HELPER===; grep -n "function toolCallResponse\|function toolCallPayload\|function tempDir\|function cleanup" js/test/natural-language-mode.js; echo ===TAIL===; tail -30 js/test/natural-language-mode.js; } > /tmp/p17.txt 2>&1; sed -n 1,200p /tmp/p17.txt
+
+===CMP===
+24:const MAX_LINES = 1000;
+118: `\nChecking ${fileTypesStr} files for maximum ${MAX_LINES} lines...\n`
+126: if (lineCount > MAX_LINES) {
+141: ` ${violation.file}: ${violation.lines} lines (exceeds ${MAX_LINES})`
+145: `\nPlease refactor these files to be under ${MAX_LINES} lines\n`
+===CTX-IMPORT===
+89:} from './natural-language-context.js';
+reasoningTextOf,
+THINKING_FIELDS,
+} from './natural-language-trace.js';
+// Request-context bounding lives in the sibling module (line budget).
+import {
+PRUNED_TOOL_RESULT,
+agentContextBudgetFor,
+boundAgentMessages,
+contextCharacters,
+} from './natural-language-context.js';
+// Task-folder storage lives in the sibling module (line budget).
+import {
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { echo ===LOOP===; sed -n '515,640p' js/src/lib/natural-language-mode.js; echo ===CFG-PARSE===; grep -n "agentTimeBudgetMs\|agentContextBudget\|DEFAULT_AGENT_TIME_BUDGET" js/src/lib/natural-language-config.js | head -30; echo ===HELPERS===; grep -n "function roundStub\|function agentConfig\|function seedFiles\|function expectPaired\|toolCallResponse" js/test/natural-language-mode.js | head -20; } > /tmp/p18.txt 2>&1; sed -n 1,220p /tmp/p18.txt
+
+===LOOP===
+target,
+requestMessages,
+{ timeoutMs, tools: AGENT_TOOLS, toolChoice: 'auto', env }
+);
+const message = receipt.ok ? assistantMessageOf(receipt.body) : null;
+const calls = Array.isArray(message?.tool_calls) ? message.tool_calls : [];
+const round = {
+round: roundNumber,
+request: { messages: requestMessages.map((entry) => ({ ...entry })) },
+receipt,
+// The model's thinking for this round, never lost from the log.
+reasoning: reasoningTextOf(message),
+toolCalls: calls.map((call) => ({
+id: call?.id ?? null,
+name: call?.function?.name ?? null,
+arguments: call?.function?.arguments ?? null,
+})),
+toolResults: [],
+};
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { echo ===CTX===; cat js/src/lib/natural-language-context.js; echo ===CFG===; sed -n '395,470p' js/src/lib/natural-language-config.js; sed -n '640,681p' js/src/lib/natural-language-config.js; } > /tmp/p19.txt 2>&1; sed -n 1,400p /tmp/p19.txt
+
+===CTX===
+/**
+* Request-context bounding for the executing agent (issue #284).
+*
+* The agent loop resends the whole dialog on every round, so a long task grows
+* the request until the target refuses it: one qwen round failed at 196917
+* tokens against its 196608-token limit. `boundAgentMessages` keeps every
+* request under a safe character budget (the `agentContextBudget` config key,
+* `START_NL_AGENT_CONTEXT_BUDGET`, default
+* DEFAULT_AGENT_CONTEXT_BUDGET) by bounding the assembled messages in three
+* escalating phases:
+*
+* 1. Reasoning content (`reasoning_content`, `reasoning`, `thinking`) is
+* stripped from assistant messages outside the recent window. The model's
+* thinking is already recorded in the per-target log, so dropping it from
+* the request costs nothing for the record.
+* 2. Older tool results are compacted: the message stays in place (its
+* `tool_call_id` and `name` must keep pairing with the assistant
+* tool-call message) but its content becomes a short pruned marker.
+* 3. If the request is still over budget, whole older rounds are dropped,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { echo ===HEAD===; sed -n '496,515p' js/src/lib/natural-language-mode.js; echo ===PPI===; grep -n "function parsePositiveInt" -A 12 js/src/lib/natural-language-config.js | head -20; echo ===THELP===; sed -n '855,900p' js/test/natural-language-mode.js; echo ===RUNNER-ENV===; grep -n "START_NL_AGENT_TIME_BUDGET_MS\|START_NL_AGENT_MAX_ROUNDS\|MAX_ROUNDS" -r js | head; } > /tmp/p20.txt 2>&1; sed -n 1,120p /tmp/p20.txt
+
+===HEAD===
+let receipt;
+// Settled: ok receipt with no tool calls; else unsettled.
+let settled = false;
+const startedAt = Date.now();
+let roundNumber = 0;
+for (;;) {
+roundNumber += 1;
+// Bound the assembled request before it goes out: older tool results are
+// compacted and older reasoning dropped once the history grows past the
+// safe budget, so the request can never overflow the target's window. The
+// system message, the handoff trace and the task prompt always ride, and
+// the most recent rounds stay byte-exact.
+const requestMessages = boundAgentMessages(messages, contextBudget);
+// Agent control routes through agent-commander; direct HTTP is the
+// fallback when it is unavailable or the dispatch fails.
+receipt = await dispatchAgentRound(
+commander,
+postChatMessages,
+baseUrl,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { wc -l js/src/lib/natural-language-mode.js js/src/lib/natural-language-context.js js/src/lib/natural-language-config.js js/test/natural-language-mode.js; cat package.json; ls scripts 2>/dev/null; sed -n '478,496p' js/src/lib/natural-language-mode.js; } > /tmp/p21.txt 2>&1; cat /tmp/p21.txt
+
+998 js/src/lib/natural-language-mode.js
+300 js/src/lib/natural-language-context.js
+681 js/src/lib/natural-language-config.js
+958 js/test/natural-language-mode.js
+2937 total
+cat: package.json: No such file or directory
+backfill-release-notes.mjs
+bounded-cargo.mjs
+bump-version.mjs
+cargo-lock-version.mjs
+changeset-version.mjs
+check-dependency-freshness.mjs
+check-doc-examples.mjs
+check-feature-parity.mjs
+check-file-size.mjs
+check-javascript-first.mjs
+check-js-coverage.mjs
+check-js-syntax.mjs
+check-mjs-syntax.sh
+check-pipeline-status.sh
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { ls js 2>/dev/null | head; find . -name "package.json" -not -path "*/node_modules/*" | head; find . -path ./node_modules -prune -o -name "natural-language-mode*" -print | head; grep -n '"check"' package.json js/package.json 2>/dev/null; wc -l scripts/check-file-size.mjs 2>/dev/null; grep -n "MAX_LINES\|maxLines\|limit" scripts/check-file-size.mjs | head; } > /tmp/p22.txt 2>&1; cat /tmp/p22.txt
+
+bunfig.toml
+bun.lock
+CHANGELOG.md
+eslint.config.mjs
+node_modules
+package.json
+package-lock.json
+README.md
+src
+test
+./js/package.json
+./.translation/meta-language/js/package.json
+./.translation/meta-language/experiments/issue-195-projects/javascript/package.json
+./.git/refs/remotes/origin/natural-language-mode
+./.git/refs/heads/natural-language-mode
+./.git/logs/refs/remotes/origin/natural-language-mode
+./.git/logs/refs/heads/natural-language-mode
+./js/.changeset/natural-language-mode.md
+./js/src/lib/natural-language-mode.js
+./js/test/natural-language-mode.js
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { sed -n '1,105p' scripts/check-file-size.mjs; sed -n '455,478p' js/src/lib/natural-language-mode.js; } > /tmp/p23.txt 2>&1; cat /tmp/p23.txt
+
+#!/usr/bin/env bun
+/**
+* Check for files exceeding the maximum allowed line count
+* Exits with error code 1 if any files exceed the limit
+*
+* Usage: bun scripts/check-file-size.mjs [--type <js|rust>]
+*/
+import { readdir, readFile } from 'fs/promises';
+import { join, relative, sep } from 'path';
+// Parse command line arguments
+const args = process.argv.slice(2);
+let checkType = 'all'; // Default to checking all
+for (let i = 0; i < args.length; i++) {
+if (args[i] === '--type' && args[i + 1]) {
+checkType = args[i + 1];
+i++;
+}
+}
+const MAX_LINES = 1000;
+const JS_EXTENSIONS = ['.js', '.mjs', '.cjs'];
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { sed -n '105,157p' scripts/check-file-size.mjs; grep -n "DEFAULT_AGENT_CONTEXT_BUDGET\|effectiveContextBudget\|estimateMessageTokens\|DEFAULT_AGENT_MAX_ROUNDS\|maxRounds" js/src/lib/natural-language-mode.js js/src/lib/natural-language-config.js; grep -n "parsePositiveInt" js/src/lib/natural-language-config.js | head; } > /tmp/p24.txt 2>&1; cat /tmp/p24.txt
+
+// snapshots copied verbatim from other repositories. They are not this
+// repository's source, so the refactoring limit does not apply to them
+// (the same reason eslint.config.mjs and .prettierignore skip dev/).
+'dev/log',
+];
+const fileTypesStr =
+checkType === 'all'
+? 'JavaScript and Rust'
+: checkType === 'js'
+? 'JavaScript'
+: 'Rust';
+console.log(
+`\nChecking ${fileTypesStr} files for maximum ${MAX_LINES} lines...\n`
+);
+const files = await findJavaScriptFiles(process.cwd(), excludePatterns);
+const violations = [];
+for (const file of files) {
+const lineCount = await countLines(file);
+if (lineCount > MAX_LINES) {
+violations.push({
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { grep -n "runAgentTarget\|agentCommander\|boundAgentMessages\|estimateMessageTokens\|effectiveContextBudget" js/tests/natural-language-mode.test.js js/src/lib/natural-language-context.js | head -40; sed -n '55,100p' js/src/lib/natural-language-context.js; } > /tmp/p25.txt 2>&1; cat /tmp/p25.txt
+
+grep: js/tests/natural-language-mode.test.js: No such file or directory
+js/src/lib/natural-language-context.js:6: * tokens against its 196608-token limit. `boundAgentMessages` keeps every
+js/src/lib/natural-language-context.js:249:function boundAgentMessages(
+js/src/lib/natural-language-context.js:293: boundAgentMessages,
+*/
+function agentContextBudgetFor(config) {
+const parsed = Number(config?.agentContextBudget);
+return Number.isFinite(parsed) && parsed > 0
+? Math.floor(parsed)
+: DEFAULT_AGENT_CONTEXT_BUDGET;
+}
+/**
+* Characters one message contributes to the assembled request: its JSON is the
+* text the endpoint actually receives, so it is the size that matters.
+* @param {object} message - One chat message
+* @returns {number} The message size in characters
+*/
+function messageCharacters(message) {
+try {
+return JSON.stringify(message ?? '').length;
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { ls js/tests/; sed -n '240,285p' js/src/lib/natural-language-context.js; grep -rn "runAgentTarget\|agentCommander" js/tests/ | head -10; } > /tmp/p26.txt 2>&1; cat /tmp/p26.txt
+
+ls: cannot access 'js/tests/': No such file or directory
+* Bound one agent round's assembled messages to the safe character budget,
+* keeping the system message, the handoff trace, the original task prompt and
+* the most recent rounds intact. Returns a copy: the caller's history is never
+* modified, so later rounds and the log still hold the full transcript.
+* @param {object[]} messages - The assembled request messages
+* @param {number} [budget] - Safe character budget (config agentContextBudget)
+* @param {number} [keepMessages] - Trailing messages kept byte-exact
+* @returns {object[]} The bounded request messages
+*/
+function boundAgentMessages(
+messages,
+budget,
+keepMessages = CONTEXT_KEEP_MESSAGES
+) {
+if (!Array.isArray(messages)) {
+return [];
+}
+const limit = agentContextBudgetFor({ agentContextBudget: budget });
+let current = messages.map((message) => ({ ...message }));
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { find . -name "*test*" -not -path "./node_modules/*" -not -path "./target/*" -not -path "./.git/*" | head -20; grep -n '"test"' package.json; sed -n '285,300p' js/src/lib/natural-language-context.js; } > /tmp/p27.txt 2>&1; cat /tmp/p27.txt
+
+./ci-logs/issue-207-js-tests.txt
+./ci-logs/issue-245/rust-windows-test-39698521787-failed.log.gz
+./ci-logs/issue-245/rust-ubuntu-test-39702101563-failed.log.gz
+./ci-logs/issue-238/js-tests.log.gz
+./ci-logs/screen-race/rust-test-ubuntu-39873000384.txt
+./js/node_modules/yaml/dist/test-events.js
+./js/node_modules/yaml/dist/test-events.d.ts
+./js/node_modules/eslint/lib/rule-tester
+./js/node_modules/eslint/lib/rule-tester/rule-tester.js
+./js/node_modules/lino-i18n/node_modules/links-notation/examples/test_leading_spaces.js
+./js/node_modules/lino-i18n/node_modules/links-notation/tests
+./js/node_modules/lino-i18n/node_modules/links-notation/tests/Issue316QuoteRuns.test.js
+./js/node_modules/lino-i18n/node_modules/links-notation/tests/FormatConfig.test.js
+./js/node_modules/lino-i18n/node_modules/links-notation/tests/StreamParser.test.js
+./js/node_modules/lino-i18n/node_modules/links-notation/tests/NestingLimit.test.js
+./js/node_modules/lino-i18n/node_modules/links-notation/tests/Binary.test.js
+./js/node_modules/lino-i18n/node_modules/links-notation/tests/IndentedIdSyntax.test.js
+./js/node_modules/lino-i18n/node_modules/links-notation/tests/NestingDepth.test.js
+./js/node_modules/lino-i18n/node_modules/links-notation/tests/SyntaxMetadata.test.js
+./js/node_modules/lino-i18n/node_modules/links-notation/tests/MultiQuoteParser.test.js
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { find . -path "*test*natural-language*" -not -path "*/node_modules/*" | head; ls js | head -20; find js -maxdepth 2 -name "*.test.*" -not -path "*/node_modules/*" | head -20; } > /tmp/p28.txt 2>&1; cat /tmp/p28.txt
+
+./js/test/natural-language-config.js
+./js/test/natural-language-context.js
+./js/test/natural-language-trace.js
+./js/test/natural-language-summary.js
+./js/test/natural-language-console.js
+./js/test/natural-language-mode.js
+./js/test/natural-language-store.js
+./js/test/natural-language-agent-commander.js
+./.translation/meta-language/js/tests/natural-language.test.js
+bunfig.toml
+bun.lock
+CHANGELOG.md
+eslint.config.mjs
+node_modules
+package.json
+package-lock.json
+README.md
+src
+test
+verify-map-reduce.js
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { wc -l js/test/natural-language-mode.js; sed -n '1,60p' js/test/natural-language-mode.js; } > /tmp/p29.txt 2>&1; cat /tmp/p29.txt
+
+958 js/test/natural-language-mode.js
+import { describe, it, expect, afterEach } from 'bun:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { HANDOFF_SEPARATOR_WIDTH } from '../src/lib/output-blocks.js';
+import {
+accumulateTaskFolder,
+promptFolderName,
+promptMarkdown,
+resolveDatasetDir,
+resolveTaskDir,
+} from '../src/lib/natural-language-store.js';
+import {
+slugifyRequest,
+runNaturalLanguageMode,
+executeToolCall,
+parseToolCallArguments,
+runAgentTarget,
+AGENT_TOOLS,
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && { sed -n '290,360p' js/test/natural-language-mode.js; grep -n "runAgentTarget\|describe\|contextBudget\|maxRounds\|requestCount\|body.messages" js/test/natural-language-mode.js | head -40; } > /tmp/p30.txt 2>&1; cat /tmp/p30.txt
+
+{ function: { name, arguments: JSON.stringify({ command: 'true' }) } },
+tmp
+);
+expect(result.ok).toBe(true);
+}
+cleanup(tmp);
+});
+it('reports failure receipts with stderr when the command fails', () => {
+const tmp = tempDir();
+const result = executeToolCall(
+{
+function: {
+name: 'run_shell_command',
+arguments: JSON.stringify({ command: 'echo oops >&2; exit 3' }),
+},
+},
+tmp
+);
+expect(result.ok).toBe(false);
+const receipt = JSON.parse(result.output);
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '849,958p' js/test/natural-language-mode.js > /tmp/p31.txt 2>&1; cat /tmp/p31.txt
+
+describe('natural-language-mode request-context bounding', () => {
+const realFetch = globalThis.fetch;
+afterEach(() => {
+globalThis.fetch = realFetch;
+});
+// One distinctly-marked file per round: the markers are long enough that a
+// compacted or dropped tool result cannot carry them.
+function seedFiles(tmp, markers) {
+for (const marker of markers) {
+fs.writeFileSync(
+path.join(tmp, `${marker}.txt`),
+marker.repeat(200),
+'utf8'
+);
+}
+}
+// Stub fetch: one read_file round per marker, then the final answer, plus the
+// record of every posted request body.
+function roundStub(markers) {
+const payloads = [];
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -n "agent\|Agent" js/src/lib/natural-language-mode.js | head -40 > /tmp/p32.txt 2>&1; sed -n '555,730p' js/src/lib/natural-language-mode.js >> /tmp/p32.txt; cat /tmp/p32.txt
+
+13: * Agent targets receive the task with the agentic tool set advertised; each
+15: * until the target stops planning. Agent targets are opt-in (`agentTargets` /
+34: agentSystemPromptFor,
+42: agentVerdict,
+44: renderAgentTranscript,
+54:// Agent-commander routing and the opencode connected-model limits live in a
+55:// sibling module: agent control routes through agent-commander when available,
+58: dispatchAgentRound,
+62: resolveAgentCommander,
+63:} from './natural-language-agent-commander.js';
+86: agentContextBudgetFor,
+87: boundAgentMessages,
+93: agentLog,
+102:// Agentic execution bounds: bounded by the wall-clock budget and command cap.
+106:// Tool set advertised to agent targets (names match Formal AI's table); every entry is the same OpenAI function-tool envelope.
+171:// `agentic_continuation` cue as a whole message and restores the task from
+448:// Run the agentic loop for one agent target: post the task with the tool set
+452:// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+453:// modelLimits}. Agent control routes through agent-commander when available
+455:// fallback. Each round's budget is the configured `agentContextBudget`
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '440,555p' js/src/lib/natural-language-mode.js > /tmp/p33.txt 2>&1; grep -n "runAgentTarget(" js/src/lib/natural-language-mode.js js/test/natural-language-mode.js js/src/lib/natural-language-agent-commander.js 2>/dev/null >> /tmp/p33.txt; grep -n "agentContextBudgetFor" js/src/lib/*.js >> /tmp/p33.txt; cat /tmp/p33.txt
+
+const parsed = JSON.parse(body);
+const message = parsed?.choices?.[0]?.message;
+return message !== null && typeof message === 'object' ? message : null;
+} catch {
+return null;
+}
+}
+// Run the agentic loop for one agent target: post the task with the tool set
+// advertised, execute every planned tool call locally, feed the results back,
+// and continue until the target stops planning or the wall-clock budget
+// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,
+// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+// modelLimits}. Agent control routes through agent-commander when available
+// (resolved once and passed in, or resolved here); direct HTTP is only the
+// fallback. Each round's budget is the configured `agentContextBudget`
+// tightened to the target's opencode connected-model limit (qwen: context
+// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long
+// task never overflows the window. Returns {receipt, rounds, executed,
+// settled, progress}.
+async function runAgentTarget(baseUrl, target, request, options = {}) {
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '725,775p' js/src/lib/natural-language-mode.js > /tmp/p34.txt 2>&1; sed -n '1,120p' js/src/lib/natural-language-context.js >> /tmp/p34.txt; cat /tmp/p34.txt
+
+// Header metadata then the failed footer; nothing ran.
+openSession(target, failure);
+closeSession(target, false, failure);
+return { target, baseUrl, ok: false, error: failure };
+}
+separateSessions();
+openSession(target, baseUrl);
+if (agentTargets.includes(target)) {
+// Agent targets execute with the agentic tool set; trace rides along.
+let agent;
+try {
+agent = await runAgentTarget(baseUrl, target, request, {
+timeoutMs: config.timeoutMs,
+timeBudgetMs: config.agentTimeBudgetMs,
+cwd,
+note: streamNote,
+renderer,
+traceMessage: previousAgentTrace,
+env: targetEnvFor(target, config),
+// The configured executing system prompt for this target (empty
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '555,640p' js/src/lib/natural-language-mode.js > /tmp/p35.txt 2>&1; grep -n -i "maxRound\|roundCap\|agentMaxRounds" -r js >> /tmp/p35.txt; grep -n "DEFAULT_AGENT_CONTEXT_BUDGET\|DEFAULT_AGENT_TIME_BUDGET" js/src/lib/natural-language-config.js >> /tmp/p35.txt; cat /tmp/p35.txt
+
+break;
+}
+const assistantMessage = {
+role: 'assistant',
+content: speech,
+tool_calls: calls,
+};
+// The thinking trace rides back under the target's reasoning field.
+for (const field of THINKING_FIELDS) {
+if (message[field] !== undefined) {
+assistantMessage[field] = message[field];
+}
+}
+messages.push(assistantMessage);
+// Intermediate speech sits inside the spine (new spec, part 1).
+for (const line of renderer.spacedSpeech(speech)) {
+note(line);
+}
+for (const call of calls) {
+const name = call?.function?.name ?? 'unknown';
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '460,556p' js/src/lib/natural-language-mode.js > /tmp/p36.txt 2>&1; cat /tmp/p36.txt
+
+async function runAgentTarget(baseUrl, target, request, options = {}) {
+const {
+timeoutMs = DEFAULT_TIMEOUT_MS,
+commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
+timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+cwd = process.cwd(),
+note: rawNote = () => {},
+renderer = createRenderers({}),
+traceMessage: trace = null,
+env = null,
+systemPrompt: rawSystemPrompt = '',
+contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+agentCommander: commanderOption,
+modelLimits: limitsOption,
+} = options;
+const commander = commanderOption ?? resolveAgentCommander();
+const modelLimits = limitsOption ?? readOpenCodeModelLimits();
+// Never exceed the connected model's window (qwen bounded, formal-ai not).
+const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);
+// Spine invariant (docs/output-guidelines.md).
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -n "boundAgentMessages\|effectiveContextBudget\|contextBudget" js/src/lib/natural-language-mode.js > /tmp/p37.txt 2>&1; ls js/test* js/tests 2>/dev/null >> /tmp/p37.txt; ls js > /tmp/p38.txt; find js -name "*natural-language*test*" -o -name "*test*natural*" >> /tmp/p38.txt; cat /tmp/p37.txt /tmp/p38.txt
+
+59: effectiveContextBudget,
+87: boundAgentMessages,
+452:// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+471: contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+478: const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);
+508: const requestMessages = boundAgentMessages(messages, contextBudget);
+748: contextBudget: agentContextBudgetFor(config),
+975: boundAgentMessages,
+js/test:
+args-parser-attach-resume.js
+args-parser-control.js
+args-parser-docker-cleanup.js
+args-parser-isolation-alias.js
+args-parser.js
+args-parser-shell.js
+cargo-lock-version.mjs
+check-file-size.js
+check-js-coverage.mjs
+check-rust-coverage.mjs
+check-web-archive.mjs
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -n "effectiveContextBudget\|boundAgentMessages\|DEFAULT_AGENT_CONTEXT_BUDGET\|maxRound\|MAX_ROUND" js/src/lib/natural-language-context.js js/src/lib/natural-language-config.js js/src/lib/natural-language-mode.js > /tmp/p39.txt 2>&1; sed -n '730,760p' js/src/lib/natural-language-mode.js > /tmp/p40.txt; cat /tmp/p39.txt /tmp/p40.txt
+
+js/src/lib/natural-language-context.js:6: * tokens against its 196608-token limit. `boundAgentMessages` keeps every
+js/src/lib/natural-language-context.js:9: * DEFAULT_AGENT_CONTEXT_BUDGET) by bounding the assembled messages in three
+js/src/lib/natural-language-context.js:36:import { DEFAULT_AGENT_CONTEXT_BUDGET } from './natural-language-config.js';
+js/src/lib/natural-language-context.js:60: : DEFAULT_AGENT_CONTEXT_BUDGET;
+js/src/lib/natural-language-context.js:249:function boundAgentMessages(
+js/src/lib/natural-language-context.js:293: boundAgentMessages,
+js/src/lib/natural-language-config.js:91:const DEFAULT_AGENT_CONTEXT_BUDGET = 240000;
+js/src/lib/natural-language-config.js:462: DEFAULT_AGENT_CONTEXT_BUDGET
+js/src/lib/natural-language-config.js:664: DEFAULT_AGENT_CONTEXT_BUDGET,
+js/src/lib/natural-language-mode.js:31: DEFAULT_AGENT_CONTEXT_BUDGET,
+js/src/lib/natural-language-mode.js:59: effectiveContextBudget,
+js/src/lib/natural-language-mode.js:87: boundAgentMessages,
+js/src/lib/natural-language-mode.js:471: contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+js/src/lib/natural-language-mode.js:478: const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);
+js/src/lib/natural-language-mode.js:508: const requestMessages = boundAgentMessages(messages, contextBudget);
+js/src/lib/natural-language-mode.js:969: DEFAULT_AGENT_CONTEXT_BUDGET,
+js/src/lib/natural-language-mode.js:975: boundAgentMessages,
+separateSessions();
+openSession(target, baseUrl);
+if (agentTargets.includes(target)) {
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '40,80p;240,295p' js/src/lib/natural-language-context.js > /tmp/p41.txt && sed -n '420,480p' js/src/lib/natural-language-config.js > /tmp/p42.txt && sed -n '460,560p' js/src/lib/natural-language-mode.js > /tmp/p43.txt && grep -n "DEFAULT_AGENT_MAX_ROUNDS\|agentMaxRounds\|agentTimeBudgetMs" js/src/lib/natural-language-config.js js/src/lib/natural-language-mode.js > /tmp/p44.txt; cat /tmp/p41.txt /tmp/p42.txt /tmp/p43.txt /tmp/p44.txt
+
+// planned call each (assistant message, tool result, continuation nudge) is
+// enough for the target to keep the thread it is working on.
+const CONTEXT_KEEP_MESSAGES = 8;
+// Marker replacing the content of an older tool result.
+const PRUNED_TOOL_RESULT = '[pruned older tool result';
+// Marker replacing the clamped tail of an oversized content (final phase).
+const CLAMPED_CONTENT = '[clamped to the context window]';
+/**
+* The safe request budget (characters) for one agent round: the configured
+* `agentContextBudget`, or the default when the config declares none.
+* @param {object} [config] - Natural-language configuration
+* @returns {number} The budget in characters
+*/
+function agentContextBudgetFor(config) {
+const parsed = Number(config?.agentContextBudget);
+return Number.isFinite(parsed) && parsed > 0
+? Math.floor(parsed)
+: DEFAULT_AGENT_CONTEXT_BUDGET;
+}
+/**
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '560,640p' js/src/lib/natural-language-mode.js > /tmp/p45.txt && grep -n "timeBudgetMs\|DEFAULT_AGENT_TIME_BUDGET_MS\|startedAt" js/src/lib/natural-language-mode.js | head -20 > /tmp/p46.txt && grep -n "agentTimeBudgetMs\|agentContextBudget\|runAgentTarget\|dispatchAgentRound" js/test/natural-language-mode.js | head -30 > /tmp/p47.txt && sed -n '80,95p' js/src/lib/natural-language-config.js >> /tmp/p46.txt; cat /tmp/p45.txt /tmp/p46.txt /tmp/p47.txt
+
+tool_calls: calls,
+};
+// The thinking trace rides back under the target's reasoning field.
+for (const field of THINKING_FIELDS) {
+if (message[field] !== undefined) {
+assistantMessage[field] = message[field];
+}
+}
+messages.push(assistantMessage);
+// Intermediate speech sits inside the spine (new spec, part 1).
+for (const line of renderer.spacedSpeech(speech)) {
+note(line);
+}
+for (const call of calls) {
+const name = call?.function?.name ?? 'unknown';
+const args = call?.function?.arguments ?? null;
+const result = executeToolCall(call, cwd, commandTimeoutMs);
+// The command block breaks the spine, drawn as one piece (part 3).
+for (const line of renderer.result(name, args, result)) {
+note(line);
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -n "parsePositiveInt\|DEFAULT_TIMEOUT_MS\|DEFAULT_AGENT_MAX" js/src/lib/natural-language-config.js | head > /tmp/p48.txt && sed -n '1,120p' js/src/lib/natural-language-config.js | tail -80 >> /tmp/p48.txt && grep -n "^export\|^const DEFAULT_AGENT" js/src/lib/natural-language-config.js >> /tmp/p48.txt && sed -n '427,570p;880,980p' js/test/natural-language-mode.js > /tmp/p49.txt && sed -n '720,760p' js/src/lib/natural-language-mode.js > /tmp/p50.txt && sed -n '1,60p' js/test/natural-language-mode.js > /tmp/p51.txt; cat /tmp/p48.txt /tmp/p49.txt /tmp/p50.txt /tmp/p51.txt
+
+33:const DEFAULT_TIMEOUT_MS = 300000;
+243:function parsePositiveInt(value, fallback) {
+432: parseTimeoutMs(fileConfig.timeoutMs, DEFAULT_TIMEOUT_MS)
+458: agentContextBudget: parsePositiveInt(
+460: parsePositiveInt(
+465: summaryInputBudget: parsePositiveInt(
+467: parsePositiveInt(
+472: summaryParts: parsePositiveInt(
+474: parsePositiveInt(fileConfig.summaryParts, DEFAULT_SUMMARY_PARTS)
+652: DEFAULT_TIMEOUT_MS,
+const DEFAULT_AGENT_TIME_BUDGET_MS = 24 * 60 * 60 * 1000;
+// Whether the next target's request carries a compact trace of what the
+// previous agent target did (executed tool calls, final answer, failures), so
+// it does not recheck work already done. Off by default: the shared golden
+// contract pins the plain request shape; operators enable it via the
+// `handoffTrace` config key or START_NL_HANDOFF_TRACE. Only agent-target
+// traces are handed off; plain receipts stay as they are.
+const DEFAULT_HANDOFF_TRACE = false;
+// Whether the completed run is followed by a summary of the work done (what
+// ran, the results, and any failures), so the caller gets a short recap without
+…
+
+✓
+│
+✗
+round 145 failed — The operation timed out.
+│
+✗
+│ agent     qwen
+│ error     failed — receipt error: The operation timed out.

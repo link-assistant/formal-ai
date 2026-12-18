@@ -1,0 +1,5 @@
+# In this repository on branch orchestrated-requirements-audit, refresh the JavaScript test durations ledger. First run node experiments/formal_ai_subagent/ci-durations.mjs --javascript-files --write from the repository root and report its output. Then run git status --short and git diff --stat to report which files changed. Then run node --test experiments/issue-1580/hosted-javascript-scheduling.test.mjs and report the pass and fail counts and any failing test names. Do not commit, do not push, do not edit any file by hand.
+
+```text
+In this repository on branch orchestrated-requirements-audit, refresh the JavaScript test durations ledger. First run node experiments/formal_ai_subagent/ci-durations.mjs --javascript-files --write from the repository root and report its output. Then run git status --short and git diff --stat to report which files changed. Then run node --test experiments/issue-1580/hosted-javascript-scheduling.test.mjs and report the pass and fail counts and any failing test names. Do not commit, do not push, do not edit any file by hand.
+```

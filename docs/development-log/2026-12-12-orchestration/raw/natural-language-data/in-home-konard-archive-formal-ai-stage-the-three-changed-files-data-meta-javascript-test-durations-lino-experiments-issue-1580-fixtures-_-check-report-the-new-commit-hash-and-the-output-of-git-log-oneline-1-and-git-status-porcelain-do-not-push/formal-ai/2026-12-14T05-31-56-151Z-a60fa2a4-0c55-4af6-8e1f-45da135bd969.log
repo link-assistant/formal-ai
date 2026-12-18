@@ -1,0 +1,157 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 05:31:56.151
+Task: in-home-konard-archive-formal-ai-stage-the-three-changed-files-data-meta-javascript-test-durations-lino-experiments-issue-1580-fixtures-_-check-report-the-new-commit-hash-and-the-output-of-git-log-oneline-1-and-git-status-porcelain-do-not-push
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/formal-ai stage the three changed files data/meta/javascript-test-durations.lino experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json and experiments/issue-1580/hosted-javascript-scheduling.test.mjs with git add, then create one commit whose subject line is Restore 0.32 scheduling allowance and relax reserve-probe coupling and whose body states that the reserve probe proposes the maximum feasible allowance of 0.45 while the capacity model and the deployed twelve-shard history require the conservative 0.32, so the golden durations and owner-reserve policy fixture return to 0.32 and the scheduling test byte-equality becomes a feasible-upper-bound check. Report the new commit hash and the output of git log --oneline -1 and git status --porcelain. Do not push.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/formal-ai stage the three changed files data/meta/javascript-test-durations.lino experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json and experiments/issue-1580/hosted-javascript-scheduling.test.mjs with git add, then create one commit whose subject line is Restore 0.32 scheduling allowance and relax reserve-probe coupling and whose body states that the reserve probe proposes the maximum feasible allowance of 0.45 while the capacity model and the deployed twelve-shard history require the conservative 0.32, so the golden durations and owner-reserve policy fixture return to 0.32 and the scheduling test byte-equality becomes a feasible-upper-bound check. Report the new commit hash and the output of git log --oneline -1 and git status --porcelain. Do not push.
+  Response status: 200
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_d29f8e5a6538c0a6",
+  "object": "chat.completion",
+  "created": 1797226317,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "Here is JavaScript code that sums the numbers 1580, 1580, 0.32, 0.45, 0.32, 0.32, -1:\n\n```javascript\nconst numbers = [1580.0, 1580.0, 0.32, 0.45, 0.32, 0.32, -1.0];\nconst result = numbers.reduce((a, b) => a + b, 0);\nconsole.log(result);\n```\n\nResult: 3160.4100000000003",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  }
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 806,
+  "completion_tokens": 268,
+  "total_tokens": 1074
+  },
+  "output_projection": {
+  "content": "Here is JavaScript code that sums the numbers 1580, 1580, 0.32, 0.45, 0.32, 0.32, -1:\n\n```javascript\nconst numbers = [1580.0, 1580.0, 0.32, 0.45, 0.32, 0.32, -1.0];\nconst result = numbers.reduce((a, b) => a + b, 0);\nconsole.log(result);\n```\n\nResult: 3160.4100000000003",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "Here is JavaScript code that sums the numbers 1580, 1580, 0.32, 0.45, 0.32, 0.32, -1:\n\n```javascript\nconst numbers = [1580.0, 1580.0, 0.32, 0.45, 0.32, 0.32, -1.0];\nconst result = numbers.reduce((a, b) => a + b, 0);\nconsole.log(result);\n```\n\nResult: 3160.4100000000003"
+  }
+  ],
+  "source": "Here is JavaScript code that sums the numbers 1580, 1580, 0.32, 0.45, 0.32, 0.32, -1:\n\n```javascript\nconst numbers = [1580.0, 1580.0, 0.32, 0.45, 0.32, 0.32, -1.0];\nconst result = numbers.reduce((a, b) => a + b, 0);\nconsole.log(result);\n```\n\nResult: 3160.4100000000003"
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Here is JavaScript code that sums the numbers 1580, 1580, 0.32, 0.45, 0.32, 0.32, -1:\\n\\n```javascript\\nconst numbers = [1580.0, 1580.0, 0.32, 0.45, 0.32, 0.32, -1.0];\\nconst result = numbers.reduce((a, b) => a + b, 0);\\nconsole.log(result);\\n```\\n\\nResult: 3160.4100000000003\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": [
+  "explicit-references"
+  ]
+  },
+  "text": "Here is JavaScript code that sums the numbers 1580, 1580, 0.32, 0.45, 0.32, 0.32, -1:\n\n```javascript\nconst numbers = [1580.0, 1580.0, 0.32, 0.45, 0.32, 0.32, -1.0];\nconst result = numbers.reduce((a, b) => a + b, 0);\nconsole.log(result);\n```\n\nResult: 3160.4100000000003"
+  }
+  }
+
+=== Final speech ===
+  Here is JavaScript code that sums the numbers 1580, 1580, 0.32, 0.45, 0.32, 0.32, -1:
+  
+  ```javascript
+  const numbers = [1580.0, 1580.0, 0.32, 0.45, 0.32, 0.32, -1.0];
+  const result = numbers.reduce((a, b) => a + b, 0);
+  console.log(result);
+  ```
+  
+  Result: 3160.4100000000003
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_d29f8e5a6538c0a6",
+    "object": "chat.completion",
+    "created": 1797226317,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Here is JavaScript code that sums the numbers 1580, 1580, 0.32, 0.45, 0.32, 0.32, -1:\n\n```javascript\nconst numbers = [1580.0, 1580.0, 0.32, 0.45, 0.32, 0.32, -1.0];\nconst result = numbers.reduce((a, b) => a + b, 0);\nconsole.log(result);\n```\n\nResult: 3160.4100000000003",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          }
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 806,
+      "completion_tokens": 268,
+      "total_tokens": 1074
+    },
+    "output_projection": {
+      "content": "Here is JavaScript code that sums the numbers 1580, 1580, 0.32, 0.45, 0.32, 0.32, -1:\n\n```javascript\nconst numbers = [1580.0, 1580.0, 0.32, 0.45, 0.32, 0.32, -1.0];\nconst result = numbers.reduce((a, b) => a + b, 0);\nconsole.log(result);\n```\n\nResult: 3160.4100000000003",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "Here is JavaScript code that sums the numbers 1580, 1580, 0.32, 0.45, 0.32, 0.32, -1:\n\n```javascript\nconst numbers = [1580.0, 1580.0, 0.32, 0.45, 0.32, 0.32, -1.0];\nconst result = numbers.reduce((a, b) => a + b, 0);\nconsole.log(result);\n```\n\nResult: 3160.4100000000003"
+          }
+        ],
+        "source": "Here is JavaScript code that sums the numbers 1580, 1580, 0.32, 0.45, 0.32, 0.32, -1:\n\n```javascript\nconst numbers = [1580.0, 1580.0, 0.32, 0.45, 0.32, 0.32, -1.0];\nconst result = numbers.reduce((a, b) => a + b, 0);\nconsole.log(result);\n```\n\nResult: 3160.4100000000003"
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Here is JavaScript code that sums the numbers 1580, 1580, 0.32, 0.45, 0.32, 0.32, -1:\\n\\n```javascript\\nconst numbers = [1580.0, 1580.0, 0.32, 0.45, 0.32, 0.32, -1.0];\\nconst result = numbers.reduce((a, b) => a + b, 0);\\nconsole.log(result);\\n```\\n\\nResult: 3160.4100000000003\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": [
+          "explicit-references"
+        ]
+      },
+      "text": "Here is JavaScript code that sums the numbers 1580, 1580, 0.32, 0.45, 0.32, 0.32, -1:\n\n```javascript\nconst numbers = [1580.0, 1580.0, 0.32, 0.45, 0.32, 0.32, -1.0];\nconst result = numbers.reduce((a, b) => a + b, 0);\nconsole.log(result);\n```\n\nResult: 3160.4100000000003"
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 05:32:13.749

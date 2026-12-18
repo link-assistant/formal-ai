@@ -1,0 +1,190 @@
+### formal-ai
+status: ok
+final answer:
+Nothing is in progress to continue. Tell me the task and I will start it.
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+## Published branch state verification — `/home/konard/Archive/tmp/opencode/start-repo`
+
+**1. `git fetch origin`** — succeeded. It pulled updates for `issue-281-d2415395077e` (`02baed9..a3eef9e`), four new `issue-*` branches, and a batch of `js-v*`/`rust-v*` tags. Nothing changed on `natural-language-mode`, confirming it was already up to date on the remote.
+
+**2. `git log --oneline origin/natural-language-mode -5`:**
+
+```
+bd4bb6e Bound the executing-agent request context
+97e356c Record the qwen summarization response in the run record
+fb3b004 Register natural-language-summary in the parity inventory
+ac84dfe Add recursive map-reduce summarization for large contexts
+1dab2e9 Allow dead_code for target_env_for in the Rust config
+```
+
+**Are both commits present?** Yes — both are on `origin/natural-language-mode`:
+- `97e356c` — "Record the qwen summarization response in the run record" ✅ present (2nd from tip)
+- `bd4bb6e` — "Bound the executing-agent request context" ✅ present (branch tip)
+
+**Conditional branches (not triggered):**
+- The "97e356c missing while bd4bb6e present → included as an ancestor of the push" case does **not** apply; 97e356c is directly in the published history, not merely inferred as an ancestor.
+- The "either missing → check `gh run list --limit 5`, then push or report gated" case does **not** apply. No `gh run list` check was needed and **no push was performed**, because both commits are already published. `git branch --contains 97e356c -r` confirms `origin/natural-language-mode` contains it.
+
+**3. Branch head SHA:** `bd4bb6ef6fa7b748c6f975b3334e0a4a69ee68af` (short: `bd4bb6e`), on local branch `natural-language-mode`. `origin/natural-language-mode` points at the same SHA, so local and remote are in sync (no ahead/behind divergence).
+
+**4. Working tree:** clean — `git status --porcelain` produced no output (no modified, staged, or untracked files).
+
+**Summary:** The branch is fully published and consistent. Local `natural-language-mode` and `origin/natural-language-mode` both sit at `bd4bb6e`, both target commits (`97e356c` and `bd4bb6e`) are on the remote branch, and the working tree is clean. No push and no CI run check were required.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/tmp/opencode/start-repo verify the published branch state. First run git fetch origin and git log --oneline origin/natural-language-mode -5, and report whether both commit 97e356c (Record the qwen summarization response in the run record) and commit bd4bb6e (Bound the executing-agent request context) are present on origin/natural-language-mode. If 97e356c is missing from origin while bd4bb6e is present, report that it was included as an ancestor of the push. If either is missing, check gh run list --limit 5 for branch natural-language-mode; if no run is queued or in progress, run git push origin natural-language-mode and report the result, otherwise report the push is gated. Also report the current head SHA of the branch and whether the working tree is clean.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+Nothing is in progress to continue. Tell me the task and I will start it.
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+## Published branch state verification — `/home/konard/Archive/tmp/opencode/start-repo`
+
+**1. `git fetch origin`** — succeeded. It pulled updates for `issue-281-d2415395077e` (`02baed9..a3eef9e`), four new `issue-*` branches, and a batch of `js-v*`/`rust-v*` tags. Nothing changed on `natural-language-mode`, confirming it was already up to date on the remote.
+
+**2. `git log --oneline origin/natural-language-mode -5`:**
+
+```
+bd4bb6e Bound the executing-agent request context
+97e356c Record the qwen summarization response in the run record
+fb3b004 Register natural-language-summary in the parity inventory
+ac84dfe Add recursive map-reduce summarization for large contexts
+1dab2e9 Allow dead_code for target_env_for in the Rust config
+```
+
+**Are both commits present?** Yes — both are on `origin/natural-language-mode`:
+- `97e356c` — "Record the qwen summarization response in the run record" ✅ present (2nd from tip)
+- `bd4bb6e` — "Bound the executing-agent request context" ✅ present (branch tip)
+
+**Conditional branches (not triggered):**
+- The "97e356c missing while bd4bb6e present → included as an ancestor of the push" case does **not** apply; 97e356c is directly in the published history, not merely inferred as an ancestor.
+- The "either missing → check `gh run list --limit 5`, then push or report gated" case does **not** apply. No `gh run list` check was needed and **no push was performed**, because both commits are already published. `git branch --contains 97e356c -r` confirms `origin/natural-language-mode` contains it.
+
+**3. Branch head SHA:** `bd4bb6ef6fa7b748c6f975b3334e0a4a69ee68af` (short: `bd4bb6e`), on local branch `natural-language-mode`. `origin/natural-language-mode` points at the same SHA, so local and remote are in sync (no ahead/behind divergence).
+
+**4. Working tree:** clean — `git status --porcelain` produced no output (no modified, staged, or untracked files).
+
+**Summary:** The branch is fully published and consistent. Local `natural-language-mode` and `origin/natural-language-mode` both sit at `bd4bb6e`, both target commits (`97e356c` and `bd4bb6e`) are on the remote branch, and the working tree is clean. No push and no CI run check were required.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/tmp/opencode/start-repo verify the published branch state. First run git fetch origin and git log --oneline origin/natural-language-mode -5, and report whether both commit 97e356c (Record the qwen summarization response in the run record) and commit bd4bb6e (Bound the executing-agent request context) are present on origin/natural-language-mode. If 97e356c is missing from origin while bd4bb6e is present, report that it was included as an ancestor of the push. If either is missing, check gh run list --limit 5 for branch natural-language-mode; if no run is queued or in progress, run git push origin natural-language-mode and report the result, otherwise report the push is gated. Also report the current head SHA of the branch and whether the working tree is clean.
+
+Formal AI output:
+Nothing is in progress to continue. Tell me the task and I will start it.
+
+Qwen output:
+## Published branch state verification — `/home/konard/Archive/tmp/opencode/start-repo`
+
+**1. `git fetch origin`** — succeeded. It pulled updates for `issue-281-d2415395077e` (`02baed9..a3eef9e`), four new `issue-*` branches, and a batch of `js-v*`/`rust-v*` tags. Nothing changed on `natural-language-mode`, confirming it was already up to date on the remote.
+
+**2. `git log --oneline origin/natural-language-mode -5`:**
+
+```
+bd4bb6e Bound the executing-agent request context
+97e356c Record the qwen summarization response in the run record
+fb3b004 Register natural-language-summary in the parity inventory
+ac84dfe Add recursive map-reduce summarization for large contexts
+1dab2e9 Allow dead_code for target_env_for in the Rust config
+```
+
+**Are both commits present?** Yes — both are on `origin/natural-language-mode`:
+- `97e356c` — "Record the qwen summarization response in the run record" ✅ present (2nd from tip)
+- `bd4bb6e` — "Bound the executing-agent request context" ✅ present (branch tip)
+
+**Conditional branches (not triggered):**
+- The "97e356c missing while bd4bb6e present → included as an ancestor of the push" case does **not** apply; 97e356c is directly in the published history, not merely inferred as an ancestor.
+- The "either missing → check `gh run list --limit 5`, then push or report gated" case does **not** apply. No `gh run list` check was needed and **no push was performed**, because both commits are already published. `git branch --contains 97e356c -r` confirms `origin/natural-language-mode` contains it.
+
+**3. Branch head SHA:** `bd4bb6ef6fa7b748c6f975b3334e0a4a69ee68af` (short: `bd4bb6e`), on local branch `natural-language-mode`. `origin/natural-language-mode` points at the same SHA, so local and remote are in sync (no ahead/behind divergence).
+
+**4. Working tree:** clean — `git status --porcelain` produced no output (no modified, staged, or untracked files).
+
+**Summary:** The branch is fully published and consistent. Local `natural-language-mode` and `origin/natural-language-mode` both sit at `bd4bb6e`, both target commits (`97e356c` and `bd4bb6e`) are on the remote branch, and the working tree is clean. No push and no CI run check were required.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+Nothing is in progress to continue. executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+## Published branch state verification — `/home/konard/Archive/tmp/opencode/start-repo`
+
+**1. `git fetch origin`** — succeeded. a3eef9e`), four new `issue-*` branches, and a batch of `js-v*`/`rust-v*` tags. Nothing changed on `natural-language-mode`, confirming it was already up to date on the remote. `git log --oneline origin/natural-language-mode -5`:**
+
+```
+bd4bb6e Bound the executing-agent request context
+97e356c Record the qwen summarization response in the run record
+fb3b004 Register natural-language-summary in the parity inventory
+ac84dfe Add recursive map-reduce summarization for large contexts
+1dab2e9 Allow dead_code for target_env_for in the Rust config
+```
+
+**Are both commits present? ** Yes — both are on `origin/natural-language-mode`:
+- `97e356c` — "Record the qwen summarization response in the run record" ✅ present (2nd from tip)
+- `bd4bb6e` — "Bound the executing-agent request context" ✅ present (branch tip)
+
+**Conditional branches (not triggered):**
+- The "97e356c missing while bd4bb6e present → included as an ancestor of the push" case does **not** apply; 97e356c is directly in the published history, not merely inferred as an ancestor.
+
+qwen summarization response:
+## Run record
+
+### formal-ai
+status: ok (no work performed)
+Executed a single shell command, which failed. Final answer: "Nothing is in progress to continue. Tell me the task and I will start it." No verification of the branch state was done.
+
+### qwen
+status: ok — task completed
+
+**Fetch:** `git fetch origin` succeeded; pulled updates for `issue-281-d2415395077e` (`02baed9..a3eef9e`), four new `issue-*` branches and a batch of `js-v*`/`rust-v*` tags. `natural-language-mode` was unchanged on the remote.
+
+**`git log --oneline origin/natural-language-mode -5`:**
+```
+bd4bb6e Bound the executing-agent request context
+97e356c Record the qwen summarization response in the run record
+fb3b004 Register natural-language-summary in the parity inventory
+ac84dfe Add recursive map-reduce summarization for large contexts
+1dab2e9 Allow dead_code for target_env_for in the Rust config
+```
+
+**Commit presence:** Both commits are on `origin/natural-language-mode` — `97e356c` (2nd from tip) and `bd4bb6e` (tip). `git branch --contains 97e356c -r` confirms it is published.
+
+**Conditional branches:** Neither fallback triggered. The "97e356c missing, present as ancestor of push" case does not apply (the commit is directly in published history). Because nothing is missing, no `gh run list --limit 5` check was run and **no push was performed**.
+
+**Head SHA:** `bd4bb6ef6fa7b748c6f975b3334e0a4a69ee68af` (`bd4bb6e`) on local `natural-language-mode`; `origin/natural-language-mode` points at the same SHA, so local and remote are in sync with no ahead/behind divergence.
+
+**Working tree:** clean — `git status --porcelain` produced no output (no modified, staged, or untracked files).
+
+**Conclusion:** The branch is fully published and consistent; no push or CI check was required.

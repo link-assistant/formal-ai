@@ -1,0 +1,5 @@
+# In this repository on branch orchestrated-requirements-audit, the working tree has modified files governed-baseline.v8 and javascript-test-durations.lino from a refresh. Run from the repository root: node --test rust/tests/web/rust-specification-fixture-integrity.test.mjs, then node --test rust/tests/web/rust-specification-unicode-identifiers.test.mjs, then node --test experiments/issue-1580/hosted-javascript-scheduling.test.mjs. Report the pass and fail counts for each and every failing test name with its exact assertion text. Do not edit, commit, or push.
+
+```text
+In this repository on branch orchestrated-requirements-audit, the working tree has modified files governed-baseline.v8 and javascript-test-durations.lino from a refresh. Run from the repository root: node --test rust/tests/web/rust-specification-fixture-integrity.test.mjs, then node --test rust/tests/web/rust-specification-unicode-identifiers.test.mjs, then node --test experiments/issue-1580/hosted-javascript-scheduling.test.mjs. Report the pass and fail counts for each and every failing test name with its exact assertion text. Do not edit, commit, or push.
+```

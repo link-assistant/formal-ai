@@ -1,0 +1,45 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+│
+│ Here's the repo state for `start-repo`:
+│ **Branch:** `natural-language-mode` (tracking `origin/natural-language-mode`, ahead by 6)
+│ **Status:** Clean except one untracked file: `js/note.txt`
+│ **Last 5 commits:**
+│ | Commit | Message |
+│ |---|---|
+│ | `4e33d8f` | Use bun wrapper for agent-commander dispatch |
+│ | `3f8e76a` | Log summarization agent prompts and responses |
+│ | `ab8dac5` | Accumulate run records and summary artifacts into the dataset |
+│ | `cdee73c` | Render the full-log footer without a spine |
+│ | `2f0300c` | Use array literal instead of vec! in output_blocks test |
+│ **Local commits not yet pushed to origin (6):** the 5 above plus
+│ - `fd952ca` Route agent control through agent-commander with opencode config
+│ Note: `js/note.txt` is untracked, so it won't be pushed unless added. No push was performed — pushing is a separate gated action under the CI-owner rules; this was read-only.
+│
+✗
+│ agent     formal-ai
+│ error     failed — no tool calls, settled after 1 round(s)
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+│
+│ This was already completed in the previous trace — no recheck needed. Here's the state:
+│ **Branch:** `natural-language-mode` (tracking `origin/natural-language-mode`, ahead by 6)
+│ **Status:** Clean except one untracked file: `js/note.txt`
+│ **Last 5 commits:**
+│ | Commit | Message |
+│ |---|---|
+│ | `4e33d8f` | Use bun wrapper for agent-commander dispatch |
+│ | `3f8e76a` | Log summarization agent prompts and responses |
+│ | `ab8dac5` | Accumulate run records and summary artifacts into the dataset |
+│ | `cdee73c` | Render the full-log footer without a spine |
+│ | `2f0300c` | Use array literal instead of vec! in output_blocks test |
+│ **Local commits not yet pushed to origin (6):** the 5 above, plus
+│ - `fd952ca` Route agent control through agent-commander with opencode config
+│ Note: `js/note.txt` is untracked, so it won't be pushed unless added. No push was performed — pushing is a separate gated action under the CI-owner rules; this was read-only.
+│
+✗
+│ agent     qwen
+│ error     failed — no tool calls, settled after 1 round(s)

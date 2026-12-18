@@ -1,0 +1,51 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-13 22:57:24.675
+Task: what-is-2-2
+Target: qwen
+Endpoint: http://127.0.0.1:9932/v1
+
+=== System message ===
+  Trace of previous target formal-ai.
+  No tool calls were executed.
+  Final answer: 2 + 2 = 4
+  Do not recheck this work; it is already done. Continue only with what remains.
+
+=== Prompts ===
+  Request: What is 2 + 2?
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+No tool calls were executed.
+Final answer: 2 + 2 = 4
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] What is 2 + 2?
+  Response status: 200
+  Round thinking: The user asks "What is 2 + 2?" The trace says the answer was 4 and it's already done. So I just answer.
+
+The system message says "Do not recheck this work; it is already done. Continue only with what remains." Nothing remains — just answer.
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {"id": "chatcmpl-e8bd75b65eed446fb9c51a4d", "object": "chat.completion", "created": 1797202646, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "2 + 2 = 4", "reasoning_content": "The user asks \"What is 2 + 2?\" The trace says the answer was 4 and it's already done. So I just answer.\n\nThe system message says \"Do not recheck this work; it is already done. Continue only with what remains.\" Nothing remains — just answer."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 406, "completion_tokens": 70, "total_tokens": 476, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 62}}, "timings": {"cache_n": 0, "prompt_n": 406, "prompt_ms": 482.9, "prompt_per_token_ms": 1.189, "prompt_per_second": 840.8, "predicted_n": 70, "predicted_ms": 536.0, "predicted_per_token_ms": 7.657, "predicted_per_second": 130.6, "draft_n": 56, "draft_n_accepted": 37}}
+
+=== Final speech ===
+  2 + 2 = 4
+
+=== Thinking ===
+  The user asks "What is 2 + 2?" The trace says the answer was 4 and it's already done. So I just answer.
+  
+  The system message says "Do not recheck this work; it is already done. Continue only with what remains." Nothing remains — just answer.
+
+=== Raw receipt body (appendix) ===
+  {"id": "chatcmpl-e8bd75b65eed446fb9c51a4d", "object": "chat.completion", "created": 1797202646, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "2 + 2 = 4", "reasoning_content": "The user asks \"What is 2 + 2?\" The trace says the answer was 4 and it's already done. So I just answer.\n\nThe system message says \"Do not recheck this work; it is already done. Continue only with what remains.\" Nothing remains — just answer."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 406, "completion_tokens": 70, "total_tokens": 476, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 62}}, "timings": {"cache_n": 0, "prompt_n": 406, "prompt_ms": 482.9, "prompt_per_token_ms": 1.189, "prompt_per_second": 840.8, "predicted_n": 70, "predicted_ms": 536.0, "predicted_per_token_ms": 7.657, "predicted_per_second": 130.6, "draft_n": 56, "draft_n_accepted": 37}}
+
+==================================================
+Finished: 2026-12-13 22:57:30.206

@@ -1,0 +1,5 @@
+# In /home/konard/Archive/formal-ai work read only and do not edit anything. Run ps aux and report the full command line of every process whose command line mentions formal-ai or 8080. Then print the bin field and the full scripts field of the root package.json with line numbers, and report which script or entry file starts an API server on port 8080. Also check whether that server entry watches files and reloads automatically on change, reporting file names and line numbers. Facts only, do not fabricate.
+
+```text
+In /home/konard/Archive/formal-ai work read only and do not edit anything. Run ps aux and report the full command line of every process whose command line mentions formal-ai or 8080. Then print the bin field and the full scripts field of the root package.json with line numbers, and report which script or entry file starts an API server on port 8080. Also check whether that server entry watches files and reloads automatically on change, reporting file names and line numbers. Facts only, do not fabricate.
+```

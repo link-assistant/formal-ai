@@ -1,0 +1,649 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-15 04:55:41.884
+Task: in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-diagnosis-no-edits-read-js-src-lib-natural-language-mode-_-http-path-apply-the-122880-character-cap-for-qwen-before-sending-quote-the-relevant-line-numbers-keep-the-answer-under-40-lines
+Target: qwen
+Endpoint: http://127.0.0.1:9932/v1
+
+=== System message ===
+  Trace of previous target formal-ai (time budget elapsed without settling).
+  No tool calls were executed.
+  Failure: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+  Do not recheck this work; it is already done. Continue only with what remains.
+
+=== Prompts ===
+  Request: In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [system] Trace of previous target formal-ai (time budget elapsed without settling).
+No tool calls were executed.
+Failure: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.
+  Response status: 200
+  Round thinking: Let me read the file.
+  Executed run_shell_command (id call_b8dc6dde40484b2e83e430fe) ok=true, exit_code=0:
+    args-parser.js
+    args-parser-queries.js
+    atomic-write.js
+    attached-diagnostics.js
+    cgroup-memory.js
+    command-builder.js
+    command-stream.js
+    container-removal.js
+    cpu-penalty.js
+    cpu-penalty-monitor.js
+    detached-finalize.js
+    detached-output.js
+    docker-cleanup.js
+    docker-command-handoff.js
+    docker-init-option.js
+    docker-inspect-batch.js
+    docker-isolation.js
+    docker-labels.js
+    docker-network-lifecycle.js
+    docker-network-options.js
+    docker-post-mortem.js
+    docker-recovery-options.js
+    docker-resource-limits.js
+    docker-resource-options.js
+    docker-runtime-args.js
+    docker-snapshot-resume.js
+    docker-snapshot-safety.js
+    docker-stop-timeout.js
+    docker-utils.js
+    execution-attach.js
+    execution-attempt.js
+    execution-chain.js
+    execution-cleanup.js
+    execution-control.js
+    execution-deadline.js
+    execution-env.js
+    execution-identity.js
+    execution-pause.js
+    execution-recovery.js
+    execution-resume-all.js
+    execution-resume.js
+    execution-store.js
+    execution-store-links.js
+    exit-evidence.js
+    exit-reason.js
+    failure-handler.js
+    formal-ai-client.js
+    formal-ai-cli.js
+    formal-ai-files.js
+    formal-ai.js
+    998 /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+  Executed run_shell_command (id call_0a0b3300c6fc4dbcab5ec119) ok=true, exit_code=0:
+    4: * The task is passed to the configured targets (formal-ai and/or qwen), saving
+    10: * silenced and a two-step summarization chain (formal-ai, then qwen; plain chat
+    63:} from './natural-language-agent-commander.js';
+    66:// applied to both the formal-ai and qwen steps inside the chain.
+    166:// Endpoint URL for a target (formal-ai / qwen), or null: the shared resolver
+    456:// tightened to the target's opencode connected-model limit (qwen: context
+    460:async function runAgentTarget(baseUrl, target, request, options = {}) {
+    477:  // Never exceed the connected model's window (qwen bounded, formal-ai not).
+    679:  // (~/.config/opencode/opencode.json): qwen respects its context window,
+    736:        agent = await runAgentTarget(baseUrl, target, request, {
+    912:    // task agents (captured completely above), qwen produces the final
+    990:  runAgentTarget,
+
+--- Round 2 ---
+  Request messages:
+  [system] Trace of previous target formal-ai (time budget elapsed without settling).
+No tool calls were executed.
+Failure: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.
+  [thinking] Let me read the file.
+  [assistant] 
+    tool_call run_shell_command({"command":"ls /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/ | head -50; wc -l /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \"runAgentTarget\\|qwen\\|122880\\|natural-language-agent-commander\" js/src/lib/natural-language-mode.js | head -60"})
+  [tool run_shell_command -> call_b8dc6dde40484b2e83e430fe] {"exit_code":0,"stdout":"args-parser.js\nargs-parser-queries.js\natomic-write.js\nattached-diagnostics.js\ncgroup-memory.js\ncommand-builder.js\ncommand-stream.js\ncontainer-removal.js\ncpu-penalty.js\ncpu-penalty-monitor.js\ndetached-finalize.js\ndetached-output.js\ndocker-cleanup.js\ndocker-command-handoff.js\ndocker-init-option.js\ndocker-inspect-batch.js\ndocker-isolation.js\ndocker-labels.js\ndocker-network-lifecycle.js\ndocker-network-options.js\ndocker-post-mortem.js\ndocker-recovery-options.js\ndocker-resource-limits.js\ndocker-resource-options.js\ndocker-runtime-args.js\ndocker-snapshot-resume.js\ndocker-snapshot-safety.js\ndocker-stop-timeout.js\ndocker-utils.js\nexecution-attach.js\nexecution-attempt.js\nexecution-chain.js\nexecution-cleanup.js\nexecution-control.js\nexecution-deadline.js\nexecution-env.js\nexecution-identity.js\nexecution-pause.js\nexecution-recovery.js\nexecution-resume-all.js\nexecution-resume.js\nexecution-store.js\nexecution-store-links.js\nexit-evidence.js\nexit-reason.js\nfailure-handler.js\nformal-ai-client.js\nformal-ai-cli.js\nformal-ai-files.js\nformal-ai.js\n998 /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js\n"}
+  [tool run_shell_command -> call_0a0b3300c6fc4dbcab5ec119] {"exit_code":0,"stdout":"4: * The task is passed to the configured targets (formal-ai and/or qwen), saving\n10: * silenced and a two-step summarization chain (formal-ai, then qwen; plain chat\n63:} from './natural-language-agent-commander.js';\n66:// applied to both the formal-ai and qwen steps inside the chain.\n166:// Endpoint URL for a target (formal-ai / qwen), or null: the shared resolver\n456:// tightened to the target's opencode connected-model limit (qwen: context\n460:async function runAgentTarget(baseUrl, target, request, options = {}) {\n477:  // Never exceed the connected model's window (qwen bounded, formal-ai not).\n679:  // (~/.config/opencode/opencode.json): qwen respects its context window,\n736:        agent = await runAgentTarget(baseUrl, target, request, {\n912:    // task agents (captured completely above), qwen produces the final\n990:  runAgentTarget,\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Executed run_shell_command (id call_eae32f6011a44de6b1458ef2) ok=true, exit_code=0:
+    // sibling module: agent control routes through agent-commander when available,
+    // with direct HTTP only as the fallback.
+    import {
+    dispatchAgentRound,
+    effectiveContextBudget,
+    opencodeConfigPath,
+    readOpenCodeModelLimits,
+    resolveAgentCommander,
+    } from './natural-language-agent-commander.js';
+    // The summarization chain lives in its sibling module (line budget). Its
+    // default algorithm is the recursive map-reduce summarization (summarizeContent),
+    // applied to both the formal-ai and qwen steps inside the chain.
+    import {
+    SUMMARY_INSTRUCTION,
+    buildRunRecord,
+    createStreamLog,
+    planSummaryParts,
+    renderSummaryLines,
+    runSummarizationChain,
+    splitIntoParts,
+    stripMarkdown,
+    // and continue until the target stops planning or the wall-clock budget
+    // elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,
+    // renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+    // modelLimits}. Agent control routes through agent-commander when available
+    // (resolved once and passed in, or resolved here); direct HTTP is only the
+    // fallback. Each round's budget is the configured `agentContextBudget`
+    // tightened to the target's opencode connected-model limit (qwen: context
+    // 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long
+    // task never overflows the window. Returns {receipt, rounds, executed,
+    // settled, progress}.
+    async function runAgentTarget(baseUrl, target, request, options = {}) {
+    const {
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,
+    timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,
+    cwd = process.cwd(),
+    note: rawNote = () => {},
+    renderer = createRenderers({}),
+    traceMessage: trace = null,
+    env = null,
+    systemPrompt: rawSystemPrompt = '',
+    contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,
+    agentCommander: commanderOption,
+    modelLimits: limitsOption,
+    } = options;
+    const commander = commanderOption ?? resolveAgentCommander();
+    const modelLimits = limitsOption ?? readOpenCodeModelLimits();
+    // Never exceed the connected model's window (qwen bounded, formal-ai not).
+    const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);
+    // Spine invariant (docs/output-guidelines.md).
+    const note = spineGuardedNote(rawNote);
+    const messages = [];
+    if (typeof rawSystemPrompt === 'string' && rawSystemPrompt !== '') {
+    messages.push({ role: 'system', content: rawSystemPrompt });
+    }
+    if (trace) {
+    messages.push(trace);
+    }
+    messages.push({ role: 'user', content: request });
+    const rounds = [];
+    const executed = [];
+    // Per-target progress counts plus the final speech (verdict input).
+    let okCalls = 0;
+    let failedCalls = 0;
+    let finalSpeech = '';
+    // The loop always runs at least once and assigns receipt before it is read.
+    let receipt;
+    // Settled: ok receipt with no tool calls; else unsettled.
+    let settled = false;
+    const startedAt = Date.now();
+    let roundNumber = 0;
+    for (;;) {
+    roundNumber += 1;
+    // Bound the assembled request before it goes out: older tool results are
+    // compacted and older reasoning dropped once the history grows past the
+    // safe budget, so the request can never overflow the target's window. The
+    // system message, the handoff trace and the task prompt always ride, and
+    // the most recent rounds stay byte-exact.
+    const requestMessages = boundAgentMessages(messages, contextBudget);
+    // Agent control routes through agent-commander; direct HTTP is the
+    // fallback when it is unavailable or the dispatch fails.
+    receipt = await dispatchAgentRound(
+    commander,
+    postChatMessages,
+    baseUrl,
+    target,
+    requestMessages,
+    { timeoutMs, tools: AGENT_TOOLS, toolChoice: 'auto', env }
+    );
+    const message = receipt.ok ? assistantMessageOf(receipt.body) : null;
+    const calls = Array.isArray(message?.tool_calls) ? message.tool_calls : [];
+    const round = {
+    round: roundNumber,
+    request: { messages: requestMessages.map((entry) => ({ ...entry })) },
+    receipt,
+    // The model's thinking for this round, never lost from the log.
+    reasoning: reasoningTextOf(message),
+    toolCalls: calls.map((call) => ({
+    id: call?.id ?? null,
+    name: call?.function?.name ?? null,
+    arguments: call?.function?.arguments ?? null,
+    })),
+    toolResults: [],
+    };
+    rounds.push(round);
+    // A failed round receipt is narrated before breaking: marker plus text.
+    if (!receipt.ok) {
+    for (const line of renderer.roundFailure(
+    roundNumber,
+    receipt.error || 'no error text'
+    )) {
+  Executed run_shell_command (id call_734b83bde2a44988b38c1e40) ok=true, exit_code=0:
+    // the folder opens are collected and flushed into the log as it opens.
+    const cliOutputLines = [];
+    let cliOutputLog = null;
+    const streamToCliLog = (line) => {
+    if (cliOutputLog) {
+    cliOutputLog.writeLine(String(line ?? ''));
+    return;
+    }
+    cliOutputLines.push(String(line ?? ''));
+    };
+    const streamNote = summarizeEnabled ? streamToCliLog : note;
+    const startedAt = timestamp();
+    const stamp = `${fileStamp()}-${randomUUID()}`;
+    const agentTargets = Array.isArray(config.agentTargets)
+    ? config.agentTargets
+    : DEFAULT_AGENT_TARGETS;
+    // Agent control routes through agent-commander (resolved once per run; the
+    // direct-HTTP path is the fallback when unavailable). The connected model
+    // limits come from the opencode global config
+    // (~/.config/opencode/opencode.json): qwen respects its context window,
+    // formal-ai stays essentially unlimited.
+    const agentCommander = resolveAgentCommander(
+    config.agentCommander ?? process.env
+    );
+    const modelLimits = readOpenCodeModelLimits(
+    config.opencodeConfigPath ?? opencodeConfigPath()
+    );
+    // Compact trace of the previous agent target, handed to the NEXT target.
+    let previousAgentTrace = null;
+    const rememberAgentTrace = (receipt) => {
+    if (handoffTrace && receipt.agent) {
+    previousAgentTrace = handoffMessage(
+    receipt.target,
+    receipt.agent,
+    responseText(receipt.body),
+    receipt.agent.settled === true
+    );
+    }
+    };
+    // Sessions stream live in configured order; summarize routes to streamNote.
+    let sessionBlocks = 0;
+    const announce = (lines) => {
+    for (const line of lines) {
+    streamNote(line);
+    }
+    };
+    const separateSessions = () => {
+    if (sessionBlocks > 0) {
+    announce(renderer.handoffSeparator());
+    }
+    sessionBlocks += 1;
+    };
+    const closeSession = (target, ok, detail) =>
+    announce(renderer.footer(target, ok, detail));
+    // No separator line is drawn after the header.
+    const openSession = (target, detail) =>
+    announce(sessionHeaderLines(target, detail));
+    const callTarget = async (target) => {
+    const baseUrl = targetBaseUrl(target, config);
+    // An unconfigured endpoint renders once as a failed session block.
+    if (!baseUrl) {
+    const failure = 'endpoint not configured';
+    separateSessions();
+    // Header metadata then the failed footer; nothing ran.
+    openSession(target, failure);
+    closeSession(target, false, failure);
+    return { target, baseUrl, ok: false, error: failure };
+    }
+    separateSessions();
+    openSession(target, baseUrl);
+    if (agentTargets.includes(target)) {
+    // Agent targets execute with the agentic tool set; trace rides along.
+    let agent;
+    try {
+    agent = await runAgentTarget(baseUrl, target, request, {
+    timeoutMs: config.timeoutMs,
+    timeBudgetMs: config.agentTimeBudgetMs,
+    cwd,
+    note: streamNote,
+    renderer,
+    traceMessage: previousAgentTrace,
+    env: targetEnvFor(target, config),
+    // The configured executing system prompt for this target (empty
+    // when none is declared, keeping the plain request shape).
+    systemPrompt: agentSystemPromptFor(target, 'executing', config),
+    // Agent-commander routing and opencode model limits.
+    contextBudget: agentContextBudgetFor(config),
+    agentCommander,
+    modelLimits,
+    });
+    } finally {
+    // Rendering never changes the receipt.
+    try {
+    const receipt = agent?.receipt;
+    if (receipt?.error) {
+    closeSession(target, false, `receipt error: ${receipt.error}`);
+    } else {
+    // The final speech is never dropped.
+    announce(renderer.spacedSpeech(responseText(receipt?.body)));
+
+--- Round 3 ---
+  Request messages:
+  [system] Trace of previous target formal-ai (time budget elapsed without settling).
+No tool calls were executed.
+Failure: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.
+  [thinking] Let me read the file.
+  [assistant] 
+    tool_call run_shell_command({"command":"ls /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/ | head -50; wc -l /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \"runAgentTarget\\|qwen\\|122880\\|natural-language-agent-commander\" js/src/lib/natural-language-mode.js | head -60"})
+  [tool run_shell_command -> call_b8dc6dde40484b2e83e430fe] {"exit_code":0,"stdout":"args-parser.js\nargs-parser-queries.js\natomic-write.js\nattached-diagnostics.js\ncgroup-memory.js\ncommand-builder.js\ncommand-stream.js\ncontainer-removal.js\ncpu-penalty.js\ncpu-penalty-monitor.js\ndetached-finalize.js\ndetached-output.js\ndocker-cleanup.js\ndocker-command-handoff.js\ndocker-init-option.js\ndocker-inspect-batch.js\ndocker-isolation.js\ndocker-labels.js\ndocker-network-lifecycle.js\ndocker-network-options.js\ndocker-post-mortem.js\ndocker-recovery-options.js\ndocker-resource-limits.js\ndocker-resource-options.js\ndocker-runtime-args.js\ndocker-snapshot-resume.js\ndocker-snapshot-safety.js\ndocker-stop-timeout.js\ndocker-utils.js\nexecution-attach.js\nexecution-attempt.js\nexecution-chain.js\nexecution-cleanup.js\nexecution-control.js\nexecution-deadline.js\nexecution-env.js\nexecution-identity.js\nexecution-pause.js\nexecution-recovery.js\nexecution-resume-all.js\nexecution-resume.js\nexecution-store.js\nexecution-store-links.js\nexit-evidence.js\nexit-reason.js\nfailure-handler.js\nformal-ai-client.js\nformal-ai-cli.js\nformal-ai-files.js\nformal-ai.js\n998 /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js\n"}
+  [tool run_shell_command -> call_0a0b3300c6fc4dbcab5ec119] {"exit_code":0,"stdout":"4: * The task is passed to the configured targets (formal-ai and/or qwen), saving\n10: * silenced and a two-step summarization chain (formal-ai, then qwen; plain chat\n63:} from './natural-language-agent-commander.js';\n66:// applied to both the formal-ai and qwen steps inside the chain.\n166:// Endpoint URL for a target (formal-ai / qwen), or null: the shared resolver\n456:// tightened to the target's opencode connected-model limit (qwen: context\n460:async function runAgentTarget(baseUrl, target, request, options = {}) {\n477:  // Never exceed the connected model's window (qwen bounded, formal-ai not).\n679:  // (~/.config/opencode/opencode.json): qwen respects its context window,\n736:        agent = await runAgentTarget(baseUrl, target, request, {\n912:    // task agents (captured completely above), qwen produces the final\n990:  runAgentTarget,\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '55,75p;450,540p' js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '660,760p' js/src/lib/natural-language-mode.js && grep -n \"122880\" -r js/src/lib/ | head -20"})
+  [tool run_shell_command -> call_eae32f6011a44de6b1458ef2] {"exit_code":0,"stdout":"// sibling module: agent control routes through agent-commander when available,\n// with direct HTTP only as the fallback.\nimport {\n  dispatchAgentRound,\n  effectiveContextBudget,\n  opencodeConfigPath,\n  readOpenCodeModelLimits,\n  resolveAgentCommander,\n} from './natural-language-agent-commander.js';\n// The summarization chain lives in its sibling module (line budget). Its\n// default algorithm is the recursive map-reduce summarization (summarizeContent),\n// applied to both the formal-ai and qwen steps inside the chain.\nimport {\n  SUMMARY_INSTRUCTION,\n  buildRunRecord,\n  createStreamLog,\n  planSummaryParts,\n  renderSummaryLines,\n  runSummarizationChain,\n  splitIntoParts,\n  stripMarkdown,\n// and continue until the target stops planning or the wall-clock budget\n// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,\n// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,\n// modelLimits}. Agent control routes through agent-commander when available\n// (resolved once and passed in, or resolved here); direct HTTP is only the\n// fallback. Each round's budget is the configured `agentContextBudget`\n// tightened to the target's opencode connected-model limit (qwen: context\n// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long\n// task never overflows the window. Returns {receipt, rounds, executed,\n// settled, progress}.\nasync function runAgentTarget(baseUrl, target, request, options = {}) {\n  const {\n    timeoutMs = DEFAULT_TIMEOUT_MS,\n    commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,\n    timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,\n    cwd = process.cwd(),\n    note: rawNote = () => {},\n    renderer = createRenderers({}),\n    traceMessage: trace = null,\n    env = null,\n    systemPrompt: rawSystemPrompt = '',\n    contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,\n    agentCommander: commanderOption,\n    modelLimits: limitsOption,\n  } = options;\n  const commander = commanderOption ?? resolveAgentCommander();\n  const modelLimits = limitsOption ?? readOpenCodeModelLimits();\n  // Never exceed the connected model's window (qwen bounded, formal-ai not).\n  const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);\n  // Spine invariant (docs/output-guidelines.md).\n  const note = spineGuardedNote(rawNote);\n  const messages = [];\n  if (typeof rawSystemPrompt === 'string' && rawSystemPrompt !== '') {\n    messages.push({ role: 'system', content: rawSystemPrompt });\n  }\n  if (trace) {\n    messages.push(trace);\n  }\n  messages.push({ role: 'user', content: request });\n  const rounds = [];\n  const executed = [];\n  // Per-target progress counts plus the final speech (verdict input).\n  let okCalls = 0;\n  let failedCalls = 0;\n  let finalSpeech = '';\n  // The loop always runs at least once and assigns receipt before it is read.\n  let receipt;\n  // Settled: ok receipt with no tool calls; else unsettled.\n  let settled = false;\n  const startedAt = Date.now();\n  let roundNumber = 0;\n  for (;;) {\n    roundNumber += 1;\n    // Bound the assembled request before it goes out: older tool results are\n    // compacted and older reasoning dropped once the history grows past the\n    // safe budget, so the request can never overflow the target's window. The\n    // system message, the handoff trace and the task prompt always ride, and\n    // the most recent rounds stay byte-exact.\n    const requestMessages = boundAgentMessages(messages, contextBudget);\n    // Agent control routes through agent-commander; direct HTTP is the\n    // fallback when it is unavailable or the dispatch fails.\n    receipt = await dispatchAgentRound(\n      commander,\n      postChatMessages,\n      baseUrl,\n      target,\n      requestMessages,\n      { timeoutMs, tools: AGENT_TOOLS, toolChoice: 'auto', env }\n    );\n    const message = receipt.ok ? assistantMessageOf(receipt.body) : null;\n    const calls = Array.isArray(message?.tool_calls) ? message.tool_calls : [];\n    const round = {\n      round: roundNumber,\n      request: { messages: requestMessages.map((entry) => ({ ...entry })) },\n      receipt,\n      // The model's thinking for this round, never lost from the log.\n      reasoning: reasoningTextOf(message),\n      toolCalls: calls.map((call) => ({\n        id: call?.id ?? null,\n        name: call?.function?.name ?? null,\n        arguments: call?.function?.arguments ?? null,\n      })),\n      toolResults: [],\n    };\n    rounds.push(round);\n    // A failed round receipt is narrated before breaking: marker plus text.\n    if (!receipt.ok) {\n      for (const line of renderer.roundFailure(\n        roundNumber,\n        receipt.error || 'no error text'\n      )) {\n"}
+  [tool run_shell_command -> call_734b83bde2a44988b38c1e40] {"exit_code":0,"stdout":"  // the folder opens are collected and flushed into the log as it opens.\n  const cliOutputLines = [];\n  let cliOutputLog = null;\n  const streamToCliLog = (line) => {\n    if (cliOutputLog) {\n      cliOutputLog.writeLine(String(line ?? ''));\n      return;\n    }\n    cliOutputLines.push(String(line ?? ''));\n  };\n  const streamNote = summarizeEnabled ? streamToCliLog : note;\n  const startedAt = timestamp();\n  const stamp = `${fileStamp()}-${randomUUID()}`;\n  const agentTargets = Array.isArray(config.agentTargets)\n    ? config.agentTargets\n    : DEFAULT_AGENT_TARGETS;\n  // Agent control routes through agent-commander (resolved once per run; the\n  // direct-HTTP path is the fallback when unavailable). The connected model\n  // limits come from the opencode global config\n  // (~/.config/opencode/opencode.json): qwen respects its context window,\n  // formal-ai stays essentially unlimited.\n  const agentCommander = resolveAgentCommander(\n    config.agentCommander ?? process.env\n  );\n  const modelLimits = readOpenCodeModelLimits(\n    config.opencodeConfigPath ?? opencodeConfigPath()\n  );\n  // Compact trace of the previous agent target, handed to the NEXT target.\n  let previousAgentTrace = null;\n  const rememberAgentTrace = (receipt) => {\n    if (handoffTrace && receipt.agent) {\n      previousAgentTrace = handoffMessage(\n        receipt.target,\n        receipt.agent,\n        responseText(receipt.body),\n        receipt.agent.settled === true\n      );\n    }\n  };\n\n  // Sessions stream live in configured order; summarize routes to streamNote.\n  let sessionBlocks = 0;\n  const announce = (lines) => {\n    for (const line of lines) {\n      streamNote(line);\n    }\n  };\n  const separateSessions = () => {\n    if (sessionBlocks > 0) {\n      announce(renderer.handoffSeparator());\n    }\n    sessionBlocks += 1;\n  };\n  const closeSession = (target, ok, detail) =>\n    announce(renderer.footer(target, ok, detail));\n  // No separator line is drawn after the header.\n  const openSession = (target, detail) =>\n    announce(sessionHeaderLines(target, detail));\n\n  const callTarget = async (target) => {\n    const baseUrl = targetBaseUrl(target, config);\n    // An unconfigured endpoint renders once as a failed session block.\n    if (!baseUrl) {\n      const failure = 'endpoint not configured';\n      separateSessions();\n      // Header metadata then the failed footer; nothing ran.\n      openSession(target, failure);\n      closeSession(target, false, failure);\n      return { target, baseUrl, ok: false, error: failure };\n    }\n    separateSessions();\n    openSession(target, baseUrl);\n    if (agentTargets.includes(target)) {\n      // Agent targets execute with the agentic tool set; trace rides along.\n      let agent;\n      try {\n        agent = await runAgentTarget(baseUrl, target, request, {\n          timeoutMs: config.timeoutMs,\n          timeBudgetMs: config.agentTimeBudgetMs,\n          cwd,\n          note: streamNote,\n          renderer,\n          traceMessage: previousAgentTrace,\n          env: targetEnvFor(target, config),\n          // The configured executing system prompt for this target (empty\n          // when none is declared, keeping the plain request shape).\n          systemPrompt: agentSystemPromptFor(target, 'executing', config),\n          // Agent-commander routing and opencode model limits.\n          contextBudget: agentContextBudgetFor(config),\n          agentCommander,\n          modelLimits,\n        });\n      } finally {\n        // Rendering never changes the receipt.\n        try {\n          const receipt = agent?.receipt;\n          if (receipt?.error) {\n            closeSession(target, false, `receipt error: ${receipt.error}`);\n          } else {\n            // The final speech is never dropped.\n            announce(renderer.spacedSpeech(responseText(receipt?.body)));\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: Need to check dispatchAgentRound inside agent-commander and the 122880 cap. Also grep for 122880 across the repo.
+  Executed run_shell_command (id call_a49682a5557449c48dedb81a) ok=true, exit_code=0:
+    5: * the `@link-assistant/agent-commander` package) instead of direct chat
+    15: * package in node_modules. When none is present the direct-HTTP chat
+    17: * is dispatched through it and falls back to direct HTTP if the dispatch
+    179: * package in node_modules (this package's or the working directory's). When
+    181: * the caller keeps the direct-HTTP fallback.
+    222:  // The package's own bin directory, then the working directory's.
+    256: * The receipt keeps the direct-HTTP shape ({ok, status, body, error}) so the
+    306: * through the direct-HTTP chat completions post only as the fallback — when
+    308: * be sync or async; the receipt keeps the direct-HTTP shape ({ok, status,
+    311: * @param {Function} postMessages - Direct-HTTP poster (postChatMessages)
+    318:function dispatchAgentRound(
+    335:  // The dispatch failed: the direct-HTTP path is the fallback for this round.
+    345:  dispatchAgentRound,
+  Executed run_shell_command (id call_62dcb86f24ac47f6807a3831) ok=true, exit_code=0:
+    51:  postChatMessages,
+    54:// Agent-commander routing and the opencode connected-model limits live in a
+    55:// sibling module: agent control routes through agent-commander when available,
+    56:// with direct HTTP only as the fallback.
+    63:} from './natural-language-agent-commander.js';
+    120:    'Read a file from the working directory and return its content.',
+    141:    'Write content to a file in the working directory, creating parent directories.',
+    147:    'Run a shell command in the working directory and return its stdout, stderr and exit code.',
+    453:// modelLimits}. Agent control routes through agent-commander when available
+    454:// (resolved once and passed in, or resolved here); direct HTTP is only the
+    472:    agentCommander: commanderOption,
+    475:  const commander = commanderOption ?? resolveAgentCommander();
+    509:    // Agent control routes through agent-commander; direct HTTP is the
+    512:      commander,
+    513:      postChatMessages,
+    676:  // Agent control routes through agent-commander (resolved once per run; the
+    677:  // direct-HTTP path is the fallback when unavailable). The connected model
+    747:          // Agent-commander routing and opencode model limits.
+
+--- Round 4 ---
+  Request messages:
+  [system] Trace of previous target formal-ai (time budget elapsed without settling).
+No tool calls were executed.
+Failure: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.
+  [thinking] Let me read the file.
+  [assistant] 
+    tool_call run_shell_command({"command":"ls /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/ | head -50; wc -l /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \"runAgentTarget\\|qwen\\|122880\\|natural-language-agent-commander\" js/src/lib/natural-language-mode.js | head -60"})
+  [tool run_shell_command -> call_b8dc6dde40484b2e83e430fe] {"exit_code":0,"stdout":"args-parser.js\nargs-parser-queries.js\natomic-write.js\nattached-diagnostics.js\ncgroup-memory.js\ncommand-builder.js\ncommand-stream.js\ncontainer-removal.js\ncpu-penalty.js\ncpu-penalty-monitor.js\ndetached-finalize.js\ndetached-output.js\ndocker-cleanup.js\ndocker-command-handoff.js\ndocker-init-option.js\ndocker-inspect-batch.js\ndocker-isolation.js\ndocker-labels.js\ndocker-network-lifecycle.js\ndocker-network-options.js\ndocker-post-mortem.js\ndocker-recovery-options.js\ndocker-resource-limits.js\ndocker-resource-options.js\ndocker-runtime-args.js\ndocker-snapshot-resume.js\ndocker-snapshot-safety.js\ndocker-stop-timeout.js\ndocker-utils.js\nexecution-attach.js\nexecution-attempt.js\nexecution-chain.js\nexecution-cleanup.js\nexecution-control.js\nexecution-deadline.js\nexecution-env.js\nexecution-identity.js\nexecution-pause.js\nexecution-recovery.js\nexecution-resume-all.js\nexecution-resume.js\nexecution-store.js\nexecution-store-links.js\nexit-evidence.js\nexit-reason.js\nfailure-handler.js\nformal-ai-client.js\nformal-ai-cli.js\nformal-ai-files.js\nformal-ai.js\n998 /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js\n"}
+  [tool run_shell_command -> call_0a0b3300c6fc4dbcab5ec119] {"exit_code":0,"stdout":"4: * The task is passed to the configured targets (formal-ai and/or qwen), saving\n10: * silenced and a two-step summarization chain (formal-ai, then qwen; plain chat\n63:} from './natural-language-agent-commander.js';\n66:// applied to both the formal-ai and qwen steps inside the chain.\n166:// Endpoint URL for a target (formal-ai / qwen), or null: the shared resolver\n456:// tightened to the target's opencode connected-model limit (qwen: context\n460:async function runAgentTarget(baseUrl, target, request, options = {}) {\n477:  // Never exceed the connected model's window (qwen bounded, formal-ai not).\n679:  // (~/.config/opencode/opencode.json): qwen respects its context window,\n736:        agent = await runAgentTarget(baseUrl, target, request, {\n912:    // task agents (captured completely above), qwen produces the final\n990:  runAgentTarget,\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '55,75p;450,540p' js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '660,760p' js/src/lib/natural-language-mode.js && grep -n \"122880\" -r js/src/lib/ | head -20"})
+  [tool run_shell_command -> call_eae32f6011a44de6b1458ef2] {"exit_code":0,"stdout":"// sibling module: agent control routes through agent-commander when available,\n// with direct HTTP only as the fallback.\nimport {\n  dispatchAgentRound,\n  effectiveContextBudget,\n  opencodeConfigPath,\n  readOpenCodeModelLimits,\n  resolveAgentCommander,\n} from './natural-language-agent-commander.js';\n// The summarization chain lives in its sibling module (line budget). Its\n// default algorithm is the recursive map-reduce summarization (summarizeContent),\n// applied to both the formal-ai and qwen steps inside the chain.\nimport {\n  SUMMARY_INSTRUCTION,\n  buildRunRecord,\n  createStreamLog,\n  planSummaryParts,\n  renderSummaryLines,\n  runSummarizationChain,\n  splitIntoParts,\n  stripMarkdown,\n// and continue until the target stops planning or the wall-clock budget\n// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,\n// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,\n// modelLimits}. Agent control routes through agent-commander when available\n// (resolved once and passed in, or resolved here); direct HTTP is only the\n// fallback. Each round's budget is the configured `agentContextBudget`\n// tightened to the target's opencode connected-model limit (qwen: context\n// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long\n// task never overflows the window. Returns {receipt, rounds, executed,\n// settled, progress}.\nasync function runAgentTarget(baseUrl, target, request, options = {}) {\n  const {\n    timeoutMs = DEFAULT_TIMEOUT_MS,\n    commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,\n    timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,\n    cwd = process.cwd(),\n    note: rawNote = () => {},\n    renderer = createRenderers({}),\n    traceMessage: trace = null,\n    env = null,\n    systemPrompt: rawSystemPrompt = '',\n    contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,\n    agentCommander: commanderOption,\n    modelLimits: limitsOption,\n  } = options;\n  const commander = commanderOption ?? resolveAgentCommander();\n  const modelLimits = limitsOption ?? readOpenCodeModelLimits();\n  // Never exceed the connected model's window (qwen bounded, formal-ai not).\n  const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);\n  // Spine invariant (docs/output-guidelines.md).\n  const note = spineGuardedNote(rawNote);\n  const messages = [];\n  if (typeof rawSystemPrompt === 'string' && rawSystemPrompt !== '') {\n    messages.push({ role: 'system', content: rawSystemPrompt });\n  }\n  if (trace) {\n    messages.push(trace);\n  }\n  messages.push({ role: 'user', content: request });\n  const rounds = [];\n  const executed = [];\n  // Per-target progress counts plus the final speech (verdict input).\n  let okCalls = 0;\n  let failedCalls = 0;\n  let finalSpeech = '';\n  // The loop always runs at least once and assigns receipt before it is read.\n  let receipt;\n  // Settled: ok receipt with no tool calls; else unsettled.\n  let settled = false;\n  const startedAt = Date.now();\n  let roundNumber = 0;\n  for (;;) {\n    roundNumber += 1;\n    // Bound the assembled request before it goes out: older tool results are\n    // compacted and older reasoning dropped once the history grows past the\n    // safe budget, so the request can never overflow the target's window. The\n    // system message, the handoff trace and the task prompt always ride, and\n    // the most recent rounds stay byte-exact.\n    const requestMessages = boundAgentMessages(messages, contextBudget);\n    // Agent control routes through agent-commander; direct HTTP is the\n    // fallback when it is unavailable or the dispatch fails.\n    receipt = await dispatchAgentRound(\n      commander,\n      postChatMessages,\n      baseUrl,\n      target,\n      requestMessages,\n      { timeoutMs, tools: AGENT_TOOLS, toolChoice: 'auto', env }\n    );\n    const message = receipt.ok ? assistantMessageOf(receipt.body) : null;\n    const calls = Array.isArray(message?.tool_calls) ? message.tool_calls : [];\n    const round = {\n      round: roundNumber,\n      request: { messages: requestMessages.map((entry) => ({ ...entry })) },\n      receipt,\n      // The model's thinking for this round, never lost from the log.\n      reasoning: reasoningTextOf(message),\n      toolCalls: calls.map((call) => ({\n        id: call?.id ?? null,\n        name: call?.function?.name ?? null,\n        arguments: call?.function?.arguments ?? null,\n      })),\n      toolResults: [],\n    };\n    rounds.push(round);\n    // A failed round receipt is narrated before breaking: marker plus text.\n    if (!receipt.ok) {\n      for (const line of renderer.roundFailure(\n        roundNumber,\n        receipt.error || 'no error text'\n      )) {\n"}
+  [tool run_shell_command -> call_734b83bde2a44988b38c1e40] {"exit_code":0,"stdout":"  // the folder opens are collected and flushed into the log as it opens.\n  const cliOutputLines = [];\n  let cliOutputLog = null;\n  const streamToCliLog = (line) => {\n    if (cliOutputLog) {\n      cliOutputLog.writeLine(String(line ?? ''));\n      return;\n    }\n    cliOutputLines.push(String(line ?? ''));\n  };\n  const streamNote = summarizeEnabled ? streamToCliLog : note;\n  const startedAt = timestamp();\n  const stamp = `${fileStamp()}-${randomUUID()}`;\n  const agentTargets = Array.isArray(config.agentTargets)\n    ? config.agentTargets\n    : DEFAULT_AGENT_TARGETS;\n  // Agent control routes through agent-commander (resolved once per run; the\n  // direct-HTTP path is the fallback when unavailable). The connected model\n  // limits come from the opencode global config\n  // (~/.config/opencode/opencode.json): qwen respects its context window,\n  // formal-ai stays essentially unlimited.\n  const agentCommander = resolveAgentCommander(\n    config.agentCommander ?? process.env\n  );\n  const modelLimits = readOpenCodeModelLimits(\n    config.opencodeConfigPath ?? opencodeConfigPath()\n  );\n  // Compact trace of the previous agent target, handed to the NEXT target.\n  let previousAgentTrace = null;\n  const rememberAgentTrace = (receipt) => {\n    if (handoffTrace && receipt.agent) {\n      previousAgentTrace = handoffMessage(\n        receipt.target,\n        receipt.agent,\n        responseText(receipt.body),\n        receipt.agent.settled === true\n      );\n    }\n  };\n\n  // Sessions stream live in configured order; summarize routes to streamNote.\n  let sessionBlocks = 0;\n  const announce = (lines) => {\n    for (const line of lines) {\n      streamNote(line);\n    }\n  };\n  const separateSessions = () => {\n    if (sessionBlocks > 0) {\n      announce(renderer.handoffSeparator());\n    }\n    sessionBlocks += 1;\n  };\n  const closeSession = (target, ok, detail) =>\n    announce(renderer.footer(target, ok, detail));\n  // No separator line is drawn after the header.\n  const openSession = (target, detail) =>\n    announce(sessionHeaderLines(target, detail));\n\n  const callTarget = async (target) => {\n    const baseUrl = targetBaseUrl(target, config);\n    // An unconfigured endpoint renders once as a failed session block.\n    if (!baseUrl) {\n      const failure = 'endpoint not configured';\n      separateSessions();\n      // Header metadata then the failed footer; nothing ran.\n      openSession(target, failure);\n      closeSession(target, false, failure);\n      return { target, baseUrl, ok: false, error: failure };\n    }\n    separateSessions();\n    openSession(target, baseUrl);\n    if (agentTargets.includes(target)) {\n      // Agent targets execute with the agentic tool set; trace rides along.\n      let agent;\n      try {\n        agent = await runAgentTarget(baseUrl, target, request, {\n          timeoutMs: config.timeoutMs,\n          timeBudgetMs: config.agentTimeBudgetMs,\n          cwd,\n          note: streamNote,\n          renderer,\n          traceMessage: previousAgentTrace,\n          env: targetEnvFor(target, config),\n          // The configured executing system prompt for this target (empty\n          // when none is declared, keeping the plain request shape).\n          systemPrompt: agentSystemPromptFor(target, 'executing', config),\n          // Agent-commander routing and opencode model limits.\n          contextBudget: agentContextBudgetFor(config),\n          agentCommander,\n          modelLimits,\n        });\n      } finally {\n        // Rendering never changes the receipt.\n        try {\n          const receipt = agent?.receipt;\n          if (receipt?.error) {\n            closeSession(target, false, `receipt error: ${receipt.error}`);\n          } else {\n            // The final speech is never dropped.\n            announce(renderer.spacedSpeech(responseText(receipt?.body)));\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] Need to check dispatchAgentRound inside agent-commander and the 122880 cap. Also grep for 122880 across the repo.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -rn \"122880\" js/src/lib/ | head; grep -n \"dispatchAgentRound\\|postChatMessages\\|direct\" js/src/lib/natural-language-agent-commander.js | head -30"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \"postChatMessages\\|direct\\|fetch\\|commander\" js/src/lib/natural-language-mode.js | head -40"})
+  [tool run_shell_command -> call_a49682a5557449c48dedb81a] {"exit_code":0,"stdout":"5: * the `@link-assistant/agent-commander` package) instead of direct chat\n15: * package in node_modules. When none is present the direct-HTTP chat\n17: * is dispatched through it and falls back to direct HTTP if the dispatch\n179: * package in node_modules (this package's or the working directory's). When\n181: * the caller keeps the direct-HTTP fallback.\n222:  // The package's own bin directory, then the working directory's.\n256: * The receipt keeps the direct-HTTP shape ({ok, status, body, error}) so the\n306: * through the direct-HTTP chat completions post only as the fallback — when\n308: * be sync or async; the receipt keeps the direct-HTTP shape ({ok, status,\n311: * @param {Function} postMessages - Direct-HTTP poster (postChatMessages)\n318:function dispatchAgentRound(\n335:  // The dispatch failed: the direct-HTTP path is the fallback for this round.\n345:  dispatchAgentRound,\n"}
+  [tool run_shell_command -> call_62dcb86f24ac47f6807a3831] {"exit_code":0,"stdout":"51:  postChatMessages,\n54:// Agent-commander routing and the opencode connected-model limits live in a\n55:// sibling module: agent control routes through agent-commander when available,\n56:// with direct HTTP only as the fallback.\n63:} from './natural-language-agent-commander.js';\n120:    'Read a file from the working directory and return its content.',\n141:    'Write content to a file in the working directory, creating parent directories.',\n147:    'Run a shell command in the working directory and return its stdout, stderr and exit code.',\n453:// modelLimits}. Agent control routes through agent-commander when available\n454:// (resolved once and passed in, or resolved here); direct HTTP is only the\n472:    agentCommander: commanderOption,\n475:  const commander = commanderOption ?? resolveAgentCommander();\n509:    // Agent control routes through agent-commander; direct HTTP is the\n512:      commander,\n513:      postChatMessages,\n676:  // Agent control routes through agent-commander (resolved once per run; the\n677:  // direct-HTTP path is the fallback when unavailable). The connected model\n747:          // Agent-commander routing and opencode model limits.\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: Where does postChatMessages come from (line 51 import). Check what module it's imported from, and whether it applies caps. Also grep for cap logic: boundAgentMessages and effectiveContextBudget; 122880 not found in js/src/lib. Search the whole repo for 122880.
+  Executed run_shell_command (id call_a7046f99356d45bca66153ce) ok=true, exit_code=0:
+    ./js/test/natural-language-agent-commander.js:123:    expect(modelTokenCeiling('qwen', limits)).toBe(122880);
+    ./js/test/natural-language-agent-commander.js:126:    expect(effectiveContextBudget('qwen', 240000, limits)).toBe(122880);
+    ./js/test/natural-language-agent-commander.js:225:    // (122880), so the last round's request stays inside the window: the
+    ./js/test/natural-language-agent-commander.js:228:    expect(last.length).toBeLessThanOrEqual(122880);
+    // Rendering helpers live in the sibling module (line budget).
+    import {
+    agentVerdict,
+    createRenderers,
+    renderAgentTranscript,
+    sessionHeaderLines,
+    spineGuardedNote,
+    } from './natural-language-console.js';
+    // Chat-completions and trace handoff helpers live in sibling modules.
+    import {
+    postChatCompletion,
+    postChatMessages,
+    responseText,
+    } from './natural-language-chat.js';
+  Executed run_shell_command (id call_2f506ca121c74b93bffc2398) ok=true, exit_code=0:
+    59:  effectiveContextBudget,
+    87:  boundAgentMessages,
+    478:  const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);
+    508:    const requestMessages = boundAgentMessages(messages, contextBudget);
+    975:  boundAgentMessages,
+    145:function effectiveContextBudget(target, configuredBudget, limits) {
+    146-  const fallback =
+    147-    Number.isFinite(Number(configuredBudget)) && Number(configuredBudget) > 0
+    148-      ? Math.floor(Number(configuredBudget))
+    149-      : Number.MAX_SAFE_INTEGER;
+    150-  const ceiling = modelTokenCeiling(target, limits);
+    151-  return ceiling === null ? fallback : Math.min(fallback, ceiling);
+    152-}
+    153-
+    154-/**
+    155- * Look for an executable file on PATH.
+    156- * @param {string} name - Executable name
+    157- * @param {string} pathValue - PATH value
+    --
+    347:  effectiveContextBudget,
+    348-  findOnPath,
+    349-  modelTokenCeiling,
+    350-  opencodeConfigPath,
+    351-  readOpenCodeModelLimits,
+    352-  resolveAgentCommander,
+    353-};
+
+--- Round 5 ---
+  Request messages:
+  [system] Trace of previous target formal-ai (time budget elapsed without settling).
+No tool calls were executed.
+Failure: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.
+  [thinking] Let me read the file.
+  [assistant] 
+    tool_call run_shell_command({"command":"ls /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/ | head -50; wc -l /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \"runAgentTarget\\|qwen\\|122880\\|natural-language-agent-commander\" js/src/lib/natural-language-mode.js | head -60"})
+  [tool run_shell_command -> call_b8dc6dde40484b2e83e430fe] {"exit_code":0,"stdout":"args-parser.js\nargs-parser-queries.js\natomic-write.js\nattached-diagnostics.js\ncgroup-memory.js\ncommand-builder.js\ncommand-stream.js\ncontainer-removal.js\ncpu-penalty.js\ncpu-penalty-monitor.js\ndetached-finalize.js\ndetached-output.js\ndocker-cleanup.js\ndocker-command-handoff.js\ndocker-init-option.js\ndocker-inspect-batch.js\ndocker-isolation.js\ndocker-labels.js\ndocker-network-lifecycle.js\ndocker-network-options.js\ndocker-post-mortem.js\ndocker-recovery-options.js\ndocker-resource-limits.js\ndocker-resource-options.js\ndocker-runtime-args.js\ndocker-snapshot-resume.js\ndocker-snapshot-safety.js\ndocker-stop-timeout.js\ndocker-utils.js\nexecution-attach.js\nexecution-attempt.js\nexecution-chain.js\nexecution-cleanup.js\nexecution-control.js\nexecution-deadline.js\nexecution-env.js\nexecution-identity.js\nexecution-pause.js\nexecution-recovery.js\nexecution-resume-all.js\nexecution-resume.js\nexecution-store.js\nexecution-store-links.js\nexit-evidence.js\nexit-reason.js\nfailure-handler.js\nformal-ai-client.js\nformal-ai-cli.js\nformal-ai-files.js\nformal-ai.js\n998 /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js\n"}
+  [tool run_shell_command -> call_0a0b3300c6fc4dbcab5ec119] {"exit_code":0,"stdout":"4: * The task is passed to the configured targets (formal-ai and/or qwen), saving\n10: * silenced and a two-step summarization chain (formal-ai, then qwen; plain chat\n63:} from './natural-language-agent-commander.js';\n66:// applied to both the formal-ai and qwen steps inside the chain.\n166:// Endpoint URL for a target (formal-ai / qwen), or null: the shared resolver\n456:// tightened to the target's opencode connected-model limit (qwen: context\n460:async function runAgentTarget(baseUrl, target, request, options = {}) {\n477:  // Never exceed the connected model's window (qwen bounded, formal-ai not).\n679:  // (~/.config/opencode/opencode.json): qwen respects its context window,\n736:        agent = await runAgentTarget(baseUrl, target, request, {\n912:    // task agents (captured completely above), qwen produces the final\n990:  runAgentTarget,\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '55,75p;450,540p' js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '660,760p' js/src/lib/natural-language-mode.js && grep -n \"122880\" -r js/src/lib/ | head -20"})
+  [tool run_shell_command -> call_eae32f6011a44de6b1458ef2] {"exit_code":0,"stdout":"// sibling module: agent control routes through agent-commander when available,\n// with direct HTTP only as the fallback.\nimport {\n  dispatchAgentRound,\n  effectiveContextBudget,\n  opencodeConfigPath,\n  readOpenCodeModelLimits,\n  resolveAgentCommander,\n} from './natural-language-agent-commander.js';\n// The summarization chain lives in its sibling module (line budget). Its\n// default algorithm is the recursive map-reduce summarization (summarizeContent),\n// applied to both the formal-ai and qwen steps inside the chain.\nimport {\n  SUMMARY_INSTRUCTION,\n  buildRunRecord,\n  createStreamLog,\n  planSummaryParts,\n  renderSummaryLines,\n  runSummarizationChain,\n  splitIntoParts,\n  stripMarkdown,\n// and continue until the target stops planning or the wall-clock budget\n// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,\n// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,\n// modelLimits}. Agent control routes through agent-commander when available\n// (resolved once and passed in, or resolved here); direct HTTP is only the\n// fallback. Each round's budget is the configured `agentContextBudget`\n// tightened to the target's opencode connected-model limit (qwen: context\n// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long\n// task never overflows the window. Returns {receipt, rounds, executed,\n// settled, progress}.\nasync function runAgentTarget(baseUrl, target, request, options = {}) {\n  const {\n    timeoutMs = DEFAULT_TIMEOUT_MS,\n    commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,\n    timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,\n    cwd = process.cwd(),\n    note: rawNote = () => {},\n    renderer = createRenderers({}),\n    traceMessage: trace = null,\n    env = null,\n    systemPrompt: rawSystemPrompt = '',\n    contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,\n    agentCommander: commanderOption,\n    modelLimits: limitsOption,\n  } = options;\n  const commander = commanderOption ?? resolveAgentCommander();\n  const modelLimits = limitsOption ?? readOpenCodeModelLimits();\n  // Never exceed the connected model's window (qwen bounded, formal-ai not).\n  const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);\n  // Spine invariant (docs/output-guidelines.md).\n  const note = spineGuardedNote(rawNote);\n  const messages = [];\n  if (typeof rawSystemPrompt === 'string' && rawSystemPrompt !== '') {\n    messages.push({ role: 'system', content: rawSystemPrompt });\n  }\n  if (trace) {\n    messages.push(trace);\n  }\n  messages.push({ role: 'user', content: request });\n  const rounds = [];\n  const executed = [];\n  // Per-target progress counts plus the final speech (verdict input).\n  let okCalls = 0;\n  let failedCalls = 0;\n  let finalSpeech = '';\n  // The loop always runs at least once and assigns receipt before it is read.\n  let receipt;\n  // Settled: ok receipt with no tool calls; else unsettled.\n  let settled = false;\n  const startedAt = Date.now();\n  let roundNumber = 0;\n  for (;;) {\n    roundNumber += 1;\n    // Bound the assembled request before it goes out: older tool results are\n    // compacted and older reasoning dropped once the history grows past the\n    // safe budget, so the request can never overflow the target's window. The\n    // system message, the handoff trace and the task prompt always ride, and\n    // the most recent rounds stay byte-exact.\n    const requestMessages = boundAgentMessages(messages, contextBudget);\n    // Agent control routes through agent-commander; direct HTTP is the\n    // fallback when it is unavailable or the dispatch fails.\n    receipt = await dispatchAgentRound(\n      commander,\n      postChatMessages,\n      baseUrl,\n      target,\n      requestMessages,\n      { timeoutMs, tools: AGENT_TOOLS, toolChoice: 'auto', env }\n    );\n    const message = receipt.ok ? assistantMessageOf(receipt.body) : null;\n    const calls = Array.isArray(message?.tool_calls) ? message.tool_calls : [];\n    const round = {\n      round: roundNumber,\n      request: { messages: requestMessages.map((entry) => ({ ...entry })) },\n      receipt,\n      // The model's thinking for this round, never lost from the log.\n      reasoning: reasoningTextOf(message),\n      toolCalls: calls.map((call) => ({\n        id: call?.id ?? null,\n        name: call?.function?.name ?? null,\n        arguments: call?.function?.arguments ?? null,\n      })),\n      toolResults: [],\n    };\n    rounds.push(round);\n    // A failed round receipt is narrated before breaking: marker plus text.\n    if (!receipt.ok) {\n      for (const line of renderer.roundFailure(\n        roundNumber,\n        receipt.error || 'no error text'\n      )) {\n"}
+  [tool run_shell_command -> call_734b83bde2a44988b38c1e40] {"exit_code":0,"stdout":"  // the folder opens are collected and flushed into the log as it opens.\n  const cliOutputLines = [];\n  let cliOutputLog = null;\n  const streamToCliLog = (line) => {\n    if (cliOutputLog) {\n      cliOutputLog.writeLine(String(line ?? ''));\n      return;\n    }\n    cliOutputLines.push(String(line ?? ''));\n  };\n  const streamNote = summarizeEnabled ? streamToCliLog : note;\n  const startedAt = timestamp();\n  const stamp = `${fileStamp()}-${randomUUID()}`;\n  const agentTargets = Array.isArray(config.agentTargets)\n    ? config.agentTargets\n    : DEFAULT_AGENT_TARGETS;\n  // Agent control routes through agent-commander (resolved once per run; the\n  // direct-HTTP path is the fallback when unavailable). The connected model\n  // limits come from the opencode global config\n  // (~/.config/opencode/opencode.json): qwen respects its context window,\n  // formal-ai stays essentially unlimited.\n  const agentCommander = resolveAgentCommander(\n    config.agentCommander ?? process.env\n  );\n  const modelLimits = readOpenCodeModelLimits(\n    config.opencodeConfigPath ?? opencodeConfigPath()\n  );\n  // Compact trace of the previous agent target, handed to the NEXT target.\n  let previousAgentTrace = null;\n  const rememberAgentTrace = (receipt) => {\n    if (handoffTrace && receipt.agent) {\n      previousAgentTrace = handoffMessage(\n        receipt.target,\n        receipt.agent,\n        responseText(receipt.body),\n        receipt.agent.settled === true\n      );\n    }\n  };\n\n  // Sessions stream live in configured order; summarize routes to streamNote.\n  let sessionBlocks = 0;\n  const announce = (lines) => {\n    for (const line of lines) {\n      streamNote(line);\n    }\n  };\n  const separateSessions = () => {\n    if (sessionBlocks > 0) {\n      announce(renderer.handoffSeparator());\n    }\n    sessionBlocks += 1;\n  };\n  const closeSession = (target, ok, detail) =>\n    announce(renderer.footer(target, ok, detail));\n  // No separator line is drawn after the header.\n  const openSession = (target, detail) =>\n    announce(sessionHeaderLines(target, detail));\n\n  const callTarget = async (target) => {\n    const baseUrl = targetBaseUrl(target, config);\n    // An unconfigured endpoint renders once as a failed session block.\n    if (!baseUrl) {\n      const failure = 'endpoint not configured';\n      separateSessions();\n      // Header metadata then the failed footer; nothing ran.\n      openSession(target, failure);\n      closeSession(target, false, failure);\n      return { target, baseUrl, ok: false, error: failure };\n    }\n    separateSessions();\n    openSession(target, baseUrl);\n    if (agentTargets.includes(target)) {\n      // Agent targets execute with the agentic tool set; trace rides along.\n      let agent;\n      try {\n        agent = await runAgentTarget(baseUrl, target, request, {\n          timeoutMs: config.timeoutMs,\n          timeBudgetMs: config.agentTimeBudgetMs,\n          cwd,\n          note: streamNote,\n          renderer,\n          traceMessage: previousAgentTrace,\n          env: targetEnvFor(target, config),\n          // The configured executing system prompt for this target (empty\n          // when none is declared, keeping the plain request shape).\n          systemPrompt: agentSystemPromptFor(target, 'executing', config),\n          // Agent-commander routing and opencode model limits.\n          contextBudget: agentContextBudgetFor(config),\n          agentCommander,\n          modelLimits,\n        });\n      } finally {\n        // Rendering never changes the receipt.\n        try {\n          const receipt = agent?.receipt;\n          if (receipt?.error) {\n            closeSession(target, false, `receipt error: ${receipt.error}`);\n          } else {\n            // The final speech is never dropped.\n            announce(renderer.spacedSpeech(responseText(receipt?.body)));\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] Need to check dispatchAgentRound inside agent-commander and the 122880 cap. Also grep for 122880 across the repo.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -rn \"122880\" js/src/lib/ | head; grep -n \"dispatchAgentRound\\|postChatMessages\\|direct\" js/src/lib/natural-language-agent-commander.js | head -30"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \"postChatMessages\\|direct\\|fetch\\|commander\" js/src/lib/natural-language-mode.js | head -40"})
+  [tool run_shell_command -> call_a49682a5557449c48dedb81a] {"exit_code":0,"stdout":"5: * the `@link-assistant/agent-commander` package) instead of direct chat\n15: * package in node_modules. When none is present the direct-HTTP chat\n17: * is dispatched through it and falls back to direct HTTP if the dispatch\n179: * package in node_modules (this package's or the working directory's). When\n181: * the caller keeps the direct-HTTP fallback.\n222:  // The package's own bin directory, then the working directory's.\n256: * The receipt keeps the direct-HTTP shape ({ok, status, body, error}) so the\n306: * through the direct-HTTP chat completions post only as the fallback — when\n308: * be sync or async; the receipt keeps the direct-HTTP shape ({ok, status,\n311: * @param {Function} postMessages - Direct-HTTP poster (postChatMessages)\n318:function dispatchAgentRound(\n335:  // The dispatch failed: the direct-HTTP path is the fallback for this round.\n345:  dispatchAgentRound,\n"}
+  [tool run_shell_command -> call_62dcb86f24ac47f6807a3831] {"exit_code":0,"stdout":"51:  postChatMessages,\n54:// Agent-commander routing and the opencode connected-model limits live in a\n55:// sibling module: agent control routes through agent-commander when available,\n56:// with direct HTTP only as the fallback.\n63:} from './natural-language-agent-commander.js';\n120:    'Read a file from the working directory and return its content.',\n141:    'Write content to a file in the working directory, creating parent directories.',\n147:    'Run a shell command in the working directory and return its stdout, stderr and exit code.',\n453:// modelLimits}. Agent control routes through agent-commander when available\n454:// (resolved once and passed in, or resolved here); direct HTTP is only the\n472:    agentCommander: commanderOption,\n475:  const commander = commanderOption ?? resolveAgentCommander();\n509:    // Agent control routes through agent-commander; direct HTTP is the\n512:      commander,\n513:      postChatMessages,\n676:  // Agent control routes through agent-commander (resolved once per run; the\n677:  // direct-HTTP path is the fallback when unavailable). The connected model\n747:          // Agent-commander routing and opencode model limits.\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] Where does postChatMessages come from (line 51 import). Check what module it's imported from, and whether it applies caps. Also grep for cap logic: boundAgentMessages and effectiveContextBudget; 122880 not found in js/src/lib. Search the whole repo for 122880.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -rn \"122880\" --include=\"*.js\" . | grep -v node_modules | head; sed -n '40,53p' js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \"boundAgentMessages\\|effectiveContextBudget\" js/src/lib/natural-language-mode.js | head; grep -n \"effectiveContextBudget\" -A 12 js/src/lib/natural-language-agent-commander.js | head -30"})
+  [tool run_shell_command -> call_a7046f99356d45bca66153ce] {"exit_code":0,"stdout":"./js/test/natural-language-agent-commander.js:123:    expect(modelTokenCeiling('qwen', limits)).toBe(122880);\n./js/test/natural-language-agent-commander.js:126:    expect(effectiveContextBudget('qwen', 240000, limits)).toBe(122880);\n./js/test/natural-language-agent-commander.js:225:    // (122880), so the last round's request stays inside the window: the\n./js/test/natural-language-agent-commander.js:228:    expect(last.length).toBeLessThanOrEqual(122880);\n// Rendering helpers live in the sibling module (line budget).\nimport {\n  agentVerdict,\n  createRenderers,\n  renderAgentTranscript,\n  sessionHeaderLines,\n  spineGuardedNote,\n} from './natural-language-console.js';\n// Chat-completions and trace handoff helpers live in sibling modules.\nimport {\n  postChatCompletion,\n  postChatMessages,\n  responseText,\n} from './natural-language-chat.js';\n"}
+  [tool run_shell_command -> call_2f506ca121c74b93bffc2398] {"exit_code":0,"stdout":"59:  effectiveContextBudget,\n87:  boundAgentMessages,\n478:  const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);\n508:    const requestMessages = boundAgentMessages(messages, contextBudget);\n975:  boundAgentMessages,\n145:function effectiveContextBudget(target, configuredBudget, limits) {\n146-  const fallback =\n147-    Number.isFinite(Number(configuredBudget)) && Number(configuredBudget) > 0\n148-      ? Math.floor(Number(configuredBudget))\n149-      : Number.MAX_SAFE_INTEGER;\n150-  const ceiling = modelTokenCeiling(target, limits);\n151-  return ceiling === null ? fallback : Math.min(fallback, ceiling);\n152-}\n153-\n154-/**\n155- * Look for an executable file on PATH.\n156- * @param {string} name - Executable name\n157- * @param {string} pathValue - PATH value\n--\n347:  effectiveContextBudget,\n348-  findOnPath,\n349-  modelTokenCeiling,\n350-  opencodeConfigPath,\n351-  readOpenCodeModelLimits,\n352-  resolveAgentCommander,\n353-};\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: One remaining question: does the direct HTTP path (postChatMessages in natural-language-chat.js) apply the cap for qwen before sending? The cap is applied at the caller — boundAgentMessages is called inside the loop at line 508 before dispatchAgentRound, and dispatchAgentRound passes requestMessages to both the commander path and the direct HTTP fallback. Let me quickly check dispatchAgentRound's fallback (lines 318–343) and boundAgentMessages's behavior (where's it defined? imported at line 87 — from where?). Let me check quickly.
+  Executed run_shell_command (id call_18b9ace06c204200a3343143) ok=true, exit_code=0:
+    reasoningTextOf,
+    THINKING_FIELDS,
+    } from './natural-language-trace.js';
+    // Request-context bounding lives in the sibling module (line budget).
+    import {
+    PRUNED_TOOL_RESULT,
+    agentContextBudgetFor,
+    boundAgentMessages,
+    contextCharacters,
+    } from './natural-language-context.js';
+    // Task-folder storage lives in the sibling module (line budget).
+    }
+    return { ok: true, status: result.status, body, error: null };
+    }
+    /**
+    * Dispatch one agent round: through agent-commander when it is available, and
+    * through the direct-HTTP chat completions post only as the fallback — when
+    * agent-commander is unavailable, or when its dispatch fails. The poster may
+    * be sync or async; the receipt keeps the direct-HTTP shape ({ok, status,
+    * body, error}) either way.
+    * @param {{available: boolean, bin: string|null}} commander - Resolved agent-commander
+    * @param {Function} postMessages - Direct-HTTP poster (postChatMessages)
+    * @param {string} baseUrl - Target base URL (fallback path)
+    * @param {string} target - Target model name
+    * @param {Array<object>} messages - The bounded request messages
+    * @param {object} [options] - Request options (timeoutMs, tools, toolChoice, env)
+    * @returns {object} Receipt {ok, status, body, error}
+    */
+    function dispatchAgentRound(
+    commander,
+    postMessages,
+    baseUrl,
+    target,
+    messages,
+    options
+    ) {
+    if (!commander?.available) {
+    return postMessages(baseUrl, target, messages, options);
+    }
+    const receipt = dispatchViaAgentCommander(
+    commander,
+    target,
+    messages,
+    options
+    );
+    // The dispatch failed: the direct-HTTP path is the fallback for this round.
+    return receipt.ok
+    ? receipt
+    : postMessages(baseUrl, target, messages, options);
+    }
+    export {
+    AGENT_COMMANDER_PACKAGE,
+    AGENT_COMMANDER_BIN,
+    AGENT_COMMANDER_INSTALL_HINT,
+    dispatchAgentRound,
+    js/src/lib/natural-language-context.js:6: * tokens against its 196608-token limit. `boundAgentMessages` keeps every
+    js/src/lib/natural-language-context.js:249:function boundAgentMessages(
+    js/src/lib/natural-language-context.js:293:  boundAgentMessages,
+    js/src/lib/natural-language-mode.js:87:  boundAgentMessages,
+    js/src/lib/natural-language-mode.js:508:    const requestMessages = boundAgentMessages(messages, contextBudget);
+    js/src/lib/natural-language-mode.js:975:  boundAgentMessages,
+
+--- Round 6 ---
+  Request messages:
+  [system] Trace of previous target formal-ai (time budget elapsed without settling).
+No tool calls were executed.
+Failure: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.
+  [thinking] Let me read the file.
+  [assistant] 
+    tool_call run_shell_command({"command":"ls /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/ | head -50; wc -l /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \"runAgentTarget\\|qwen\\|122880\\|natural-language-agent-commander\" js/src/lib/natural-language-mode.js | head -60"})
+  [tool run_shell_command -> call_b8dc6dde40484b2e83e430fe] {"exit_code":0,"stdout":"args-parser.js\nargs-parser-queries.js\natomic-write.js\nattached-diagnostics.js\ncgroup-memory.js\ncommand-builder.js\ncommand-stream.js\ncontainer-removal.js\ncpu-penalty.js\ncpu-penalty-monitor.js\ndetached-finalize.js\ndetached-output.js\ndocker-cleanup.js\ndocker-command-handoff.js\ndocker-init-option.js\ndocker-inspect-batch.js\ndocker-isolation.js\ndocker-labels.js\ndocker-network-lifecycle.js\ndocker-network-options.js\ndocker-post-mortem.js\ndocker-recovery-options.js\ndocker-resource-limits.js\ndocker-resource-options.js\ndocker-runtime-args.js\ndocker-snapshot-resume.js\ndocker-snapshot-safety.js\ndocker-stop-timeout.js\ndocker-utils.js\nexecution-attach.js\nexecution-attempt.js\nexecution-chain.js\nexecution-cleanup.js\nexecution-control.js\nexecution-deadline.js\nexecution-env.js\nexecution-identity.js\nexecution-pause.js\nexecution-recovery.js\nexecution-resume-all.js\nexecution-resume.js\nexecution-store.js\nexecution-store-links.js\nexit-evidence.js\nexit-reason.js\nfailure-handler.js\nformal-ai-client.js\nformal-ai-cli.js\nformal-ai-files.js\nformal-ai.js\n998 /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js\n"}
+  [tool run_shell_command -> call_0a0b3300c6fc4dbcab5ec119] {"exit_code":0,"stdout":"4: * The task is passed to the configured targets (formal-ai and/or qwen), saving\n10: * silenced and a two-step summarization chain (formal-ai, then qwen; plain chat\n63:} from './natural-language-agent-commander.js';\n66:// applied to both the formal-ai and qwen steps inside the chain.\n166:// Endpoint URL for a target (formal-ai / qwen), or null: the shared resolver\n456:// tightened to the target's opencode connected-model limit (qwen: context\n460:async function runAgentTarget(baseUrl, target, request, options = {}) {\n477:  // Never exceed the connected model's window (qwen bounded, formal-ai not).\n679:  // (~/.config/opencode/opencode.json): qwen respects its context window,\n736:        agent = await runAgentTarget(baseUrl, target, request, {\n912:    // task agents (captured completely above), qwen produces the final\n990:  runAgentTarget,\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '55,75p;450,540p' js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '660,760p' js/src/lib/natural-language-mode.js && grep -n \"122880\" -r js/src/lib/ | head -20"})
+  [tool run_shell_command -> call_eae32f6011a44de6b1458ef2] {"exit_code":0,"stdout":"// sibling module: agent control routes through agent-commander when available,\n// with direct HTTP only as the fallback.\nimport {\n  dispatchAgentRound,\n  effectiveContextBudget,\n  opencodeConfigPath,\n  readOpenCodeModelLimits,\n  resolveAgentCommander,\n} from './natural-language-agent-commander.js';\n// The summarization chain lives in its sibling module (line budget). Its\n// default algorithm is the recursive map-reduce summarization (summarizeContent),\n// applied to both the formal-ai and qwen steps inside the chain.\nimport {\n  SUMMARY_INSTRUCTION,\n  buildRunRecord,\n  createStreamLog,\n  planSummaryParts,\n  renderSummaryLines,\n  runSummarizationChain,\n  splitIntoParts,\n  stripMarkdown,\n// and continue until the target stops planning or the wall-clock budget\n// elapses. Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, cwd, note,\n// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,\n// modelLimits}. Agent control routes through agent-commander when available\n// (resolved once and passed in, or resolved here); direct HTTP is only the\n// fallback. Each round's budget is the configured `agentContextBudget`\n// tightened to the target's opencode connected-model limit (qwen: context\n// 172032 / input 147456 / output 49152; formal-ai is uncapped), so a long\n// task never overflows the window. Returns {receipt, rounds, executed,\n// settled, progress}.\nasync function runAgentTarget(baseUrl, target, request, options = {}) {\n  const {\n    timeoutMs = DEFAULT_TIMEOUT_MS,\n    commandTimeoutMs = DEFAULT_COMMAND_TIMEOUT_MS,\n    timeBudgetMs = DEFAULT_AGENT_TIME_BUDGET_MS,\n    cwd = process.cwd(),\n    note: rawNote = () => {},\n    renderer = createRenderers({}),\n    traceMessage: trace = null,\n    env = null,\n    systemPrompt: rawSystemPrompt = '',\n    contextBudget: rawBudget = DEFAULT_AGENT_CONTEXT_BUDGET,\n    agentCommander: commanderOption,\n    modelLimits: limitsOption,\n  } = options;\n  const commander = commanderOption ?? resolveAgentCommander();\n  const modelLimits = limitsOption ?? readOpenCodeModelLimits();\n  // Never exceed the connected model's window (qwen bounded, formal-ai not).\n  const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);\n  // Spine invariant (docs/output-guidelines.md).\n  const note = spineGuardedNote(rawNote);\n  const messages = [];\n  if (typeof rawSystemPrompt === 'string' && rawSystemPrompt !== '') {\n    messages.push({ role: 'system', content: rawSystemPrompt });\n  }\n  if (trace) {\n    messages.push(trace);\n  }\n  messages.push({ role: 'user', content: request });\n  const rounds = [];\n  const executed = [];\n  // Per-target progress counts plus the final speech (verdict input).\n  let okCalls = 0;\n  let failedCalls = 0;\n  let finalSpeech = '';\n  // The loop always runs at least once and assigns receipt before it is read.\n  let receipt;\n  // Settled: ok receipt with no tool calls; else unsettled.\n  let settled = false;\n  const startedAt = Date.now();\n  let roundNumber = 0;\n  for (;;) {\n    roundNumber += 1;\n    // Bound the assembled request before it goes out: older tool results are\n    // compacted and older reasoning dropped once the history grows past the\n    // safe budget, so the request can never overflow the target's window. The\n    // system message, the handoff trace and the task prompt always ride, and\n    // the most recent rounds stay byte-exact.\n    const requestMessages = boundAgentMessages(messages, contextBudget);\n    // Agent control routes through agent-commander; direct HTTP is the\n    // fallback when it is unavailable or the dispatch fails.\n    receipt = await dispatchAgentRound(\n      commander,\n      postChatMessages,\n      baseUrl,\n      target,\n      requestMessages,\n      { timeoutMs, tools: AGENT_TOOLS, toolChoice: 'auto', env }\n    );\n    const message = receipt.ok ? assistantMessageOf(receipt.body) : null;\n    const calls = Array.isArray(message?.tool_calls) ? message.tool_calls : [];\n    const round = {\n      round: roundNumber,\n      request: { messages: requestMessages.map((entry) => ({ ...entry })) },\n      receipt,\n      // The model's thinking for this round, never lost from the log.\n      reasoning: reasoningTextOf(message),\n      toolCalls: calls.map((call) => ({\n        id: call?.id ?? null,\n        name: call?.function?.name ?? null,\n        arguments: call?.function?.arguments ?? null,\n      })),\n      toolResults: [],\n    };\n    rounds.push(round);\n    // A failed round receipt is narrated before breaking: marker plus text.\n    if (!receipt.ok) {\n      for (const line of renderer.roundFailure(\n        roundNumber,\n        receipt.error || 'no error text'\n      )) {\n"}
+  [tool run_shell_command -> call_734b83bde2a44988b38c1e40] {"exit_code":0,"stdout":"  // the folder opens are collected and flushed into the log as it opens.\n  const cliOutputLines = [];\n  let cliOutputLog = null;\n  const streamToCliLog = (line) => {\n    if (cliOutputLog) {\n      cliOutputLog.writeLine(String(line ?? ''));\n      return;\n    }\n    cliOutputLines.push(String(line ?? ''));\n  };\n  const streamNote = summarizeEnabled ? streamToCliLog : note;\n  const startedAt = timestamp();\n  const stamp = `${fileStamp()}-${randomUUID()}`;\n  const agentTargets = Array.isArray(config.agentTargets)\n    ? config.agentTargets\n    : DEFAULT_AGENT_TARGETS;\n  // Agent control routes through agent-commander (resolved once per run; the\n  // direct-HTTP path is the fallback when unavailable). The connected model\n  // limits come from the opencode global config\n  // (~/.config/opencode/opencode.json): qwen respects its context window,\n  // formal-ai stays essentially unlimited.\n  const agentCommander = resolveAgentCommander(\n    config.agentCommander ?? process.env\n  );\n  const modelLimits = readOpenCodeModelLimits(\n    config.opencodeConfigPath ?? opencodeConfigPath()\n  );\n  // Compact trace of the previous agent target, handed to the NEXT target.\n  let previousAgentTrace = null;\n  const rememberAgentTrace = (receipt) => {\n    if (handoffTrace && receipt.agent) {\n      previousAgentTrace = handoffMessage(\n        receipt.target,\n        receipt.agent,\n        responseText(receipt.body),\n        receipt.agent.settled === true\n      );\n    }\n  };\n\n  // Sessions stream live in configured order; summarize routes to streamNote.\n  let sessionBlocks = 0;\n  const announce = (lines) => {\n    for (const line of lines) {\n      streamNote(line);\n    }\n  };\n  const separateSessions = () => {\n    if (sessionBlocks > 0) {\n      announce(renderer.handoffSeparator());\n    }\n    sessionBlocks += 1;\n  };\n  const closeSession = (target, ok, detail) =>\n    announce(renderer.footer(target, ok, detail));\n  // No separator line is drawn after the header.\n  const openSession = (target, detail) =>\n    announce(sessionHeaderLines(target, detail));\n\n  const callTarget = async (target) => {\n    const baseUrl = targetBaseUrl(target, config);\n    // An unconfigured endpoint renders once as a failed session block.\n    if (!baseUrl) {\n      const failure = 'endpoint not configured';\n      separateSessions();\n      // Header metadata then the failed footer; nothing ran.\n      openSession(target, failure);\n      closeSession(target, false, failure);\n      return { target, baseUrl, ok: false, error: failure };\n    }\n    separateSessions();\n    openSession(target, baseUrl);\n    if (agentTargets.includes(target)) {\n      // Agent targets execute with the agentic tool set; trace rides along.\n      let agent;\n      try {\n        agent = await runAgentTarget(baseUrl, target, request, {\n          timeoutMs: config.timeoutMs,\n          timeBudgetMs: config.agentTimeBudgetMs,\n          cwd,\n          note: streamNote,\n          renderer,\n          traceMessage: previousAgentTrace,\n          env: targetEnvFor(target, config),\n          // The configured executing system prompt for this target (empty\n          // when none is declared, keeping the plain request shape).\n          systemPrompt: agentSystemPromptFor(target, 'executing', config),\n          // Agent-commander routing and opencode model limits.\n          contextBudget: agentContextBudgetFor(config),\n          agentCommander,\n          modelLimits,\n        });\n      } finally {\n        // Rendering never changes the receipt.\n        try {\n          const receipt = agent?.receipt;\n          if (receipt?.error) {\n            closeSession(target, false, `receipt error: ${receipt.error}`);\n          } else {\n            // The final speech is never dropped.\n            announce(renderer.spacedSpeech(responseText(receipt?.body)));\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] Need to check dispatchAgentRound inside agent-commander and the 122880 cap. Also grep for 122880 across the repo.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -rn \"122880\" js/src/lib/ | head; grep -n \"dispatchAgentRound\\|postChatMessages\\|direct\" js/src/lib/natural-language-agent-commander.js | head -30"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \"postChatMessages\\|direct\\|fetch\\|commander\" js/src/lib/natural-language-mode.js | head -40"})
+  [tool run_shell_command -> call_a49682a5557449c48dedb81a] {"exit_code":0,"stdout":"5: * the `@link-assistant/agent-commander` package) instead of direct chat\n15: * package in node_modules. When none is present the direct-HTTP chat\n17: * is dispatched through it and falls back to direct HTTP if the dispatch\n179: * package in node_modules (this package's or the working directory's). When\n181: * the caller keeps the direct-HTTP fallback.\n222:  // The package's own bin directory, then the working directory's.\n256: * The receipt keeps the direct-HTTP shape ({ok, status, body, error}) so the\n306: * through the direct-HTTP chat completions post only as the fallback — when\n308: * be sync or async; the receipt keeps the direct-HTTP shape ({ok, status,\n311: * @param {Function} postMessages - Direct-HTTP poster (postChatMessages)\n318:function dispatchAgentRound(\n335:  // The dispatch failed: the direct-HTTP path is the fallback for this round.\n345:  dispatchAgentRound,\n"}
+  [tool run_shell_command -> call_62dcb86f24ac47f6807a3831] {"exit_code":0,"stdout":"51:  postChatMessages,\n54:// Agent-commander routing and the opencode connected-model limits live in a\n55:// sibling module: agent control routes through agent-commander when available,\n56:// with direct HTTP only as the fallback.\n63:} from './natural-language-agent-commander.js';\n120:    'Read a file from the working directory and return its content.',\n141:    'Write content to a file in the working directory, creating parent directories.',\n147:    'Run a shell command in the working directory and return its stdout, stderr and exit code.',\n453:// modelLimits}. Agent control routes through agent-commander when available\n454:// (resolved once and passed in, or resolved here); direct HTTP is only the\n472:    agentCommander: commanderOption,\n475:  const commander = commanderOption ?? resolveAgentCommander();\n509:    // Agent control routes through agent-commander; direct HTTP is the\n512:      commander,\n513:      postChatMessages,\n676:  // Agent control routes through agent-commander (resolved once per run; the\n677:  // direct-HTTP path is the fallback when unavailable). The connected model\n747:          // Agent-commander routing and opencode model limits.\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] Where does postChatMessages come from (line 51 import). Check what module it's imported from, and whether it applies caps. Also grep for cap logic: boundAgentMessages and effectiveContextBudget; 122880 not found in js/src/lib. Search the whole repo for 122880.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -rn \"122880\" --include=\"*.js\" . | grep -v node_modules | head; sed -n '40,53p' js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \"boundAgentMessages\\|effectiveContextBudget\" js/src/lib/natural-language-mode.js | head; grep -n \"effectiveContextBudget\" -A 12 js/src/lib/natural-language-agent-commander.js | head -30"})
+  [tool run_shell_command -> call_a7046f99356d45bca66153ce] {"exit_code":0,"stdout":"./js/test/natural-language-agent-commander.js:123:    expect(modelTokenCeiling('qwen', limits)).toBe(122880);\n./js/test/natural-language-agent-commander.js:126:    expect(effectiveContextBudget('qwen', 240000, limits)).toBe(122880);\n./js/test/natural-language-agent-commander.js:225:    // (122880), so the last round's request stays inside the window: the\n./js/test/natural-language-agent-commander.js:228:    expect(last.length).toBeLessThanOrEqual(122880);\n// Rendering helpers live in the sibling module (line budget).\nimport {\n  agentVerdict,\n  createRenderers,\n  renderAgentTranscript,\n  sessionHeaderLines,\n  spineGuardedNote,\n} from './natural-language-console.js';\n// Chat-completions and trace handoff helpers live in sibling modules.\nimport {\n  postChatCompletion,\n  postChatMessages,\n  responseText,\n} from './natural-language-chat.js';\n"}
+  [tool run_shell_command -> call_2f506ca121c74b93bffc2398] {"exit_code":0,"stdout":"59:  effectiveContextBudget,\n87:  boundAgentMessages,\n478:  const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);\n508:    const requestMessages = boundAgentMessages(messages, contextBudget);\n975:  boundAgentMessages,\n145:function effectiveContextBudget(target, configuredBudget, limits) {\n146-  const fallback =\n147-    Number.isFinite(Number(configuredBudget)) && Number(configuredBudget) > 0\n148-      ? Math.floor(Number(configuredBudget))\n149-      : Number.MAX_SAFE_INTEGER;\n150-  const ceiling = modelTokenCeiling(target, limits);\n151-  return ceiling === null ? fallback : Math.min(fallback, ceiling);\n152-}\n153-\n154-/**\n155- * Look for an executable file on PATH.\n156- * @param {string} name - Executable name\n157- * @param {string} pathValue - PATH value\n--\n347:  effectiveContextBudget,\n348-  findOnPath,\n349-  modelTokenCeiling,\n350-  opencodeConfigPath,\n351-  readOpenCodeModelLimits,\n352-  resolveAgentCommander,\n353-};\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] One remaining question: does the direct HTTP path (postChatMessages in natural-language-chat.js) apply the cap for qwen before sending? The cap is applied at the caller — boundAgentMessages is called inside the loop at line 508 before dispatchAgentRound, and dispatchAgentRound passes requestMessages to both the commander path and the direct HTTP fallback. Let me quickly check dispatchAgentRound's fallback (lines 318–343) and boundAgentMessages's behavior (where's it defined? imported at line 87 — from where?). Let me check quickly.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '80,90p' js/src/lib/natural-language-mode.js && sed -n '300,345p' js/src/lib/natural-language-agent-commander.js && grep -rn \"boundAgentMessages\" js/src/lib/*.js | head"})
+  [tool run_shell_command -> call_18b9ace06c204200a3343143] {"exit_code":0,"stdout":"  reasoningTextOf,\n  THINKING_FIELDS,\n} from './natural-language-trace.js';\n// Request-context bounding lives in the sibling module (line budget).\nimport {\n  PRUNED_TOOL_RESULT,\n  agentContextBudgetFor,\n  boundAgentMessages,\n  contextCharacters,\n} from './natural-language-context.js';\n// Task-folder storage lives in the sibling module (line budget).\n  }\n  return { ok: true, status: result.status, body, error: null };\n}\n\n/**\n * Dispatch one agent round: through agent-commander when it is available, and\n * through the direct-HTTP chat completions post only as the fallback — when\n * agent-commander is unavailable, or when its dispatch fails. The poster may\n * be sync or async; the receipt keeps the direct-HTTP shape ({ok, status,\n * body, error}) either way.\n * @param {{available: boolean, bin: string|null}} commander - Resolved agent-commander\n * @param {Function} postMessages - Direct-HTTP poster (postChatMessages)\n * @param {string} baseUrl - Target base URL (fallback path)\n * @param {string} target - Target model name\n * @param {Array<object>} messages - The bounded request messages\n * @param {object} [options] - Request options (timeoutMs, tools, toolChoice, env)\n * @returns {object} Receipt {ok, status, body, error}\n */\nfunction dispatchAgentRound(\n  commander,\n  postMessages,\n  baseUrl,\n  target,\n  messages,\n  options\n) {\n  if (!commander?.available) {\n    return postMessages(baseUrl, target, messages, options);\n  }\n  const receipt = dispatchViaAgentCommander(\n    commander,\n    target,\n    messages,\n    options\n  );\n  // The dispatch failed: the direct-HTTP path is the fallback for this round.\n  return receipt.ok\n    ? receipt\n    : postMessages(baseUrl, target, messages, options);\n}\n\nexport {\n  AGENT_COMMANDER_PACKAGE,\n  AGENT_COMMANDER_BIN,\n  AGENT_COMMANDER_INSTALL_HINT,\n  dispatchAgentRound,\njs/src/lib/natural-language-context.js:6: * tokens against its 196608-token limit. `boundAgentMessages` keeps every\njs/src/lib/natural-language-context.js:249:function boundAgentMessages(\njs/src/lib/natural-language-context.js:293:  boundAgentMessages,\njs/src/lib/natural-language-mode.js:87:  boundAgentMessages,\njs/src/lib/natural-language-mode.js:508:    const requestMessages = boundAgentMessages(messages, contextBudget);\njs/src/lib/natural-language-mode.js:975:  boundAgentMessages,\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. Read js/src/lib/natural-language-mode.js and find where runAgentTarget dispatches the qwen agent. Report in plain sentences: does it call js/src/lib/natural-language-agent-commander.js first, or go straight to direct HTTP? Does the direct-HTTP path apply the 122880 character cap for qwen before sending? Quote the relevant line numbers. Keep the answer under 40 lines.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: I have all the information. Writing the answer in under 40 lines.
+
+Key facts:
+- runAgentTarget (natural-language-mode.js:460) dispatches via dispatchAgentRound from natural-language-agent-commander.js (imported at lines 57–63, called at lines 511–518). Commander first; direct HTTP only as fallback (dispatchAgentRound: agent-commander.js:318–338).
+- qwen's 122880 cap: runAgentTarget at line 478 computes contextBudget = effectiveContextBudget(target,...); for qwen the ceiling is 122880 (modelTokenCeiling; verified by tests). At line 508, boundAgentMessages(messages, contextBudget) bounds the request before dispatch, and the same bounded requestMessages is passed to dispatchAgentRound — so both the commander path and the direct HTTP fallback (postChatMessages) receive the pre-bounded messages. In other words, the cap is applied before sending, in the caller, not inside postChatMessages itself.
+
+Executed tool calls: 9
+  round 1: run_shell_command ok=true args={"command":"ls /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/ | head -50; wc -l /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js"}
+  round 1: run_shell_command ok=true args={"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \"runAgentTarget\\|qwen\\|122880\\|natural-language-agent-commander\" js/src/lib/natural-language-mode.js | head -60"}
+  round 2: run_shell_command ok=true args={"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '55,75p;450,540p' js/src/lib/natural-language-mode.js"}
+  round 2: run_shell_command ok=true args={"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '660,760p' js/src/lib/natural-language-mode.js && grep -n \"122880\" -r js/src/lib/ | head -20"}
+  round 3: run_shell_command ok=true args={"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -rn \"122880\" js/src/lib/ | head; grep -n \"dispatchAgentRound\\|postChatMessages\\|direct\" js/src/lib/natural-language-agent-commander.js | head -30"}
+  round 3: run_shell_command ok=true args={"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \"postChatMessages\\|direct\\|fetch\\|commander\" js/src/lib/natural-language-mode.js | head -40"}
+  round 4: run_shell_command ok=true args={"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -rn \"122880\" --include=\"*.js\" . | grep -v node_modules | head; sed -n '40,53p' js/src/lib/natural-language-mode.js"}
+  round 4: run_shell_command ok=true args={"command":"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \"boundAgentMessages\\|effectiveContextBudget\" js/src/lib/natural-language-mode.js | head; grep -n \"effectiveContextBudget\" -A 12 js/src/lib/natural-language-agent-commander.js | head -30"}
+  round 5: run_shell_command ok=true args={"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '80,90p' js/src/lib/natural-language-mode.js && sed -n '300,345p' js/src/lib/natural-language-agent-commander.js && grep -rn \"boundAgentMessages\" js/src/lib/*.js | head"}
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {"id": "chatcmpl-0047fa77264443798f67c30a", "object": "chat.completion", "created": 1797310542, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "Let me read the file.", "tool_calls": [{"id": "call_b8dc6dde40484b2e83e430fe", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"ls /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/ | head -50; wc -l /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js\"}"}}, {"id": "call_0a0b3300c6fc4dbcab5ec119", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \\\"runAgentTarget\\\\|qwen\\\\|122880\\\\|natural-language-agent-commander\\\" js/src/lib/natural-language-mode.js | head -60\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 684, "completion_tokens": 163, "total_tokens": 847, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 7}}, "timings": {"cache_n": 0, "prompt_n": 684, "prompt_ms": 553.5, "prompt_per_token_ms": 0.809, "prompt_per_second": 1235.8, "predicted_n": 163, "predicted_ms": 987.4, "predicted_per_token_ms": 6.058, "predicted_per_second": 165.1, "draft_n": 134, "draft_n_accepted": 108}}
+  Round 2 response body:
+  {"id": "chatcmpl-b09357fd5b064982ad4d6616", "object": "chat.completion", "created": 1797310545, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "tool_calls": [{"id": "call_eae32f6011a44de6b1458ef2", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '55,75p;450,540p' js/src/lib/natural-language-mode.js\"}"}}, {"id": "call_734b83bde2a44988b38c1e40", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '660,760p' js/src/lib/natural-language-mode.js && grep -n \\\"122880\\\" -r js/src/lib/ | head -20\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 1594, "completion_tokens": 156, "total_tokens": 1750, "prompt_tokens_details": {"cached_tokens": 846}, "completion_tokens_details": {"reasoning_tokens": 1}}, "timings": {"cache_n": 846, "prompt_n": 748, "prompt_ms": 1037.3, "prompt_per_token_ms": 1.387, "prompt_per_second": 721.1, "predicted_n": 156, "predicted_ms": 3910.3, "predicted_per_token_ms": 25.066, "predicted_per_second": 39.9, "draft_n": 138, "draft_n_accepted": 109}}
+  Round 3 response body:
+  {"id": "chatcmpl-d2de30b807114ae598315942", "object": "chat.completion", "created": 1797310558, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "Need to check dispatchAgentRound inside agent-commander and the 122880 cap. Also grep for 122880 across the repo.", "tool_calls": [{"id": "call_a49682a5557449c48dedb81a", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/tmp/opencode/start-repo && grep -rn \\\"122880\\\" js/src/lib/ | head; grep -n \\\"dispatchAgentRound\\\\|postChatMessages\\\\|direct\\\" js/src/lib/natural-language-agent-commander.js | head -30\"}"}}, {"id": "call_62dcb86f24ac47f6807a3831", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \\\"postChatMessages\\\\|direct\\\\|fetch\\\\|commander\\\" js/src/lib/natural-language-mode.js | head -40\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 4110, "completion_tokens": 199, "total_tokens": 4309, "prompt_tokens_details": {"cached_tokens": 1749}, "completion_tokens_details": {"reasoning_tokens": 36}}, "timings": {"cache_n": 1749, "prompt_n": 2361, "prompt_ms": 1616.5, "prompt_per_token_ms": 0.685, "prompt_per_second": 1460.6, "predicted_n": 199, "predicted_ms": 10719.4, "predicted_per_token_ms": 53.866, "predicted_per_second": 18.6, "draft_n": 159, "draft_n_accepted": 138}}
+  Round 4 response body:
+  {"id": "chatcmpl-670a38256ccf4f62bece3f60", "object": "chat.completion", "created": 1797310612, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "Where does postChatMessages come from (line 51 import). Check what module it's imported from, and whether it applies caps. Also grep for cap logic: boundAgentMessages and effectiveContextBudget; 122880 not found in js/src/lib. Search the whole repo for 122880.", "tool_calls": [{"id": "call_a7046f99356d45bca66153ce", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/tmp/opencode/start-repo && grep -rn \\\"122880\\\" --include=\\\"*.js\\\" . | grep -v node_modules | head; sed -n '40,53p' js/src/lib/natural-language-mode.js\"}"}}, {"id": "call_2f506ca121c74b93bffc2398", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/tmp/opencode/start-repo && grep -n \\\"boundAgentMessages\\\\|effectiveContextBudget\\\" js/src/lib/natural-language-mode.js | head; grep -n \\\"effectiveContextBudget\\\" -A 12 js/src/lib/natural-language-agent-commander.js | head -30\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 5052, "completion_tokens": 251, "total_tokens": 5303, "prompt_tokens_details": {"cached_tokens": 4308}, "completion_tokens_details": {"reasoning_tokens": 70}}, "timings": {"cache_n": 4308, "prompt_n": 744, "prompt_ms": 707.9, "prompt_per_token_ms": 0.951, "prompt_per_second": 1051.0, "predicted_n": 251, "predicted_ms": 10105.1, "predicted_per_token_ms": 40.259, "predicted_per_second": 24.8, "draft_n": 199, "draft_n_accepted": 166}}
+  Round 5 response body:
+  {"id": "chatcmpl-6830346e5f964de1834f7abf", "object": "chat.completion", "created": 1797310626, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "One remaining question: does the direct HTTP path (postChatMessages in natural-language-chat.js) apply the cap for qwen before sending? The cap is applied at the caller — boundAgentMessages is called inside the loop at line 508 before dispatchAgentRound, and dispatchAgentRound passes requestMessages to both the commander path and the direct HTTP fallback. Let me quickly check dispatchAgentRound's fallback (lines 318–343) and boundAgentMessages's behavior (where's it defined? imported at line 87 — from where?). Let me check quickly.", "tool_calls": [{"id": "call_18b9ace06c204200a3343143", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '80,90p' js/src/lib/natural-language-mode.js && sed -n '300,345p' js/src/lib/natural-language-agent-commander.js && grep -rn \\\"boundAgentMessages\\\" js/src/lib/*.js | head\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 6070, "completion_tokens": 222, "total_tokens": 6292, "prompt_tokens_details": {"cached_tokens": 5302}, "completion_tokens_details": {"reasoning_tokens": 121}}, "timings": {"cache_n": 5302, "prompt_n": 768, "prompt_ms": 649.3, "prompt_per_token_ms": 0.845, "prompt_per_second": 1182.8, "predicted_n": 222, "predicted_ms": 1575.9, "predicted_per_token_ms": 7.099, "predicted_per_second": 140.9, "draft_n": 173, "draft_n_accepted": 129}}
+  Round 6 response body:
+  {"id": "chatcmpl-1bcf8d385a5341c791a0e6ca", "object": "chat.completion", "created": 1797310632, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Diagnosis complete (read-only; no edits made).\n\n**Dispatch order — agent-commander first, direct HTTP only as fallback.**\n`runAgentTarget` is defined at `js/src/lib/natural-language-mode.js:460`. It imports `dispatchAgentRound`, `effectiveContextBudget`, `resolveAgentCommander`, etc. from `./natural-language-agent-commander.js` (lines 57–63) and resolves the commander at line 475. Each round it calls `dispatchAgentRound(commander, postChatMessages, baseUrl, target, requestMessages, ...)` at lines 509–518, so it does not go straight to direct HTTP. Inside `natural-language-agent-commander.js`, `dispatchAgentRound` (line 318) first checks `commander?.available` and, if available, routes via `dispatchViaAgentCommander` (lines 324–330); only if the commander is unavailable or the dispatch fails does it fall back to `postMessages` (the direct-HTTP `postChatMessages` imported at mode.js line 51), lines 322–323 and 336–338.\n\n**The 122880 qwen cap — yes, applied before sending, including on the direct-HTTP path.**\n`runAgentTarget` computes `contextBudget = effectiveContextBudget(target, rawBudget, modelLimits)` at mode.js line 478; for qwen `effectiveContextBudget` (agent-commander.js lines 145–152) clamps to the model ceiling of 122880 characters. Then, inside the round loop, mode.js line 508 bounds the request: `const requestMessages = boundAgentMessages(messages, contextBudget)`. Those already-bounded `requestMessages` are what get passed to `dispatchAgentRound` (line 516), so both the agent-commander route and the direct-HTTP fallback (`postMessages(baseUrl, target, requestMessages, ...)`) send only the capped request. The cap is applied by the caller before dispatch, not inside `postChatMessages` (`natural-language-chat.js`) itself. The tests confirm the qwen ceiling: `js/test/natural-language-agent-commander.js:123, 126, 228` assert 122880.\n\n**Summary:** `runAgentTarget` calls `natural-language-agent-commander.js`'s `dispatchAgentRound` first (mode.js lines 509–518); direct HTTP is only the fallback. The 122880-character qwen cap is applied before sending on both paths, via `effectiveContextBudget` (line 478) plus `boundAgentMessages` (line 508).", "reasoning_content": "I have all the information. Writing the answer in under 40 lines.\n\nKey facts:\n- runAgentTarget (natural-language-mode.js:460) dispatches via dispatchAgentRound from natural-language-agent-commander.js (imported at lines 57–63, called at lines 511–518). Commander first; direct HTTP only as fallback (dispatchAgentRound: agent-commander.js:318–338).\n- qwen's 122880 cap: runAgentTarget at line 478 computes contextBudget = effectiveContextBudget(target,...); for qwen the ceiling is 122880 (modelTokenCeiling; verified by tests). At line 508, boundAgentMessages(messages, contextBudget) bounds the request before dispatch, and the same bounded requestMessages is passed to dispatchAgentRound — so both the commander path and the direct HTTP fallback (postChatMessages) receive the pre-bounded messages. In other words, the cap is applied before sending, in the caller, not inside postChatMessages itself."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 7094, "completion_tokens": 835, "total_tokens": 7929, "prompt_tokens_details": {"cached_tokens": 6291}, "completion_tokens_details": {"reasoning_tokens": 233}}, "timings": {"cache_n": 6291, "prompt_n": 803, "prompt_ms": 1127.7, "prompt_per_token_ms": 1.404, "prompt_per_second": 712.1, "predicted_n": 835, "predicted_ms": 33647.1, "predicted_per_token_ms": 40.296, "predicted_per_second": 24.8, "draft_n": 672, "draft_n_accepted": 495}}
+
+=== Final speech ===
+  Diagnosis complete (read-only; no edits made).
+  
+  **Dispatch order — agent-commander first, direct HTTP only as fallback.**
+  `runAgentTarget` is defined at `js/src/lib/natural-language-mode.js:460`. It imports `dispatchAgentRound`, `effectiveContextBudget`, `resolveAgentCommander`, etc. from `./natural-language-agent-commander.js` (lines 57–63) and resolves the commander at line 475. Each round it calls `dispatchAgentRound(commander, postChatMessages, baseUrl, target, requestMessages, ...)` at lines 509–518, so it does not go straight to direct HTTP. Inside `natural-language-agent-commander.js`, `dispatchAgentRound` (line 318) first checks `commander?.available` and, if available, routes via `dispatchViaAgentCommander` (lines 324–330); only if the commander is unavailable or the dispatch fails does it fall back to `postMessages` (the direct-HTTP `postChatMessages` imported at mode.js line 51), lines 322–323 and 336–338.
+  
+  **The 122880 qwen cap — yes, applied before sending, including on the direct-HTTP path.**
+  `runAgentTarget` computes `contextBudget = effectiveContextBudget(target, rawBudget, modelLimits)` at mode.js line 478; for qwen `effectiveContextBudget` (agent-commander.js lines 145–152) clamps to the model ceiling of 122880 characters. Then, inside the round loop, mode.js line 508 bounds the request: `const requestMessages = boundAgentMessages(messages, contextBudget)`. Those already-bounded `requestMessages` are what get passed to `dispatchAgentRound` (line 516), so both the agent-commander route and the direct-HTTP fallback (`postMessages(baseUrl, target, requestMessages, ...)`) send only the capped request. The cap is applied by the caller before dispatch, not inside `postChatMessages` (`natural-language-chat.js`) itself. The tests confirm the qwen ceiling: `js/test/natural-language-agent-commander.js:123, 126, 228` assert 122880.
+  
+  **Summary:** `runAgentTarget` calls `natural-language-agent-commander.js`'s `dispatchAgentRound` first (mode.js lines 509–518); direct HTTP is only the fallback. The 122880-character qwen cap is applied before sending on both paths, via `effectiveContextBudget` (line 478) plus `boundAgentMessages` (line 508).
+
+=== Thinking ===
+  I have all the information. Writing the answer in under 40 lines.
+  
+  Key facts:
+  - runAgentTarget (natural-language-mode.js:460) dispatches via dispatchAgentRound from natural-language-agent-commander.js (imported at lines 57–63, called at lines 511–518). Commander first; direct HTTP only as fallback (dispatchAgentRound: agent-commander.js:318–338).
+  - qwen's 122880 cap: runAgentTarget at line 478 computes contextBudget = effectiveContextBudget(target,...); for qwen the ceiling is 122880 (modelTokenCeiling; verified by tests). At line 508, boundAgentMessages(messages, contextBudget) bounds the request before dispatch, and the same bounded requestMessages is passed to dispatchAgentRound — so both the commander path and the direct HTTP fallback (postChatMessages) receive the pre-bounded messages. In other words, the cap is applied before sending, in the caller, not inside postChatMessages itself.
+
+=== Raw receipt body (appendix) ===
+  {"id": "chatcmpl-1bcf8d385a5341c791a0e6ca", "object": "chat.completion", "created": 1797310632, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Diagnosis complete (read-only; no edits made).\n\n**Dispatch order — agent-commander first, direct HTTP only as fallback.**\n`runAgentTarget` is defined at `js/src/lib/natural-language-mode.js:460`. It imports `dispatchAgentRound`, `effectiveContextBudget`, `resolveAgentCommander`, etc. from `./natural-language-agent-commander.js` (lines 57–63) and resolves the commander at line 475. Each round it calls `dispatchAgentRound(commander, postChatMessages, baseUrl, target, requestMessages, ...)` at lines 509–518, so it does not go straight to direct HTTP. Inside `natural-language-agent-commander.js`, `dispatchAgentRound` (line 318) first checks `commander?.available` and, if available, routes via `dispatchViaAgentCommander` (lines 324–330); only if the commander is unavailable or the dispatch fails does it fall back to `postMessages` (the direct-HTTP `postChatMessages` imported at mode.js line 51), lines 322–323 and 336–338.\n\n**The 122880 qwen cap — yes, applied before sending, including on the direct-HTTP path.**\n`runAgentTarget` computes `contextBudget = effectiveContextBudget(target, rawBudget, modelLimits)` at mode.js line 478; for qwen `effectiveContextBudget` (agent-commander.js lines 145–152) clamps to the model ceiling of 122880 characters. Then, inside the round loop, mode.js line 508 bounds the request: `const requestMessages = boundAgentMessages(messages, contextBudget)`. Those already-bounded `requestMessages` are what get passed to `dispatchAgentRound` (line 516), so both the agent-commander route and the direct-HTTP fallback (`postMessages(baseUrl, target, requestMessages, ...)`) send only the capped request. The cap is applied by the caller before dispatch, not inside `postChatMessages` (`natural-language-chat.js`) itself. The tests confirm the qwen ceiling: `js/test/natural-language-agent-commander.js:123, 126, 228` assert 122880.\n\n**Summary:** `runAgentTarget` calls `natural-language-agent-commander.js`'s `dispatchAgentRound` first (mode.js lines 509–518); direct HTTP is only the fallback. The 122880-character qwen cap is applied before sending on both paths, via `effectiveContextBudget` (line 478) plus `boundAgentMessages` (line 508).", "reasoning_content": "I have all the information. Writing the answer in under 40 lines.\n\nKey facts:\n- runAgentTarget (natural-language-mode.js:460) dispatches via dispatchAgentRound from natural-language-agent-commander.js (imported at lines 57–63, called at lines 511–518). Commander first; direct HTTP only as fallback (dispatchAgentRound: agent-commander.js:318–338).\n- qwen's 122880 cap: runAgentTarget at line 478 computes contextBudget = effectiveContextBudget(target,...); for qwen the ceiling is 122880 (modelTokenCeiling; verified by tests). At line 508, boundAgentMessages(messages, contextBudget) bounds the request before dispatch, and the same bounded requestMessages is passed to dispatchAgentRound — so both the commander path and the direct HTTP fallback (postChatMessages) receive the pre-bounded messages. In other words, the cap is applied before sending, in the caller, not inside postChatMessages itself."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 7094, "completion_tokens": 835, "total_tokens": 7929, "prompt_tokens_details": {"cached_tokens": 6291}, "completion_tokens_details": {"reasoning_tokens": 233}}, "timings": {"cache_n": 6291, "prompt_n": 803, "prompt_ms": 1127.7, "prompt_per_token_ms": 1.404, "prompt_per_second": 712.1, "predicted_n": 835, "predicted_ms": 33647.1, "predicted_per_token_ms": 40.296, "predicted_per_second": 24.8, "draft_n": 672, "draft_n_accepted": 495}}
+
+==================================================
+Finished: 2026-12-15 04:58:25.419

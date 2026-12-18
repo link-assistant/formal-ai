@@ -1,0 +1,156 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 07:58:52.881
+Task: in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-investigation-no-edits-a-qwen-agent-request-failed-with-_-the-request-under-the-context-window-such-as-trimming-the-trace-preamble-or-capping-included-content-facts-only-do-not-fabricate
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components. Then report the smallest change that would keep the request under the context window, such as trimming the trace preamble or capping included content. Facts only, do not fabricate.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components. Then report the smallest change that would keep the request under the context window, such as trimming the trace preamble or capping included content. Facts only, do not fabricate.
+  Response status: 200
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_0753db975789b7f4",
+  "object": "chat.completion",
+  "created": 1797235134,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "obligation_dfd0bc3e2bad47dd\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components.\"\n  span_start \"0\"\n  span_end \"667\"\n  reason \"no_artifact_in_clause\"",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  }
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 848,
+  "completion_tokens": 804,
+  "total_tokens": 1652
+  },
+  "output_projection": {
+  "content": "obligation_dfd0bc3e2bad47dd\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components.\"\n  span_start \"0\"\n  span_end \"667\"\n  reason \"no_artifact_in_clause\"",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "obligation_dfd0bc3e2bad47dd\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components.\"\n  span_start \"0\"\n  span_end \"667\"\n  reason \"no_artifact_in_clause\""
+  }
+  ],
+  "source": "obligation_dfd0bc3e2bad47dd\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components.\"\n  span_start \"0\"\n  span_end \"667\"\n  reason \"no_artifact_in_clause\""
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"obligation_dfd0bc3e2bad47dd\\n  record_type \\\"obligation_gap\\\"\\n  clause \\\"In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components.\\\"\\n  span_start \\\"0\\\"\\n  span_end \\\"667\\\"\\n  reason \\\"no_artifact_in_clause\\\"\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": [
+  "sentence-length",
+  "explicit-references"
+  ]
+  },
+  "text": "obligation_dfd0bc3e2bad47dd\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components.\"\n  span_start \"0\"\n  span_end \"667\"\n  reason \"no_artifact_in_clause\""
+  }
+  }
+
+=== Final speech ===
+  obligation_dfd0bc3e2bad47dd
+    record_type "obligation_gap"
+    clause "In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components."
+    span_start "0"
+    span_end "667"
+    reason "no_artifact_in_clause"
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_0753db975789b7f4",
+    "object": "chat.completion",
+    "created": 1797235134,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "obligation_dfd0bc3e2bad47dd\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components.\"\n  span_start \"0\"\n  span_end \"667\"\n  reason \"no_artifact_in_clause\"",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          }
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 848,
+      "completion_tokens": 804,
+      "total_tokens": 1652
+    },
+    "output_projection": {
+      "content": "obligation_dfd0bc3e2bad47dd\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components.\"\n  span_start \"0\"\n  span_end \"667\"\n  reason \"no_artifact_in_clause\"",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "obligation_dfd0bc3e2bad47dd\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components.\"\n  span_start \"0\"\n  span_end \"667\"\n  reason \"no_artifact_in_clause\""
+          }
+        ],
+        "source": "obligation_dfd0bc3e2bad47dd\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components.\"\n  span_start \"0\"\n  span_end \"667\"\n  reason \"no_artifact_in_clause\""
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"obligation_dfd0bc3e2bad47dd\\n  record_type \\\"obligation_gap\\\"\\n  clause \\\"In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components.\\\"\\n  span_start \\\"0\\\"\\n  span_end \\\"667\\\"\\n  reason \\\"no_artifact_in_clause\\\"\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": [
+          "sentence-length",
+          "explicit-references"
+        ]
+      },
+      "text": "obligation_dfd0bc3e2bad47dd\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components.\"\n  span_start \"0\"\n  span_end \"667\"\n  reason \"no_artifact_in_clause\""
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 08:01:11.122

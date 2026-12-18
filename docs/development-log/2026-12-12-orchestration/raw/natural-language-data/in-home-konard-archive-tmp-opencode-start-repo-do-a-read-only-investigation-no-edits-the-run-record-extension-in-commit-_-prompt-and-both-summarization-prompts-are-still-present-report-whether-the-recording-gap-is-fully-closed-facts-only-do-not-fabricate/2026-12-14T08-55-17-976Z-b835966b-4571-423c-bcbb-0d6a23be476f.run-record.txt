@@ -1,0 +1,207 @@
+### formal-ai
+status: ok
+final answer:
+obligation_46abe45aff8d2373
+  record_type "obligation_gap"
+  clause "Also confirm the task prompt and both summarization prompts are still present. Report whether the recording gap is fully closed. Facts only, do not fabricate."
+  span_start "545"
+  span_end "703"
+  reason "no_artifact_in_clause"
+executed tool calls:
+- read_file [failed]
+- run_shell_command [ok]
+- write_file [ok]
+- run_shell_command [ok]
+
+### qwen
+status: ok
+final answer:
+## Investigation Result (read-only, no edits)
+
+**Commit verified:** `97e356c` ("Record the qwen summarization response in the run record") modifies `js/src/lib/natural-language-summary.js`, extending the run record so it captures the task prompt, both summarization prompts, **and** the qwen summarization response text.
+
+**Most recent run-record.txt:**
+`.../in-home-konard-archive-tmp-opencode-start-repo-do-these-steps-first-run-gh-run-view-49247362222.../2026-12-14T08-55-17-984Z-3013fff8-13b6-4073-abd7-ef07bc051709.run-record.txt` (modified 2026-12-14 11:57:04, i.e. after commit 97e356c on 12-14 11:28). It is 186 lines.
+
+**1. Qwen summarization response section — present.** The file has a section header literally `qwen summarization response:` (line 173). Short excerpt of the response following it:
+
+> `**Run record summary**`
+>
+> `**Formal AI:** returned only a placeholder — "Test passed. I'm here." — with no tool output or findings. Its run-record summary is truncated mid-way through section 1 (it ends at "## 3.") and never reports the push outcome or PR state.`
+>
+> `**Qwen:** completed all three steps and reported: ...`
+
+So the qwen summarization response text is recorded.
+
+**2. Task prompt — present.** Line 52 `task prompt:` followed by the full task text ("...First run gh run view 49247362222 and report the status and conclusion...").
+
+**3. Both summarization prompts — present.**
+- Line 55 `summarization prompt sent to formal-ai:` — "Summarize the run record of this task..."
+- Line 111 `summarization prompt sent to qwen:` — "Summarize the run record of this task..."
+
+**Conclusion: The recording gap is fully closed** for this run record. All four elements the extension is meant to capture are present: the task prompt, the formal-ai summarization prompt, the qwen summarization prompt, and — the item added by commit 97e356c — the qwen summarization response text. No edits were made.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. The run-record extension in commit 97e356c records the qwen summarization response text in the run record. Since that commit, several s runs have been recorded under /home/konard/Archive/tmp/opencode/natural-language-data using the updated code. Find the most recent run-record.txt file there and report whether it contains a section with the qwen summarization response text, quoting a short excerpt of that section header and a few lines of the response. Also confirm the task prompt and both summarization prompts are still present. Report whether the recording gap is fully closed. Facts only, do not fabricate.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+obligation_46abe45aff8d2373
+  record_type "obligation_gap"
+  clause "Also confirm the task prompt and both summarization prompts are still present. Report whether the recording gap is fully closed. Facts only, do not fabricate."
+  span_start "545"
+  span_end "703"
+  reason "no_artifact_in_clause"
+executed tool calls:
+- read_file [failed]
+- run_shell_command [ok]
+- write_file [ok]
+- run_shell_command [ok]
+
+### qwen
+status: ok
+final answer:
+## Investigation Result (read-only, no edits)
+
+**Commit verified:** `97e356c` ("Record the qwen summarization response in the run record") modifies `js/src/lib/natural-language-summary.js`, extending the run record so it captures the task prompt, both summarization prompts, **and** the qwen summarization response text.
+
+**Most recent run-record.txt:**
+`.../in-home-konard-archive-tmp-opencode-start-repo-do-these-steps-first-run-gh-run-view-49247362222.../2026-12-14T08-55-17-984Z-3013fff8-13b6-4073-abd7-ef07bc051709.run-record.txt` (modified 2026-12-14 11:57:04, i.e. after commit 97e356c on 12-14 11:28). It is 186 lines.
+
+**1. Qwen summarization response section — present.** The file has a section header literally `qwen summarization response:` (line 173). Short excerpt of the response following it:
+
+> `**Run record summary**`
+>
+> `**Formal AI:** returned only a placeholder — "Test passed. I'm here." — with no tool output or findings. Its run-record summary is truncated mid-way through section 1 (it ends at "## 3.") and never reports the push outcome or PR state.`
+>
+> `**Qwen:** completed all three steps and reported: ...`
+
+So the qwen summarization response text is recorded.
+
+**2. Task prompt — present.** Line 52 `task prompt:` followed by the full task text ("...First run gh run view 49247362222 and report the status and conclusion...").
+
+**3. Both summarization prompts — present.**
+- Line 55 `summarization prompt sent to formal-ai:` — "Summarize the run record of this task..."
+- Line 111 `summarization prompt sent to qwen:` — "Summarize the run record of this task..."
+
+**Conclusion: The recording gap is fully closed** for this run record. All four elements the extension is meant to capture are present: the task prompt, the formal-ai summarization prompt, the qwen summarization prompt, and — the item added by commit 97e356c — the qwen summarization response text. No edits were made.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. The run-record extension in commit 97e356c records the qwen summarization response text in the run record. Since that commit, several s runs have been recorded under /home/konard/Archive/tmp/opencode/natural-language-data using the updated code. Find the most recent run-record.txt file there and report whether it contains a section with the qwen summarization response text, quoting a short excerpt of that section header and a few lines of the response. Also confirm the task prompt and both summarization prompts are still present. Report whether the recording gap is fully closed. Facts only, do not fabricate.
+
+Formal AI output:
+obligation_46abe45aff8d2373
+  record_type "obligation_gap"
+  clause "Also confirm the task prompt and both summarization prompts are still present. Report whether the recording gap is fully closed. Facts only, do not fabricate."
+  span_start "545"
+  span_end "703"
+  reason "no_artifact_in_clause"
+
+Qwen output:
+## Investigation Result (read-only, no edits)
+
+**Commit verified:** `97e356c` ("Record the qwen summarization response in the run record") modifies `js/src/lib/natural-language-summary.js`, extending the run record so it captures the task prompt, both summarization prompts, **and** the qwen summarization response text.
+
+**Most recent run-record.txt:**
+`.../in-home-konard-archive-tmp-opencode-start-repo-do-these-steps-first-run-gh-run-view-49247362222.../2026-12-14T08-55-17-984Z-3013fff8-13b6-4073-abd7-ef07bc051709.run-record.txt` (modified 2026-12-14 11:57:04, i.e. after commit 97e356c on 12-14 11:28). It is 186 lines.
+
+**1. Qwen summarization response section — present.** The file has a section header literally `qwen summarization response:` (line 173). Short excerpt of the response following it:
+
+> `**Run record summary**`
+>
+> `**Formal AI:** returned only a placeholder — "Test passed. I'm here." — with no tool output or findings. Its run-record summary is truncated mid-way through section 1 (it ends at "## 3.") and never reports the push outcome or PR state.`
+>
+> `**Qwen:** completed all three steps and reported: ...`
+
+So the qwen summarization response text is recorded.
+
+**2. Task prompt — present.** Line 52 `task prompt:` followed by the full task text ("...First run gh run view 49247362222 and report the status and conclusion...").
+
+**3. Both summarization prompts — present.**
+- Line 55 `summarization prompt sent to formal-ai:` — "Summarize the run record of this task..."
+- Line 111 `summarization prompt sent to qwen:` — "Summarize the run record of this task..."
+
+**Conclusion: The recording gap is fully closed** for this run record. All four elements the extension is meant to capture are present: the task prompt, the formal-ai summarization prompt, the qwen summarization prompt, and — the item added by commit 97e356c — the qwen summarization response text. No edits were made.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+obligation_46abe45aff8d2373
+  record_type "obligation_gap"
+  clause "Also confirm the task prompt and both summarization prompts are still present. "
+  span_start "545"
+  span_end "703"
+  reason "no_artifact_in_clause"
+executed tool calls:
+- read_file [failed]
+- run_shell_command [ok]
+- write_file [ok]
+- run_shell_command [ok]
+
+### qwen
+status: ok
+final answer:
+## Investigation Result (read-only, no edits)
+
+**Commit verified:** `97e356c` ("Record the qwen summarization response in the run record") modifies `js/src/lib/natural-language-summary. js`, extending the run record so it captures the task prompt, both summarization prompts, **and** the qwen summarization response text. **Most recent run-record. txt:**
+`. /2026-12-14T08-55-17-984Z-3013fff8-13b6-4073-abd7-ef07bc051709. **1. Short excerpt of the response following it:
+
+> `**Run record summary**`
+>
+> `**Formal AI:** returned only a placeholder — "Test passed. " — with no tool output or findings. Its run-record summary is truncated mid-way through section 1 (it ends at "## 3. ") and never reports the push outcome or PR state.
+
+qwen summarization response:
+## Summary of the run record (investigation, read-only; no edits made)
+
+**Target examined:** the most recent `run-record.txt` under `/home/konard/Archive/tmp/opencode/natural-language-data`, in the run directory for the in-home-konard-archive-tmp-opencode-start-repo task:
+
+`.../in-home-konard-archive-tmp-opencode-start-repo-do-these-steps-first-run-gh-run-view-49247362222.../2026-12-14T08-55-17-984Z-3013fff8-13b6-4073-abd7-ef07bc051709.run-record.txt`
+
+186 lines; modified 2026-12-14 11:57:04, i.e. after commit `97e356c` (2026-12-14 11:28), which extends `js/src/lib/natural-language-summary.js` so the run record captures the task prompt, both summarization prompts, and the qwen summarization response text.
+
+**1. Qwen summarization response section — present.** Header literally `qwen summarization response:` (line 173). Response following it:
+
+> `**Run record summary**`
+>
+> `**Formal AI:** returned only a placeholder — "Test passed. I'm here." — with no tool output or findings. Its run-record summary is truncated mid-way through section 1 (it ends at "## 3.") and never reports the push outcome or PR state.`
+>
+> `**Qwen:** completed all three steps and reported: ...`
+
+**2. Task prompt — present.** Line 52, `task prompt:`, followed by the full task text ("…First run gh run view 49247362222 and report the status and conclusion…").
+
+**3. Both summarization prompts — present.**
+- Line 55: `summarization prompt sent to formal-ai:` — "Summarize the run record of this task…"
+- Line 111: `summarization prompt sent to qwen:` — "Summarize the run record of this task…"
+
+**Conclusion: the recording gap is fully closed for this run record.** All four intended elements are present: task prompt, formal-ai summarization prompt, qwen summarization prompt, and the qwen summarization response text added by `97e356c`.
+
+Side note from the same record: the formal-ai subagent's final answer was a placeholder ("Test passed. I'm here.") whose run record was truncated mid-way through section 1; the formal-ai run also logged an `obligation_gap` entry (clause "Also confirm the task prompt and both summarization prompts are still present. Report whether the recording gap is fully closed. Facts only, do not fabricate.", reason `no_artifact_in_clause`).

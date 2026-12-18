@@ -1,0 +1,45 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+$ cd /home/konard/Archive/tmp/opencode/start-repo && ls -la && git log --oneline -20 && git status
+
+total 240
+drwxrwxr-x 16 konard konard 4096 дек 15 21:01 .
+drwxrwxr-x 45 konard konard 4096 дек 15 06:03 ..
+-rw-rw-r-- 1 konard konard 2469 дек 14 05:42 AGENTS.md
+-rw-rw-r-- 1 konard konard 29318 дек 14 05:42 ARCHITECTURE.md
+-rw-rw-r-- 1 konard konard 9239 дек 13 00:35 CHANGELOG.md
+drwxrwxr-x 13 konard konard 4096 дек 13 00:35 ci-logs
+-rw-rw-r-- 1 konard konard 1136 дек 14 05:42 CLAUDE.md
+-rw-rw-r-- 1 konard konard 4556 дек 14 05:42 CONTRIBUTING.md
+drwxrwxr-x 3 konard konard 4096 дек 13 00:35 dev
+drwxrwxr-x 4 konard konard 4096 дек 14 05:42 docs
+-rw-rw-r-- 1 konard konard 1038 дек 14 05:42 eslint.config.mjs
+drwxrwxr-x 2 konard konard 4096 дек 14 06:02 examples
+drwxrwxr-x 17 konard konard 4096 дек 14 05:42 experiments
+drwxrwxr-x 2 konard konard 4096 дек 14 11:55 .formal-ai
+drwxrwxr-x 9 konard konard 4096 дек 15 21:23 .git
+drwxrwxr-x 4 konard konard 4096 дек 13 02:55 .github
+-rw-rw-r-- 1 konard konard 2360 дек 13 00:35 .gitignore
+drwxrwxr-x 3 konard konard 4096 дек 14 05:42 .husky
+drwxrwxr-x 6 konard konard 4096 дек 15 12:26 js
+…
+
+✓
+│
+✗
+round 2 failed — The operation timed out.
+│
+✗
+│ agent     qwen
+│ error     failed — receipt error: The operation timed out.

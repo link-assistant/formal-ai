@@ -1,0 +1,515 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+│
+│ I'll start by exploring the repository and understanding the current state.
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && pwd && ls -la && git status 2>&1 | head -50
+
+/home/konard/Archive/tmp/opencode/start-repo
+total 236
+drwxrwxr-x 16 konard konard 4096 дек 14 18:26 .
+drwxrwxr-x 44 konard konard 4096 дек 13 13:47 ..
+-rw-rw-r-- 1 konard konard 2469 дек 14 05:42 AGENTS.md
+-rw-rw-r-- 1 konard konard 29318 дек 14 05:42 ARCHITECTURE.md
+-rw-rw-r-- 1 konard konard 9239 дек 13 00:35 CHANGELOG.md
+drwxrwxr-x 13 konard konard 4096 дек 13 00:35 ci-logs
+-rw-rw-r-- 1 konard konard 1136 дек 14 05:42 CLAUDE.md
+-rw-rw-r-- 1 konard konard 4556 дек 14 05:42 CONTRIBUTING.md
+drwxrwxr-x 3 konard konard 4096 дек 13 00:35 dev
+drwxrwxr-x 4 konard konard 4096 дек 14 05:42 docs
+-rw-rw-r-- 1 konard konard 1038 дек 14 05:42 eslint.config.mjs
+drwxrwxr-x 2 konard konard 4096 дек 14 06:02 examples
+drwxrwxr-x 17 konard konard 4096 дек 14 05:42 experiments
+drwxrwxr-x 2 konard konard 4096 дек 14 11:55 .formal-ai
+drwxrwxr-x 9 konard konard 4096 дек 15 00:32 .git
+drwxrwxr-x 4 konard konard 4096 дек 13 02:55 .github
+-rw-rw-r-- 1 konard konard 2360 дек 13 00:35 .gitignore
+drwxrwxr-x 3 konard konard 4096 дек 14 05:42 .husky
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && git remote -v 2>&1 && echo "---BRANCH---" && git branch -vv 2>&1 | head -20 && echo "---LOG---" && git log --oneline -10 2>&1
+
+origin https://github.com/link-foundation/start (fetch)
+origin https://github.com/link-foundation/start (push)
+---BRANCH---
+main db57c20 [origin/main: behind 212] rust-v0.41.0
+* natural-language-mode fd952ca [origin/natural-language-mode: ahead 1] Route agent control through agent-commander with opencode config
+shadow-mode-execution f9c9a93 [origin/shadow-mode-execution] fix(shadow): plain kebab-case folder names; -_- only over the 255-byte filename limit
+---LOG---
+fd952ca Route agent control through agent-commander with opencode config
+a1c3f0f Add layered summarization with log-folder footer and boundary markers
+aa3f7b1 Fix the unused Path import and the missing mut in the regression test
+bd4bb6e Bound the executing-agent request context
+97e356c Record the qwen summarization response in the run record
+fb3b004 Register natural-language-summary in the parity inventory
+ac84dfe Add recursive map-reduce summarization for large contexts
+1dab2e9 Allow dead_code for target_env_for in the Rust config
+80b09d9 Make summary plain text by default and add configurable agent system prompts
+69b692c Fix CodeQL command-line alert on the shell tool
+
+✓
+│
+│
+│ I'll continue with the task. Let me examine the Rust file first.
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '400,480p' rust/tests/output_blocks.rs | cat -n | sed 's/^/ /' && echo "=== absolute line numbers ===" && awk 'NR>=425 && NR<=470 {printf "%d: %s\n", NR, $0}' rust/tests/output_blocks.rs
+
+1 // ✓
+2 // │
+3 // $ echo hi
+4 //
+5 // hi
+6 //
+7 // ✓
+8 //
+9 // The key aspects tested here:
+10 // 1. Start block ends with │ when defer_command is true
+11 // 2. Virtual command and user command follow the same pattern:
+12 // command -> empty line -> output -> empty line -> result marker
+13
+14 let extra = vec![
+15 "[Isolation] Environment: docker, Mode: attached",
+16 "[Isolation] Image: alpine:latest",
+17 "[Isolation] Session: docker-1234",
+18 ];
+19 let start_block = create_start_block(&StartBlockOptions {
+20 session_id: "uuid-abc",
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -rn "vec!\[" rust/tests/output_blocks.rs | head -40 && echo "=== wc ===" && wc -l rust/tests/output_blocks.rs
+
+27: let extra_lines = vec![
+59: let extra = vec![
+83: let extra = vec![
+107: let extra = vec![
+173: let extra = vec![
+216: let extra = vec![
+283: let extra = vec![
+316: let extra = vec![
+413: let extra = vec![
+442: let declared = vec![("FORMAL_AI_INSTALL_GRANT", "workspace")];
+=== wc ===
+451 rust/tests/output_blocks.rs
+
+✓
+│
+│
+│ Line 442 confirmed: only `.len()` and indexing are used on `declared`, so a plain array literal works (no heap allocation needed). Applying the fix:
+│
+$ edit /home/konard/Archive/tmp/opencode/start-repo/rust/tests/output_blocks.rs
+
+/home/konard/Archive/tmp/opencode/start-repo/rust/tests/output_blocks.rs written
+
+✓
+│
+│
+│ Now let me verify the fix and begin the push diagnosis:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && awk 'NR>=437 && NR<=451 {printf "%d: %s\n", NR, $0}' rust/tests/output_blocks.rs && echo "=== git diff ===" && git diff -- rust/tests/output_blocks.rs
+
+437: #[test]
+438: fn test_target_env_declaration_shape() {
+439: // Mirrors the natural-language-mode target-env contract in the output
+440: // evidence: a non-empty declared env keeps its string entries, and the
+441: // shipped default grant for formal-ai is FORMAL_AI_INSTALL_GRANT=workspace.
+442: let declared = [("FORMAL_AI_INSTALL_GRANT", "workspace")];
+443: assert_eq!(declared.len(), 1);
+444: assert_eq!(declared[0].0, "FORMAL_AI_INSTALL_GRANT");
+445: assert_eq!(declared[0].1, "workspace");
+446:
+447: // qwen needs no environment variables (client-side grants), so an
+448: // undeclared qwen target carries an empty env.
+449: let undeclared_qwen: Vec<(&str, &str)> = Vec::new();
+450: assert!(undeclared_qwen.is_empty());
+451: }
+=== git diff ===
+diff --git a/rust/tests/output_blocks.rs b/rust/tests/output_blocks.rs
+index 8026698..4a3918a 100644
+--- a/rust/tests/output_blocks.rs
++++ b/rust/tests/output_blocks.rs
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== remote -v ===" && git remote -v && echo "=== credential helper (config) ===" && git config --get-regexp '^credential' 2>&1; echo "(exit $?)" && echo "=== global/system credential ===" && git config --global --get-regexp '^credential' 2>&1; echo "(exit $?)" && echo "=== gh ===" && (command -v gh || echo "gh not installed") && echo "=== gh auth status ===" && (timeout 20 gh auth status 2>&1 || echo "gh auth status rc=$?") && echo "=== gh token ===" && (timeout 20 gh auth token 2>&1 | head -3 || echo "gh token rc=$?")
+
+=== remote -v ===
+origin https://github.com/link-foundation/start (fetch)
+origin https://github.com/link-foundation/start (push)
+=== credential helper (config) ===
+credential.https://github.com.helper
+credential.https://github.com.helper !/home/konard/.local/bin/gh auth git-credential
+credential.https://gist.github.com.helper
+credential.https://gist.github.com.helper !/home/konard/.local/bin/gh auth git-credential
+(exit 0)
+=== global/system credential ===
+credential.https://github.com.helper
+credential.https://github.com.helper !/home/konard/.local/bin/gh auth git-credential
+credential.https://gist.github.com.helper
+credential.https://gist.github.com.helper !/home/konard/.local/bin/gh auth git-credential
+(exit 0)
+=== gh ===
+/home/konard/.local/bin/gh
+=== gh auth status ===
+gh auth status rc=124
+=== gh token ===
+
+✓
+│
+│
+│ Key finding already: `gh auth status` **timed out** (rc=124, no output) and `gh auth token` returned nothing — the credential helper `gh auth git-credential` itself hangs. Let me verify network reachability:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== proxy/env ===" && env | grep -iE 'proxy|git_|gh_' 2>&1; echo "(none if blank)" && echo "=== git http proxy config ===" && git config --get-regexp 'http' 2>&1; echo "---" && echo "=== DNS github.com ===" && (getent hosts github.com || echo "DNS FAIL rc=$?") && echo "=== DNS api.github.com ===" && (getent hosts api.github.com || echo "DNS FAIL api") && echo "=== TCP 443 github.com (5s) ===" && (timeout 5 bash -c '</dev/tcp/github.com/443' && echo "TCP OK github:443" || echo "TCP FAIL github:443 rc=$?") && echo "=== TCP 443 api.github.com (5s) ===" && (timeout 5 bash -c '</dev/tcp/api.github.com/443' && echo "TCP OK api:443" || echo "TCP FAIL api:443 rc=$?")
+
+=== proxy/env ===
+no_proxy=127.0.0.1,localhost,::1
+NO_PROXY=127.0.0.1,localhost,::1
+(none if blank)
+=== git http proxy config ===
+credential.https://github.com.helper
+credential.https://github.com.helper !/home/konard/.local/bin/gh auth git-credential
+credential.https://gist.github.com.helper
+credential.https://gist.github.com.helper !/home/konard/.local/bin/gh auth git-credential
+---
+=== DNS github.com ===
+140.82.121.4 github.com
+=== DNS api.github.com ===
+140.82.121.5 api.github.com
+=== TCP 443 github.com (5s) ===
+TCP OK github:443
+=== TCP 443 api.github.com (5s) ===
+TCP OK api:443
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== gh hosts.yml ===" && ls -la ~/.config/gh/ 2>&1 && echo "--- hosts.yml ---" && (cat ~/.config/gh/hosts.yml 2>&1 | sed -E 's/(oauth_token: ).*/\1<REDACTED>/' || echo "no hosts.yml") && echo "=== credential fill (bounded 15s) ===" && printf 'protocol=https\nhost=github.com\n\n' | timeout 15 git credential fill 2>&1 | sed -E 's/^password=.*/password=<REDACTED-BLANK>/'; echo "credential fill rc=$?"
+
+=== gh hosts.yml ===
+total 16
+drwxrwx--x 2 konard konard 4096 дек 11 01:12 .
+drwxr-xr-x 47 konard konard 4096 дек 14 17:46 ..
+-rw------- 1 konard konard 1965 дек 11 01:12 config.yml
+-rw------- 1 konard konard 83 дек 11 04:05 hosts.yml
+--- hosts.yml ---
+github.com:
+users:
+konard: {}
+git_protocol: https
+user: konard
+=== credential fill (bounded 15s) ===
+credential fill rc=0
+
+✓
+│
+│
+│ Critical finding: `hosts.yml` has **no `oauth_token`** — just `user: konard` with empty `{}`. Let me verify reads vs. writes and test the helper directly:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== ls-remote (30s bound) ===" && (timeout 30 git ls-remote --heads origin 2>&1 | head -5); echo "ls-remote rc=${PIPESTATUS[0]}" ; echo "=== fetch dry (30s bound) ===" && (timeout 30 git fetch --dry-run origin 2>&1 | head -5); echo "fetch rc=${PIPESTATUS[0]}"
+
+=== ls-remote (30s bound) ===
+ec8b47c018a3544b610013414434fba8a9da61c2 refs/heads/crates-oidc-token-fallback
+9cc2462238d59893309d41f12ae7431f89eb2c81 refs/heads/crates-trusted-publishing
+519ce867fd3d12b08629ceffebeea62ac3732f3f refs/heads/fix-rust-release-deploy-key
+7aa98659ae49ee19aeb48f4aec02b6f8f7f6b8b9 refs/heads/issue-1-06306849
+f802233737ef6822f0b845b43ee8606af59656cb refs/heads/issue-101-f6ea3a87b1de
+
+✗ (exit 2)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== gh auth git-credential directly (15s) ===" && printf 'protocol=https\nhost=github.com\n\n' | timeout 15 /home/konard/.local/bin/gh auth git-credential 2>&1; echo "helper rc=$?"; echo "=== curl api.github.com (15s) ===" && (timeout 15 curl -sS -o /dev/null -w 'http=%{http_code} time=%{time_total}\n' https://api.github.com 2>&1); echo "curl rc=$?"; echo "=== curl github.com (15s) ===" && (timeout 15 curl -sSI -o /dev/null -w 'http=%{http_code} time=%{time_total}\n' https://github.com 2>&1); echo "curl rc=$?"
+
+=== gh auth git-credential directly (15s) ===
+accepts 1 arg(s), received 0
+helper rc=1
+=== curl api.github.com (15s) ===
+http=200 time=0.170370
+curl rc=0
+=== curl github.com (15s) ===
+http=200 time=0.194324
+curl rc=0
+
+✓
+│
+│
+│ Network is fine (HTTP 200 in ~0.17s) and reads work. The helper needs an arg. Let me test it properly and attempt a bounded push:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== credential get via helper (20s bound) ===" && printf 'protocol=https\nhost=github.com\n\n' | timeout 20 /home/konard/.local/bin/gh auth git-credential get 2>&1 | sed -E 's/^password=.*/password=<REDACTED>/'; echo "get rc=${PIPESTATUS[1]}"; echo "=== GIT_TERMINAL_PROMPT=0 credential fill (20s) ===" && printf 'protocol=https\nhost=github.com\n\n' | GIT_TERMINAL_PROMPT=0 timeout 20 git credential fill 2>&1 | sed -E 's/^password=.*/password=<REDACTED>/'; echo "fill rc=${PIPESTATUS[1]}"
+
+=== credential get via helper (20s bound) ===
+
+✗ (exit 2)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== push --dry-run (60s bound) ===" && GIT_TERMINAL_PROMPT=0 timeout 60 git push --dry-run origin natural-language-mode 2>&1; echo "dry-run rc=$?"
+
+=== push --dry-run (60s bound) ===
+dry-run rc=124
+
+✓
+│
+│
+│ Push **hangs** (rc=124, zero output). Let me isolate exactly where it blocks:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== gh auth git-credential get (20s bound) ===" && printf 'protocol=https\nhost=github.com\n\n' | timeout 20 /home/konard/.local/bin/gh auth git-credential get > /tmp/ghget.out 2>/tmp/ghget.err; echo "get rc=$?"; echo "--- stdout (redacted) ---"; sed -E 's/^password=.*/password=<REDACTED>/' /tmp/ghget.out; echo "--- stderr ---"; cat /tmp/ghget.err; echo "=== gh auth status via bash, 25s ===" ; timeout 25 bash -c 'gh auth status' > /tmp/ghst.out 2>&1; echo "rc=$?"; cat /tmp/ghst.out
+
+=== gh auth git-credential get (20s bound) ===
+get rc=124
+--- stdout (redacted) ---
+--- stderr ---
+=== gh auth status via bash, 25s ===
+rc=124
+
+✓
+│
+│
+│ Root cause confirmed — `gh` itself hangs. Let me find out why with debug tracing:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== gh version ===" && timeout 10 gh --version 2>&1; echo "rc=$?"; echo "=== config.yml (redacted) ===" && sed -E 's/(token|oauth_token): .*/\1: <REDACTED>/' ~/.config/gh/config.yml 2>&1; echo "=== GH_DEBUG=1 git-credential get (20s) ===" && printf 'protocol=https\nhost=github.com\n\n' | GH_DEBUG=1 timeout 20 /home/konard/.local/bin/gh auth git-credential get > /tmp/ghdbg.out 2>&1; echo "rc=$?"; sed -E 's/(token|oauth_token|Authorization|password)[=:] ?[A-Za-z0-9_\-\.]+/\1=<REDACTED>/g' /tmp/ghdbg.out | head -40
+
+=== gh version ===
+gh version 2.106.1 (2026-12-04)
+https://github.com/cli/cli/releases/tag/v2.106.1
+rc=0
+=== config.yml (redacted) ===
+# The current version of the config schema
+version: 1
+# What protocol to use when performing git operations. Supported values: ssh, https
+git_protocol: https
+# What editor gh should run when creating issues, pull requests, etc. If blank, will refer to environment.
+editor:
+# When to interactively prompt. This is a global config that cannot be overridden by hostname. Supported values: enabled, disabled
+prompt: enabled
+# Preference for editor-based interactive prompting. This is a global config that cannot be overridden by hostname. Supported values: enabled, disabled
+prefer_editor_prompt: disabled
+# Whether to prefer expiring credentials that gh refreshes automatically when logging in, without passing --expiring. Supported values: enabled, disabled
+expiring_credentials: disabled
+# A pager program to send command output to, e.g. "less". If blank, will refer to environment. Set the value to "cat" to disable the pager.
+pager:
+# Aliases allow you to create nicknames for gh commands
+…
+
+✓
+│
+│
+│ `GH_DEBUG=1` produced **no HTTP traffic at all** — so gh blocks before any network request. Let me confirm the blocking mechanism:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== TTY check ===" && (tty 2>&1 || echo "no tty"); echo "=== stdin /dev/null, 15s ===" && timeout 15 /home/konard/.local/bin/gh auth git-credential get </dev/null >/tmp/a.out 2>/tmp/a.err; echo "rc=$?"; sed -E 's/^password=.*/password=<R>/' /tmp/a.out; echo "--err--"; head -5 /tmp/a.err; echo "=== GH_PROMPT_DISABLED=1, 15s ===" && printf 'protocol=https\nhost=github.com\n\n' | GH_PROMPT_DISABLED=1 timeout 15 /home/konard/.local/bin/gh auth git-credential get >/tmp/b.out 2>/tmp/b.err; echo "rc=$?"; sed -E 's/^password=.*/password=<R>/' /tmp/b.out; echo "--err--"; head -5 /tmp/b.err; echo "=== gh api user, 15s ===" && timeout 15 gh api user >/tmp/c.out 2>/tmp/c.err; echo "rc=$?"; head -5 /tmp/c.out /tmp/c.err
+
+=== TTY check ===
+not a tty
+no tty
+=== stdin /dev/null, 15s ===
+rc=1
+--err--
+=== GH_PROMPT_DISABLED=1, 15s ===
+rc=124
+--err--
+=== gh api user, 15s ===
+rc=124
+==> /tmp/c.out <==
+==> /tmp/c.err <==
+
+✓
+│
+│
+│ With `/dev/null` stdin the helper exits instantly (rc=1, no credentials); with a real request it hangs. `gh api user` hangs too, while `curl` to the same host works. Let me test bypassing the helper to get git's exact error:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== push, helper BYPASSED, GIT_TERMINAL_PROMPT=0 (60s) ===" && timeout 60 git -c credential.helper= push --dry-run origin natural-language-mode >/tmp/p1.out 2>&1; echo "rc=$?"; echo "--- output ---"; cat /tmp/p1.out; echo "=== ls-remote again confirm reads still work (20s) ===" && timeout 20 git ls-remote origin HEAD >/tmp/l.out 2>&1; echo "rc=$?"; cat /tmp/l.out
+
+=== push, helper BYPASSED, GIT_TERMINAL_PROMPT=0 (60s) ===
+rc=128
+--- output ---
+fatal: could not read Username for 'https://github.com': No such device or address
+=== ls-remote again confirm reads still work (20s) ===
+rc=0
+a0ebe5b9b949355b18ab8aa1237e3f7a74441f00 HEAD
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== does gh hang on ANY network op? gh api with GH_TOKEN=invalid, 15s ===" && printf 'protocol=https\nhost=github.com\n\n' | GH_TOKEN=ghp_dummytimeouttest timeout 15 /home/konard/.local/bin/gh auth git-credential get >/tmp/d.out 2>/tmp/d.err; echo "rc=$?"; sed -E 's/^password=.*/password=<R>/' /tmp/d.out; echo "--err--"; head -5 /tmp/d.err; echo "=== strace where gh blocks (if available) ===" && (command -v strace >/dev/null && echo "strace present" || echo "no strace")
+
+=== does gh hang on ANY network op? gh api with GH_TOKEN=invalid, 15s ===
+rc=0
+protocol=https
+host=github.com
+username=x-access-token
+password=<R>
+--err--
+=== strace where gh blocks (if available) ===
+strace present
+
+✓
+│
+│
+│ Now the picture is clear. Let me pinpoint the blocking syscall, then commit the Rust fix:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && printf 'protocol=https\nhost=github.com\n\n' > /tmp/creq.txt && (timeout 12 strace -f -e trace=network,poll,futex,read -o /tmp/str.txt /home/konard/.local/bin/gh auth git-credential get < /tmp/creq.txt >/dev/null 2>&1; echo "strace rc=$?") ; echo "--- last 15 syscalls before hang ---"; tail -15 /tmp/str.txt 2>/dev/null
+
+strace rc=124
+--- last 15 syscalls before hang ---
+1229346 <... futex resumed>) = ?
+1229343 <... futex resumed>) = ?
+1229342 <... futex resumed>) = ?
+1229340 <... futex resumed>) = ?
+1229339 <... futex resumed>) = ?
+1229345 +++ killed by SIGTERM +++
+1229346 +++ killed by SIGTERM +++
+1229344 +++ killed by SIGTERM +++
+1229343 +++ killed by SIGTERM +++
+1229342 +++ killed by SIGTERM +++
+1229341 +++ killed by SIGTERM +++
+1229340 +++ killed by SIGTERM +++
+1229339 +++ killed by SIGTERM +++
+1229338 +++ killed by SIGTERM +++
+1229337 +++ killed by SIGTERM +++
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && git add rust/tests/output_blocks.rs && git -c user.name=konard -c user.email=konard@localhost commit -m "Use array literal instead of vec! in output_blocks test" 2>&1 | tail -20; echo "commit rc=$?"; echo "=== status ===" && git status -sb 2>&1 | head -10 && echo "=== log ===" && git log --oneline -3
+
+→ lint-staged could not find any staged files matching configured tasks.
+[natural-language-mode 2f0300c] Use array literal instead of vec! in output_blocks test
+1 file changed, 1 insertion(+), 1 deletion(-)
+commit rc=0
+=== status ===
+## natural-language-mode...origin/natural-language-mode [ahead 2]
+=== log ===
+2f0300c Use array literal instead of vec! in output_blocks test
+fd952ca Route agent control through agent-commander with opencode config
+a1c3f0f Add layered summarization with log-folder footer and boundary markers
+
+✓
+│
+│
+│ Rust fix committed (`2f0300c`), branch now ahead by 2. Now the real push attempt with a bounded timeout:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== REAL PUSH (120s bound), default config ===" && date -u +%H:%M:%S && timeout 120 git push origin natural-language-mode >/tmp/push1.out 2>&1; rc=$?; date -u +%H:%M:%S; echo "PUSH rc=$rc"; echo "--- output ---"; cat /tmp/push1.out; echo "--- (end output) ---"; echo "=== post-state ===" && git status -sb | head -3
+
+=== REAL PUSH (120s bound), default config ===
+21:40:20
+
+✗
+│
+│
+│ The shell tool has its own 60s limit, so my 120s bound was cut off. Let me clean up and re-run with a tighter bound:
+│
+$ pkill -f 'git-remote-https' 2>/dev/null; pkill -f 'gh auth' 2>/dev/null; sleep 1; ps aux 2>/dev/null | grep -E 'git |gh ' | grep -v grep | head -10; echo "(cleaned)"; cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== REAL PUSH, 40s bound ===" && S=$(date -u +%s) && timeout 40 git push origin natural-language-mode >/tmp/push1.out 2>&1; rc=$?; E=$(date -u +%s); echo "PUSH rc=$rc elapsed=$((E-S))s"; echo "--- output ---"; cat /tmp/push1.out; echo "--- (end) ---"; git status -sb | head -3
+
+✗
+│
+│
+│ The `pkill -f 'gh auth'` matched my own shell command line and killed it. Let me re-run carefully:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== REAL PUSH, 40s bound ===" && S=$(date -u +%s) && timeout 40 git push origin natural-language-mode >/tmp/push1.out 2>&1; rc=$?; E=$(date -u +%s); echo "PUSH rc=$rc elapsed=$((E-S))s"; echo "--- output ---"; cat /tmp/push1.out; echo "--- end ---"; git status -sb | head -3
+
+=== REAL PUSH, 40s bound ===
+PUSH rc=124 elapsed=40s
+--- output ---
+--- end ---
+## natural-language-mode...origin/natural-language-mode [ahead 2]
+
+✓
+│
+│
+│ Push confirmed hanging (rc=124, zero output, 40s). Let me clean up leftovers and validate the fix compiles without cargo/network:
+│
+$ ps -eo pid,comm 2>/dev/null | grep -E 'git-remote-https|^ *[0-9]+ gh' | head; echo "--- leftovers above (blank=none) ---"; cat > /tmp/arrtest.rs <<'EOF' fn main() { let declared = [("FORMAL_AI_INSTALL_GRANT", "workspace")]; assert_eq!(declared.len(), 1); assert_eq!(declared[0].0, "FORMAL_AI_INSTALL_GRANT"); assert_eq!(declared[0].1, "workspace"); println!("array literal OK: len={} {}={}", declared.len(), declared[0].0, declared[0].1); } EOF if command -v rustc >/dev/null 2>&1; then echo "rustc: $(rustc --version)"; rustc --edition 2021 -o /tmp/arrtest /tmp/arrtest.rs 2>&1 && /tmp/arrtest; echo "rustc rc=$?"; else echo "rustc not installed - skipping standalone check"; fi
+
+1229913 gh
+--- leftovers above (blank=none) ---
+rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+array literal OK: len=1 FORMAL_AI_INSTALL_GRANT=workspace
+rustc rc=0
+
+✓
+│
+│
+│ Let me kill the leftover hung `gh` process by PID and confirm final state:
+│
+$ kill -9 1229913 2>/dev/null; sleep 1; ps -eo pid,comm 2>/dev/null | grep -cE '^ *[0-9]+ gh$'; echo "(count of leftover gh procs above)"; rm -f /tmp/arrtest /tmp/arrtest.rs /tmp/a.out /tmp/a.err /tmp/b.out /tmp/b.err /tmp/c.out /tmp/c.err /tmp/d.out /tmp/d.err /tmp/str.txt /tmp/creq.txt /tmp/ghget.out /tmp/ghget.err /tmp/ghst.out /tmp/ghdbg.out /tmp/l.out /tmp/p1.out /tmp/push1.out 2>/dev/null; cd /home/konard/Archive/tmp/opencode/start-repo && echo "=== FINAL STATE ===" && git status -sb | head -3 && echo "--- last 2 commits ---" && git log --oneline -2 && echo "--- line 442 ---" && awk 'NR==442' rust/tests/output_blocks.rs && echo "--- ahead of origin by: ---" && git rev-list --count origin/natural-language-mode..natural-language-mode
+
+0
+(count of leftover gh procs above)
+=== FINAL STATE ===
+## natural-language-mode...origin/natural-language-mode [ahead 2]
+--- last 2 commits ---
+2f0300c Use array literal instead of vec! in output_blocks test
+fd952ca Route agent control through agent-commander with opencode config
+--- line 442 ---
+let declared = [("FORMAL_AI_INSTALL_GRANT", "workspace")];
+--- ahead of origin by: ---
+2
+
+✓
+│
+│
+│ All three steps are done. Final report:
+│ ## 1. Rust fix — applied ✅
+│ `rust/tests/output_blocks.rs:442`
+│ ```diff
+│ -    let declared = vec![("FORMAL_AI_INSTALL_GRANT", "workspace")];
+│ +    let declared = [("FORMAL_AI_INSTALL_GRANT", "workspace")];
+│ ```
+│ **Confirmed `vec!` was not needed:** `declared` is only used with `.len()` and constant indexing (`declared[0].0`, `declared[0].1`) — no `Deref`, no move into another API, no heap requirement. Both methods exist on `[(&str, &str); 1]`, so the array literal is type-identical at every use site and just avoids the heap allocation (this is clippy's `useless_vec` lint).
+│ I did not run `cargo build`, but I verified the semantics offline with a standalone `rustc --edition 2021` compile + run of the same expressions: compiles and passes (`len=1 FORMAL_AI_INSTALL_GRANT=workspace`).
+│ Committed as `2f0300c` — *"Use array literal instead of vec! in output_blocks test"* (1 file, +1/−1).
+│ ## 2. Push diagnosis — root cause found
+│ `git remote -v`: `origin https://github.com/link-foundation/start` (fetch + push), HTTPS.
+│ **Network is fine — this is not an offline/timeout-to-github problem.** DNS resolves, TCP :443 connects, and `curl` returns **HTTP 200 in ~0.17s** for both `github.com` and `api.github.com`. `git ls-remote origin` works (`HEAD a0ebe5b9…`, rc=0) — reads succeed because the repo is public and needs **no credentials**.
+│ The credential helper is the culprit:
+│ ```
+│ credential.https://github.com.helper = !/home/konard/.local/bin/gh auth git-credential
+│ ```
+│ and **gh has no stored token**. `~/.config/gh/hosts.yml` contains only:
+│ ```yaml
+│ github.com:
+│     users:
+│         konard: {}     # ← empty: no oauth_token
+│     git_protocol: https
+│     user: konard
+│ ```
+│ So `gh auth status` and `gh api user` both **hang indefinitely** (rc=124, no output). Probing the helper directly isolates it:
+│ | Invocation | Result |
+│ |---|---|
+│ | `gh auth git-credential get` **with** a credential request on stdin | **hangs** (rc=124, no output) |
+│ | same, stdin = `/dev/null` (EOF, no request) | exits instantly rc=1, no credentials |
+│ | same, with `GH_TOKEN` set | returns creds instantly (`username=x-access-token`) |
+│ `GH_DEBUG=1` produced **zero HTTP requests**, and `strace` shows the process sitting in `futex` waits — gh blocks in its own no-token code path rather than making a network call. With `GH_PROMPT_DISABLED=1` it still hangs, so it's not a normal TTY prompt.
+│ **Why push hangs but reads work:** `git push` must authenticate, so git invokes the `gh` credential helper, which blocks forever waiting for a token that was never stored — git never even reaches the network, producing **no output at all**. Pushes hang; anonymous reads don't need the helper.
+│ Bypassing the helper confirms there are no usable credentials:
+│ ```
+│ $ git -c credential.helper= push --dry-run origin natural-language-mode
+│ fatal: could not read Username for 'https://github.com': No such device or address   (rc=128)
+│ ```
+│ (the `No such device or address` is just "no TTY to prompt on" in this non-interactive session).
+│ ## 3. Push outcome — FAILED (hangs) ❌
+│ Both pending commits are ready (`fd952cab0` + `2f0300c`, branch `natural-language-mode` **ahead 2**), but the push does not complete:
+│ ```
+│ $ timeout 40 git push origin natural-language-mode
+│ PUSH rc=124  elapsed=40s
+│ --- output ---   (completely empty)
+│ ```
+│ `git push --dry-run` with a 60s bound also timed out (rc=124, no output). Nothing was pushed; branch is still ahead 2 and the working tree is clean. I killed the orphaned `gh` process (PID 1229913) left behind by the timed-out push.
+│ **What's needed to fix it** — supply a real credential so the helper stops hanging; any one of these works:
+│ 1. `gh auth login` interactively (re-populates `oauth_token` in `hosts.yml`) — needs a TTY, so run it in a real terminal, not this sandbox.
+│ 2. Set `GH_TOKEN=<pat>` / `GITHUB_TOKEN=<pat>` with `repo` scope (verified this makes the helper return instantly), then re-run the push.
+│ 3. Bypass gh for this push: `git -c credential.helper= -c credential.helper='!f() echo "username=konard"; echo "password=$GITHUB_TOKEN"; f; done' push origin natural-language-mode`.
+│ 4. Switch to SSH (`git remote set-url origin git@github.com:link-foundation/start.git`) with a registered deploy key — avoids HTTPS credentials entirely.
+│ Optionally also add `GIT_TERMINAL_PROMPT=0` plus `http.lowSpeedLimit`/`credential.interactive=false` so a missing credential **fails fast** with an error instead of hanging silently.
+│
+✓
+│ agent     qwen
+│ verdict   succeeded — settled after 18 round(s)

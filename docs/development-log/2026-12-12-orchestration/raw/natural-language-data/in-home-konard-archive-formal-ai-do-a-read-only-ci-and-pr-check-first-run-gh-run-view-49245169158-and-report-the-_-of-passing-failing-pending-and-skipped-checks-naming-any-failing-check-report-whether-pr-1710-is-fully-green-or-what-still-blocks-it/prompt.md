@@ -1,0 +1,5 @@
+# In /home/konard/Archive/formal-ai do a read-only CI and PR check. First run gh run view 49245169158 and report the final status and conclusion of the CI/CD Pipeline run, listing any failed jobs with first error lines, especially whether the js tier suite group 2 check that previously failed on TS projection drift now passes on commit c0aa20ed0. Second run gh pr view 1710 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 1710 is fully green or what still blocks it.
+
+```text
+In /home/konard/Archive/formal-ai do a read-only CI and PR check. First run gh run view 49245169158 and report the final status and conclusion of the CI/CD Pipeline run, listing any failed jobs with first error lines, especially whether the js tier suite group 2 check that previously failed on TS projection drift now passes on commit c0aa20ed0. Second run gh pr view 1710 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 1710 is fully green or what still blocks it.
+```

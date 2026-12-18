@@ -1,0 +1,5 @@
+# In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Run grep -n owner-allowance-factor data/meta/javascript-test-durations.lino, then grep -n allowanceFactor experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json, then grep -n "an allowance of" experiments/issue-1580/fixtures/hosted-javascript-5ce44145/prior-scheduling-floor.lino and experiments/issue-1580/fixtures/hosted-javascript-aa84dfc2/prior-scheduling-floor.lino. Report the exact factor and allowance values found in each. Facts only.
+
+```text
+In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Run grep -n owner-allowance-factor data/meta/javascript-test-durations.lino, then grep -n allowanceFactor experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json, then grep -n "an allowance of" experiments/issue-1580/fixtures/hosted-javascript-5ce44145/prior-scheduling-floor.lino and experiments/issue-1580/fixtures/hosted-javascript-aa84dfc2/prior-scheduling-floor.lino. Report the exact factor and allowance values found in each. Facts only.
+```

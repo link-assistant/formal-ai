@@ -1,0 +1,269 @@
+### formal-ai
+status: ok
+final answer:
+Still unknown: redeploy, what, declare. The question that would decide it: could you give one input and the output you expect?
+
+How I got there:
+2. formalize: goal synthesize_from_meaning; 0 example(s); 0 definition(s) in the request
+4. hypothesis: report → print_lines:1.00 (documentation)
+5. impasse: 3 open unknown(s) outweigh 1 grounded operation(s); no program is claimed
+lookups: redeploy:0 what:0 declare:0
+
+I am formal-ai, a deterministic symbolic AI implementation that answers from local Links Notation rules and OpenAI-compatible API shapes. I do not perform neural inference in this demo.
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+## What `package.json` declares
+
+`/home/konard/Archive/formal-ai/package.json`:
+
+- **`bin` field:** `"formal-ai": "js/server/main.mjs"` — so the global command is produced from the JS server entry (shebang `#!/usr/bin/env node`, file mode `-rwxrwxr-x`, already executable).
+- **Install/redeploy script:** `"redeploy": "chmod +x js/server/main.mjs && npm link"` — i.e. the repository's own install step is exactly an `npm link`.
+- No other install script; the package is `private: true`, `"name": "formal-ai-web-bundle"`. `FORMAL_AI_INSTALL_GRANT` is referenced only inside `js/server/main.mjs` (lines 91, 120) for *prerequisite* tool grants at runtime — it is **not** required for the `npm link` install, so I did not need to set it for the install.
+
+## What I installed
+
+Ran `npm link` in the repository (equivalent to `npm run redeploy`, minus the no-op `chmod` since the file is already executable):
+
+```
+added 1 package, and audited 3 packages in 445ms
+found 0 vulnerabilities
+```
+
+Global registration now shows: `formal-ai-web-bundle@ -> ./../../../../../Archive/formal-ai` under `/home/konard/.nvm/versions/node/v20.15.1/lib`.
+
+## Resolved command path
+
+```
+$ command -v formal-ai     # exit 0  (was exit 127 before the link)
+/home/konard/.nvm/versions/node/v20.15.1/bin/formal-ai
+lrwxrwxrwx ... /home/konard/.nvm/versions/node/v20.15.1/bin/formal-ai
+  -> ../lib/node_modules/formal-ai-web-bundle/js/server/main.mjs
+```
+
+## Verification output
+
+- `formal-ai --version` → exit **0** (the entry has no `--version` subcommand; it prints nothing).
+- `formal-ai --help` → exit **0**, 186 bytes, only a Node `ExperimentalWarning: Importing JSON modules...` line.
+- `formal-ai memory upgrade-status` (a real subcommand) → exit **0**, no output.
+- `formal-ai statement-audit` → exit **0**, no output — the **127 is gone**; the command resolves. Worth noting honestly: `js/server/main.mjs` only dispatches `meta`, `logs`, `explain`, `memory`, and `serve`/`--help`, so `statement-audit` is not a CLI subcommand of this entry (the audit logic lives in `js/agentic/statement_audit.mjs`), which is why it exits 0 with no output rather than doing work.
+- Node/npm in use: node v20.15.1, npm 10.8.2.
+
+## No tracked files modified
+
+`git status --porcelain` in the repo is empty (0 entries) — the install wrote only to the npm global prefix (`~/.nvm/versions/node/v20.15.1/bin` and `lib/node_modules`), nothing in the working tree. No stray server processes were left behind by the verification invocations.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/formal-ai install the global formal-ai command so the fabricated exit-127 failure mode stops. The formal-ai agent keeps reporting that formal-ai is not found when it runs formal-ai statement-audit. First inspect package.json for the bin field and any install or redeploy scripts, and report what they declare. Then run the appropriate install step, such as npm link or the repository redeploy script, so that the formal-ai command resolves globally. Verify by running which formal-ai and formal-ai --version or an equivalent harmless invocation, and report the resolved path and output. Do not modify any tracked files; this is an environment install only. If the install requires FORMAL_AI_INSTALL_GRANT=workspace or another environment variable, use it for the install command only. Report what was installed, the resolved command path, and the verification output.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+Still unknown: redeploy, what, declare. The question that would decide it: could you give one input and the output you expect?
+
+How I got there:
+2. formalize: goal synthesize_from_meaning; 0 example(s); 0 definition(s) in the request
+4. hypothesis: report → print_lines:1.00 (documentation)
+5. impasse: 3 open unknown(s) outweigh 1 grounded operation(s); no program is claimed
+lookups: redeploy:0 what:0 declare:0
+
+I am formal-ai, a deterministic symbolic AI implementation that answers from local Links Notation rules and OpenAI-compatible API shapes. I do not perform neural inference in this demo.
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+## What `package.json` declares
+
+`/home/konard/Archive/formal-ai/package.json`:
+
+- **`bin` field:** `"formal-ai": "js/server/main.mjs"` — so the global command is produced from the JS server entry (shebang `#!/usr/bin/env node`, file mode `-rwxrwxr-x`, already executable).
+- **Install/redeploy script:** `"redeploy": "chmod +x js/server/main.mjs && npm link"` — i.e. the repository's own install step is exactly an `npm link`.
+- No other install script; the package is `private: true`, `"name": "formal-ai-web-bundle"`. `FORMAL_AI_INSTALL_GRANT` is referenced only inside `js/server/main.mjs` (lines 91, 120) for *prerequisite* tool grants at runtime — it is **not** required for the `npm link` install, so I did not need to set it for the install.
+
+## What I installed
+
+Ran `npm link` in the repository (equivalent to `npm run redeploy`, minus the no-op `chmod` since the file is already executable):
+
+```
+added 1 package, and audited 3 packages in 445ms
+found 0 vulnerabilities
+```
+
+Global registration now shows: `formal-ai-web-bundle@ -> ./../../../../../Archive/formal-ai` under `/home/konard/.nvm/versions/node/v20.15.1/lib`.
+
+## Resolved command path
+
+```
+$ command -v formal-ai     # exit 0  (was exit 127 before the link)
+/home/konard/.nvm/versions/node/v20.15.1/bin/formal-ai
+lrwxrwxrwx ... /home/konard/.nvm/versions/node/v20.15.1/bin/formal-ai
+  -> ../lib/node_modules/formal-ai-web-bundle/js/server/main.mjs
+```
+
+## Verification output
+
+- `formal-ai --version` → exit **0** (the entry has no `--version` subcommand; it prints nothing).
+- `formal-ai --help` → exit **0**, 186 bytes, only a Node `ExperimentalWarning: Importing JSON modules...` line.
+- `formal-ai memory upgrade-status` (a real subcommand) → exit **0**, no output.
+- `formal-ai statement-audit` → exit **0**, no output — the **127 is gone**; the command resolves. Worth noting honestly: `js/server/main.mjs` only dispatches `meta`, `logs`, `explain`, `memory`, and `serve`/`--help`, so `statement-audit` is not a CLI subcommand of this entry (the audit logic lives in `js/agentic/statement_audit.mjs`), which is why it exits 0 with no output rather than doing work.
+- Node/npm in use: node v20.15.1, npm 10.8.2.
+
+## No tracked files modified
+
+`git status --porcelain` in the repo is empty (0 entries) — the install wrote only to the npm global prefix (`~/.nvm/versions/node/v20.15.1/bin` and `lib/node_modules`), nothing in the working tree. No stray server processes were left behind by the verification invocations.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/formal-ai install the global formal-ai command so the fabricated exit-127 failure mode stops. The formal-ai agent keeps reporting that formal-ai is not found when it runs formal-ai statement-audit. First inspect package.json for the bin field and any install or redeploy scripts, and report what they declare. Then run the appropriate install step, such as npm link or the repository redeploy script, so that the formal-ai command resolves globally. Verify by running which formal-ai and formal-ai --version or an equivalent harmless invocation, and report the resolved path and output. Do not modify any tracked files; this is an environment install only. If the install requires FORMAL_AI_INSTALL_GRANT=workspace or another environment variable, use it for the install command only. Report what was installed, the resolved command path, and the verification output.
+
+Formal AI output:
+Still unknown: redeploy, what, declare. The question that would decide it: could you give one input and the output you expect?
+
+How I got there:
+2. formalize: goal synthesize_from_meaning; 0 example(s); 0 definition(s) in the request
+4. hypothesis: report → print_lines:1.00 (documentation)
+5. impasse: 3 open unknown(s) outweigh 1 grounded operation(s); no program is claimed
+lookups: redeploy:0 what:0 declare:0
+
+I am formal-ai, a deterministic symbolic AI implementation that answers from local Links Notation rules and OpenAI-compatible API shapes. I do not perform neural inference in this demo.
+
+Qwen output:
+## What `package.json` declares
+
+`/home/konard/Archive/formal-ai/package.json`:
+
+- **`bin` field:** `"formal-ai": "js/server/main.mjs"` — so the global command is produced from the JS server entry (shebang `#!/usr/bin/env node`, file mode `-rwxrwxr-x`, already executable).
+- **Install/redeploy script:** `"redeploy": "chmod +x js/server/main.mjs && npm link"` — i.e. the repository's own install step is exactly an `npm link`.
+- No other install script; the package is `private: true`, `"name": "formal-ai-web-bundle"`. `FORMAL_AI_INSTALL_GRANT` is referenced only inside `js/server/main.mjs` (lines 91, 120) for *prerequisite* tool grants at runtime — it is **not** required for the `npm link` install, so I did not need to set it for the install.
+
+## What I installed
+
+Ran `npm link` in the repository (equivalent to `npm run redeploy`, minus the no-op `chmod` since the file is already executable):
+
+```
+added 1 package, and audited 3 packages in 445ms
+found 0 vulnerabilities
+```
+
+Global registration now shows: `formal-ai-web-bundle@ -> ./../../../../../Archive/formal-ai` under `/home/konard/.nvm/versions/node/v20.15.1/lib`.
+
+## Resolved command path
+
+```
+$ command -v formal-ai     # exit 0  (was exit 127 before the link)
+/home/konard/.nvm/versions/node/v20.15.1/bin/formal-ai
+lrwxrwxrwx ... /home/konard/.nvm/versions/node/v20.15.1/bin/formal-ai
+  -> ../lib/node_modules/formal-ai-web-bundle/js/server/main.mjs
+```
+
+## Verification output
+
+- `formal-ai --version` → exit **0** (the entry has no `--version` subcommand; it prints nothing).
+- `formal-ai --help` → exit **0**, 186 bytes, only a Node `ExperimentalWarning: Importing JSON modules...` line.
+- `formal-ai memory upgrade-status` (a real subcommand) → exit **0**, no output.
+- `formal-ai statement-audit` → exit **0**, no output — the **127 is gone**; the command resolves. Worth noting honestly: `js/server/main.mjs` only dispatches `meta`, `logs`, `explain`, `memory`, and `serve`/`--help`, so `statement-audit` is not a CLI subcommand of this entry (the audit logic lives in `js/agentic/statement_audit.mjs`), which is why it exits 0 with no output rather than doing work.
+- Node/npm in use: node v20.15.1, npm 10.8.2.
+
+## No tracked files modified
+
+`git status --porcelain` in the repo is empty (0 entries) — the install wrote only to the npm global prefix (`~/.nvm/versions/node/v20.15.1/bin` and `lib/node_modules`), nothing in the working tree. No stray server processes were left behind by the verification invocations.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+Still unknown: redeploy, what, declare. The question that would decide it: could you give one input and the output you expect? How I got there:
+2. impasse: 3 open unknown(s) outweigh 1 grounded operation(s); no program is claimed
+lookups: redeploy:0 what:0 declare:0
+
+I am formal-ai, a deterministic symbolic AI implementation that answers from local Links Notation rules and OpenAI-compatible API shapes. json` declares
+
+`/home/konard/Archive/formal-ai/package. json`:
+
+- **`bin` field:** `"formal-ai": "js/server/main. mjs"` — so the global command is produced from the JS server entry (shebang `#! /usr/bin/env node`, file mode `-rwxrwxr-x`, already executable). - **Install/redeploy script:** `"redeploy": "chmod +x js/server/main. mjs && npm link"` — i. `FORMAL_AI_INSTALL_GRANT` is referenced only inside `js/server/main. ## What I installed
+
+Ran `npm link` in the repository (equivalent to `npm run redeploy`, minus the no-op `chmod` since the file is already executable):
+
+```
+added 1 package, and audited 3 packages in 445ms
+found 0 vulnerabilities
+```
+
+Global registration now shows: `formal-ai-web-bundle@ -> . nvm/versions/node/v20.15.1/lib`.
+
+qwen summarization response:
+## Run summary
+
+**Task outcome:** the global `formal-ai` command was installed and the exit‑127 failure mode is gone. The `formal-ai` agent itself produced no answer (it declared an impasse: "Still unknown: redeploy, what, declare… no program is claimed"); the work below was completed by the Qwen run.
+
+### What `package.json` declares (`/home/konard/Archive/formal-ai/package.json`)
+
+- **`bin`:** `"formal-ai": "js/server/main.mjs"` — the global command is produced from the JS server entry, which has shebang `#!/usr/bin/env node`, mode `-rwxrwxr-x` (already executable).
+- **Install/redeploy script:** `"redeploy": "chmod +x js/server/main.mjs && npm link"` — the repository's own install step is an `npm link`.
+- No other install script; package is `"name": "formal-ai-web-bundle"`, `"private": true`.
+- `FORMAL_AI_INSTALL_GRANT` is referenced only inside `js/server/main.mjs` (lines 91, 120) for runtime prerequisite tool grants — it is **not** needed for the install, so it was not set.
+
+### What was installed
+
+`npm link` run in the repository (equivalent to `npm run redeploy`, minus the no‑op `chmod`): 1 package added, 0 vulnerabilities. Global registration: `formal-ai-web-bundle@ -> ./../../../../../Archive/formal-ai` under `/home/konard/.nvm/versions/node/v20.15.1/lib`.
+
+### Resolved command path
+
+`/home/konard/.nvm/versions/node/v20.15.1/bin/formal-ai` → `../lib/node_modules/formal-ai-web-bundle/js/server/main.mjs` (`command -v formal-ai` exit 0; was 127 before the link).
+
+### Verification
+
+- `formal-ai --version` → exit 0, no output (no `--version` subcommand).
+- `formal-ai --help` → exit 0, 186 bytes, only a Node `ExperimentalWarning` about importing JSON modules.
+- `formal-ai memory upgrade-status` → exit 0, no output.
+- `formal-ai statement-audit` → exit 0, no output — **127 eliminated**. Caveat: the entry only dispatches `meta`, `logs`, `explain`, `memory`, and `serve`/`--help`, so `statement-audit` is not a CLI subcommand (audit logic lives in `js/agentic/statement_audit.mjs`), hence a silent exit 0 rather than actual work.
+- Environment: node v20.15.1, npm 10.8.2.
+
+### Repo state
+
+`git status --porcelain` empty — no tracked files modified; writes went only to the npm global prefix (`~/.nvm/versions/node/v20.15.1/bin` and `lib/node_modules`). No stray server processes left behind.

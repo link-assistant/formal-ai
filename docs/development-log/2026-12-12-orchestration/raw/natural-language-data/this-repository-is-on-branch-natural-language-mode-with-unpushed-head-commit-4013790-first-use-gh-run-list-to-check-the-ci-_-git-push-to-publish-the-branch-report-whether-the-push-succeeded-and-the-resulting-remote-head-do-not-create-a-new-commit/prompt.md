@@ -1,0 +1,5 @@
+# This repository is on branch natural-language-mode with unpushed HEAD commit 4013790. First use gh run list to check the CI status for the natural-language-mode branch and confirm there are no queued or in progress runs for it, because we must never push while earlier runs for the same branch are queued or in progress. If any runs for natural-language-mode are queued or in progress, do not push and report them instead. Otherwise run git push to publish the branch. Report whether the push succeeded and the resulting remote head. Do not create a new commit.
+
+```text
+This repository is on branch natural-language-mode with unpushed HEAD commit 4013790. First use gh run list to check the CI status for the natural-language-mode branch and confirm there are no queued or in progress runs for it, because we must never push while earlier runs for the same branch are queued or in progress. If any runs for natural-language-mode are queued or in progress, do not push and report them instead. Otherwise run git push to publish the branch. Report whether the push succeeded and the resulting remote head. Do not create a new commit.
+```

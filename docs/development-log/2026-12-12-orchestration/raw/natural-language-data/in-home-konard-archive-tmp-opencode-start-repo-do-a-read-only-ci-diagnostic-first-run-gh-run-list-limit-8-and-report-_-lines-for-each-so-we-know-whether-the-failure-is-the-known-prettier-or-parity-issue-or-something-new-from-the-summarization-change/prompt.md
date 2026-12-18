@@ -1,0 +1,5 @@
+# In /home/konard/Archive/tmp/opencode/start-repo, do a read-only CI diagnostic. First run gh run list --limit 8 and report the status of runs for branch natural-language-mode, noting any runs triggered by the recent push d5d513e. Second, inspect the failed JavaScript CI/CD run 49204333107 for the same branch: run gh run view 49204333107 and gh run view 49204333107 --log-failed, and report the failing job names and the first error lines for each, so we know whether the failure is the known prettier or parity issue or something new from the summarization change.
+
+```text
+In /home/konard/Archive/tmp/opencode/start-repo, do a read-only CI diagnostic. First run gh run list --limit 8 and report the status of runs for branch natural-language-mode, noting any runs triggered by the recent push d5d513e. Second, inspect the failed JavaScript CI/CD run 49204333107 for the same branch: run gh run view 49204333107 and gh run view 49204333107 --log-failed, and report the failing job names and the first error lines for each, so we know whether the failure is the known prettier or parity issue or something new from the summarization change.
+```

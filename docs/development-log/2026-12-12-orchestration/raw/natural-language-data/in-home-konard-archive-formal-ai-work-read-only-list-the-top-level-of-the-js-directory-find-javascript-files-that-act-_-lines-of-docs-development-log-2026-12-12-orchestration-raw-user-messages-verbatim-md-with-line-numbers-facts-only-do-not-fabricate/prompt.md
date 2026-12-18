@@ -1,0 +1,5 @@
+# In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line. Then print the last 40 lines of docs/development-log/2026-12-12-orchestration/raw/user-messages-verbatim.md with line numbers. Facts only, do not fabricate.
+
+```text
+In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line. Then print the last 40 lines of docs/development-log/2026-12-12-orchestration/raw/user-messages-verbatim.md with line numbers. Facts only, do not fabricate.
+```

@@ -1,0 +1,33 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-15 09:58:10.275
+Task: say-ok
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: say ok
+==================================================
+
+  Status: 0
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] say ok
+  Response status: 0
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {"id":"start-agent-bun-1797329103343","object":"chat.completion","model":"formal-ai","choices":[{"index":0,"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}
+
+=== Final speech ===
+  ok
+
+=== Raw receipt body (appendix) ===
+  {"id":"start-agent-bun-1797329103343","object":"chat.completion","model":"formal-ai","choices":[{"index":0,"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}
+
+==================================================
+Finished: 2026-12-15 10:06:36.028

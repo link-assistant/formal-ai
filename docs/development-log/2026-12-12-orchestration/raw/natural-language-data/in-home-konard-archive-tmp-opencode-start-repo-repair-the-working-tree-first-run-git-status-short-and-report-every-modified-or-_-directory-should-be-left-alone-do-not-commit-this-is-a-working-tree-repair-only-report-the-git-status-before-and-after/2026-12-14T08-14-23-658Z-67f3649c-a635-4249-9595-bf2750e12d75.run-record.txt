@@ -1,0 +1,179 @@
+### formal-ai
+status: ok
+final answer:
+(no output)
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+Working-tree repair is complete. Full report:
+
+## Git status — before repair
+
+`git status --short` output across the initial checks (the tree changed while the parallel run was settling):
+
+1. First check: **empty** (no modified or untracked files)
+2. Follow-up check: one untracked file:
+   - `?? rust/src/lib/natural_language_summary.rs`
+
+Notably, `js/test/natural-language-summary.js` was **not** corrupted at repair time — by the time I checked, it already contained the intact 344-line `bun:test` suite (24 `describe`/`it` blocks), not stray prompt text.
+
+## Repair actions taken
+
+1. **Ran `git restore js/test/natural-language-summary.js`** — a no-op, since the file already matched HEAD. Verified immediately: `git diff HEAD -- js/test/natural-language-summary.js` empty, and `git show HEAD:js/test/natural-language-summary.js | diff -` confirms byte-identical match with the committed version (last touched in commit `ac84dfe`).
+2. **Removed the one corruption artifact found:** `rust/src/lib/natural_language_summary.rs` (untracked, 1,151 bytes) contained pure stray prompt text — instructions about parity registration, `cargo build`, and `gh run list` — misdirected into a Rust source path. Nothing in the repo references it (no `mod` declaration, no build wiring), so it was residue of the same corrupted parallel run. Deleted it.
+
+## Other files
+
+- **No other tracked file is modified or corrupted**: `git diff HEAD` and `git status --porcelain` show zero modifications anywhere in the tree.
+- **`.formal-ai/`**: contrary to the task's description, it is **not untracked** — `.formal-ai/general-change-plan.lino` is a tracked file (`git ls-files` shows it with status `H`), and it is unmodified. Either way, it needs no action and was left alone.
+
+## Git status — after repair
+
+```
+(empty output)
+git status: "nothing to commit, working tree clean"
+```
+
+The working tree is fully clean: zero modified tracked files, zero untracked files (even with `--untracked-files=all`), `js/test/natural-language-summary.js` verified identical to HEAD, and **no commit was made** — this was a working-tree repair only, as requested.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/tmp/opencode/start-repo repair the working tree. First run git status --short and report every modified or untracked file. A parallel run corrupted js/test/natural-language-summary.js by replacing the test suite with stray prompt text. Restore that file to its committed version using git restore or git checkout from HEAD, then run git status again and confirm js/test/natural-language-summary.js is clean and matches the committed content. Report whether any other tracked file is modified or corrupted, and whether the untracked .formal-ai directory should be left alone. Do not commit; this is a working-tree repair only. Report the git status before and after.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+(no output)
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+Working-tree repair is complete. Full report:
+
+## Git status — before repair
+
+`git status --short` output across the initial checks (the tree changed while the parallel run was settling):
+
+1. First check: **empty** (no modified or untracked files)
+2. Follow-up check: one untracked file:
+   - `?? rust/src/lib/natural_language_summary.rs`
+
+Notably, `js/test/natural-language-summary.js` was **not** corrupted at repair time — by the time I checked, it already contained the intact 344-line `bun:test` suite (24 `describe`/`it` blocks), not stray prompt text.
+
+## Repair actions taken
+
+1. **Ran `git restore js/test/natural-language-summary.js`** — a no-op, since the file already matched HEAD. Verified immediately: `git diff HEAD -- js/test/natural-language-summary.js` empty, and `git show HEAD:js/test/natural-language-summary.js | diff -` confirms byte-identical match with the committed version (last touched in commit `ac84dfe`).
+2. **Removed the one corruption artifact found:** `rust/src/lib/natural_language_summary.rs` (untracked, 1,151 bytes) contained pure stray prompt text — instructions about parity registration, `cargo build`, and `gh run list` — misdirected into a Rust source path. Nothing in the repo references it (no `mod` declaration, no build wiring), so it was residue of the same corrupted parallel run. Deleted it.
+
+## Other files
+
+- **No other tracked file is modified or corrupted**: `git diff HEAD` and `git status --porcelain` show zero modifications anywhere in the tree.
+- **`.formal-ai/`**: contrary to the task's description, it is **not untracked** — `.formal-ai/general-change-plan.lino` is a tracked file (`git ls-files` shows it with status `H`), and it is unmodified. Either way, it needs no action and was left alone.
+
+## Git status — after repair
+
+```
+(empty output)
+git status: "nothing to commit, working tree clean"
+```
+
+The working tree is fully clean: zero modified tracked files, zero untracked files (even with `--untracked-files=all`), `js/test/natural-language-summary.js` verified identical to HEAD, and **no commit was made** — this was a working-tree repair only, as requested.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/tmp/opencode/start-repo repair the working tree. First run git status --short and report every modified or untracked file. A parallel run corrupted js/test/natural-language-summary.js by replacing the test suite with stray prompt text. Restore that file to its committed version using git restore or git checkout from HEAD, then run git status again and confirm js/test/natural-language-summary.js is clean and matches the committed content. Report whether any other tracked file is modified or corrupted, and whether the untracked .formal-ai directory should be left alone. Do not commit; this is a working-tree repair only. Report the git status before and after.
+
+Formal AI output:
+(no output)
+
+Qwen output:
+Working-tree repair is complete. Full report:
+
+## Git status — before repair
+
+`git status --short` output across the initial checks (the tree changed while the parallel run was settling):
+
+1. First check: **empty** (no modified or untracked files)
+2. Follow-up check: one untracked file:
+   - `?? rust/src/lib/natural_language_summary.rs`
+
+Notably, `js/test/natural-language-summary.js` was **not** corrupted at repair time — by the time I checked, it already contained the intact 344-line `bun:test` suite (24 `describe`/`it` blocks), not stray prompt text.
+
+## Repair actions taken
+
+1. **Ran `git restore js/test/natural-language-summary.js`** — a no-op, since the file already matched HEAD. Verified immediately: `git diff HEAD -- js/test/natural-language-summary.js` empty, and `git show HEAD:js/test/natural-language-summary.js | diff -` confirms byte-identical match with the committed version (last touched in commit `ac84dfe`).
+2. **Removed the one corruption artifact found:** `rust/src/lib/natural_language_summary.rs` (untracked, 1,151 bytes) contained pure stray prompt text — instructions about parity registration, `cargo build`, and `gh run list` — misdirected into a Rust source path. Nothing in the repo references it (no `mod` declaration, no build wiring), so it was residue of the same corrupted parallel run. Deleted it.
+
+## Other files
+
+- **No other tracked file is modified or corrupted**: `git diff HEAD` and `git status --porcelain` show zero modifications anywhere in the tree.
+- **`.formal-ai/`**: contrary to the task's description, it is **not untracked** — `.formal-ai/general-change-plan.lino` is a tracked file (`git ls-files` shows it with status `H`), and it is unmodified. Either way, it needs no action and was left alone.
+
+## Git status — after repair
+
+```
+(empty output)
+git status: "nothing to commit, working tree clean"
+```
+
+The working tree is fully clean: zero modified tracked files, zero untracked files (even with `--untracked-files=all`), `js/test/natural-language-summary.js` verified identical to HEAD, and **no commit was made** — this was a working-tree repair only, as requested.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+(no output)
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+Working-tree repair is complete. Full report:
+
+## Git status — before repair
+
+`git status --short` output across the initial checks (the tree changed while the parallel run was settling):
+
+1. First check: **empty** (no modified or untracked files)
+2. rust/src/lib/natural_language_summary. rs`
+
+Notably, `js/test/natural-language-summary. js` was **not** corrupted at repair time — by the time I checked, it already contained the intact 344-line `bun:test` suite (24 `describe`/`it` blocks), not stray prompt text. js`** — a no-op, since the file already matched HEAD. Verified immediately: `git diff HEAD -- js/test/natural-language-summary. formal-ai/`**: contrary to the task's description, it is **not untracked** — `.
+
+Learned standing requirement (plan): Do not plan and do not inspect the directory again.

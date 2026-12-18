@@ -1,0 +1,5 @@
+# In /home/konard/Archive/tmp/opencode/start-repo work read only and do not edit commit or push. Run grep -rn handoffTrace across the repository and report every file and line number where handoffTrace appears. Then find the code that runs the formal-ai agent and then the qwen agent in sequence and report with file names and line numbers whether the formal-ai agent output or trace is included in the prompt or context sent to the qwen agent, and which configuration field controls that handoff. Facts only, do not fabricate.
+
+```text
+In /home/konard/Archive/tmp/opencode/start-repo work read only and do not edit commit or push. Run grep -rn handoffTrace across the repository and report every file and line number where handoffTrace appears. Then find the code that runs the formal-ai agent and then the qwen agent in sequence and report with file names and line numbers whether the formal-ai agent output or trace is included in the prompt or context sent to the qwen agent, and which configuration field controls that handoff. Facts only, do not fabricate.
+```

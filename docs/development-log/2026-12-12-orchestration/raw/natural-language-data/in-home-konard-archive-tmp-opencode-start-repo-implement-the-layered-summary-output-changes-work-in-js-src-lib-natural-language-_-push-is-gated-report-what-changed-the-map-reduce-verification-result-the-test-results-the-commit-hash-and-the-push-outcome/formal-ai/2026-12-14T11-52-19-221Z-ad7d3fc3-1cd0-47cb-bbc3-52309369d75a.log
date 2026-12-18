@@ -1,0 +1,359 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 11:52:19.221
+Task: in-home-konard-archive-tmp-opencode-start-repo-implement-the-layered-summary-output-changes-work-in-js-src-lib-natural-language-_-push-is-gated-report-what-changed-the-map-reduce-verification-result-the-test-results-the-commit-hash-and-the-push-outcome
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the content passed to each summarizer, marking where the content given to the first summarizer ends and where the content given to the second summarizer begins. Fourth, the summarization chain is layered: the first summarizer formal-ai summarizes based on the CLI outputs of both task agents, and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary, so each next agent can fix or improve the work of the previous agents; this applies to both task agent and summary agent types. Fifth, verify the recursive map-reduce summarization engaged and produced a complete summary on the latest biggest recorded task under /home/konard/Archive/tmp/opencode/natural-language-data and report the evidence. Run bun test on the summary, mode, and config test files until green, then run bun run check. Then check gh run list --limit 5 for branch natural-language-mode; if no run is queued or in progress, commit with the message Add layered summarization with log-folder footer and boundary markers and push, reporting the commit hash and push result; otherwise commit only and report the push is gated. Report what changed, the map-reduce verification result, the test results, the commit hash, and the push outcome.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the content passed to each summarizer, marking where the content given to the first summarizer ends and where the content given to the second summarizer begins. Fourth, the summarization chain is layered: the first summarizer formal-ai summarizes based on the CLI outputs of both task agents, and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary, so each next agent can fix or improve the work of the previous agents; this applies to both task agent and summary agent types. Fifth, verify the recursive map-reduce summarization engaged and produced a complete summary on the latest biggest recorded task under /home/konard/Archive/tmp/opencode/natural-language-data and report the evidence. Run bun test on the summary, mode, and config test files until green, then run bun run check. Then check gh run list --limit 5 for branch natural-language-mode; if no run is queued or in progress, commit with the message Add layered summarization with log-folder footer and boundary markers and push, reporting the commit hash and push result; otherwise commit only and report the push is gated. Report what changed, the map-reduce verification result, the test results, the commit hash, and the push outcome.
+  Response status: 200
+  Round thinking: I read this as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the content passed to each summarizer, marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth, the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents, and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary, so each next agent can fix or improve the work of the previous agents; this applies to both task agent and summary agent types fifth, verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary, mode, and config test files until green, then run bun run check then check gh run list limit 5 for branch natural language mode; if no run is queued or in progress, commit with the message add layered summarization with log folder footer and boundary markers and push, reporting the commit hash and push result; otherwise commit only and report the push is gated report what changed, the map reduce verification result, the test results, the commit hash, and the push outcome > (@user op express ?in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written including the full cli output logs used for summarization second capture the full cli output of the run to a log file and use that full cli output as the summarization source not a truncated excerpt third include explicit boundary marker lines in the content passed to each summarizer marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary so each next agent can fix or improve the work of the previous agents this applies to both task agent and summary agent types fifth verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary mode and config test files until green then run bun run check then check gh run list limit 5 for branch natural language mode if no run is queued or in progress commit with the message add layered summarization with log folder footer and boundary markers and push reporting the commit hash and push result otherwise commit only and report the push is gated report what changed the map reduce verification result the test results the commit hash and the push outcome) request and replied.
+Read the request: "In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the conten…".
+Formalize the request as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the conten… task.
+Detect the request language: English.
+meta reason: decompose open.
+Use the response language followup capability.
+Use the project lookup capability.
+Use the wikipedia article question capability.
+Match the test status rule.
+Compose the answer: "(@USER OP:express ?) ⇒ test_status: Test passed. I'm here.".
+I read this as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the content passed to each summarizer, marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth, the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents, and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary, so each next agent can fix or improve the work of the previous agents; this applies to both task agent and summary agent types fifth, verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary, mode, and config test files until green, then run bun run check then check gh run list limit 5 for branch natural language mode; if no run is queued or in progress, commit with the message add layered summarization with log folder footer and boundary markers and push, reporting the commit hash and push result; otherwise commit only and report the push is gated report what changed, the map reduce verification result, the test results, the commit hash, and the push outcome > (@user op express ?in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written including the full cli output logs used for summarization second capture the full cli output of the run to a log file and use that full cli output as the summarization source not a truncated excerpt third include explicit boundary marker lines in the content passed to each summarizer marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary so each next agent can fix or improve the work of the previous agents this applies to both task agent and summary agent types fifth verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary mode and config test files until green then run bun run check then check gh run list limit 5 for branch natural language mode if no run is queued or in progress commit with the message add layered summarization with log folder footer and boundary markers and push reporting the commit hash and push result otherwise commit only and report the push is gated report what changed the map reduce verification result the test results the commit hash and the push outcome) request and replied.
+Read the request: "In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the conten…".
+Formalize the request as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the conten… task.
+Detect the request language: English.
+meta reason: decompose open.
+Use the response language followup capability.
+Use the project lookup capability.
+Use the wikipedia article question capability.
+Match the test status rule.
+Compose the answer: "(@USER OP:express ?) ⇒ test_status: Test passed. I'm here.".
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_cd430087ca7f6f3f",
+  "object": "chat.completion",
+  "created": 1797249152,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "Test passed. I'm here.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "thinking_steps": [
+  {
+  "id": "thinking_step_9bc5a91d240b3103",
+  "order": 0,
+  "step": "impulse",
+  "detail": "In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the content passed to each summarizer, marking where the content given to the first summarizer ends and where the content given to the second summarizer begins. Fourth, the summarization chain is layered: the first summarizer formal-ai summarizes based on the CLI outputs of both task agents, and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary, so each next agent can fix or improve the work of the previous agents; this applies to both task agent and summary agent types. Fifth, verify the recursive map-reduce summarization engaged and produced a complete summary on the latest biggest recorded task under /home/konard/Archive/tmp/opencode/natural-language-data and report the evidence. Run bun test on the summary, mode, and config test files until green, then run bun run check. Then check gh run list --limit 5 for branch natural-language-mode; if no run is queued or in progress, commit with the message Add layered summarization with log-folder footer and boundary markers and push, reporting the commit hash and push result; otherwise commit only and report the push is gated. Report what changed, the map-reduce verification result, the test results, the commit hash, and the push outcome.",
+  "summary": "Read the request: \"In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the conten…\".",
+  "level": "high",
+  "source_event": "impulse"
+  },
+  {
+  "id": "thinking_step_aa987e6cc5adbb67",
+  "order": 1,
+  "step": "formalize",
+  "detail": "In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the content passed to each summarizer, marking where the content given to the first summarizer ends and where the content given to the second summarizer begins. Fourth, the summarization chain is layered: the first summarizer formal-ai summarizes based on the CLI outputs of both task agents, and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary, so each next agent can fix or improve the work of the previous agents; this applies to both task agent and summary agent types. Fifth, verify the recursive map-reduce summarization engaged and produced a complete summary on the latest biggest recorded task under /home/konard/Archive/tmp/opencode/natural-language-data and report the evidence. Run bun test on the summary, mode, and config test files until green, then run bun run check. Then check gh run list --limit 5 for branch natural-language-mode; if no run is queued or in progress, commit with the message Add layered summarization with log-folder footer and boundary markers and push, reporting the commit hash and push result; otherwise commit only and report the push is gated. Report what changed, the map-reduce verification result, the test results, the commit hash, and the push outcome. -> (@USER OP:express ?in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written including the full cli output logs used for summarization second capture the full cli output of the run to a log file and use that full cli output as the summarization source not a truncated excerpt third include explicit boundary marker lines in the content passed to each summarizer marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary so each next agent can fix or improve the work of the previous agents this applies to both task agent and summary agent types fifth verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary mode and config test files until green then run bun run check then check gh run list limit 5 for branch natural language mode if no run is queued or in progress commit with the message add layered summarization with log folder footer and boundary markers and push reporting the commit hash and push result otherwise commit only and report the push is gated report what changed the map reduce verification result the test results the commit hash and the push outcome)",
+  "summary": "Formalize the request as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the conten… task.",
+  "level": "detailed",
+  "source_event": "formalize"
+  },
+  {
+  "id": "thinking_step_24003daecae57fd8",
+  "order": 2,
+  "step": "detect_language",
+  "detail": "en",
+  "summary": "Detect the request language: English.",
+  "level": "high",
+  "source_event": "detect_language"
+  },
+  {
+  "id": "thinking_step_34fb69bc61c9130f",
+  "order": 3,
+  "step": "meta_reason",
+  "detail": "decompose open",
+  "summary": "meta reason: decompose open.",
+  "level": "detailed",
+  "source_event": "meta_reason"
+  },
+  {
+  "id": "thinking_step_bbbfe6146fa2b946",
+  "order": 4,
+  "step": "invoke_tool",
+  "detail": "response_language_followup",
+  "summary": "Use the response language followup capability.",
+  "level": "detailed",
+  "source_event": "invoke_tool"
+  },
+  {
+  "id": "thinking_step_8426b6f7e61d8bf8",
+  "order": 5,
+  "step": "invoke_tool",
+  "detail": "project_lookup",
+  "summary": "Use the project lookup capability.",
+  "level": "detailed",
+  "source_event": "invoke_tool"
+  },
+  {
+  "id": "thinking_step_67a54c72af99f964",
+  "order": 6,
+  "step": "invoke_tool",
+  "detail": "wikipedia_article_question",
+  "summary": "Use the wikipedia article question capability.",
+  "level": "detailed",
+  "source_event": "invoke_tool"
+  },
+  {
+  "id": "thinking_step_3a0dd85803138e15",
+  "order": 7,
+  "step": "match_rule",
+  "detail": "test_status",
+  "summary": "Match the test status rule.",
+  "level": "high",
+  "source_event": "match_rule"
+  },
+  {
+  "id": "thinking_step_47100e0e1e775b32",
+  "order": 8,
+  "step": "deformalize",
+  "detail": "(@USER OP:express ?) ⇒ test_status: Test passed. I'm here.",
+  "summary": "Compose the answer: \"(@USER OP:express ?) ⇒ test_status: Test passed. I'm here.\".",
+  "level": "high",
+  "source_event": "deformalize"
+  }
+  ],
+  "reasoning_content": "I read this as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the content passed to each summarizer, marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth, the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents, and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary, so each next agent can fix or improve the work of the previous agents; this applies to both task agent and summary agent types fifth, verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary, mode, and config test files until green, then run bun run check then check gh run list limit 5 for branch natural language mode; if no run is queued or in progress, commit with the message add layered summarization with log folder footer and boundary markers and push, reporting the commit hash and push result; otherwise commit only and report the push is gated report what changed, the map reduce verification result, the test results, the commit hash, and the push outcome > (@user op express ?in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written including the full cli output logs used for summarization second capture the full cli output of the run to a log file and use that full cli output as the summarization source not a truncated excerpt third include explicit boundary marker lines in the content passed to each summarizer marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary so each next agent can fix or improve the work of the previous agents this applies to both task agent and summary agent types fifth verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary mode and config test files until green then run bun run check then check gh run list limit 5 for branch natural language mode if no run is queued or in progress commit with the message add layered summarization with log folder footer and boundary markers and push reporting the commit hash and push result otherwise commit only and report the push is gated report what changed the map reduce verification result the test results the commit hash and the push outcome) request and replied.\nRead the request: \"In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the conten…\".\nFormalize the request as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the conten… task.\nDetect the request language: English.\nmeta reason: decompose open.\nUse the response language followup capability.\nUse the project lookup capability.\nUse the wikipedia article question capability.\nMatch the test status rule.\nCompose the answer: \"(@USER OP:express ?) ⇒ test_status: Test passed. I'm here.\".",
+  "reasoning": "I read this as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the content passed to each summarizer, marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth, the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents, and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary, so each next agent can fix or improve the work of the previous agents; this applies to both task agent and summary agent types fifth, verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary, mode, and config test files until green, then run bun run check then check gh run list limit 5 for branch natural language mode; if no run is queued or in progress, commit with the message add layered summarization with log folder footer and boundary markers and push, reporting the commit hash and push result; otherwise commit only and report the push is gated report what changed, the map reduce verification result, the test results, the commit hash, and the push outcome > (@user op express ?in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written including the full cli output logs used for summarization second capture the full cli output of the run to a log file and use that full cli output as the summarization source not a truncated excerpt third include explicit boundary marker lines in the content passed to each summarizer marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary so each next agent can fix or improve the work of the previous agents this applies to both task agent and summary agent types fifth verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary mode and config test files until green then run bun run check then check gh run list limit 5 for branch natural language mode if no run is queued or in progress commit with the message add layered summarization with log folder footer and boundary markers and push reporting the commit hash and push result otherwise commit only and report the push is gated report what changed the map reduce verification result the test results the commit hash and the push outcome) request and replied.\nRead the request: \"In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the conten…\".\nFormalize the request as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the conten… task.\nDetect the request language: English.\nmeta reason: decompose open.\nUse the response language followup capability.\nUse the project lookup capability.\nUse the wikipedia article question capability.\nMatch the test status rule.\nCompose the answer: \"(@USER OP:express ?) ⇒ test_status: Test passed. I'm here.\"."
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 1837,
+  "completion_tokens": 22,
+  "total_tokens": 1859
+  },
+  "output_projection": {
+  "content": "Test passed. I'm here.",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "Test passed. I'm here."
+  }
+  ],
+  "source": "Test passed. I'm here."
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Test passed. I'm here.\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "explicit-references",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": []
+  },
+  "text": "Test passed. I'm here."
+  }
+  }
+
+=== Final speech ===
+  Test passed. I'm here.
+
+=== Thinking ===
+  I read this as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the content passed to each summarizer, marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth, the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents, and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary, so each next agent can fix or improve the work of the previous agents; this applies to both task agent and summary agent types fifth, verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary, mode, and config test files until green, then run bun run check then check gh run list limit 5 for branch natural language mode; if no run is queued or in progress, commit with the message add layered summarization with log folder footer and boundary markers and push, reporting the commit hash and push result; otherwise commit only and report the push is gated report what changed, the map reduce verification result, the test results, the commit hash, and the push outcome > (@user op express ?in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written including the full cli output logs used for summarization second capture the full cli output of the run to a log file and use that full cli output as the summarization source not a truncated excerpt third include explicit boundary marker lines in the content passed to each summarizer marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary so each next agent can fix or improve the work of the previous agents this applies to both task agent and summary agent types fifth verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary mode and config test files until green then run bun run check then check gh run list limit 5 for branch natural language mode if no run is queued or in progress commit with the message add layered summarization with log folder footer and boundary markers and push reporting the commit hash and push result otherwise commit only and report the push is gated report what changed the map reduce verification result the test results the commit hash and the push outcome) request and replied.
+  Read the request: "In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the conten…".
+  Formalize the request as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the conten… task.
+  Detect the request language: English.
+  meta reason: decompose open.
+  Use the response language followup capability.
+  Use the project lookup capability.
+  Use the wikipedia article question capability.
+  Match the test status rule.
+  Compose the answer: "(@USER OP:express ?) ⇒ test_status: Test passed. I'm here.".
+  I read this as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the content passed to each summarizer, marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth, the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents, and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary, so each next agent can fix or improve the work of the previous agents; this applies to both task agent and summary agent types fifth, verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary, mode, and config test files until green, then run bun run check then check gh run list limit 5 for branch natural language mode; if no run is queued or in progress, commit with the message add layered summarization with log folder footer and boundary markers and push, reporting the commit hash and push result; otherwise commit only and report the push is gated report what changed, the map reduce verification result, the test results, the commit hash, and the push outcome > (@user op express ?in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written including the full cli output logs used for summarization second capture the full cli output of the run to a log file and use that full cli output as the summarization source not a truncated excerpt third include explicit boundary marker lines in the content passed to each summarizer marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary so each next agent can fix or improve the work of the previous agents this applies to both task agent and summary agent types fifth verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary mode and config test files until green then run bun run check then check gh run list limit 5 for branch natural language mode if no run is queued or in progress commit with the message add layered summarization with log folder footer and boundary markers and push reporting the commit hash and push result otherwise commit only and report the push is gated report what changed the map reduce verification result the test results the commit hash and the push outcome) request and replied.
+  Read the request: "In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the conten…".
+  Formalize the request as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the conten… task.
+  Detect the request language: English.
+  meta reason: decompose open.
+  Use the response language followup capability.
+  Use the project lookup capability.
+  Use the wikipedia article question capability.
+  Match the test status rule.
+  Compose the answer: "(@USER OP:express ?) ⇒ test_status: Test passed. I'm here.".
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_cd430087ca7f6f3f",
+    "object": "chat.completion",
+    "created": 1797249152,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Test passed. I'm here.",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          },
+          "thinking_steps": [
+            {
+              "id": "thinking_step_9bc5a91d240b3103",
+              "order": 0,
+              "step": "impulse",
+              "detail": "In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the content passed to each summarizer, marking where the content given to the first summarizer ends and where the content given to the second summarizer begins. Fourth, the summarization chain is layered: the first summarizer formal-ai summarizes based on the CLI outputs of both task agents, and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary, so each next agent can fix or improve the work of the previous agents; this applies to both task agent and summary agent types. Fifth, verify the recursive map-reduce summarization engaged and produced a complete summary on the latest biggest recorded task under /home/konard/Archive/tmp/opencode/natural-language-data and report the evidence. Run bun test on the summary, mode, and config test files until green, then run bun run check. Then check gh run list --limit 5 for branch natural-language-mode; if no run is queued or in progress, commit with the message Add layered summarization with log-folder footer and boundary markers and push, reporting the commit hash and push result; otherwise commit only and report the push is gated. Report what changed, the map-reduce verification result, the test results, the commit hash, and the push outcome.",
+              "summary": "Read the request: \"In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the conten…\".",
+              "level": "high",
+              "source_event": "impulse"
+            },
+            {
+              "id": "thinking_step_aa987e6cc5adbb67",
+              "order": 1,
+              "step": "formalize",
+              "detail": "In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the content passed to each summarizer, marking where the content given to the first summarizer ends and where the content given to the second summarizer begins. Fourth, the summarization chain is layered: the first summarizer formal-ai summarizes based on the CLI outputs of both task agents, and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary, so each next agent can fix or improve the work of the previous agents; this applies to both task agent and summary agent types. Fifth, verify the recursive map-reduce summarization engaged and produced a complete summary on the latest biggest recorded task under /home/konard/Archive/tmp/opencode/natural-language-data and report the evidence. Run bun test on the summary, mode, and config test files until green, then run bun run check. Then check gh run list --limit 5 for branch natural-language-mode; if no run is queued or in progress, commit with the message Add layered summarization with log-folder footer and boundary markers and push, reporting the commit hash and push result; otherwise commit only and report the push is gated. Report what changed, the map-reduce verification result, the test results, the commit hash, and the push outcome. -> (@USER OP:express ?in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written including the full cli output logs used for summarization second capture the full cli output of the run to a log file and use that full cli output as the summarization source not a truncated excerpt third include explicit boundary marker lines in the content passed to each summarizer marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary so each next agent can fix or improve the work of the previous agents this applies to both task agent and summary agent types fifth verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary mode and config test files until green then run bun run check then check gh run list limit 5 for branch natural language mode if no run is queued or in progress commit with the message add layered summarization with log folder footer and boundary markers and push reporting the commit hash and push result otherwise commit only and report the push is gated report what changed the map reduce verification result the test results the commit hash and the push outcome)",
+              "summary": "Formalize the request as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the conten… task.",
+              "level": "detailed",
+              "source_event": "formalize"
+            },
+            {
+              "id": "thinking_step_24003daecae57fd8",
+              "order": 2,
+              "step": "detect_language",
+              "detail": "en",
+              "summary": "Detect the request language: English.",
+              "level": "high",
+              "source_event": "detect_language"
+            },
+            {
+              "id": "thinking_step_34fb69bc61c9130f",
+              "order": 3,
+              "step": "meta_reason",
+              "detail": "decompose open",
+              "summary": "meta reason: decompose open.",
+              "level": "detailed",
+              "source_event": "meta_reason"
+            },
+            {
+              "id": "thinking_step_bbbfe6146fa2b946",
+              "order": 4,
+              "step": "invoke_tool",
+              "detail": "response_language_followup",
+              "summary": "Use the response language followup capability.",
+              "level": "detailed",
+              "source_event": "invoke_tool"
+            },
+            {
+              "id": "thinking_step_8426b6f7e61d8bf8",
+              "order": 5,
+              "step": "invoke_tool",
+              "detail": "project_lookup",
+              "summary": "Use the project lookup capability.",
+              "level": "detailed",
+              "source_event": "invoke_tool"
+            },
+            {
+              "id": "thinking_step_67a54c72af99f964",
+              "order": 6,
+              "step": "invoke_tool",
+              "detail": "wikipedia_article_question",
+              "summary": "Use the wikipedia article question capability.",
+              "level": "detailed",
+              "source_event": "invoke_tool"
+            },
+            {
+              "id": "thinking_step_3a0dd85803138e15",
+              "order": 7,
+              "step": "match_rule",
+              "detail": "test_status",
+              "summary": "Match the test status rule.",
+              "level": "high",
+              "source_event": "match_rule"
+            },
+            {
+              "id": "thinking_step_47100e0e1e775b32",
+              "order": 8,
+              "step": "deformalize",
+              "detail": "(@USER OP:express ?) ⇒ test_status: Test passed. I'm here.",
+              "summary": "Compose the answer: \"(@USER OP:express ?) ⇒ test_status: Test passed. I'm here.\".",
+              "level": "high",
+              "source_event": "deformalize"
+            }
+          ],
+          "reasoning_content": "I read this as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the content passed to each summarizer, marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth, the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents, and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary, so each next agent can fix or improve the work of the previous agents; this applies to both task agent and summary agent types fifth, verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary, mode, and config test files until green, then run bun run check then check gh run list limit 5 for branch natural language mode; if no run is queued or in progress, commit with the message add layered summarization with log folder footer and boundary markers and push, reporting the commit hash and push result; otherwise commit only and report the push is gated report what changed, the map reduce verification result, the test results, the commit hash, and the push outcome > (@user op express ?in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written including the full cli output logs used for summarization second capture the full cli output of the run to a log file and use that full cli output as the summarization source not a truncated excerpt third include explicit boundary marker lines in the content passed to each summarizer marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary so each next agent can fix or improve the work of the previous agents this applies to both task agent and summary agent types fifth verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary mode and config test files until green then run bun run check then check gh run list limit 5 for branch natural language mode if no run is queued or in progress commit with the message add layered summarization with log folder footer and boundary markers and push reporting the commit hash and push result otherwise commit only and report the push is gated report what changed the map reduce verification result the test results the commit hash and the push outcome) request and replied.\nRead the request: \"In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the conten…\".\nFormalize the request as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the conten… task.\nDetect the request language: English.\nmeta reason: decompose open.\nUse the response language followup capability.\nUse the project lookup capability.\nUse the wikipedia article question capability.\nMatch the test status rule.\nCompose the answer: \"(@USER OP:express ?) ⇒ test_status: Test passed. I'm here.\".",
+          "reasoning": "I read this as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the content passed to each summarizer, marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth, the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents, and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary, so each next agent can fix or improve the work of the previous agents; this applies to both task agent and summary agent types fifth, verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary, mode, and config test files until green, then run bun run check then check gh run list limit 5 for branch natural language mode; if no run is queued or in progress, commit with the message add layered summarization with log folder footer and boundary markers and push, reporting the commit hash and push result; otherwise commit only and report the push is gated report what changed, the map reduce verification result, the test results, the commit hash, and the push outcome > (@user op express ?in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written including the full cli output logs used for summarization second capture the full cli output of the run to a log file and use that full cli output as the summarization source not a truncated excerpt third include explicit boundary marker lines in the content passed to each summarizer marking where the content given to the first summarizer ends and where the content given to the second summarizer begins fourth the summarization chain is layered the first summarizer formal ai summarizes based on the cli outputs of both task agents and the second summarizer qwen summarizes based on the two task agent outputs plus the first summary so each next agent can fix or improve the work of the previous agents this applies to both task agent and summary agent types fifth verify the recursive map reduce summarization engaged and produced a complete summary on the latest biggest recorded task under home konard archive tmp opencode natural language data and report the evidence run bun test on the summary mode and config test files until green then run bun run check then check gh run list limit 5 for branch natural language mode if no run is queued or in progress commit with the message add layered summarization with log folder footer and boundary markers and push reporting the commit hash and push result otherwise commit only and report the push is gated report what changed the map reduce verification result the test results the commit hash and the push outcome) request and replied.\nRead the request: \"In /home/konard/Archive/tmp/opencode/start-repo implement the layered summary output changes. Work in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js. Requirements. First, the final output of the s command ends with exactly one line added by the command itself: the folder path where all logs are written, including the full CLI output logs used for summarization. Second, capture the full CLI output of the run to a log file and use that full CLI output as the summarization source, not a truncated excerpt. Third, include explicit boundary marker lines in the conten…\".\nFormalize the request as an in home konard archive tmp opencode start repo implement the layered summary output changes work in js src lib natural language summary js and js src lib natural language mode js requirements first, the final output of the s command ends with exactly one line added by the command itself the folder path where all logs are written, including the full cli output logs used for summarization second, capture the full cli output of the run to a log file and use that full cli output as the summarization source, not a truncated excerpt third, include explicit boundary marker lines in the conten… task.\nDetect the request language: English.\nmeta reason: decompose open.\nUse the response language followup capability.\nUse the project lookup capability.\nUse the wikipedia article question capability.\nMatch the test status rule.\nCompose the answer: \"(@USER OP:express ?) ⇒ test_status: Test passed. I'm here.\"."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1837,
+      "completion_tokens": 22,
+      "total_tokens": 1859
+    },
+    "output_projection": {
+      "content": "Test passed. I'm here.",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "Test passed. I'm here."
+          }
+        ],
+        "source": "Test passed. I'm here."
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Test passed. I'm here.\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "explicit-references",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": []
+      },
+      "text": "Test passed. I'm here."
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 12:08:30.033

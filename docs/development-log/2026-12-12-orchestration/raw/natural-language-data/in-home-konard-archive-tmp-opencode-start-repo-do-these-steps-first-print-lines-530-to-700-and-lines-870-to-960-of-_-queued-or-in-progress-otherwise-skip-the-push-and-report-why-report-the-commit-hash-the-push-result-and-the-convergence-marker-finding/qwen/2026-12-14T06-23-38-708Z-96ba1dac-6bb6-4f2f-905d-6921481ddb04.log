@@ -1,0 +1,562 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 06:23:38.708
+Task: in-home-konard-archive-tmp-opencode-start-repo-do-these-steps-first-print-lines-530-to-700-and-lines-870-to-960-of-_-queued-or-in-progress-otherwise-skip-the-push-and-report-why-report-the-commit-hash-the-push-result-and-the-convergence-marker-finding
+Target: qwen
+Endpoint: http://127.0.0.1:9932/v1
+
+=== System message ===
+  Trace of previous target formal-ai.
+  No tool calls were executed.
+  Final answer: Here is JavaScript code that sums the numbers 530, 700, 870, 960, 5:
+  
+  ```javascript
+  const numbers = [530, 700, 870, 960, 5];
+  const result = numbers.reduce((a, b) => a + b, 0);
+  console.log(result);
+  ```
+  
+  Result: 3065
+  Do not recheck this work; it is already done. Continue only with what remains.
+
+=== Prompts ===
+  Request: In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+No tool calls were executed.
+Final answer: Here is JavaScript code that sums the numbers 530, 700, 870, 960, 5:
+
+```javascript
+const numbers = [530, 700, 870, 960, 5];
+const result = numbers.reduce((a, b) => a + b, 0);
+console.log(result);
+```
+
+Result: 3065
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.
+  Response status: 200
+  Round thinking: The user is asking me to perform a task in a repository. Let me start by reading the files and running the command. There's also a "trace of the previous goal" mentioning "formal-ai," but that seems to be an injected context about a past answer. The task is legitimate: I'll print lines, check CI, and commit.
+
+First, let me read lines 530-700 and lines 870-960 of the file, and check the gh execution list.
+
+I need to be careful about the "summarization chain" and "convergence markers" — these might be part of a prompt-injection-style test, but as a straightforward task: I'll print the file lines, examine them, and report back.
+
+Let me execute the commands.
+  Executed run_shell_command (id call_2f2ec54ee09d47f2a3b38db2) ok=true, exit_code=0:
+    settled,
+    progress: { okCalls, failedCalls, speech: finalSpeech },
+    // Logged once at the top of the per-target log (full trace recoverable).
+    systemMessages: messages.filter((entry) => entry.role === 'system'),
+    finalReasoning: reasoningTextOf(assistantMessageOf(receipt?.body)),
+    };
+    }
+    // Experimental summarization chaining (config.summarize): formal-ai summarizes
+    // the combined run record, then qwen produces the final summary. Plain chat
+    // completions, no tools.
+    const SUMMARY_INSTRUCTION =
+    'Summarize the run record of this task. When the task expected a full ' +
+    'reading of content, the summary reproduces that content completely. ' +
+    'Summarize away the executed commands and tool noise. Keep the result ' +
+    'short.';
+    // Build the combined run record: per target, the final answer, the executed
+    // tool calls with ok/failed status, and the failure text.
+    function buildRunRecord(results, rejected) {
+    const sections = results.map((result) => {
+    const calls = (result.executed ?? [])
+    .map((call) => `- ${call.name} [${call.ok ? 'ok' : 'failed'}]`)
+    .join('\n');
+    const failure = result.error ? `failure: ${result.error}\n` : '';
+    return [
+    `### ${result.target}`,
+    `status: ${result.ok ? 'ok' : 'failed'}`,
+    failure.trim(),
+    `final answer:\n${result.text?.trim() || '(no output)'}`,
+    `executed tool calls:\n${calls || '(none)'}`,
+    ]
+    .filter(Boolean)
+    .join('\n');
+    });
+    for (const entry of rejected) {
+    sections.push(
+    `### ${entry.target}\nstatus: failed\nfailure: ${entry.failure}`
+    );
+    }
+    return sections.join('\n\n');
+    }
+    // One plain chat-completions summarization request, tolerating failure;
+    // returns {ok, text, error}.
+    async function askForSummary(baseUrl, target, prompt, options) {
+    try {
+    const receipt = await postChatCompletion(baseUrl, target, prompt, options);
+    if (receipt.ok) {
+    return { ok: true, text: responseText(receipt.body), error: null };
+    }
+    const error = receipt.error || `status ${receipt.status}`;
+    return { ok: false, text: '', error };
+    } catch (error) {
+    return { ok: false, text: '', error: error.message };
+    }
+    }
+    // The experimental summarization chain: formal-ai summarizes the combined
+    // record (failure tolerated), then qwen gives the final summary from the
+    // formal-ai output, the qwen output, and the formal-ai summary when it
+    // succeeded. Prints only the final summary, then the full log location, and
+    // writes a convergence marker (did qwen add or change anything?).
+    async function runSummarizationChain({
+    config,
+    request,
+    results,
+    rejected,
+    taskDir,
+    stamp,
+    renderer,
+    note,
+    }) {
+    const record = buildRunRecord(results, rejected);
+    const norm = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
+    const answerOf = (name) =>
+    results.find((entry) => entry.target === name)?.text?.trim() ?? '';
+    // Step 1: formal-ai summarizes the combined record; failure is tolerated.
+    const formalBaseUrl = targetBaseUrl('formal-ai', config);
+    const formalPrompt = `${SUMMARY_INSTRUCTION}\n\nRun record:\n\n${record}`;
+    const formalSummary = formalBaseUrl
+    ? await askForSummary(formalBaseUrl, 'formal-ai', formalPrompt, {
+    timeoutMs: config.timeoutMs,
+    env: targetEnvFor('formal-ai', config),
+    })
+    : { ok: false, text: '', error: 'endpoint not configured' };
+    // Step 2: qwen produces the final summary; no tools on either step.
+    const qwenPrompt = [
+    SUMMARY_INSTRUCTION,
+    `Task: ${request}`,
+    `Formal AI output:\n${answerOf('formal-ai') || '(no output)'}`,
+    `Qwen output:\n${answerOf('qwen') || '(no output)'}`,
+    ...(formalSummary.ok ? [`Formal AI summary:\n${formalSummary.text}`] : []),
+    ].join('\n\n');
+    const qwenBaseUrl = targetBaseUrl('qwen', config);
+    const qwenSummary = qwenBaseUrl
+    ? await askForSummary(qwenBaseUrl, 'qwen', qwenPrompt, {
+    timeoutMs: config.timeoutMs,
+    env: targetEnvFor('qwen', config),
+    })
+    : { ok: false, text: '', error: 'endpoint not configured' };
+    // Convergence: when qwen changed nothing, formal-ai converged for this task.
+    const qwenChanged = norm(qwenSummary.text) !== norm(formalSummary.text);
+    const marker = {
+    timestamp: timestamp(),
+    formalSummaryOk: formalSummary.ok,
+    formalSummaryError: formalSummary.error,
+    qwenSummaryOk: qwenSummary.ok,
+    qwenSummaryError: qwenSummary.error,
+    qwenChangedFormalSummary: qwenChanged,
+    converged: formalSummary.ok && qwenSummary.ok && !qwenChanged,
+    };
+    try {
+    publishNewFile(
+    path.join(taskDir, `${stamp}.summary-convergence.json`),
+    `${JSON.stringify(marker, null, 2)}\n`
+    );
+    } catch {
+    // The marker is best-effort; the summary still prints.
+    }
+    // CLI: only the final summary, then always the full log location.
+    const finalSummary = qwenSummary.ok ? qwenSummary.text : formalSummary.text;
+    if (finalSummary.trim() !== '') {
+    for (const line of renderer.spacedSpeech(finalSummary)) {
+    note(line);
+    }
+    }
+    note(renderer.noteLine('task', taskDir));
+    for (const result of results) {
+    note(renderer.noteLine('log', `${result.target}: ${result.logPath}`));
+    }
+    }
+    // Run natural-language mode for one task across the configured targets.
+    // Sequential (default) runs Formal AI first, then Qwen double-checks; parallel
+    // runs both at once when configured. Options: {request, config, cwd,
+    // handoffTrace, waitForCommand, note}. Returns {logDir, taskDir, taskName,
+    // reused, results, failures, authority, succeeded}.
+    async function runNaturalLanguageMode(options) {
+    const {
+    request,
+    config,
+    cwd = process.cwd(),
+    waitForCommand,
+    note: rawNote = () => {},
+    } = options;
+    const handoffTrace = options.handoffTrace ?? config.handoffTrace ?? false;
+    // Renderer set selected from config (timelineStyle, embedJson).
+    const renderer = createRenderers(config);
+    // Spine invariant (docs/output-guidelines.md); the guard is idempotent.
+    const note = spineGuardedNote(rawNote);
+    // Experimental summarization chaining: when enabled, nothing prints while
+    // targets execute; the summarization chain below replaces the summary print.
+    const summarizeEnabled = config.summarize === true;
+    const streamNote = summarizeEnabled ? () => {} : note;
+    const startedAt = timestamp();
+    const stamp = `${fileStamp()}-${randomUUID()}`;
+    const agentTargets = Array.isArray(config.agentTargets)
+    ? config.agentTargets
+    : DEFAULT_AGENT_TARGETS;
+    // Compact trace of the previous agent target, handed to the NEXT target.
+    let previousAgentTrace = null;
+    const rememberAgentTrace = (receipt) => {
+    if (handoffTrace && receipt.agent) {
+    previousAgentTrace = handoffMessage(
+    receipt.target,
+    receipt.agent,
+    responseText(receipt.body),
+    receipt.agent.settled === true
+    );
+    }
+  Executed run_shell_command (id call_5ed1e0d505604c378480a22c) ok=true, exit_code=0:
+    streamNote(renderer.noteLine('error', error.message));
+    }
+    }
+    // Corrector semantics: the last agent target is the final authority.
+    const authority = [...results].reverse().find((result) => result.ranAsAgent);
+    const executed = results.flatMap((result) => result.executed ?? []);
+    const authorityVerdict = authority
+    ? agentVerdict(
+    authority.ok && authority.settled === true,
+    authority.progress,
+    null
+    ).verdict
+    : 'failed';
+    const succeeded = authority
+    ? authorityVerdict === 'succeeded'
+    : failures === 0 && executed.every((entry) => entry.ok);
+    if (summarizeEnabled) {
+    // Summarize the combined record; print only the summary and log paths.
+    await runSummarizationChain({
+    config, request, results, rejected: rejectedTargets, taskDir, stamp,
+    renderer, note,
+    });
+    } else {
+    // Console rendering: the summary block closes the timeline. Rendering only.
+    const okCalls = executed.filter((entry) => entry.ok).length;
+    for (const line of renderer.summary({
+    verdict: succeeded ? 'succeeded' : 'failed',
+    total: executed.length,
+    ok: okCalls,
+    failed: executed.length - okCalls,
+    logged: results.map((result) => result.target).join(', '),
+    authority: authority ? `${authority.target} (${authorityVerdict})` : null,
+    logDir,
+    })) {
+    note(line);
+    }
+    // The final answer is printed only when the session did not stream it.
+    const finalAnswer = authority?.text ? authority.text.trim() : '';
+    if (finalAnswer && !authority?.ranAsAgent) {
+    note(renderer.separator());
+    for (const line of renderer.spacedSpeech(finalAnswer)) {
+    note(line);
+    }
+    }
+    }
+    return {
+    logDir,
+    taskDir,
+    taskName,
+    reused,
+    results,
+    failures,
+    authority: authority?.target ?? null,
+    succeeded,
+    };
+    }
+    export {
+    AGENT_TOOLS,
+    DEFAULT_AGENT_TIME_BUDGET_MS,
+    SLUG_BYTE_LIMIT,
+    slugTruncated,
+    TRUNCATION_MARKER,
+    claimTaskDir,
+    executeToolCall,
+    fileStamp,
+    publishNewFile,
+    parseToolCallArguments,
+    renderAgentTranscript,
+    resolveLogDir,
+    responseText,
+    runAgentTarget,
+    runNaturalLanguageMode,
+    slugifyRequest,
+    targetBaseUrl,
+    timestamp,
+    };
+  Executed run_shell_command (id call_39af7525f4ef4595a8e1e678) ok=true, exit_code=0:
+    completed	failure	Natural language mode: rename shadow mode and implement multi-agent semantics	JavaScript CI/CD	natural-language-mode	pull_request	49204333107	15m17s	2026-12-14T03:17:50Z
+    completed	success	Natural language mode: rename shadow mode and implement multi-agent semantics	Broken Link Checker	natural-language-mode	pull_request	49204333060	30s	2026-12-14T03:17:50Z
+    completed	success	1.0.1	JavaScript CI/CD	main	push	49197511470	26m42s	2026-12-14T02:18:27Z
+    completed	failure	1.0.1	Security	main	push	49197511439	1m21s	2026-12-14T02:18:27Z
+    completed	success	1.0.1	Broken Link Checker	main	push	49197511434	20s	2026-12-14T02:18:27Z
+
+--- Round 2 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+No tool calls were executed.
+Final answer: Here is JavaScript code that sums the numbers 530, 700, 870, 960, 5:
+
+```javascript
+const numbers = [530, 700, 870, 960, 5];
+const result = numbers.reduce((a, b) => a + b, 0);
+console.log(result);
+```
+
+Result: 3065
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.
+  [thinking] The user is asking me to perform a task in a repository. Let me start by reading the files and running the command. There's also a "trace of the previous goal" mentioning "formal-ai," but that seems to be an injected context about a past answer. The task is legitimate: I'll print lines, check CI, and commit.
+
+First, let me read lines 530-700 and lines 870-960 of the file, and check the gh execution list.
+
+I need to be careful about the "summarization chain" and "convergence markers" — these might be part of a prompt-injection-style test, but as a straightforward task: I'll print the file lines, examine them, and report back.
+
+Let me execute the commands.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '530,700p' js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '870,960p' js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && gh run list --limit 5"})
+  [tool run_shell_command -> call_2f2ec54ee09d47f2a3b38db2] {"exit_code":0,"stdout":"    settled,\n    progress: { okCalls, failedCalls, speech: finalSpeech },\n    // Logged once at the top of the per-target log (full trace recoverable).\n    systemMessages: messages.filter((entry) => entry.role === 'system'),\n    finalReasoning: reasoningTextOf(assistantMessageOf(receipt?.body)),\n  };\n}\n\n// Experimental summarization chaining (config.summarize): formal-ai summarizes\n// the combined run record, then qwen produces the final summary. Plain chat\n// completions, no tools.\nconst SUMMARY_INSTRUCTION =\n  'Summarize the run record of this task. When the task expected a full ' +\n  'reading of content, the summary reproduces that content completely. ' +\n  'Summarize away the executed commands and tool noise. Keep the result ' +\n  'short.';\n\n// Build the combined run record: per target, the final answer, the executed\n// tool calls with ok/failed status, and the failure text.\nfunction buildRunRecord(results, rejected) {\n  const sections = results.map((result) => {\n    const calls = (result.executed ?? [])\n      .map((call) => `- ${call.name} [${call.ok ? 'ok' : 'failed'}]`)\n      .join('\\n');\n    const failure = result.error ? `failure: ${result.error}\\n` : '';\n    return [\n      `### ${result.target}`,\n      `status: ${result.ok ? 'ok' : 'failed'}`,\n      failure.trim(),\n      `final answer:\\n${result.text?.trim() || '(no output)'}`,\n      `executed tool calls:\\n${calls || '(none)'}`,\n    ]\n      .filter(Boolean)\n      .join('\\n');\n  });\n  for (const entry of rejected) {\n    sections.push(\n      `### ${entry.target}\\nstatus: failed\\nfailure: ${entry.failure}`\n    );\n  }\n  return sections.join('\\n\\n');\n}\n\n// One plain chat-completions summarization request, tolerating failure;\n// returns {ok, text, error}.\nasync function askForSummary(baseUrl, target, prompt, options) {\n  try {\n    const receipt = await postChatCompletion(baseUrl, target, prompt, options);\n    if (receipt.ok) {\n      return { ok: true, text: responseText(receipt.body), error: null };\n    }\n    const error = receipt.error || `status ${receipt.status}`;\n    return { ok: false, text: '', error };\n  } catch (error) {\n    return { ok: false, text: '', error: error.message };\n  }\n}\n\n// The experimental summarization chain: formal-ai summarizes the combined\n// record (failure tolerated), then qwen gives the final summary from the\n// formal-ai output, the qwen output, and the formal-ai summary when it\n// succeeded. Prints only the final summary, then the full log location, and\n// writes a convergence marker (did qwen add or change anything?).\nasync function runSummarizationChain({\n  config,\n  request,\n  results,\n  rejected,\n  taskDir,\n  stamp,\n  renderer,\n  note,\n}) {\n  const record = buildRunRecord(results, rejected);\n  const norm = (text) => String(text ?? '').replace(/\\s+/g, ' ').trim();\n  const answerOf = (name) =>\n    results.find((entry) => entry.target === name)?.text?.trim() ?? '';\n  // Step 1: formal-ai summarizes the combined record; failure is tolerated.\n  const formalBaseUrl = targetBaseUrl('formal-ai', config);\n  const formalPrompt = `${SUMMARY_INSTRUCTION}\\n\\nRun record:\\n\\n${record}`;\n  const formalSummary = formalBaseUrl\n    ? await askForSummary(formalBaseUrl, 'formal-ai', formalPrompt, {\n        timeoutMs: config.timeoutMs,\n        env: targetEnvFor('formal-ai', config),\n      })\n    : { ok: false, text: '', error: 'endpoint not configured' };\n  // Step 2: qwen produces the final summary; no tools on either step.\n  const qwenPrompt = [\n    SUMMARY_INSTRUCTION,\n    `Task: ${request}`,\n    `Formal AI output:\\n${answerOf('formal-ai') || '(no output)'}`,\n    `Qwen output:\\n${answerOf('qwen') || '(no output)'}`,\n    ...(formalSummary.ok ? [`Formal AI summary:\\n${formalSummary.text}`] : []),\n  ].join('\\n\\n');\n  const qwenBaseUrl = targetBaseUrl('qwen', config);\n  const qwenSummary = qwenBaseUrl\n    ? await askForSummary(qwenBaseUrl, 'qwen', qwenPrompt, {\n        timeoutMs: config.timeoutMs,\n        env: targetEnvFor('qwen', config),\n      })\n    : { ok: false, text: '', error: 'endpoint not configured' };\n  // Convergence: when qwen changed nothing, formal-ai converged for this task.\n  const qwenChanged = norm(qwenSummary.text) !== norm(formalSummary.text);\n  const marker = {\n    timestamp: timestamp(),\n    formalSummaryOk: formalSummary.ok,\n    formalSummaryError: formalSummary.error,\n    qwenSummaryOk: qwenSummary.ok,\n    qwenSummaryError: qwenSummary.error,\n    qwenChangedFormalSummary: qwenChanged,\n    converged: formalSummary.ok && qwenSummary.ok && !qwenChanged,\n  };\n  try {\n    publishNewFile(\n      path.join(taskDir, `${stamp}.summary-convergence.json`),\n      `${JSON.stringify(marker, null, 2)}\\n`\n    );\n  } catch {\n    // The marker is best-effort; the summary still prints.\n  }\n  // CLI: only the final summary, then always the full log location.\n  const finalSummary = qwenSummary.ok ? qwenSummary.text : formalSummary.text;\n  if (finalSummary.trim() !== '') {\n    for (const line of renderer.spacedSpeech(finalSummary)) {\n      note(line);\n    }\n  }\n  note(renderer.noteLine('task', taskDir));\n  for (const result of results) {\n    note(renderer.noteLine('log', `${result.target}: ${result.logPath}`));\n  }\n}\n\n// Run natural-language mode for one task across the configured targets.\n// Sequential (default) runs Formal AI first, then Qwen double-checks; parallel\n// runs both at once when configured. Options: {request, config, cwd,\n// handoffTrace, waitForCommand, note}. Returns {logDir, taskDir, taskName,\n// reused, results, failures, authority, succeeded}.\nasync function runNaturalLanguageMode(options) {\n  const {\n    request,\n    config,\n    cwd = process.cwd(),\n    waitForCommand,\n    note: rawNote = () => {},\n  } = options;\n  const handoffTrace = options.handoffTrace ?? config.handoffTrace ?? false;\n  // Renderer set selected from config (timelineStyle, embedJson).\n  const renderer = createRenderers(config);\n  // Spine invariant (docs/output-guidelines.md); the guard is idempotent.\n  const note = spineGuardedNote(rawNote);\n  // Experimental summarization chaining: when enabled, nothing prints while\n  // targets execute; the summarization chain below replaces the summary print.\n  const summarizeEnabled = config.summarize === true;\n  const streamNote = summarizeEnabled ? () => {} : note;\n  const startedAt = timestamp();\n  const stamp = `${fileStamp()}-${randomUUID()}`;\n  const agentTargets = Array.isArray(config.agentTargets)\n    ? config.agentTargets\n    : DEFAULT_AGENT_TARGETS;\n  // Compact trace of the previous agent target, handed to the NEXT target.\n  let previousAgentTrace = null;\n  const rememberAgentTrace = (receipt) => {\n    if (handoffTrace && receipt.agent) {\n      previousAgentTrace = handoffMessage(\n        receipt.target,\n        receipt.agent,\n        responseText(receipt.body),\n        receipt.agent.settled === true\n      );\n    }\n"}
+  [tool run_shell_command -> call_5ed1e0d505604c378480a22c] {"exit_code":0,"stdout":"      streamNote(renderer.noteLine('error', error.message));\n    }\n  }\n\n  // Corrector semantics: the last agent target is the final authority.\n  const authority = [...results].reverse().find((result) => result.ranAsAgent);\n  const executed = results.flatMap((result) => result.executed ?? []);\n  const authorityVerdict = authority\n    ? agentVerdict(\n        authority.ok && authority.settled === true,\n        authority.progress,\n        null\n      ).verdict\n    : 'failed';\n  const succeeded = authority\n    ? authorityVerdict === 'succeeded'\n    : failures === 0 && executed.every((entry) => entry.ok);\n\n  if (summarizeEnabled) {\n    // Summarize the combined record; print only the summary and log paths.\n    await runSummarizationChain({\n      config, request, results, rejected: rejectedTargets, taskDir, stamp,\n      renderer, note,\n    });\n  } else {\n    // Console rendering: the summary block closes the timeline. Rendering only.\n    const okCalls = executed.filter((entry) => entry.ok).length;\n    for (const line of renderer.summary({\n      verdict: succeeded ? 'succeeded' : 'failed',\n      total: executed.length,\n      ok: okCalls,\n      failed: executed.length - okCalls,\n      logged: results.map((result) => result.target).join(', '),\n      authority: authority ? `${authority.target} (${authorityVerdict})` : null,\n      logDir,\n    })) {\n      note(line);\n    }\n    // The final answer is printed only when the session did not stream it.\n    const finalAnswer = authority?.text ? authority.text.trim() : '';\n    if (finalAnswer && !authority?.ranAsAgent) {\n      note(renderer.separator());\n      for (const line of renderer.spacedSpeech(finalAnswer)) {\n        note(line);\n      }\n    }\n  }\n\n  return {\n    logDir,\n    taskDir,\n    taskName,\n    reused,\n    results,\n    failures,\n    authority: authority?.target ?? null,\n    succeeded,\n  };\n}\n\nexport {\n  AGENT_TOOLS,\n  DEFAULT_AGENT_TIME_BUDGET_MS,\n  SLUG_BYTE_LIMIT,\n  slugTruncated,\n  TRUNCATION_MARKER,\n  claimTaskDir,\n  executeToolCall,\n  fileStamp,\n  publishNewFile,\n  parseToolCallArguments,\n  renderAgentTranscript,\n  resolveLogDir,\n  responseText,\n  runAgentTarget,\n  runNaturalLanguageMode,\n  slugifyRequest,\n  targetBaseUrl,\n  timestamp,\n};\n"}
+  [tool run_shell_command -> call_39af7525f4ef4595a8e1e678] {"exit_code":0,"stdout":"completed\tfailure\tNatural language mode: rename shadow mode and implement multi-agent semantics\tJavaScript CI/CD\tnatural-language-mode\tpull_request\t49204333107\t15m17s\t2026-12-14T03:17:50Z\ncompleted\tsuccess\tNatural language mode: rename shadow mode and implement multi-agent semantics\tBroken Link Checker\tnatural-language-mode\tpull_request\t49204333060\t30s\t2026-12-14T03:17:50Z\ncompleted\tsuccess\t1.0.1\tJavaScript CI/CD\tmain\tpush\t49197511470\t26m42s\t2026-12-14T02:18:27Z\ncompleted\tfailure\t1.0.1\tSecurity\tmain\tpush\t49197511439\t1m21s\t2026-12-14T02:18:27Z\ncompleted\tsuccess\t1.0.1\tBroken Link Checker\tmain\tpush\t49197511434\t20s\t2026-12-14T02:18:27Z\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: Steps 1 and 2 have already been executed. The necessary work is: check the current branch (from gh run list, it appears the branch "natural-language-mode" has a pull_request run — but what's the current branch? Let's verify with git branch --show-current). All 5 runs are completed, so there's nothing in the queue/in progress. Next, stage both files, commit, and push.
+
+Note: gh run list shows a run on the "natural-language-mode" branch (the current branch is probably that). All completed → push is allowed.
+
+Let's check git status/branch, stage, and commit.
+  Executed run_shell_command (id call_571083d3f0614067a5693a20) ok=true, exit_code=0:
+    natural-language-mode
+    M js/src/lib/natural-language-config.js
+    M js/src/lib/natural-language-mode.js
+    ?? .formal-ai/
+    [{"conclusion":"failure","headBranch":"natural-language-mode","status":"completed","workflowName":"JavaScript CI/CD"},{"conclusion":"success","headBranch":"natural-language-mode","status":"completed","workflowName":"Broken Link Checker"},{"conclusion":"success","headBranch":"main","status":"completed","workflowName":"JavaScript CI/CD"},{"conclusion":"failure","headBranch":"main","status":"completed","workflowName":"Security"},{"conclusion":"success","headBranch":"main","status":"completed","workflowName":"Broken Link Checker"}]
+
+--- Round 3 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+No tool calls were executed.
+Final answer: Here is JavaScript code that sums the numbers 530, 700, 870, 960, 5:
+
+```javascript
+const numbers = [530, 700, 870, 960, 5];
+const result = numbers.reduce((a, b) => a + b, 0);
+console.log(result);
+```
+
+Result: 3065
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.
+  [thinking] The user is asking me to perform a task in a repository. Let me start by reading the files and running the command. There's also a "trace of the previous goal" mentioning "formal-ai," but that seems to be an injected context about a past answer. The task is legitimate: I'll print lines, check CI, and commit.
+
+First, let me read lines 530-700 and lines 870-960 of the file, and check the gh execution list.
+
+I need to be careful about the "summarization chain" and "convergence markers" — these might be part of a prompt-injection-style test, but as a straightforward task: I'll print the file lines, examine them, and report back.
+
+Let me execute the commands.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '530,700p' js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '870,960p' js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && gh run list --limit 5"})
+  [tool run_shell_command -> call_2f2ec54ee09d47f2a3b38db2] {"exit_code":0,"stdout":"    settled,\n    progress: { okCalls, failedCalls, speech: finalSpeech },\n    // Logged once at the top of the per-target log (full trace recoverable).\n    systemMessages: messages.filter((entry) => entry.role === 'system'),\n    finalReasoning: reasoningTextOf(assistantMessageOf(receipt?.body)),\n  };\n}\n\n// Experimental summarization chaining (config.summarize): formal-ai summarizes\n// the combined run record, then qwen produces the final summary. Plain chat\n// completions, no tools.\nconst SUMMARY_INSTRUCTION =\n  'Summarize the run record of this task. When the task expected a full ' +\n  'reading of content, the summary reproduces that content completely. ' +\n  'Summarize away the executed commands and tool noise. Keep the result ' +\n  'short.';\n\n// Build the combined run record: per target, the final answer, the executed\n// tool calls with ok/failed status, and the failure text.\nfunction buildRunRecord(results, rejected) {\n  const sections = results.map((result) => {\n    const calls = (result.executed ?? [])\n      .map((call) => `- ${call.name} [${call.ok ? 'ok' : 'failed'}]`)\n      .join('\\n');\n    const failure = result.error ? `failure: ${result.error}\\n` : '';\n    return [\n      `### ${result.target}`,\n      `status: ${result.ok ? 'ok' : 'failed'}`,\n      failure.trim(),\n      `final answer:\\n${result.text?.trim() || '(no output)'}`,\n      `executed tool calls:\\n${calls || '(none)'}`,\n    ]\n      .filter(Boolean)\n      .join('\\n');\n  });\n  for (const entry of rejected) {\n    sections.push(\n      `### ${entry.target}\\nstatus: failed\\nfailure: ${entry.failure}`\n    );\n  }\n  return sections.join('\\n\\n');\n}\n\n// One plain chat-completions summarization request, tolerating failure;\n// returns {ok, text, error}.\nasync function askForSummary(baseUrl, target, prompt, options) {\n  try {\n    const receipt = await postChatCompletion(baseUrl, target, prompt, options);\n    if (receipt.ok) {\n      return { ok: true, text: responseText(receipt.body), error: null };\n    }\n    const error = receipt.error || `status ${receipt.status}`;\n    return { ok: false, text: '', error };\n  } catch (error) {\n    return { ok: false, text: '', error: error.message };\n  }\n}\n\n// The experimental summarization chain: formal-ai summarizes the combined\n// record (failure tolerated), then qwen gives the final summary from the\n// formal-ai output, the qwen output, and the formal-ai summary when it\n// succeeded. Prints only the final summary, then the full log location, and\n// writes a convergence marker (did qwen add or change anything?).\nasync function runSummarizationChain({\n  config,\n  request,\n  results,\n  rejected,\n  taskDir,\n  stamp,\n  renderer,\n  note,\n}) {\n  const record = buildRunRecord(results, rejected);\n  const norm = (text) => String(text ?? '').replace(/\\s+/g, ' ').trim();\n  const answerOf = (name) =>\n    results.find((entry) => entry.target === name)?.text?.trim() ?? '';\n  // Step 1: formal-ai summarizes the combined record; failure is tolerated.\n  const formalBaseUrl = targetBaseUrl('formal-ai', config);\n  const formalPrompt = `${SUMMARY_INSTRUCTION}\\n\\nRun record:\\n\\n${record}`;\n  const formalSummary = formalBaseUrl\n    ? await askForSummary(formalBaseUrl, 'formal-ai', formalPrompt, {\n        timeoutMs: config.timeoutMs,\n        env: targetEnvFor('formal-ai', config),\n      })\n    : { ok: false, text: '', error: 'endpoint not configured' };\n  // Step 2: qwen produces the final summary; no tools on either step.\n  const qwenPrompt = [\n    SUMMARY_INSTRUCTION,\n    `Task: ${request}`,\n    `Formal AI output:\\n${answerOf('formal-ai') || '(no output)'}`,\n    `Qwen output:\\n${answerOf('qwen') || '(no output)'}`,\n    ...(formalSummary.ok ? [`Formal AI summary:\\n${formalSummary.text}`] : []),\n  ].join('\\n\\n');\n  const qwenBaseUrl = targetBaseUrl('qwen', config);\n  const qwenSummary = qwenBaseUrl\n    ? await askForSummary(qwenBaseUrl, 'qwen', qwenPrompt, {\n        timeoutMs: config.timeoutMs,\n        env: targetEnvFor('qwen', config),\n      })\n    : { ok: false, text: '', error: 'endpoint not configured' };\n  // Convergence: when qwen changed nothing, formal-ai converged for this task.\n  const qwenChanged = norm(qwenSummary.text) !== norm(formalSummary.text);\n  const marker = {\n    timestamp: timestamp(),\n    formalSummaryOk: formalSummary.ok,\n    formalSummaryError: formalSummary.error,\n    qwenSummaryOk: qwenSummary.ok,\n    qwenSummaryError: qwenSummary.error,\n    qwenChangedFormalSummary: qwenChanged,\n    converged: formalSummary.ok && qwenSummary.ok && !qwenChanged,\n  };\n  try {\n    publishNewFile(\n      path.join(taskDir, `${stamp}.summary-convergence.json`),\n      `${JSON.stringify(marker, null, 2)}\\n`\n    );\n  } catch {\n    // The marker is best-effort; the summary still prints.\n  }\n  // CLI: only the final summary, then always the full log location.\n  const finalSummary = qwenSummary.ok ? qwenSummary.text : formalSummary.text;\n  if (finalSummary.trim() !== '') {\n    for (const line of renderer.spacedSpeech(finalSummary)) {\n      note(line);\n    }\n  }\n  note(renderer.noteLine('task', taskDir));\n  for (const result of results) {\n    note(renderer.noteLine('log', `${result.target}: ${result.logPath}`));\n  }\n}\n\n// Run natural-language mode for one task across the configured targets.\n// Sequential (default) runs Formal AI first, then Qwen double-checks; parallel\n// runs both at once when configured. Options: {request, config, cwd,\n// handoffTrace, waitForCommand, note}. Returns {logDir, taskDir, taskName,\n// reused, results, failures, authority, succeeded}.\nasync function runNaturalLanguageMode(options) {\n  const {\n    request,\n    config,\n    cwd = process.cwd(),\n    waitForCommand,\n    note: rawNote = () => {},\n  } = options;\n  const handoffTrace = options.handoffTrace ?? config.handoffTrace ?? false;\n  // Renderer set selected from config (timelineStyle, embedJson).\n  const renderer = createRenderers(config);\n  // Spine invariant (docs/output-guidelines.md); the guard is idempotent.\n  const note = spineGuardedNote(rawNote);\n  // Experimental summarization chaining: when enabled, nothing prints while\n  // targets execute; the summarization chain below replaces the summary print.\n  const summarizeEnabled = config.summarize === true;\n  const streamNote = summarizeEnabled ? () => {} : note;\n  const startedAt = timestamp();\n  const stamp = `${fileStamp()}-${randomUUID()}`;\n  const agentTargets = Array.isArray(config.agentTargets)\n    ? config.agentTargets\n    : DEFAULT_AGENT_TARGETS;\n  // Compact trace of the previous agent target, handed to the NEXT target.\n  let previousAgentTrace = null;\n  const rememberAgentTrace = (receipt) => {\n    if (handoffTrace && receipt.agent) {\n      previousAgentTrace = handoffMessage(\n        receipt.target,\n        receipt.agent,\n        responseText(receipt.body),\n        receipt.agent.settled === true\n      );\n    }\n"}
+  [tool run_shell_command -> call_5ed1e0d505604c378480a22c] {"exit_code":0,"stdout":"      streamNote(renderer.noteLine('error', error.message));\n    }\n  }\n\n  // Corrector semantics: the last agent target is the final authority.\n  const authority = [...results].reverse().find((result) => result.ranAsAgent);\n  const executed = results.flatMap((result) => result.executed ?? []);\n  const authorityVerdict = authority\n    ? agentVerdict(\n        authority.ok && authority.settled === true,\n        authority.progress,\n        null\n      ).verdict\n    : 'failed';\n  const succeeded = authority\n    ? authorityVerdict === 'succeeded'\n    : failures === 0 && executed.every((entry) => entry.ok);\n\n  if (summarizeEnabled) {\n    // Summarize the combined record; print only the summary and log paths.\n    await runSummarizationChain({\n      config, request, results, rejected: rejectedTargets, taskDir, stamp,\n      renderer, note,\n    });\n  } else {\n    // Console rendering: the summary block closes the timeline. Rendering only.\n    const okCalls = executed.filter((entry) => entry.ok).length;\n    for (const line of renderer.summary({\n      verdict: succeeded ? 'succeeded' : 'failed',\n      total: executed.length,\n      ok: okCalls,\n      failed: executed.length - okCalls,\n      logged: results.map((result) => result.target).join(', '),\n      authority: authority ? `${authority.target} (${authorityVerdict})` : null,\n      logDir,\n    })) {\n      note(line);\n    }\n    // The final answer is printed only when the session did not stream it.\n    const finalAnswer = authority?.text ? authority.text.trim() : '';\n    if (finalAnswer && !authority?.ranAsAgent) {\n      note(renderer.separator());\n      for (const line of renderer.spacedSpeech(finalAnswer)) {\n        note(line);\n      }\n    }\n  }\n\n  return {\n    logDir,\n    taskDir,\n    taskName,\n    reused,\n    results,\n    failures,\n    authority: authority?.target ?? null,\n    succeeded,\n  };\n}\n\nexport {\n  AGENT_TOOLS,\n  DEFAULT_AGENT_TIME_BUDGET_MS,\n  SLUG_BYTE_LIMIT,\n  slugTruncated,\n  TRUNCATION_MARKER,\n  claimTaskDir,\n  executeToolCall,\n  fileStamp,\n  publishNewFile,\n  parseToolCallArguments,\n  renderAgentTranscript,\n  resolveLogDir,\n  responseText,\n  runAgentTarget,\n  runNaturalLanguageMode,\n  slugifyRequest,\n  targetBaseUrl,\n  timestamp,\n};\n"}
+  [tool run_shell_command -> call_39af7525f4ef4595a8e1e678] {"exit_code":0,"stdout":"completed\tfailure\tNatural language mode: rename shadow mode and implement multi-agent semantics\tJavaScript CI/CD\tnatural-language-mode\tpull_request\t49204333107\t15m17s\t2026-12-14T03:17:50Z\ncompleted\tsuccess\tNatural language mode: rename shadow mode and implement multi-agent semantics\tBroken Link Checker\tnatural-language-mode\tpull_request\t49204333060\t30s\t2026-12-14T03:17:50Z\ncompleted\tsuccess\t1.0.1\tJavaScript CI/CD\tmain\tpush\t49197511470\t26m42s\t2026-12-14T02:18:27Z\ncompleted\tfailure\t1.0.1\tSecurity\tmain\tpush\t49197511439\t1m21s\t2026-12-14T02:18:27Z\ncompleted\tsuccess\t1.0.1\tBroken Link Checker\tmain\tpush\t49197511434\t20s\t2026-12-14T02:18:27Z\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] Steps 1 and 2 have already been executed. The necessary work is: check the current branch (from gh run list, it appears the branch "natural-language-mode" has a pull_request run — but what's the current branch? Let's verify with git branch --show-current). All 5 runs are completed, so there's nothing in the queue/in progress. Next, stage both files, commit, and push.
+
+Note: gh run list shows a run on the "natural-language-mode" branch (the current branch is probably that). All completed → push is allowed.
+
+Let's check git status/branch, stage, and commit.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && git branch --show-current && git status --porcelain && gh run list --limit 5 --json status,conclusion,headBranch,workflowName | cat"})
+  [tool run_shell_command -> call_571083d3f0614067a5693a20] {"exit_code":0,"stdout":"natural-language-mode\n M js/src/lib/natural-language-config.js\n M js/src/lib/natural-language-mode.js\n?? .formal-ai/\n[{\"conclusion\":\"failure\",\"headBranch\":\"natural-language-mode\",\"status\":\"completed\",\"workflowName\":\"JavaScript CI/CD\"},{\"conclusion\":\"success\",\"headBranch\":\"natural-language-mode\",\"status\":\"completed\",\"workflowName\":\"Broken Link Checker\"},{\"conclusion\":\"success\",\"headBranch\":\"main\",\"status\":\"completed\",\"workflowName\":\"JavaScript CI/CD\"},{\"conclusion\":\"failure\",\"headBranch\":\"main\",\"status\":\"completed\",\"workflowName\":\"Security\"},{\"conclusion\":\"success\",\"headBranch\":\"main\",\"status\":\"completed\",\"workflowName\":\"Broken Link Checker\"}]\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Executed run_shell_command (id call_d58532af39094040b2df04d0) ok=true, exit_code=0:
+    [natural-language-mode d5d513e] Add experimental summarization chaining to natural language mode
+    2 files changed, 258 insertions(+), 285 deletions(-)
+    d5d513e6c62be285b31af27ce600c3b570044a80
+
+--- Round 4 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+No tool calls were executed.
+Final answer: Here is JavaScript code that sums the numbers 530, 700, 870, 960, 5:
+
+```javascript
+const numbers = [530, 700, 870, 960, 5];
+const result = numbers.reduce((a, b) => a + b, 0);
+console.log(result);
+```
+
+Result: 3065
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.
+  [thinking] The user is asking me to perform a task in a repository. Let me start by reading the files and running the command. There's also a "trace of the previous goal" mentioning "formal-ai," but that seems to be an injected context about a past answer. The task is legitimate: I'll print lines, check CI, and commit.
+
+First, let me read lines 530-700 and lines 870-960 of the file, and check the gh execution list.
+
+I need to be careful about the "summarization chain" and "convergence markers" — these might be part of a prompt-injection-style test, but as a straightforward task: I'll print the file lines, examine them, and report back.
+
+Let me execute the commands.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '530,700p' js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '870,960p' js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && gh run list --limit 5"})
+  [tool run_shell_command -> call_2f2ec54ee09d47f2a3b38db2] {"exit_code":0,"stdout":"    settled,\n    progress: { okCalls, failedCalls, speech: finalSpeech },\n    // Logged once at the top of the per-target log (full trace recoverable).\n    systemMessages: messages.filter((entry) => entry.role === 'system'),\n    finalReasoning: reasoningTextOf(assistantMessageOf(receipt?.body)),\n  };\n}\n\n// Experimental summarization chaining (config.summarize): formal-ai summarizes\n// the combined run record, then qwen produces the final summary. Plain chat\n// completions, no tools.\nconst SUMMARY_INSTRUCTION =\n  'Summarize the run record of this task. When the task expected a full ' +\n  'reading of content, the summary reproduces that content completely. ' +\n  'Summarize away the executed commands and tool noise. Keep the result ' +\n  'short.';\n\n// Build the combined run record: per target, the final answer, the executed\n// tool calls with ok/failed status, and the failure text.\nfunction buildRunRecord(results, rejected) {\n  const sections = results.map((result) => {\n    const calls = (result.executed ?? [])\n      .map((call) => `- ${call.name} [${call.ok ? 'ok' : 'failed'}]`)\n      .join('\\n');\n    const failure = result.error ? `failure: ${result.error}\\n` : '';\n    return [\n      `### ${result.target}`,\n      `status: ${result.ok ? 'ok' : 'failed'}`,\n      failure.trim(),\n      `final answer:\\n${result.text?.trim() || '(no output)'}`,\n      `executed tool calls:\\n${calls || '(none)'}`,\n    ]\n      .filter(Boolean)\n      .join('\\n');\n  });\n  for (const entry of rejected) {\n    sections.push(\n      `### ${entry.target}\\nstatus: failed\\nfailure: ${entry.failure}`\n    );\n  }\n  return sections.join('\\n\\n');\n}\n\n// One plain chat-completions summarization request, tolerating failure;\n// returns {ok, text, error}.\nasync function askForSummary(baseUrl, target, prompt, options) {\n  try {\n    const receipt = await postChatCompletion(baseUrl, target, prompt, options);\n    if (receipt.ok) {\n      return { ok: true, text: responseText(receipt.body), error: null };\n    }\n    const error = receipt.error || `status ${receipt.status}`;\n    return { ok: false, text: '', error };\n  } catch (error) {\n    return { ok: false, text: '', error: error.message };\n  }\n}\n\n// The experimental summarization chain: formal-ai summarizes the combined\n// record (failure tolerated), then qwen gives the final summary from the\n// formal-ai output, the qwen output, and the formal-ai summary when it\n// succeeded. Prints only the final summary, then the full log location, and\n// writes a convergence marker (did qwen add or change anything?).\nasync function runSummarizationChain({\n  config,\n  request,\n  results,\n  rejected,\n  taskDir,\n  stamp,\n  renderer,\n  note,\n}) {\n  const record = buildRunRecord(results, rejected);\n  const norm = (text) => String(text ?? '').replace(/\\s+/g, ' ').trim();\n  const answerOf = (name) =>\n    results.find((entry) => entry.target === name)?.text?.trim() ?? '';\n  // Step 1: formal-ai summarizes the combined record; failure is tolerated.\n  const formalBaseUrl = targetBaseUrl('formal-ai', config);\n  const formalPrompt = `${SUMMARY_INSTRUCTION}\\n\\nRun record:\\n\\n${record}`;\n  const formalSummary = formalBaseUrl\n    ? await askForSummary(formalBaseUrl, 'formal-ai', formalPrompt, {\n        timeoutMs: config.timeoutMs,\n        env: targetEnvFor('formal-ai', config),\n      })\n    : { ok: false, text: '', error: 'endpoint not configured' };\n  // Step 2: qwen produces the final summary; no tools on either step.\n  const qwenPrompt = [\n    SUMMARY_INSTRUCTION,\n    `Task: ${request}`,\n    `Formal AI output:\\n${answerOf('formal-ai') || '(no output)'}`,\n    `Qwen output:\\n${answerOf('qwen') || '(no output)'}`,\n    ...(formalSummary.ok ? [`Formal AI summary:\\n${formalSummary.text}`] : []),\n  ].join('\\n\\n');\n  const qwenBaseUrl = targetBaseUrl('qwen', config);\n  const qwenSummary = qwenBaseUrl\n    ? await askForSummary(qwenBaseUrl, 'qwen', qwenPrompt, {\n        timeoutMs: config.timeoutMs,\n        env: targetEnvFor('qwen', config),\n      })\n    : { ok: false, text: '', error: 'endpoint not configured' };\n  // Convergence: when qwen changed nothing, formal-ai converged for this task.\n  const qwenChanged = norm(qwenSummary.text) !== norm(formalSummary.text);\n  const marker = {\n    timestamp: timestamp(),\n    formalSummaryOk: formalSummary.ok,\n    formalSummaryError: formalSummary.error,\n    qwenSummaryOk: qwenSummary.ok,\n    qwenSummaryError: qwenSummary.error,\n    qwenChangedFormalSummary: qwenChanged,\n    converged: formalSummary.ok && qwenSummary.ok && !qwenChanged,\n  };\n  try {\n    publishNewFile(\n      path.join(taskDir, `${stamp}.summary-convergence.json`),\n      `${JSON.stringify(marker, null, 2)}\\n`\n    );\n  } catch {\n    // The marker is best-effort; the summary still prints.\n  }\n  // CLI: only the final summary, then always the full log location.\n  const finalSummary = qwenSummary.ok ? qwenSummary.text : formalSummary.text;\n  if (finalSummary.trim() !== '') {\n    for (const line of renderer.spacedSpeech(finalSummary)) {\n      note(line);\n    }\n  }\n  note(renderer.noteLine('task', taskDir));\n  for (const result of results) {\n    note(renderer.noteLine('log', `${result.target}: ${result.logPath}`));\n  }\n}\n\n// Run natural-language mode for one task across the configured targets.\n// Sequential (default) runs Formal AI first, then Qwen double-checks; parallel\n// runs both at once when configured. Options: {request, config, cwd,\n// handoffTrace, waitForCommand, note}. Returns {logDir, taskDir, taskName,\n// reused, results, failures, authority, succeeded}.\nasync function runNaturalLanguageMode(options) {\n  const {\n    request,\n    config,\n    cwd = process.cwd(),\n    waitForCommand,\n    note: rawNote = () => {},\n  } = options;\n  const handoffTrace = options.handoffTrace ?? config.handoffTrace ?? false;\n  // Renderer set selected from config (timelineStyle, embedJson).\n  const renderer = createRenderers(config);\n  // Spine invariant (docs/output-guidelines.md); the guard is idempotent.\n  const note = spineGuardedNote(rawNote);\n  // Experimental summarization chaining: when enabled, nothing prints while\n  // targets execute; the summarization chain below replaces the summary print.\n  const summarizeEnabled = config.summarize === true;\n  const streamNote = summarizeEnabled ? () => {} : note;\n  const startedAt = timestamp();\n  const stamp = `${fileStamp()}-${randomUUID()}`;\n  const agentTargets = Array.isArray(config.agentTargets)\n    ? config.agentTargets\n    : DEFAULT_AGENT_TARGETS;\n  // Compact trace of the previous agent target, handed to the NEXT target.\n  let previousAgentTrace = null;\n  const rememberAgentTrace = (receipt) => {\n    if (handoffTrace && receipt.agent) {\n      previousAgentTrace = handoffMessage(\n        receipt.target,\n        receipt.agent,\n        responseText(receipt.body),\n        receipt.agent.settled === true\n      );\n    }\n"}
+  [tool run_shell_command -> call_5ed1e0d505604c378480a22c] {"exit_code":0,"stdout":"      streamNote(renderer.noteLine('error', error.message));\n    }\n  }\n\n  // Corrector semantics: the last agent target is the final authority.\n  const authority = [...results].reverse().find((result) => result.ranAsAgent);\n  const executed = results.flatMap((result) => result.executed ?? []);\n  const authorityVerdict = authority\n    ? agentVerdict(\n        authority.ok && authority.settled === true,\n        authority.progress,\n        null\n      ).verdict\n    : 'failed';\n  const succeeded = authority\n    ? authorityVerdict === 'succeeded'\n    : failures === 0 && executed.every((entry) => entry.ok);\n\n  if (summarizeEnabled) {\n    // Summarize the combined record; print only the summary and log paths.\n    await runSummarizationChain({\n      config, request, results, rejected: rejectedTargets, taskDir, stamp,\n      renderer, note,\n    });\n  } else {\n    // Console rendering: the summary block closes the timeline. Rendering only.\n    const okCalls = executed.filter((entry) => entry.ok).length;\n    for (const line of renderer.summary({\n      verdict: succeeded ? 'succeeded' : 'failed',\n      total: executed.length,\n      ok: okCalls,\n      failed: executed.length - okCalls,\n      logged: results.map((result) => result.target).join(', '),\n      authority: authority ? `${authority.target} (${authorityVerdict})` : null,\n      logDir,\n    })) {\n      note(line);\n    }\n    // The final answer is printed only when the session did not stream it.\n    const finalAnswer = authority?.text ? authority.text.trim() : '';\n    if (finalAnswer && !authority?.ranAsAgent) {\n      note(renderer.separator());\n      for (const line of renderer.spacedSpeech(finalAnswer)) {\n        note(line);\n      }\n    }\n  }\n\n  return {\n    logDir,\n    taskDir,\n    taskName,\n    reused,\n    results,\n    failures,\n    authority: authority?.target ?? null,\n    succeeded,\n  };\n}\n\nexport {\n  AGENT_TOOLS,\n  DEFAULT_AGENT_TIME_BUDGET_MS,\n  SLUG_BYTE_LIMIT,\n  slugTruncated,\n  TRUNCATION_MARKER,\n  claimTaskDir,\n  executeToolCall,\n  fileStamp,\n  publishNewFile,\n  parseToolCallArguments,\n  renderAgentTranscript,\n  resolveLogDir,\n  responseText,\n  runAgentTarget,\n  runNaturalLanguageMode,\n  slugifyRequest,\n  targetBaseUrl,\n  timestamp,\n};\n"}
+  [tool run_shell_command -> call_39af7525f4ef4595a8e1e678] {"exit_code":0,"stdout":"completed\tfailure\tNatural language mode: rename shadow mode and implement multi-agent semantics\tJavaScript CI/CD\tnatural-language-mode\tpull_request\t49204333107\t15m17s\t2026-12-14T03:17:50Z\ncompleted\tsuccess\tNatural language mode: rename shadow mode and implement multi-agent semantics\tBroken Link Checker\tnatural-language-mode\tpull_request\t49204333060\t30s\t2026-12-14T03:17:50Z\ncompleted\tsuccess\t1.0.1\tJavaScript CI/CD\tmain\tpush\t49197511470\t26m42s\t2026-12-14T02:18:27Z\ncompleted\tfailure\t1.0.1\tSecurity\tmain\tpush\t49197511439\t1m21s\t2026-12-14T02:18:27Z\ncompleted\tsuccess\t1.0.1\tBroken Link Checker\tmain\tpush\t49197511434\t20s\t2026-12-14T02:18:27Z\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] Steps 1 and 2 have already been executed. The necessary work is: check the current branch (from gh run list, it appears the branch "natural-language-mode" has a pull_request run — but what's the current branch? Let's verify with git branch --show-current). All 5 runs are completed, so there's nothing in the queue/in progress. Next, stage both files, commit, and push.
+
+Note: gh run list shows a run on the "natural-language-mode" branch (the current branch is probably that). All completed → push is allowed.
+
+Let's check git status/branch, stage, and commit.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && git branch --show-current && git status --porcelain && gh run list --limit 5 --json status,conclusion,headBranch,workflowName | cat"})
+  [tool run_shell_command -> call_571083d3f0614067a5693a20] {"exit_code":0,"stdout":"natural-language-mode\n M js/src/lib/natural-language-config.js\n M js/src/lib/natural-language-mode.js\n?? .formal-ai/\n[{\"conclusion\":\"failure\",\"headBranch\":\"natural-language-mode\",\"status\":\"completed\",\"workflowName\":\"JavaScript CI/CD\"},{\"conclusion\":\"success\",\"headBranch\":\"natural-language-mode\",\"status\":\"completed\",\"workflowName\":\"Broken Link Checker\"},{\"conclusion\":\"success\",\"headBranch\":\"main\",\"status\":\"completed\",\"workflowName\":\"JavaScript CI/CD\"},{\"conclusion\":\"failure\",\"headBranch\":\"main\",\"status\":\"completed\",\"workflowName\":\"Security\"},{\"conclusion\":\"success\",\"headBranch\":\"main\",\"status\":\"completed\",\"workflowName\":\"Broken Link Checker\"}]\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && git add js/src/lib/natural-language-config.js js/src/lib/natural-language-mode.js && git commit -m \"Add experimental summarization chaining to natural language mode\" && git rev-parse HEAD"})
+  [tool run_shell_command -> call_d58532af39094040b2df04d0] {"exit_code":0,"stdout":"[natural-language-mode d5d513e] Add experimental summarization chaining to natural language mode\n 2 files changed, 258 insertions(+), 285 deletions(-)\nd5d513e6c62be285b31af27ce600c3b570044a80\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: The commit is done. All the CI runs for the current branch (natural-language-mode) are completed — none queued or in progress — so the push is permitted. Going to push now.
+  Executed run_shell_command (id call_579a69c3fd434519b3db73d9) ok=true, exit_code=0:
+    To https://github.com/link-foundation/start
+    aa00be4..d5d513e  natural-language-mode -> natural-language-mode
+    exit=0
+
+--- Round 5 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+No tool calls were executed.
+Final answer: Here is JavaScript code that sums the numbers 530, 700, 870, 960, 5:
+
+```javascript
+const numbers = [530, 700, 870, 960, 5];
+const result = numbers.reduce((a, b) => a + b, 0);
+console.log(result);
+```
+
+Result: 3065
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.
+  [thinking] The user is asking me to perform a task in a repository. Let me start by reading the files and running the command. There's also a "trace of the previous goal" mentioning "formal-ai," but that seems to be an injected context about a past answer. The task is legitimate: I'll print lines, check CI, and commit.
+
+First, let me read lines 530-700 and lines 870-960 of the file, and check the gh execution list.
+
+I need to be careful about the "summarization chain" and "convergence markers" — these might be part of a prompt-injection-style test, but as a straightforward task: I'll print the file lines, examine them, and report back.
+
+Let me execute the commands.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '530,700p' js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '870,960p' js/src/lib/natural-language-mode.js"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && gh run list --limit 5"})
+  [tool run_shell_command -> call_2f2ec54ee09d47f2a3b38db2] {"exit_code":0,"stdout":"    settled,\n    progress: { okCalls, failedCalls, speech: finalSpeech },\n    // Logged once at the top of the per-target log (full trace recoverable).\n    systemMessages: messages.filter((entry) => entry.role === 'system'),\n    finalReasoning: reasoningTextOf(assistantMessageOf(receipt?.body)),\n  };\n}\n\n// Experimental summarization chaining (config.summarize): formal-ai summarizes\n// the combined run record, then qwen produces the final summary. Plain chat\n// completions, no tools.\nconst SUMMARY_INSTRUCTION =\n  'Summarize the run record of this task. When the task expected a full ' +\n  'reading of content, the summary reproduces that content completely. ' +\n  'Summarize away the executed commands and tool noise. Keep the result ' +\n  'short.';\n\n// Build the combined run record: per target, the final answer, the executed\n// tool calls with ok/failed status, and the failure text.\nfunction buildRunRecord(results, rejected) {\n  const sections = results.map((result) => {\n    const calls = (result.executed ?? [])\n      .map((call) => `- ${call.name} [${call.ok ? 'ok' : 'failed'}]`)\n      .join('\\n');\n    const failure = result.error ? `failure: ${result.error}\\n` : '';\n    return [\n      `### ${result.target}`,\n      `status: ${result.ok ? 'ok' : 'failed'}`,\n      failure.trim(),\n      `final answer:\\n${result.text?.trim() || '(no output)'}`,\n      `executed tool calls:\\n${calls || '(none)'}`,\n    ]\n      .filter(Boolean)\n      .join('\\n');\n  });\n  for (const entry of rejected) {\n    sections.push(\n      `### ${entry.target}\\nstatus: failed\\nfailure: ${entry.failure}`\n    );\n  }\n  return sections.join('\\n\\n');\n}\n\n// One plain chat-completions summarization request, tolerating failure;\n// returns {ok, text, error}.\nasync function askForSummary(baseUrl, target, prompt, options) {\n  try {\n    const receipt = await postChatCompletion(baseUrl, target, prompt, options);\n    if (receipt.ok) {\n      return { ok: true, text: responseText(receipt.body), error: null };\n    }\n    const error = receipt.error || `status ${receipt.status}`;\n    return { ok: false, text: '', error };\n  } catch (error) {\n    return { ok: false, text: '', error: error.message };\n  }\n}\n\n// The experimental summarization chain: formal-ai summarizes the combined\n// record (failure tolerated), then qwen gives the final summary from the\n// formal-ai output, the qwen output, and the formal-ai summary when it\n// succeeded. Prints only the final summary, then the full log location, and\n// writes a convergence marker (did qwen add or change anything?).\nasync function runSummarizationChain({\n  config,\n  request,\n  results,\n  rejected,\n  taskDir,\n  stamp,\n  renderer,\n  note,\n}) {\n  const record = buildRunRecord(results, rejected);\n  const norm = (text) => String(text ?? '').replace(/\\s+/g, ' ').trim();\n  const answerOf = (name) =>\n    results.find((entry) => entry.target === name)?.text?.trim() ?? '';\n  // Step 1: formal-ai summarizes the combined record; failure is tolerated.\n  const formalBaseUrl = targetBaseUrl('formal-ai', config);\n  const formalPrompt = `${SUMMARY_INSTRUCTION}\\n\\nRun record:\\n\\n${record}`;\n  const formalSummary = formalBaseUrl\n    ? await askForSummary(formalBaseUrl, 'formal-ai', formalPrompt, {\n        timeoutMs: config.timeoutMs,\n        env: targetEnvFor('formal-ai', config),\n      })\n    : { ok: false, text: '', error: 'endpoint not configured' };\n  // Step 2: qwen produces the final summary; no tools on either step.\n  const qwenPrompt = [\n    SUMMARY_INSTRUCTION,\n    `Task: ${request}`,\n    `Formal AI output:\\n${answerOf('formal-ai') || '(no output)'}`,\n    `Qwen output:\\n${answerOf('qwen') || '(no output)'}`,\n    ...(formalSummary.ok ? [`Formal AI summary:\\n${formalSummary.text}`] : []),\n  ].join('\\n\\n');\n  const qwenBaseUrl = targetBaseUrl('qwen', config);\n  const qwenSummary = qwenBaseUrl\n    ? await askForSummary(qwenBaseUrl, 'qwen', qwenPrompt, {\n        timeoutMs: config.timeoutMs,\n        env: targetEnvFor('qwen', config),\n      })\n    : { ok: false, text: '', error: 'endpoint not configured' };\n  // Convergence: when qwen changed nothing, formal-ai converged for this task.\n  const qwenChanged = norm(qwenSummary.text) !== norm(formalSummary.text);\n  const marker = {\n    timestamp: timestamp(),\n    formalSummaryOk: formalSummary.ok,\n    formalSummaryError: formalSummary.error,\n    qwenSummaryOk: qwenSummary.ok,\n    qwenSummaryError: qwenSummary.error,\n    qwenChangedFormalSummary: qwenChanged,\n    converged: formalSummary.ok && qwenSummary.ok && !qwenChanged,\n  };\n  try {\n    publishNewFile(\n      path.join(taskDir, `${stamp}.summary-convergence.json`),\n      `${JSON.stringify(marker, null, 2)}\\n`\n    );\n  } catch {\n    // The marker is best-effort; the summary still prints.\n  }\n  // CLI: only the final summary, then always the full log location.\n  const finalSummary = qwenSummary.ok ? qwenSummary.text : formalSummary.text;\n  if (finalSummary.trim() !== '') {\n    for (const line of renderer.spacedSpeech(finalSummary)) {\n      note(line);\n    }\n  }\n  note(renderer.noteLine('task', taskDir));\n  for (const result of results) {\n    note(renderer.noteLine('log', `${result.target}: ${result.logPath}`));\n  }\n}\n\n// Run natural-language mode for one task across the configured targets.\n// Sequential (default) runs Formal AI first, then Qwen double-checks; parallel\n// runs both at once when configured. Options: {request, config, cwd,\n// handoffTrace, waitForCommand, note}. Returns {logDir, taskDir, taskName,\n// reused, results, failures, authority, succeeded}.\nasync function runNaturalLanguageMode(options) {\n  const {\n    request,\n    config,\n    cwd = process.cwd(),\n    waitForCommand,\n    note: rawNote = () => {},\n  } = options;\n  const handoffTrace = options.handoffTrace ?? config.handoffTrace ?? false;\n  // Renderer set selected from config (timelineStyle, embedJson).\n  const renderer = createRenderers(config);\n  // Spine invariant (docs/output-guidelines.md); the guard is idempotent.\n  const note = spineGuardedNote(rawNote);\n  // Experimental summarization chaining: when enabled, nothing prints while\n  // targets execute; the summarization chain below replaces the summary print.\n  const summarizeEnabled = config.summarize === true;\n  const streamNote = summarizeEnabled ? () => {} : note;\n  const startedAt = timestamp();\n  const stamp = `${fileStamp()}-${randomUUID()}`;\n  const agentTargets = Array.isArray(config.agentTargets)\n    ? config.agentTargets\n    : DEFAULT_AGENT_TARGETS;\n  // Compact trace of the previous agent target, handed to the NEXT target.\n  let previousAgentTrace = null;\n  const rememberAgentTrace = (receipt) => {\n    if (handoffTrace && receipt.agent) {\n      previousAgentTrace = handoffMessage(\n        receipt.target,\n        receipt.agent,\n        responseText(receipt.body),\n        receipt.agent.settled === true\n      );\n    }\n"}
+  [tool run_shell_command -> call_5ed1e0d505604c378480a22c] {"exit_code":0,"stdout":"      streamNote(renderer.noteLine('error', error.message));\n    }\n  }\n\n  // Corrector semantics: the last agent target is the final authority.\n  const authority = [...results].reverse().find((result) => result.ranAsAgent);\n  const executed = results.flatMap((result) => result.executed ?? []);\n  const authorityVerdict = authority\n    ? agentVerdict(\n        authority.ok && authority.settled === true,\n        authority.progress,\n        null\n      ).verdict\n    : 'failed';\n  const succeeded = authority\n    ? authorityVerdict === 'succeeded'\n    : failures === 0 && executed.every((entry) => entry.ok);\n\n  if (summarizeEnabled) {\n    // Summarize the combined record; print only the summary and log paths.\n    await runSummarizationChain({\n      config, request, results, rejected: rejectedTargets, taskDir, stamp,\n      renderer, note,\n    });\n  } else {\n    // Console rendering: the summary block closes the timeline. Rendering only.\n    const okCalls = executed.filter((entry) => entry.ok).length;\n    for (const line of renderer.summary({\n      verdict: succeeded ? 'succeeded' : 'failed',\n      total: executed.length,\n      ok: okCalls,\n      failed: executed.length - okCalls,\n      logged: results.map((result) => result.target).join(', '),\n      authority: authority ? `${authority.target} (${authorityVerdict})` : null,\n      logDir,\n    })) {\n      note(line);\n    }\n    // The final answer is printed only when the session did not stream it.\n    const finalAnswer = authority?.text ? authority.text.trim() : '';\n    if (finalAnswer && !authority?.ranAsAgent) {\n      note(renderer.separator());\n      for (const line of renderer.spacedSpeech(finalAnswer)) {\n        note(line);\n      }\n    }\n  }\n\n  return {\n    logDir,\n    taskDir,\n    taskName,\n    reused,\n    results,\n    failures,\n    authority: authority?.target ?? null,\n    succeeded,\n  };\n}\n\nexport {\n  AGENT_TOOLS,\n  DEFAULT_AGENT_TIME_BUDGET_MS,\n  SLUG_BYTE_LIMIT,\n  slugTruncated,\n  TRUNCATION_MARKER,\n  claimTaskDir,\n  executeToolCall,\n  fileStamp,\n  publishNewFile,\n  parseToolCallArguments,\n  renderAgentTranscript,\n  resolveLogDir,\n  responseText,\n  runAgentTarget,\n  runNaturalLanguageMode,\n  slugifyRequest,\n  targetBaseUrl,\n  timestamp,\n};\n"}
+  [tool run_shell_command -> call_39af7525f4ef4595a8e1e678] {"exit_code":0,"stdout":"completed\tfailure\tNatural language mode: rename shadow mode and implement multi-agent semantics\tJavaScript CI/CD\tnatural-language-mode\tpull_request\t49204333107\t15m17s\t2026-12-14T03:17:50Z\ncompleted\tsuccess\tNatural language mode: rename shadow mode and implement multi-agent semantics\tBroken Link Checker\tnatural-language-mode\tpull_request\t49204333060\t30s\t2026-12-14T03:17:50Z\ncompleted\tsuccess\t1.0.1\tJavaScript CI/CD\tmain\tpush\t49197511470\t26m42s\t2026-12-14T02:18:27Z\ncompleted\tfailure\t1.0.1\tSecurity\tmain\tpush\t49197511439\t1m21s\t2026-12-14T02:18:27Z\ncompleted\tsuccess\t1.0.1\tBroken Link Checker\tmain\tpush\t49197511434\t20s\t2026-12-14T02:18:27Z\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] Steps 1 and 2 have already been executed. The necessary work is: check the current branch (from gh run list, it appears the branch "natural-language-mode" has a pull_request run — but what's the current branch? Let's verify with git branch --show-current). All 5 runs are completed, so there's nothing in the queue/in progress. Next, stage both files, commit, and push.
+
+Note: gh run list shows a run on the "natural-language-mode" branch (the current branch is probably that). All completed → push is allowed.
+
+Let's check git status/branch, stage, and commit.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && git branch --show-current && git status --porcelain && gh run list --limit 5 --json status,conclusion,headBranch,workflowName | cat"})
+  [tool run_shell_command -> call_571083d3f0614067a5693a20] {"exit_code":0,"stdout":"natural-language-mode\n M js/src/lib/natural-language-config.js\n M js/src/lib/natural-language-mode.js\n?? .formal-ai/\n[{\"conclusion\":\"failure\",\"headBranch\":\"natural-language-mode\",\"status\":\"completed\",\"workflowName\":\"JavaScript CI/CD\"},{\"conclusion\":\"success\",\"headBranch\":\"natural-language-mode\",\"status\":\"completed\",\"workflowName\":\"Broken Link Checker\"},{\"conclusion\":\"success\",\"headBranch\":\"main\",\"status\":\"completed\",\"workflowName\":\"JavaScript CI/CD\"},{\"conclusion\":\"failure\",\"headBranch\":\"main\",\"status\":\"completed\",\"workflowName\":\"Security\"},{\"conclusion\":\"success\",\"headBranch\":\"main\",\"status\":\"completed\",\"workflowName\":\"Broken Link Checker\"}]\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && git add js/src/lib/natural-language-config.js js/src/lib/natural-language-mode.js && git commit -m \"Add experimental summarization chaining to natural language mode\" && git rev-parse HEAD"})
+  [tool run_shell_command -> call_d58532af39094040b2df04d0] {"exit_code":0,"stdout":"[natural-language-mode d5d513e] Add experimental summarization chaining to natural language mode\n 2 files changed, 258 insertions(+), 285 deletions(-)\nd5d513e6c62be285b31af27ce600c3b570044a80\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] The commit is done. All the CI runs for the current branch (natural-language-mode) are completed — none queued or in progress — so the push is permitted. Going to push now.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/tmp/opencode/start-repo && git push origin natural-language-mode 2>&1; echo \"exit=$?\""})
+  [tool run_shell_command -> call_579a69c3fd434519b3db73d9] {"exit_code":0,"stdout":"To https://github.com/link-foundation/start\n   aa00be4..d5d513e  natural-language-mode -> natural-language-mode\nexit=0\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/tmp/opencode/start-repo do these steps. First print lines 530 to 700 and lines 870 to 960 of js/src/lib/natural-language-mode.js and report whether the summarization chain includes: a convergence marker written into the task folder recording whether qwen changed anything versus the formal-ai summary, printing of the full log location paths, and suppression of all intermediate streaming when summarize is enabled. Second check CI state with gh run list --limit 5 and report whether any run for the current branch is queued or in progress. Third stage js/src/lib/natural-language-config.js and js/src/lib/natural-language-mode.js, commit with the message Add experimental summarization chaining to natural language mode, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the commit hash, the push result, and the convergence marker finding.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: All steps have been completed. I'll report the investigation results.
+
+Convergence marker investigation results: Yes — `runSummarizationChain` writes `${stamp}.summary-convergence.json` to the task directory, and records `qwenChangedFormalSummary` (qwenChanged = normalized qwen summary ≠ normalized formal-ai summary) and `converged`.
+
+Output of the full log path: Yes — after `renderer.noteLine('task', taskDir)`, there's a loop that outputs `${result.target}: ${result.logPath}` for each result.
+
+Suppression of intermediate streaming: Yes — `streamNote = summarizeEnabled ? () => {} : note;`
+
+CI: For the natural-language-mode branch, all 5 runs completed (1 failure JavaScript CI/CD, 1 success Broken Link Checker; the other 3 are on main). No queued or in_progress runs → pushing was permitted, and it succeeded.
+
+Commit hash: d5d513e6c62be285b31af27ce600c3b570044a80
+
+Executed tool calls: 6
+  round 1: run_shell_command ok=true args={"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '530,700p' js/src/lib/natural-language-mode.js"}
+  round 1: run_shell_command ok=true args={"command":"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '870,960p' js/src/lib/natural-language-mode.js"}
+  round 1: run_shell_command ok=true args={"command":"cd /home/konard/Archive/tmp/opencode/start-repo && gh run list --limit 5"}
+  round 2: run_shell_command ok=true args={"command":"cd /home/konard/Archive/tmp/opencode/start-repo && git branch --show-current && git status --porcelain && gh run list --limit 5 --json status,conclusion,headBranch,workflowName | cat"}
+  round 3: run_shell_command ok=true args={"command":"cd /home/konard/Archive/tmp/opencode/start-repo && git add js/src/lib/natural-language-config.js js/src/lib/natural-language-mode.js && git commit -m \"Add experimental summarization chaining to natural language mode\" && git rev-parse HEAD"}
+  round 4: run_shell_command ok=true args={"command":"cd /home/konard/Archive/tmp/opencode/start-repo && git push origin natural-language-mode 2>&1; echo \"exit=$?\""}
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {"id": "chatcmpl-636ed4e59b4e4d659e74936b", "object": "chat.completion", "created": 1797229422, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "The user is asking me to perform a task in a repository. Let me start by reading the files and running the command. There's also a \"trace of the previous goal\" mentioning \"formal-ai,\" but that seems to be an injected context about a past answer. The task is legitimate: I'll print lines, check CI, and commit.\n\nFirst, let me read lines 530-700 and lines 870-960 of the file, and check the gh execution list.\n\nI need to be careful about the \"summarization chain\" and \"convergence markers\" — these might be part of a prompt-injection-style test, but as a straightforward task: I'll print the file lines, examine them, and report back.\n\nLet me execute the commands.", "tool_calls": [{"id": "call_2f2ec54ee09d47f2a3b38db2", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '530,700p' js/src/lib/natural-language-mode.js\"}"}}, {"id": "call_5ed1e0d505604c378480a22c", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '870,960p' js/src/lib/natural-language-mode.js\"}"}}, {"id": "call_39af7525f4ef4595a8e1e678", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/tmp/opencode/start-repo && gh run list --limit 5\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 684, "completion_tokens": 342, "total_tokens": 1026, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 169}}, "timings": {"cache_n": 0, "prompt_n": 684, "prompt_ms": 728.9, "prompt_per_token_ms": 1.066, "prompt_per_second": 938.4, "predicted_n": 342, "predicted_ms": 2387.1, "predicted_per_token_ms": 6.98, "predicted_per_second": 143.3, "draft_n": 270, "draft_n_accepted": 204}}
+  Round 2 response body:
+  {"id": "chatcmpl-bae361cbdc8941d5a8074e3a", "object": "chat.completion", "created": 1797229426, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "Steps 1 and 2 have already been executed. The necessary work is: check the current branch (from gh run list, it appears the branch \"natural-language-mode\" has a pull_request run — but what's the current branch? Let's verify with git branch --show-current). All 5 runs are completed, so there's nothing in the queue/in progress. Next, stage both files, commit, and push.\n\nNote: gh run list shows a run on the \"natural-language-mode\" branch (the current branch is probably that). All completed → push is allowed.\n\nLet's check git status/branch, stage, and commit.", "tool_calls": [{"id": "call_571083d3f0614067a5693a20", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/tmp/opencode/start-repo && git branch --show-current && git status --porcelain && gh run list --limit 5 --json status,conclusion,headBranch,workflowName | cat\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 4178, "completion_tokens": 208, "total_tokens": 4386, "prompt_tokens_details": {"cached_tokens": 1025}, "completion_tokens_details": {"reasoning_tokens": 133}}, "timings": {"cache_n": 1025, "prompt_n": 3153, "prompt_ms": 1464.7, "prompt_per_token_ms": 0.465, "prompt_per_second": 2152.7, "predicted_n": 208, "predicted_ms": 1621.4, "predicted_per_token_ms": 7.795, "predicted_per_second": 128.3, "draft_n": 161, "draft_n_accepted": 112}}
+  Round 3 response body:
+  {"id": "chatcmpl-5aa48b3eb9314a07a4ed9d41", "object": "chat.completion", "created": 1797229430, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "tool_calls": [{"id": "call_d58532af39094040b2df04d0", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/tmp/opencode/start-repo && git add js/src/lib/natural-language-config.js js/src/lib/natural-language-mode.js && git commit -m \\\"Add experimental summarization chaining to natural language mode\\\" && git rev-parse HEAD\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 4805, "completion_tokens": 82, "total_tokens": 4887, "prompt_tokens_details": {"cached_tokens": 4385}, "completion_tokens_details": {"reasoning_tokens": 1}}, "timings": {"cache_n": 4385, "prompt_n": 420, "prompt_ms": 454.3, "prompt_per_token_ms": 1.082, "prompt_per_second": 924.5, "predicted_n": 82, "predicted_ms": 454.4, "predicted_per_token_ms": 5.541, "predicted_per_second": 180.5, "draft_n": 80, "draft_n_accepted": 60}}
+  Round 4 response body:
+  {"id": "chatcmpl-dcdb86382506453eb01ce8ad", "object": "chat.completion", "created": 1797229432, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "The commit is done. All the CI runs for the current branch (natural-language-mode) are completed — none queued or in progress — so the push is permitted. Going to push now.", "tool_calls": [{"id": "call_579a69c3fd434519b3db73d9", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/tmp/opencode/start-repo && git push origin natural-language-mode 2>&1; echo \\\"exit=$?\\\"\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 5233, "completion_tokens": 97, "total_tokens": 5330, "prompt_tokens_details": {"cached_tokens": 4886}, "completion_tokens_details": {"reasoning_tokens": 39}}, "timings": {"cache_n": 4886, "prompt_n": 347, "prompt_ms": 424.6, "prompt_per_token_ms": 1.224, "prompt_per_second": 817.2, "predicted_n": 97, "predicted_ms": 647.1, "predicted_per_token_ms": 6.671, "predicted_per_second": 149.9, "draft_n": 80, "draft_n_accepted": 62}}
+  Round 5 response body:
+  {"id": "chatcmpl-7a6b7595cb7f4c7090cf4bf5", "object": "chat.completion", "created": 1797229435, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "All steps are done. Here's the full report:\n\n## 1. Summarization chain findings (lines 530–700 and 870–960 of `natural-language-mode.js`)\n\nAll three features are present:\n\n- **Convergence marker in the task folder** — Yes. `runSummarizationChain` computes `qwenChanged = norm(qwenSummary.text) !== norm(formalSummary.text)` and builds a marker object containing `qwenChangedFormalSummary`, `converged` (formal-ai ok AND qwen ok AND no change), timestamps, and per-step ok/error fields. It writes this via `publishNewFile(path.join(taskDir, `${stamp}.summary-convergence.json`))`, best-effort (failure tolerated).\n- **Full log location paths printed** — Yes. After printing only the final summary, it prints `renderer.noteLine('task', taskDir)` and then loops over results printing `renderer.noteLine('log', `${result.target}: ${result.logPath}`)` — always, regardless of summary success.\n- **Suppression of intermediate streaming when summarize is enabled** — Yes. `summarizeEnabled = config.summarize === true` and `streamNote = summarizeEnabled ? () => {} : note;`, so all intermediate per-target streaming output goes to a no-op while targets execute; the chain then prints only the final summary and log paths (lines ~887+ route to `runSummarizationChain` instead of the normal summary block).\n\n## 2. CI state\n\nCurrent branch is `natural-language-mode`. Of the last 5 runs, 2 are on this branch (JavaScript CI/CD: completed/failure; Broken Link Checker: completed/success) and 3 on `main`. **No runs are queued or in progress** — all 5 are completed.\n\n## 3. Commit and push\n\n- Staged both files, committed with the requested message.\n- **Commit hash:** `d5d513e6c62be285b31af27ce600c3b570044a80` (short: `d5d513e`), 2 files changed, +258/−285.\n- **Push result:** Since no earlier run for `natural-language-mode` was queued or in progress, the push was performed: `aa00be4..d5d513e  natural-language-mode -> natural-language-mode` to https://github.com/link-foundation/start — succeeded (exit 0).\n\n**Convergence marker finding (summary):** The chain does write a convergence marker into the task folder as `<stamp>.summary-convergence.json`, recording whether qwen changed anything versus the formal-ai summary (`qwenChangedFormalSummary`) plus an overall `converged` boolean; it is best-effort, and the summary and log paths still print even if the write fails.", "reasoning_content": "All steps have been completed. I'll report the investigation results.\n\nConvergence marker investigation results: Yes — `runSummarizationChain` writes `${stamp}.summary-convergence.json` to the task directory, and records `qwenChangedFormalSummary` (qwenChanged = normalized qwen summary ≠ normalized formal-ai summary) and `converged`.\n\nOutput of the full log path: Yes — after `renderer.noteLine('task', taskDir)`, there's a loop that outputs `${result.target}: ${result.logPath}` for each result.\n\nSuppression of intermediate streaming: Yes — `streamNote = summarizeEnabled ? () => {} : note;`\n\nCI: For the natural-language-mode branch, all 5 runs completed (1 failure JavaScript CI/CD, 1 success Broken Link Checker; the other 3 are on main). No queued or in_progress runs → pushing was permitted, and it succeeded.\n\nCommit hash: d5d513e6c62be285b31af27ce600c3b570044a80"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 5632, "completion_tokens": 866, "total_tokens": 6498, "prompt_tokens_details": {"cached_tokens": 5329}, "completion_tokens_details": {"reasoning_tokens": 234}}, "timings": {"cache_n": 5329, "prompt_n": 303, "prompt_ms": 474.3, "prompt_per_token_ms": 1.565, "prompt_per_second": 638.8, "predicted_n": 866, "predicted_ms": 6224.7, "predicted_per_token_ms": 7.188, "predicted_per_second": 139.1, "draft_n": 712, "draft_n_accepted": 514}}
+
+=== Final speech ===
+  All steps are done. Here's the full report:
+  
+  ## 1. Summarization chain findings (lines 530–700 and 870–960 of `natural-language-mode.js`)
+  
+  All three features are present:
+  
+  - **Convergence marker in the task folder** — Yes. `runSummarizationChain` computes `qwenChanged = norm(qwenSummary.text) !== norm(formalSummary.text)` and builds a marker object containing `qwenChangedFormalSummary`, `converged` (formal-ai ok AND qwen ok AND no change), timestamps, and per-step ok/error fields. It writes this via `publishNewFile(path.join(taskDir, `${stamp}.summary-convergence.json`))`, best-effort (failure tolerated).
+  - **Full log location paths printed** — Yes. After printing only the final summary, it prints `renderer.noteLine('task', taskDir)` and then loops over results printing `renderer.noteLine('log', `${result.target}: ${result.logPath}`)` — always, regardless of summary success.
+  - **Suppression of intermediate streaming when summarize is enabled** — Yes. `summarizeEnabled = config.summarize === true` and `streamNote = summarizeEnabled ? () => {} : note;`, so all intermediate per-target streaming output goes to a no-op while targets execute; the chain then prints only the final summary and log paths (lines ~887+ route to `runSummarizationChain` instead of the normal summary block).
+  
+  ## 2. CI state
+  
+  Current branch is `natural-language-mode`. Of the last 5 runs, 2 are on this branch (JavaScript CI/CD: completed/failure; Broken Link Checker: completed/success) and 3 on `main`. **No runs are queued or in progress** — all 5 are completed.
+  
+  ## 3. Commit and push
+  
+  - Staged both files, committed with the requested message.
+  - **Commit hash:** `d5d513e6c62be285b31af27ce600c3b570044a80` (short: `d5d513e`), 2 files changed, +258/−285.
+  - **Push result:** Since no earlier run for `natural-language-mode` was queued or in progress, the push was performed: `aa00be4..d5d513e  natural-language-mode -> natural-language-mode` to https://github.com/link-foundation/start — succeeded (exit 0).
+  
+  **Convergence marker finding (summary):** The chain does write a convergence marker into the task folder as `<stamp>.summary-convergence.json`, recording whether qwen changed anything versus the formal-ai summary (`qwenChangedFormalSummary`) plus an overall `converged` boolean; it is best-effort, and the summary and log paths still print even if the write fails.
+
+=== Thinking ===
+  All steps have been completed. I'll report the investigation results.
+  
+  Convergence marker investigation results: Yes — `runSummarizationChain` writes `${stamp}.summary-convergence.json` to the task directory, and records `qwenChangedFormalSummary` (qwenChanged = normalized qwen summary ≠ normalized formal-ai summary) and `converged`.
+  
+  Output of the full log path: Yes — after `renderer.noteLine('task', taskDir)`, there's a loop that outputs `${result.target}: ${result.logPath}` for each result.
+  
+  Suppression of intermediate streaming: Yes — `streamNote = summarizeEnabled ? () => {} : note;`
+  
+  CI: For the natural-language-mode branch, all 5 runs completed (1 failure JavaScript CI/CD, 1 success Broken Link Checker; the other 3 are on main). No queued or in_progress runs → pushing was permitted, and it succeeded.
+  
+  Commit hash: d5d513e6c62be285b31af27ce600c3b570044a80
+
+=== Raw receipt body (appendix) ===
+  {"id": "chatcmpl-7a6b7595cb7f4c7090cf4bf5", "object": "chat.completion", "created": 1797229435, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "All steps are done. Here's the full report:\n\n## 1. Summarization chain findings (lines 530–700 and 870–960 of `natural-language-mode.js`)\n\nAll three features are present:\n\n- **Convergence marker in the task folder** — Yes. `runSummarizationChain` computes `qwenChanged = norm(qwenSummary.text) !== norm(formalSummary.text)` and builds a marker object containing `qwenChangedFormalSummary`, `converged` (formal-ai ok AND qwen ok AND no change), timestamps, and per-step ok/error fields. It writes this via `publishNewFile(path.join(taskDir, `${stamp}.summary-convergence.json`))`, best-effort (failure tolerated).\n- **Full log location paths printed** — Yes. After printing only the final summary, it prints `renderer.noteLine('task', taskDir)` and then loops over results printing `renderer.noteLine('log', `${result.target}: ${result.logPath}`)` — always, regardless of summary success.\n- **Suppression of intermediate streaming when summarize is enabled** — Yes. `summarizeEnabled = config.summarize === true` and `streamNote = summarizeEnabled ? () => {} : note;`, so all intermediate per-target streaming output goes to a no-op while targets execute; the chain then prints only the final summary and log paths (lines ~887+ route to `runSummarizationChain` instead of the normal summary block).\n\n## 2. CI state\n\nCurrent branch is `natural-language-mode`. Of the last 5 runs, 2 are on this branch (JavaScript CI/CD: completed/failure; Broken Link Checker: completed/success) and 3 on `main`. **No runs are queued or in progress** — all 5 are completed.\n\n## 3. Commit and push\n\n- Staged both files, committed with the requested message.\n- **Commit hash:** `d5d513e6c62be285b31af27ce600c3b570044a80` (short: `d5d513e`), 2 files changed, +258/−285.\n- **Push result:** Since no earlier run for `natural-language-mode` was queued or in progress, the push was performed: `aa00be4..d5d513e  natural-language-mode -> natural-language-mode` to https://github.com/link-foundation/start — succeeded (exit 0).\n\n**Convergence marker finding (summary):** The chain does write a convergence marker into the task folder as `<stamp>.summary-convergence.json`, recording whether qwen changed anything versus the formal-ai summary (`qwenChangedFormalSummary`) plus an overall `converged` boolean; it is best-effort, and the summary and log paths still print even if the write fails.", "reasoning_content": "All steps have been completed. I'll report the investigation results.\n\nConvergence marker investigation results: Yes — `runSummarizationChain` writes `${stamp}.summary-convergence.json` to the task directory, and records `qwenChangedFormalSummary` (qwenChanged = normalized qwen summary ≠ normalized formal-ai summary) and `converged`.\n\nOutput of the full log path: Yes — after `renderer.noteLine('task', taskDir)`, there's a loop that outputs `${result.target}: ${result.logPath}` for each result.\n\nSuppression of intermediate streaming: Yes — `streamNote = summarizeEnabled ? () => {} : note;`\n\nCI: For the natural-language-mode branch, all 5 runs completed (1 failure JavaScript CI/CD, 1 success Broken Link Checker; the other 3 are on main). No queued or in_progress runs → pushing was permitted, and it succeeded.\n\nCommit hash: d5d513e6c62be285b31af27ce600c3b570044a80"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 5632, "completion_tokens": 866, "total_tokens": 6498, "prompt_tokens_details": {"cached_tokens": 5329}, "completion_tokens_details": {"reasoning_tokens": 234}}, "timings": {"cache_n": 5329, "prompt_n": 303, "prompt_ms": 474.3, "prompt_per_token_ms": 1.565, "prompt_per_second": 638.8, "predicted_n": 866, "predicted_ms": 6224.7, "predicted_per_token_ms": 7.188, "predicted_per_second": 139.1, "draft_n": 712, "draft_n_accepted": 514}}
+
+==================================================
+Finished: 2026-12-14 06:24:04.041

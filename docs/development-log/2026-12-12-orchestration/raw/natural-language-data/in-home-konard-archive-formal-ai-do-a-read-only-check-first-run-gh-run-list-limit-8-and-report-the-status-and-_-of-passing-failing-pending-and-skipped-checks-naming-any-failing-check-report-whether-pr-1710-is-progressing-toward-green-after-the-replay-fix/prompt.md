@@ -1,0 +1,5 @@
+# In /home/konard/Archive/formal-ai do a read-only check. First run gh run list --limit 8 and report the status and conclusion of the CI/CD Pipeline runs triggered by the pushes of a6640fab4 and 558617269 on branch orchestrated-requirements-audit, naming any failed jobs with first error lines. Second run gh pr view 1710 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 1710 is progressing toward green after the replay fix.
+
+```text
+In /home/konard/Archive/formal-ai do a read-only check. First run gh run list --limit 8 and report the status and conclusion of the CI/CD Pipeline runs triggered by the pushes of a6640fab4 and 558617269 on branch orchestrated-requirements-audit, naming any failed jobs with first error lines. Second run gh pr view 1710 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 1710 is progressing toward green after the replay fix.
+```

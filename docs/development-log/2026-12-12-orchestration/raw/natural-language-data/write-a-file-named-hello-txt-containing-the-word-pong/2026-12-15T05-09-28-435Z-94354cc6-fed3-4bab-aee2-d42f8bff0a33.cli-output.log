@@ -1,0 +1,21 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+│ (no output)
+│
+│ Done. Created `/tmp/verify-agent-cmd/hello.txt` containing `pong`.
+│
+✗
+│ agent     formal-ai
+│ verdict   no progress — settled after 1 round(s)
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+│ (no output)
+│
+│ Created `hello.txt` containing the word "pong".
+│
+✗
+│ agent     qwen
+│ verdict   no progress — settled after 1 round(s)

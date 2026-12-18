@@ -1,0 +1,199 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 06:21:30.075
+Task: print-the-word-hello-into-a-file-named-smoke-result-txt-in-the-current-directory-and-report-its-contents
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: Print the word hello into a file named smoke-result.txt in the current directory and report its contents.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] Print the word hello into a file named smoke-result.txt in the current directory and report its contents.
+  Response status: 200
+  Executed run_shell_command (id call_ac9f285aad9513a8) ok=true, exit_code=0:
+    (no output)
+
+--- Round 2 ---
+  Request messages:
+  [user] Print the word hello into a file named smoke-result.txt in the current directory and report its contents.
+  [assistant] I’ll run `ls`.
+    tool_call run_shell_command({"command":"ls"})
+  [tool run_shell_command -> call_ac9f285aad9513a8] {"exit_code":0,"stdout":""}
+  [user] please continue
+  Response status: 200
+
+Executed tool calls: 1
+  round 1: run_shell_command ok=true args={"command":"ls"}
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_5671e51c7c8e6669",
+  "object": "chat.completion",
+  "created": 1797229313,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "I’ll run `ls`.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "tool_calls": [
+  {
+  "id": "call_ac9f285aad9513a8",
+  "type": "function",
+  "function": {
+  "name": "run_shell_command",
+  "arguments": "{\"command\":\"ls\"}"
+  }
+  }
+  ]
+  },
+  "finish_reason": "tool_calls"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 105,
+  "completion_tokens": 47,
+  "total_tokens": 152
+  }
+  }
+  Round 2 response body:
+  {
+  "id": "chatcmpl_9d2e7766c715bc98",
+  "object": "chat.completion",
+  "created": 1797229316,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "This folder is empty.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  }
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 161,
+  "completion_tokens": 21,
+  "total_tokens": 182
+  },
+  "output_projection": {
+  "content": "This folder is empty.",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "This folder is empty."
+  }
+  ],
+  "source": "This folder is empty."
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"This folder is empty.\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": [
+  "explicit-references"
+  ]
+  },
+  "text": "This folder is empty."
+  }
+  }
+
+=== Final speech ===
+  This folder is empty.
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_9d2e7766c715bc98",
+    "object": "chat.completion",
+    "created": 1797229316,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "This folder is empty.",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          }
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 161,
+      "completion_tokens": 21,
+      "total_tokens": 182
+    },
+    "output_projection": {
+      "content": "This folder is empty.",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "This folder is empty."
+          }
+        ],
+        "source": "This folder is empty."
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"This folder is empty.\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": [
+          "explicit-references"
+        ]
+      },
+      "text": "This folder is empty."
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 06:22:43.231

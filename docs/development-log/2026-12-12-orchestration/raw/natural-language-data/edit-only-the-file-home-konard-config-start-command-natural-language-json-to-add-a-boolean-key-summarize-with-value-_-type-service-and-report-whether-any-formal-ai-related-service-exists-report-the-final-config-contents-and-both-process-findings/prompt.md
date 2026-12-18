@@ -1,0 +1,5 @@
+# Edit only the file /home/konard/.config/start-command/natural-language.json to add a boolean key summarize with value true, keeping all existing keys and valid JSON. Then print the full final file contents and confirm it parses as valid JSON using node. Also run ps -p 3228718 -o pid,cmd and report whether the formal-ai server process is still running, and run systemctl --user list-units --type=service and report whether any formal-ai related service exists. Report the final config contents and both process findings.
+
+```text
+Edit only the file /home/konard/.config/start-command/natural-language.json to add a boolean key summarize with value true, keeping all existing keys and valid JSON. Then print the full final file contents and confirm it parses as valid JSON using node. Also run ps -p 3228718 -o pid,cmd and report whether the formal-ai server process is still running, and run systemctl --user list-units --type=service and report whether any formal-ai related service exists. Report the final config contents and both process findings.
+```

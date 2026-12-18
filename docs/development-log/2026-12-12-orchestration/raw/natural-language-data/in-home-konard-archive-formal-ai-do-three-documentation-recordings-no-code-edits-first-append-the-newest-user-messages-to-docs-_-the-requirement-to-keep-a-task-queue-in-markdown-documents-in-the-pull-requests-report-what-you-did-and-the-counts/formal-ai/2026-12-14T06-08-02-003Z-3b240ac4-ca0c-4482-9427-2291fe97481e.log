@@ -1,0 +1,184 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 06:08:02.003
+Task: in-home-konard-archive-formal-ai-do-three-documentation-recordings-no-code-edits-first-append-the-newest-user-messages-to-docs-_-the-requirement-to-keep-a-task-queue-in-markdown-documents-in-the-pull-requests-report-what-you-did-and-the-counts
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/formal-ai do three documentation recordings, no code edits. First append the newest user messages to docs/development-log/2026-12-12-orchestration/raw/user-messages-verbatim.md: the file ends at seq 71557, so query SQLite database /home/konard/.local/share/opencode/opencode.db table session_message for session ses_d9e360a5bffeaaCX0UvsvCr0bx type user seq greater than 71557 ordered by seq, and append each message text verbatim in the bracket-seq format with one blank line between entries, extracting text programmatically from the data JSON column. Second create docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md with a short intro and a checklist queue of current undelivered work: summarization chaining, formal-ai hot reload and global bin, CI native checkout flake fix, start-repo prettier bump and parity fixes, and the Formal AI prompt-support backlog, each with a status marker. Third append an addendum R-M to docs/development-log/2026-12-12-orchestration/REQUIREMENTS-TRACKING.md without modifying existing lines, recording the summarization chaining requirement where chained summarizer agents replace the final CLI output with a short summary while the full trace stays in log files and the log link is always printed, and the requirement to keep a task queue in markdown documents in the pull requests. Report what you did and the counts.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/formal-ai do three documentation recordings, no code edits. First append the newest user messages to docs/development-log/2026-12-12-orchestration/raw/user-messages-verbatim.md: the file ends at seq 71557, so query SQLite database /home/konard/.local/share/opencode/opencode.db table session_message for session ses_d9e360a5bffeaaCX0UvsvCr0bx type user seq greater than 71557 ordered by seq, and append each message text verbatim in the bracket-seq format with one blank line between entries, extracting text programmatically from the data JSON column. Second create docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md with a short intro and a checklist queue of current undelivered work: summarization chaining, formal-ai hot reload and global bin, CI native checkout flake fix, start-repo prettier bump and parity fixes, and the Formal AI prompt-support backlog, each with a status marker. Third append an addendum R-M to docs/development-log/2026-12-12-orchestration/REQUIREMENTS-TRACKING.md without modifying existing lines, recording the summarization chaining requirement where chained summarizer agents replace the final CLI output with a short summary while the full trace stays in log files and the log link is always printed, and the requirement to keep a task queue in markdown documents in the pull requests. Report what you did and the counts.
+  Response status: 200
+  Round thinking: Match the standing requirement support rule.
+Match the standing requirement support rule.
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_67465450dd1ce868",
+  "object": "chat.completion",
+  "created": 1797228488,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "obligation_31041cba4f859db6\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai do three documentation recordings, no code edits.\"\n  span_start \"0\"\n  span_end \"83\"\n  reason \"no_artifact_in_clause\"",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "thinking_steps": [
+  {
+  "id": "thinking_step_cc937d53ceb47ad4",
+  "order": 0,
+  "step": "match_rule",
+  "detail": "standing_requirement:support",
+  "summary": "Match the standing requirement support rule.",
+  "level": "high",
+  "source_event": "meta_algorithm_amendment:amendment_11b17b9125e871a8"
+  }
+  ],
+  "reasoning_content": "Match the standing requirement support rule.",
+  "reasoning": "Match the standing requirement support rule."
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 1388,
+  "completion_tokens": 219,
+  "total_tokens": 1607
+  },
+  "output_projection": {
+  "content": "obligation_31041cba4f859db6\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai do three documentation recordings, no code edits.\"\n  span_start \"0\"\n  span_end \"83\"\n  reason \"no_artifact_in_clause\"",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "obligation_31041cba4f859db6\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai do three documentation recordings, no code edits.\"\n  span_start \"0\"\n  span_end \"83\"\n  reason \"no_artifact_in_clause\""
+  }
+  ],
+  "source": "obligation_31041cba4f859db6\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai do three documentation recordings, no code edits.\"\n  span_start \"0\"\n  span_end \"83\"\n  reason \"no_artifact_in_clause\""
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"obligation_31041cba4f859db6\\n  record_type \\\"obligation_gap\\\"\\n  clause \\\"In /home/konard/Archive/formal-ai do three documentation recordings, no code edits.\\\"\\n  span_start \\\"0\\\"\\n  span_end \\\"83\\\"\\n  reason \\\"no_artifact_in_clause\\\"\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "explicit-references",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": []
+  },
+  "text": "obligation_31041cba4f859db6\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai do three documentation recordings, no code edits.\"\n  span_start \"0\"\n  span_end \"83\"\n  reason \"no_artifact_in_clause\""
+  }
+  }
+
+=== Final speech ===
+  obligation_31041cba4f859db6
+    record_type "obligation_gap"
+    clause "In /home/konard/Archive/formal-ai do three documentation recordings, no code edits."
+    span_start "0"
+    span_end "83"
+    reason "no_artifact_in_clause"
+
+=== Thinking ===
+  Match the standing requirement support rule.
+  Match the standing requirement support rule.
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_67465450dd1ce868",
+    "object": "chat.completion",
+    "created": 1797228488,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "obligation_31041cba4f859db6\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai do three documentation recordings, no code edits.\"\n  span_start \"0\"\n  span_end \"83\"\n  reason \"no_artifact_in_clause\"",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          },
+          "thinking_steps": [
+            {
+              "id": "thinking_step_cc937d53ceb47ad4",
+              "order": 0,
+              "step": "match_rule",
+              "detail": "standing_requirement:support",
+              "summary": "Match the standing requirement support rule.",
+              "level": "high",
+              "source_event": "meta_algorithm_amendment:amendment_11b17b9125e871a8"
+            }
+          ],
+          "reasoning_content": "Match the standing requirement support rule.",
+          "reasoning": "Match the standing requirement support rule."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1388,
+      "completion_tokens": 219,
+      "total_tokens": 1607
+    },
+    "output_projection": {
+      "content": "obligation_31041cba4f859db6\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai do three documentation recordings, no code edits.\"\n  span_start \"0\"\n  span_end \"83\"\n  reason \"no_artifact_in_clause\"",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "obligation_31041cba4f859db6\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai do three documentation recordings, no code edits.\"\n  span_start \"0\"\n  span_end \"83\"\n  reason \"no_artifact_in_clause\""
+          }
+        ],
+        "source": "obligation_31041cba4f859db6\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai do three documentation recordings, no code edits.\"\n  span_start \"0\"\n  span_end \"83\"\n  reason \"no_artifact_in_clause\""
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"obligation_31041cba4f859db6\\n  record_type \\\"obligation_gap\\\"\\n  clause \\\"In /home/konard/Archive/formal-ai do three documentation recordings, no code edits.\\\"\\n  span_start \\\"0\\\"\\n  span_end \\\"83\\\"\\n  reason \\\"no_artifact_in_clause\\\"\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "explicit-references",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": []
+      },
+      "text": "obligation_31041cba4f859db6\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai do three documentation recordings, no code edits.\"\n  span_start \"0\"\n  span_end \"83\"\n  reason \"no_artifact_in_clause\""
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 06:17:01.973

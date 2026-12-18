@@ -1,0 +1,160 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+$ read /home/konard/.config/start-command/natural-language.json
+
+{
+"enabled": true,
+"targets": [
+"formal-ai",
+"qwen"
+],
+"agentTargets": [
+"formal-ai",
+"qwen"
+],
+"logDir": "/home/konard/Archive/tmp/opencode/natural-language-data",
+"prDir": "/home/konard/Archive/tmp/opencode/natural-language-data",
+"formalAiBaseUrl": "http://127.0.0.1:8080/api/openai/v1",
+"qwenBaseUrl": "http://127.0.0.1:9932/v1",
+"executionMode": "sequential",
+"timeoutMs": 86400000,
+"handoffTrace": true,
+"summarize": true,
+"targetEnv": {
+"formal-ai": {
+…
+
+✓
+│
+$ ls -la /home/konard/Archive/tmp/opencode/start-repo 2>&1 | head; echo ---; ls -d /home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data 2>&1
+
+total 236
+drwxrwxr-x 16 konard konard 4096 дек 14 18:26 .
+drwxrwxr-x 44 konard konard 4096 дек 13 13:47 ..
+-rw-rw-r-- 1 konard konard 2469 дек 14 05:42 AGENTS.md
+-rw-rw-r-- 1 konard konard 29318 дек 14 05:42 ARCHITECTURE.md
+-rw-rw-r-- 1 konard konard 9239 дек 13 00:35 CHANGELOG.md
+drwxrwxr-x 13 konard konard 4096 дек 13 00:35 ci-logs
+-rw-rw-r-- 1 konard konard 1136 дек 14 05:42 CLAUDE.md
+-rw-rw-r-- 1 konard konard 4556 дек 14 05:42 CONTRIBUTING.md
+drwxrwxr-x 3 konard konard 4096 дек 13 00:35 dev
+---
+/home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data
+
+✓
+│
+$ edit /home/konard/.config/start-command/natural-language.json
+
+/home/konard/.config/start-command/natural-language.json written
+
+✓
+│
+$ find /home/konard/Archive/tmp/opencode/start-repo -name natural-language-store.js 2>/dev/null
+
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-store.js
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-store.js
+
+/**
+* Task-folder storage for natural-language mode (issue #284).
+*
+* The log/prompt layout lives here so the client module stays within the line
+* budget: one collection folder holds one folder per task named from the task
+* itself, each holding the prompt as Markdown and a log subfolder per target.
+* Writing is publish-once (link from a temporary file) so a task folder is
+* claimed by exactly one process and never overwritten.
+*/
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { slugifyRequest } from './natural-language-config.js';
+import { renderAgentTranscript } from './natural-language-console.js';
+// The indent applied to every line of a section's content, so a log reads as
+// a hierarchy of labels and indented content instead of one flat column.
+const SECTION_INDENT = ' ';
+/**
+* Current timestamp in the start log format.
+* @returns {string}
+…
+
+✓
+│
+$ cat /home/konard/.config/start-command/natural-language.json; echo ---; ls -la /home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data; echo ---; cd /home/konard/Archive/tmp/opencode/start-repo && git status --porcelain 2>/dev/null | head
+
+{
+"enabled": true,
+"targets": [
+"formal-ai",
+"qwen"
+],
+"agentTargets": [
+"formal-ai",
+"qwen"
+],
+"logDir": "/home/konard/Archive/tmp/opencode/natural-language-data",
+"prDir": "/home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data",
+"formalAiBaseUrl": "http://127.0.0.1:8080/api/openai/v1",
+"qwenBaseUrl": "http://127.0.0.1:9932/v1",
+"executionMode": "sequential",
+"timeoutMs": 86400000,
+"handoffTrace": true,
+"summarize": true,
+"targetEnv": {
+"formal-ai": {
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && node -e " import('./src/lib/natural-language-store.js').then(async m => { const cfg = JSON.parse((await import('node:fs')).readFileSync('/home/konard/.config/start-command/natural-language.json','utf8')); const logDir = m.resolveLogDir(cfg, process.cwd()); const datasetDir = m.resolveDatasetDir(cfg, logDir, process.cwd()); console.log('logDir =', logDir); console.log('datasetDir =', datasetDir); console.log('distinct (accumulateTaskFolder will run):', datasetDir !== null && datasetDir !== logDir); });"
+
+logDir = /home/konard/Archive/tmp/opencode/natural-language-data
+datasetDir = /home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data
+distinct (accumulateTaskFolder will run): true
+
+✓
+│
+│
+│ All parts of the task are complete. Final report:
+│ ## Config fix applied (global config only, no repository file touched)
+│ **File edited:** `~/.config/start-command/natural-language.json`
+│ | Setting | Before | After |
+│ |---|---|---|
+│ | `prDir` | `/home/konard/Archive/tmp/opencode/natural-language-data` | `/home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data` |
+│ | `logDir` | `/home/konard/Archive/tmp/opencode/natural-language-data` | **unchanged** — `/home/konard/Archive/tmp/opencode/natural-language-data` |
+│ Before the fix, `prDir` equaled `logDir`, so `resolveDatasetDir` collapsed to `null` and task folders never accumulated into the formal-ai pull request dataset. The post-edit `cat` of the config confirmed the new `prDir` is in place and `logDir` untouched.
+│ ## Verification
+│ **1. Code check** — read `js/src/lib/natural-language-store.js`:
+│ ```js
+│ function resolveDatasetDir(config, logDir, cwd) {
+│   if (!config.prDir) return null;
+│   const datasetDir = path.resolve(cwd, config.prDir);
+│   return datasetDir === path.resolve(logDir) ? null : datasetDir;
+│ }
+│ ```
+│ It returns `null` only when `prDir` is unset or resolves to the same folder as `logDir`. With the new absolute `prDir` differing from `logDir`, it now returns a distinct dataset path, so `accumulateTaskFolder(datasetDir, taskDir, request)` will run.
+│ **2. Runtime check** — executed the module against the edited config:
+│ ```
+│ logDir      = /home/konard/Archive/tmp/opencode/natural-language-data
+│ datasetDir  = /home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data
+│ distinct (accumulateTaskFolder will run): true
+│ ```
+│ **3. Target directory exists** — `/home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data` is present and already contains many accumulated task folders (dozens of slug-named task directories), confirming it is the active dataset folder.
+│ **4. No repository commit** — only the global config file was modified; nothing in `/home/konard/Archive/tmp/opencode/start-repo` was changed or committed (`git status --porcelain` showed no new modifications from this work).
+│ The log accumulation fix is applied and verified: task folders will now accumulate into the formal-ai pull request dataset on every run while the local collection folder keeps its own copies.
+│
+✓
+│ agent     qwen
+│ verdict   succeeded — settled after 5 round(s)

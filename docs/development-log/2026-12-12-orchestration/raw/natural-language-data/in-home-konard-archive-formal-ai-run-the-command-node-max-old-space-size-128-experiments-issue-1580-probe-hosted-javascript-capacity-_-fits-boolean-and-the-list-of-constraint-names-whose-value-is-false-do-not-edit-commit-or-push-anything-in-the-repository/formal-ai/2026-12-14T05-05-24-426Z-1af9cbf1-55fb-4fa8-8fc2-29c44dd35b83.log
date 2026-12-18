@@ -1,0 +1,317 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 05:05:24.426
+Task: in-home-konard-archive-formal-ai-run-the-command-node-max-old-space-size-128-experiments-issue-1580-probe-hosted-javascript-capacity-_-fits-boolean-and-the-list-of-constraint-names-whose-value-is-false-do-not-edit-commit-or-push-anything-in-the-repository
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof. Then for each element of the candidates array report count, the fits boolean, and the list of constraint names whose value is false. Do not edit commit or push anything in the repository.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof. Then for each element of the candidates array report count, the fits boolean, and the list of constraint names whose value is false. Do not edit commit or push anything in the repository.
+  Response status: 200
+  Round thinking: I read this as a calculation error request and replied.
+Read the request: "In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof. Then for each element of the candidates array report count, the fits boolean, and the list of constraint names whose value is false. Do not edit commit or push anything in the repository.".
+Detect the request language: English.
+Formalize the request as an arithmetic task.
+Compute In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof.
+Route to the calculation error handler.
+Verify the result against the rules.
+Compose the answer: "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.".
+I read this as a calculation error request and replied.
+Read the request: "In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof. Then for each element of the candidates array report count, the fits boolean, and the list of constraint names whose value is false. Do not edit commit or push anything in the repository.".
+Detect the request language: English.
+Formalize the request as an arithmetic task.
+Compute In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof.
+Route to the calculation error handler.
+Verify the result against the rules.
+Compose the answer: "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.".
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_dda09b481fa83208",
+  "object": "chat.completion",
+  "created": 1797224727,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "thinking_steps": [
+  {
+  "id": "thinking_step_90429294f7dcd1ac",
+  "order": 0,
+  "step": "impulse",
+  "detail": "In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof. Then for each element of the candidates array report count, the fits boolean, and the list of constraint names whose value is false. Do not edit commit or push anything in the repository.",
+  "summary": "Read the request: \"In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof. Then for each element of the candidates array report count, the fits boolean, and the list of constraint names whose value is false. Do not edit commit or push anything in the repository.\".",
+  "level": "high",
+  "source_event": "impulse"
+  },
+  {
+  "id": "thinking_step_98d6c31b7eee9797",
+  "order": 1,
+  "step": "detect_language",
+  "detail": "en",
+  "summary": "Detect the request language: English.",
+  "level": "high",
+  "source_event": "language"
+  },
+  {
+  "id": "thinking_step_607dae06d32b99b9",
+  "order": 2,
+  "step": "formalize",
+  "detail": "arithmetic",
+  "summary": "Formalize the request as an arithmetic task.",
+  "level": "high",
+  "source_event": "intent_formalization:route"
+  },
+  {
+  "id": "thinking_step_69a2cc081e497885",
+  "order": 3,
+  "step": "compute",
+  "detail": "In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof",
+  "summary": "Compute In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof.",
+  "level": "high",
+  "source_event": "calculation"
+  },
+  {
+  "id": "thinking_step_9469d82fbc8b3496",
+  "order": 4,
+  "step": "dispatch_handler",
+  "detail": "calculation_error",
+  "summary": "Route to the calculation error handler.",
+  "level": "high",
+  "source_event": "intent"
+  },
+  {
+  "id": "thinking_step_6410c0f826dcaa6b",
+  "order": 5,
+  "step": "rule_verification",
+  "detail": "",
+  "summary": "Verify the result against the rules.",
+  "level": "detailed",
+  "source_event": "validation",
+  "source_origin": "validation:answer"
+  },
+  {
+  "id": "thinking_step_2066b2314c54eee6",
+  "order": 6,
+  "step": "deformalize",
+  "detail": "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.",
+  "summary": "Compose the answer: \"I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.\".",
+  "level": "high",
+  "source_event": "response"
+  }
+  ],
+  "reasoning_content": "I read this as a calculation error request and replied.\nRead the request: \"In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof. Then for each element of the candidates array report count, the fits boolean, and the list of constraint names whose value is false. Do not edit commit or push anything in the repository.\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nCompute In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.\".",
+  "reasoning": "I read this as a calculation error request and replied.\nRead the request: \"In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof. Then for each element of the candidates array report count, the fits boolean, and the list of constraint names whose value is false. Do not edit commit or push anything in the repository.\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nCompute In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.\"."
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 472,
+  "completion_tokens": 327,
+  "total_tokens": 799
+  },
+  "output_projection": {
+  "content": "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables."
+  }
+  ],
+  "source": "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables."
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "explicit-references",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": []
+  },
+  "text": "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables."
+  }
+  }
+
+=== Final speech ===
+  I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.
+
+=== Thinking ===
+  I read this as a calculation error request and replied.
+  Read the request: "In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof. Then for each element of the candidates array report count, the fits boolean, and the list of constraint names whose value is false. Do not edit commit or push anything in the repository.".
+  Detect the request language: English.
+  Formalize the request as an arithmetic task.
+  Compute In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof.
+  Route to the calculation error handler.
+  Verify the result against the rules.
+  Compose the answer: "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.".
+  I read this as a calculation error request and replied.
+  Read the request: "In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof. Then for each element of the candidates array report count, the fits boolean, and the list of constraint names whose value is false. Do not edit commit or push anything in the repository.".
+  Detect the request language: English.
+  Formalize the request as an arithmetic task.
+  Compute In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof.
+  Route to the calculation error handler.
+  Verify the result against the rules.
+  Compose the answer: "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.".
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_dda09b481fa83208",
+    "object": "chat.completion",
+    "created": 1797224727,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          },
+          "thinking_steps": [
+            {
+              "id": "thinking_step_90429294f7dcd1ac",
+              "order": 0,
+              "step": "impulse",
+              "detail": "In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof. Then for each element of the candidates array report count, the fits boolean, and the list of constraint names whose value is false. Do not edit commit or push anything in the repository.",
+              "summary": "Read the request: \"In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof. Then for each element of the candidates array report count, the fits boolean, and the list of constraint names whose value is false. Do not edit commit or push anything in the repository.\".",
+              "level": "high",
+              "source_event": "impulse"
+            },
+            {
+              "id": "thinking_step_98d6c31b7eee9797",
+              "order": 1,
+              "step": "detect_language",
+              "detail": "en",
+              "summary": "Detect the request language: English.",
+              "level": "high",
+              "source_event": "language"
+            },
+            {
+              "id": "thinking_step_607dae06d32b99b9",
+              "order": 2,
+              "step": "formalize",
+              "detail": "arithmetic",
+              "summary": "Formalize the request as an arithmetic task.",
+              "level": "high",
+              "source_event": "intent_formalization:route"
+            },
+            {
+              "id": "thinking_step_69a2cc081e497885",
+              "order": 3,
+              "step": "compute",
+              "detail": "In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof",
+              "summary": "Compute In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof.",
+              "level": "high",
+              "source_event": "calculation"
+            },
+            {
+              "id": "thinking_step_9469d82fbc8b3496",
+              "order": 4,
+              "step": "dispatch_handler",
+              "detail": "calculation_error",
+              "summary": "Route to the calculation error handler.",
+              "level": "high",
+              "source_event": "intent"
+            },
+            {
+              "id": "thinking_step_6410c0f826dcaa6b",
+              "order": 5,
+              "step": "rule_verification",
+              "detail": "",
+              "summary": "Verify the result against the rules.",
+              "level": "detailed",
+              "source_event": "validation",
+              "source_origin": "validation:answer"
+            },
+            {
+              "id": "thinking_step_2066b2314c54eee6",
+              "order": 6,
+              "step": "deformalize",
+              "detail": "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.",
+              "summary": "Compose the answer: \"I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.\".",
+              "level": "high",
+              "source_event": "response"
+            }
+          ],
+          "reasoning_content": "I read this as a calculation error request and replied.\nRead the request: \"In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof. Then for each element of the candidates array report count, the fits boolean, and the list of constraint names whose value is false. Do not edit commit or push anything in the repository.\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nCompute In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.\".",
+          "reasoning": "I read this as a calculation error request and replied.\nRead the request: \"In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof. Then for each element of the candidates array report count, the fits boolean, and the list of constraint names whose value is false. Do not edit commit or push anything in the repository.\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nCompute In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.\"."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 472,
+      "completion_tokens": 327,
+      "total_tokens": 799
+    },
+    "output_projection": {
+      "content": "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables."
+          }
+        ],
+        "source": "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables."
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables.\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "explicit-references",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": []
+      },
+      "text": "I could not evaluate `In /home/konard/Archive/formal-ai run the command node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs /tmp/capacity-report.json then read /tmp/capacity-report.json and report candidateLimit, selectedCount, sourceOwners, sourceRun, executionProof`: multiple variables."
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 05:05:47.297

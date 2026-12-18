@@ -1,0 +1,214 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 05:37:20.897
+Task: in-home-konard-archive-tmp-opencode-start-repo-work-read-only-and-do-not-edit-commit-or-push-find-where-the-formal-ai-_-line-numbers-what-tools-the-formal-ai-agent-receives-and-what-its-system-prompt-instructs-it-to-do-facts-only-do-not-fabricate
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/tmp/opencode/start-repo work read only and do not edit commit or push. Find where the formal-ai agent system prompt or instructions are built and where its tool list is defined. Report with file names and line numbers what tools the formal-ai agent receives and what its system prompt instructs it to do. Facts only, do not fabricate.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/tmp/opencode/start-repo work read only and do not edit commit or push. Find where the formal-ai agent system prompt or instructions are built and where its tool list is defined. Report with file names and line numbers what tools the formal-ai agent receives and what its system prompt instructs it to do. Facts only, do not fabricate.
+  Response status: 200
+  Executed run_shell_command (id call_953705a960f7265c) ok=true, exit_code=0:
+    AGENTS.md
+    ARCHITECTURE.md
+    CHANGELOG.md
+    ci-logs
+    CLAUDE.md
+    CONTRIBUTING.md
+    dev
+    docs
+    eslint.config.mjs
+    examples
+    experiments
+    js
+    LICENSE
+    parity
+    README.md
+    REQUIREMENTS.md
+    rust
+    scripts
+
+--- Round 2 ---
+  Request messages:
+  [user] In /home/konard/Archive/tmp/opencode/start-repo work read only and do not edit commit or push. Find where the formal-ai agent system prompt or instructions are built and where its tool list is defined. Report with file names and line numbers what tools the formal-ai agent receives and what its system prompt instructs it to do. Facts only, do not fabricate.
+  [assistant] I’ll run `ls`.
+    tool_call run_shell_command({"command":"ls"})
+  [tool run_shell_command -> call_953705a960f7265c] {"exit_code":0,"stdout":"AGENTS.md\nARCHITECTURE.md\nCHANGELOG.md\nci-logs\nCLAUDE.md\nCONTRIBUTING.md\ndev\ndocs\neslint.config.mjs\nexamples\nexperiments\njs\nLICENSE\nparity\nREADME.md\nREQUIREMENTS.md\nrust\nscripts\n"}
+  [user] please continue
+  Response status: 200
+
+Executed tool calls: 1
+  round 1: run_shell_command ok=true args={"command":"ls"}
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_2dba5dc5297e5e6d",
+  "object": "chat.completion",
+  "created": 1797226645,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "I’ll run `ls`.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "tool_calls": [
+  {
+  "id": "call_953705a960f7265c",
+  "type": "function",
+  "function": {
+  "name": "run_shell_command",
+  "arguments": "{\"command\":\"ls\"}"
+  }
+  }
+  ]
+  },
+  "finish_reason": "tool_calls"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 358,
+  "completion_tokens": 47,
+  "total_tokens": 405
+  }
+  }
+  Round 2 response body:
+  {
+  "id": "chatcmpl_9d2e7766c715bc98",
+  "object": "chat.completion",
+  "created": 1797226655,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "AGENTS.md",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  }
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 610,
+  "completion_tokens": 9,
+  "total_tokens": 619
+  },
+  "output_projection": {
+  "content": "AGENTS.md",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "AGENTS.md"
+  }
+  ],
+  "source": "AGENTS.md"
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"AGENTS.md\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "explicit-references",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": []
+  },
+  "text": "AGENTS.md"
+  }
+  }
+
+=== Final speech ===
+  AGENTS.md
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_9d2e7766c715bc98",
+    "object": "chat.completion",
+    "created": 1797226655,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "AGENTS.md",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          }
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 610,
+      "completion_tokens": 9,
+      "total_tokens": 619
+    },
+    "output_projection": {
+      "content": "AGENTS.md",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "AGENTS.md"
+          }
+        ],
+        "source": "AGENTS.md"
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"AGENTS.md\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "explicit-references",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": []
+      },
+      "text": "AGENTS.md"
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 05:40:32.272

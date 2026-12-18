@@ -1,0 +1,5 @@
+# In /home/konard/Archive/tmp/opencode/start-repo work read only and do not edit commit or push anything. Read parity/features.json and for the features execution-control execution-resume and status list their javascript implementation and tests paths and their rust implementation and tests paths. Then compute the merge-base of HEAD and origin/main and run git diff --name-only between that merge-base and HEAD, and report which of the listed feature paths appear in that diff for each feature. Facts only, do not fabricate.
+
+```text
+In /home/konard/Archive/tmp/opencode/start-repo work read only and do not edit commit or push anything. Read parity/features.json and for the features execution-control execution-resume and status list their javascript implementation and tests paths and their rust implementation and tests paths. Then compute the merge-base of HEAD and origin/main and run git diff --name-only between that merge-base and HEAD, and report which of the listed feature paths appear in that diff for each feature. Facts only, do not fabricate.
+```

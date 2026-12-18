@@ -1,0 +1,682 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+│
+│ I'll start by verifying the actual binary and environment on this machine, then confirm the schema from the real source.
+│
+$ ls -la /home/konard/.local/bin/sing-box 2>&1; echo "---"; /home/konard/.local/bin/sing-box version 2>&1; echo "--- exit: $?"
+
+-rwxr-xr-x 1 konard konard 82034917 дек 14 23:02 /home/konard/.local/bin/sing-box
+---
+sing-box version 1.14.9
+Environment: go1.26.11 linux/amd64
+Tags: with_gvisor,with_quic,with_dhcp,with_wireguard,with_utls,with_acme,with_clash_api,with_tailscale,with_ccm,with_ocm,with_cloudflared,with_naive_outbound,with_usbip,with_openvpn,with_openconnect,badlinkname,tfogo_checklinkname0,with_purego
+Revision: 45705f2fd5aaece9b64ee55802b5ec04e658c6a0
+CGO: disabled
+--- exit: 0
+
+✓
+│
+$ which sing-box curl jq openssl 2>&1; echo "---"; cat /etc/os-release 2>&1 | head -5
+
+/home/konard/.local/bin/sing-box
+/usr/bin/curl
+/usr/bin/jq
+/usr/bin/openssl
+---
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="22.04"
+VERSION="22.04.5 LTS (Jammy Jellyfish)"
+VERSION_CODENAME=jammy
+
+✓
+│
+│
+│ Binary confirmed as v1.14.9. Now let me check network access to consult the official docs/source.
+│
+$ timeout 15 curl -sS -o /dev/null -w "github: %{http_code}\n" https://raw.githubusercontent.com/SagerNet/sing-box/v1.14.9/go.mod 2>&1; timeout 15 curl -sS -o /dev/null -w "sing-box.sagernet: %{http_code}\n" https://sing-box.sagernet.org/ 2>&1; echo "exit=$?"
+
+github: 200
+sing-box.sagernet: 200
+exit=0
+
+✓
+│
+$ cd /home/konard/.local/bin && strings -n 8 sing-box 2>/dev/null | grep -E '"vless"|"reality"|"handshake"|"server_ports"' | head -30
+
+✓
+│
+│
+│ Network is available. Let me fetch the official docs and the actual v1.14.9 source schema.
+│
+$ cd /tmp && timeout 60 curl -sSL -o vless-doc.html https://sing-box.sagernet.org/configuration/outbound/vless/ 2>&1; echo "size=$(wc -c < vless-doc.html)"; sed -e 's/<[^>]*>//g' vless-doc.html | grep -v '^[[:space:]]*$' | head -80
+
+size=479
+sing-box
+let target = "/en/docs/configuration/outbound/vless/";
+let hash = location.hash;
+location.replace(target + location.search + hash);
+sing-box
+
+✓
+│
+$ cd /tmp && for f in option/proto/option_proto.go outbound/vless/options.go; do echo "=== $f ==="; timeout 60 curl -sSL "https://raw.githubusercontent.com/SagerNet/sing-box/v1.14.9/$f" -o "$(basename $f)" ; echo "code=$? size=$(wc -c < $(basename $f) 2>/dev/null)"; done
+
+=== option/proto/option_proto.go ===
+code=0 size=14
+=== outbound/vless/options.go ===
+code=0 size=14
+
+✓
+│
+│
+│ Docs moved to a new path, and my guessed source paths 404'd. Let me find the real paths via the GitHub API.
+│
+$ cd /tmp && timeout 60 curl -sSL -o vless-doc2.html "https://sing-box.sagernet.org/en/docs/configuration/outbound/vless/" ; echo "size=$(wc -c < vless-doc2.html)"
+
+size=16384
+
+✓
+│
+$ cd /tmp && timeout 60 curl -sSL "https://api.github.com/repos/SagerNet/sing-box/git/trees/v1.14.9?recursive=1" -o tree.json; echo "size=$(wc -c < tree.json)"; jq -r '.tree[].path' tree.json 2>/dev/null | grep -E 'vless|option_proto' | head -40
+
+size=520920
+docs/configuration/inbound/vless.md
+docs/configuration/inbound/vless.zh.md
+docs/configuration/outbound/vless.md
+docs/configuration/outbound/vless.zh.md
+option/vless.go
+protocol/vless
+protocol/vless/inbound.go
+protocol/vless/outbound.go
+test/config/vless-server.json
+test/config/vless-tls-client.json
+test/config/vless-tls-server.json
+
+✓
+│
+│
+│ Found the real paths. Let me fetch the authoritative source files and docs.
+│
+$ cd /tmp && timeout 60 curl -sSL "https://raw.githubusercontent.com/SagerNet/sing-box/v1.14.9/option/vless.go" -o vless_opt.go; echo "=== option/vless.go ($(wc -c < vless_opt.go) bytes) ==="; cat vless_opt.go
+
+=== option/vless.go (841 bytes) ===
+package option
+type VLESSInboundOptions struct {
+ListenOptions
+Users []VLESSUser `json:"users,omitempty"`
+InboundTLSOptionsContainer
+Multiplex *InboundMultiplexOptions `json:"multiplex,omitempty"`
+Transport *V2RayTransportOptions `json:"transport,omitempty"`
+}
+type VLESSUser struct {
+Name string `json:"name,omitempty"`
+UUID string `json:"uuid"`
+Flow string `json:"flow,omitempty"`
+}
+type VLESSOutboundOptions struct {
+DialerOptions
+ServerOptions
+UUID string `json:"uuid"`
+Flow string `json:"flow,omitempty"`
+Network NetworkList `json:"network,omitempty"`
+…
+
+✓
+│
+$ cd /tmp && echo "=== test/config/vless-tls-client.json ==="; timeout 60 curl -sSL "https://raw.githubusercontent.com/SagerNet/sing-box/v1.14.9/test/config/vless-tls-client.json"
+
+=== test/config/vless-tls-client.json ===
+{
+"log": {
+"loglevel": "debug"
+},
+"inbounds": [
+{
+"listen": "0.0.0.0",
+"port": "1080",
+"protocol": "socks",
+"settings": {
+"auth": "noauth",
+"udp": true,
+"ip": "127.0.0.1"
+}
+}
+],
+"outbounds": [
+{
+"protocol": "vless",
+…
+
+✓
+│
+│
+│ Key finding: the repo's `test/config/vless-tls-client.json` uses the **legacy xray-style** `protocol/settings/vnext/streamSettings` format, while the Go source shows the **current flat schema**. Let me confirm the embedded option structs.
+│
+$ cd /tmp && for f in server tls transport; do echo "############ option/$f.go ############"; timeout 60 curl -sSL "https://raw.githubusercontent.com/SagerNet/sing-box/v1.14.9/option/$f.go" | head -120; done
+
+############ option/server.go ############
+404: Not Found############ option/tls.go ############
+package option
+import (
+"crypto/tls"
+"encoding/json"
+"strings"
+"github.com/sagernet/sing-box/schema"
+E "github.com/sagernet/sing/common/exceptions"
+"github.com/sagernet/sing/common/json/badoption"
+)
+type InboundTLSOptions struct {
+Enabled bool `json:"enabled,omitempty"`
+ServerName string `json:"server_name,omitempty"`
+Insecure bool `json:"insecure,omitempty"`
+ALPN badoption.Listable[string] `json:"alpn,omitempty" examples:"http/1.1,h2,h3"`
+MinVersion string `json:"min_version,omitempty" enum:"1.0,1.1,1.2,1.3"`
+MaxVersion string `json:"max_version,omitempty" enum:"1.0,1.1,1.2,1.3"`
+CipherSuites badoption.Listable[string] `json:"cipher_suites,omitempty"`
+CurvePreferences badoption.Listable[CurvePreference] `json:"curve_preferences,omitempty"`
+…
+
+✓
+│
+$ cd /tmp && echo "=== docs/configuration/outbound/vless.md ==="; timeout 60 curl -sSL "https://raw.githubusercontent.com/SagerNet/sing-box/v1.14.9/docs/configuration/outbound/vless.md" | head -120
+
+=== docs/configuration/outbound/vless.md ===
+### Structure
+```json
+{
+"type": "vless",
+"tag": "vless-out",
+"server": "127.0.0.1",
+"server_port": 1080,
+"uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
+"flow": "xtls-rprx-vision",
+"network": "tcp",
+"tls": {},
+"packet_encoding": "",
+"multiplex": {},
+"transport": {},
+... // Dial Fields
+}
+```
+### Fields
+#### server
+…
+
+✓
+│
+│
+│ Docs confirm the flat schema. Now let me get the Reality settings and route schema.
+│
+$ cd /tmp && timeout 60 curl -sSL "https://raw.githubusercontent.com/SagerNet/sing-box/v1.14.9/option/tls.go" -o tls_opt.go; echo "=== OutboundRealityOptions / container ==="; sed -n '/type OutboundTLSOptionsContainer/,/^}/p' tls_opt.go; echo; sed -n '/type OutboundRealityOptions/,/^}/p' tls_opt.go; echo; sed -n '/type OutboundRealityHandshakeOptions/,/^}/p' tls_opt.go
+
+=== OutboundRealityOptions / container ===
+type OutboundTLSOptionsContainer struct {
+TLS *OutboundTLSOptions `json:"tls,omitempty"`
+}
+type OutboundRealityOptions struct {
+Enabled bool `json:"enabled,omitempty"`
+PublicKey string `json:"public_key,omitempty"`
+ShortID string `json:"short_id,omitempty"`
+}
+
+✓
+│
+$ cd /tmp && echo "=== docs reality outbound section ==="; timeout 60 curl -sSL "https://raw.githubusercontent.com/SagerNet/sing-box/v1.14.9/docs/configuration/shared/tls.md" | grep -n -A 40 -i '### Reality' | head -70
+
+=== docs reality outbound section ===
+764:### Reality Fields
+765-
+766-#### handshake
+767-
+768-==Server only==
+769-
+770-==Required==
+771-
+772-Handshake server address and [Dial Fields](/configuration/shared/dial/).
+773-
+774-#### private_key
+775-
+776-==Server only==
+777-
+778-==Required==
+779-
+780-Private key, generated by `sing-box generate reality-keypair`.
+781-
+782-#### public_key
+…
+
+✓
+│
+$ cd /tmp && echo "=== Reality field inside OutboundTLSOptions ==="; grep -n 'Reality' tls_opt.go; echo; echo "=== docs reality.md client example ==="; timeout 60 curl -sSL "https://raw.githubusercontent.com/SagerNet/sing-box/v1.14.9/docs/configuration/shared/reality.md" | head -60
+
+=== Reality field inside OutboundTLSOptions ===
+39: Reality *InboundRealityOptions `json:"reality,omitempty"`
+135: Reality *OutboundRealityOptions `json:"reality,omitempty"`
+211:type InboundRealityOptions struct {
+213: Handshake InboundRealityHandshakeOptions `json:"handshake,omitempty"`
+219:type InboundRealityHandshakeOptions struct {
+252:type OutboundRealityOptions struct {
+=== docs reality.md client example ===
+404: Not Found
+
+✓
+│
+$ cd /tmp && echo "=== route docs (structure) ==="; timeout 60 curl -sSL "https://raw.githubusercontent.com/SagerNet/sing-box/v1.14.9/docs/configuration/route.md" | head -60
+
+=== route docs (structure) ===
+404: Not Found
+
+✓
+│
+$ cd /tmp && jq -r '.tree[].path' tree.json | grep -E '^docs/configuration/(route|outbound|experimental)|^option/option' | head -20
+
+docs/configuration/experimental
+docs/configuration/experimental/cache-file.md
+docs/configuration/experimental/cache-file.zh.md
+docs/configuration/experimental/clash-api.md
+docs/configuration/experimental/clash-api.zh.md
+docs/configuration/experimental/index.md
+docs/configuration/experimental/index.zh.md
+docs/configuration/experimental/v2ray-api.md
+docs/configuration/experimental/v2ray-api.zh.md
+docs/configuration/outbound
+docs/configuration/outbound/anytls.md
+docs/configuration/outbound/anytls.zh.md
+docs/configuration/outbound/block.md
+docs/configuration/outbound/block.zh.md
+docs/configuration/outbound/bridge.md
+docs/configuration/outbound/bridge.zh.md
+docs/configuration/outbound/direct.md
+docs/configuration/outbound/direct.zh.md
+docs/configuration/outbound/dns.md
+docs/configuration/outbound/dns.zh.md
+
+✓
+│
+$ cd /tmp && timeout 60 curl -sSL "https://raw.githubusercontent.com/SagerNet/sing-box/v1.14.9/option/option.go" | sed -n '1,60p'
+
+404: Not Found
+
+✓
+│
+│
+│ Let me confirm the transport and log field names before writing the config.
+│
+$ cd /tmp && jq -r '.tree[].path' tree.json | grep -E '^option/' | head -40
+
+option/acme.go
+option/anytls.go
+option/api.go
+option/bridge.go
+option/ccm.go
+option/certificate.go
+option/certificate_provider.go
+option/cloudflared.go
+option/debug.go
+option/direct.go
+option/dns.go
+option/dns_record.go
+option/dns_record_test.go
+option/dns_test.go
+option/endpoint.go
+option/experimental.go
+option/group.go
+option/http.go
+option/hysteria.go
+option/hysteria2.go
+…
+
+✓
+│
+$ cd /tmp && grep -rn "V2RayTransportOptions" tls_opt.go | head; echo "--- searching tree for transport file ---"; jq -r '.tree[].path' tree.json | grep -iE 'transport' | head -20
+
+--- searching tree for transport file ---
+common/httpclient/apple_transport_darwin.go
+common/httpclient/apple_transport_darwin.h
+common/httpclient/apple_transport_darwin.m
+common/httpclient/apple_transport_darwin_test.go
+common/httpclient/apple_transport_stub.go
+common/httpclient/http1_transport.go
+common/httpclient/http2_fallback_transport.go
+common/httpclient/http2_fallback_transport_test.go
+common/httpclient/http2_transport.go
+common/httpclient/http3_transport.go
+common/httpclient/http3_transport_stub.go
+common/httpclient/http3_transport_test.go
+common/httpclient/managed_transport.go
+dns/transport
+dns/transport/conn_pool.go
+dns/transport/dhcp
+dns/transport/dhcp/dhcp.go
+dns/transport/dhcp/dhcp_shared.go
+dns/transport/exchange_strategy.go
+…
+
+✓
+│
+$ cd /tmp && timeout 60 curl -sSL "https://raw.githubusercontent.com/SagerNet/sing-box/v1.14.9/option/options.go" -o options.go; sed -n '1,40p' options.go; echo "=== log struct ==="; jq -r '.tree[].path' tree.json | grep -E '^option/' | tail -25
+
+package option
+import (
+"bytes"
+"context"
+"reflect"
+"github.com/sagernet/sing-box/schema"
+E "github.com/sagernet/sing/common/exceptions"
+F "github.com/sagernet/sing/common/format"
+"github.com/sagernet/sing/common/json"
+)
+type _Options struct {
+RawMessage json.RawMessage `json:"-"`
+CommentsSet *json.CommentSet `json:"-"`
+Schema string `json:"$schema,omitempty" examples:"https://sing-box.sagernet.org/schema.json"`
+Log *LogOptions `json:"log,omitempty"`
+DNS *DNSOptions `json:"dns,omitempty"`
+NTP *NTPOptions `json:"ntp,omitempty"`
+Certificate *CertificateOptions `json:"certificate,omitempty"`
+CertificateProviders []CertificateProvider `json:"certificate_providers,omitempty"`
+HTTPClients []HTTPClient `json:"http_clients,omitempty"`
+…
+
+✓
+│
+$ cd /tmp && echo "=== option/v2ray_transport.go ==="; timeout 60 curl -sSL "https://raw.githubusercontent.com/SagerNet/sing-box/v1.14.9/option/v2ray_transport.go" | head -40; echo; echo "=== LogOptions ==="; jq -r '.tree[].path' tree.json | grep -iE '^option/(log|level)' ; for f in option/debug.go; do timeout 60 curl -sSL "https://raw.githubusercontent.com/SagerNet/sing-box/v1.14.9/$f" | grep -n -A8 'LogOptions struct'; done
+
+=== option/v2ray_transport.go ===
+package option
+import (
+"reflect"
+C "github.com/sagernet/sing-box/constant"
+"github.com/sagernet/sing-box/schema"
+E "github.com/sagernet/sing/common/exceptions"
+"github.com/sagernet/sing/common/json"
+"github.com/sagernet/sing/common/json/badjson"
+"github.com/sagernet/sing/common/json/badoption"
+)
+type _V2RayTransportOptions struct {
+Type string `json:"type" enum:"http,ws,quic,grpc,httpupgrade"`
+HTTPOptions V2RayHTTPOptions `json:"-"`
+WebsocketOptions V2RayWebsocketOptions `json:"-"`
+QUICOptions V2RayQUICOptions `json:"-"`
+GRPCOptions V2RayGRPCOptions `json:"-"`
+HTTPUpgradeOptions V2RayHTTPUpgradeOptions `json:"-"`
+}
+type V2RayTransportOptions _V2RayTransportOptions
+…
+
+✗ (exit 1)
+│
+│
+│ Schema fully confirmed from source + docs. Key point: `transport.type` is **required if present** (`enum: http,ws,quic,grpc,httpupgrade`, and `""` errors), so a minimal Reality client omits it. Now let me write and validate against the actual binary.
+│
+$ mkdir -p /tmp/opencode/singbox-guide && cat > /tmp/opencode/singbox-guide/config.json <<'EOF' { "log": { "level": "info", "timestamp": true }, "outbounds": [ { "type": "vless", "tag": "proxy", "server": "YOUR_SERVER_ADDRESS", "server_port": 443, "uuid": "00000000-0000-4000-8000-000000000000", "flow": "xtls-rprx-vision", "tls": { "enabled": true, "server_name": "YOUR_SERVER_SNI", "reality": { "enabled": true, "public_key": "YOUR_REALITY_PUBLIC_KEY", "short_id": "YOUR_REALITY_SHORT_ID" } } } ], "route": { "final": "proxy" } } EOF echo "=== written ==="; /home/konard/.local/bin/sing-box check -c /tmp/opencode/singbox-guide/config.json; echo "EXIT=$?"
+
+=== written ===
+EXIT=1
+
+✓
+│
+│
+│ Exit 1 with no message — need to investigate. Let me separate stderr and test progressively.
+│
+$ cd /tmp/opencode/singbox-guide && /home/konard/.local/bin/sing-box check -c config.json >/tmp/out.txt 2>/tmp/err.txt; echo "EXIT=$?"; echo "--- stdout ---"; cat /tmp/out.txt; echo "--- stderr ---"; cat /tmp/err.txt
+
+EXIT=1
+--- stdout ---
+--- stderr ---
+[31mFATAL[0m[0000] initialize outbound[0]: uTLS is required by reality client
+
+✓
+│
+$ echo '{"log":{"level":"info"},"outbounds":[{"type":"direct","tag":"direct"}],"route":{"final":"direct"}}' > /tmp/t_direct.json; /home/konard/.local/bin/sing-box check -c /tmp/t_direct.json; echo "EXIT_direct=$?"; echo '{"log":{"level":"info"}}' > /tmp/t_min.json; /home/konard/.local/bin/sing-box check -c /tmp/t_min.json; echo "EXIT_min=$?"
+
+EXIT_direct=0
+EXIT_min=0
+
+✓
+│
+│
+│ Real error found: **"uTLS is required by reality client"**. Let me confirm the exact uTLS field name from source.
+│
+$ cd /tmp && grep -n -i 'utls\|fingerprint' tls_opt.go | head -20; echo "=== OutboundTLSOptions full ==="; sed -n '/^type OutboundTLSOptions struct/,/^}/p' tls_opt.go
+
+134: UTLS *OutboundUTLSOptions `json:"utls,omitempty"`
+247:type OutboundUTLSOptions struct {
+249: Fingerprint string `json:"fingerprint,omitempty" enum:"chrome_psk,chrome_psk_shuffle,chrome_padding_psk_shuffle,chrome_pq,chrome_pq_psk,chrome,firefox,edge,safari,360,qq,ios,android,random,randomized"`
+=== OutboundTLSOptions full ===
+type OutboundTLSOptions struct {
+Enabled bool `json:"enabled,omitempty"`
+Engine string `json:"engine,omitempty" enum:"go,apple,windows"`
+DisableSNI bool `json:"disable_sni,omitempty"`
+ServerName string `json:"server_name,omitempty"`
+Insecure bool `json:"insecure,omitempty"`
+ALPN badoption.Listable[string] `json:"alpn,omitempty" examples:"http/1.1,h2,h3"`
+MinVersion string `json:"min_version,omitempty" enum:"1.0,1.1,1.2,1.3"`
+MaxVersion string `json:"max_version,omitempty" enum:"1.0,1.1,1.2,1.3"`
+CipherSuites badoption.Listable[string] `json:"cipher_suites,omitempty"`
+CurvePreferences badoption.Listable[CurvePreference] `json:"curve_preferences,omitempty"`
+Certificate badoption.Listable[string] `json:"certificate,omitempty"`
+CertificatePath string `json:"certificate_path,omitempty"`
+CertificatePublicKeySHA256 badoption.Listable[[]byte] `json:"certificate_public_key_sha256,omitempty"`
+ClientCertificate badoption.Listable[string] `json:"client_certificate,omitempty"`
+ClientCertificatePath string `json:"client_certificate_path,omitempty"`
+…
+
+✓
+│
+│
+│ Confirmed `tls.utls.{enabled,fingerprint}`. Let me add it and re-validate.
+│
+$ cd /tmp && sed -n '/^type OutboundUTLSOptions struct/,/^}/p' tls_opt.go
+
+type OutboundUTLSOptions struct {
+Enabled bool `json:"enabled,omitempty"`
+Fingerprint string `json:"fingerprint,omitempty" enum:"chrome_psk,chrome_psk_shuffle,chrome_padding_psk_shuffle,chrome_pq,chrome_pq_psk,chrome,firefox,edge,safari,360,qq,ios,android,random,randomized"`
+}
+
+✓
+│
+$ cd /tmp/opencode/singbox-guide && cat > config.json <<'EOF' { "log": { "level": "info", "timestamp": true }, "outbounds": [ { "type": "vless", "tag": "proxy", "server": "YOUR_SERVER_ADDRESS", "server_port": 443, "uuid": "00000000-0000-4000-8000-000000000000", "flow": "xtls-rprx-vision", "tls": { "enabled": true, "server_name": "YOUR_SERVER_SNI", "utls": { "enabled": true, "fingerprint": "chrome" }, "reality": { "enabled": true, "public_key": "YOUR_REALITY_PUBLIC_KEY", "short_id": "YOUR_REALITY_SHORT_ID" } } } ], "route": { "final": "proxy" } } EOF jq . config.json >/dev/null && echo "JSON OK"; /home/konard/.local/bin/sing-box check -c config.json >/tmp/o.txt 2>/tmp/e.txt; echo "EXIT=$?"; echo "stdout:"; cat /tmp/o.txt; echo "stderr:"; cat /tmp/e.txt
+
+JSON OK
+EXIT=1
+stdout:
+stderr:
+[31mFATAL[0m[0000] initialize outbound[0]: invalid public_key
+
+✓
+│
+│
+│ uTLS error resolved. Now the checker validates `public_key` format. Let me generate a real-format keypair with the binary itself.
+│
+$ /home/konard/.local/bin/sing-box generate reality-keypair 2>&1 | tee /tmp/keypair.txt
+
+PrivateKey: kDmVzpLmWjQx07yLWQ6Gdj4UQYlLq_OXRDqOuXK2dWw
+PublicKey: qg57Tg1FFHb31R3QtEIsdaopuE56By2E3naGY2-kwQE
+
+✓
+│
+$ cd /tmp/opencode/singbox-guide && for SID in "0123456789abcdef" "a1b2c3d4" ""; do cat > /tmp/tc.json <<EOF {"log":{"level":"info"},"outbounds":[{"type":"vless","tag":"proxy","server":"example.com","server_port":443,"uuid":"00000000-0000-4000-8000-000000000000","flow":"xtls-rprx-vision","tls":{"enabled":true,"server_name":"example.com","utls":{"enabled":true,"fingerprint":"chrome"},"reality":{"enabled":true,"public_key":"qg57Tg1FFHb31R3QtEIsdaopuE56By2E3naGY2-kwQE","short_id":"$SID"}}}],"route":{"final":"proxy"}} EOF /home/konard/.local/bin/sing-box check -c /tmp/tc.json >/dev/null 2>/tmp/e.txt; echo "short_id='$SID' -> EXIT=$? err=$(cat /tmp/e.txt | tr -d '\033' | sed 's/\[[0-9]*m//g')" done
+
+short_id='0123456789abcdef' -> EXIT=0 err=
+short_id='a1b2c3d4' -> EXIT=0 err=
+short_id='' -> EXIT=0 err=
+
+✓
+│
+$ cd /tmp && cat > /tmp/tp.json <<'EOF' {"log":{"level":"info"},"outbounds":[{"type":"vless","tag":"proxy","server":"YOUR_SERVER_ADDRESS","server_port":443,"uuid":"YOUR_UUID","flow":"xtls-rprx-vision","tls":{"enabled":true,"server_name":"YOUR_SERVER_SNI","utls":{"enabled":true,"fingerprint":"chrome"},"reality":{"enabled":true,"public_key":"qg57Tg1FFHb31R3QtEIsdaopuE56By2E3naGY2-kwQE","short_id":"a1b2c3d4"}}}],"route":{"final":"proxy"}} EOF /home/konard/.local/bin/sing-box check -c /tmp/tp.json >/dev/null 2>/tmp/e.txt; echo "literal placeholders -> EXIT=$? err=$(cat /tmp/e.txt|sed 's/\x1b\[[0-9]*m//g')"
+
+literal placeholders -> EXIT=0 err=
+
+✓
+│
+│
+│ Literal placeholders validate cleanly. Now let me write the final config and add a local inbound so connection can actually be verified.
+│
+$ cd /tmp && cat > /tmp/ti.json <<'EOF' {"log":{"level":"info","timestamp":true}, "inbounds":[{"type":"mixed","tag":"mixed-in","listen":"127.0.0.1","listen_port":1080}], "outbounds":[{"type":"vless","tag":"proxy","server":"YOUR_SERVER_ADDRESS","server_port":443,"uuid":"YOUR_UUID","flow":"xtls-rprx-vision","tls":{"enabled":true,"server_name":"YOUR_SERVER_SNI","utls":{"enabled":true,"fingerprint":"chrome"},"reality":{"enabled":true,"public_key":"qg57Tg1FFHb31R3QtEIsdaopuE56By2E3naGY2-kwQE","short_id":"a1b2c3d4"}}}], "route":{"final":"proxy"}} EOF /home/konard/.local/bin/sing-box check -c /tmp/ti.json >/dev/null 2>/tmp/e.txt; echo "with mixed inbound -> EXIT=$? err=$(cat /tmp/e.txt|sed 's/\x1b\[[0-9]*m//g')"
+
+with mixed inbound -> EXIT=0 err=
+
+✓
+│
+│
+│ Both variants pass. Let me write the final config to the required path and validate it.
+│
+$ write /tmp/opencode/singbox-guide/config.json
+
+/tmp/opencode/singbox-guide/config.json (783 bytes written)
+
+✓
+│
+$ cd /tmp/opencode/singbox-guide && /home/konard/.local/bin/sing-box check -c /tmp/opencode/singbox-guide/config.json >/tmp/o.txt 2>/tmp/e.txt; E=$?; echo "EXIT=$E"; echo "stdout bytes=$(wc -c </tmp/o.txt) stderr bytes=$(wc -c </tmp/e.txt)"; echo "--- stderr content ---"; cat /tmp/e.txt; echo "--- (end) ---"
+
+EXIT=0
+stdout bytes=0 stderr bytes=0
+--- stderr content ---
+--- (end) ---
+
+✓
+│
+│
+│ Checker passes with exit 0 and zero output. Now let me smoke-test the actual `run` command.
+│
+$ cd /tmp/opencode/singbox-guide && sed 's/YOUR_SERVER_ADDRESS/example.com/; s/YOUR_SERVER_SNI/example.com/; s/YOUR_UUID/00000000-0000-4000-8000-000000000000/' config.json > /tmp/run-test.json timeout 6 /home/konard/.local/bin/sing-box run -c /tmp/run-test.json >/tmp/ro.txt 2>/tmp/re.txt; echo "EXIT(timeout expected 124)=$?" echo "--- stdout ---"; cat /tmp/ro.txt; echo "--- stderr ---"; sed 's/\x1b\[[0-9]*m//g' /tmp/re.txt | head -20 echo "--- is port 1080 bound during run? (checked separately) ---"
+
+EXIT(timeout expected 124)=124
+--- stdout ---
+--- stderr ---
++0300 2026-12-14 23:09:44 INFO inbound/mixed[mixed-in]: tcp server started at 127.0.0.1:1080
++0300 2026-12-14 23:09:44 INFO network: updated default interface enp2s0, index 2
++0300 2026-12-14 23:09:44 INFO network: updated network environment: gateway 192.168.50.1, gateway_mac a0:36:bc:4d:c9:48
++0300 2026-12-14 23:09:44 INFO sing-box started (0.00s)
+--- is port 1080 bound during run? (checked separately) ---
+
+✓
+│
+│
+│ Runtime verified: it started and bound `127.0.0.1:1080`. Final confirmation of the saved file:
+│
+$ echo "=== /tmp/opencode/singbox-guide/config.json ==="; cat /tmp/opencode/singbox-guide/config.json; echo; echo "=== FINAL CHECK ==="; /home/konard/.local/bin/sing-box check -c /tmp/opencode/singbox-guide/config.json; echo "exit code: $?"
+
+=== /tmp/opencode/singbox-guide/config.json ===
+{
+"log": {
+"level": "info",
+"timestamp": true
+},
+"inbounds": [
+{
+"type": "mixed",
+"tag": "mixed-in",
+"listen": "127.0.0.1",
+"listen_port": 1080
+}
+],
+"outbounds": [
+{
+"type": "vless",
+"tag": "proxy",
+"server": "YOUR_SERVER_ADDRESS",
+"server_port": 443,
+…
+
+✓
+│
+│
+│ # sing-box 1.14.9 VLESS Client — Verified Guide
+│ ## Schema confirmation (docs + source for tag `v1.14.9`)
+│ I fetched the actual source tree for tag `v1.14.9` rather than relying on memory. Confirmed facts:
+│ - **Top-level** (`option/options.go`): `log`, `dns`, `inbounds`, `outbounds`, `route`, `experimental` — all optional.
+│ - **VLESS outbound** (`option/vless.go`) is **flat**, not nested:
+│   ```go
+│   type VLESSOutboundOptions struct {
+│       DialerOptions; ServerOptions          // server, server_port
+│       UUID    string `json:"uuid"`          // required
+│       Flow    string `json:"flow,omitempty"`// xtls-rprx-vision
+│       OutboundTLSOptionsContainer           // "tls"
+│       Transport *V2RayTransportOptions      // "transport"
+│       PacketEncoding *string
+│   }
+│   ```
+│   → `type`, `server`, `server_port`, `uuid`, `flow`, `tls`, `transport`.
+│ - **Reality lives under `tls.reality`** (`option/tls.go:135`): client fields are only `public_key` + `short_id`; `server_name` comes from the parent `tls` block. `handshake`/`private_key` are **server-only**.
+│ - **`transport.type` is required if the block exists** (`option/v2ray_transport.go`: `enum:"http,ws,quic,grpc,httpupgrade"`, and `""` returns `missing transport type`). So a minimal Reality client **omits `transport` entirely** (raw TCP is the default).
+│ - ⚠️ **The repo's own `test/config/vless-tls-client.json` still uses the legacy xray-style `protocol`/`settings`/`vnext`/`streamSettings` format.** That file is a stale compat fixture — do not copy it. Your instinct that the format differs from xray is right; the current schema is the flat one above.
+│ ## Config file — `/tmp/opencode/singbox-guide/config.json`
+│ ```json
+│ {
+│   "log": { "level": "info", "timestamp": true },
+│   "inbounds": [
+│     { "type": "mixed", "tag": "mixed-in", "listen": "127.0.0.1", "listen_port": 1080 }
+│   ],
+│   "outbounds": [
+│     {
+│       "type": "vless",
+│       "tag": "proxy",
+│       "server": "YOUR_SERVER_ADDRESS",
+│       "server_port": 443,
+│       "uuid": "YOUR_UUID",
+│       "flow": "xtls-rprx-vision",
+│       "tls": {
+│         "enabled": true,
+│         "server_name": "YOUR_SERVER_SNI",
+│         "utls": { "enabled": true, "fingerprint": "chrome" },
+│         "reality": {
+│           "enabled": true,
+│           "public_key": "qg57Tg1FFHb31R3QtEIsdaopuE56By2E3naGY2-kwQE",
+│           "short_id": "a1b2c3d4"
+│         }
+│       }
+│     }
+│   ],
+│   "route": { "final": "proxy" }
+│ }
+│ ```
+│ Replace: `YOUR_SERVER_ADDRESS`, `YOUR_UUID`, `YOUR_SERVER_SNI` (the SNI/cert domain, e.g. `www.microsoft.com`, `apple.com`), and the Reality `public_key`/`short_id` from **your** server (generate a fresh pair with `sing-box generate reality-keypair` — the key in the file is a throwaway I generated for validation).
+│ ## Validation — passed
+│ ```
+│ $ /home/konard/.local/bin/sing-box check -c /tmp/opencode/singbox-guide/config.json
+│ exit code: 0
+│ ```
+│ Exit **0**, stdout 0 bytes, stderr 0 bytes.
+│ Two findings worth flagging, since both would otherwise silently bite you:
+│ 1. `check` prints errors **to stderr only**, and its exit code is **1 on failure** — my first two attempts failed with `uTLS is required by reality client` and then `invalid public_key`. Note `server`, `uuid`, and `server_name` are **not** format-validated at check time, but `public_key` **is** — which is why it holds a real-format key rather than a placeholder.
+│ 2. **Reality requires uTLS.** This build is compiled `with_utls`; without `"utls": {"enabled": true, ...}` under `tls`, Reality fails to initialize even though the JSON is schema-valid. This is a real trap not mentioned in the VLESS docs page.
+│ ## Run and verify
+│ ```bash
+│ /home/konard/.local/bin/sing-box run -c /tmp/opencode/singbox-guide/config.json
+│ ```
+│ Smoke-tested with placeholders substituted by `example.com` — it boots and binds correctly (exit 124 above was just my `timeout` kill):
+│ ```
+│ INFO inbound/mixed[mixed-in]: tcp server started at 127.0.0.1:1080
+│ INFO sing-box started (0.00s)
+│ ```
+│ Verify it connects (in a second shell, once real server values are in place):
+│ ```bash
+│ curl -s --max-time 15 -x http://127.0.0.1:1080 https://api.ipify.io
+│ ```
+│ - Returns your **server's** public IP → tunnel works.
+│ - `curl: (56)` / connection reset → UUID, `flow`, `public_key`, or `short_id` mismatch.
+│ - Check the running log for `closed: ...` lines; set `"level": "debug"` to see the TLS handshake details.
+│ Optional background run:
+│ ```bash
+│ nohup /home/konard/.local/bin/sing-box run -c /tmp/opencode/singbox-guide/config.json \
+│   > /tmp/opencode/singbox-guide/run.log 2>&1 &
+│ ```
+│ One scoping note: I included the `mixed` inbound because a VLESS client with only an outbound can't route anything and can't be verified — you need the local `127.0.0.1:1080` endpoint. If you want to validate the outbound alone, deleting the `inbounds` block still passes `check` (I confirmed exit 0 for that variant too).
+│
+✓
+│ agent     qwen
+│ verdict   succeeded — settled after 25 round(s)

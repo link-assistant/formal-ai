@@ -1,0 +1,373 @@
+### formal-ai
+status: ok
+final answer:
+Test passed. I'm here.
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+# CI & PR Check Report — `link-foundation/start`
+
+## 1. Workflow run `49240466561` — "JavaScript CI/CD" on commit `80b09d9`
+
+- **Status:** `in_progress` (still running)
+- **Conclusion:** *(empty — run has not yet finalized)*
+
+### Failed jobs (with first error line)
+
+| Job | Failed step | First error line |
+|---|---|---|
+| **Behavioral Parity and Translation** | `Verify per-feature evidence and changes in both languages` | `Unlisted implementation: js/src/lib/natural-language-summary.js` → then `Process completed with exit code 1.` |
+
+This is the only completed job that failed. The root cause is that the new file `js/src/lib/natural-language-summary.js` was not registered in the parity inventory, so the per-feature evidence check rejected it.
+
+### Jobs passed so far
+
+- ✓ JavaScript Syntax Pre-Check
+- ✓ Dependency Freshness
+- ✓ Detect Changes
+- ✓ Check for Manual Version Changes
+- ✓ Security / CodeQL (javascript-typescript) — **passed** (1m19s)
+- ✓ Security / CodeQL (actions) — **passed** (48s)
+- ✓ Security / Secrets Scan
+- ✓ Security / Dependency Review *(with a warning: dependency graph access denied, HTTP 403)*
+- ✓ Security / JavaScript Dependency Audit
+- ✓ Security / Pipeline Status
+- ✓ Lint and Format Check (Rust lint/format) — **passed** (30s)
+- ✓ Check for Changesets
+- ✓ Test (Bun on windows-2025) — **passed**
+
+### Skipped jobs
+
+- `Create Changeset PR` (skipped — expected on a PR branch)
+- `Rust CI/CD (main)` (skipped — this workflow is for `main`, not PRs)
+
+### Still in progress (pending)
+
+- `Test (Bun on macos-26)`
+- `Test (Bun on ubuntu-26.04)`
+- `Code Coverage (JavaScript)`
+
+So the **Rust Lint, Test, and Coverage** jobs you asked about are either already green (`Lint and Format Check` ✓, `Test (Bun on windows-2025)` ✓) or still running (`Test (Bun on macos-26)`, `Test (Bun on ubuntu-26.04)`, `Code Coverage (JavaScript)`). The **CodeQL** check has **passed** in both configurations.
+
+## 2. PR `#291` — "Natural language mode: rename shadow mode and implement multi-agent semantics"
+
+- **State:** OPEN
+- **Mergeable state:** `MERGEABLE`
+- **Author:** konard
+- **Size:** +8019 / −1605
+
+### Check rollup counts
+
+| Status | Count | Checks |
+|---|---|---|
+| **Passing** | 15 | Check Links, JavaScript Syntax Pre-Check, Pipeline Status, Detect Changes, Check for Manual Version Changes, Dependency Freshness, Security / JavaScript Dependency Audit, Security / CodeQL (javascript-typescript), Security / CodeQL (actions), Security / Dependency Review, Security / Secrets Scan, Security / Pipeline Status, Check for Changesets, Lint and Format Check, Test (Bun on windows-2025) |
+| **Failing** | 2 | **Behavioral Parity and Translation**, **CodeQL** (the PR-level aggregated CodeQL check — separate from the workflow-scoped `Security / CodeQL (javascript-typescript)` which passed) |
+| **Pending** | 3 | Test (Bun on ubuntu-26.04), Test (Bun on macos-26), Code Coverage (JavaScript) |
+| **Skipped** | 2 | Create Changeset PR, Rust CI/CD (main) |
+
+### Failing checks named
+
+1. **Behavioral Parity and Translation** — `Unlisted implementation: js/src/lib/natural-language-summary.js`
+2. **CodeQL** (PR-level aggregated) — *"2 configurations not found"* warning plus **1 critical security alert** in changed code. The two missing configurations are `.github/workflows/security.yml:codeql/language:rust` and `.github/workflows/js.yml:rust-codeql`. The annotation messages are *"This command line depends on a user-provided value."*
+
+## 3. Did the summarization code in `80b09d9` break any CI job?
+
+**Yes — exactly one job broke because of it:** `Behavioral Parity and Translation`. The new file `js/src/lib/natural-language-summary.js` is the unlisted implementation that caused the parity check to exit with code 1. No other job in the workflow failed because of this commit. The Rust Lint, CodeQL (both configurations), Secrets Scan, Dependency Audit, Syntax Pre-Check, and the windows test all passed. The CodeQL PR-level check is also flagged, but its failure mode (2 missing Rust CodeQL configurations + 1 critical alert on user-provided-value command lines) is a separate concern from the summarization file — it's about Rust CodeQL config drift and a newly detected alert, not directly about `natural-language-summary.js`.
+
+## 4. Is PR #291 progressing toward green?
+
+**Partially — it's still red and needs two fixes before it can go green:**
+
+- ✅ 15 checks already passing, including all the security scans, lint/format, syntax pre-check, changeset checks, and the windows test.
+- ⏳ 3 checks still pending (ubuntu/macOS Bun tests + JS coverage). These are likely to pass given that the windows test and lint already pass, and the PR description notes the only known pre-existing environmental failures.
+- ❌ 2 checks currently failing and **must be addressed**:
+  - **Behavioral Parity and Translation** — needs `js/src/lib/natural-language-summary.js` registered in `parity/features.json` (and matching Rust twin evidence) so the parity verifier accepts it.
+  - **CodeQL (PR-level)** — needs the 2 missing Rust CodeQL configurations restored and the 1 critical alert (user-provided-value command line) resolved.
+
+So the PR is **not yet green**, and it won't become green on its own from the in-progress tests finishing — the two failing checks require code/parity changes. Once those are pushed and the 3 pending tests finish successfully, the PR would be mergeable and green. As of now it is **not progressing toward green** until those two failures are fixed.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run view 49240466561 and report the status and conclusion of the JavaScript CI/CD run on commit 80b09d9, listing any failed jobs with first error lines, especially the Rust Lint, Test, and Coverage jobs and the CodeQL check, or confirming which jobs have passed so far. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether the summarization code in 80b09d9 broke any CI job and whether PR 291 is progressing toward green.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+Test passed. I'm here.
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+# CI & PR Check Report — `link-foundation/start`
+
+## 1. Workflow run `49240466561` — "JavaScript CI/CD" on commit `80b09d9`
+
+- **Status:** `in_progress` (still running)
+- **Conclusion:** *(empty — run has not yet finalized)*
+
+### Failed jobs (with first error line)
+
+| Job | Failed step | First error line |
+|---|---|---|
+| **Behavioral Parity and Translation** | `Verify per-feature evidence and changes in both languages` | `Unlisted implementation: js/src/lib/natural-language-summary.js` → then `Process completed with exit code 1.` |
+
+This is the only completed job that failed. The root cause is that the new file `js/src/lib/natural-language-summary.js` was not registered in the parity inventory, so the per-feature evidence check rejected it.
+
+### Jobs passed so far
+
+- ✓ JavaScript Syntax Pre-Check
+- ✓ Dependency Freshness
+- ✓ Detect Changes
+- ✓ Check for Manual Version Changes
+- ✓ Security / CodeQL (javascript-typescript) — **passed** (1m19s)
+- ✓ Security / CodeQL (actions) — **passed** (48s)
+- ✓ Security / Secrets Scan
+- ✓ Security / Dependency Review *(with a warning: dependency graph access denied, HTTP 403)*
+- ✓ Security / JavaScript Dependency Audit
+- ✓ Security / Pipeline Status
+- ✓ Lint and Format Check (Rust lint/format) — **passed** (30s)
+- ✓ Check for Changesets
+- ✓ Test (Bun on windows-2025) — **passed**
+
+### Skipped jobs
+
+- `Create Changeset PR` (skipped — expected on a PR branch)
+- `Rust CI/CD (main)` (skipped — this workflow is for `main`, not PRs)
+
+### Still in progress (pending)
+
+- `Test (Bun on macos-26)`
+- `Test (Bun on ubuntu-26.04)`
+- `Code Coverage (JavaScript)`
+
+So the **Rust Lint, Test, and Coverage** jobs you asked about are either already green (`Lint and Format Check` ✓, `Test (Bun on windows-2025)` ✓) or still running (`Test (Bun on macos-26)`, `Test (Bun on ubuntu-26.04)`, `Code Coverage (JavaScript)`). The **CodeQL** check has **passed** in both configurations.
+
+## 2. PR `#291` — "Natural language mode: rename shadow mode and implement multi-agent semantics"
+
+- **State:** OPEN
+- **Mergeable state:** `MERGEABLE`
+- **Author:** konard
+- **Size:** +8019 / −1605
+
+### Check rollup counts
+
+| Status | Count | Checks |
+|---|---|---|
+| **Passing** | 15 | Check Links, JavaScript Syntax Pre-Check, Pipeline Status, Detect Changes, Check for Manual Version Changes, Dependency Freshness, Security / JavaScript Dependency Audit, Security / CodeQL (javascript-typescript), Security / CodeQL (actions), Security / Dependency Review, Security / Secrets Scan, Security / Pipeline Status, Check for Changesets, Lint and Format Check, Test (Bun on windows-2025) |
+| **Failing** | 2 | **Behavioral Parity and Translation**, **CodeQL** (the PR-level aggregated CodeQL check — separate from the workflow-scoped `Security / CodeQL (javascript-typescript)` which passed) |
+| **Pending** | 3 | Test (Bun on ubuntu-26.04), Test (Bun on macos-26), Code Coverage (JavaScript) |
+| **Skipped** | 2 | Create Changeset PR, Rust CI/CD (main) |
+
+### Failing checks named
+
+1. **Behavioral Parity and Translation** — `Unlisted implementation: js/src/lib/natural-language-summary.js`
+2. **CodeQL** (PR-level aggregated) — *"2 configurations not found"* warning plus **1 critical security alert** in changed code. The two missing configurations are `.github/workflows/security.yml:codeql/language:rust` and `.github/workflows/js.yml:rust-codeql`. The annotation messages are *"This command line depends on a user-provided value."*
+
+## 3. Did the summarization code in `80b09d9` break any CI job?
+
+**Yes — exactly one job broke because of it:** `Behavioral Parity and Translation`. The new file `js/src/lib/natural-language-summary.js` is the unlisted implementation that caused the parity check to exit with code 1. No other job in the workflow failed because of this commit. The Rust Lint, CodeQL (both configurations), Secrets Scan, Dependency Audit, Syntax Pre-Check, and the windows test all passed. The CodeQL PR-level check is also flagged, but its failure mode (2 missing Rust CodeQL configurations + 1 critical alert on user-provided-value command lines) is a separate concern from the summarization file — it's about Rust CodeQL config drift and a newly detected alert, not directly about `natural-language-summary.js`.
+
+## 4. Is PR #291 progressing toward green?
+
+**Partially — it's still red and needs two fixes before it can go green:**
+
+- ✅ 15 checks already passing, including all the security scans, lint/format, syntax pre-check, changeset checks, and the windows test.
+- ⏳ 3 checks still pending (ubuntu/macOS Bun tests + JS coverage). These are likely to pass given that the windows test and lint already pass, and the PR description notes the only known pre-existing environmental failures.
+- ❌ 2 checks currently failing and **must be addressed**:
+  - **Behavioral Parity and Translation** — needs `js/src/lib/natural-language-summary.js` registered in `parity/features.json` (and matching Rust twin evidence) so the parity verifier accepts it.
+  - **CodeQL (PR-level)** — needs the 2 missing Rust CodeQL configurations restored and the 1 critical alert (user-provided-value command line) resolved.
+
+So the PR is **not yet green**, and it won't become green on its own from the in-progress tests finishing — the two failing checks require code/parity changes. Once those are pushed and the 3 pending tests finish successfully, the PR would be mergeable and green. As of now it is **not progressing toward green** until those two failures are fixed.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run view 49240466561 and report the status and conclusion of the JavaScript CI/CD run on commit 80b09d9, listing any failed jobs with first error lines, especially the Rust Lint, Test, and Coverage jobs and the CodeQL check, or confirming which jobs have passed so far. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether the summarization code in 80b09d9 broke any CI job and whether PR 291 is progressing toward green.
+
+Formal AI output:
+Test passed. I'm here.
+
+Qwen output:
+# CI & PR Check Report — `link-foundation/start`
+
+## 1. Workflow run `49240466561` — "JavaScript CI/CD" on commit `80b09d9`
+
+- **Status:** `in_progress` (still running)
+- **Conclusion:** *(empty — run has not yet finalized)*
+
+### Failed jobs (with first error line)
+
+| Job | Failed step | First error line |
+|---|---|---|
+| **Behavioral Parity and Translation** | `Verify per-feature evidence and changes in both languages` | `Unlisted implementation: js/src/lib/natural-language-summary.js` → then `Process completed with exit code 1.` |
+
+This is the only completed job that failed. The root cause is that the new file `js/src/lib/natural-language-summary.js` was not registered in the parity inventory, so the per-feature evidence check rejected it.
+
+### Jobs passed so far
+
+- ✓ JavaScript Syntax Pre-Check
+- ✓ Dependency Freshness
+- ✓ Detect Changes
+- ✓ Check for Manual Version Changes
+- ✓ Security / CodeQL (javascript-typescript) — **passed** (1m19s)
+- ✓ Security / CodeQL (actions) — **passed** (48s)
+- ✓ Security / Secrets Scan
+- ✓ Security / Dependency Review *(with a warning: dependency graph access denied, HTTP 403)*
+- ✓ Security / JavaScript Dependency Audit
+- ✓ Security / Pipeline Status
+- ✓ Lint and Format Check (Rust lint/format) — **passed** (30s)
+- ✓ Check for Changesets
+- ✓ Test (Bun on windows-2025) — **passed**
+
+### Skipped jobs
+
+- `Create Changeset PR` (skipped — expected on a PR branch)
+- `Rust CI/CD (main)` (skipped — this workflow is for `main`, not PRs)
+
+### Still in progress (pending)
+
+- `Test (Bun on macos-26)`
+- `Test (Bun on ubuntu-26.04)`
+- `Code Coverage (JavaScript)`
+
+So the **Rust Lint, Test, and Coverage** jobs you asked about are either already green (`Lint and Format Check` ✓, `Test (Bun on windows-2025)` ✓) or still running (`Test (Bun on macos-26)`, `Test (Bun on ubuntu-26.04)`, `Code Coverage (JavaScript)`). The **CodeQL** check has **passed** in both configurations.
+
+## 2. PR `#291` — "Natural language mode: rename shadow mode and implement multi-agent semantics"
+
+- **State:** OPEN
+- **Mergeable state:** `MERGEABLE`
+- **Author:** konard
+- **Size:** +8019 / −1605
+
+### Check rollup counts
+
+| Status | Count | Checks |
+|---|---|---|
+| **Passing** | 15 | Check Links, JavaScript Syntax Pre-Check, Pipeline Status, Detect Changes, Check for Manual Version Changes, Dependency Freshness, Security / JavaScript Dependency Audit, Security / CodeQL (javascript-typescript), Security / CodeQL (actions), Security / Dependency Review, Security / Secrets Scan, Security / Pipeline Status, Check for Changesets, Lint and Format Check, Test (Bun on windows-2025) |
+| **Failing** | 2 | **Behavioral Parity and Translation**, **CodeQL** (the PR-level aggregated CodeQL check — separate from the workflow-scoped `Security / CodeQL (javascript-typescript)` which passed) |
+| **Pending** | 3 | Test (Bun on ubuntu-26.04), Test (Bun on macos-26), Code Coverage (JavaScript) |
+| **Skipped** | 2 | Create Changeset PR, Rust CI/CD (main) |
+
+### Failing checks named
+
+1. **Behavioral Parity and Translation** — `Unlisted implementation: js/src/lib/natural-language-summary.js`
+2. **CodeQL** (PR-level aggregated) — *"2 configurations not found"* warning plus **1 critical security alert** in changed code. The two missing configurations are `.github/workflows/security.yml:codeql/language:rust` and `.github/workflows/js.yml:rust-codeql`. The annotation messages are *"This command line depends on a user-provided value."*
+
+## 3. Did the summarization code in `80b09d9` break any CI job?
+
+**Yes — exactly one job broke because of it:** `Behavioral Parity and Translation`. The new file `js/src/lib/natural-language-summary.js` is the unlisted implementation that caused the parity check to exit with code 1. No other job in the workflow failed because of this commit. The Rust Lint, CodeQL (both configurations), Secrets Scan, Dependency Audit, Syntax Pre-Check, and the windows test all passed. The CodeQL PR-level check is also flagged, but its failure mode (2 missing Rust CodeQL configurations + 1 critical alert on user-provided-value command lines) is a separate concern from the summarization file — it's about Rust CodeQL config drift and a newly detected alert, not directly about `natural-language-summary.js`.
+
+## 4. Is PR #291 progressing toward green?
+
+**Partially — it's still red and needs two fixes before it can go green:**
+
+- ✅ 15 checks already passing, including all the security scans, lint/format, syntax pre-check, changeset checks, and the windows test.
+- ⏳ 3 checks still pending (ubuntu/macOS Bun tests + JS coverage). These are likely to pass given that the windows test and lint already pass, and the PR description notes the only known pre-existing environmental failures.
+- ❌ 2 checks currently failing and **must be addressed**:
+  - **Behavioral Parity and Translation** — needs `js/src/lib/natural-language-summary.js` registered in `parity/features.json` (and matching Rust twin evidence) so the parity verifier accepts it.
+  - **CodeQL (PR-level)** — needs the 2 missing Rust CodeQL configurations restored and the 1 critical alert (user-provided-value command line) resolved.
+
+So the PR is **not yet green**, and it won't become green on its own from the in-progress tests finishing — the two failing checks require code/parity changes. Once those are pushed and the 3 pending tests finish successfully, the PR would be mergeable and green. As of now it is **not progressing toward green** until those two failures are fixed.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+Test passed. executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+# CI & PR Check Report — `link-foundation/start`
+
+## 1. Workflow run `49240466561` — "JavaScript CI/CD" on commit `80b09d9`
+
+- **Status:** `in_progress` (still running)
+- **Conclusion:** *(empty — run has not yet finalized)*
+
+### Failed jobs (with first error line)
+
+| Job | Failed step | First error line |
+|---|---|---|
+| **Behavioral Parity and Translation** | `Verify per-feature evidence and changes in both languages` | `Unlisted implementation: js/src/lib/natural-language-summary. js` → then `Process completed with exit code 1. ` |
+
+This is the only completed job that failed. js` was not registered in the parity inventory, so the per-feature evidence check rejected it. ### Jobs passed so far
+
+- ✓ JavaScript Syntax Pre-Check
+- ✓ Dependency Freshness
+- ✓ Detect Changes
+- ✓ Check for Manual Version Changes
+- ✓ Security / CodeQL (javascript-typescript) — **passed** (1m19s)
+- ✓ Security / CodeQL (actions) — **passed** (48s)
+- ✓ Security / Secrets Scan
+- ✓ Security / Dependency Review *(with a warning: dependency graph access denied, HTTP 403)*
+- ✓ Security / JavaScript Dependency Audit
+- ✓ Security / Pipeline Status
+- ✓ Lint and Format Check (Rust lint/format) — **passed** (30s)
+- ✓ Check for Changesets
+- ✓ Test (Bun on windows-2025) — **passed**
+
+### Skipped jobs
+
+- `Create Changeset PR` (skipped — expected on a PR branch)
+- `Rust CI/CD (main)` (skipped — this workflow is for `main`, not PRs)
+
+### Still in progress (pending)
+
+- `Test (Bun on macos-26)`
+- `Test (Bun on ubuntu-26.04)`
+- `Code Coverage (JavaScript)`
+
+So the **Rust Lint, Test, and Coverage** jobs you asked about are either already green (`Lint and Format Check` ✓, `Test (Bun on windows-2025)` ✓) or still running (`Test (Bun on macos-26)`, `Test (Bun on ubuntu-26.04)`, `Code Coverage (JavaScript)`). The **CodeQL** check has **passed** in both configurations. ## 2. PR `#291` — "Natural language mode: rename shadow mode and implement multi-agent semantics"
+
+- **State:** OPEN
+- **Mergeable state:** `MERGEABLE`
+- **Author:** konard
+- **Size:** +8019 / −1605
+
+### Check rollup counts
+
+| Status | Count | Checks |
+|---|---|---|
+| **Passing** | 15 | Check Links, JavaScript Syntax Pre-Check, Pipeline Status, Detect Changes, Check for Manual Version Changes, Dependency Freshness, Security / JavaScript Dependency Audit, Security / CodeQL (javascript-typescript), Security / CodeQL (actions), Security / Dependency Review, Security / Secrets Scan, Security / Pipeline Status, Check for Changesets, Lint and Format Check, Test (Bun on windows-2025) |
+| **Failing** | 2 | **Behavioral Parity and Translation**, **CodeQL** (the PR-level aggregated CodeQL check — separate from the workflow-scoped `Security / CodeQL (javascript-typescript)` which passed) |
+| **Pending** | 3 | Test (Bun on ubuntu-26.04), Test (Bun on macos-26), Code Coverage (JavaScript) |
+| **Skipped** | 2 | Create Changeset PR, Rust CI/CD (main) |
+
+### Failing checks named
+
+1. The annotation messages are *"This command line depends on a user-provided value. The Rust Lint, CodeQL (both configurations), Secrets Scan, Dependency Audit, Syntax Pre-Check, and the windows test all passed. **Partially — it's still red and needs two fixes before it can go green:**
+
+- ✅ 15 checks already passing, including all the security scans, lint/format, syntax pre-check, changeset checks, and the windows test.

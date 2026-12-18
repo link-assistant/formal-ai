@@ -1,0 +1,147 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 07:37:24.535
+Task: in-home-konard-archive-formal-ai-do-a-read-only-investigation-no-edits-the-failing-test-posts-the-prompt-convert-2500-jpy-_-variables-the-replay-step-sets-for-the-native-cli-especially-any-formal-ai-offline-or-network-settings-facts-only-do-not-fabricate
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/formal-ai do a read-only investigation, no edits. The failing test posts the prompt Convert 2500 JPY to CAD on 2026-11-17 to the native CLI chat completions endpoint and gets empty content. Trace in the rust source how this prompt is routed: find the solver routing in rust/src/solver.rs and the calculator delegation, and report the chain from prompt to calculator_rate conversion with file and line numbers. Report under what routing conditions the prompt would not match the calculator handler and instead produce Unanswered status, which relocates content to refusal and yields empty content. Also print lines 205 to 235 of .github/workflows/native-type-check.yml with line numbers and report what environment variables the replay step sets for the native CLI, especially any FORMAL_AI_OFFLINE or network settings. Facts only, do not fabricate.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/formal-ai do a read-only investigation, no edits. The failing test posts the prompt Convert 2500 JPY to CAD on 2026-11-17 to the native CLI chat completions endpoint and gets empty content. Trace in the rust source how this prompt is routed: find the solver routing in rust/src/solver.rs and the calculator delegation, and report the chain from prompt to calculator_rate conversion with file and line numbers. Report under what routing conditions the prompt would not match the calculator handler and instead produce Unanswered status, which relocates content to refusal and yields empty content. Also print lines 205 to 235 of .github/workflows/native-type-check.yml with line numbers and report what environment variables the replay step sets for the native CLI, especially any FORMAL_AI_OFFLINE or network settings. Facts only, do not fabricate.
+  Response status: 200
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_d1d26bbadeb5d6d5",
+  "object": "chat.completion",
+  "created": 1797233849,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "Missing source authoring contract: complete request remains unbound.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  }
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 872,
+  "completion_tokens": 68,
+  "total_tokens": 940
+  },
+  "output_projection": {
+  "content": "Missing source authoring contract: complete request remains unbound.",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "Missing source authoring contract: complete request remains unbound."
+  }
+  ],
+  "source": "Missing source authoring contract: complete request remains unbound."
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Missing source authoring contract: complete request remains unbound.\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "explicit-references",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": []
+  },
+  "text": "Missing source authoring contract: complete request remains unbound."
+  }
+  }
+
+=== Final speech ===
+  Missing source authoring contract: complete request remains unbound.
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_d1d26bbadeb5d6d5",
+    "object": "chat.completion",
+    "created": 1797233849,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Missing source authoring contract: complete request remains unbound.",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          }
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 872,
+      "completion_tokens": 68,
+      "total_tokens": 940
+    },
+    "output_projection": {
+      "content": "Missing source authoring contract: complete request remains unbound.",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "Missing source authoring contract: complete request remains unbound."
+          }
+        ],
+        "source": "Missing source authoring contract: complete request remains unbound."
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Missing source authoring contract: complete request remains unbound.\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "explicit-references",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": []
+      },
+      "text": "Missing source authoring contract: complete request remains unbound."
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 07:43:21.861

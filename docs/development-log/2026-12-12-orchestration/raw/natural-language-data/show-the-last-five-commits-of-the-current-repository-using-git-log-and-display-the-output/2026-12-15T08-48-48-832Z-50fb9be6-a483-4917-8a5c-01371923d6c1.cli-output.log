@@ -1,0 +1,26 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+│
+│ Last five commits on `natural-language-mode` (HEAD):
+│ ```
+│ 4e33d8f (HEAD -> natural-language-mode) Use bun wrapper for agent-commander dispatch
+│ 3f8e76a Log summarization agent prompts and responses
+│ ab8dac5 Accumulate run records and summary artifacts into the dataset
+│ cdee73c Render the full-log footer without a spine
+│ 2f0300c Use array literal instead of vec! in output_blocks test
+│ ```
+│
+✗
+│ agent     formal-ai
+│ error     failed — no tool calls, settled after 1 round(s)
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+✗
+round 1 failed — The operation timed out.
+│
+✗
+│ agent     qwen
+│ error     failed — receipt error: The operation timed out.

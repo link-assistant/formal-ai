@@ -1,0 +1,5 @@
+# In /home/konard/Archive/tmp/opencode/start-repo give each summarization agent its own log file. In js/src/lib/natural-language-summary.js the summarizeContent steps pass onExchange into askForSummary; write each summarizer prompt and response to a log file inside the task directory, mirroring how task agent logs are written. Add one test, run bun test on js/test/natural-language-summary.js, run bun run check, commit with message Log summarization agent prompts and responses, then attempt one bounded git push; report gated if it fails.
+
+```text
+In /home/konard/Archive/tmp/opencode/start-repo give each summarization agent its own log file. In js/src/lib/natural-language-summary.js the summarizeContent steps pass onExchange into askForSummary; write each summarizer prompt and response to a log file inside the task directory, mirroring how task agent logs are written. Add one test, run bun test on js/test/natural-language-summary.js, run bun run check, commit with message Log summarization agent prompts and responses, then attempt one bounded git push; report gated if it fails.
+```

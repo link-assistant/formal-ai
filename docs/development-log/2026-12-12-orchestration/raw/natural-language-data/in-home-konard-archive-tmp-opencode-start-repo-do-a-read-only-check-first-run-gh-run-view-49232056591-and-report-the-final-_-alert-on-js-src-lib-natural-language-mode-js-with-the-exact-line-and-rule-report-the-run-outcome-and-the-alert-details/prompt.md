@@ -1,0 +1,5 @@
+# In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49232056591 and report the final status and conclusion of the JavaScript CI/CD run on commit e7eb5fe, listing every failed job with its first error lines. Second run gh api repos/link-foundation/start/code-scanning/alerts to list open code scanning alerts and report any critical alert on js/src/lib/natural-language-mode.js with the exact line and rule. Report the run outcome and the alert details.
+
+```text
+In /home/konard/Archive/tmp/opencode/start-repo do a read-only check. First run gh run view 49232056591 and report the final status and conclusion of the JavaScript CI/CD run on commit e7eb5fe, listing every failed job with its first error lines. Second run gh api repos/link-foundation/start/code-scanning/alerts to list open code scanning alerts and report any critical alert on js/src/lib/natural-language-mode.js with the exact line and rule. Report the run outcome and the alert details.
+```

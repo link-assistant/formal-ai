@@ -1,0 +1,5 @@
+# In /home/konard/Archive/formal-ai do a read-only investigation, no edits. Find where the formal-ai agent write tool is implemented: search js for the write tool handler that produced output like bytes written, and report the file path and line numbers. Explain why it overwrites the whole file instead of appending, and what the smallest change would make writes safe such as append mode or verified replacement. Also search for any existing append or safe-write helper in the codebase. Facts only, do not fabricate.
+
+```text
+In /home/konard/Archive/formal-ai do a read-only investigation, no edits. Find where the formal-ai agent write tool is implemented: search js for the write tool handler that produced output like bytes written, and report the file path and line numbers. Explain why it overwrites the whole file instead of appending, and what the smallest change would make writes safe such as append mode or verified replacement. Also search for any existing append or safe-write helper in the codebase. Facts only, do not fabricate.
+```

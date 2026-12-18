@@ -1,0 +1,5 @@
+# Read-only diagnosis, no edits. Find the task folder in /home/konard/Archive/tmp/opencode/natural-language-data whose qwen log contains the error text 197893 or invalid_request_error about exceeding the context window. In that folder report: which stage sent the oversized request, the task agent or the summarizer, by checking the qwen log contents and any summary log, and what made up the prompt, for example system prompt, history, or CLI output injection. Quote the first 5 lines of the oversized request. Keep the answer under 30 lines.
+
+```text
+Read-only diagnosis, no edits. Find the task folder in /home/konard/Archive/tmp/opencode/natural-language-data whose qwen log contains the error text 197893 or invalid_request_error about exceeding the context window. In that folder report: which stage sent the oversized request, the task agent or the summarizer, by checking the qwen log contents and any summary log, and what made up the prompt, for example system prompt, history, or CLI output injection. Quote the first 5 lines of the oversized request. Keep the answer under 30 lines.
+```

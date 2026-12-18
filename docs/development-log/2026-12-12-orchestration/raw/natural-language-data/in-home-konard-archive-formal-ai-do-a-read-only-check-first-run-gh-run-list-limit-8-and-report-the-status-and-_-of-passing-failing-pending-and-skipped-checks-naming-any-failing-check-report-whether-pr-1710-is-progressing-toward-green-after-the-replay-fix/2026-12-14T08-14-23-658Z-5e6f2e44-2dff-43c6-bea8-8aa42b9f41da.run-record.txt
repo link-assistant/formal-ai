@@ -1,0 +1,171 @@
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+Read-only check complete. Findings:
+
+## 1. CI/CD Pipeline runs on `orchestrated-requirements-audit`
+
+Note: `gh run list --limit 8` itself shows only 4 recent `workflow_run` entries on `main` (all skipped) plus 4 pull_request runs on `orchestrated-requirements-audit` (CI/CD Pipeline, Self-hosting evidence, External Benchmarks, Self-development status — all completed/success). To attribute runs to the specific commits, I queried the CI/CD Pipeline workflow history:
+
+- **Push `a6640fab4`** → run **49241017715** (CI/CD Pipeline, 2026-12-14 08:06:32Z): **completed / success**. Zero failed, cancelled, timed-out, or still-running jobs — no failed jobs to report.
+- **Push `558617269`** (full SHA `5586172692511e36bea3ce31dfae6f76f0ee4627`, current PR head) → run **49241557286** (CI/CD Pipeline, 2026-12-14 08:10:05Z, 1m44s): **completed / success**. Zero failed jobs — no error lines to report.
+
+There are no failed jobs in either run, so no first-error lines exist. (For context, the pipeline history before these two runs shows a string of failures at 597b6589, d8c3cefa, 4f1d623b, etc., which flipped to success starting at f98f6eaa and remained green through both target commits.)
+
+## 2. PR 1710
+
+- **Mergeable state:** `MERGEABLE`, merge state `CLEAN` (no conflicts, all required checks satisfied).
+- **Check counts** (from statusCheckRollup, 142 total):
+  - **Passing (SUCCESS): 46**
+  - **Failing: 0** — no failing checks to name
+  - **Pending: 0**
+  - **Skipped: 96** (skips are expected path-filtered jobs: release, container publication, coverage shards, benchmark shards, etc., gated by Detect Changes / Resolve target release)
+
+## Verdict
+
+**Yes — PR 1710 is progressing toward green after the replay fix.** The replay fix's verification run on 558617269 (the PR head, containing the replay fix) is the latest CI/CD Pipeline run and it completed with success, with all 46 active checks passing, zero failures, and nothing pending. Combined with the `MERGEABLE`/`CLEAN` state and the earlier `a6640fab4` run also being green, the branch has fully recovered from the earlier run-failure streak and is currently green.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/formal-ai do a read-only check. First run gh run list --limit 8 and report the status and conclusion of the CI/CD Pipeline runs triggered by the pushes of a6640fab4 and 558617269 on branch orchestrated-requirements-audit, naming any failed jobs with first error lines. Second run gh pr view 1710 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 1710 is progressing toward green after the replay fix.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+Read-only check complete. Findings:
+
+## 1. CI/CD Pipeline runs on `orchestrated-requirements-audit`
+
+Note: `gh run list --limit 8` itself shows only 4 recent `workflow_run` entries on `main` (all skipped) plus 4 pull_request runs on `orchestrated-requirements-audit` (CI/CD Pipeline, Self-hosting evidence, External Benchmarks, Self-development status — all completed/success). To attribute runs to the specific commits, I queried the CI/CD Pipeline workflow history:
+
+- **Push `a6640fab4`** → run **49241017715** (CI/CD Pipeline, 2026-12-14 08:06:32Z): **completed / success**. Zero failed, cancelled, timed-out, or still-running jobs — no failed jobs to report.
+- **Push `558617269`** (full SHA `5586172692511e36bea3ce31dfae6f76f0ee4627`, current PR head) → run **49241557286** (CI/CD Pipeline, 2026-12-14 08:10:05Z, 1m44s): **completed / success**. Zero failed jobs — no error lines to report.
+
+There are no failed jobs in either run, so no first-error lines exist. (For context, the pipeline history before these two runs shows a string of failures at 597b6589, d8c3cefa, 4f1d623b, etc., which flipped to success starting at f98f6eaa and remained green through both target commits.)
+
+## 2. PR 1710
+
+- **Mergeable state:** `MERGEABLE`, merge state `CLEAN` (no conflicts, all required checks satisfied).
+- **Check counts** (from statusCheckRollup, 142 total):
+  - **Passing (SUCCESS): 46**
+  - **Failing: 0** — no failing checks to name
+  - **Pending: 0**
+  - **Skipped: 96** (skips are expected path-filtered jobs: release, container publication, coverage shards, benchmark shards, etc., gated by Detect Changes / Resolve target release)
+
+## Verdict
+
+**Yes — PR 1710 is progressing toward green after the replay fix.** The replay fix's verification run on 558617269 (the PR head, containing the replay fix) is the latest CI/CD Pipeline run and it completed with success, with all 46 active checks passing, zero failures, and nothing pending. Combined with the `MERGEABLE`/`CLEAN` state and the earlier `a6640fab4` run also being green, the branch has fully recovered from the earlier run-failure streak and is currently green.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/formal-ai do a read-only check. First run gh run list --limit 8 and report the status and conclusion of the CI/CD Pipeline runs triggered by the pushes of a6640fab4 and 558617269 on branch orchestrated-requirements-audit, naming any failed jobs with first error lines. Second run gh pr view 1710 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 1710 is progressing toward green after the replay fix.
+
+Formal AI output:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+
+Qwen output:
+Read-only check complete. Findings:
+
+## 1. CI/CD Pipeline runs on `orchestrated-requirements-audit`
+
+Note: `gh run list --limit 8` itself shows only 4 recent `workflow_run` entries on `main` (all skipped) plus 4 pull_request runs on `orchestrated-requirements-audit` (CI/CD Pipeline, Self-hosting evidence, External Benchmarks, Self-development status — all completed/success). To attribute runs to the specific commits, I queried the CI/CD Pipeline workflow history:
+
+- **Push `a6640fab4`** → run **49241017715** (CI/CD Pipeline, 2026-12-14 08:06:32Z): **completed / success**. Zero failed, cancelled, timed-out, or still-running jobs — no failed jobs to report.
+- **Push `558617269`** (full SHA `5586172692511e36bea3ce31dfae6f76f0ee4627`, current PR head) → run **49241557286** (CI/CD Pipeline, 2026-12-14 08:10:05Z, 1m44s): **completed / success**. Zero failed jobs — no error lines to report.
+
+There are no failed jobs in either run, so no first-error lines exist. (For context, the pipeline history before these two runs shows a string of failures at 597b6589, d8c3cefa, 4f1d623b, etc., which flipped to success starting at f98f6eaa and remained green through both target commits.)
+
+## 2. PR 1710
+
+- **Mergeable state:** `MERGEABLE`, merge state `CLEAN` (no conflicts, all required checks satisfied).
+- **Check counts** (from statusCheckRollup, 142 total):
+  - **Passing (SUCCESS): 46**
+  - **Failing: 0** — no failing checks to name
+  - **Pending: 0**
+  - **Skipped: 96** (skips are expected path-filtered jobs: release, container publication, coverage shards, benchmark shards, etc., gated by Detect Changes / Resolve target release)
+
+## Verdict
+
+**Yes — PR 1710 is progressing toward green after the replay fix.** The replay fix's verification run on 558617269 (the PR head, containing the replay fix) is the latest CI/CD Pipeline run and it completed with success, with all 46 active checks passing, zero failures, and nothing pending. Combined with the `MERGEABLE`/`CLEAN` state and the earlier `a6640fab4` run also being green, the branch has fully recovered from the earlier run-failure streak and is currently green.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . lino` exited with code 127. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+Read-only check complete. CI/CD Pipeline runs on `orchestrated-requirements-audit`
+
+Note: `gh run list --limit 8` itself shows only 4 recent `workflow_run` entries on `main` (all skipped) plus 4 pull_request runs on `orchestrated-requirements-audit` (CI/CD Pipeline, Self-hosting evidence, External Benchmarks, Self-development status — all completed/success). To attribute runs to the specific commits, I queried the CI/CD Pipeline workflow history:
+
+- **Push `a6640fab4`** → run **49241017715** (CI/CD Pipeline, 2026-12-14 08:06:32Z): **completed / success**. Zero failed, cancelled, timed-out, or still-running jobs — no failed jobs to report. PR 1710
+
+- **Mergeable state:** `MERGEABLE`, merge state `CLEAN` (no conflicts, all required checks satisfied).

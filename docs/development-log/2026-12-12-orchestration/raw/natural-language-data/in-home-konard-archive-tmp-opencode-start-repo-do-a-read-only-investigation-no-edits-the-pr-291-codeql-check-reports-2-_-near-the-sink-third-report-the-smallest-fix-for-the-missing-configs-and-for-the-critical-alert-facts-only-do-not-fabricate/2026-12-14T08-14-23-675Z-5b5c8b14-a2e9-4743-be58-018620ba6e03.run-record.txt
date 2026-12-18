@@ -1,0 +1,173 @@
+### formal-ai
+status: ok
+final answer:
+The values are 291, 2, 1, 69, 692 (n = 5).
+mode: 291, 2, 1, 69, 692
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+Investigation complete. All findings below are facts gathered from `git ls-tree`/`git diff`, the GitHub API (`gh api`), and the PR 291 check runs. No edits were made.
+
+## 1. Config drift: none in files — the two "missing" configurations are missing *runs*, not files
+
+- `git ls-tree` on `natural-language-mode` and `origin/main` both list the identical `.github/workflows/`: `js.yml`, `links.yml`, `rust.yml`, `security.yml`, `workflows.yml`. `git diff origin/main..natural-language-mode -- .github/workflows/` is **empty**. `.github/codeql/codeql-config.yml` also exists identically on both branches.
+- The PR 291 "CodeQL" check (check run 151485818497, title "2 configurations not found") reports that `.github/workflows/security.yml:codeql/language:rust` and `.github/workflows/js.yml:rust-codeql` exist on `refs/heads/main` but were not found on the PR run.
+- Why: in the current workflows, `security.yml`'s CodeQL matrix is `language: [javascript-typescript, actions]` (line 60) — no rust. The Rust CodeQL analysis is the `rust-codeql` job in `rust.yml` (line 908), invoked from `js.yml` via `rust-stage`/`rust-main`. On PR 291, the check `Rust CI/CD` is **skipping**, so `rust-codeql` never ran and never uploaded those categories. On `origin/main` (a0ebe5b) the check `Rust CI/CD (main) / CodeQL (Rust)` does run. The legacy rust category on main also appears on open alerts #23–28 (`rust/cleartext-logging`, from older commit b6a7da3) under category `.github/workflows/security.yml:codeql/language:rust`.
+- Conclusion: there is **no config drift** between branches; the drift is that the Rust analysis jobs were skipped on this PR.
+
+## 2. The critical alert
+
+- Default `gh api .../code-scanning/alerts?state=open` (ref main): 10 open alerts, **none** in `js/src/lib/natural-language-mode.js` (5× `js/useless-regexp-character-escape` in `js/src/lib/cgroup-memory.js`, 5× `rust/cleartext-logging` in rust files).
+- The PR alert, via `state=open&ref=refs/pull/291/merge`: **alert #85**
+  - Rule: `js/command-line-injection`, severity: **critical**, state: open
+  - Path: `js/src/lib/natural-language-mode.js`, line **216** (cols 16–8), alert span 216–227, ref `refs/pull/291/merge`, merge commit `9aa6357`
+  - Message: "This command line depends on a user-provided value." (same text in the check-run annotation, level `failure`, lines 216–227)
+- Suppression comment: commit `69b692c` ("Fix CodeQL command-line alert on the shell tool") moved `// codeql[js/command-line-injection]` from above `const isPowerShell` to directly above the sink. It **is present**: line 215, immediately above `result = spawnSync(` at line 216 — verified on PR head `80b09d9` (69b692c is an ancestor) and on merge commit `9aa6357`. Despite the comment being in the documented position, alert #85 is still open and reported, so the suppression did not take effect for this alert.
+
+## 3. Smallest fixes
+
+- **Missing configurations:** no file changes are needed (workflows are identical on both branches). The smallest fix is to make the Rust CodeQL analysis run on this branch — e.g., include a Rust change so `Rust CI/CD` is not skipped, or run the `rust.yml` workflow manually on the branch — so `rust-codeql` executes and uploads the missing category, clearing the "2 configurations not found" warning on subsequent PR checks. (Alternatively the stale main-side rust categories could be pruned, but that requires workflow/analysis changes — not the smallest option.)
+- **Critical alert #85:** since the inline `// codeql[js/command-line-injection]` comment is already correctly placed directly above the sink (line 215) yet the alert remains open, moving/re-adding comments is not the fix. The smallest fix is to dismiss alert #85 via the code-scanning API/UI (with a justification — the shell execution is intentional: the code comment states "Shell resolved per platform; the command is the whole argv, bounded"), or, if suppression must work in code, restructure so the command isn't passed to the shell (larger change). Fact-based recommendation: dismiss #85; the suppression-comment route demonstrably did not clear it.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. The PR 291 CodeQL check reports 2 configurations not found, specifically .github/workflows/security.yml:codeql/language:rust and .github/workflows/js.yml:rust-codeql, plus 1 critical alert with the annotation This command line depends on a user-provided value. First check whether those two CodeQL configuration files exist on the main branch but not on this branch, by listing .github/workflows on both branches with git ls-tree or gh api, and report the config drift. Second, run gh api repos/link-foundation/start/code-scanning/alerts?state=open and report any open alert in js/src/lib/natural-language-mode.js with the exact rule, line, and whether the suppression comment added in commit 69b692c is present near the sink. Third, report the smallest fix for the missing configs and for the critical alert. Facts only, do not fabricate.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The values are 291, 2, 1, 69, 692 (n = 5).
+mode: 291, 2, 1, 69, 692
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+Investigation complete. All findings below are facts gathered from `git ls-tree`/`git diff`, the GitHub API (`gh api`), and the PR 291 check runs. No edits were made.
+
+## 1. Config drift: none in files — the two "missing" configurations are missing *runs*, not files
+
+- `git ls-tree` on `natural-language-mode` and `origin/main` both list the identical `.github/workflows/`: `js.yml`, `links.yml`, `rust.yml`, `security.yml`, `workflows.yml`. `git diff origin/main..natural-language-mode -- .github/workflows/` is **empty**. `.github/codeql/codeql-config.yml` also exists identically on both branches.
+- The PR 291 "CodeQL" check (check run 151485818497, title "2 configurations not found") reports that `.github/workflows/security.yml:codeql/language:rust` and `.github/workflows/js.yml:rust-codeql` exist on `refs/heads/main` but were not found on the PR run.
+- Why: in the current workflows, `security.yml`'s CodeQL matrix is `language: [javascript-typescript, actions]` (line 60) — no rust. The Rust CodeQL analysis is the `rust-codeql` job in `rust.yml` (line 908), invoked from `js.yml` via `rust-stage`/`rust-main`. On PR 291, the check `Rust CI/CD` is **skipping**, so `rust-codeql` never ran and never uploaded those categories. On `origin/main` (a0ebe5b) the check `Rust CI/CD (main) / CodeQL (Rust)` does run. The legacy rust category on main also appears on open alerts #23–28 (`rust/cleartext-logging`, from older commit b6a7da3) under category `.github/workflows/security.yml:codeql/language:rust`.
+- Conclusion: there is **no config drift** between branches; the drift is that the Rust analysis jobs were skipped on this PR.
+
+## 2. The critical alert
+
+- Default `gh api .../code-scanning/alerts?state=open` (ref main): 10 open alerts, **none** in `js/src/lib/natural-language-mode.js` (5× `js/useless-regexp-character-escape` in `js/src/lib/cgroup-memory.js`, 5× `rust/cleartext-logging` in rust files).
+- The PR alert, via `state=open&ref=refs/pull/291/merge`: **alert #85**
+  - Rule: `js/command-line-injection`, severity: **critical**, state: open
+  - Path: `js/src/lib/natural-language-mode.js`, line **216** (cols 16–8), alert span 216–227, ref `refs/pull/291/merge`, merge commit `9aa6357`
+  - Message: "This command line depends on a user-provided value." (same text in the check-run annotation, level `failure`, lines 216–227)
+- Suppression comment: commit `69b692c` ("Fix CodeQL command-line alert on the shell tool") moved `// codeql[js/command-line-injection]` from above `const isPowerShell` to directly above the sink. It **is present**: line 215, immediately above `result = spawnSync(` at line 216 — verified on PR head `80b09d9` (69b692c is an ancestor) and on merge commit `9aa6357`. Despite the comment being in the documented position, alert #85 is still open and reported, so the suppression did not take effect for this alert.
+
+## 3. Smallest fixes
+
+- **Missing configurations:** no file changes are needed (workflows are identical on both branches). The smallest fix is to make the Rust CodeQL analysis run on this branch — e.g., include a Rust change so `Rust CI/CD` is not skipped, or run the `rust.yml` workflow manually on the branch — so `rust-codeql` executes and uploads the missing category, clearing the "2 configurations not found" warning on subsequent PR checks. (Alternatively the stale main-side rust categories could be pruned, but that requires workflow/analysis changes — not the smallest option.)
+- **Critical alert #85:** since the inline `// codeql[js/command-line-injection]` comment is already correctly placed directly above the sink (line 215) yet the alert remains open, moving/re-adding comments is not the fix. The smallest fix is to dismiss alert #85 via the code-scanning API/UI (with a justification — the shell execution is intentional: the code comment states "Shell resolved per platform; the command is the whole argv, bounded"), or, if suppression must work in code, restructure so the command isn't passed to the shell (larger change). Fact-based recommendation: dismiss #85; the suppression-comment route demonstrably did not clear it.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. The PR 291 CodeQL check reports 2 configurations not found, specifically .github/workflows/security.yml:codeql/language:rust and .github/workflows/js.yml:rust-codeql, plus 1 critical alert with the annotation This command line depends on a user-provided value. First check whether those two CodeQL configuration files exist on the main branch but not on this branch, by listing .github/workflows on both branches with git ls-tree or gh api, and report the config drift. Second, run gh api repos/link-foundation/start/code-scanning/alerts?state=open and report any open alert in js/src/lib/natural-language-mode.js with the exact rule, line, and whether the suppression comment added in commit 69b692c is present near the sink. Third, report the smallest fix for the missing configs and for the critical alert. Facts only, do not fabricate.
+
+Formal AI output:
+The values are 291, 2, 1, 69, 692 (n = 5).
+mode: 291, 2, 1, 69, 692
+
+Qwen output:
+Investigation complete. All findings below are facts gathered from `git ls-tree`/`git diff`, the GitHub API (`gh api`), and the PR 291 check runs. No edits were made.
+
+## 1. Config drift: none in files — the two "missing" configurations are missing *runs*, not files
+
+- `git ls-tree` on `natural-language-mode` and `origin/main` both list the identical `.github/workflows/`: `js.yml`, `links.yml`, `rust.yml`, `security.yml`, `workflows.yml`. `git diff origin/main..natural-language-mode -- .github/workflows/` is **empty**. `.github/codeql/codeql-config.yml` also exists identically on both branches.
+- The PR 291 "CodeQL" check (check run 151485818497, title "2 configurations not found") reports that `.github/workflows/security.yml:codeql/language:rust` and `.github/workflows/js.yml:rust-codeql` exist on `refs/heads/main` but were not found on the PR run.
+- Why: in the current workflows, `security.yml`'s CodeQL matrix is `language: [javascript-typescript, actions]` (line 60) — no rust. The Rust CodeQL analysis is the `rust-codeql` job in `rust.yml` (line 908), invoked from `js.yml` via `rust-stage`/`rust-main`. On PR 291, the check `Rust CI/CD` is **skipping**, so `rust-codeql` never ran and never uploaded those categories. On `origin/main` (a0ebe5b) the check `Rust CI/CD (main) / CodeQL (Rust)` does run. The legacy rust category on main also appears on open alerts #23–28 (`rust/cleartext-logging`, from older commit b6a7da3) under category `.github/workflows/security.yml:codeql/language:rust`.
+- Conclusion: there is **no config drift** between branches; the drift is that the Rust analysis jobs were skipped on this PR.
+
+## 2. The critical alert
+
+- Default `gh api .../code-scanning/alerts?state=open` (ref main): 10 open alerts, **none** in `js/src/lib/natural-language-mode.js` (5× `js/useless-regexp-character-escape` in `js/src/lib/cgroup-memory.js`, 5× `rust/cleartext-logging` in rust files).
+- The PR alert, via `state=open&ref=refs/pull/291/merge`: **alert #85**
+  - Rule: `js/command-line-injection`, severity: **critical**, state: open
+  - Path: `js/src/lib/natural-language-mode.js`, line **216** (cols 16–8), alert span 216–227, ref `refs/pull/291/merge`, merge commit `9aa6357`
+  - Message: "This command line depends on a user-provided value." (same text in the check-run annotation, level `failure`, lines 216–227)
+- Suppression comment: commit `69b692c` ("Fix CodeQL command-line alert on the shell tool") moved `// codeql[js/command-line-injection]` from above `const isPowerShell` to directly above the sink. It **is present**: line 215, immediately above `result = spawnSync(` at line 216 — verified on PR head `80b09d9` (69b692c is an ancestor) and on merge commit `9aa6357`. Despite the comment being in the documented position, alert #85 is still open and reported, so the suppression did not take effect for this alert.
+
+## 3. Smallest fixes
+
+- **Missing configurations:** no file changes are needed (workflows are identical on both branches). The smallest fix is to make the Rust CodeQL analysis run on this branch — e.g., include a Rust change so `Rust CI/CD` is not skipped, or run the `rust.yml` workflow manually on the branch — so `rust-codeql` executes and uploads the missing category, clearing the "2 configurations not found" warning on subsequent PR checks. (Alternatively the stale main-side rust categories could be pruned, but that requires workflow/analysis changes — not the smallest option.)
+- **Critical alert #85:** since the inline `// codeql[js/command-line-injection]` comment is already correctly placed directly above the sink (line 215) yet the alert remains open, moving/re-adding comments is not the fix. The smallest fix is to dismiss alert #85 via the code-scanning API/UI (with a justification — the shell execution is intentional: the code comment states "Shell resolved per platform; the command is the whole argv, bounded"), or, if suppression must work in code, restructure so the command isn't passed to the shell (larger change). Fact-based recommendation: dismiss #85; the suppression-comment route demonstrably did not clear it.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The values are 291, 2, 1, 69, 692 (n = 5). mode: 291, 2, 1, 69, 692
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+Investigation complete. All findings below are facts gathered from `git ls-tree`/`git diff`, the GitHub API (`gh api`), and the PR 291 check runs. No edits were made. Config drift: none in files — the two "missing" configurations are missing *runs*, not files
+
+- `git ls-tree` on `natural-language-mode` and `origin/main` both list the identical `. github/workflows/`: `js. yml`, `links. yml`, `rust. yml`, `security. yml`, `workflows. - The PR 291 "CodeQL" check (check run 151485818497, title "2 configurations not found") reports that `. yml:rust-codeql` exist on `refs/heads/main` but were not found on the PR run. yml`'s CodeQL matrix is `language: [javascript-typescript, actions]` (line 60) — no rust. The Rust CodeQL analysis is the `rust-codeql` job in `rust. On PR 291, the check `Rust CI/CD` is **skipping**, so `rust-codeql` never ran and never uploaded those categories. The legacy rust category on main also appears on open alerts #23–28 (`rust/cleartext-logging`, from older commit b6a7da3) under category `. /code-scanning/alerts?

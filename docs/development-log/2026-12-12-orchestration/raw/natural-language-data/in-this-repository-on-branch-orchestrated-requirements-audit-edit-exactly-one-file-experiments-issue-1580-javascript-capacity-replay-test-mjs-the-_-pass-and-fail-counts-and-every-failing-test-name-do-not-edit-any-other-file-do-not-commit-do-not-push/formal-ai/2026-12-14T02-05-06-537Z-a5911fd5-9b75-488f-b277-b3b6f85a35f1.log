@@ -1,0 +1,329 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 02:05:06.536
+Task: in-this-repository-on-branch-orchestrated-requirements-audit-edit-exactly-one-file-experiments-issue-1580-javascript-capacity-replay-test-mjs-the-_-pass-and-fail-counts-and-every-failing-test-name-do-not-edit-any-other-file-do-not-commit-do-not-push
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In this repository on branch orchestrated-requirements-audit, edit exactly one file: experiments/issue-1580/javascript-capacity-replay.test.mjs. The test the smallest finite capacity repair fits all retained observations without extending a budget fails with 925 !== 924 because the constant 922 + UNOBSERVED_AFTER_COHORTS.size is stale after a new suite file appeared. First run the probe with node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs into a temp directory and compare its reported sourceOwners and suite inventory against the UNOBSERVED_AFTER_COHORTS set near lines 18 to 21 to identify exactly which file is the new unobserved suite. Verify the new file really is absent from the cohort inventory before adding it. Then add the new file to UNOBSERVED_AFTER_COHORTS, re-run node --test experiments/issue-1580/javascript-capacity-replay.test.mjs and node --test rust/tests/web/ci-speed.test.mjs, and report the pass and fail counts and every failing test name. Do not edit any other file, do not commit, do not push.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In this repository on branch orchestrated-requirements-audit, edit exactly one file: experiments/issue-1580/javascript-capacity-replay.test.mjs. The test the smallest finite capacity repair fits all retained observations without extending a budget fails with 925 !== 924 because the constant 922 + UNOBSERVED_AFTER_COHORTS.size is stale after a new suite file appeared. First run the probe with node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs into a temp directory and compare its reported sourceOwners and suite inventory against the UNOBSERVED_AFTER_COHORTS set near lines 18 to 21 to identify exactly which file is the new unobserved suite. Verify the new file really is absent from the cohort inventory before adding it. Then add the new file to UNOBSERVED_AFTER_COHORTS, re-run node --test experiments/issue-1580/javascript-capacity-replay.test.mjs and node --test rust/tests/web/ci-speed.test.mjs, and report the pass and fail counts and every failing test name. Do not edit any other file, do not commit, do not push.
+  Response status: 200
+  Executed read_file (id call_34fd659a2f949872) ok=true, exit_code=0:
+    import test from 'node:test';
+    import assert from 'node:assert/strict';
+    import {readFileSync, readdirSync, mkdtempSync, rmSync} from 'node:fs';
+    import {createHash} from 'node:crypto';
+    import {spawnSync} from 'node:child_process';
+    import {tmpdir} from 'node:os';
+    import {join} from 'node:path';
+    import YAML from 'yaml';
+    const fixture = new URL('./fixtures/hosted-javascript-5ce44145/', import.meta.url);
+    const read = file => readFileSync(new URL(file, fixture), 'utf8');
+    const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+    // Historical cohorts are frozen inventories captured before newer suite files
+    // existed; they must never drift with `rust/tests/web`. The current tree adds
+    // orchestrated-command-reroute-gap.test.mjs and issue-865-function-application
+    // .test.mjs after the 922-observation cohorts were recorded, so replay keeps
+    // the fixture inventory internally consistent and lets the scheduling probe
+    // cover the live file list.
+    const UNOBSERVED_AFTER_COHORTS = new Set([
+    'rust/tests/web/issue-865-function-application.test.mjs',
+    'rust/tests/web/orchestrated-command-reroute-gap.test.mjs',
+    ]);
+    const observedFiles = rows => {
+    assert.deepEqual(rows.map(row => row.file).sort(), [...new Set(rows.map(row => row.file))].sort(),
+    'every observation names a distinct suite file');
+    return new Set(rows.map(row => row.file));
+    };
+    test('the terminal 5ce cohort retains every observed owner and both budget warnings', () => {
+    const identity = JSON.parse(read('identity.json'));
+    const run = JSON.parse(read('run-observation.json'));
+    const raw = read('durations.jsonl'), rows = raw.trim().split('\n').map(JSON.parse);
+    assert.equal(run.id, 45262786254);
+    assert.equal(run.head_sha, identity.sourceCommit);
+    assert.equal(run.conclusion, 'success');
+    assert.equal(identity.testedMergeCommit, 'accd42df3b138d547c2d39667cc444ef21e65d70');
+    assert.equal(identity.completeObservations, 922);
+    assert.equal(rows.length, 922);
+    const inventory = observedFiles(rows);
+    for (const name of UNOBSERVED_AFTER_COHORTS) assert.equal(inventory.has(name), false);
+    assert(rows.every(row => row.complete && row.result === 'completed'
+    && identity.jobs.some(job => job.job === row.job && job.conclusion === 'success')));
+    assert.deepEqual(identity.warnings.map(row => row.shard), [2, 9]);
+    assert.equal(hash(raw), identity.durationsSha256);
+    const prior = read('prior-scheduling-floor.lino');
+    assert.equal(hash(prior), identity.priorSchedulingFloorSha256);
+    assert.equal(prior, readFileSync('data/meta/javascript-test-durations.lino', 'utf8'),
+    'capacity repair must preserve every existing scheduling weight and fallback');
+    assert.equal(identity.executionProof, false);
+    });
+    test('the smallest finite capacity repair fits all retained observations without extending a budget', {timeout: 15000}, () => {
+    const directory = mkdtempSync(join(tmpdir(), 'javascript-capacity-'));
+    try {
+    const output = join(directory, 'report.json');
+    const child = spawnSync(process.execPath,
+    ['--max-old-space-size=128', 'experiments/issue-1580/probe-hosted-javascript-capacity.mjs', output],
+    {encoding: 'utf8', timeout: 10000, maxBuffer: 65536});
+    assert.equal(child.error, undefined);
+    assert.equal(child.status, 0, child.stderr);
+    const report = JSON.parse(readFileSync(output, 'utf8'));
+    assert.equal(report.candidateLimit, 8);
+    assert.equal(report.candidates.length, 8);
+    // 922 cohort observations plus the two suite files added after the
+    // hosted cohorts were captured (orchestrated-command-reroute-gap and
+    // issue-865-function-application); the probe schedules the live inventory.
+    assert.equal(report.sourceOwners, 922 + UNOBSERVED_AFTER_COHORTS.size);
+    assert.equal(report.executionProof, false);
+    const job = YAML.parse(readFileSync('.github/workflows/layered-ci.yml', 'utf8')).jobs.js;
+    assert.deepEqual(job.strategy.matrix.shard, Array.from({length: report.selectedCount}, (_, index) => index + 1));
+    assert.equal(report.selectedCount, 12);
+    assert.equal(report.sourceRun, 45334688742);
+    // Preserve the previous thirteen-cohort result as a historical control.
+    const historical = report.candidates.filter(row => row.constraints.exactPartition
+    && row.constraints.longestFirst && row.constraints.deterministic && row.constraints.unchangedDeadline
+    && row.results.filter(item => !item.name.endsWith('aa84dfc2')
+    && !item.name.endsWith('5c6cedff')).every(item => item.maximumSeconds <= 270));
+    assert.equal(historical[0].count, 10);
+    const withoutLatest = report.candidates.filter(row => Object.entries(row.constraints)
+    .every(([name, holds]) => name === 'retainedCohorts' || holds)
+    && row.results.filter(item => !item.name.endsWith('5c6cedff')).every(item => item.maximumSeconds <= 270));
+    assert.equal(withoutLatest[0].count, 11);
+    assert.equal(report.selectedCount, Math.min(...report.candidates.filter(row => row.fits).map(row => row.count)));
+    for (const step of job.steps.filter(step => step.env?.SHARDS !== undefined))
+    assert.equal(step.env.SHARDS, report.selectedCount);
+    const execute = job.steps.find(step => step.name === 'Run this shard of the JavaScript suites');
+    assert.equal(execute.env.TEST_BUDGET_SECONDS, 360);
+    assert.equal(execute.env.TEST_WARN_RATIO_PERCENT, 75);
+    const before = report.candidates.find(row => row.count === 9);
+    assert.equal(before.fits, false, 'negative control must reproduce the warning condition');
+    const old = before.results.find(row => row.name.endsWith('5ce44145'));
+    assert.deepEqual(old.loads.map((seconds, index) => seconds > 270 ? index + 1 : null).filter(Boolean), [2, 9]);
+    const after = report.candidates.find(row => row.count === report.selectedCount);
+    assert.equal(after.results.length, 15);
+    const eleven = report.candidates.find(row => row.count === 11);
+    assert.equal(eleven.fits, false);
+    const observed = eleven.results.find(row => row.name.endsWith('5c6cedff'));
+    assert(observed.loads[1] > 270, 'replay retains the warning in group 2');
+    const ten = report.candidates.find(row => row.count === 10);
+    assert.equal(ten.fits, false);
+    const latest = ten.results.find(row => row.name.endsWith('aa84dfc2'));
+    assert.deepEqual(latest.loads.map((seconds, index) => seconds > 270 ? index + 1 : null).filter(Boolean), [9, 10]);
+    assert(Object.values(after.constraints).every(Boolean));
+    assert(after.conservativeQueues.every(seconds => seconds < 360));
+    assert(after.results.every(row => row.maximumSeconds <= 270));
+    } finally {
+    rmSync(directory, {recursive: true, force: true});
+    }
+    });
+    for (const [commit, id, testedMerge, groups, warning] of [
+    ['aa84dfc2', 45271423335, '3c887a7ac57dd0dcbd685cace9b650ca29b8b4ad', 10, 9],
+    ['5c6cedff', 45334688742, '2fe601727eefaa43980796d37b02a168847c62a8', 11, 2],
+    ]) test(`the terminal ${commit} cohort retains each owner and the actual warning`, () => {
+    const fixture = new URL(`./fixtures/hosted-javascript-${commit}/`, import.meta.url);
+    const read = file => readFileSync(new URL(file, fixture), 'utf8');
+    const identity = JSON.parse(read('identity.json'));
+    const run = JSON.parse(read('run-observation.json'));
+    const raw = read('durations.jsonl'), rows = raw.trim().split('\n').map(JSON.parse);
+    assert.equal(run.id, id);
+    assert.equal(run.head_sha, identity.sourceCommit);
+    assert.equal(run.conclusion, 'success');
+    assert.equal(identity.testedMergeCommit, testedMerge);
+    assert.equal(identity.completeObservations, 922);
+    assert.equal(rows.length, 922);
+    const inventory = observedFiles(rows);
+    for (const name of UNOBSERVED_AFTER_COHORTS) assert.equal(inventory.has(name), false);
+    assert(rows.every(row => row.complete && row.result === 'completed'
+    && identity.jobs.some(job => job.job === row.job && job.conclusion === 'success')));
+    assert.equal(identity.jobs.length, groups);
+    assert.deepEqual(identity.warnings.map(row => row.shard), [warning]);
+    assert.equal(hash(raw), identity.durationsSha256);
+    const prior = read('prior-scheduling-floor.lino');
+    assert.equal(hash(prior), identity.priorSchedulingFloorSha256);
+    assert.equal(prior, readFileSync('data/meta/javascript-test-durations.lino', 'utf8'));
+    assert.equal(identity.executionProof, false);
+    });
+
+--- Round 2 ---
+  Request messages:
+  [user] In this repository on branch orchestrated-requirements-audit, edit exactly one file: experiments/issue-1580/javascript-capacity-replay.test.mjs. The test the smallest finite capacity repair fits all retained observations without extending a budget fails with 925 !== 924 because the constant 922 + UNOBSERVED_AFTER_COHORTS.size is stale after a new suite file appeared. First run the probe with node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-capacity.mjs into a temp directory and compare its reported sourceOwners and suite inventory against the UNOBSERVED_AFTER_COHORTS set near lines 18 to 21 to identify exactly which file is the new unobserved suite. Verify the new file really is absent from the cohort inventory before adding it. Then add the new file to UNOBSERVED_AFTER_COHORTS, re-run node --test experiments/issue-1580/javascript-capacity-replay.test.mjs and node --test rust/tests/web/ci-speed.test.mjs, and report the pass and fail counts and every failing test name. Do not edit any other file, do not commit, do not push.
+  [assistant] Let me open experiments/issue-1580/javascript-capacity-replay.test.mjs and read what it says.
+    tool_call read_file({"path":"experiments/issue-1580/javascript-capacity-replay.test.mjs"})
+  [tool read_file -> call_34fd659a2f949872] {"path":"experiments/issue-1580/javascript-capacity-replay.test.mjs","success":true,"complete":true,"format":"raw","exit_code":0,"content":"import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport {readFileSync, readdirSync, mkdtempSync, rmSync} from 'node:fs';\nimport {createHash} from 'node:crypto';\nimport {spawnSync} from 'node:child_process';\nimport {tmpdir} from 'node:os';\nimport {join} from 'node:path';\nimport YAML from 'yaml';\nconst fixture = new URL('./fixtures/hosted-javascript-5ce44145/', import.meta.url);\nconst read = file => readFileSync(new URL(file, fixture), 'utf8');\nconst hash = bytes => createHash('sha256').update(bytes).digest('hex');\n// Historical cohorts are frozen inventories captured before newer suite files\n// existed; they must never drift with `rust/tests/web`. The current tree adds\n// orchestrated-command-reroute-gap.test.mjs and issue-865-function-application\n// .test.mjs after the 922-observation cohorts were recorded, so replay keeps\n// the fixture inventory internally consistent and lets the scheduling probe\n// cover the live file list.\nconst UNOBSERVED_AFTER_COHORTS = new Set([\n  'rust/tests/web/issue-865-function-application.test.mjs',\n  'rust/tests/web/orchestrated-command-reroute-gap.test.mjs',\n]);\nconst observedFiles = rows => {\n  assert.deepEqual(rows.map(row => row.file).sort(), [...new Set(rows.map(row => row.file))].sort(),\n    'every observation names a distinct suite file');\n  return new Set(rows.map(row => row.file));\n};\n\ntest('the terminal 5ce cohort retains every observed owner and both budget warnings', () => {\n  const identity = JSON.parse(read('identity.json'));\n  const run = JSON.parse(read('run-observation.json'));\n  const raw = read('durations.jsonl'), rows = raw.trim().split('\\n').map(JSON.parse);\n  assert.equal(run.id, 45262786254);\n  assert.equal(run.head_sha, identity.sourceCommit);\n  assert.equal(run.conclusion, 'success');\n  assert.equal(identity.testedMergeCommit, 'accd42df3b138d547c2d39667cc444ef21e65d70');\n  assert.equal(identity.completeObservations, 922);\n  assert.equal(rows.length, 922);\n  const inventory = observedFiles(rows);\n  for (const name of UNOBSERVED_AFTER_COHORTS) assert.equal(inventory.has(name), false);\n  assert(rows.every(row => row.complete && row.result === 'completed'\n    && identity.jobs.some(job => job.job === row.job && job.conclusion === 'success')));\n  assert.deepEqual(identity.warnings.map(row => row.shard), [2, 9]);\n  assert.equal(hash(raw), identity.durationsSha256);\n  const prior = read('prior-scheduling-floor.lino');\n  assert.equal(hash(prior), identity.priorSchedulingFloorSha256);\n  assert.equal(prior, readFileSync('data/meta/javascript-test-durations.lino', 'utf8'),\n    'capacity repair must preserve every existing scheduling weight and fallback');\n  assert.equal(identity.executionProof, false);\n});\n\ntest('the smallest finite capacity repair fits all retained observations without extending a budget', {timeout: 15000}, () => {\n  const directory = mkdtempSync(join(tmpdir(), 'javascript-capacity-'));\n  try {\n    const output = join(directory, 'report.json');\n    const child = spawnSync(process.execPath,\n      ['--max-old-space-size=128', 'experiments/issue-1580/probe-hosted-javascript-capacity.mjs', output],\n      {encoding: 'utf8', timeout: 10000, maxBuffer: 65536});\n    assert.equal(child.error, undefined);\n    assert.equal(child.status, 0, child.stderr);\n    const report = JSON.parse(readFileSync(output, 'utf8'));\n    assert.equal(report.candidateLimit, 8);\n    assert.equal(report.candidates.length, 8);\n    // 922 cohort observations plus the two suite files added after the\n    // hosted cohorts were captured (orchestrated-command-reroute-gap and\n    // issue-865-function-application); the probe schedules the live inventory.\n    assert.equal(report.sourceOwners, 922 + UNOBSERVED_AFTER_COHORTS.size);\n    assert.equal(report.executionProof, false);\n    const job = YAML.parse(readFileSync('.github/workflows/layered-ci.yml', 'utf8')).jobs.js;\n    assert.deepEqual(job.strategy.matrix.shard, Array.from({length: report.selectedCount}, (_, index) => index + 1));\n    assert.equal(report.selectedCount, 12);\n    assert.equal(report.sourceRun, 45334688742);\n    // Preserve the previous thirteen-cohort result as a historical control.\n    const historical = report.candidates.filter(row => row.constraints.exactPartition\n      && row.constraints.longestFirst && row.constraints.deterministic && row.constraints.unchangedDeadline\n      && row.results.filter(item => !item.name.endsWith('aa84dfc2')\n        && !item.name.endsWith('5c6cedff')).every(item => item.maximumSeconds <= 270));\n    assert.equal(historical[0].count, 10);\n    const withoutLatest = report.candidates.filter(row => Object.entries(row.constraints)\n      .every(([name, holds]) => name === 'retainedCohorts' || holds)\n      && row.results.filter(item => !item.name.endsWith('5c6cedff')).every(item => item.maximumSeconds <= 270));\n    assert.equal(withoutLatest[0].count, 11);\n    assert.equal(report.selectedCount, Math.min(...report.candidates.filter(row => row.fits).map(row => row.count)));\n    for (const step of job.steps.filter(step => step.env?.SHARDS !== undefined))\n      assert.equal(step.env.SHARDS, report.selectedCount);\n    const execute = job.steps.find(step => step.name === 'Run this shard of the JavaScript suites');\n    assert.equal(execute.env.TEST_BUDGET_SECONDS, 360);\n    assert.equal(execute.env.TEST_WARN_RATIO_PERCENT, 75);\n    const before = report.candidates.find(row => row.count === 9);\n    assert.equal(before.fits, false, 'negative control must reproduce the warning condition');\n    const old = before.results.find(row => row.name.endsWith('5ce44145'));\n    assert.deepEqual(old.loads.map((seconds, index) => seconds > 270 ? index + 1 : null).filter(Boolean), [2, 9]);\n    const after = report.candidates.find(row => row.count === report.selectedCount);\n    assert.equal(after.results.length, 15);\n    const eleven = report.candidates.find(row => row.count === 11);\n    assert.equal(eleven.fits, false);\n    const observed = eleven.results.find(row => row.name.endsWith('5c6cedff'));\n    assert(observed.loads[1] > 270, 'replay retains the warning in group 2');\n    const ten = report.candidates.find(row => row.count === 10);\n    assert.equal(ten.fits, false);\n    const latest = ten.results.find(row => row.name.endsWith('aa84dfc2'));\n    assert.deepEqual(latest.loads.map((seconds, index) => seconds > 270 ? index + 1 : null).filter(Boolean), [9, 10]);\n    assert(Object.values(after.constraints).every(Boolean));\n    assert(after.conservativeQueues.every(seconds => seconds < 360));\n    assert(after.results.every(row => row.maximumSeconds <= 270));\n  } finally {\n    rmSync(directory, {recursive: true, force: true});\n  }\n});\n\nfor (const [commit, id, testedMerge, groups, warning] of [\n  ['aa84dfc2', 45271423335, '3c887a7ac57dd0dcbd685cace9b650ca29b8b4ad', 10, 9],\n  ['5c6cedff', 45334688742, '2fe601727eefaa43980796d37b02a168847c62a8', 11, 2],\n]) test(`the terminal ${commit} cohort retains each owner and the actual warning`, () => {\n  const fixture = new URL(`./fixtures/hosted-javascript-${commit}/`, import.meta.url);\n  const read = file => readFileSync(new URL(file, fixture), 'utf8');\n  const identity = JSON.parse(read('identity.json'));\n  const run = JSON.parse(read('run-observation.json'));\n  const raw = read('durations.jsonl'), rows = raw.trim().split('\\n').map(JSON.parse);\n  assert.equal(run.id, id);\n  assert.equal(run.head_sha, identity.sourceCommit);\n  assert.equal(run.conclusion, 'success');\n  assert.equal(identity.testedMergeCommit, testedMerge);\n  assert.equal(identity.completeObservations, 922);\n  assert.equal(rows.length, 922);\n  const inventory = observedFiles(rows);\n  for (const name of UNOBSERVED_AFTER_COHORTS) assert.equal(inventory.has(name), false);\n  assert(rows.every(row => row.complete && row.result === 'completed'\n    && identity.jobs.some(job => job.job === row.job && job.conclusion === 'success')));\n  assert.equal(identity.jobs.length, groups);\n  assert.deepEqual(identity.warnings.map(row => row.shard), [warning]);\n  assert.equal(hash(raw), identity.durationsSha256);\n  const prior = read('prior-scheduling-floor.lino');\n  assert.equal(hash(prior), identity.priorSchedulingFloorSha256);\n  assert.equal(prior, readFileSync('data/meta/javascript-test-durations.lino', 'utf8'));\n  assert.equal(identity.executionProof, false);\n});\n"}
+  [user] please continue
+  Response status: 200
+
+Executed tool calls: 1
+  round 1: read_file ok=true args={"path":"experiments/issue-1580/javascript-capacity-replay.test.mjs"}
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_abd73bc9c442a137",
+  "object": "chat.completion",
+  "created": 1797213916,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "Let me open experiments/issue-1580/javascript-capacity-replay.test.mjs and read what it says.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "tool_calls": [
+  {
+  "id": "call_34fd659a2f949872",
+  "type": "function",
+  "function": {
+  "name": "read_file",
+  "arguments": "{\"path\":\"experiments/issue-1580/javascript-capacity-replay.test.mjs\"}"
+  }
+  }
+  ]
+  },
+  "finish_reason": "tool_calls"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 1066,
+  "completion_tokens": 171,
+  "total_tokens": 1237
+  }
+  }
+  Round 2 response body:
+  {
+  "id": "chatcmpl_9d2e7766c715bc98",
+  "object": "chat.completion",
+  "created": 1797213926,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "Verification failed for `experiments/issue-1580/javascript-capacity-replay.test.mjs`: the observed bytes differ from the planned workspace effect.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  }
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 9772,
+  "completion_tokens": 146,
+  "total_tokens": 9918
+  },
+  "output_projection": {
+  "content": "Verification failed for `experiments/issue-1580/javascript-capacity-replay.test.mjs`: the observed bytes differ from the planned workspace effect.",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "Verification failed for `experiments/issue-1580/javascript-capacity-replay.test.mjs`: the observed bytes differ from the planned workspace effect."
+  }
+  ],
+  "source": "Verification failed for `experiments/issue-1580/javascript-capacity-replay.test.mjs`: the observed bytes differ from the planned workspace effect."
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Verification failed for `experiments/issue-1580/javascript-capacity-replay.test.mjs`: the observed bytes differ from the planned workspace effect.\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "explicit-references",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": []
+  },
+  "text": "Verification failed for `experiments/issue-1580/javascript-capacity-replay.test.mjs`: the observed bytes differ from the planned workspace effect."
+  }
+  }
+
+=== Final speech ===
+  Verification failed for `experiments/issue-1580/javascript-capacity-replay.test.mjs`: the observed bytes differ from the planned workspace effect.
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_9d2e7766c715bc98",
+    "object": "chat.completion",
+    "created": 1797213926,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Verification failed for `experiments/issue-1580/javascript-capacity-replay.test.mjs`: the observed bytes differ from the planned workspace effect.",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          }
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 9772,
+      "completion_tokens": 146,
+      "total_tokens": 9918
+    },
+    "output_projection": {
+      "content": "Verification failed for `experiments/issue-1580/javascript-capacity-replay.test.mjs`: the observed bytes differ from the planned workspace effect.",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "Verification failed for `experiments/issue-1580/javascript-capacity-replay.test.mjs`: the observed bytes differ from the planned workspace effect."
+          }
+        ],
+        "source": "Verification failed for `experiments/issue-1580/javascript-capacity-replay.test.mjs`: the observed bytes differ from the planned workspace effect."
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Verification failed for `experiments/issue-1580/javascript-capacity-replay.test.mjs`: the observed bytes differ from the planned workspace effect.\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "explicit-references",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": []
+      },
+      "text": "Verification failed for `experiments/issue-1580/javascript-capacity-replay.test.mjs`: the observed bytes differ from the planned workspace effect."
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 02:08:43.595

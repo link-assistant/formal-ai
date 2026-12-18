@@ -1,0 +1,5 @@
+# In this repository on branch natural-language-mode, diagnose the JavaScript CI/CD failures without editing any file. First run gh run list --branch natural-language-mode --limit 6 and report the runs for the latest commit 4743671. Then run gh run view on the failed JavaScript CI/CD run for that commit with --log-failed and extract every failing test name, the platform (windows or ubuntu), and the exact assertion or error text. Group the failures by root cause and report which test files are involved. Do not edit, commit, or push.
+
+```text
+In this repository on branch natural-language-mode, diagnose the JavaScript CI/CD failures without editing any file. First run gh run list --branch natural-language-mode --limit 6 and report the runs for the latest commit 4743671. Then run gh run view on the failed JavaScript CI/CD run for that commit with --log-failed and extract every failing test name, the platform (windows or ubuntu), and the exact assertion or error text. Group the failures by root cause and report which test files are involved. Do not edit, commit, or push.
+```

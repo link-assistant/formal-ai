@@ -1,0 +1,147 @@
+### formal-ai
+status: ok
+final answer:
+The command completed successfully without output.
+executed tool calls:
+- run_shell_command [ok]
+
+### qwen
+status: ok
+final answer:
+All parts of the task are done.
+
+## What was done
+
+**File edited (only one):** `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md` — added a new section `## Queue additions 2026-12-14 (R-Q)` with three delivered (`[x]`) entries:
+
+1. **Run-record gap fully closed** — verified end-to-end; the latest run record contains the task prompt, both summarization prompts (formal-ai and qwen), and the qwen summarization response text, added in start repository commit `97e356c`. Noted as closing the R-O data-recording-verification item for prompt/response capture, with the full trace still retained in log files.
+2. **Executing-agent request context bounded** — delivered in start repository commit `bd4bb6e` via a three-phase pruning algorithm with a configurable `agentContextBudget`.
+3. **Global `formal-ai` command installed via `npm link`** — resolves on `PATH`, eliminating the fabricated exit-127 failure mode; the residual behaviour (agent composing plans instead of executing on simple tasks) is explicitly recorded as still an open backlog item and left `[ ]` in the prompt-support backlog.
+
+`git status` confirmed only this file changed (24 insertions, no other file touched).
+
+**Commit:** `633a09c24` (full hash `633a09c2424b8b35722e1664fbdf515dda5156f0`), message `Record the closed recording gap and the context bounding`. Branch is now `ahead 1` of `origin/orchestrated-requirements-audit`.
+
+## Push outcome: gated
+
+`gh run list --limit 5` shows run **49248296147** — *CI/CD Pipeline* — on branch **orchestrated-requirements-audit** in state **in_progress** (7m33s, started 2026-12-14T08:52:13Z). The other four listed runs are completed/skipped on `main`. Because a run on the target branch is in progress, the push was **not** performed per the gating rule. The commit sits locally and can be pushed once that run finishes.
+executed tool calls:
+- run_shell_command [ok]
+- read_file [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- edit [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/formal-ai update docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md only. Add delivered entries noting: the run-record gap is fully closed, verified end-to-end, with the latest run record containing the task prompt, both summarization prompts, and the qwen summarization response text added in start repository commit 97e356c; the executing-agent request context is bounded in start repository commit bd4bb6e with a three-phase pruning algorithm and a configurable agentContextBudget; and the global formal-ai command is installed via npm link, eliminating the fabricated exit-127 failure mode, though the agent still composes plans instead of executing on simple tasks, which remains an open backlog item. Do not edit any other file. Commit with the message Record the closed recording gap and the context bounding. Then check gh run list --limit 5 for branch orchestrated-requirements-audit; if no run is queued or in progress, push and report the result; otherwise report the push is gated. Report the commit hash and the push outcome.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The command completed successfully without output.
+executed tool calls:
+- run_shell_command [ok]
+
+### qwen
+status: ok
+final answer:
+All parts of the task are done.
+
+## What was done
+
+**File edited (only one):** `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md` — added a new section `## Queue additions 2026-12-14 (R-Q)` with three delivered (`[x]`) entries:
+
+1. **Run-record gap fully closed** — verified end-to-end; the latest run record contains the task prompt, both summarization prompts (formal-ai and qwen), and the qwen summarization response text, added in start repository commit `97e356c`. Noted as closing the R-O data-recording-verification item for prompt/response capture, with the full trace still retained in log files.
+2. **Executing-agent request context bounded** — delivered in start repository commit `bd4bb6e` via a three-phase pruning algorithm with a configurable `agentContextBudget`.
+3. **Global `formal-ai` command installed via `npm link`** — resolves on `PATH`, eliminating the fabricated exit-127 failure mode; the residual behaviour (agent composing plans instead of executing on simple tasks) is explicitly recorded as still an open backlog item and left `[ ]` in the prompt-support backlog.
+
+`git status` confirmed only this file changed (24 insertions, no other file touched).
+
+**Commit:** `633a09c24` (full hash `633a09c2424b8b35722e1664fbdf515dda5156f0`), message `Record the closed recording gap and the context bounding`. Branch is now `ahead 1` of `origin/orchestrated-requirements-audit`.
+
+## Push outcome: gated
+
+`gh run list --limit 5` shows run **49248296147** — *CI/CD Pipeline* — on branch **orchestrated-requirements-audit** in state **in_progress** (7m33s, started 2026-12-14T08:52:13Z). The other four listed runs are completed/skipped on `main`. Because a run on the target branch is in progress, the push was **not** performed per the gating rule. The commit sits locally and can be pushed once that run finishes.
+executed tool calls:
+- run_shell_command [ok]
+- read_file [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- edit [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/formal-ai update docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md only. Add delivered entries noting: the run-record gap is fully closed, verified end-to-end, with the latest run record containing the task prompt, both summarization prompts, and the qwen summarization response text added in start repository commit 97e356c; the executing-agent request context is bounded in start repository commit bd4bb6e with a three-phase pruning algorithm and a configurable agentContextBudget; and the global formal-ai command is installed via npm link, eliminating the fabricated exit-127 failure mode, though the agent still composes plans instead of executing on simple tasks, which remains an open backlog item. Do not edit any other file. Commit with the message Record the closed recording gap and the context bounding. Then check gh run list --limit 5 for branch orchestrated-requirements-audit; if no run is queued or in progress, push and report the result; otherwise report the push is gated. Report the commit hash and the push outcome.
+
+Formal AI output:
+The command completed successfully without output.
+
+Qwen output:
+All parts of the task are done.
+
+## What was done
+
+**File edited (only one):** `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md` — added a new section `## Queue additions 2026-12-14 (R-Q)` with three delivered (`[x]`) entries:
+
+1. **Run-record gap fully closed** — verified end-to-end; the latest run record contains the task prompt, both summarization prompts (formal-ai and qwen), and the qwen summarization response text, added in start repository commit `97e356c`. Noted as closing the R-O data-recording-verification item for prompt/response capture, with the full trace still retained in log files.
+2. **Executing-agent request context bounded** — delivered in start repository commit `bd4bb6e` via a three-phase pruning algorithm with a configurable `agentContextBudget`.
+3. **Global `formal-ai` command installed via `npm link`** — resolves on `PATH`, eliminating the fabricated exit-127 failure mode; the residual behaviour (agent composing plans instead of executing on simple tasks) is explicitly recorded as still an open backlog item and left `[ ]` in the prompt-support backlog.
+
+`git status` confirmed only this file changed (24 insertions, no other file touched).
+
+**Commit:** `633a09c24` (full hash `633a09c2424b8b35722e1664fbdf515dda5156f0`), message `Record the closed recording gap and the context bounding`. Branch is now `ahead 1` of `origin/orchestrated-requirements-audit`.
+
+## Push outcome: gated
+
+`gh run list --limit 5` shows run **49248296147** — *CI/CD Pipeline* — on branch **orchestrated-requirements-audit** in state **in_progress** (7m33s, started 2026-12-14T08:52:13Z). The other four listed runs are completed/skipped on `main`. Because a run on the target branch is in progress, the push was **not** performed per the gating rule. The commit sits locally and can be pushed once that run finishes.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The command completed successfully without output. executed tool calls:
+- run_shell_command [ok]
+
+### qwen
+status: ok
+final answer:
+All parts of the task are done. ## What was done
+
+**File edited (only one):** `docs/development-log/2026-12-12-orchestration/TASK-QUEUE. md` — added a new section `## Queue additions 2026-12-14 (R-Q)` with three delivered (`[x]`) entries:
+
+1. **Run-record gap fully closed** — verified end-to-end; the latest run record contains the task prompt, both summarization prompts (formal-ai and qwen), and the qwen summarization response text, added in start repository commit `97e356c`. Branch is now `ahead 1` of `origin/orchestrated-requirements-audit`.
+
+Learned standing requirement (support): It must also support using formal-ai only or qwen only.
+
+qwen summarization response:
+**Run summary**
+
+**Status:** completed; push gated.
+
+**Work performed (only one file touched):** `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md` — a new section `## Queue additions 2026-12-14 (R-Q)` with three delivered `[x]` entries:
+
+1. **Run-record gap fully closed**, verified end-to-end: the latest run record now contains the task prompt, both summarization prompts (formal-ai and qwen), and the qwen response text, added in start repository commit `97e356c`. Closes the R-O data-recording-verification item for prompt/response capture; full trace remains in log files.
+2. **Executing-agent request context bounded** — start repository commit `bd4bb6e`, using a three-phase pruning algorithm with a configurable `agentContextBudget`.
+3. **Global `formal-ai` command installed via `npm link`** — resolves on `PATH`, eliminating the fabricated exit-127 failure mode. The residual behaviour (agent composing plans instead of executing on simple tasks) is recorded as still open and left `[ ]` in the prompt-support backlog.
+
+Change size: 24 insertions, no other files modified.
+
+**Commit:** `633a09c2424b8b35722e1664fbdf515dda5156f0` (short `633a09c24`), message `Record the closed recording gap and the context bounding`. Branch is `ahead 1` of `origin/orchestrated-requirements-audit`.
+
+**Push outcome: gated (not pushed).** `gh run list --limit 5` showed run 49248296147 (*CI/CD Pipeline*) on `orchestrated-requirements-audit` in `in_progress` (7m33s, started 2026-12-14T08:52:13Z); the other four runs were completed/skipped on `main`. Since a run on the target branch was in progress, the push was withheld; the commit sits locally and can be pushed once that run finishes.

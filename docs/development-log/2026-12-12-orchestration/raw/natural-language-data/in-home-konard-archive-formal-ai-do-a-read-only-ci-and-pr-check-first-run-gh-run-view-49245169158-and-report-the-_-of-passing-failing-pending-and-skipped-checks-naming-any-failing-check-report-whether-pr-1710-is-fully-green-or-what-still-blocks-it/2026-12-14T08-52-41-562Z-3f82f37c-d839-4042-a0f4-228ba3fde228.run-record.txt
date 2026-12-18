@@ -1,0 +1,208 @@
+### formal-ai
+status: ok
+final answer:
+I could not evaluate `First run gh run view 49245169158 and report the final status and conclusion of the CI/CD Pipeline run, listing any failed jobs with first error lines, especially whether the js tier suite group 2 check that previously failed on TS projection drift now passes on commit c0aa20ed0. Second run gh pr view 1710 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 1710 is fully green or what still blocks it`: unparseable.
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+All data collected. Here's the read-only CI/PR report.
+
+## Run 49245169158 — CI/CD Pipeline
+
+- **Final status:** `completed`
+- **Conclusion:** `success`
+- **Run head SHA:** `f55522d21c2e2e8b33a9d05e0f31ce4bbd78bae7` (note: this run's commit is **not** the PR head `c0aa20ed0`)
+- **Failed jobs:** **None.** No job has conclusion `failure`/`timed_out`/`cancelled`. All started jobs passed; remaining ones were skipped/queued (e.g. release jobs gated behind `Auto Release`, `Instant Release`, etc.).
+
+**On the "js tier suite group 2" check on commit `c0aa20ed0`:** this run does **not** cover commit `c0aa20ed0` (it ran on `f55522d2`), so it can't be used to confirm that check. Looking at the PR's current check rollup for head `c0aa20ed0`, the check **`js tier (node --check over js, suite group 2)` is `IN_PROGRESS`** — it has **not yet passed** and has **not failed**. The prior TS-projection-drift failure is not present, but the check is still running, so it is neither green nor red at this moment.
+
+## PR 1710
+
+- **State:** DRAFT
+- **Head SHA:** `c0aa20ed016f5cd8a8995b624f44cbbc6a6c9e0c`
+- **Mergeable:** `MERGEABLE` (no conflicts)
+- **Merge state status:** `UNSTABLE` (checks not all passing)
+- **Auto-merge:** disabled
+- **Check counts (from statusCheckRollup):**
+  - Passing (SUCCESS): **40**
+  - Failing: **0**
+  - Pending (IN_PROGRESS): **16**
+  - Skipped: **78**
+- **Failing checks:** **None named** — there are zero failures.
+
+The 16 pending checks include: `javascript`, `Fast Linux source and requirement checks`, `Secrets Scan`, `Observe actions-readable authenticated read profile`, and the twelve `js tier (node --check over js, suite group 1–12)` checks.
+
+## Verdict
+
+**PR 1710 is NOT fully green.** It is a **draft** PR that is **mergeable (no conflicts)** but has an **`UNSTABLE`** merge state because **16 checks are still pending/in progress**. There are **no failing checks** and no merge conflicts — the only thing blocking a fully-green state is the 16 in-flight checks, notably the js tier suite groups (including group 2, still `IN_PROGRESS` rather than passing).
+
+Recommendation: re-run `gh pr view 1710` once the pending checks settle to confirm the js tier suite group 2 result on `c0aa20ed0`.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/formal-ai do a read-only CI and PR check. First run gh run view 49245169158 and report the final status and conclusion of the CI/CD Pipeline run, listing any failed jobs with first error lines, especially whether the js tier suite group 2 check that previously failed on TS projection drift now passes on commit c0aa20ed0. Second run gh pr view 1710 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 1710 is fully green or what still blocks it.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+I could not evaluate `First run gh run view 49245169158 and report the final status and conclusion of the CI/CD Pipeline run, listing any failed jobs with first error lines, especially whether the js tier suite group 2 check that previously failed on TS projection drift now passes on commit c0aa20ed0. Second run gh pr view 1710 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 1710 is fully green or what still blocks it`: unparseable.
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+All data collected. Here's the read-only CI/PR report.
+
+## Run 49245169158 — CI/CD Pipeline
+
+- **Final status:** `completed`
+- **Conclusion:** `success`
+- **Run head SHA:** `f55522d21c2e2e8b33a9d05e0f31ce4bbd78bae7` (note: this run's commit is **not** the PR head `c0aa20ed0`)
+- **Failed jobs:** **None.** No job has conclusion `failure`/`timed_out`/`cancelled`. All started jobs passed; remaining ones were skipped/queued (e.g. release jobs gated behind `Auto Release`, `Instant Release`, etc.).
+
+**On the "js tier suite group 2" check on commit `c0aa20ed0`:** this run does **not** cover commit `c0aa20ed0` (it ran on `f55522d2`), so it can't be used to confirm that check. Looking at the PR's current check rollup for head `c0aa20ed0`, the check **`js tier (node --check over js, suite group 2)` is `IN_PROGRESS`** — it has **not yet passed** and has **not failed**. The prior TS-projection-drift failure is not present, but the check is still running, so it is neither green nor red at this moment.
+
+## PR 1710
+
+- **State:** DRAFT
+- **Head SHA:** `c0aa20ed016f5cd8a8995b624f44cbbc6a6c9e0c`
+- **Mergeable:** `MERGEABLE` (no conflicts)
+- **Merge state status:** `UNSTABLE` (checks not all passing)
+- **Auto-merge:** disabled
+- **Check counts (from statusCheckRollup):**
+  - Passing (SUCCESS): **40**
+  - Failing: **0**
+  - Pending (IN_PROGRESS): **16**
+  - Skipped: **78**
+- **Failing checks:** **None named** — there are zero failures.
+
+The 16 pending checks include: `javascript`, `Fast Linux source and requirement checks`, `Secrets Scan`, `Observe actions-readable authenticated read profile`, and the twelve `js tier (node --check over js, suite group 1–12)` checks.
+
+## Verdict
+
+**PR 1710 is NOT fully green.** It is a **draft** PR that is **mergeable (no conflicts)** but has an **`UNSTABLE`** merge state because **16 checks are still pending/in progress**. There are **no failing checks** and no merge conflicts — the only thing blocking a fully-green state is the 16 in-flight checks, notably the js tier suite groups (including group 2, still `IN_PROGRESS` rather than passing).
+
+Recommendation: re-run `gh pr view 1710` once the pending checks settle to confirm the js tier suite group 2 result on `c0aa20ed0`.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/formal-ai do a read-only CI and PR check. First run gh run view 49245169158 and report the final status and conclusion of the CI/CD Pipeline run, listing any failed jobs with first error lines, especially whether the js tier suite group 2 check that previously failed on TS projection drift now passes on commit c0aa20ed0. Second run gh pr view 1710 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 1710 is fully green or what still blocks it.
+
+Formal AI output:
+I could not evaluate `First run gh run view 49245169158 and report the final status and conclusion of the CI/CD Pipeline run, listing any failed jobs with first error lines, especially whether the js tier suite group 2 check that previously failed on TS projection drift now passes on commit c0aa20ed0. Second run gh pr view 1710 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 1710 is fully green or what still blocks it`: unparseable.
+
+Qwen output:
+All data collected. Here's the read-only CI/PR report.
+
+## Run 49245169158 — CI/CD Pipeline
+
+- **Final status:** `completed`
+- **Conclusion:** `success`
+- **Run head SHA:** `f55522d21c2e2e8b33a9d05e0f31ce4bbd78bae7` (note: this run's commit is **not** the PR head `c0aa20ed0`)
+- **Failed jobs:** **None.** No job has conclusion `failure`/`timed_out`/`cancelled`. All started jobs passed; remaining ones were skipped/queued (e.g. release jobs gated behind `Auto Release`, `Instant Release`, etc.).
+
+**On the "js tier suite group 2" check on commit `c0aa20ed0`:** this run does **not** cover commit `c0aa20ed0` (it ran on `f55522d2`), so it can't be used to confirm that check. Looking at the PR's current check rollup for head `c0aa20ed0`, the check **`js tier (node --check over js, suite group 2)` is `IN_PROGRESS`** — it has **not yet passed** and has **not failed**. The prior TS-projection-drift failure is not present, but the check is still running, so it is neither green nor red at this moment.
+
+## PR 1710
+
+- **State:** DRAFT
+- **Head SHA:** `c0aa20ed016f5cd8a8995b624f44cbbc6a6c9e0c`
+- **Mergeable:** `MERGEABLE` (no conflicts)
+- **Merge state status:** `UNSTABLE` (checks not all passing)
+- **Auto-merge:** disabled
+- **Check counts (from statusCheckRollup):**
+  - Passing (SUCCESS): **40**
+  - Failing: **0**
+  - Pending (IN_PROGRESS): **16**
+  - Skipped: **78**
+- **Failing checks:** **None named** — there are zero failures.
+
+The 16 pending checks include: `javascript`, `Fast Linux source and requirement checks`, `Secrets Scan`, `Observe actions-readable authenticated read profile`, and the twelve `js tier (node --check over js, suite group 1–12)` checks.
+
+## Verdict
+
+**PR 1710 is NOT fully green.** It is a **draft** PR that is **mergeable (no conflicts)** but has an **`UNSTABLE`** merge state because **16 checks are still pending/in progress**. There are **no failing checks** and no merge conflicts — the only thing blocking a fully-green state is the 16 in-flight checks, notably the js tier suite groups (including group 2, still `IN_PROGRESS` rather than passing).
+
+Recommendation: re-run `gh pr view 1710` once the pending checks settle to confirm the js tier suite group 2 result on `c0aa20ed0`.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+I could not evaluate `First run gh run view 49245169158 and report the final status and conclusion of the CI/CD Pipeline run, listing any failed jobs with first error lines, especially whether the js tier suite group 2 check that previously failed on TS projection drift now passes on commit c0aa20ed0. Second run gh pr view 1710 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 1710 is fully green or what still blocks it`: unparseable. executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+All data collected. ## Run 49245169158 — CI/CD Pipeline
+
+- **Final status:** `completed`
+- **Conclusion:** `success`
+- **Run head SHA:** `f55522d21c2e2e8b33a9d05e0f31ce4bbd78bae7` (note: this run's commit is **not** the PR head `c0aa20ed0`)
+- **Failed jobs:** **None. Looking at the PR's current check rollup for head `c0aa20ed0`, the check **`js tier (node --check over js, suite group 2)` is `IN_PROGRESS`** — it has **not yet passed** and has **not failed**. ## PR 1710
+
+- **State:** DRAFT
+- **Head SHA:** `c0aa20ed016f5cd8a8995b624f44cbbc6a6c9e0c`
+- **Mergeable:** `MERGEABLE` (no conflicts)
+- **Merge state status:** `UNSTABLE` (checks not all passing)
+- **Auto-merge:** disabled
+- **Check counts (from statusCheckRollup):**
+  - Passing (SUCCESS): **40**
+  - Failing: **0**
+  - Pending (IN_PROGRESS): **16**
+  - Skipped: **78**
+- **Failing checks:** **None named** — there are zero failures.
+
+qwen summarization response:
+## Run record
+
+**Agent 1 — formal-ai**
+Status: ok (but no result). No tool calls executed. Final answer was a non-answer: *"I could not evaluate [the task]: unparseable."* Nothing reported about the run, the PR, or the js tier check.
+
+**Agent 2 — qwen**
+Status: ok. Read-only investigation completed; no mutations. Reported findings:
+
+**Run 49245169158 — CI/CD Pipeline**
+- Status: `completed`, conclusion: `success`
+- Run head SHA: `f55522d21c2e2e8b33a9d05e0f31ce4bbd78bae7` — **not** the PR head `c0aa20ed0`
+- Failed jobs: none (no `failure`/`timed_out`/`cancelled`); all started jobs passed, remainder skipped/queued (release jobs gated behind Auto Release / Instant Release)
+- Therefore this run cannot confirm the "js tier suite group 2" result on `c0aa20ed0`. From the PR's check rollup for `c0aa20ed0`, `js tier (node --check over js, suite group 2)` is `IN_PROGRESS` — neither passed nor failed; the prior TS-projection-drift failure is absent.
+
+**PR 1710**
+- State: DRAFT; head SHA `c0aa20ed016f5cd8a8995b624f44cbbc6a6c9e0c`
+- Mergeable: `MERGEABLE` (no conflicts); merge state status `UNSTABLE`; auto-merge disabled
+- Check rollup counts: passing 40, failing 0, pending (in progress) 16, skipped 78
+- Failing checks: none
+- The 16 pending: `javascript`, `Fast Linux source and requirement checks`, `Secrets Scan`, `Observe actions-readable authenticated read profile`, and the twelve `js tier (node --check over js, suite group 1–12)`
+
+**Verdict:** PR 1710 is not fully green — it is a draft, conflict-free and failure-free, but `UNSTABLE` because 16 checks are still in flight (notably js tier group 2). Recommended re-check once checks settle to confirm group 2 on `c0aa20ed0`.

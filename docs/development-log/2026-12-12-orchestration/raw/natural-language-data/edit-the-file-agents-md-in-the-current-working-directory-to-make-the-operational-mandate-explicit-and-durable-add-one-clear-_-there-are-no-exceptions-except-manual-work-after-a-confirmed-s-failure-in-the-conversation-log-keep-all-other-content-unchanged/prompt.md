@@ -1,0 +1,5 @@
+# Edit the file AGENTS.md in the current working directory to make the operational mandate explicit and durable. Add one clear rule stating that the assistant must never use direct file or shell tools for its own work, specifically read, write, edit, grep, glob, and shell commands for reading or editing files. Every action including reads, exploration, diagnostics, edits, git, gh, and CI must go through the s or start command only. There are no exceptions except manual work after a confirmed s failure in the conversation log. Keep all other content unchanged.
+
+```text
+Edit the file AGENTS.md in the current working directory to make the operational mandate explicit and durable. Add one clear rule stating that the assistant must never use direct file or shell tools for its own work, specifically read, write, edit, grep, glob, and shell commands for reading or editing files. Every action including reads, exploration, diagnostics, edits, git, gh, and CI must go through the s or start command only. There are no exceptions except manual work after a confirmed s failure in the conversation log. Keep all other content unchanged.
+```

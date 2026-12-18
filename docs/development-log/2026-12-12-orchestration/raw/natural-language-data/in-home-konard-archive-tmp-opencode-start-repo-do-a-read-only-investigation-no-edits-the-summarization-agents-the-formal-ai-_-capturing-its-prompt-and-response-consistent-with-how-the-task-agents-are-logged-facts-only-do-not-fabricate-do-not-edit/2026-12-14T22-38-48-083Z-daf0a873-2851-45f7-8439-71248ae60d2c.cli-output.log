@@ -1,0 +1,168 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+$ find /home/konard/Archive/tmp/opencode/start-repo -maxdepth 2 -type d | head -50; echo ---; ls /home/konard/Archive/tmp/opencode/start-repo/js/src/lib | head -50
+
+/home/konard/Archive/tmp/opencode/start-repo
+/home/konard/Archive/tmp/opencode/start-repo/.git
+/home/konard/Archive/tmp/opencode/start-repo/.git/hooks
+/home/konard/Archive/tmp/opencode/start-repo/.git/refs
+/home/konard/Archive/tmp/opencode/start-repo/.git/branches
+/home/konard/Archive/tmp/opencode/start-repo/.git/info
+/home/konard/Archive/tmp/opencode/start-repo/.git/logs
+/home/konard/Archive/tmp/opencode/start-repo/.git/worktrees
+/home/konard/Archive/tmp/opencode/start-repo/.git/objects
+/home/konard/Archive/tmp/opencode/start-repo/ci-logs
+/home/konard/Archive/tmp/opencode/start-repo/ci-logs/issue-240
+/home/konard/Archive/tmp/opencode/start-repo/ci-logs/issue-243
+/home/konard/Archive/tmp/opencode/start-repo/ci-logs/issue-245
+/home/konard/Archive/tmp/opencode/start-repo/ci-logs/issue-244
+/home/konard/Archive/tmp/opencode/start-repo/ci-logs/issue-247
+/home/konard/Archive/tmp/opencode/start-repo/ci-logs/issue-238
+/home/konard/Archive/tmp/opencode/start-repo/ci-logs/issue-267
+/home/konard/Archive/tmp/opencode/start-repo/ci-logs/issue-242
+/home/konard/Archive/tmp/opencode/start-repo/ci-logs/screen-race
+/home/konard/Archive/tmp/opencode/start-repo/ci-logs/pr-248
+…
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js
+
+/**
+* Summarization chaining for natural-language mode (issue #284).
+*
+* The experimental summarization chain (config.summarize) is layered so each
+* next summarizer can fix or improve the work of the previous one: the first
+* summarizer formal-ai summarizes the full CLI output of both task agents
+* (the complete run log, never a truncated excerpt), and the second
+* summarizer qwen produces the final summary from the two task agent outputs
+* plus the formal-ai summary. Plain chat completions, no tools. Each
+* summarizing agent receives its configured summarizing system prompt
+* (agentSystemPrompts formalAi/qwen summarizing) as the leading system
+* message, so they summarize as defined. The content passed to each
+* summarizer carries explicit boundary marker lines: the content given to
+* the first summarizer ends with FIRST_SUMMARY_END_MARKER and the content
+* given to the second summarizer begins with SECOND_SUMMARY_BEGIN_MARKER.
+* The full CLI output of the run is captured to a log file beside the logs
+* and is the summarization source. The run record published beside the logs
+* captures the task prompt, the summarization prompts sent to formal-ai and
+* qwen, and the qwen summarization response text. The final summary prints
+* as plain text by default: no markdown formatting and no timeline spine
+…
+
+✓
+│
+$ wc -l /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js
+
+998 /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+765 /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js
+1763 total
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+/**
+* Natural-language-mode execution for start-command (issue #284).
+*
+* The task is passed to the configured targets (formal-ai and/or qwen), saving
+* one log per target into a per-task folder named from the task; each target is
+* called through its OpenAI-compatible chat completions endpoint when
+* configured. The mode is the single source of console rendering: it streams
+* every session, the summary block and the final authority answer. With
+* `config.summarize` (experimental) streaming and the summary block are
+* silenced and a two-step summarization chain (formal-ai, then qwen; plain chat
+* completions, no tools) prints only its final summary plus the log locations.
+*
+* Agent targets receive the task with the agentic tool set advertised; each
+* planned call is executed here (shell, file read, file write) and fed back
+* until the target stops planning. Agent targets are opt-in (`agentTargets` /
+* START_NL_AGENT_TARGETS); every round is logged byte-exact for the record.
+*/
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+…
+
+✓
+│
+$ grep -n "agentLog" -A 60 /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-store.js | head -100
+
+192:function agentLog({ receipt, agent, startedAt, taskName, request, baseUrl }) {
+193- const systemMessages = agent?.systemMessages ?? [];
+194- const lines = [
+195- '=== Start Command Natural Language Log ===',
+196- `Timestamp: ${startedAt}`,
+197- `Task: ${taskName}`,
+198- `Target: ${receipt.target}`,
+199- `Endpoint: ${baseUrl || '(not configured)'}`,
+200- ];
+201- // System messages: written once, at the top of the log, before the prompts.
+202- for (const message of systemMessages) {
+203- lines.push('', '=== System message ===', ...indentedBlock(message.content));
+204- }
+205- // Prompts: the task text is the primary prompt; the transcript below carries
+206- // every continuation and follow-up prompt sent to the target.
+207- lines.push(
+208- '',
+209- '=== Prompts ===',
+210- `${SECTION_INDENT}Request: ${request}`,
+211- '='.repeat(50),
+…
+
+✓
+│
+$ grep -rn "summary-exchanges" /home/konard/Archive/tmp/opencode/start-repo/js/src /home/konard/Archive/tmp/opencode/start-repo/js/test 2>/dev/null | head; echo ---; grep -rn "onExchange" /home/konard/Archive/tmp/opencode/start-repo/js/src /home/konard/Archive/tmp/opencode/start-repo/js/test 2>/dev/null | head
+
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js:629: path.join(taskDir, `${stamp}.summary-exchanges.log`)
+---
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js:511:// as defined. When `onExchange` is given, the request and response are
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js:517: onExchange: exchange = null,
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js:650: onExchange: exchangeLog,
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js:675: onExchange: exchangeLog,
+
+✓
+│
+│
+│ Investigation complete. All findings below are from reading the two files plus `natural-language-store.js` (read-only; nothing was edited).
+│ ## Where the summarization chain runs
+│ **`js/src/lib/natural-language-mode.js`** — `runNaturalLanguageMode` runs the task agents (formal-ai and/or qwen) via `runAgentTarget`, writes the log folder (`claimTaskDir`, `resolveLogDir`), then, when `config.summarize === true` (`summarizeEnabled`), calls `runSummarizationChain({config, request, results, rejected, taskDir, stamp, logDir, cliOutput, cliOutputPath, renderer, note})`. When summarization is disabled, the chain never runs.
+│ **`js/src/lib/natural-language-summary.js`** — `runSummarizationChain` (lines ~575–765) is the whole chain:
+│ - **Step 1 (formal-ai summarizer):** reads a bounded tail of the CLI-output log (`${stamp}.cli-output.log`), appends `FIRST_SUMMARY_END_MARKER`, and summarizes via `summarizeContent` → `askForSummary(formalBaseUrl, 'formal-ai', formalPrompt(content), {systemPrompt: formalSystemPrompt, onExchange: exchangeLog})`.
+│ - **Step 2 (qwen summarizer):** builds `qwenContext` (`SECOND_SUMMARY_BEGIN_MARKER`, task, both task agent outputs, formal-ai summary) and summarizes via `summarizeContent` → `askForSummary(qwenBaseUrl, 'qwen', qwenPrompt(content), {systemPrompt: qwenSystemPrompt, onExchange: exchangeLog})`.
+│ - Then writes a convergence marker (`${stamp}.summary-convergence.json`) and the run record (`${stamp}.run-record.txt`, which includes prompts and the qwen summary text).
+│ ## Why the summarizers have no dedicated logs today
+│ The capture machinery already exists but is **shared, not per-agent**:
+│ - `askForSummary` (line ~514) accepts an `onExchange` log and writes, on each request: `--- ${target} request ---`, `messages: <JSON>` (full prompt incl. system message), and `result:`/`response:` lines — streamed immediately via `createStreamLog`.
+│ - But `runSummarizationChain` creates **one shared log** for both summarizers: `const exchangeLog = createStreamLog(path.join(taskDir, '${stamp}.summary-exchanges.log'))` (line ~629), passed as `onExchange` to both the formal-ai step (line 650) and the qwen step (line 675), closed once at line 678. So both summarizers' exchanges interleave in a single file; neither has its own log.
+│ How task agents are logged (the pattern to match): in `natural-language-mode.js`'s result loop, per target a subfolder `path.join(taskDir, target)` is created and a per-target stream log `path.join(targetDir, '${stamp}.log')` is written via `createStreamLog` + `agentLog(...)` from `natural-language-store.js` (header, system messages, prompts, transcript, final speech, raw receipt appendix).
+│ ## Smallest change to give each summarizer its own log
+│ The change is confined to `runSummarizationChain` in `natural-language-summary.js`; `askForSummary`, `summarizeContent`, `natural-language-mode.js`, and the store module all stay untouched (the mode already passes `taskDir` and `stamp`):
+│ 1. **Replace the single shared log with one per summarizer.** Instead of:
+│    ```js
+│    const exchangeLog = createStreamLog(path.join(taskDir, `${stamp}.summary-exchanges.log`));
+│    ```
+│    create two, e.g.
+│    ```js
+│    const formalLog = createStreamLog(path.join(taskDir, `${stamp}.formal-ai-summary-exchange.log`));
+│    const qwenLog = createStreamLog(path.join(taskDir, `${stamp}.qwen-summary-exchange.log`));
+│    ```
+│ 2. **Point each `onExchange` at its own log:** line 650 becomes `onExchange: formalLog`, line 675 becomes `onExchange: qwenLog`.
+│ 3. **Close both instead of one:** `exchangeLog.close()` becomes `formalLog.close(); qwenLog.close();`.
+│ That is the entire change. Rationale: `askForSummary`'s `onExchange` mechanism already streams each summarizer's full prompt (messages JSON, including the summarizing system prompt) and response the moment each arrives, so the only thing missing is a per-agent log handle; `createStreamLog` is the same best-effort streaming logger used for the task agent logs (`natural-language-store.js` `agentLog` path in `natural-language-mode.js`), keeping the change consistent with existing logging and safe on failure (a log that cannot be opened degrades to a silent sink and never breaks the run). The recursive map-reduce path (`summarizeContent`) may issue multiple requests per summarizer, and with this change all of them land in that summarizer's own file.
+│ Facts noted for completeness: no test files reference `summary-exchanges` or `onExchange` (grep found matches only in `natural-language-summary.js`), so this change has no test-side dependencies in `js/test`. No edits were made.
+│
+✓
+│ agent     qwen
+│ verdict   succeeded — settled after 6 round(s)

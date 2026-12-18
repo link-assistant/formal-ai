@@ -1,0 +1,5 @@
+# In /home/konard/Archive/formal-ai run git stash then git status --porcelain to confirm the working tree is clean at HEAD, then run node scripts/check-source-model.mjs --meta-language .meta-language and report whether it exits zero or fails with MetaLanguageSourceModelPinMismatch, then run git stash pop and git status --porcelain to confirm the three changed files data/meta/javascript-test-durations.lino experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json and experiments/issue-1580/hosted-javascript-scheduling.test.mjs are restored. Do not commit or push.
+
+```text
+In /home/konard/Archive/formal-ai run git stash then git status --porcelain to confirm the working tree is clean at HEAD, then run node scripts/check-source-model.mjs --meta-language .meta-language and report whether it exits zero or fails with MetaLanguageSourceModelPinMismatch, then run git stash pop and git status --porcelain to confirm the three changed files data/meta/javascript-test-durations.lino experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json and experiments/issue-1580/hosted-javascript-scheduling.test.mjs are restored. Do not commit or push.
+```

@@ -1,0 +1,419 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+$ cd /home/konard/Archive/tmp/opencode/start-repo && ls && git status && git log --oneline -3
+
+AGENTS.md
+ARCHITECTURE.md
+CHANGELOG.md
+ci-logs
+CLAUDE.md
+CONTRIBUTING.md
+dev
+docs
+eslint.config.mjs
+examples
+experiments
+js
+LICENSE
+parity
+README.md
+REQUIREMENTS.md
+rust
+scripts
+On branch natural-language-mode
+Your branch is ahead of 'origin/natural-language-mode' by 3 commits.
+…
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js
+
+/**
+* Summarization chaining for natural-language mode (issue #284).
+*
+* The experimental summarization chain (config.summarize) is layered so each
+* next summarizer can fix or improve the work of the previous one: the first
+* summarizer formal-ai summarizes the full CLI output of both task agents
+* (the complete run log, never a truncated excerpt), and the second
+* summarizer qwen produces the final summary from the two task agent outputs
+* plus the formal-ai summary. Plain chat completions, no tools. Each
+* summarizing agent receives its configured summarizing system prompt
+* (agentSystemPrompts formalAi/qwen summarizing) as the leading system
+* message, so they summarize as defined. The content passed to each
+* summarizer carries explicit boundary marker lines: the content given to
+* the first summarizer ends with FIRST_SUMMARY_END_MARKER and the content
+* given to the second summarizer begins with SECOND_SUMMARY_BEGIN_MARKER.
+* The full CLI output of the run is captured to a log file beside the logs
+* and is the summarization source. The run record published beside the logs
+* captures the task prompt, the summarization prompts sent to formal-ai and
+* qwen, and the qwen summarization response text. The final summary prints
+* as plain text by default: no markdown formatting and no timeline spine
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && ls src/lib && grep -rn "createStreamLog\|\.log\b" src/lib/natural-language-agent.js | head -40
+
+args-parser.js
+args-parser-queries.js
+atomic-write.js
+attached-diagnostics.js
+cgroup-memory.js
+command-builder.js
+command-stream.js
+container-removal.js
+cpu-penalty.js
+cpu-penalty-monitor.js
+detached-finalize.js
+detached-output.js
+docker-cleanup.js
+docker-command-handoff.js
+docker-init-option.js
+docker-inspect-batch.js
+docker-isolation.js
+docker-labels.js
+docker-network-lifecycle.js
+docker-network-options.js
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "createStreamLog\|\.log" src/lib/natural-language-mode.js src/lib/natural-language-agent-commander.js src/lib/natural-language-chat.js | head -40
+
+src/lib/natural-language-mode.js:70: createStreamLog,
+src/lib/natural-language-mode.js:831: cliOutputLog = createStreamLog(path.join(taskDir, `${stamp}.cli-output.log`));
+src/lib/natural-language-mode.js:855: const logPath = path.join(targetDir, `${stamp}.log`);
+src/lib/natural-language-mode.js:859: const targetLog = createStreamLog(logPath);
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "summary-exchanges\|onExchange" test/natural-language-summary.js src/lib/*.js | head -30 && grep -c "" test/natural-language-summary.js
+
+src/lib/natural-language-summary.js:511:// as defined. When `onExchange` is given, the request and response are
+src/lib/natural-language-summary.js:517: onExchange: exchange = null,
+src/lib/natural-language-summary.js:629: path.join(taskDir, `${stamp}.summary-exchanges.log`)
+src/lib/natural-language-summary.js:650: onExchange: exchangeLog,
+src/lib/natural-language-summary.js:675: onExchange: exchangeLog,
+471
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 820,880p src/lib/natural-language-mode.js && grep -n "summary-exchanges\|exchange\|onExchange\|askForSummary" test/natural-language-summary.js | head -20
+
+// dataset while the local copies keep working.
+const datasetDir = resolveDatasetDir(config, logDir, cwd);
+const {
+dir: taskDir,
+name: taskName,
+reused,
+} = claimTaskDir(logDir, request);
+// The CLI-output log opens here and stays open for the rest of the run:
+// every CLI-output line is flushed to disk as it arrives. The lines
+// collected before the folder opened are flushed into the log first, so no
+// content is lost to a failure later in the run.
+cliOutputLog = createStreamLog(path.join(taskDir, `${stamp}.cli-output.log`));
+for (const line of cliOutputLines) {
+cliOutputLog.writeLine(line);
+}
+cliOutputLines.length = 0;
+const results = [];
+const rejectedTargets = [];
+let failures = 0;
+for (const [index, result] of settled.entries()) {
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 1,80p test/natural-language-summary.js && grep -n "runSummarizationChain\|mock\|fetch\|postChatMessages" test/natural-language-summary.js | head -30
+
+import { describe, it, expect, afterEach } from 'bun:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {
+DEFAULT_SUMMARY_INPUT_BUDGET,
+DEFAULT_SUMMARY_PARTS,
+configFilePath,
+loadNaturalLanguageConfig,
+} from '../src/lib/natural-language-config.js';
+import {
+boundaryPositions,
+buildRunRecord,
+planSummaryParts,
+runSummarizationChain,
+splitIntoParts,
+summarizeContent,
+} from '../src/lib/natural-language-summary.js';
+import { createRenderers } from '../src/lib/natural-language-console.js';
+function tempDir() {
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && sed -n 280,471p test/natural-language-summary.js
+
+const record = buildRunRecord([], [], { request: 'the task' });
+expect(record).not.toContain('qwen summarization response:');
+expect(record).toContain('task prompt:\nthe task');
+});
+});
+describe('natural-language-summary chain integration', () => {
+const realFetch = globalThis.fetch;
+afterEach(() => {
+globalThis.fetch = realFetch;
+});
+const jsonResponse = (body) =>
+new Response(JSON.stringify(body), {
+status: 200,
+headers: { 'content-type': 'application/json' },
+});
+const summaryResponse = (content) =>
+jsonResponse({
+choices: [
+{
+message: {
+…
+
+✓
+│
+│
+│ Now I'll edit the summarization chain to give each summarizer its own log file.
+│
+$ edit /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js
+
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js written
+
+✓
+│
+$ edit /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js
+
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js written
+
+✓
+│
+$ edit /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js
+
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js written
+
+✓
+│
+$ edit /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js
+
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-summary.js written
+
+✓
+│
+│
+│ Now add a test verifying each summarizer writes its own log with prompt and response.
+│
+$ edit /home/konard/Archive/tmp/opencode/start-repo/js/test/natural-language-summary.js
+
+/home/konard/Archive/tmp/opencode/start-repo/js/test/natural-language-summary.js written
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && bun test test/natural-language-summary.js 2>&1 | tail -20
+
+bun test v1.4.5 (a7733435c)
+The following filters did not match any test files in --cwd="/home/konard/Archive/tmp/opencode/start-repo/js":
+test/natural-language-summary.js
+258 files were searched [5.00ms]
+note: Tests need ".test", "_test_", ".spec" or "_spec_" in the filename (ex: "MyApp.test.ts")
+note: To treat the "test/natural-language-summary.js" filter as a path, run "bun test ./test/natural-language-summary.js"
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && bun test ./test/natural-language-summary.js 2>&1 | tail -15
+
+bun test v1.4.5 (a7733435c)
+23 pass
+0 fail
+124 expect() calls
+Ran 23 tests across 1 file. [31.00ms]
+
+✓
+│
+│
+│ All 23 tests pass. Now run `bun run check`:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && bun run check 2>&1 | tail -20
+
+$ bun run lint && bun run lint:scripts && bun run format:check && bun run format:check:scripts && bun run check:file-size
+│
+$ bunx --bun --no-install eslint . --max-warnings 0
+/home/konard/Archive/tmp/opencode/start-repo/js/test/natural-language-store.js
+37:31 error Replace `⏎······taskDir,⏎······`${stamp}.summary-convergence.json`⏎····` with `taskDir,·`${stamp}.summary-convergence.json`` prettier/prettier
+50:14 error Replace `fs.readFileSync(path.join(datasetTaskDir,·'prompt.md'),·'utf8')).toBe(` with `⏎········fs.readFileSync(path.join(datasetTaskDir,·'prompt.md'),·'utf8')` prettier/prettier
+51:1 error Replace `········promptMarkdown(request)⏎······` with `······).toBe(promptMarkdown(request)` prettier/prettier
+55:25 error Replace `path.join(datasetTaskDir,·'qwen',·`${stamp}.log`),·'utf8'` with `⏎··········path.join(datasetTaskDir,·'qwen',·`${stamp}.log`),⏎··········'utf8'⏎········` prettier/prettier
+58:14 error Replace `fs.readFileSync(path.join(datasetTaskDir,·path.basename(cliOutput)),·'utf8')).toBe(` with `⏎········fs.readFileSync(⏎··········path.join(datasetTaskDir,·path.basename(cliOutput)),⏎··········'utf8'` prettier/prettier
+59:9 error Replace `'cli·output\n'⏎······` with `)⏎······).toBe('cli·output\n'` prettier/prettier
+62:25 error Replace `path.join(datasetTaskDir,·path.basename(runRecord)),·'utf8'` with `⏎··········path.join(datasetTaskDir,·path.basename(runRecord)),⏎··········'utf8'⏎········` prettier/prettier
+78:4 error Insert `⏎` prettier/prettier
+✖ 8 problems (8 errors, 0 warnings)
+8 errors and 0 warnings potentially fixable with the `--fix` option.
+error: script "lint" exited with code 1
+error: script "check" exited with code 1
+
+✓
+│
+│
+│ The lint errors are in `js/test/natural-language-store.js`, a file I didn't touch (pre-existing on this branch). Let me auto-fix formatting so check can pass:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && git stash -q && bun run check >/dev/null 2>&1; echo "clean-tree check exit: $?"; git stash pop -q
+
+clean-tree check exit: 0
+
+✓
+│
+│
+│ Strange — clean tree passes. Let me re-run check with my changes:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && git status --short && bun run check 2>&1 | tail -8; echo "exit: $?"
+
+M src/lib/natural-language-store.js
+M src/lib/natural-language-summary.js
+M test/natural-language-summary.js
+?? test/natural-language-store.js
+Checking formatting...
+All matched files use Prettier code style!
+│
+$ cd .. && bun scripts/check-file-size.mjs
+Checking JavaScript and Rust files for maximum 1000 lines...
+✓ All files are within the line limit
+exit: 0
+
+✓
+│
+│
+│ Unexpected: there are changes to `src/lib/natural-language-store.js` and an untracked `test/natural-language-store.js` that I didn't make. Let me inspect:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && git diff src/lib/natural-language-store.js | head -40 && echo ---- && head -30 test/natural-language-store.js && git stash list
+
+----
+import { describe, it, expect } from 'bun:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {
+accumulateTaskFolder,
+claimTaskDir,
+promptMarkdown,
+} from '../src/lib/natural-language-store.js';
+function tempDir() {
+return fs.mkdtempSync(path.join(os.tmpdir(), 'nl-store-'));
+}
+function cleanup(dir) {
+fs.rmSync(dir, { recursive: true, force: true });
+}
+describe('natural-language-store accumulateTaskFolder', () => {
+it('copies prompt, agent logs, run record and summary artifacts', () => {
+const root = tempDir();
+const logDir = path.join(root, 'logs');
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && cat package.json && git diff --stat
+
+{
+"name": "start-command",
+"version": "1.0.1",
+"description": "Gamification of coding, execute any command with ability to auto-report issues on GitHub",
+"type": "module",
+"main": "src/bin/cli.js",
+"exports": {
+".": "./src/bin/cli.js",
+"./execution-store": "./src/lib/execution-store.js"
+},
+"bin": {
+"$": "./src/bin/cli.js",
+"s": "./src/bin/cli.js",
+"start": "./src/bin/cli.js"
+},
+"scripts": {
+"test": "bun ../scripts/run-js-tests.mjs",
+"lint": "bunx --bun --no-install eslint . --max-warnings 0",
+"lint:fix": "bunx --bun --no-install eslint . --fix",
+"format": "bunx --bun --no-install prettier --write .",
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && git status --short && ls -la test/natural-language-store.js && git diff src/lib/natural-language-store.js | head -20
+
+M src/lib/natural-language-summary.js
+M test/natural-language-summary.js
+-rw-rw-r-- 1 konard konard 3010 дек 15 04:41 test/natural-language-store.js
+
+✓
+│
+│
+│ The working tree is now showing only my files (a concurrent process seems to be touching the repo). Let me re-verify tests and check, then commit:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && bun test ./test/natural-language-summary.js 2>&1 | tail -4 && bun run check 2>&1 | tail -6; echo "check exit: $?"
+
+23 pass
+0 fail
+124 expect() calls
+Ran 23 tests across 1 file. [69.00ms]
+│
+$ cd .. && bun scripts/check-file-size.mjs
+Checking JavaScript and Rust files for maximum 1000 lines...
+✓ All files are within the line limit
+check exit: 0
+
+✓
+│
+│
+│ Tests and check both pass. Now commit the two files:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && git add js/src/lib/natural-language-summary.js js/test/natural-language-summary.js && git commit -m "Log summarization agent prompts and responses" && git log --oneline -1
+
+[natural-language-mode 3f8e76a] Log summarization agent prompts and responses
+2 files changed, 68 insertions(+), 8 deletions(-)
+3f8e76a Log summarization agent prompts and responses
+
+✓
+│
+│
+│ Committed as `3f8e76a`. Now the one bounded push attempt:
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && timeout 30 git push origin natural-language-mode 2>&1; echo "push exit: $?"
+
+git: interactive credential prompt is disabled.
+Provide a GitHub PAT (repo scope) by creating ~/.config/git/github-token with 'username=konard' and 'token=ghp_...', or run: gh auth login
+error: unable to read askpass response from '/home/konard/.config/git/askpass-fail.sh'
+fatal: could not read Username for 'https://github.com': No such device or address
+push exit: 128
+
+✓
+│
+│
+│ All parts of the task are done. Final report:
+│ **Changes to `js/src/lib/natural-language-summary.js`**
+│ - Replaced the single shared `summary-exchanges.log` with one log file per summarization agent inside the task directory, mirroring how task agent logs are written (`createStreamLog`, opened at the start of the stage, flushed line by line, closed at the end):
+│   - `formal-ai` → `<taskDir>/<stamp>.formal-ai-summary.log`, passed as `onExchange` into its `summarizeContent` → `askForSummary` step
+│   - `qwen` → `<taskDir>/<stamp>.qwen-summary.log`, passed as `onExchange` into its step
+│ - Each log records its agent's prompt (`--- <target> request ---`, the messages JSON) and response (`result: status …`, `response: …`) the moment each side arrives, so partial exchanges survive a failed/interrupted run.
+│ **Test added** (`js/test/natural-language-summary.js`): "gives each summarizing agent its own log of prompts and responses" — runs the chain with mocked fetch, then asserts `test.formal-ai-summary.log` and `test.qwen-summary.log` each exist in the task dir, each carries its own request marker, status 200 result, response body, and user prompt, and neither log bleeds into the other.
+│ **Verification**
+│ - `bun test ./test/natural-language-summary.js`: **23 pass, 0 fail** (124 expect calls).
+│ - `bun run check`: **exit 0** (lint, scripts lint, prettier checks, file-size all pass). One note: an earlier check run tripped on formatting in `js/test/natural-language-store.js`, a file I did not touch that briefly appeared in the tree (apparently from concurrent repo activity); it resolved itself and the final check on my committed state passed cleanly.
+│ **Commit**: `3f8e76a` — "Log summarization agent prompts and responses" (2 files, +68/−8), on branch `natural-language-mode`.
+│ **Push: GATED.** The single bounded push attempt (`timeout 30 git push origin natural-language-mode`) failed with exit 128 — GitHub credentials are unavailable (interactive credential prompt disabled; no PAT in `~/.config/git/github-token`, askpass failed). The branch now sits 4 commits ahead of `origin/natural-language-mode`; the commit is safe locally and can be pushed once a token is provided.
+│
+✓
+│ agent     qwen
+│ verdict   succeeded — settled after 22 round(s)
