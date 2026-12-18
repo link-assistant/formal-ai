@@ -1,0 +1,79 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+│
+│ `dss usage` completed (8.3s, report-only — nothing deleted). Here is the full summary:
+│ ## Disk space & remaining free space
+│ **Root filesystem `/` (dev/sdb2):**
+│ | Metric | Value |
+│ |---|---|
+│ | Total size | **146 GiB** |
+│ | Used | **129 GiB** |
+│ | **Remaining free** | **9.8 GiB** (10,429,132,800 bytes) |
+│ | Usage | **93%** |
+│ ## Where the space goes (dss scan of `/`)
+│ - **126 GiB** accounted for across 1,025,526 entries
+│ - **11.1 GiB freeable / 2.2 GiB blocked** under `/home/konard`
+│ - **13.2 GiB total freeable now**, **14.3 GiB blocked** by dss rules
+│ **Top consumers:**
+│ | Size | Path | Note |
+│ |---|---|---|
+│ | 56.2 GiB | `/home/konard/.local/share/strata` | models + conversation spill |
+│ | 50.1 GiB | `.../Strata-data/models/qwen4-35b-a3b` | 3 large GGUF model files (~49 GiB) |
+│ | 18.1 GiB | `/usr` | CUDA 12.3 (4.5 GiB), ollama (2.5 GiB) |
+│ | 12.7 GiB | `/var` | 5.4 GiB blocked (snapd 2.3 GiB, journal 4.0 GiB) |
+│ | 9.8 GiB | `/tmp` | 2.2 GiB freeable, 6.6 GiB blocked |
+│ | 6.9 GiB | `.local/lib/python3.10/site-packages` | nvidia/torch/tensorflow |
+│ | 3.6 GiB | `/opt` | NVIDIA nsight |
+│ | 3.1 GiB | `.rustup/toolchains` | 1.0 GiB freeable |
+│ | 2.8 GiB | `.nvm/versions/node` | 2.2 GiB freeable |
+│ | 2.3 GiB | `.cache` | 907 MiB freeable |
+│ **Largest single files:** the three Qwen4 GGUF models (20.3, 14.5, and 14.0 GiB), a 2.0 GiB `/swapfile`, and a 1.9 GiB conversation-spill session file.
+│ ## Notes
+│ - dss rules cover **27.5 GiB**: 13.2 GiB freeable now + 14.3 GiB blocked. The rest is data dss does not treat as regenerable.
+│ - **57 directories were unreadable** (skipped) — e.g. `/usr/share/ollama/.nv`, `/tmp/snap-private-tmp`, systemd-private dirs. Grant Full Disk Access or run with `sudo` to include them.
+│ **Bottom line:** the disk is at **93% with only 9.8 GiB free**. dss can immediately free ~13.2 GiB (mostly caches, node versions, rustup toolchains, and `/tmp`), which would roughly double the free space if you choose to clean.
+│
+✗
+│ agent     formal-ai
+│ error     failed — no tool calls, settled after 1 round(s)
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+│
+│ `dss usage` was already run and completed (8.3s, report-only — nothing was deleted). Per the instruction not to recheck completed work, here is the full summary:
+│ ## Disk space & remaining free space
+│ **Root filesystem `/` (dev/sdb2):**
+│ | Metric | Value |
+│ |---|---|
+│ | Total size | **146 GiB** |
+│ | Used | **129 GiB** |
+│ | **Remaining free** | **9.8 GiB** (10,429,132,800 bytes) |
+│ | Usage | **93%** |
+│ ## Where the space goes (dss scan of `/`)
+│ - **126 GiB** accounted for across 1,025,526 entries
+│ - **11.1 GiB freeable / 2.2 GiB blocked** under `/home/konard`
+│ - **13.2 GiB total freeable now**, **14.3 GiB blocked** by dss rules
+│ **Top consumers:**
+│ | Size | Path | Note |
+│ |---|---|---|
+│ | 56.2 GiB | `/home/konard/.local/share/strata` | models + conversation spill |
+│ | 50.1 GiB | `.../Strata-data/models/qwen4-35b-a3b` | 3 large GGUF model files (~49 GiB) |
+│ | 18.1 GiB | `/usr` | CUDA 12.3 (4.5 GiB), ollama (2.5 GiB) |
+│ | 12.7 GiB | `/var` | 5.4 GiB blocked (snapd 2.3 GiB, journal 4.0 GiB) |
+│ | 9.8 GiB | `/tmp` | 2.2 GiB freeable, 6.6 GiB blocked |
+│ | 6.9 GiB | `.local/lib/python3.10/site-packages` | nvidia/torch/tensorflow |
+│ | 3.6 GiB | `/opt` | NVIDIA nsight |
+│ | 3.1 GiB | `.rustup/toolchains` | 1.0 GiB freeable |
+│ | 2.8 GiB | `.nvm/versions/node` | 2.2 GiB freeable |
+│ | 2.3 GiB | `.cache` | 907 MiB freeable |
+│ **Largest single files:** the three Qwen4 GGUF models (20.3, 14.5, and 14.0 GiB), a 2.0 GiB `/swapfile`, and a 1.9 GiB conversation-spill session file.
+│ ## Notes
+│ - dss rules cover **27.5 GiB**: 13.2 GiB freeable now + 14.3 GiB blocked. The rest is data dss does not treat as regenerable.
+│ - **57 directories were unreadable** (skipped) — e.g. `/usr/share/ollama/.nv`, `/tmp/snap-private-tmp`, systemd-private dirs. Grant Full Disk Access or run with `sudo` to include them.
+│ **Bottom line:** the disk is at **93% with only 9.8 GiB free**. dss can immediately free ~13.2 GiB (mostly caches, node versions, rustup toolchains, and `/tmp`), which would roughly double the free space if you choose to clean. Nothing was deleted — this was a report-only run.
+│
+✗
+│ agent     qwen
+│ error     failed — no tool calls, settled after 1 round(s)
