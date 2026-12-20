@@ -390,3 +390,98 @@ fn matching_actions_run_receipt_selects_only_read_evidence_for_the_workflow() {
     assert_eq!(report["authored"], json!(false));
     assert_eq!(report["verified"], json!(false));
 }
+
+fn replay_bindings(task: &str, files: &[(&str, &str)], tools: &[&str]) -> AgenticPlan {
+    let mut messages = vec![ChatMessage::user(task)];
+    let next = |messages: &[ChatMessage]| {
+        plan_work_item_evidence(task, messages, tools, "", None, &mut None).unwrap()
+    };
+    for (index, (path, source)) in files.iter().enumerate() {
+        let AgenticPlan::ToolCalls(calls) = next(&messages) else {
+            panic!("expected read of {path}");
+        };
+        assert_eq!(calls.len(), 1);
+        let call = &calls[0];
+        assert_eq!(call.tool, "read");
+        assert_eq!(
+            serde_json::from_str::<Value>(&call.arguments).unwrap()["path"],
+            *path
+        );
+        let id = format!("source-{index}");
+        messages.push(ChatMessage::assistant_tool_calls(vec![ToolCall::function(
+            &id,
+            &call.tool,
+            &call.arguments,
+        )]));
+        messages.push(ChatMessage::tool_result(
+            &id,
+            "read",
+            complete_owned_source_read_frame(source),
+        ));
+    }
+    next(&messages)
+}
+
+#[test]
+fn independent_bindings_survive_external_evidence() {
+    let task = "External artifact event.json is unavailable.\n\nDependency frame: lib/client.js:21\n\nCreate a shared buildNotice(event) for src/chat.mjs and src/report.mjs.";
+    let files = [
+        ("src/chat.mjs", "start();\n"),
+        ("src/report.mjs", "export function report(event) {}\n"),
+    ];
+    let AgenticPlan::Final(answer) = replay_bindings(task, &files, &["read"]) else {
+        panic!("no other reads");
+    };
+    let record =
+        crate::agentic_coding::work_item_report::reported_work_item_record(&answer).unwrap();
+    assert_eq!(record["optionalEvidence"][0]["kind"], "artifact");
+    assert_eq!(record["optionalEvidence"][1]["kind"], "dependency");
+    let candidate = &record["candidateEdits"][0];
+    assert_eq!(candidate["name"], "buildNotice");
+    assert_eq!(
+        candidate["callers"],
+        json!(["src/chat.mjs", "src/report.mjs"])
+    );
+    assert_eq!(candidate["tests"], json!(["src/chat.test.mjs"]));
+    assert_eq!(record["verified"], false);
+    let task = format!("{task}\n\nIn src/chat.mjs replace `start()` with `resume()`.");
+    let AgenticPlan::ToolCalls(calls) = replay_bindings(&task, &files, &["read", "edit"]) else {
+        panic!("independent change should be actionable");
+    };
+    assert_eq!(calls[0].tool, "edit");
+    let args: Value = serde_json::from_str(&calls[0].arguments).unwrap();
+    assert_eq!(args["filePath"], "src/chat.mjs");
+}
+
+#[test]
+fn workflow_calls_are_followed_to_the_installers_own_lock() {
+    let task = "Inspect .github/workflows/image.yml. Warning: package widget@1.2.3 is yanked.";
+    let files = [
+        (
+            ".github/workflows/image.yml",
+            "- run: bash scripts/build.sh",
+        ),
+        ("scripts/build.sh", "docker build ."),
+        (
+            "Dockerfile",
+            "COPY scripts/install.sh /tmp/setup.sh\nRUN sh /tmp/setup.sh",
+        ),
+        (
+            "scripts/install.sh",
+            "cargo install --locked --path tools/app",
+        ),
+        (
+            "tools/app/Cargo.lock",
+            "[[package]]\nname = \"widget\"\nversion = \"1.2.3\"\n",
+        ),
+    ];
+    let AgenticPlan::Final(answer) = replay_bindings(task, &files, &["read"]) else {
+        panic!("a lock match alone authorizes no change");
+    };
+    let record =
+        crate::agentic_coding::work_item_report::reported_work_item_record(&answer).unwrap();
+    assert_eq!(record["checks"][0]["status"], "passed");
+    assert_eq!(record["checks"][0]["path"], "tools/app/Cargo.lock");
+    assert_eq!(record["effects"], json!([]));
+    assert_eq!(record["verified"], false);
+}

@@ -21,34 +21,77 @@ use serde_json::json;
 /// File references are evidence candidates, never shell commands or write authority.
 /// With `dot_slash`, a leading `./` is dropped instead of rejecting the token.
 pub(super) fn work_item_evidence_paths(task: &str, dot_slash: bool) -> Vec<&str> {
+    source_paths(task, dot_slash, &mut Vec::new())
+}
+
+fn optional_kind(path: &str, before: &str, after: &str) -> Option<&'static str> {
+    static DEPENDENCY: OnceLock<regex::Regex> = OnceLock::new();
+    static VERSION: OnceLock<regex::Regex> = OnceLock::new();
+    static ARTIFACT: OnceLock<regex::Regex> = OnceLock::new();
+    static INVENTORY: OnceLock<regex::Regex> = OnceLock::new();
+    if path.split('/').any(|part| part == "node_modules")
+        || DEPENDENCY.get_or_init(|| regex::Regex::new(r#"(?i)\b(?:dependency|third[ -]party|inside package|vendor)(?:\s+(?:stack|frame|path|code|file|at|from|in package|of|package)){0,4}[:`'" (]*$"#).expect("DependencyContext")).is_match(before)
+        || path.split('/').next() == Some("lib") && VERSION.get_or_init(|| regex::Regex::new(r"\b\d+\.\d+\.\d+\b.{0,140}$").expect("DependencyVersion")).is_match(before)
+    {
+        return Some("dependency");
+    }
+    if !path.contains('/') && (ARTIFACT.get_or_init(|| regex::Regex::new(r#"(?i)\b(?:artifact|attachment|external|evidence bundle)s?(?:\s+(?:names?|files?|such as|including|called|named)){0,2}[:`'" (]*$"#).expect("ArtifactContext")).is_match(before)
+        || INVENTORY.get_or_init(|| regex::Regex::new(r#"(?i)^[`'": ]*(?:\d+ bytes, sha256\b|(?:is )?(?:(?:unavailable|missing) )?(?:external )?(?:artifact|attachment)\b)"#).expect("ArtifactInventory")).is_match(after))
+    {
+        return Some("artifact");
+    }
+    None
+}
+
+fn source_paths<'a>(
+    task: &'a str,
+    evidence: bool,
+    optional: &mut Vec<serde_json::Value>,
+) -> Vec<&'a str> {
     if task.len() > 32_768 {
         return Vec::new();
     }
     static PATTERN: OnceLock<regex::Regex> = OnceLock::new();
+    static POSITION: OnceLock<regex::Regex> = OnceLock::new();
+    static BUILD: OnceLock<regex::Regex> = OnceLock::new();
     let pattern = PATTERN.get_or_init(|| {
         regex::Regex::new(
             r"^[A-Za-z0-9_-][A-Za-z0-9_./-]*\.(md|toml|json|rs|mjs|js|ts|yml|yaml|lino)$",
         )
         .expect("StaticWorkItemPathPattern")
     });
+    let position = POSITION
+        .get_or_init(|| regex::Regex::new(r":[0-9]+(?:[-:][0-9]+)?$").expect("SourceLocation"));
+    let build = BUILD.get_or_init(|| regex::Regex::new(r"^(?:\.github/workflows/[\w.-]+\.ya?ml|(?:[\w.-]+/)*(?:Dockerfile(?:\.[\w.-]+)?|Cargo\.lock|[\w.-]+\.(?:sh|bash|py|cjs|mts|log|txt)))$").expect("BuildReference"));
     let mut paths = Vec::new();
-    for word in
-        task.split(|character: char| character.is_whitespace() || "`\'\"()[],;".contains(character))
-    {
-        let mut path = word
-            .trim_start_matches(['`', '\'', '"', '(', '['])
-            .trim_end_matches(['`', '\'', '"', ')', ',', '.', ';', ':', ']']);
-        if dot_slash {
+    static TOKEN: OnceLock<regex::Regex> = OnceLock::new();
+    let tokens =
+        TOKEN.get_or_init(|| regex::Regex::new(r#"[^\s`'"()\[\],;]+"#).expect("PathToken"));
+    for token in tokens.find_iter(task) {
+        let word = token.as_str();
+        let mut path = word.trim_end_matches(['.', ':']);
+        if evidence {
             path = path.strip_prefix("./").unwrap_or(path);
+            if let Some(location) = position.find(path) {
+                path = &path[..location.start()];
+            }
         }
-        if !pattern.is_match(path)
-            || path.split('/').any(|part| matches!(part, "" | "." | ".."))
+        if !(pattern.is_match(path) || evidence && build.is_match(path))
+            || !valid_relative(path)
             || paths.contains(&path)
         {
             continue;
         }
+        let start = token.start();
+        let before = task[..start].rsplit('\n').next().unwrap_or_default();
+        if let Some(kind) = optional_kind(path, before, &task[start + word.len()..]) {
+            if optional.len() < 16 && !optional.iter().any(|row| row["reference"] == path) {
+                optional.push(json!({"reference":path,"kind":kind}));
+            }
+            continue;
+        }
         paths.push(path);
-        if paths.len() == 8 {
+        if paths.len() == MAXIMUM_REFERENCES {
             break;
         }
     }
@@ -115,7 +158,7 @@ fn clean_parts(path: &str) -> bool {
 
 /// A segment may start with a dot (`.github/workflows/…`, issue #1560); `.` and
 /// `..` are never segments.
-fn valid_relative(path: &str) -> bool {
+pub(super) fn valid_relative(path: &str) -> bool {
     path.chars().all(|character| {
         character.is_ascii_alphanumeric() || matches!(character, '_' | '.' | '/' | '-')
     }) && clean_parts(path)
@@ -201,8 +244,17 @@ fn has_blob_link(task: &str) -> bool {
 }
 
 /// The file references of `task`, in order of first mention.
-pub(super) fn work_item_references(task: &str, work_item: &str) -> Vec<WorkItemReference> {
-    let tokens = work_item_evidence_paths(task, true);
+#[cfg(test)]
+fn work_item_references(task: &str, work_item: &str) -> Vec<WorkItemReference> {
+    evidence_references(task, work_item, &mut Vec::new())
+}
+
+pub(super) fn evidence_references(
+    task: &str,
+    work_item: &str,
+    optional: &mut Vec<serde_json::Value>,
+) -> Vec<WorkItemReference> {
+    let tokens = source_paths(task, true, optional);
     // A blob link names a file even when the text writes no path (issue #1483).
     if tokens.is_empty() && !has_blob_link(task) {
         return Vec::new();
@@ -271,7 +323,7 @@ pub(super) fn work_item_references(task: &str, work_item: &str) -> Vec<WorkItemR
         if let Some(known) = references.iter_mut().find(|reference| {
             reference.repository == repository
                 && (reference.target == target
-                    || reference.name == base_name(target)
+                    || base_name(&reference.target) == base_name(target)
                         && (!target.contains('/') || !reference.target.contains('/')))
         }) {
             if target.contains('/') && !known.target.contains('/') {
@@ -329,7 +381,7 @@ pub(super) fn same_path(attempted: &str, path: &str, roots: &[String]) -> bool {
 }
 
 /// A path from a search result, made relative to a workspace root when it lies under one.
-fn relative_match<'a>(line: &'a str, roots: &[String]) -> &'a str {
+pub(super) fn relative_match<'a>(line: &'a str, roots: &[String]) -> &'a str {
     let mut path = line.trim();
     path = path.strip_prefix("./").unwrap_or(path);
     for root in roots {

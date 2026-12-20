@@ -23,6 +23,8 @@ const fixtureIdentities = {
   svg: '1f6a7b2f30b0d566fc73333060a549f6172d5900f32baacbf42e406cc2dd797a',
 };
 const cases = process.argv.slice(2);
+const bindingsOnly = cases[0] === '--bindings-only';
+if (bindingsOnly) cases.shift();
 const clients = cases.length ? cases : ['agent', 'opencode'];
 assert(clients.every(client => client === 'agent' || client === 'opencode'));
 const artifacts = mkdtempSync(join(tmpdir(), 'formal-ai-1697-qualification-'));
@@ -74,7 +76,8 @@ async function terminalRecord(dialog) {
 
 const failures = [];
 for (const client of clients) {
-  for (const kind of ['png', 'svg', 'unavailable', 'text']) {
+  const kinds = bindingsOnly ? ['bindings'] : ['png', 'svg', 'unavailable', 'text', 'bindings'];
+  for (const kind of kinds) {
     const root = join(artifacts, client, kind);
     const cwd = join(root, 'work');
     const dialog = join(root, 'dialog');
@@ -95,6 +98,23 @@ for (const client of clients) {
     writeFileSync(fixture, attachment
       ? [transcription, '![Fixture](' + attachment + ')', ...(kind === 'unavailable' ? [independent, repositoryRead] : [])].join('\n\n')
       : independent);
+    if (kind === 'bindings') {
+      mkdirSync(join(cwd, 'src'));
+      writeFileSync(join(cwd, 'src', 'local.mjs'), 'start();\n');
+      writeFileSync(join(cwd, 'src', 'other.mjs'), 'export function report(event) {}\n');
+      mkdirSync(join(cwd, '.github', 'workflows'), {recursive: true});
+      writeFileSync(join(cwd, '.github/workflows/image.yml'), '- run: docker build .\n');
+      writeFileSync(join(cwd, 'Dockerfile'), 'COPY install.sh /tmp/install.sh\nRUN sh /tmp/install.sh\n');
+      writeFileSync(join(cwd, 'install.sh'), 'cargo install --locked --path ./\n');
+      writeFileSync(join(cwd, 'Cargo.lock'), '[[package]]\nname = "widget"\nversion = "1.2.3"\n');
+      writeFileSync(fixture, [
+        'Inspect .github/workflows/image.yml. Warning: package widget@1.2.3 is yanked.',
+        'Unavailable external artifact event.json.',
+        'Dependency stack frame: lib/client.js:21',
+        'Create a shared buildNotice(event) for src/local.mjs and src/other.mjs.',
+        'In src/local.mjs replace `start()` with `resume()`.',
+      ].join('\n\n'));
+    }
     const serverEnv = {...process.env, FORMAL_AI_DIALOG_LOG_DIR: dialog, FORMAL_AI_SOURCE_USAGE_RUST_GRAMMAR: 'false',
       FORMAL_AI_MEMORY_PATH: join(root, 'memory.lino')};
     const {server, url} = await startServer({agentMode: true, env: serverEnv});
@@ -116,7 +136,17 @@ for (const client of clients) {
       await run(client, args, env, cwd, log);
       const {record, answer, messages} = await terminalRecord(dialog);
       const current = readFileSync(guide, 'utf8');
-      if (kind === 'text') {
+      if (kind === 'bindings') {
+        assert.equal(readFileSync(join(cwd, 'src', 'local.mjs'), 'utf8'), 'resume();\n');
+        assert.equal(record.checks[0].path, 'Cargo.lock');
+        assert.equal(record.checks[0].status, 'passed');
+        assert.equal(record.authored, true);
+        assert.equal(record.verified, false);
+        assert.equal(record.complete, false);
+        assert.deepEqual(record.optionalEvidence.map(row => row.kind), ['artifact', 'dependency']);
+        assert.deepEqual(record.candidateEdits.find(row => row.kind === 'create-interface').callers,
+          ['src/local.mjs', 'src/other.mjs']);
+      } else if (kind === 'text') {
         assert(!messages.some(message => message.tool_calls?.some(call => call.function.arguments.includes('FORMAL_AI_ATTACHMENT_V1'))));
         assert.equal(current, initial);
         assert.equal(readFileSync(statusPath, 'utf8'), 'pending');

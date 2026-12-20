@@ -130,6 +130,9 @@ fn change_step(
     let work_item_unreadable = plan.mode == GeneralPlanMode::RepositoryWorkItem
         && progress.latest_failure().is_some_and(|failure| {
             failure.capability == Capability::Fetch || failure.is_work_item_read()
+                // The evidence queue consumes failed observations and advances to the next binding.
+                || matches!(failure.capability, Capability::Read | Capability::Glob)
+                    && repository_work_item_objective(plan, &progress).is_some()
         });
     let target_missing = progress.latest_failure().is_some_and(|failure| {
         super::literal_write_guard::is_guard_read(

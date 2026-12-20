@@ -73,7 +73,7 @@ export function workItemLeads(task, workItem = null) {
 }
 
 /** Code identifiers written in backticks (`planned_not_executed`, `Progress::scan`), at most three. */
-export function workItemSymbols(task) {
+export function workItemSymbols(task, optional = []) {
   const symbols = [];
   if (typeof task !== 'string' || new TextEncoder().encode(task).length > 32768) return symbols;
   for (const match of task.matchAll(CODE_SPAN)) {
@@ -83,7 +83,7 @@ export function workItemSymbols(task) {
     // Only a compound name is an identifier before it is a word: `snake_case`, `Path::item`, `object.member`, `camelCase`.
     if (!/[_.]|::|[a-z][A-Z]/u.test(name)) continue;
     const segment = name.split(/::|\./u).at(-1);
-    if (segment.length < 3 || symbols.includes(segment)) continue;
+    if (optional.some(row => row.reference === name) || segment.length < 3 || symbols.includes(segment)) continue;
     symbols.push(segment);
     if (symbols.length === MAXIMUM_SYMBOLS) break;
   }

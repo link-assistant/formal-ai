@@ -130,6 +130,10 @@ pub fn work_item_leads(task: &str, work_item: &str) -> WorkItemLeads {
 /// `Progress::scan`), at most three; each is the last segment of its path.
 #[must_use]
 pub fn work_item_symbols(task: &str) -> Vec<String> {
+    evidence_symbols(task, &[])
+}
+
+pub(super) fn evidence_symbols(task: &str, optional: &[serde_json::Value]) -> Vec<String> {
     let mut symbols: Vec<String> = Vec::new();
     if task.len() > MAXIMUM_TASK_BYTES {
         return symbols;
@@ -158,7 +162,10 @@ pub fn work_item_symbols(task: &str) -> Vec<String> {
             .flat_map(|part| part.split('.'))
             .last()
             .unwrap_or(name);
-        if segment.len() < 3 || symbols.iter().any(|known| known == segment) {
+        if optional.iter().any(|row| row["reference"] == name)
+            || segment.len() < 3
+            || symbols.iter().any(|known| known == segment)
+        {
             continue;
         }
         symbols.push(segment.to_owned());

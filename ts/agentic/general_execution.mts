@@ -235,7 +235,9 @@ function changeStep(messages, toolNames, plan, resolvedFromWorkItem) {
   }
   const workItemUnreadable = plan.mode === GeneralPlanMode.RepositoryWorkItem
     && latestFailure !== null
-    && (latestFailure.capability === Capability.Fetch || isWorkItemRead(latestFailure));
+    && (latestFailure.capability === Capability.Fetch || isWorkItemRead(latestFailure)
+      // The evidence queue consumes failed observations and advances to the next binding.
+      || [Capability.Read, Capability.Glob].includes(latestFailure.capability) && repositoryWorkItemObjective(plan, progress) !== null);
   const targetMissing = latestFailure !== null && isGuardRead(plan,
     latestFailure.arguments === null || latestFailure.arguments === undefined ? null : toolArgumentPath(latestFailure.arguments),
     latestFailure.capability);
