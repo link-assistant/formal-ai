@@ -425,13 +425,23 @@ impl Progress {
             .is_some_and(|url| argument_url(&call.arguments).is_some_and(|planned| planned == url))
     }
 
-    /// A failed fetch addresses one URL even when another URL gives the same error.
+    /// Different file names and URLs can give identical errors. Count retries per operand.
     fn failure_for_call(attempt: &ToolAttempt, call: &super::planner::PlannedToolCall) -> bool {
-        !attempt.succeeded
-            && attempt.tool.as_deref() == Some(call.tool.as_str())
-            && (attempt.capability != Capability::Fetch
-                || attempt.arguments.as_deref() == Some(call.arguments.as_str())
-                || Self::same_run_operand(attempt, call))
+        if attempt.succeeded || attempt.tool.as_deref() != Some(call.tool.as_str()) {
+            return false;
+        }
+        let arguments = attempt.arguments.as_deref();
+        if arguments == Some(call.arguments.as_str()) {
+            return true;
+        }
+        match attempt.capability {
+            Capability::Read => {
+                arguments.and_then(source_read_path) == source_read_path(&call.arguments)
+            }
+            Capability::Glob => arguments.and_then(glob_pattern) == glob_pattern(&call.arguments),
+            Capability::Fetch => Self::same_run_operand(attempt, call),
+            _ => true,
+        }
     }
 
     pub(super) fn latest_failure_for_call(
@@ -715,6 +725,14 @@ pub(super) fn source_read_path(arguments: &str) -> Option<String> {
     let first = fields.first()?.as_str()?;
     (!first.trim().is_empty() && fields.iter().all(|field| field.as_str() == Some(first)))
         .then(|| first.to_owned())
+}
+
+pub(super) fn glob_pattern(arguments: &str) -> Option<String> {
+    serde_json::from_str::<serde_json::Value>(arguments)
+        .ok()?
+        .get("pattern")?
+        .as_str()
+        .map(str::to_owned)
 }
 
 fn argument_path(arguments: &str) -> Option<String> {

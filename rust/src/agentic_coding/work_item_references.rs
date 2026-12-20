@@ -14,7 +14,7 @@
 use std::sync::OnceLock;
 
 use super::planner::{Capability, tool_for};
-use super::progress::{Progress, ToolAttempt, source_read_path};
+use super::progress::{Progress, ToolAttempt, glob_pattern, source_read_path};
 use super::tool_result::command_argument;
 use serde_json::json;
 
@@ -244,8 +244,7 @@ fn has_blob_link(task: &str) -> bool {
 }
 
 /// The file references of `task`, in order of first mention.
-#[cfg(test)]
-fn work_item_references(task: &str, work_item: &str) -> Vec<WorkItemReference> {
+pub(super) fn work_item_references(task: &str, work_item: &str) -> Vec<WorkItemReference> {
     evidence_references(task, work_item, &mut Vec::new())
 }
 
@@ -521,14 +520,6 @@ pub(super) fn search_actions<'a>(
         });
     }
     actions
-}
-
-fn glob_pattern(arguments: &str) -> Option<String> {
-    serde_json::from_str::<serde_json::Value>(arguments)
-        .ok()?
-        .get("pattern")?
-        .as_str()
-        .map(str::to_owned)
 }
 
 /// The latest attempt answering `action`, compared by pattern or command, not by byte-identical arguments.

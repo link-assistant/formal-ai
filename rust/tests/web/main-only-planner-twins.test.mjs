@@ -70,7 +70,7 @@ test('the Rust gh work-item read uses observed_payload like js/agentic/progress.
   assert.match(jsBranch.slice(0, jsBranch.indexOf('progress.run_outputs.push(raw);')), /observedPayload\(raw\)/u);
 });
 
-test('replay of the issue-698 driver plans run_command, web_fetch, read_file as the Rust test expects', async () => {
+test('issue-698 driver checks each independent file after failed reads and lookups', async () => {
   const source = read('rust/tests/unit/agentic-coding/agentic_general_planner.rs');
   const rustString = value => JSON.parse(value.replace(/\\\r?\n[ \t]*/gu, '').replace(/\r?\n/gu, '\\n'));
   const declared = source.match(/const ISSUE_698_WORK_ITEM: &str = ("(?:\\[\s\S]|[^"\\])*");/u);
@@ -112,12 +112,17 @@ test('replay of the issue-698 driver plans run_command, web_fetch, read_file as 
     if (sourceRead) result.source_read = sourceRead;
     messages.push(result);
   }
-  assert.deepEqual(planned, ['run_command', 'web_fetch', 'read_file']);
-  assert.deepEqual(reads, ['data/benchmarks/industry-suite.lino']);
-  assert.match(answer ?? '', /No such file or directory/u);
+  const paths = ['data/benchmarks/industry-suite.lino', 'docs/benchmarks.md',
+    'data/benchmarks/external-results.lino', 'data/benchmarks/LICENSES.md'];
+  assert.deepEqual(planned, ['run_command', 'web_fetch', ...paths.flatMap(() => ['read_file', 'run_command'])]);
+  assert.deepEqual(reads, paths);
+  assert.match(answer ?? '', /UnresolvedReferences/u);
+  for (const path of paths) assert.ok(answer.includes(path), path);
 
-  // The Rust unit test must expect the same sequence and read path.
-  const expected = source.match(/"run_command",\s*"web_fetch",\s*"read_file"/u);
-  assert.ok(expected, 'agentic_general_planner.rs expects ["run_command", "web_fetch", "read_file"]');
-  assert.ok(source.includes('"data/benchmarks/industry-suite.lino"'), 'the Rust test expects the industry-suite read');
+  // The Rust driver must pin the same sequence and read paths.
+  const expected = source.match(/let expected_reads = (\[[^\]]+\]);/u);
+  assert.ok(expected);
+  assert.deepEqual(JSON.parse(expected[1].replace(/,\s*\]/u, ']')), paths);
+  assert.ok(source.includes('let mut expected_tools = vec!["run_command", "web_fetch"];'));
+  assert.ok(source.includes('expected_tools.extend(["read_file", "run_command"]);'));
 });

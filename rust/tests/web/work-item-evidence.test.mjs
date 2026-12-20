@@ -761,13 +761,13 @@ test('the issue route continues past missing evidence and performs the bound loc
   const issue = 'https://github.com/example/project/issues/90';
   const messages = [{ role: 'user', content: 'Implement ' + issue }];
   const tools = ['fetch_url', 'read', 'edit', 'write'];
-  const task = 'Fix the launcher\n\nExternal artifact event.json is unavailable.\n\nDependency frame: lib/client.js:21\n\nInspect src/missing.mjs.\n\nIn src/local.mjs replace `start()` with `resume()`.';
+  const task = 'Fix the launcher\n\nExternal artifact event.json is unavailable.\n\nDependency frame: lib/client.js:21\n\nInspect src/missing.mjs and src/absent.mjs.\n\nIn src/local.mjs replace `start()` with `resume()`.';
   let source = 'start();\n';
   const calls = [];
   for (let turn = 0; turn < 10; turn++) {
     const plan = await planChatStepResolved(messages, tools);
     if (plan.kind === 'final') {
-      assert.deepEqual(calls, ['fetch_url', 'src/missing.mjs', 'src/local.mjs', 'edit', 'src/local.mjs'], plan.answer);
+      assert.deepEqual(calls, ['fetch_url', 'src/missing.mjs', 'src/absent.mjs', 'src/local.mjs', 'edit', 'src/local.mjs'], plan.answer);
       assert.equal(source, 'resume();\n');
       assert.equal(recorded(plan).verified, false);
       return;

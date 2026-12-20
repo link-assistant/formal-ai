@@ -23,6 +23,7 @@ use super::progress::Progress;
 use super::tool_result;
 use super::work_item_evidence::plan_work_item_evidence;
 use super::work_item_leads::work_item_leads;
+use super::work_item_references::{attempt_for, search_actions, work_item_references};
 use crate::protocol::ChatMessage;
 
 const EXPECTED_PLACEHOLDER: &str = concat!("{", "expected", "}");
@@ -133,6 +134,15 @@ fn change_step(
                 // The evidence queue consumes failed observations and advances to the next binding.
                 || matches!(failure.capability, Capability::Read | Capability::Glob)
                     && repository_work_item_objective(plan, &progress).is_some()
+                // Recover only the exact lookup generated for an issue reference.
+                || failure.capability == Capability::Run
+                    && repository_work_item_objective(plan, &progress).is_some_and(|objective| {
+                        work_item_references(&objective, &plan.target).iter().any(|reference| {
+                            !reference.external && search_actions(reference, tool_names).iter().any(|action| {
+                                attempt_for(&progress, action).is_some_and(|attempt| std::ptr::eq(attempt, failure))
+                            })
+                        })
+                    })
         });
     let target_missing = progress.latest_failure().is_some_and(|failure| {
         super::literal_write_guard::is_guard_read(
