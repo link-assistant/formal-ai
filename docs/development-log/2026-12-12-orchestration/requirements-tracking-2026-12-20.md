@@ -16,8 +16,8 @@ All requirements from the current conversation, with their status.
 | 10 | Upload the start-command configuration file and the AGENTS.md example to the formal-ai pull request | PENDING |
 | 11 | Record the development principles fully | PENDING |
 | 12 | Update agent-commander and every other dependency to the latest version | PENDING |
-| 13 | PRIORITY FIX — s run hangs with no output: synchronous agent dispatch blocks the event loop, output is buffered, and the task folder is only created after the agent call, so a slow/large task looks stuck; 24h timeout gives no early signal | PENDING |
-| 14 | PRIORITY FIX — dataset recording gap: accumulateTaskFolder runs before runSummarizationChain, so the summary artifacts (run-record.txt, summary-convergence.json, formal-ai/qwen summary logs) never reach the dataset folder; the PR holds an incomplete copy of every run | PENDING |
+| 13 | PRIORITY FIX — s run hangs with no output: synchronous agent dispatch blocks the event loop, output is buffered, and the task folder is only created after the agent call, so a slow/large task looks stuck; 24h timeout gives no early signal | IN PROGRESS |
+| 14 | PRIORITY FIX — dataset recording gap: accumulateTaskFolder runs before runSummarizationChain, so the summary artifacts (run-record.txt, summary-convergence.json, formal-ai/qwen summary logs) never reach the dataset folder; the PR holds an incomplete copy of every run | DONE |
 
 ## Priority Fixes (infrastructure)
 
@@ -25,7 +25,7 @@ These two bugs block reliable use of the s/$/start pipeline and affect every run
 
 ### 13. s run hangs with no progress feedback
 
-Observed 2026-12-20: an s run produced zero output and was interrupted after ~3 minutes; no task folder was created and no orphaned process survived. Both servers were healthy and fast (formal-ai :8080 and qwen :9932 returned HTTP 200 in milliseconds), and the qwen strata engine was at 110% CPU actively generating — so this is slow-but-working, not a deadlock.
+Observed 2026-12-20: an s run produced zero output and was interrupted after ~3 minutes; no task folder was created and no orphaned process survived. Both servers were healthy and fast (formal-ai :8080 and qwen :9932 returned HTTP 200 in milliseconds). Corrected root cause (from the strata runtime log, not a guess): the qwen engine logged `reading the prompt: 6,665 tokens` at 10/20/30 s, then `done: 0 tokens in 44 s (cancel, cancel=True)` — the GPU was idle, not generating. This is a transient engine stall (a request stuck in the prompt-reading phase, producing 0 tokens, then cancelled and recovered), not "slow-but-working at 110% CPU" and not a start-command/agent-commander code defect. opencode runs fine in isolation (6/6 runs, 1–2 s).
 
 Root cause, in the natural-language-mode flow:
 
@@ -33,7 +33,7 @@ Root cause, in the natural-language-mode flow:
 2. Output is buffered in memory. The cli-output lines accumulate in `cliOutputLines` and are only written after `claimTaskDir` (js/src/lib/natural-language-mode.js:819), which runs after `await waitForCommand` (line 811) — i.e. after every agent round completes. No log file exists mid-run.
 3. The task folder is created only after the agent call, so there is nothing on disk to inspect while a run is in progress.
 4. The 24h timeout gives no early signal. A slow or genuinely stuck agent dispatch blocks for up to 24 hours before erroring; there is no heartbeat, progress indicator, or per-round ceiling.
-5. The underlying slowness is real: the task routes through agent-commander → opencode → qwen (strata engine, `--parallel 1`, max-context 196608). A large task prompt on a single-parallel, loaded GPU takes minutes; with no streaming feedback it appears stuck.
+5. The task routes through agent-commander → opencode → qwen (strata engine, `--parallel 1`, max-context 196608). The observed stall was a transient engine state (a request stuck reading the prompt, 0 tokens, then cancelled), not sustained generation on a loaded GPU; with no streaming feedback a stall is indistinguishable from being stuck. Verbose dispatch tracing (`START_NL_VERBOSE`, commit 3be1599) now logs `dispatch:start`/`dispatch:end` and captures child stderr, so any future stall is observable.
 
 Fix direction (trace the cause before changing any timeout, per the repository rules):
 
@@ -48,8 +48,10 @@ Fix direction (trace the cause before changing any timeout, per the repository r
 
 Fix direction: accumulate the task folder into the dataset again after the summarization block finishes, reusing the same dataset task folder so no suffixed duplicate is created.
 
+Fixed (commit 687e57d): `accumulateTaskFolder` now runs again after `runSummarizationChain`, reusing the same dataset task folder via `resolveTaskDir` so no suffixed duplicate is created. Verified: the same prompt resolves to `reused: true`, and the dataset folder now receives the full post-summarization artifact set.
+
 ## Summary
 
-- DONE: 4 (requirements 1–4)
-- IN PROGRESS: 3 (requirements 5, 6, 8)
-- PENDING: 7 (requirements 7, 9, 10, 11, 12, 13, 14)
+- DONE: 5 (requirements 1–4, 14)
+- IN PROGRESS: 4 (requirements 5, 6, 8, 13)
+- PENDING: 5 (requirements 7, 9, 10, 11, 12)

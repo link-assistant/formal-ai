@@ -1,0 +1,120 @@
+--- formal-ai request ---
+messages: [{"role":"user","content":"Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.\n\nRun record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday).\n│\n✗\n│ agent     formal-ai\n│ error     failed — no tool calls, settled after 1 round(s)\n│\n├─────────────────────────────────────────────────\n│\n│ agent     qwen\n│ endpoint  http://127.0.0.1:9932/v1\n│\n│ Current UTC date and time: **2026-12-20 00:56:11 UTC** (Sunday).\n│\n✗\n│ agent     qwen\n│ error     failed — no tool calls, settled after 1 round(s)\n=== END OF FIRST SUMMARIZER CONTENT ==="}]
+result: status 200
+response: {
+  "id": "chatcmpl_81799da2eca415a0",
+  "object": "chat.completion",
+  "created": 1797728175,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Run record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday).",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        },
+        "thinking_steps": [
+          {
+            "id": "thinking_step_9cf517b0ae636508",
+            "order": 0,
+            "step": "impulse",
+            "detail": "Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.\n\nRun record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday).\n│\n✗\n│ agent     formal-ai\n│ error     failed — no tool calls, settled after 1 round(s)\n│\n├─────────────────────────────────────────────────\n│\n│ agent     qwen\n│ endpoint  http://127.0.0.1:9932/v1\n│\n│ Current UTC date and time: **2026-12-20 00:56:11 UTC** (Sunday).\n│\n✗\n│ agent     qwen\n│ error     failed — no tool calls, settled after 1 round(s)\n=== END OF FIRST SUMMARIZER CONTENT ===",
+            "summary": "Read the request: \"Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.\n\nRun record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday).\n│\n✗\n│ agent     formal-ai\n│ error     failed — no tool calls, settled after 1 round(s)\n│\n├─────────────────────────────────────────────────\n│\n│ agent     qwen\n│ endpoint  http://127.0.0.1:9932/v1\n│\n│ Current UTC date and time: **2026…\".",
+            "level": "high",
+            "source_event": "impulse"
+          },
+          {
+            "id": "thinking_step_98d6c31b7eee9797",
+            "order": 1,
+            "step": "detect_language",
+            "detail": "en",
+            "summary": "Detect the request language: English.",
+            "level": "high",
+            "source_event": "language"
+          },
+          {
+            "id": "thinking_step_607dae06d32b99b9",
+            "order": 2,
+            "step": "formalize",
+            "detail": "arithmetic",
+            "summary": "Formalize the request as an arithmetic task.",
+            "level": "high",
+            "source_event": "intent_formalization:route"
+          },
+          {
+            "id": "thinking_step_aa1fe82c0775c619",
+            "order": 3,
+            "step": "dispatch_handler",
+            "detail": "summarization_free_text",
+            "summary": "Route to the summarization free text handler.",
+            "level": "high",
+            "source_event": "intent"
+          },
+          {
+            "id": "thinking_step_519d9737d6760c06",
+            "order": 4,
+            "step": "rule_verification",
+            "detail": "",
+            "summary": "Verify the result against the rules.",
+            "level": "detailed",
+            "source_event": "validation",
+            "source_origin": "validation:answer"
+          },
+          {
+            "id": "thinking_step_e8a8e9639c4f684c",
+            "order": 5,
+            "step": "deformalize",
+            "detail": "Run record: │ agent formal-ai │ endpoint http://127.0.0.1:8080/api/openai/v1 │ │ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday).",
+            "summary": "Compose the answer: \"Run record: │ agent formal-ai │ endpoint http://127.0.0.1:8080/api/openai/v1 │ │ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday).\".",
+            "level": "high",
+            "source_event": "response"
+          }
+        ],
+        "reasoning_content": "I read this as a summarization free text request and replied.\nRead the request: \"Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.\n\nRun record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday).\n│\n✗\n│ agent     formal-ai\n│ error     failed — no tool calls, settled after 1 round(s)\n│\n├─────────────────────────────────────────────────\n│\n│ agent     qwen\n│ endpoint  http://127.0.0.1:9932/v1\n│\n│ Current UTC date and time: **2026…\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nRoute to the summarization free text handler.\nVerify the result against the rules.\nCompose the answer: \"Run record: │ agent formal-ai │ endpoint http://127.0.0.1:8080/api/openai/v1 │ │ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday).\".",
+        "reasoning": "I read this as a summarization free text request and replied.\nRead the request: \"Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.\n\nRun record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday).\n│\n✗\n│ agent     formal-ai\n│ error     failed — no tool calls, settled after 1 round(s)\n│\n├─────────────────────────────────────────────────\n│\n│ agent     qwen\n│ endpoint  http://127.0.0.1:9932/v1\n│\n│ Current UTC date and time: **2026…\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nRoute to the summarization free text handler.\nVerify the result against the rules.\nCompose the answer: \"Run record: │ agent formal-ai │ endpoint http://127.0.0.1:8080/api/openai/v1 │ │ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday).\"."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 752,
+    "completion_tokens": 151,
+    "total_tokens": 903
+  },
+  "output_projection": {
+    "content": "Run record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday).",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "Run record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday)."
+        }
+      ],
+      "source": "Run record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday)."
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Run record:\\n\\n│ agent     formal-ai\\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\\n│\\n│ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday).\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "explicit-references",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": []
+    },
+    "text": "Run record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 00:55:43 UTC** (Sunday)."
+  }
+}

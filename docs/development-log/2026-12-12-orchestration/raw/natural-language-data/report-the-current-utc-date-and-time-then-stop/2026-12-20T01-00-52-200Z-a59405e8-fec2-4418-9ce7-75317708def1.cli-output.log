@@ -1,0 +1,19 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+│
+│ Current UTC date and time: **2026-12-20 01:00:55 UTC**
+│
+✗
+│ agent     formal-ai
+│ error     failed — no tool calls, settled after 1 round(s)
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+│
+│ Current UTC date and time: **2026-12-20 01:00:55 UTC**
+│
+✗
+│ agent     qwen
+│ error     failed — no tool calls, settled after 1 round(s)

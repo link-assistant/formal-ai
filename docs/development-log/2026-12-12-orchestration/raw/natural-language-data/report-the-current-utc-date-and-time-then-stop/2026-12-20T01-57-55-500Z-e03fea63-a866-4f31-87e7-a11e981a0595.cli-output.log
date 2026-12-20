@@ -1,0 +1,20 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+│
+│ Current UTC date and time: **2026-12-20 02:00:27 UTC**
+│ Stopping here as requested.
+│
+✓
+│ agent     formal-ai
+│ verdict   succeeded — settled after 1 round(s)
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+│
+│ Current UTC date and time: **2026-12-20 02:08:08 UTC**
+│
+✓
+│ agent     qwen
+│ verdict   succeeded — settled after 1 round(s)
