@@ -1,6 +1,14 @@
-# Changelog archive: 0.355.0 to 0.356.0
+# Changelog archive: 0.355.0 to 0.356.1
 
 Releases in this range, newest first. Newer releases are in [CHANGELOG.md](../../CHANGELOG.md).
+
+## [0.356.1] - 2026-11-21
+
+### Fixed
+
+- Restore greetings, conversation titles, and GitHub report confirmations in external CLI clients.
+- Retain wrapper diagnostics in the background and associate report exports with the active client session.
+- Require greeting and report smoke tests against the selected binary before an automatic or manual release.
 
 ## [0.356.0] - 2026-11-21
 

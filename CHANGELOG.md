@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Older releases are archived under `docs/changelog/` so that no file
 exceeds the repository's 1500-line cap (newest first):
 
-- [0.355.0 to 0.356.0](docs/changelog/releases-from-0.355.0.md)
+- [0.355.0 to 0.356.1](docs/changelog/releases-from-0.355.0.md)
 - [0.353.0 to 0.354.1](docs/changelog/releases-from-0.353.0.md)
 - [0.352.0 to 0.352.1](docs/changelog/releases-from-0.352.0.md)
 - [0.346.0 to 0.351.0](docs/changelog/releases-from-0.346.0.md)
@@ -20,6 +20,11 @@ exceeds the repository's 1500-line cap (newest first):
 - [0.1.0 to 0.104.0](docs/changelog/releases-from-0.1.0.md)
 
 <!-- changelog-insert-here -->
+
+## [0.359.10] - 2026-12-20
+
+### Fixed
+- Continue independent work after missing artifacts, dependency frames or incomplete reads. Follow workflow inputs to installer locks and plan requested interfaces with callers and tests while keeping unfinished tasks unverified (#1716).
 
 ## [0.359.9] - 2026-12-11
 
@@ -1213,11 +1218,3 @@ Extract worker notation and code-refactoring sections into named modules to remo
 ### Added
 
 - Serve deterministic, multilingual concept-link vectors through the OpenAI embeddings API and advertise their fixed dimensions in the model listing.
-
-## [0.356.1] - 2026-11-21
-
-### Fixed
-
-- Restore greetings, conversation titles, and GitHub report confirmations in external CLI clients.
-- Retain wrapper diagnostics in the background and associate report exports with the active client session.
-- Require greeting and report smoke tests against the selected binary before an automatic or manual release.
