@@ -1,0 +1,122 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:39:52.085
+Task: node-e-console-log-hi
+Target: formal-ai
+Request: node -e console.log('hi')
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+==================================================
+
+Status: 200
+
+{
+  "id": "chatcmpl_624107891c6c3cea",
+  "object": "chat.completion",
+  "created": 1797115192,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "It looks like you want to run a terminal command: `node -e console.log('hi')`.\n\nRunning shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands.\n\nSwitch to Agent mode and grant the `shell` capability so I can run `node -e console.log('hi')`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically).",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        },
+        "thinking_steps": [
+          {
+            "id": "thinking_step_57f86b708a6e1830",
+            "order": 0,
+            "step": "impulse",
+            "detail": "node -e console.log('hi')",
+            "summary": "Read the request: \"node -e console.log('hi')\".",
+            "level": "high",
+            "source_event": "impulse"
+          },
+          {
+            "id": "thinking_step_98d6c31b7eee9797",
+            "order": 1,
+            "step": "detect_language",
+            "detail": "en",
+            "summary": "Detect the request language: English.",
+            "level": "high",
+            "source_event": "language"
+          },
+          {
+            "id": "thinking_step_deb241ce831350fa",
+            "order": 2,
+            "step": "dispatch_handler",
+            "detail": "agent_suggestion",
+            "summary": "Route to the agent suggestion handler.",
+            "level": "high",
+            "source_event": "intent"
+          },
+          {
+            "id": "thinking_step_9f6ba835cd396e75",
+            "order": 3,
+            "step": "rule_verification",
+            "detail": "",
+            "summary": "Verify the result against the rules.",
+            "level": "detailed",
+            "source_event": "validation",
+            "source_origin": "validation:answer"
+          },
+          {
+            "id": "thinking_step_6db40cddc9fa4597",
+            "order": 4,
+            "step": "deformalize",
+            "detail": "It looks like you want to run a terminal command: `node -e console.log('hi')`. Running shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands. Switch to Agent mode and grant the `shell` capability so I can run `node -e console.log('hi')`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically).",
+            "summary": "Compose the answer: \"It looks like you want to run a terminal command: `node -e console.log('hi')`. Running shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands. Switch to Agent mode and grant the `shell` capability so I can run `node -e console.log('hi')`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically).\".",
+            "level": "high",
+            "source_event": "response"
+          }
+        ],
+        "reasoning_content": "I read this as an agent suggestion request and replied.\nRead the request: \"node -e console.log('hi')\".\nDetect the request language: English.\nRoute to the agent suggestion handler.\nVerify the result against the rules.\nCompose the answer: \"It looks like you want to run a terminal command: `node -e console.log('hi')`. Running shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands. Switch to Agent mode and grant the `shell` capability so I can run `node -e console.log('hi')`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically).\".",
+        "reasoning": "I read this as an agent suggestion request and replied.\nRead the request: \"node -e console.log('hi')\".\nDetect the request language: English.\nRoute to the agent suggestion handler.\nVerify the result against the rules.\nCompose the answer: \"It looks like you want to run a terminal command: `node -e console.log('hi')`. Running shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands. Switch to Agent mode and grant the `shell` capability so I can run `node -e console.log('hi')`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically).\"."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 25,
+    "completion_tokens": 393,
+    "total_tokens": 418
+  },
+  "output_projection": {
+    "content": "It looks like you want to run a terminal command: `node -e console.log('hi')`.\n\nRunning shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands.\n\nSwitch to Agent mode and grant the `shell` capability so I can run `node -e console.log('hi')`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically).",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "It looks like you want to run a terminal command: `node -e console.log('hi')`.\n\nRunning shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands.\n\nSwitch to Agent mode and grant the `shell` capability so I can run `node -e console.log('hi')`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically)."
+        }
+      ],
+      "source": "It looks like you want to run a terminal command: `node -e console.log('hi')`.\n\nRunning shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands.\n\nSwitch to Agent mode and grant the `shell` capability so I can run `node -e console.log('hi')`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically)."
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"It looks like you want to run a terminal command: `node -e console.log('hi')`.\\n\\nRunning shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands.\\n\\nSwitch to Agent mode and grant the `shell` capability so I can run `node -e console.log('hi')`? Use the mode radio in the toolbar to pick \\\"Agent\\\" (or \\\"Full Auto\\\" to run commands automatically).\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": [
+        "explicit-references"
+      ]
+    },
+    "text": "It looks like you want to run a terminal command: `node -e console.log('hi')`.\n\nRunning shell commands requires Agent mode. In Chat mode I only reason about your request and do not execute commands.\n\nSwitch to Agent mode and grant the `shell` capability so I can run `node -e console.log('hi')`? Use the mode radio in the toolbar to pick \"Agent\" (or \"Full Auto\" to run commands automatically)."
+  }
+}
+
+==================================================
+Finished: 2026-12-12 22:39:53.248

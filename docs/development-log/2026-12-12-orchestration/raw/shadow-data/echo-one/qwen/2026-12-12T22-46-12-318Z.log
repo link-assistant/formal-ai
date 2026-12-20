@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:46:12.317
+Task: echo-one
+Target: qwen
+Request: echo one
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-6bef2f141c7e4c07a66ee08b", "object": "chat.completion", "created": 1797115573, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "one", "reasoning_content": "The user says \"echo one\". This is ambiguous — it could be a request to echo the word \"one\", or it could be the beginning of a test. Let me just do what it says: output \"one\".\n\nActually, \"echo one\" is likely a shell command request. I should just print \"one\". But I don't have a shell to run... Well, I can just respond with the output.\n\nThe simplest interpretation: they want me to echo \"one\". I'll respond with just \"one\".\n\nHmm, but maybe there's more context expected — like this is a multi-turn thing where they'll ask for two, three, etc. I'll just echo one and keep it minimal."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 149, "total_tokens": 173, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 147}}, "timings": {"cache_n": 0, "prompt_n": 24, "prompt_ms": 170.6, "prompt_per_token_ms": 7.108, "prompt_per_second": 140.7, "predicted_n": 149, "predicted_ms": 1947.3, "predicted_per_token_ms": 13.069, "predicted_per_second": 76.5, "draft_n": 108, "draft_n_accepted": 77}}
+
+==================================================
+Finished: 2026-12-12 22:46:18.200

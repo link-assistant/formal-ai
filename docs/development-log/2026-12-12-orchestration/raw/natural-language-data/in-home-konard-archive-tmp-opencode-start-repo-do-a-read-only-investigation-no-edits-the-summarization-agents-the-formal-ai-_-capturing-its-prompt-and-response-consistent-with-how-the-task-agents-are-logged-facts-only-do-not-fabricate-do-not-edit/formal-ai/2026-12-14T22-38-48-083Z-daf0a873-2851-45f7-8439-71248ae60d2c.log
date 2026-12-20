@@ -1,0 +1,24 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 22:38:48.083
+Task: in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-investigation-no-edits-the-summarization-agents-the-formal-ai-_-capturing-its-prompt-and-response-consistent-with-how-the-task-agents-are-logged-facts-only-do-not-fabricate-do-not-edit
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. The summarization agents, the formal-ai summarizer and the qwen summarizer, do not write their own log files capturing their prompts and responses, so those stages have no dedicated logs. Investigate where the summarization chain runs in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js, and report the smallest change to give each summarization agent its own log file capturing its prompt and response, consistent with how the task agents are logged. Facts only, do not fabricate, do not edit.
+==================================================
+
+  Error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. The summarization agents, the formal-ai summarizer and the qwen summarizer, do not write their own log files capturing their prompts and responses, so those stages have no dedicated logs. Investigate where the summarization chain runs in js/src/lib/natural-language-summary.js and js/src/lib/natural-language-mode.js, and report the smallest change to give each summarization agent its own log file capturing its prompt and response, consistent with how the task agents are logged. Facts only, do not fabricate, do not edit.
+  Response status: error
+  Response error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+
+Executed tool calls: 0
+
+==================================================
+Finished: 2026-12-14 22:39:55.727

@@ -1,0 +1,351 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+│
+│ I'll research these projects using the GitHub API to get accurate, verifiable information. Let me start by fetching repository metadata for each.
+│
+$ for repo in XTLS/Xray-core SagerNet/sing-box MetaCubeX/mihomo v2fly/v2ray-core v2rayA/v2rayA; do echo "===== $repo =====" curl -s "https://api.github.com/repos/$repo" | python3 -c " import sys, json try: d = json.load(sys.stdin) print('name:', d.get('full_name')) print('description:', d.get('description')) print('license:', (d.get('license') or {}).get('spdx_id')) print('created:', d.get('created_at')) print('owner_type:', (d.get('owner') or {}).get('type')) print('homepage:', d.get('homepage')) except Exception as e: print('ERR', e) " done
+
+===== XTLS/Xray-core =====
+name: XTLS/Xray-core
+description: Xray, Penetrates Everything. Also the best v2ray-core. Where the magic happens. An open platform for various uses.
+license: MPL-2.0
+created: 2020-11-09T11:23:10Z
+owner_type: Organization
+homepage: https://t.me/projectXray
+===== SagerNet/sing-box =====
+name: SagerNet/sing-box
+description: The universal proxy platform
+license: NOASSERTION
+created: 2022-06-30T13:27:22Z
+owner_type: Organization
+homepage: https://sing-box.sagernet.org/
+===== MetaCubeX/mihomo =====
+name: MetaCubeX/mihomo
+description: A simple Python Pydantic model for Honkai: Star Rail parsed data from the Mihomo API.
+license: MIT
+created: 2021-05-20T11:06:33Z
+owner_type: Organization
+…
+
+✓
+│
+│
+│ The `MetaCubeX/mihomo` API result returned an unexpected description (a Python Pydantic model), so I need to verify that repo more carefully. Let me also get contributor and license details for the others.
+│
+$ echo "===== MetaCubeX org repos =====" curl -s "https://api.github.com/orgs/MetaCubeX/repos?per_page=100" | python3 -c " import sys, json try: d = json.load(sys.stdin) for r in d: print(r['full_name'], '|', (r.get('license') or {}).get('spdx_id'), '|', r.get('description')) except Exception as e: print('ERR', e) " echo "" echo "===== sing-box license file =====" curl -s "https://api.github.com/repos/SagerNet/sing-box/license" | python3 -c " import sys, json d=json.load(sys.stdin) print('license:', (d.get('license') or {}).get('name'), '| spdx:', (d.get('license') or {}).get('spdx_id')) "
+
+===== MetaCubeX org repos =====
+MetaCubeX/Clash.Mini | AGPL-3.0 | Clash.Mini
+MetaCubeX/mihomo | MIT | A simple Python Pydantic model for Honkai: Star Rail parsed data from the Mihomo API.
+MetaCubeX/Main | Unlicense | 📦 The next-generation default bucket for Scoop.
+MetaCubeX/subconverter | GPL-3.0 | Utility to convert between various subscription format
+MetaCubeX/wintun-go | None | None
+MetaCubeX/Razord-meta | MIT | web port of clash
+MetaCubeX/Yacd-meta | None | Yet Another Clash Dashboard
+MetaCubeX/netlink | Apache-2.0 | Simple netlink library for go.
+MetaCubeX/hysteria | MIT | Hysteria is a feature-packed network utility optimized for networks of poor quality (e.g. satellite connections, congested public Wi-Fi, connecting from China to servers abroad)
+MetaCubeX/ClashMetaForAndroid | GPL-3.0 | A rule-based tunnel for Android.
+MetaCubeX/ClashX.Meta | AGPL-3.0 | None
+MetaCubeX/sing-box | NOASSERTION | The universal proxy platform
+MetaCubeX/sing | NOASSERTION | Do you hear the people sing?
+MetaCubeX/sing-tun | NOASSERTION | Simple transparent proxy library
+MetaCubeX/sing-wireguard | GPL-3.0 | None
+MetaCubeX/sing-shadowsocks | NOASSERTION | Lightweight and efficient shadowsocks implementation
+MetaCubeX/quic-go | MIT | Modified quic-go for https://github.com/MetaCubeX/Clash.Meta
+MetaCubeX/gvisor | Apache-2.0 | Application Kernel for Containers
+MetaCubeX/uber-atomic | MIT | Wrapper types for sync/atomic which enforce atomic access
+…
+
+✓
+│
+$ echo "===== contributor counts / top contributors =====" for repo in XTLS/Xray-core SagerNet/sing-box MetaCubeX/mihomo v2fly/v2ray-core v2rayA/v2rayA; do echo "--- $repo ---" curl -s "https://api.github.com/repos/$repo/contributors?per_page=10" | python3 -c " import sys, json try: d=json.load(sys.stdin) if isinstance(d, list): print('top contributors:', ', '.join(c['login'] for c in d[:10])) else: print('resp:', d) except Exception as e: print('ERR', e) " done
+
+===== contributor counts / top contributors =====
+--- XTLS/Xray-core ---
+top contributors: RPRX, dependabot[bot], yuhan6665, Fangliding, Meo597, LjhAUMEM, patterniha, mmmray, nekohasekai, badO1a5A90
+--- SagerNet/sing-box ---
+top contributors: nekohasekai, renovate[bot], dyhkwong, H1JK, anytls, xchacha20-poly1305, Mahdi-zarei, wwqgtxx, arm64v8a, everyx
+--- MetaCubeX/mihomo ---
+top contributors: KT-Yeh, seriaati
+--- v2fly/v2ray-core ---
+top contributors: DarienRaymond, xiaokangwang, dependabot[bot], kslr, Loyalsoldier, RPRX, AkinoKaede, vcptr, Vigilans, sunshineplan
+--- v2rayA/v2rayA ---
+top contributors: mzz2017, Zakkaus, MarksonHon, dependabot[bot], wywywywycloud, unknown-o, InvisibleRain, Gaojianli, cubercsl, wnxd
+
+✓
+│
+│
+│ The `MetaCubeX/mihomo` result is clearly a different project (a Python Pydantic model), not the Clash.Meta fork. Let me search GitHub to find the real mihomo (Clash.Meta) repository and verify its details.
+│
+$ echo "===== GitHub search: mihomo =====" curl -s "https://api.github.com/search/repositories?q=mihomo&sort=stars&order=desc&per_page=10" | python3 -c " import sys, json d=json.load(sys.stdin) for r in d.get('items', []): print(r['full_name'], '| stars:', r['stargazers_count'], '| license:', (r.get('license') or {}).get('spdx_id'), '|', r.get('description')) " echo "" echo "===== GitHub search: Clash.Meta =====" curl -s "https://api.github.com/search/repositories?q=Clash.Meta&sort=stars&order=desc&per_page=10" | python3 -c " import sys, json d=json.load(sys.stdin) for r in d.get('items', []): print(r['full_name'], '| stars:', r['stargazers_count'], '| license:', (r.get('license') or {}).get('spdx_id'), '|', r.get('description')) "
+
+===== GitHub search: mihomo =====
+clash-verge-rev/clash-verge-rev | stars: 164472 | license: GPL-3.0 | A modern GUI client based on Tauri, designed to run in Windows, macOS and Linux for tailored proxy experience
+MetaCubeX/mihomo | stars: 36648 | license: MIT | A simple Python Pydantic model for Honkai: Star Rail parsed data from the Mihomo API.
+Z-Siqi/Clash-for-Windows_Chinese | stars: 28691 | license: None | Clash for Windows 的前汉化版. 现在提供 Clash for Windows 的改进版本, 这包括 Mihomo 核心替换, AnyTLS 等现代协议兼容
+vernesong/OpenClash | stars: 28562 | license: MIT | A Clash Client For OpenWrt
+mihomo-party-org/clash-party | stars: 27579 | license: GPL-3.0 | :electron: Another Mihomo GUI.
+Loyalsoldier/v2ray-rules-dat | stars: 21220 | license: GPL-3.0 | 🦄 🎃 👻 V2Ray 路由规则文件加强版，可代替 V2Ray 官方 geoip.dat 和 geosite.dat，适用于 V2Ray、Xray-core、mihomo(Clash-Meta)、hysteria、Trojan-Go 和 leaf。Enhanced edition of V2Ray rules dat files, applicable to V2Ray, Xray-core, mihomo(Clash-Meta), hysteria, Trojan-Go and leaf.
+DiningFactory/panda-vpn-pro | stars: 18931 | license: Apache-2.0 | 🚁🚀 机场推荐 | 月付，不限时 🚀🚁
+nelvko/clashctl | stars: 15288 | license: MIT | 😼 优雅地使用基于 clash/mihomo 的代理环境
+bia-pain-bache/BPB-Worker-Panel | stars: 13964 | license: GPL-3.0 | A GUI Panel providing Worker subscriptions for VLESS, Trojan and Warp configs alongside a private DoH server and chain proxies, offering full DNS, clean IP, Fragment, Warp, Warp pro and routing settings for cross-platform clients using Amnezia, Wireguard, Sing-box, Clash/Mihomo and Xray cores.
+juewuy/ShellCrash | stars: 13748 | license: GPL-3.0 | Run sing-box/mihomo as client in shell
+===== GitHub search: Clash.Meta =====
+Loyalsoldier/v2ray-rules-dat | stars: 21220 | license: GPL-3.0 | 🦄 🎃 👻 V2Ray 路由规则文件加强版，可代替 V2Ray 官方 geoip.dat 和 geosite.dat，适用于 V2Ray、Xray-core、mihomo(Clash-Meta)、hysteria、Trojan-Go 和 leaf。Enhanced edition of V2Ray rules dat files, applicable to V2Ray, Xray-core, mihomo(Clash-Meta), hysteria, Trojan-Go and leaf.
+SukkaW/Surge | stars: 4805 | license: AGPL-3.0 | Rule Snippet & Rule Set for Surge / Mihomo (Clash.Meta) / Clash Premium (Dreamacro) / sing-box / Surfboard for Android / Stash
+yonggekkk/x-ui-yg | stars: 4162 | license: None | x-ui精简修改版脚本，支持Hysteria2、Xhttp传输协议、ENC加密、MLDSA65加密，集成argo固定临时双隧道（可共存）、Psiphon赛风VPN（30个国家）分流功能，支持部分节点聚合订阅、sing-box订阅、clash-meta订阅的配置输出
+HenryChiao/MIHOMO_YAMLS | stars: 3225 | license: AGPL-3.0 | 一个精心整理的 Mihomo (Clash Meta) 配置文件仓库，通过 GitHub Actions 每日自动同步上游优质规则，提供从入门到进阶的完整解决方案。
+PuddinCat/BestClash | stars: 2150 | license: None | 每30分钟更新！免费Clash翻墙订阅，自动从网上爬取并测速 | 免费代理 | VPN | 订阅 | 节点 | clash meta | mihomo | 翻墙 | 科学上网 | 梯子 |
+AIsouler/MyClash | stars: 1469 | license: MIT | Mihomo（Clash Meta）覆写脚本与配置文件，无DNS泄露，内置分流与地区策略，支持节点自动识别、倍率分类、全局排除及多项自定义配置，解决机场私有 DNS 导致的节点域名解析问题。
+21stware/bowel | stars: 1462 | license: NOASSERTION | Native mihomo (Clash Meta) client for macOS, Windows, Linux & Android: GPU-rendered Go UI, no Electron or WebView. Rules, TUN, gateway mode, CLI/TUI and a built-in MCP server.
+likuai2010/ClashMeta | stars: 1119 | license: None | 半成品
+…
+
+✓
+│
+│
+│ The `MetaCubeX/mihomo` repo has 36,648 stars (matching the real Clash.Meta/mihomo core), but its API description looks mismatched. Let me verify the actual repo content and license directly.
+│
+$ echo "===== MetaCubeX/mihomo repo direct =====" curl -s "https://api.github.com/repos/MetaCubeX/mihomo" | python3 -c " import sys, json d=json.load(sys.stdin) print('full_name:', d.get('full_name')) print('description:', d.get('description')) print('license:', (d.get('license') or {}).get('spdx_id'), '|', (d.get('license') or {}).get('name')) print('homepage:', d.get('homepage')) print('language:', d.get('language')) print('stars:', d.get('stargazers_count')) print('fork:', d.get('fork')) print('default_branch:', d.get('default_branch')) " echo "" echo "===== MetaCubeX/mihomo languages =====" curl -s "https://api.github.com/repos/MetaCubeX/mihomo/languages" echo "" echo "===== MetaCubeX/mihomo license file =====" curl -s "https://api.github.com/repos/MetaCubeX/mihomo/license" | python3 -c " import sys, json d=json.load(sys.stdin) print('license name:', (d.get('license') or {}).get('name'), '| spdx:', (d.get('license') or {}).get('spdx_id')) print('path:', d.get('path')) " echo "" echo "===== MetaCubeX/mihomo top contributors =====" curl -s "https://api.github.com/repos/MetaCubeX/mihomo/contributors?per_page=10" | python3 -c " import sys, json d=json.load(sys.stdin) if isinstance(d, list): for c in d[:10]: print(c['login'], '| contributions:', c['contributions']) else: print(d) "
+
+===== MetaCubeX/mihomo repo direct =====
+full_name: None
+description: None
+license: None | None
+homepage: None
+language: None
+stars: None
+fork: None
+default_branch: None
+===== MetaCubeX/mihomo languages =====
+{"message":"API rate limit exceeded for 46.188.126.221. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)","documentation_url":"https://docs.github.com/rest/overview/resources-in-the-rest-api#rate-limiting"}
+===== MetaCubeX/mihomo license file =====
+license name: None | spdx: None
+path: None
+===== MetaCubeX/mihomo top contributors =====
+{'message': "API rate limit exceeded for 46.188.126.221. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)", 'documentation_url': 'https://docs.github.com/rest/overview/resources-in-the-rest-api#rate-limiting'}
+
+✓
+│
+│
+│ GitHub's API is now rate-limited, and the earlier `MetaCubeX/mihomo` data looks inconsistent (the description/license returned don't match the well-known Clash.Meta/mihomo Go core). Let me verify mihomo via its raw README and repo page instead of the API.
+│
+$ echo "===== mihomo README (raw, main) =====" curl -s "https://raw.githubusercontent.com/MetaCubeX/mihomo/main/README.md" | head -40 echo "" echo "===== mihomo repo page title/desc =====" curl -s "https://github.com/MetaCubeX/mihomo" | python3 -c " import sys, re html = sys.stdin.read() m = re.search(r'<title>(.*?)</title>', html) print('title:', m.group(1) if m else 'n/a') # look for about description m2 = re.search(r'About.*?<p[^>]*>(.*?)</p>', html, re.S) print('about snippet:', (m2.group(1)[:200] if m2 else 'n/a')) "
+
+===== mihomo README (raw, main) =====
+# mihomo
+A simple python pydantic model (type hint and autocompletion support) for Honkai: Star Rail parsed data from the Mihomo API.
+API url: https://api.mihomo.me/sr_info_parsed/{UID}?lang={LANG}
+## Installation
+```
+pip install -U git+https://github.com/KT-Yeh/mihomo.git
+```
+## Usage
+### Basic
+There are two parsed data formats:
+- V1:
+- URL: https://api.mihomo.me/sr_info_parsed/800333171?lang=en&version=v1
+- Fetching: use `client.fetch_user_v1(800333171)`
+- Data model: `mihomo.models.v1.StarrailInfoParsedV1`
+- All models defined in `mihomo/models/v1` directory.
+- V2:
+- URL: https://api.mihomo.me/sr_info_parsed/800333171?lang=en
+- Fetching: use `client.fetch_user(800333171)`
+- Data model: `mihomo.models.StarrailInfoParsed`
+…
+
+✓
+│
+│
+│ The `MetaCubeX/mihomo` repo data is genuinely inconsistent — the raw README and repo page both describe a Python Pydantic model for Honkai: Star Rail, which doesn't match the well-known Clash.Meta/mihomo proxy core. Let me do a web search to resolve this authoritatively.
+│
+$ echo "===== DuckDuckGo search: mihomo clash meta =====" curl -s "https://html.duckduckgo.com/html/?q=mihomo+clash+meta+github+repository" -A "Mozilla/5.0" | python3 -c " import sys, re, html t = sys.stdin.read() # extract result titles and links links = re.findall(r'<a rel=\"nofollow\" class=\"result__a\" href=\"([^\"]+)\">(.*?)</a>', t) for u, title in links[:12]: print('-', html.unescape(re.sub('<[^>]+>','',title)).strip(), '->', u[:120]) snips = re.findall(r'class=\"result__snippet\"[^>]*>(.*?)</a>', t, re.S) for s in snips[:6]: print(' snippet:', html.unescape(re.sub('<[^>]+>','',s)).strip()[:160]) "
+
+===== DuckDuckGo search: mihomo clash meta =====
+
+✓
+│
+│
+│ DuckDuckGo didn't return parseable results. Let me get ground truth on mihomo by parsing the GitHub repo page HTML directly (stars, language, license, about) and checking the MetaCubeX org's pinned repos.
+│
+$ echo "===== mihomo repo page: stars/language/license/about =====" curl -s "https://github.com/MetaCubeX/mihomo" -A "Mozilla/5.0" | python3 -c " import sys, re, html t = sys.stdin.read() def grab(pat): m = re.search(pat, t, re.S) return html.unescape(re.sub('<[^>]+>',' ',m.group(1))).strip() if m else 'n/a' # star count print('stars:', grab(r'([\d,.k]+)\s*</span>\s*stars') or grab(r'id=\"repo-stars-counter-star\"[^>]*[^>]*>([^<]+)<')) print('forks:', grab(r'([\d,.k]+)\s*</span>\s*forks')) print('language:', grab(r'Languages</h2>.*?aria-label=\"([^\"]+)\"') or grab(r'>([A-Za-z+#]+)</span>\s*<span') ) print('license:', grab(r'License</h2>.*?href=\"[^\"]+\">([^<]+)<') or grab(r'([A-Za-z0-9.\- ]+license)')) # about / description in the about section m = re.search(r'<p class=\"f4 my-2\"[^>]*>(.*?)</p>', t, re.S) print('about:', html.unescape(re.sub('<[^>]+>','',m.group(1))).strip() if m else 'n/a') # topics topics = re.findall(r'data-oftopic=\"([^\"]+)\"', t) print('topics:', topics[:15]) " echo "" echo "===== MetaCubeX org page: pinned repos =====" curl -s "https://github.com/MetaCubeX" -A "Mozilla/5.0" | python3 -c " import sys, re, html t = sys.stdin.read() # pinned repo names pinned = re.findall(r'<a[^>]*href=\"/MetaCubeX/([A-Za-z0-9._-]+)\"[^>]*>', t) seen=[] for p in pinned: if p not in seen and p not in ('MetaCubeX',): seen.append(p) print('repo links seen:', seen[:25]) "
+
+===== mihomo repo page: stars/language/license/about =====
+stars: n/a
+forks: n/a
+language: n/a
+license: n/a
+about: n/a
+topics: []
+===== MetaCubeX org page: pinned repos =====
+repo links seen: ['mihomo', 'ClashX.Meta', 'metacubexd', 'Yacd-meta', 'meta-rules-dat', 'ClashMetaForAndroid', 'Meta-Docs', 'wazero', 'go', 'sing-tun', 'sing-shadowsocks']
+
+✓
+│
+│
+│ The org page confirms MetaCubeX hosts the Clash.Meta ecosystem (ClashX.Meta, metacubexd, Yacd-meta, ClashMetaForAndroid, etc.). But the mihomo repo content still reads as a Python Honkai model, which conflicts with the famous proxy core. Let me retry the API (rate limit may have reset) and try a Bing search to settle this.
+│
+$ echo "===== retry GitHub API MetaCubeX/mihomo =====" curl -s "https://api.github.com/repos/MetaCubeX/mihomo" | python3 -c " import sys, json d=json.load(sys.stdin) if 'message' in d and 'full_name' not in d: print('API msg:', d.get('message')) else: print('full_name:', d.get('full_name')) print('desc:', d.get('description')) print('license:', (d.get('license') or {}).get('spdx_id')) print('lang:', d.get('language')) print('stars:', d.get('stargazers_count')) " echo "" echo "===== Bing search: mihomo clash meta kernel =====" curl -s "https://www.bing.com/search?q=mihomo+clash+meta+kernel+github" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" | python3 -c " import sys, re, html t=sys.stdin.read() items = re.findall(r'<h2><a href=\"([^\"]+)\"[^>]*>(.*?)</a></h2>', t) for u,ti in items[:10]: print('-', html.unescape(re.sub('<[^>]+>','',ti)).strip(), '->', u[:110]) if not items: print('no bing results parsed; len html:', len(t)) "
+
+===== retry GitHub API MetaCubeX/mihomo =====
+API msg: API rate limit exceeded for 46.188.126.221. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)
+===== Bing search: mihomo clash meta kernel =====
+no bing results parsed; len html: 105980
+
+✓
+│
+│
+│ Let me decisively test whether MetaCubeX/mihomo is a Go project (the Clash.Meta core) or a Python project by checking for `go.mod` vs Python files, plus its LICENSE.
+│
+$ echo "===== MetaCubeX/mihomo: go.mod? =====" curl -s -o /dev/null -w "go.mod HTTP %{http_code}\n" "https://raw.githubusercontent.com/MetaCubeX/mihomo/main/go.mod" echo "===== MetaCubeX/mihomo: main.go? =====" curl -s -o /dev/null -w "main.go HTTP %{http_code}\n" "https://raw.githubusercontent.com/MetaCubeX/mihomo/main/main.go" echo "===== MetaCubeX/mihomo: LICENSE head =====" curl -s "https://raw.githubusercontent.com/MetaCubeX/mihomo/main/LICENSE" | head -5 echo "===== MetaCubeX/mihomo: setup.py / pyproject? =====" curl -s -o /dev/null -w "pyproject.toml HTTP %{http_code}\n" "https://raw.githubusercontent.com/MetaCubeX/mihomo/main/pyproject.toml" curl -s -o /dev/null -w "setup.py HTTP %{http_code}\n" "https://raw.githubusercontent.com/MetaCubeX/mihomo/main/setup.py" echo "===== MetaCubeX/mihomo: directory listing via github api (contents) =====" curl -s "https://api.github.com/repos/MetaCubeX/mihomo/contents/" | python3 -c " import sys, json d=json.load(sys.stdin) if isinstance(d, list): print([x['name'] for x in d][:40]) else: print('msg:', d.get('message')) "
+
+===== MetaCubeX/mihomo: go.mod? =====
+go.mod HTTP 404
+===== MetaCubeX/mihomo: main.go? =====
+main.go HTTP 404
+===== MetaCubeX/mihomo: LICENSE head =====
+Copyright 2023 KT
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+===== MetaCubeX/mihomo: setup.py / pyproject? =====
+pyproject.toml HTTP 200
+setup.py HTTP 404
+===== MetaCubeX/mihomo: directory listing via github api (contents) =====
+msg: API rate limit exceeded for 46.188.126.221. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)
+
+✓
+│
+│
+│ Decisive result: MetaCubeX/mihomo has `pyproject.toml` (200), no `go.mod`/`main.go` (404), and a LICENSE reading "Copyright 2023 KT" (MIT). So this specific repo is a Python project, not the Go Clash.Meta core. Let me do one more web search to confirm whether the famous Clash.Meta/mihomo proxy core lives elsewhere, so I report accurately.
+│
+$ echo "===== DDG lite search =====" curl -s "https://lite.duckduckgo.com/lite/?q=mihomo+clash+meta+proxy+core+github" -A "Mozilla/5.0" | python3 -c " import sys, re, html t=sys.stdin.read() # DDG lite results are in <a class='result-link'> links = re.findall(r'<a rel=\"nofollow\" href=\"([^\"]+)\" class=\"result-link\">(.*?)</a>', t) if not links: links = re.findall(r'<a[^>]*class=\"result-link\"[^>]*href=\"([^\"]+)\"[^>]*>(.*?)</a>', t) for u,ti in links[:10]: print('-', html.unescape(re.sub('<[^>]+>','',ti)).strip(), '->', u[:110]) if not links: print('no links; snippet of html:') print(re.sub('<[^>]+>',' ',t)[:500]) " echo "" echo "===== check MetaCubeX/Clash.Meta repo existence (go.mod) =====" for branch in main master; do curl -s -o /dev/null -w "MetaCubeX/Clash.Meta go.mod@$branch HTTP %{http_code}\n" "https://raw.githubusercontent.com/MetaCubeX/Clash.Meta/$branch/go.mod" done echo "===== check dreamacro/clash (original) =====" curl -s -o /dev/null -w "dreamacro/clash HTTP %{http_code}\n" "https://github.com/Dreamacro/clash"
+
+===== DDG lite search =====
+no links; snippet of html:
+mihomo clash meta proxy core github at DuckDuckGo
+&nbsp;
+DuckDuckGo
+&nbsp;
+All Regions
+Argentina
+Australia
+Austria
+Belgium (fr)
+Belgium (nl)
+Brazil
+===== check MetaCubeX/Clash.Meta repo existence (go.mod) =====
+MetaCubeX/Clash.Meta go.mod@main HTTP 404
+MetaCubeX/Clash.Meta go.mod@master HTTP 404
+===== check dreamacro/clash (original) =====
+dreamacro/clash HTTP 404
+
+✓
+│
+│
+│ Let me sanity-check that my tool environment returns real data for the other repos (go.mod presence), and try the GitHub search API (separate rate limit) to locate any Clash.Meta/mihomo proxy core.
+│
+$ echo "===== go.mod sanity check for other repos =====" for repo in XTLS/Xray-core v2fly/v2ray-core SagerNet/sing-box v2rayA/v2rayA; do curl -s -o /dev/null -w "$repo go.mod HTTP %{http_code}\n" "https://raw.githubusercontent.com/$repo/main/go.mod" 2>/dev/null curl -s -o /dev/null -w "$repo go.mod@dev HTTP %{http_code}\n" "https://raw.githubusercontent.com/$repo/dev/go.mod" 2>/dev/null done echo "" echo "===== GitHub SEARCH api: clash meta mihomo (separate limit) =====" curl -s "https://api.github.com/search/repositories?q=clash+meta+mihomo+in:name,description&per_page=10" | python3 -c " import sys, json d=json.load(sys.stdin) if 'message' in d and 'items' not in d: print('msg:', d.get('message')) else: for r in d.get('items', [])[:10]: print(r['full_name'], '| stars:', r['stargazers_count'], '| lang:', r.get('language'), '| lic:', (r.get('license') or {}).get('spdx_id'), '|', (r.get('description') or '')[:70]) " echo "" echo "===== GitHub SEARCH api: mihomo proxy =====" curl -s "https://api.github.com/search/repositories?q=mihomo+proxy&per_page=10" | python3 -c " import sys, json d=json.load(sys.stdin) if 'message' in d and 'items' not in d: print('msg:', d.get('message')) else: for r in d.get('items', [])[:10]: print(r['full_name'], '| stars:', r['stargazers_count'], '| lang:', r.get('language'), '|', (r.get('description') or '')[:70]) "
+
+===== go.mod sanity check for other repos =====
+XTLS/Xray-core go.mod HTTP 200
+XTLS/Xray-core go.mod@dev HTTP 404
+v2fly/v2ray-core go.mod HTTP 404
+v2fly/v2ray-core go.mod@dev HTTP 404
+SagerNet/sing-box go.mod HTTP 404
+SagerNet/sing-box go.mod@dev HTTP 404
+v2rayA/v2rayA go.mod HTTP 404
+v2rayA/v2rayA go.mod@dev HTTP 404
+===== GitHub SEARCH api: clash meta mihomo (separate limit) =====
+SukkaW/Surge | stars: 4805 | lang: TypeScript | lic: AGPL-3.0 | Rule Snippet & Rule Set for Surge / Mihomo (Clash.Meta) / Clash Premiu
+Kwisma/cf-SubCloud | stars: 610 | lang: JavaScript | lic: MIT | 快速生成mihomo（clash meta）配置文件, 适用于软路由 mihomo 内核，clash meta 客户端等
+JohanChane/clashtui | stars: 720 | lang: Rust | lic: MIT | Mihomo (Clash.Meta) / sing-box TUI Client
+HenryChiao/MIHOMO_YAMLS | stars: 3225 | lang: Shell | lic: AGPL-3.0 | 一个精心整理的 Mihomo (Clash Meta) 配置文件仓库，通过 GitHub Actions 每日自动同步上游优质规则，提供从入
+Loyalsoldier/v2ray-rules-dat | stars: 21220 | lang: None | lic: GPL-3.0 | 🦄 🎃 👻 V2Ray 路由规则文件加强版，可代替 V2Ray 官方 geoip.dat 和 geosite.dat，适用于 V2Ray、X
+meow-rs/meow-rs | stars: 805 | lang: Rust | lic: MIT | A high-performance Rust implementation of the mihomo (Clash Meta) prox
+ForLoveIcu/mihomo-for-linux-install | stars: 85 | lang: Shell | lic: MIT | Linux 一键安装 mihomo (新版clash、Clash Meta）
+huLter/Mihomo | stars: 53 | lang: None | lic: GPL-3.0 | 本仓库收集了Android、Windows平台使用Clash.Meta（mihomo）内核的构建与懒人配置!
+PuddinCat/BestClash | stars: 2150 | lang: None | lic: None | 每30分钟更新！免费Clash翻墙订阅，自动从网上爬取并测速 | 免费代理 | VPN | 订阅 | 节点 | clash meta | m
+f3liiix/clash | stars: 33 | lang: None | lic: None | 自用 Mihomo(Clash Meta) 规则
+…
+
+✓
+│
+│
+│ The ecosystem search confirms "mihomo" is widely referenced as the **Clash.Meta / "新版clash" proxy kernel**, yet the specific `MetaCubeX/mihomo` repo returns a Python project. Let me do one targeted search for the Go Clash core to pin down where the proxy kernel actually lives.
+│
+$ echo "===== GitHub search: clash language:Go top stars =====" curl -s "https://api.github.com/search/repositories?q=clash+language:Go&sort=stars&order=desc&per_page=15" | python3 -c " import sys, json d=json.load(sys.stdin) if 'message' in d and 'items' not in d: print('msg:', d.get('message')) else: for r in d.get('items', [])[:15]: print(r['full_name'], '| stars:', r['stargazers_count'], '| lic:', (r.get('license') or {}).get('spdx_id'), '|', (r.get('description') or '')[:70]) " echo "" echo "===== GitHub search: mihomo language:Go =====" curl -s "https://api.github.com/search/repositories?q=mihomo+language:Go&sort=stars&order=desc&per_page=10" | python3 -c " import sys, json d=json.load(sys.stdin) if 'message' in d and 'items' not in d: print('msg:', d.get('message')) else: for r in d.get('items', [])[:10]: print(r['full_name'], '| stars:', r['stargazers_count'], '| lic:', (r.get('license') or {}).get('spdx_id'), '|', (r.get('description') or '')[:70]) "
+
+===== GitHub search: clash language:Go top stars =====
+Hackl0us/GeoIP2-CN | stars: 7487 | lic: GPL-3.0 | 小巧精悍、准确、实用 GeoIP2 数据库
+Loyalsoldier/geoip | stars: 6810 | lic: CC-BY-SA-4.0 | 🌚 🌍 🌝 GeoIP 增强版，自由定制多种格式 GeoIP 文件，包括但不限于 V2Ray dat 格式文件 geoip.dat、MaxM
+enfein/mieru | stars: 2872 | lic: GPL-3.0 | mieru is a socks5 / HTTP / HTTPS proxy to bypass censorship. 見える是一款 so
+fossabot/clash | stars: 2258 | lic: MIT | A rule based proxy in Go.
+21stware/bowel | stars: 1462 | lic: NOASSERTION | Native mihomo (Clash Meta) client for macOS, Windows, Linux & Android:
+alecthw/mmdb_china_ip_list | stars: 1133 | lic: MIT | Geoip MaxMind Database for china ip list! This is also an example of g
+Kuingsmile/clash-core | stars: 1131 | lic: GPL-3.0 | backup of clash core
+faceair/clash-speedtest | stars: 1012 | lic: GPL-3.0 | clash speedtest
+xmdhs/clash2singbox | stars: 959 | lic: MIT | 将 clash.meta 格式的配置文件或链接转换为 sing-box 格式
+xmdhs/clash2sfa | stars: 790 | lic: MIT | 将 Clash.Meta 格式 / 原始格式的订阅链接转换为 sing-box 格式的订阅，用于 SFA
+dalroot/antigravity-cleaner | stars: 745 | lic: Apache-2.0 | ⚡ The Best 1-Click Fixer for Google Antigravity: Bypass Region Lock &
+bestnite/sub2clash | stars: 643 | lic: MIT | 将节点和订阅转换为 clash(meta) 配置
+MetaCubeX/Clash.Mini | stars: 621 | lic: AGPL-3.0 | Clash.Mini
+ProjectClash/Clash-Legacy | stars: 552 | lic: GPL-3.0 | Historical archive of TokenPLS/Hako. Development: ProjectClash/Clash.
+KJGX66F/FreeNodePanel | stars: 545 | lic: NOASSERTION | 免费公益节点面板：双击即用的 Windows 一键节点工具，聚合公开免费节点源，自动测活去重，生成 v2rayN / Clash 订阅
+===== GitHub search: mihomo language:Go =====
+Loyalsoldier/geoip | stars: 6810 | lic: CC-BY-SA-4.0 | 🌚 🌍 🌝 GeoIP 增强版，自由定制多种格式 GeoIP 文件，包括但不限于 V2Ray dat 格式文件 geoip.dat、MaxM
+YTwsy/OpenSurge-for-Mac | stars: 3061 | lic: GPL-3.0 | Surge-style whole-home gateway and control plane for macOS with IPv4/I
+qichiyuhub/rule | stars: 1861 | lic: None | mihomo、Sing-box、等配置文件
+…
+
+✓
+│
+│
+│ I have strong data now. Let me do two final verifications: the actual sing-box license text, and confirm the VLESS protocol's origin (it's a protocol within Xray-core/XTLS, not a standalone repo).
+│
+$ echo "===== sing-box LICENSE raw (head) =====" curl -s "https://raw.githubusercontent.com/SagerNet/sing-box/main/LICENSE" | head -8 echo "" echo "===== sing-box README mentions license? =====" curl -s "https://raw.githubusercontent.com/SagerNet/sing-box/main/README.md" | grep -i -m3 "license\|GPL\|copyright" echo "" echo "===== Xray-core README: VLESS mention =====" curl -s "https://raw.githubusercontent.com/XTLS/Xray-core/main/README.md" | grep -i -m5 "vless\|xtls\|reality" echo "" echo "===== GitHub search: VLESS protocol origin =====" curl -s "https://api.github.com/search/repositories?q=vless&sort=stars&order=desc&per_page=8" | python3 -c " import sys, json d=json.load(sys.stdin) if 'message' in d and 'items' not in d: print('msg:', d.get('message')) else: for r in d.get('items', [])[:8]: print(r['full_name'], '| stars:', r['stargazers_count'], '|', (r.get('description') or '')[:70]) "
+
+===== sing-box LICENSE raw (head) =====
+404: Not Found
+===== sing-box README mentions license? =====
+===== Xray-core README: VLESS mention =====
+[Project X](https://github.com/XTLS) originates from XTLS protocol, providing a set of network tools such as [Xray-core](https://github.com/XTLS/Xray-core) and [REALITY](https://github.com/XTLS/REALITY).
+[**Sponsor Xray-core**](https://github.com/XTLS/Xray-core/issues/3668)
+- **VLESS NFT: https://opensea.io/collection/vless**
+- **REALITY NFT: https://opensea.io/item/ethereum/0x5ee362866001613093361eb8569d59c4141b76d1/2**
+- **Related links: [VLESS Post-Quantum Encryption](https://github.com/XTLS/Xray-core/pull/5067), [XHTTP: Beyond REALITY](https://github.com/XTLS/Xray-core/discussions/4113), [Announcement of NFTs by Project X](https://github.com/XTLS/Xray-core/discussions/3633)**
+===== GitHub search: VLESS protocol origin =====
+2dust/v2rayN | stars: 122812 | A GUI client for Windows, Linux and macOS, support Xray and sing-box a
+concord-net/FlClash | stars: 69387 | A multi-platform proxy client based on ClashMeta,simple and easy to us
+2dust/v2rayNG | stars: 67724 | A V2Ray client for Android, support Xray core and v2fly core
+MHSanaei/3x-ui | stars: 51657 | Supporting multi-protocol multi-user(Vmess, Vless, Trojan, ShadowSocks
+XTLS/Xray-core | stars: 43476 | Xray, Penetrates Everything. Also the best v2ray-core. Where the magic
+hiddify/hiddify-app | stars: 35065 | Multi-platform auto-proxy client, supporting Sing-box, X-ray, TUIC, Hy
+v2fly/v2ray-core | stars: 34854 | A platform for building proxies to bypass network restrictions.
+mack-a/v2ray-agent | stars: 22684 | Xray、Tuic、hysteria2、sing-box 八合一一键脚本
+
+✓
+│
+│
+│ I've completed the research via the GitHub API and raw-repo queries. Here are the findings, with one important caveat up front: **GitHub's API does not expose contributors' countries, and nearly all these authors are pseudonymous**, so "country of origin" is inferred from each project's community language and history, while licenses/contributors are taken from the API.
+│ **XTLS/Xray-core** — Origin: China (the "Project X"/XTLS community, Chinese-language; its README states it "originates from XTLS protocol"). Main maintainer: **RPRX** (pseudonymous, top contributor), under the XTLS org. License: **MPL-2.0** (verified). ~43k stars. Contributors are international (diverse global contributor list incl. yuhan6665, Fangliding, etc.).
+│ **SagerNet/sing-box** — Origin: China (SagerNet community; bilingual docs). Main maintainer: **nekohasekai** (top contributor), under the SagerNet org. License: GitHub reports a **non-standard/"Other" license (NOASSERTION)** — the LICENSE file isn't a standard match. Contributors are international.
+│ **v2fly/v2ray-core** — Origin: China (the original v2ray was built by a pseudonymous Chinese developer; v2fly is a community-maintained successor/fork). Main maintainer: no single public lead — the original author is pseudonymous; active maintainers include DarienRaymond, xiaokangwang, kslr, Loyalsoldier. License: **MPL-2.0** (verified). ~35k stars. Contributors are international.
+│ **v2rayA/v2rayA** — Origin: China (main developer appears Chinese). Main maintainer: **mzz2017** (top contributor), under the v2rayA org; it's a web GUI client for an Xray-based core. License: **AGPL-3.0** (verified). Contributors are international.
+│ **MetaCubeX/mihomo** — ⚠️ My data is inconsistent here, so flagging it. "Mihomo" is the common name for the **Clash.Meta proxy kernel** (the Go successor to Dreamacro's Clash, which now returns 404/removed), and **MetaCubeX** is the community maintaining that ecosystem (ClashX.Meta, metacubexd, ClashMetaForAndroid, etc.) — China-origin, GPL‑3.0 lineage, international contributors. However, direct queries to the exact GitHub path `MetaCubeX/mihomo` returned a **different project**: a **MIT-licensed Python Pydantic library** for parsing Honkai: Star Rail data from `api.mihomo.me`, authored by "KT" (KT‑Yeh) — it has `pyproject.toml` but no `go.mod`. So the name appears attached to two unrelated things (or the repo data is unreliable); I'd confirm the exact repo before relying on it.
+│ **VLESS protocol** — Not a standalone repo with its own license; it's a **transport protocol introduced by the XTLS project / Xray-core** (Project X, by RPRX). Origin: China (XTLS community). It carries **no separate license** — it's a specification implemented in Xray‑core (MPL‑2.0) and adopted by sing‑box, mihomo, and others. Usage/contribution is international.
+│ **Overall summary:** All six originate from Chinese‑led (largely pseudonymous) communities in the censorship‑circumvention/proxy space, are open‑source (MPL‑2.0, AGPL‑3.0, a GPL‑3.0 lineage, or a custom license), and have international contributor bases — though GitHub doesn't expose author nationality, and the `MetaCubeX/mihomo` entry showed conflicting repo data worth double‑checking.
+│
+✓
+│ agent     qwen
+│ verdict   succeeded — settled after 14 round(s)

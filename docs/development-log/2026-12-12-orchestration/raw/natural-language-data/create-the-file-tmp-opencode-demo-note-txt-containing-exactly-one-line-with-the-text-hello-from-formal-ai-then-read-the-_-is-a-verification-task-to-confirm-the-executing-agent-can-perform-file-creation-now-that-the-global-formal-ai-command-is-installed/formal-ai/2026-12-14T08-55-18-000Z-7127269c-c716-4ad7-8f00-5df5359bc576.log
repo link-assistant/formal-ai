@@ -1,0 +1,307 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 08:55:18.000
+Task: create-the-file-tmp-opencode-demo-note-txt-containing-exactly-one-line-with-the-text-hello-from-formal-ai-then-read-the-_-is-a-verification-task-to-confirm-the-executing-agent-can-perform-file-creation-now-that-the-global-formal-ai-command-is-installed
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.
+  Response status: 200
+  Round thinking: I read this as a document generation plan request and replied.
+Read the request: "Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.".
+Detect the request language: English.
+Formalize the request as a write program task.
+Route to the document generation plan handler.
+Verify the result against the rules.
+Compose the answer: "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks: 1. Scope the document and its criteria: which items to include and which attributes di…".
+I read this as a document generation plan request and replied.
+Read the request: "Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.".
+Detect the request language: English.
+Formalize the request as a write program task.
+Route to the document generation plan handler.
+Verify the result against the rules.
+Compose the answer: "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks: 1. Scope the document and its criteria: which items to include and which attributes di…".
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_186332dcfd14abdc",
+  "object": "chat.completion",
+  "created": 1797238536,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:\n\n1. Scope the document and its criteria: which items to include and which attributes distinguish them.\n2. Collect the list of items from verifiable sources and record links to those sources.\n3. Classify each item against the stated criteria.\n4. Assemble the document structure: title, sections, and a table or list.\n5. Export the finished structure to the requested format.\n\nConfirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "thinking_steps": [
+  {
+  "id": "thinking_step_3c53265b6771262c",
+  "order": 0,
+  "step": "impulse",
+  "detail": "Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.",
+  "summary": "Read the request: \"Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.\".",
+  "level": "high",
+  "source_event": "impulse"
+  },
+  {
+  "id": "thinking_step_98d6c31b7eee9797",
+  "order": 1,
+  "step": "detect_language",
+  "detail": "en",
+  "summary": "Detect the request language: English.",
+  "level": "high",
+  "source_event": "language"
+  },
+  {
+  "id": "thinking_step_09103579aad54161",
+  "order": 2,
+  "step": "formalize",
+  "detail": "write_program",
+  "summary": "Formalize the request as a write program task.",
+  "level": "high",
+  "source_event": "intent_formalization:route"
+  },
+  {
+  "id": "thinking_step_6ad9ab0f2b40ed6d",
+  "order": 3,
+  "step": "dispatch_handler",
+  "detail": "document_generation_plan",
+  "summary": "Route to the document generation plan handler.",
+  "level": "high",
+  "source_event": "intent"
+  },
+  {
+  "id": "thinking_step_519d9737d6760c06",
+  "order": 4,
+  "step": "rule_verification",
+  "detail": "",
+  "summary": "Verify the result against the rules.",
+  "level": "detailed",
+  "source_event": "validation",
+  "source_origin": "validation:answer"
+  },
+  {
+  "id": "thinking_step_6e734a70f60a0084",
+  "order": 5,
+  "step": "deformalize",
+  "detail": "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks: 1. Scope the document and its criteria: which items to include and which attributes distinguish them. 2. Collect the list of items from verifiable sources and record links to those sources. 3. Classify each item against the stated criteria. 4. Assemble the document structure: title, sections, and a table or list. 5. Export the finished structure to the requested format. Confirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule.",
+  "summary": "Compose the answer: \"This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks: 1. Scope the document and its criteria: which items to include and which attributes di…\".",
+  "level": "high",
+  "source_event": "response"
+  }
+  ],
+  "reasoning_content": "I read this as a document generation plan request and replied.\nRead the request: \"Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.\".\nDetect the request language: English.\nFormalize the request as a write program task.\nRoute to the document generation plan handler.\nVerify the result against the rules.\nCompose the answer: \"This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks: 1. Scope the document and its criteria: which items to include and which attributes di…\".",
+  "reasoning": "I read this as a document generation plan request and replied.\nRead the request: \"Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.\".\nDetect the request language: English.\nFormalize the request as a write program task.\nRoute to the document generation plan handler.\nVerify the result against the rules.\nCompose the answer: \"This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks: 1. Scope the document and its criteria: which items to include and which attributes di…\"."
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 292,
+  "completion_tokens": 1096,
+  "total_tokens": 1388
+  },
+  "output_projection": {
+  "content": "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:\n\n1. Scope the document and its criteria: which items to include and which attributes distinguish them.\n2. Collect the list of items from verifiable sources and record links to those sources.\n3. Classify each item against the stated criteria.\n4. Assemble the document structure: title, sections, and a table or list.\n5. Export the finished structure to the requested format.\n\nConfirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule.",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:\n\n1. Scope the document and its criteria: which items to include and which attributes distinguish them.\n2. Collect the list of items from verifiable sources and record links to those sources.\n3. Classify each item against the stated criteria.\n4. Assemble the document structure: title, sections, and a table or list.\n5. Export the finished structure to the requested format.\n\nConfirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule."
+  }
+  ],
+  "source": "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:\n\n1. Scope the document and its criteria: which items to include and which attributes distinguish them.\n2. Collect the list of items from verifiable sources and record links to those sources.\n3. Classify each item against the stated criteria.\n4. Assemble the document structure: title, sections, and a table or list.\n5. Export the finished structure to the requested format.\n\nConfirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule."
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:\\n\\n1. Scope the document and its criteria: which items to include and which attributes distinguish them.\\n2. Collect the list of items from verifiable sources and record links to those sources.\\n3. Classify each item against the stated criteria.\\n4. Assemble the document structure: title, sections, and a table or list.\\n5. Export the finished structure to the requested format.\\n\\nConfirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule.\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": [
+  "sentence-length",
+  "explicit-references"
+  ]
+  },
+  "text": "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:\n\n1. Scope the document and its criteria: which items to include and which attributes distinguish them.\n2. Collect the list of items from verifiable sources and record links to those sources.\n3. Classify each item against the stated criteria.\n4. Assemble the document structure: title, sections, and a table or list.\n5. Export the finished structure to the requested format.\n\nConfirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule."
+  }
+  }
+
+=== Final speech ===
+  This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:
+  
+  1. Scope the document and its criteria: which items to include and which attributes distinguish them.
+  2. Collect the list of items from verifiable sources and record links to those sources.
+  3. Classify each item against the stated criteria.
+  4. Assemble the document structure: title, sections, and a table or list.
+  5. Export the finished structure to the requested format.
+  
+  Confirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule.
+
+=== Thinking ===
+  I read this as a document generation plan request and replied.
+  Read the request: "Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.".
+  Detect the request language: English.
+  Formalize the request as a write program task.
+  Route to the document generation plan handler.
+  Verify the result against the rules.
+  Compose the answer: "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks: 1. Scope the document and its criteria: which items to include and which attributes di…".
+  I read this as a document generation plan request and replied.
+  Read the request: "Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.".
+  Detect the request language: English.
+  Formalize the request as a write program task.
+  Route to the document generation plan handler.
+  Verify the result against the rules.
+  Compose the answer: "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks: 1. Scope the document and its criteria: which items to include and which attributes di…".
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_186332dcfd14abdc",
+    "object": "chat.completion",
+    "created": 1797238536,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:\n\n1. Scope the document and its criteria: which items to include and which attributes distinguish them.\n2. Collect the list of items from verifiable sources and record links to those sources.\n3. Classify each item against the stated criteria.\n4. Assemble the document structure: title, sections, and a table or list.\n5. Export the finished structure to the requested format.\n\nConfirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule.",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          },
+          "thinking_steps": [
+            {
+              "id": "thinking_step_3c53265b6771262c",
+              "order": 0,
+              "step": "impulse",
+              "detail": "Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.",
+              "summary": "Read the request: \"Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.\".",
+              "level": "high",
+              "source_event": "impulse"
+            },
+            {
+              "id": "thinking_step_98d6c31b7eee9797",
+              "order": 1,
+              "step": "detect_language",
+              "detail": "en",
+              "summary": "Detect the request language: English.",
+              "level": "high",
+              "source_event": "language"
+            },
+            {
+              "id": "thinking_step_09103579aad54161",
+              "order": 2,
+              "step": "formalize",
+              "detail": "write_program",
+              "summary": "Formalize the request as a write program task.",
+              "level": "high",
+              "source_event": "intent_formalization:route"
+            },
+            {
+              "id": "thinking_step_6ad9ab0f2b40ed6d",
+              "order": 3,
+              "step": "dispatch_handler",
+              "detail": "document_generation_plan",
+              "summary": "Route to the document generation plan handler.",
+              "level": "high",
+              "source_event": "intent"
+            },
+            {
+              "id": "thinking_step_519d9737d6760c06",
+              "order": 4,
+              "step": "rule_verification",
+              "detail": "",
+              "summary": "Verify the result against the rules.",
+              "level": "detailed",
+              "source_event": "validation",
+              "source_origin": "validation:answer"
+            },
+            {
+              "id": "thinking_step_6e734a70f60a0084",
+              "order": 5,
+              "step": "deformalize",
+              "detail": "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks: 1. Scope the document and its criteria: which items to include and which attributes distinguish them. 2. Collect the list of items from verifiable sources and record links to those sources. 3. Classify each item against the stated criteria. 4. Assemble the document structure: title, sections, and a table or list. 5. Export the finished structure to the requested format. Confirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule.",
+              "summary": "Compose the answer: \"This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks: 1. Scope the document and its criteria: which items to include and which attributes di…\".",
+              "level": "high",
+              "source_event": "response"
+            }
+          ],
+          "reasoning_content": "I read this as a document generation plan request and replied.\nRead the request: \"Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.\".\nDetect the request language: English.\nFormalize the request as a write program task.\nRoute to the document generation plan handler.\nVerify the result against the rules.\nCompose the answer: \"This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks: 1. Scope the document and its criteria: which items to include and which attributes di…\".",
+          "reasoning": "I read this as a document generation plan request and replied.\nRead the request: \"Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.\".\nDetect the request language: English.\nFormalize the request as a write program task.\nRoute to the document generation plan handler.\nVerify the result against the rules.\nCompose the answer: \"This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks: 1. Scope the document and its criteria: which items to include and which attributes di…\"."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 292,
+      "completion_tokens": 1096,
+      "total_tokens": 1388
+    },
+    "output_projection": {
+      "content": "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:\n\n1. Scope the document and its criteria: which items to include and which attributes distinguish them.\n2. Collect the list of items from verifiable sources and record links to those sources.\n3. Classify each item against the stated criteria.\n4. Assemble the document structure: title, sections, and a table or list.\n5. Export the finished structure to the requested format.\n\nConfirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule.",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:\n\n1. Scope the document and its criteria: which items to include and which attributes distinguish them.\n2. Collect the list of items from verifiable sources and record links to those sources.\n3. Classify each item against the stated criteria.\n4. Assemble the document structure: title, sections, and a table or list.\n5. Export the finished structure to the requested format.\n\nConfirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule."
+          }
+        ],
+        "source": "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:\n\n1. Scope the document and its criteria: which items to include and which attributes distinguish them.\n2. Collect the list of items from verifiable sources and record links to those sources.\n3. Classify each item against the stated criteria.\n4. Assemble the document structure: title, sections, and a table or list.\n5. Export the finished structure to the requested format.\n\nConfirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule."
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:\\n\\n1. Scope the document and its criteria: which items to include and which attributes distinguish them.\\n2. Collect the list of items from verifiable sources and record links to those sources.\\n3. Classify each item against the stated criteria.\\n4. Assemble the document structure: title, sections, and a table or list.\\n5. Export the finished structure to the requested format.\\n\\nConfirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule.\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": [
+          "sentence-length",
+          "explicit-references"
+        ]
+      },
+      "text": "This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:\n\n1. Scope the document and its criteria: which items to include and which attributes distinguish them.\n2. Collect the list of items from verifiable sources and record links to those sources.\n3. Classify each item against the stated criteria.\n4. Assemble the document structure: title, sections, and a table or list.\n5. Export the finished structure to the requested format.\n\nConfirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule."
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 08:55:59.832

@@ -1,0 +1,227 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 05:34:35.391
+Task: read-the-file-home-konard-config-start-command-natural-language-json-and-report-its-full-contents-exactly-do-not-edit-anything
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: Read the file /home/konard/.config/start-command/natural-language.json and report its full contents exactly. Do not edit anything.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] Read the file /home/konard/.config/start-command/natural-language.json and report its full contents exactly. Do not edit anything.
+  Response status: 200
+  Executed read_file (id call_1094a8a4e183b45d) ok=true, exit_code=0:
+    {
+    "enabled": true,
+    "targets": [
+    "formal-ai",
+    "qwen"
+    ],
+    "agentTargets": [
+    "formal-ai",
+    "qwen"
+    ],
+    "logDir": "/home/konard/Archive/tmp/opencode/natural-language-data",
+    "prDir": "/home/konard/Archive/tmp/opencode/natural-language-data",
+    "formalAiBaseUrl": "http://127.0.0.1:8080/api/openai/v1",
+    "qwenBaseUrl": "http://127.0.0.1:9932/v1",
+    "executionMode": "sequential",
+    "timeoutMs": 86400000,
+    "handoffTrace": true,
+    "targetEnv": {
+    "formal-ai": {
+    "FORMAL_AI_INSTALL_GRANT": "workspace"
+    }
+    }
+    }
+
+--- Round 2 ---
+  Request messages:
+  [user] Read the file /home/konard/.config/start-command/natural-language.json and report its full contents exactly. Do not edit anything.
+  [assistant] Let me open /home/konard/.config/start-command/natural-language.json and read what it says.
+    tool_call read_file({"path":"/home/konard/.config/start-command/natural-language.json"})
+  [tool read_file -> call_1094a8a4e183b45d] {"path":"/home/konard/.config/start-command/natural-language.json","success":true,"complete":true,"format":"raw","exit_code":0,"content":"{\n  \"enabled\": true,\n  \"targets\": [\n    \"formal-ai\",\n    \"qwen\"\n  ],\n  \"agentTargets\": [\n    \"formal-ai\",\n    \"qwen\"\n  ],\n  \"logDir\": \"/home/konard/Archive/tmp/opencode/natural-language-data\",\n  \"prDir\": \"/home/konard/Archive/tmp/opencode/natural-language-data\",\n  \"formalAiBaseUrl\": \"http://127.0.0.1:8080/api/openai/v1\",\n  \"qwenBaseUrl\": \"http://127.0.0.1:9932/v1\",\n  \"executionMode\": \"sequential\",\n  \"timeoutMs\": 86400000,\n  \"handoffTrace\": true,\n  \"targetEnv\": {\n    \"formal-ai\": {\n      \"FORMAL_AI_INSTALL_GRANT\": \"workspace\"\n    }\n  }\n}\n"}
+  [user] please continue
+  Response status: 200
+
+Executed tool calls: 1
+  round 1: read_file ok=true args={"path":"/home/konard/.config/start-command/natural-language.json"}
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_b8c2892d250590af",
+  "object": "chat.completion",
+  "created": 1797226486,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "Let me open /home/konard/.config/start-command/natural-language.json and read what it says.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "tool_calls": [
+  {
+  "id": "call_1094a8a4e183b45d",
+  "type": "function",
+  "function": {
+  "name": "read_file",
+  "arguments": "{\"path\":\"/home/konard/.config/start-command/natural-language.json\"}"
+  }
+  }
+  ]
+  },
+  "finish_reason": "tool_calls"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 130,
+  "completion_tokens": 167,
+  "total_tokens": 297
+  }
+  }
+  Round 2 response body:
+  {
+  "id": "chatcmpl_9d2e7766c715bc98",
+  "object": "chat.completion",
+  "created": 1797226501,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "Contents of `/home/konard/.config/start-command/natural-language.json`:\n\n```text\n{\"path\":\"/home/konard/.config/start-command/natural-language.json\",\"success\":true,\"complete\":true,\"format\":\"raw\",\"exit_code\":0,\"content\":\"{\\n  \\\"enabled\\\": true,\\n  \\\"targets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"agentTargets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"logDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"prDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"formalAiBaseUrl\\\": \\\"http://127.0.0.1:8080/api/openai/v1\\\",\\n  \\\"qwenBaseUrl\\\": \\\"http://127.0.0.1:9932/v1\\\",\\n  \\\"executionMode\\\": \\\"sequential\\\",\\n  \\\"timeoutMs\\\": 86400000,\\n  \\\"handoffTrace\\\": true,\\n  \\\"targetEnv\\\": {\\n    \\\"formal-ai\\\": {\\n      \\\"FORMAL_AI_INSTALL_GRANT\\\": \\\"workspace\\\"\\n    }\\n  }\\n}\\n\"}\n```",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  }
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 988,
+  "completion_tokens": 837,
+  "total_tokens": 1825
+  },
+  "output_projection": {
+  "content": "Contents of `/home/konard/.config/start-command/natural-language.json`:\n\n```text\n{\"path\":\"/home/konard/.config/start-command/natural-language.json\",\"success\":true,\"complete\":true,\"format\":\"raw\",\"exit_code\":0,\"content\":\"{\\n  \\\"enabled\\\": true,\\n  \\\"targets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"agentTargets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"logDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"prDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"formalAiBaseUrl\\\": \\\"http://127.0.0.1:8080/api/openai/v1\\\",\\n  \\\"qwenBaseUrl\\\": \\\"http://127.0.0.1:9932/v1\\\",\\n  \\\"executionMode\\\": \\\"sequential\\\",\\n  \\\"timeoutMs\\\": 86400000,\\n  \\\"handoffTrace\\\": true,\\n  \\\"targetEnv\\\": {\\n    \\\"formal-ai\\\": {\\n      \\\"FORMAL_AI_INSTALL_GRANT\\\": \\\"workspace\\\"\\n    }\\n  }\\n}\\n\"}\n```",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "Contents of `/home/konard/.config/start-command/natural-language.json`:\n\n```text\n{\"path\":\"/home/konard/.config/start-command/natural-language.json\",\"success\":true,\"complete\":true,\"format\":\"raw\",\"exit_code\":0,\"content\":\"{\\n  \\\"enabled\\\": true,\\n  \\\"targets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"agentTargets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"logDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"prDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"formalAiBaseUrl\\\": \\\"http://127.0.0.1:8080/api/openai/v1\\\",\\n  \\\"qwenBaseUrl\\\": \\\"http://127.0.0.1:9932/v1\\\",\\n  \\\"executionMode\\\": \\\"sequential\\\",\\n  \\\"timeoutMs\\\": 86400000,\\n  \\\"handoffTrace\\\": true,\\n  \\\"targetEnv\\\": {\\n    \\\"formal-ai\\\": {\\n      \\\"FORMAL_AI_INSTALL_GRANT\\\": \\\"workspace\\\"\\n    }\\n  }\\n}\\n\"}\n```"
+  }
+  ],
+  "source": "Contents of `/home/konard/.config/start-command/natural-language.json`:\n\n```text\n{\"path\":\"/home/konard/.config/start-command/natural-language.json\",\"success\":true,\"complete\":true,\"format\":\"raw\",\"exit_code\":0,\"content\":\"{\\n  \\\"enabled\\\": true,\\n  \\\"targets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"agentTargets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"logDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"prDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"formalAiBaseUrl\\\": \\\"http://127.0.0.1:8080/api/openai/v1\\\",\\n  \\\"qwenBaseUrl\\\": \\\"http://127.0.0.1:9932/v1\\\",\\n  \\\"executionMode\\\": \\\"sequential\\\",\\n  \\\"timeoutMs\\\": 86400000,\\n  \\\"handoffTrace\\\": true,\\n  \\\"targetEnv\\\": {\\n    \\\"formal-ai\\\": {\\n      \\\"FORMAL_AI_INSTALL_GRANT\\\": \\\"workspace\\\"\\n    }\\n  }\\n}\\n\"}\n```"
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Contents of `/home/konard/.config/start-command/natural-language.json`:\\n\\n```text\\n{\\\"path\\\":\\\"/home/konard/.config/start-command/natural-language.json\\\",\\\"success\\\":true,\\\"complete\\\":true,\\\"format\\\":\\\"raw\\\",\\\"exit_code\\\":0,\\\"content\\\":\\\"{\\\\n  \\\\\\\"enabled\\\\\\\": true,\\\\n  \\\\\\\"targets\\\\\\\": [\\\\n    \\\\\\\"formal-ai\\\\\\\",\\\\n    \\\\\\\"qwen\\\\\\\"\\\\n  ],\\\\n  \\\\\\\"agentTargets\\\\\\\": [\\\\n    \\\\\\\"formal-ai\\\\\\\",\\\\n    \\\\\\\"qwen\\\\\\\"\\\\n  ],\\\\n  \\\\\\\"logDir\\\\\\\": \\\\\\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\\\\\",\\\\n  \\\\\\\"prDir\\\\\\\": \\\\\\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\\\\\",\\\\n  \\\\\\\"formalAiBaseUrl\\\\\\\": \\\\\\\"http://127.0.0.1:8080/api/openai/v1\\\\\\\",\\\\n  \\\\\\\"qwenBaseUrl\\\\\\\": \\\\\\\"http://127.0.0.1:9932/v1\\\\\\\",\\\\n  \\\\\\\"executionMode\\\\\\\": \\\\\\\"sequential\\\\\\\",\\\\n  \\\\\\\"timeoutMs\\\\\\\": 86400000,\\\\n  \\\\\\\"handoffTrace\\\\\\\": true,\\\\n  \\\\\\\"targetEnv\\\\\\\": {\\\\n    \\\\\\\"formal-ai\\\\\\\": {\\\\n      \\\\\\\"FORMAL_AI_INSTALL_GRANT\\\\\\\": \\\\\\\"workspace\\\\\\\"\\\\n    }\\\\n  }\\\\n}\\\\n\\\"}\\n```\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "explicit-references",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": [
+  "sentence-length"
+  ]
+  },
+  "text": "Contents of `/home/konard/.config/start-command/natural-language.json`:\n\n```text\n{\"path\":\"/home/konard/.config/start-command/natural-language.json\",\"success\":true,\"complete\":true,\"format\":\"raw\",\"exit_code\":0,\"content\":\"{\\n  \\\"enabled\\\": true,\\n  \\\"targets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"agentTargets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"logDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"prDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"formalAiBaseUrl\\\": \\\"http://127.0.0.1:8080/api/openai/v1\\\",\\n  \\\"qwenBaseUrl\\\": \\\"http://127.0.0.1:9932/v1\\\",\\n  \\\"executionMode\\\": \\\"sequential\\\",\\n  \\\"timeoutMs\\\": 86400000,\\n  \\\"handoffTrace\\\": true,\\n  \\\"targetEnv\\\": {\\n    \\\"formal-ai\\\": {\\n      \\\"FORMAL_AI_INSTALL_GRANT\\\": \\\"workspace\\\"\\n    }\\n  }\\n}\\n\"}\n```"
+  }
+  }
+
+=== Final speech ===
+  Contents of `/home/konard/.config/start-command/natural-language.json`:
+  
+  ```text
+  {"path":"/home/konard/.config/start-command/natural-language.json","success":true,"complete":true,"format":"raw","exit_code":0,"content":"{\n  \"enabled\": true,\n  \"targets\": [\n    \"formal-ai\",\n    \"qwen\"\n  ],\n  \"agentTargets\": [\n    \"formal-ai\",\n    \"qwen\"\n  ],\n  \"logDir\": \"/home/konard/Archive/tmp/opencode/natural-language-data\",\n  \"prDir\": \"/home/konard/Archive/tmp/opencode/natural-language-data\",\n  \"formalAiBaseUrl\": \"http://127.0.0.1:8080/api/openai/v1\",\n  \"qwenBaseUrl\": \"http://127.0.0.1:9932/v1\",\n  \"executionMode\": \"sequential\",\n  \"timeoutMs\": 86400000,\n  \"handoffTrace\": true,\n  \"targetEnv\": {\n    \"formal-ai\": {\n      \"FORMAL_AI_INSTALL_GRANT\": \"workspace\"\n    }\n  }\n}\n"}
+  ```
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_9d2e7766c715bc98",
+    "object": "chat.completion",
+    "created": 1797226501,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Contents of `/home/konard/.config/start-command/natural-language.json`:\n\n```text\n{\"path\":\"/home/konard/.config/start-command/natural-language.json\",\"success\":true,\"complete\":true,\"format\":\"raw\",\"exit_code\":0,\"content\":\"{\\n  \\\"enabled\\\": true,\\n  \\\"targets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"agentTargets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"logDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"prDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"formalAiBaseUrl\\\": \\\"http://127.0.0.1:8080/api/openai/v1\\\",\\n  \\\"qwenBaseUrl\\\": \\\"http://127.0.0.1:9932/v1\\\",\\n  \\\"executionMode\\\": \\\"sequential\\\",\\n  \\\"timeoutMs\\\": 86400000,\\n  \\\"handoffTrace\\\": true,\\n  \\\"targetEnv\\\": {\\n    \\\"formal-ai\\\": {\\n      \\\"FORMAL_AI_INSTALL_GRANT\\\": \\\"workspace\\\"\\n    }\\n  }\\n}\\n\"}\n```",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          }
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 988,
+      "completion_tokens": 837,
+      "total_tokens": 1825
+    },
+    "output_projection": {
+      "content": "Contents of `/home/konard/.config/start-command/natural-language.json`:\n\n```text\n{\"path\":\"/home/konard/.config/start-command/natural-language.json\",\"success\":true,\"complete\":true,\"format\":\"raw\",\"exit_code\":0,\"content\":\"{\\n  \\\"enabled\\\": true,\\n  \\\"targets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"agentTargets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"logDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"prDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"formalAiBaseUrl\\\": \\\"http://127.0.0.1:8080/api/openai/v1\\\",\\n  \\\"qwenBaseUrl\\\": \\\"http://127.0.0.1:9932/v1\\\",\\n  \\\"executionMode\\\": \\\"sequential\\\",\\n  \\\"timeoutMs\\\": 86400000,\\n  \\\"handoffTrace\\\": true,\\n  \\\"targetEnv\\\": {\\n    \\\"formal-ai\\\": {\\n      \\\"FORMAL_AI_INSTALL_GRANT\\\": \\\"workspace\\\"\\n    }\\n  }\\n}\\n\"}\n```",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "Contents of `/home/konard/.config/start-command/natural-language.json`:\n\n```text\n{\"path\":\"/home/konard/.config/start-command/natural-language.json\",\"success\":true,\"complete\":true,\"format\":\"raw\",\"exit_code\":0,\"content\":\"{\\n  \\\"enabled\\\": true,\\n  \\\"targets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"agentTargets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"logDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"prDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"formalAiBaseUrl\\\": \\\"http://127.0.0.1:8080/api/openai/v1\\\",\\n  \\\"qwenBaseUrl\\\": \\\"http://127.0.0.1:9932/v1\\\",\\n  \\\"executionMode\\\": \\\"sequential\\\",\\n  \\\"timeoutMs\\\": 86400000,\\n  \\\"handoffTrace\\\": true,\\n  \\\"targetEnv\\\": {\\n    \\\"formal-ai\\\": {\\n      \\\"FORMAL_AI_INSTALL_GRANT\\\": \\\"workspace\\\"\\n    }\\n  }\\n}\\n\"}\n```"
+          }
+        ],
+        "source": "Contents of `/home/konard/.config/start-command/natural-language.json`:\n\n```text\n{\"path\":\"/home/konard/.config/start-command/natural-language.json\",\"success\":true,\"complete\":true,\"format\":\"raw\",\"exit_code\":0,\"content\":\"{\\n  \\\"enabled\\\": true,\\n  \\\"targets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"agentTargets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"logDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"prDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"formalAiBaseUrl\\\": \\\"http://127.0.0.1:8080/api/openai/v1\\\",\\n  \\\"qwenBaseUrl\\\": \\\"http://127.0.0.1:9932/v1\\\",\\n  \\\"executionMode\\\": \\\"sequential\\\",\\n  \\\"timeoutMs\\\": 86400000,\\n  \\\"handoffTrace\\\": true,\\n  \\\"targetEnv\\\": {\\n    \\\"formal-ai\\\": {\\n      \\\"FORMAL_AI_INSTALL_GRANT\\\": \\\"workspace\\\"\\n    }\\n  }\\n}\\n\"}\n```"
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Contents of `/home/konard/.config/start-command/natural-language.json`:\\n\\n```text\\n{\\\"path\\\":\\\"/home/konard/.config/start-command/natural-language.json\\\",\\\"success\\\":true,\\\"complete\\\":true,\\\"format\\\":\\\"raw\\\",\\\"exit_code\\\":0,\\\"content\\\":\\\"{\\\\n  \\\\\\\"enabled\\\\\\\": true,\\\\n  \\\\\\\"targets\\\\\\\": [\\\\n    \\\\\\\"formal-ai\\\\\\\",\\\\n    \\\\\\\"qwen\\\\\\\"\\\\n  ],\\\\n  \\\\\\\"agentTargets\\\\\\\": [\\\\n    \\\\\\\"formal-ai\\\\\\\",\\\\n    \\\\\\\"qwen\\\\\\\"\\\\n  ],\\\\n  \\\\\\\"logDir\\\\\\\": \\\\\\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\\\\\",\\\\n  \\\\\\\"prDir\\\\\\\": \\\\\\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\\\\\",\\\\n  \\\\\\\"formalAiBaseUrl\\\\\\\": \\\\\\\"http://127.0.0.1:8080/api/openai/v1\\\\\\\",\\\\n  \\\\\\\"qwenBaseUrl\\\\\\\": \\\\\\\"http://127.0.0.1:9932/v1\\\\\\\",\\\\n  \\\\\\\"executionMode\\\\\\\": \\\\\\\"sequential\\\\\\\",\\\\n  \\\\\\\"timeoutMs\\\\\\\": 86400000,\\\\n  \\\\\\\"handoffTrace\\\\\\\": true,\\\\n  \\\\\\\"targetEnv\\\\\\\": {\\\\n    \\\\\\\"formal-ai\\\\\\\": {\\\\n      \\\\\\\"FORMAL_AI_INSTALL_GRANT\\\\\\\": \\\\\\\"workspace\\\\\\\"\\\\n    }\\\\n  }\\\\n}\\\\n\\\"}\\n```\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "explicit-references",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": [
+          "sentence-length"
+        ]
+      },
+      "text": "Contents of `/home/konard/.config/start-command/natural-language.json`:\n\n```text\n{\"path\":\"/home/konard/.config/start-command/natural-language.json\",\"success\":true,\"complete\":true,\"format\":\"raw\",\"exit_code\":0,\"content\":\"{\\n  \\\"enabled\\\": true,\\n  \\\"targets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"agentTargets\\\": [\\n    \\\"formal-ai\\\",\\n    \\\"qwen\\\"\\n  ],\\n  \\\"logDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"prDir\\\": \\\"/home/konard/Archive/tmp/opencode/natural-language-data\\\",\\n  \\\"formalAiBaseUrl\\\": \\\"http://127.0.0.1:8080/api/openai/v1\\\",\\n  \\\"qwenBaseUrl\\\": \\\"http://127.0.0.1:9932/v1\\\",\\n  \\\"executionMode\\\": \\\"sequential\\\",\\n  \\\"timeoutMs\\\": 86400000,\\n  \\\"handoffTrace\\\": true,\\n  \\\"targetEnv\\\": {\\n    \\\"formal-ai\\\": {\\n      \\\"FORMAL_AI_INSTALL_GRANT\\\": \\\"workspace\\\"\\n    }\\n  }\\n}\\n\"}\n```"
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 05:35:06.360

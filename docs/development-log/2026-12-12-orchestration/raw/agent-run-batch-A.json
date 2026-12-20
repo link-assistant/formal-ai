@@ -1,0 +1,60 @@
+{
+  "schema": "formal-ai-agent-session-v1",
+  "cli": "opencode",
+  "target": "formal_ai",
+  "task": "You are auditing the disk-space-saviour project history. In this workspace, issues-bodies/<N>-body.md is the body of issue #N and issues/<N>-comments.md holds its comments (the comments file may not exist). Read the body and any comments for issues #1, #3, #5, #7 and #14. For each issue, extract every concrete requirement or capability it asks for (what the issue wants built, fixed, or verified). Write requirements/batch-A.md with one section per issue titled '## Issue #N - <title>', followed by a bullet list of the requirements that issue states. Each bullet should closely paraphrase the requirement and tag it as [bug], [enhancement], or [verification]. Do not judge whether requirements are delivered; only extract what is asked.",
+  "model": "formal-ai",
+  "base_url": "http://127.0.0.1:8080",
+  "workspace": ".",
+  "program": "/home/konard/Archive/tmp/formal-ai-target/debug/formal-ai",
+  "args": [
+    "with",
+    "--orchestration",
+    "--base-url",
+    "http://127.0.0.1:8080",
+    "--model",
+    "formal-ai",
+    "--non-interactive",
+    "--orchestration-home",
+    "/home/konard/Archive/tmp/opencode/sessions/audit-workspace/.formal-ai-orchestration/native-sessions/opencode",
+    "opencode",
+    "You are auditing the disk-space-saviour project history. In this workspace, issues-bodies/<N>-body.md is the body of issue #N and issues/<N>-comments.md holds its comments (the comments file may not exist). Read the body and any comments for issues #1, #3, #5, #7 and #14. For each issue, extract every concrete requirement or capability it asks for (what the issue wants built, fixed, or verified). Write requirements/batch-A.md with one section per issue titled '## Issue #N - <title>', followed by a bullet list of the requirements that issue states. Each bullet should closely paraphrase the requirement and tag it as [bug], [enhancement], or [verification]. Do not judge whether requirements are delivered; only extract what is asked."
+  ],
+  "status": "failed",
+  "exit_code": 1,
+  "wall_time_ms": 144846,
+  "stdout": "{\"part\":{\"id\":\"prt_269e00aa2001PeM3afM5oLSyfF\",\"messageID\":\"msg_269dfb71c0011jE7k6tE2ai6Eo\",\"sessionID\":\"ses_d96204db9fferlfMf1hPJwGuQB\",\"type\":\"step-start\"},\"sessionID\":\"ses_d96204db9fferlfMf1hPJwGuQB\",\"timestamp\":1797072620194,\"type\":\"step_start\"}\n{\"part\":{\"id\":\"prt_269e00aa7001o00vbXxMzNGKfZ\",\"messageID\":\"msg_269dfb71c0011jE7k6tE2ai6Eo\",\"sessionID\":\"ses_d96204db9fferlfMf1hPJwGuQB\",\"text\":\"obligation_79461dc30f9d524b\\n  record_type \\\"obligation_gap\\\"\\n  clause \\\"You are auditing the disk-space-saviour project history.\\\"\\n  span_start \\\"0\\\"\\n  span_end \\\"56\\\"\\n  reason \\\"no_artifact_in_clause\\\"\",\"time\":{\"end\":1797072620202,\"start\":1797072620199},\"type\":\"text\"},\"sessionID\":\"ses_d96204db9fferlfMf1hPJwGuQB\",\"timestamp\":1797072620202,\"type\":\"text\"}\n{\"part\":{\"cost\":0,\"id\":\"prt_269e00aae001sEWyLtJ6H4xUFa\",\"messageID\":\"msg_269dfb71c0011jE7k6tE2ai6Eo\",\"reason\":\"stop\",\"sessionID\":\"ses_d96204db9fferlfMf1hPJwGuQB\",\"tokens\":{\"cache\":{\"read\":0,\"write\":0},\"input\":7499,\"output\":192,\"reasoning\":0},\"type\":\"step-finish\"},\"sessionID\":\"ses_d96204db9fferlfMf1hPJwGuQB\",\"timestamp\":1797072620206,\"type\":\"step_finish\"}\n{\"part\":{\"id\":\"prt_269e0b70d001inMHB3RpzVf0tm\",\"messageID\":\"msg_269e01264001bucnqoxkB3Ps1M\",\"sessionID\":\"ses_d961ff097ffeI8a1wWcp4UWOo2\",\"type\":\"step-start\"},\"sessionID\":\"ses_d961ff097ffeI8a1wWcp4UWOo2\",\"timestamp\":1797072664333,\"type\":\"step_start\"}\n{\"part\":{\"id\":\"prt_269e0b712001EsRYxncZkY43Tx\",\"messageID\":\"msg_269e01264001bucnqoxkB3Ps1M\",\"sessionID\":\"ses_d961ff097ffeI8a1wWcp4UWOo2\",\"text\":\"obligation_79461dc30f9d524b\\n  record_type \\\"obligation_gap\\\"\\n  clause \\\"You are auditing the disk-space-saviour project history.\\\"\\n  span_start \\\"0\\\"\\n  span_end \\\"56\\\"\\n  reason \\\"no_artifact_in_clause\\\"\",\"time\":{\"end\":1797072664343,\"start\":1797072664338},\"type\":\"text\"},\"sessionID\":\"ses_d961ff097ffeI8a1wWcp4UWOo2\",\"timestamp\":1797072664343,\"type\":\"text\"}\n{\"part\":{\"cost\":0,\"id\":\"prt_269e0b71a00102YuGLzSLgVS25\",\"messageID\":\"msg_269e01264001bucnqoxkB3Ps1M\",\"reason\":\"stop\",\"sessionID\":\"ses_d961ff097ffeI8a1wWcp4UWOo2\",\"tokens\":{\"cache\":{\"read\":0,\"write\":0},\"input\":7880,\"output\":192,\"reasoning\":0},\"type\":\"step-finish\"},\"sessionID\":\"ses_d961ff097ffeI8a1wWcp4UWOo2\",\"timestamp\":1797072664346,\"type\":\"step_finish\"}\n{\"part\":{\"id\":\"prt_269e1122e001NqQvWkWBxNBeRf\",\"messageID\":\"msg_269e0bc54001Glvn3bQ7l14aJV\",\"sessionID\":\"ses_d961f45f3ffe8GmDrEsjhM56mx\",\"type\":\"step-start\"},\"sessionID\":\"ses_d961f45f3ffe8GmDrEsjhM56mx\",\"timestamp\":1797072687662,\"type\":\"step_start\"}\n{\"part\":{\"id\":\"prt_269e1123600165T84OT5EbsSPe\",\"messageID\":\"msg_269e0bc54001Glvn3bQ7l14aJV\",\"sessionID\":\"ses_d961f45f3ffe8GmDrEsjhM56mx\",\"text\":\"obligation_79461dc30f9d524b\\n  record_type \\\"obligation_gap\\\"\\n  clause \\\"You are auditing the disk-space-saviour project history.\\\"\\n  span_start \\\"0\\\"\\n  span_end \\\"56\\\"\\n  reason \\\"no_artifact_in_clause\\\"\",\"time\":{\"end\":1797072687675,\"start\":1797072687670},\"type\":\"text\"},\"sessionID\":\"ses_d961f45f3ffe8GmDrEsjhM56mx\",\"timestamp\":1797072687675,\"type\":\"text\"}\n{\"part\":{\"cost\":0,\"id\":\"prt_269e1123f001SHuuzBjDdpv5uC\",\"messageID\":\"msg_269e0bc54001Glvn3bQ7l14aJV\",\"reason\":\"stop\",\"sessionID\":\"ses_d961f45f3ffe8GmDrEsjhM56mx\",\"tokens\":{\"cache\":{\"read\":0,\"write\":0},\"input\":7815,\"output\":192,\"reasoning\":0},\"type\":\"step-finish\"},\"sessionID\":\"ses_d961f45f3ffe8GmDrEsjhM56mx\",\"timestamp\":1797072687679,\"type\":\"step_finish\"}\n{\"part\":{\"id\":\"prt_269e1e119001hlpUXRzOegaW8i\",\"messageID\":\"msg_269e11714001P1aoi4Stx7e6UE\",\"sessionID\":\"ses_d961eeafdffepD9B1Z4sSEl70w\",\"type\":\"step-start\"},\"sessionID\":\"ses_d961eeafdffepD9B1Z4sSEl70w\",\"timestamp\":1797072740634,\"type\":\"step_start\"}\n{\"part\":{\"id\":\"prt_269e1e11e001q5e13B0abGoN4E\",\"messageID\":\"msg_269e11714001P1aoi4Stx7e6UE\",\"sessionID\":\"ses_d961eeafdffepD9B1Z4sSEl70w\",\"text\":\"obligation_79461dc30f9d524b\\n  record_type \\\"obligation_gap\\\"\\n  clause \\\"You are auditing the disk-space-saviour project history.\\\"\\n  span_start \\\"0\\\"\\n  span_end \\\"56\\\"\\n  reason \\\"no_artifact_in_clause\\\"\",\"time\":{\"end\":1797072740642,\"start\":1797072740638},\"type\":\"text\"},\"sessionID\":\"ses_d961eeafdffepD9B1Z4sSEl70w\",\"timestamp\":1797072740642,\"type\":\"text\"}\n{\"part\":{\"cost\":0,\"id\":\"prt_269e1e126001vcZdTA6M2275ua\",\"messageID\":\"msg_269e11714001P1aoi4Stx7e6UE\",\"reason\":\"stop\",\"sessionID\":\"ses_d961eeafdffepD9B1Z4sSEl70w\",\"tokens\":{\"cache\":{\"read\":0,\"write\":0},\"input\":7813,\"output\":192,\"reasoning\":0},\"type\":\"step-finish\"},\"sessionID\":\"ses_d961eeafdffepD9B1Z4sSEl70w\",\"timestamp\":1797072740646,\"type\":\"step_finish\"}\n{\"attempts\":4,\"completion_state\":\"incomplete\",\"observable_postcondition\":{\"expected\":true,\"kind\":\"workspace_effect\",\"observed\":false,\"paths\":[]},\"rawMetadata\":{\"formalai\":{\"actual_endpoint\":null,\"endpoint\":\"http://127.0.0.1:8080/api/openai/v1\",\"input_tokens\":7880,\"model\":\"formal-ai\",\"output_tokens\":192}},\"reason\":\"required_workspace_effect_missing\",\"recovery\":{\"ledger\":\"/home/konard/.local/state/formal-ai/completion-recovery.lino\",\"max_attempts\":4,\"strategies_available\":[\"restate_postcondition\",\"name_target_artifact\",\"decompose_into_leaf\"],\"strategies_spent\":[\"restate_postcondition\",\"name_target_artifact\",\"decompose_into_leaf\"]},\"type\":\"formal_ai_completion\"}\n",
+  "stderr": "Error: opencode did not satisfy the software-authoring completion contract\n",
+  "changes": [],
+  "verification": [],
+  "events": [
+    {
+      "sequence": 0,
+      "kind": "permission_granted",
+      "detail": ".",
+      "previous_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "sha256": "594cfd75a17289096b5ce1617774bc5f7d756e69826aa032dc51c109f180db59"
+    },
+    {
+      "sequence": 1,
+      "kind": "adapter_selected",
+      "detail": "opencode",
+      "previous_sha256": "594cfd75a17289096b5ce1617774bc5f7d756e69826aa032dc51c109f180db59",
+      "sha256": "d9c958d44004ae68084cb432bd5ba711fb9751530f0b3a8c54e0403aca949b5f"
+    },
+    {
+      "sequence": 2,
+      "kind": "process_started",
+      "detail": "opencode",
+      "previous_sha256": "d9c958d44004ae68084cb432bd5ba711fb9751530f0b3a8c54e0403aca949b5f",
+      "sha256": "9cb686e75643f74b0ec343313b3b104fd09ff8f80487459424104d65623c4239"
+    },
+    {
+      "sequence": 3,
+      "kind": "process_failed",
+      "detail": "opencode",
+      "previous_sha256": "9cb686e75643f74b0ec343313b3b104fd09ff8f80487459424104d65623c4239",
+      "sha256": "70906d3aa8286c3c14c49341322a32542b7ad2bf4f1826d483fd937e7d4a12d6"
+    }
+  ]
+}

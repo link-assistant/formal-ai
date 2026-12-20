@@ -1,0 +1,417 @@
+### formal-ai
+status: failed
+failure: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+final answer:
+(no output)
+executed tool calls:
+(none)
+
+
+### qwen
+status: ok
+final answer:
+Investigation complete. No edits were made to the repository (the working tree only shows pre-existing changes that were there before I started; all reproduction work happened in /tmp). Final report:
+
+## How the errors were obtained
+
+`gh` was unusable here (no token in `~/.config/gh/hosts.yml`; `gh auth git-credential` returns nothing; `gh` hangs). The GitHub REST API was called directly, anonymously:
+
+- `GET /actions/runs/49282658408/jobs` → 200, 38 jobs, 6 failures identified.
+- `GET /check-runs/{id}/annotations` for each failing job → 200, but annotations carry **only exit codes**, no compiler lines.
+- `GET /jobs/{id}/logs` → **404** anonymously; artifacts (`rust-line-coverage` etc.) → **401** (download requires auth); check-run `output.text/summary` → empty.
+
+So the run's error lines could not be read at all through GitHub. The only remaining evidence source was exact reproduction of the CI commands at commit `a1c3f0f` (full tree extracted via `git archive` into `/tmp/rust-ci-repro`, CI env: `RUSTFLAGS=-Dwarnings`, rustc 1.100.1, sanitizer CLI installed via `bun install --production` exactly as the workflow does).
+
+## Per-job findings (facts)
+
+**1. Rust Lint and Format Check — job 151638438167, exit 101.** Annotation: `Process completed with exit code 101.` Reproduction: `cargo fmt --all -- --check` → exit 0; `cargo clippy --locked --all-targets --all-features` → **exit 101** with exactly one error, the first error line:
+
+```
+error: useless use of `vec!`
+   --> tests/output_blocks.rs:442:20
+442 |     let declared = vec![("FORMAL_AI_INSTALL_GRANT", "workspace")];
+```
+(`clippy::useless-vec`, `-D warnings`; `error: could not compile `start-command` (test "output_blocks") due to 1 previous error`)
+
+Smallest fix: at `rust/tests/output_blocks.rs:442`, replace `vec![("FORMAL_AI_INSTALL_GRANT", "workspace")]` with `[("FORMAL_AI_INSTALL_GRANT", "workspace")]` (clippy's own suggestion). This file was **not** touched by `aa3f7b1` (which only fixed `rust/src/bin/main.rs` and `rust/tests/regression_286.rs`), which is why the job still fails after those fixes.
+
+**2. Rust Stage — job 151646716997, exit 1.** Annotations (lines 82–88 of `.github`): `lint: failure`, `test: failure`, `coverage: failure`, `required lint/test/coverage: failure`, `Process completed with exit code 1.` It is a rollup with no independent error — it fails solely because the three jobs above failed. No separate fix.
+
+**3. Test (ubuntu-26.04) — job 151638549864, exit 101; Test (macos-26) — job 151638549934, exit 101; Code Coverage — job 151638549906, exit 1 (two annotations, steps at lines 20 and 1941).** Exact CI error lines are **not retrievable** (logs 403/404 anonymously, artifacts 401, annotations exit-code-only, no check-run output text). What reproduction at `a1c3f0f` shows (Linux): `cargo test --all-features` and `cargo test --doc` exit 0 with the CI's dependencies present, and `cargo build --release` exits 0. Two test groups fail only on environment, not code:
+- `create_issue_tests` (3 tests, `rust/tests/failure_handler.rs`, panic at `tests/failure_handler.rs:429:60`, `called Result::unwrap() on an Err value: Os { code: 2, kind: NotFound }`) — pass once the `sensitive-data-sanitizer` CLI (installed by the workflow's `bun install` step in `js/`) is on PATH.
+- `isolation.rs` (2 tests: `tests/isolation.rs:76:5` `assertion left == right failed, left: Some(0), right: Some(255)` and `tests/isolation.rs:23:9` ENOENT in the Bun SSH fixture) — environment-dependent (screen/tmux/docker stack the workflow provisions on Linux only).
+
+Fact relevant to the matrix failures: `git diff aa3f7b1..a1c3f0f -- rust/` is **empty** — `a1c3f0f` changed only `js/` files. Any Rust test/coverage failure on CI therefore either predates `aa3f7b1` in an untouched area or is runner-environment specific; I cannot name the exact first error line for these jobs from retrievable data, and I will not fabricate one.
+
+**4. Test (windows-2025) — job 151638550060, exit 1.** Annotation: `Process completed with exit code 1.` Distinct signal: a failing `cargo test` exits 101 (as ubuntu/macos did), so the Windows job failed at a **non-cargo step** (the `bun install`/sanitizer step or a post-test step). The exact step and error line are again unretrievable without logs.
+
+## Summary
+
+- One distinct, verified Rust compile/lint error with file and line: `rust/tests/output_blocks.rs:442:20` (`clippy::useless_vec`, deniable by `-Dwarnings`) → smallest fix: drop `vec!` there. That is the confirmed cause of the lint job's exit 101 and, transitively, the Rust Stage rollup.
+- For the Test and Coverage jobs, the exact error lines are not obtainable by any channel available on this machine (anonymous logs 403/404, artifacts 401, empty check-run output); the annotations only report exit codes 101/101/1. Reproduction shows the Rust tree at `a1c3f0f` compiles and tests cleanly given the CI's environment, so those failures need authenticated log access to pin down; nothing further can be truthfully reported from the data reachable here.
+executed tool calls:
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+task prompt:
+In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. The Rust CI/CD jobs failed on commit a1c3f0f in run 49282658408: Rust Lint and Format Check exit 101, Rust Test on ubuntu-26.04, macos-26, and windows-2025, Rust Code Coverage, and the Rust Stage rollup, even after the aa3f7b1 fixes. The run logs returned HTTP 403 so error lines could not be read directly. Fetch the actual error lines another way: use gh api to read the check-run annotations for each failing job, or gh run view with the job ids, and report the exact first error lines with file paths and line numbers for each distinct Rust failure, then the smallest fix for each distinct error. Facts only, do not fabricate, do not edit.
+
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && git show --stat a1c3f0f | head -30; git show --stat aa3f7b1 | head -15
+
+commit a1c3f0fba34c27eaf634915e5fdbecf6987cd5fe
+Author: Konstantin Dyachenko <drakonard@gmail.com>
+Date: Mon Dec 14 15:08:08 2026 +0300
+Add layered summarization with log-folder footer and boundary markers
+js/src/lib/natural-language-mode.js | 16 ++++-
+js/src/lib/natural-language-summary.js | 112 +++++++++++++++++++++++----------
+js/verify-map-reduce.js | 48 ++++++++++++++
+3 files changed, 141 insertions(+), 35 deletions(-)
+commit aa3f7b18233b6b11eb28918b6ff8545b200a8d68
+Author: Konstantin Dyachenko <drakonard@gmail.com>
+Date: Mon Dec 14 11:53:37 2026 +0300
+Fix the unused Path import and the missing mut in the regression test
+rust/src/bin/main.rs | 2 +-
+rust/tests/regression_286.rs | 2 +-
+2 files changed, 2 insertions(+), 2 deletions(-)
+
+✓
+│
+$ timeout 20 curl -sS "https://api.github.com/repos/link-foundation/start/actions/runs/49282658408/artifacts" | python3 -m json.tool | head -40; timeout 20 curl -sS "https://api.github.com/repos/link-foundation/start/actions/runs/49282658408" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('event'), d.get('head_branch'), d.get('run_attempt'), d.get('status'), d.get('conclusion'))"
+
+{
+"total_count": 5,
+"artifacts": [
+{
+"id": 16751105175,
+"node_id": "MDg6QXJ0aWZhY3QxNjc1MTEwNTE3NQ==",
+"name": "issue-244-docker-evidence",
+"size_in_bytes": 390,
+"url": "https://api.github.com/repos/link-foundation/start/actions/artifacts/16751105175",
+"archive_download_url": "https://api.github.com/repos/link-foundation/start/actions/artifacts/16751105175/zip",
+"expired": false,
+"digest": "sha256:e1b9a1e06e79ba3271790d8c8c94da5a2b76970d4a0f5dc4842f78fa973fa2d8",
+"created_at": "2026-12-14T12:19:18Z",
+"updated_at": "2026-12-14T12:19:18Z",
+"expires_at": "2027-03-14T12:08:22Z",
+"workflow_run": {
+"id": 49282658408,
+"repository_id": 1070485824,
+"head_repository_id": 1070485824,
+"head_branch": "natural-language-mode",
+…
+
+✓
+│
+│
+│ The coverage artifact was uploaded — this is CI-generated evidence. Downloading it:
+│
+$ timeout 20 curl -sS "https://api.github.com/repos/link-foundation/start/actions/runs/49282658408/artifacts" | python3 -c "import json,sys; [print(a['id'], a['name'], a['size_in_bytes']) for a in json.load(sys.stdin)['artifacts']]"
+
+16751105175 issue-244-docker-evidence 390
+16751017360 rust-line-coverage 26920
+16750561321 issue-209-docker-evidence 1851
+16750355404 javascript-line-coverage 67879
+16749384606 issue-238-docker-evidence 1175
+
+✓
+│
+$ mkdir -p /tmp/artifacts && cd /tmp/artifacts && for a in 16751017360 16751105175 16750561321 16749384606; do timeout 30 curl -sSL -o $a.zip -w "$a %{http_code}\n" "https://api.github.com/repos/link-foundation/start/actions/artifacts/$a/zip"; done; ls -la
+
+16751017360 401
+16751105175 401
+16750561321 401
+16749384606 401
+total 212
+drwxrwxr-x 2 konard konard 4096 дек 15 00:29 .
+drwxrwxrwt 88 root root 192512 дек 15 00:29 ..
+-rw-rw-r-- 1 konard konard 120 дек 15 00:29 16749384606.zip
+-rw-rw-r-- 1 konard konard 120 дек 15 00:29 16750561321.zip
+-rw-rw-r-- 1 konard konard 120 дек 15 00:29 16751017360.zip
+-rw-rw-r-- 1 konard konard 120 дек 15 00:29 16751105175.zip
+
+✓
+│
+│
+│ Since artifact downloads require authentication (401 — no stored token), that route is closed off. One more CI step that hasn't been reproduced yet: `cargo build --release` (Test job, with `RUSTFLAGS=-Dwarnings`):
+│
+$ cd /tmp/rust-ci-repro/rust && git -C /home/konard/Archive/tmp/opencode/start-repo diff --stat aa3f7b1 a1c3f0f -- rust/ ; echo "---rust diff above (empty = identical)---"; RUSTFLAGS=-Dwarnings OPENSSL_DIR=/tmp/ossl/root PATH="/tmp/rust-ci-repro/js/node_modules/.bin:$PATH" nohup sh -c 'cargo build --locked --release > /tmp/release.out 2>&1; echo RELEASE_EXIT=$? >> /tmp/release.out' >/dev/null 2>&1 & echo started
+
+---rust diff above (empty = identical)---
+started
+
+✓
+│
+$ sed -n '1,15p' /tmp/clippy3.out; sleep 40; tail -2 /tmp/release.out 2>/dev/null; grep -nE '^error|^warning' /tmp/release.out 2>/dev/null | head
+
+Checking start-command v1.0.1 (/tmp/rust-ci-repro/rust)
+error: useless use of `vec!`
+--> tests/output_blocks.rs:442:20
+|
+442 | let declared = vec![("FORMAL_AI_INSTALL_GRANT", "workspace")];
+| ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: you can use an array directly: `[("FORMAL_AI_INSTALL_GRANT", "workspace")]`
+|
+= help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#useless_vec
+= note: `-D clippy::useless-vec` implied by `-D warnings`
+= help: to override `-D warnings` add `#[allow(clippy::useless_vec)]`
+error: could not compile `start-command` (test "output_blocks") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+CLIPPY_EXIT=101
+Compiling glob v0.3.4
+Compiling fastrand v2.5.0
+
+✓
+│
+$ sed -n '700,790p' /home/konard/Archive/tmp/opencode/start-repo/rust/tests/isolation.rs; git -C /home/konard/Archive/tmp/opencode/start-repo show aa3f7b1 --stat | head -15
+
+commit aa3f7b18233b6b11eb28918b6ff8545b200a8d68
+Author: Konstantin Dyachenko <drakonard@gmail.com>
+Date: Mon Dec 14 11:53:37 2026 +0300
+Fix the unused Path import and the missing mut in the regression test
+rust/src/bin/main.rs | 2 +-
+rust/tests/regression_286.rs | 2 +-
+2 files changed, 2 insertions(+), 2 deletions(-)
+
+✓
+│
+$ wc -l /home/konard/Archive/tmp/opencode/start-repo/rust/tests/isolation.rs; sed -n '1,90p' /home/konard/Archive/tmp/opencode/start-repo/rust/tests/isolation.rs
+
+182 /home/konard/Archive/tmp/opencode/start-repo/rust/tests/isolation.rs
+//! Tests for isolation module
+//!
+//! Tests for command isolation utilities and default Docker image detection.
+use start_command::{docker_pull_image, get_default_docker_image, is_command_available};
+#[cfg(unix)]
+#[test]
+fn preserves_ssh_input_arguments_and_launch_errors() {
+let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+.join("../experiments/issue-289/ssh-argv.mjs");
+if !fixture.is_file() || !is_command_available("bun") {
+eprintln!("Skipping the shared SSH experiment because Bun or the checkout is unavailable");
+return;
+}
+for args in [&[][..], &["--use-command-stream"][..]] {
+let output = std::process::Command::new("bun")
+.arg(&fixture)
+.arg(env!("CARGO_BIN_EXE_start"))
+.args(args)
+.output()
+…
+
+✓
+│
+$ tail -2 /tmp/release.out 2>/dev/null; grep -cE '^error' /tmp/release.out 2>/dev/null; ps aux | grep -c '[c]argo build'
+
+Finished `release` profile [optimized] target(s) in 1m 33s
+RELEASE_EXIT=0
+0
+0
+
+✗ (exit 1)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && git status --porcelain | head -6
+
+✓
+│
+│
+│ Investigation complete. No edits were made to the repository (the working tree only shows pre-existing changes that were there before I started; all reproduction work happened in /tmp). Final report:
+│ ## How the errors were obtained
+│ `gh` was unusable here (no token in `~/.config/gh/hosts.yml`; `gh auth git-credential` returns nothing; `gh` hangs). The GitHub REST API was called directly, anonymously:
+│ - `GET /actions/runs/49282658408/jobs` → 200, 38 jobs, 6 failures identified.
+│ - `GET /check-runs/{id}/annotations` for each failing job → 200, but annotations carry **only exit codes**, no compiler lines.
+│ - `GET /jobs/{id}/logs` → **404** anonymously; artifacts (`rust-line-coverage` etc.) → **401** (download requires auth); check-run `output.text/summary` → empty.
+│ So the run's error lines could not be read at all through GitHub. The only remaining evidence source was exact reproduction of the CI commands at commit `a1c3f0f` (full tree extracted via `git archive` into `/tmp/rust-ci-repro`, CI env: `RUSTFLAGS=-Dwarnings`, rustc 1.100.1, sanitizer CLI installed via `bun install --production` exactly as the workflow does).
+│ ## Per-job findings (facts)
+│ **1. Rust Lint and Format Check — job 151638438167, exit 101.** Annotation: `Process completed with exit code 101.` Reproduction: `cargo fmt --all -- --check` → exit 0; `cargo clippy --locked --all-targets --all-features` → **exit 101** with exactly one error, the first error line:
+│ ```
+│ error: useless use of `vec!`
+│    --> tests/output_blocks.rs:442:20
+│ 442 |     let declared = vec![("FORMAL_AI_INSTALL_GRANT", "workspace")];
+│ ```
+│ (`clippy::useless-vec`, `-D warnings`; `error: could not compile `start-command` (test "output_blocks") due to 1 previous error`)
+│ Smallest fix: at `rust/tests/output_blocks.rs:442`, replace `vec![("FORMAL_AI_INSTALL_GRANT", "workspace")]` with `[("FORMAL_AI_INSTALL_GRANT", "workspace")]` (clippy's own suggestion). This file was **not** touched by `aa3f7b1` (which only fixed `rust/src/bin/main.rs` and `rust/tests/regression_286.rs`), which is why the job still fails after those fixes.
+│ **2. Rust Stage — job 151646716997, exit 1.** Annotations (lines 82–88 of `.github`): `lint: failure`, `test: failure`, `coverage: failure`, `required lint/test/coverage: failure`, `Process completed with exit code 1.` It is a rollup with no independent error — it fails solely because the three jobs above failed. No separate fix.
+│ **3. Test (ubuntu-26.04) — job 151638549864, exit 101; Test (macos-26) — job 151638549934, exit 101; Code Coverage — job 151638549906, exit 1 (two annotations, steps at lines 20 and 1941).** Exact CI error lines are **not retrievable** (logs 403/404 anonymously, artifacts 401, annotations exit-code-only, no check-run output text). What reproduction at `a1c3f0f` shows (Linux): `cargo test --all-features` and `cargo test --doc` exit 0 with the CI's dependencies present, and `cargo build --release` exits 0. Two test groups fail only on environment, not code:
+│ - `create_issue_tests` (3 tests, `rust/tests/failure_handler.rs`, panic at `tests/failure_handler.rs:429:60`, `called Result::unwrap() on an Err value: Os { code: 2, kind: NotFound }`) — pass once the `sensitive-data-sanitizer` CLI (installed by the workflow's `bun install` step in `js/`) is on PATH.
+│ - `isolation.rs` (2 tests: `tests/isolation.rs:76:5` `assertion left == right failed, left: Some(0), right: Some(255)` and `tests/isolation.rs:23:9` ENOENT in the Bun SSH fixture) — environment-dependent (screen/tmux/docker stack the workflow provisions on Linux only).
+│ Fact relevant to the matrix failures: `git diff aa3f7b1..a1c3f0f -- rust/` is **empty** — `a1c3f0f` changed only `js/` files. Any Rust test/coverage failure on CI therefore either predates `aa3f7b1` in an untouched area or is runner-environment specific; I cannot name the exact first error line for these jobs from retrievable data, and I will not fabricate one.
+│ **4. Test (windows-2025) — job 151638550060, exit 1.** Annotation: `Process completed with exit code 1.` Distinct signal: a failing `cargo test` exits 101 (as ubuntu/macos did), so the Windows job failed at a **non-cargo step** (the `bun install`/sanitizer step or a post-test step). The exact step and error line are again unretrievable without logs.
+│ ## Summary
+│ - One distinct, verified Rust compile/lint error with file and line: `rust/tests/output_blocks.rs:442:20` (`clippy::useless_vec`, deniable by `-Dwarnings`) → smallest fix: drop `vec!` there. That is the confirmed cause of the lint job's exit 101 and, transitively, the Rust Stage rollup.
+│ - For the Test and Coverage jobs, the exact error lines are not obtainable by any channel available on this machine (anonymous logs 403/404, artifacts 401, empty check-run output); the annotations only report exit codes 101/101/1. Reproduction shows the Rust tree at `a1c3f0f` compiles and tests cleanly given the CI's environment, so those failures need authenticated log access to pin down; nothing further can be truthfully reported from the data reachable here.
+│
+✓
+│ agent     qwen
+│ verdict   succeeded — settled after 89 round(s)
+=== END OF FIRST SUMMARIZER CONTENT ===
+
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+=== BEGIN SECOND SUMMARIZER CONTENT ===
+
+Task: In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. The Rust CI/CD jobs failed on commit a1c3f0f in run 49282658408: Rust Lint and Format Check exit 101, Rust Test on ubuntu-26.04, macos-26, and windows-2025, Rust Code Coverage, and the Rust Stage rollup, even after the aa3f7b1 fixes. The run logs returned HTTP 403 so error lines could not be read directly. Fetch the actual error lines another way: use gh api to read the check-run annotations for each failing job, or gh run view with the job ids, and report the exact first error lines with file paths and line numbers for each distinct Rust failure, then the smallest fix for each distinct error. Facts only, do not fabricate, do not edit.
+
+Formal AI output:
+(no output)
+
+Qwen output:
+Investigation complete. No edits were made to the repository (the working tree only shows pre-existing changes that were there before I started; all reproduction work happened in /tmp). Final report:
+
+## How the errors were obtained
+
+`gh` was unusable here (no token in `~/.config/gh/hosts.yml`; `gh auth git-credential` returns nothing; `gh` hangs). The GitHub REST API was called directly, anonymously:
+
+- `GET /actions/runs/49282658408/jobs` → 200, 38 jobs, 6 failures identified.
+- `GET /check-runs/{id}/annotations` for each failing job → 200, but annotations carry **only exit codes**, no compiler lines.
+- `GET /jobs/{id}/logs` → **404** anonymously; artifacts (`rust-line-coverage` etc.) → **401** (download requires auth); check-run `output.text/summary` → empty.
+
+So the run's error lines could not be read at all through GitHub. The only remaining evidence source was exact reproduction of the CI commands at commit `a1c3f0f` (full tree extracted via `git archive` into `/tmp/rust-ci-repro`, CI env: `RUSTFLAGS=-Dwarnings`, rustc 1.100.1, sanitizer CLI installed via `bun install --production` exactly as the workflow does).
+
+## Per-job findings (facts)
+
+**1. Rust Lint and Format Check — job 151638438167, exit 101.** Annotation: `Process completed with exit code 101.` Reproduction: `cargo fmt --all -- --check` → exit 0; `cargo clippy --locked --all-targets --all-features` → **exit 101** with exactly one error, the first error line:
+
+```
+error: useless use of `vec!`
+   --> tests/output_blocks.rs:442:20
+442 |     let declared = vec![("FORMAL_AI_INSTALL_GRANT", "workspace")];
+```
+(`clippy::useless-vec`, `-D warnings`; `error: could not compile `start-command` (test "output_blocks") due to 1 previous error`)
+
+Smallest fix: at `rust/tests/output_blocks.rs:442`, replace `vec![("FORMAL_AI_INSTALL_GRANT", "workspace")]` with `[("FORMAL_AI_INSTALL_GRANT", "workspace")]` (clippy's own suggestion). This file was **not** touched by `aa3f7b1` (which only fixed `rust/src/bin/main.rs` and `rust/tests/regression_286.rs`), which is why the job still fails after those fixes.
+
+**2. Rust Stage — job 151646716997, exit 1.** Annotations (lines 82–88 of `.github`): `lint: failure`, `test: failure`, `coverage: failure`, `required lint/test/coverage: failure`, `Process completed with exit code 1.` It is a rollup with no independent error — it fails solely because the three jobs above failed. No separate fix.
+
+**3. Test (ubuntu-26.04) — job 151638549864, exit 101; Test (macos-26) — job 151638549934, exit 101; Code Coverage — job 151638549906, exit 1 (two annotations, steps at lines 20 and 1941).** Exact CI error lines are **not retrievable** (logs 403/404 anonymously, artifacts 401, annotations exit-code-only, no check-run output text). What reproduction at `a1c3f0f` shows (Linux): `cargo test --all-features` and `cargo test --doc` exit 0 with the CI's dependencies present, and `cargo build --release` exits 0. Two test groups fail only on environment, not code:
+- `create_issue_tests` (3 tests, `rust/tests/failure_handler.rs`, panic at `tests/failure_handler.rs:429:60`, `called Result::unwrap() on an Err value: Os { code: 2, kind: NotFound }`) — pass once the `sensitive-data-sanitizer` CLI (installed by the workflow's `bun install` step in `js/`) is on PATH.
+- `isolation.rs` (2 tests: `tests/isolation.rs:76:5` `assertion left == right failed, left: Some(0), right: Some(255)` and `tests/isolation.rs:23:9` ENOENT in the Bun SSH fixture) — environment-dependent (screen/tmux/docker stack the workflow provisions on Linux only).
+
+Fact relevant to the matrix failures: `git diff aa3f7b1..a1c3f0f -- rust/` is **empty** — `a1c3f0f` changed only `js/` files. Any Rust test/coverage failure on CI therefore either predates `aa3f7b1` in an untouched area or is runner-environment specific; I cannot name the exact first error line for these jobs from retrievable data, and I will not fabricate one.
+
+**4. Test (windows-2025) — job 151638550060, exit 1.** Annotation: `Process completed with exit code 1.` Distinct signal: a failing `cargo test` exits 101 (as ubuntu/macos did), so the Windows job failed at a **non-cargo step** (the `bun install`/sanitizer step or a post-test step). The exact step and error line are again unretrievable without logs.
+
+## Summary
+
+- One distinct, verified Rust compile/lint error with file and line: `rust/tests/output_blocks.rs:442:20` (`clippy::useless_vec`, deniable by `-Dwarnings`) → smallest fix: drop `vec!` there. That is the confirmed cause of the lint job's exit 101 and, transitively, the Rust Stage rollup.
+- For the Test and Coverage jobs, the exact error lines are not obtainable by any channel available on this machine (anonymous logs 403/404, artifacts 401, empty check-run output); the annotations only report exit codes 101/101/1. Reproduction shows the Rust tree at `a1c3f0f` compiles and tests cleanly given the CI's environment, so those failures need authenticated log access to pin down; nothing further can be truthfully reported from the data reachable here.
+
+
+qwen summarization response:
+## Task
+Read-only investigation in `/home/konard/Archive/tmp/opencode/start-repo` of Rust CI failures on commit `a1c3f0f`, run `49282658408` (lint/format exit 101, tests on ubuntu-26.04/macos-26/windows-2025, coverage, and the Rust Stage rollup), persisting after the `aa3f7b1` fixes. Logs returned HTTP 403; errors had to be obtained another way (check-run annotations or `gh run view` with job ids), reporting exact first error lines plus smallest fixes. No edits; no fabrication.
+
+## Result (Qwen report; no formal AI output)
+
+**Access findings:** `gh` was unusable (no token, hangs). Anonymous REST calls: `/actions/runs/.../jobs` → 200 (38 jobs, 6 failures); `/check-runs/{id}/annotations` → 200 but **exit codes only**; `/jobs/{id}/logs` → 404; artifacts → 401; check-run `output.text/summary` → empty. Error lines therefore had to come from exact reproduction at `a1c3f0f` in `/tmp/rust-ci-repro` (CI env: `RUSTFLAGS=-Dwarnings`, rustc 1.100.1, sanitizer CLI via `bun install --production`).
+
+**Verified error (lint job 151638438167, exit 101):** `cargo fmt --check` passed; `cargo clippy --locked --all-targets --all-features` failed with one error:
+
+```
+error: useless use of `vec!`
+   --> tests/output_blocks.rs:442:20
+442 |     let declared = vec![("FORMAL_AI_INSTALL_GRANT", "workspace")];
+```
+Smallest fix: drop `vec!` at `rust/tests/output_blocks.rs:442` → `[(...)]`. That file wasn't touched by `aa3f7b1` (which only fixed `rust/src/bin/main.rs` and `rust/tests/regression_286.rs`).
+
+**Rust Stage rollup (151646716997, exit 1):** annotations `lint: failure`, `test: failure`, `coverage: failure`, `Process completed with exit code 1` — fails only because the other three fail; no independent fix.
+
+**Test/coverage jobs (ubuntu 151638549864 & macos 151638549934 exit 101; coverage 151638549906 exit 1):** exact CI error lines **not retrievable** (logs 403/404, artifacts 401, annotations exit-code-only, empty check-run output); no error fabricated. Reproduction shows the Rust tree compiles and tests cleanly (`cargo test --all-features`, `--doc`, `cargo build --release` exit 0) with CI dependencies present. Remaining failures are environment-dependent: `rust/tests/failure_handler.rs:429:60` (`unwrap()` on `Err … NotFound`, code 2) needs the `sensitive-data-sanitizer` CLI on PATH; `rust/tests/isolation.rs:76:5` (`left: Some(0), right: Some(255)`) and `:23:9` (ENOENT in Bun SSH fixture) need the screen/tmux/docker stack the workflow provisions on Linux.
+
+**Windows job (151638550060, exit 1):** since a failing `cargo test` exits 101, this job failed at a non-cargo step (bun/sanitizer or post-test step); exact step/error line unretrievable without authenticated logs.
+
+**Key fact:** `git diff aa3f7b1..a1c3f0f -- rust/` is empty — `a1c3f0f` changed only `js/` files, so Rust test/coverage failures predate `aa3f7b1` or are runner-environment specific; pinning them requires authenticated log access. Working tree unchanged apart from pre-existing modifications; all reproduction happened in `/tmp`.

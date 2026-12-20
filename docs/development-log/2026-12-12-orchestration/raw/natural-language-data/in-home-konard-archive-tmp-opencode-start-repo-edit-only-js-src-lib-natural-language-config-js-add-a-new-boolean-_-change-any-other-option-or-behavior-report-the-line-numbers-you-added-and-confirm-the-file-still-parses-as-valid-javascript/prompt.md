@@ -1,0 +1,5 @@
+# In /home/konard/Archive/tmp/opencode/start-repo edit only js/src/lib/natural-language-config.js. Add a new boolean configuration option named summarize with default false, resolved from the config file key summarize and the environment variable START_NL_SUMMARIZE, following the same precedence and parsing style as the existing handoffTrace option. Include it in the object returned by loadNaturalLanguageConfig. Do not change any other option or behavior. Report the line numbers you added and confirm the file still parses as valid JavaScript.
+
+```text
+In /home/konard/Archive/tmp/opencode/start-repo edit only js/src/lib/natural-language-config.js. Add a new boolean configuration option named summarize with default false, resolved from the config file key summarize and the environment variable START_NL_SUMMARIZE, following the same precedence and parsing style as the existing handoffTrace option. Include it in the object returned by loadNaturalLanguageConfig. Do not change any other option or behavior. Report the line numbers you added and confirm the file still parses as valid JavaScript.
+```

@@ -1,0 +1,188 @@
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+All steps are complete. Here is the report.
+
+## 1. CI status
+
+**CI/CD Pipeline run 49238198592** (branch `orchestrated-requirements-audit`, PR "Orchestrate Formal AI for the dss requirements; improve the meta algorithm"):
+- **Status: `in_progress`** — conclusion is empty (no verdict yet). Started 2026-12-14T07:47:15Z, ~12m46s elapsed at time of query.
+- Testing commit: `f98f6eaaa425c84b04cf440b23c34966efcf2fcb`.
+- Inside it: Version Modification Check, Secrets Scan, Changelog Fragment Check, Release Preflight, Detect Changes, Fast Linux source/requirement checks, and the Native type and lint check jobs are complete/success; a few Native contracts lanes (coding-1, operational-2) still in progress; release/deploy/container lanes skipped.
+
+**Layered CI run for the branch:** run 49238198023, `completed` / `success` on commit f98f6eaaa. It contains **no** step named "Replay localized procedures and issue reporting against the native CLI" (its jobs are tier-change detection, js/ts tiers, and skipped rust/provers/server-parity jobs; its only replay-ish check is "Replay recorded sessions", which was `skipped`).
+
+## 2. Replay step outcome
+
+The step **`Replay localized procedures and issue reporting against the native CLI`** is defined in `.github/workflows/native-type-check.yml` (line 213), not in layered-ci.yml. In the run testing commit **f98f6eaaa**, it ran as job **"Native type and lint check / Rust compile inputs changed"** within run 49238198592:
+
+- **Step result: completed → `success` (PASSED).**
+- Its sibling replay steps in the same job all passed too (forced function requests, structured output/refusals, blocked attachment, local agent plans across both server runtimes, concept-link embeddings, prompt-local classification/record QA/text processing, prompt-local contradiction worksheets, operand-bound programs, Codex Default mode reporting, dynamic meta authorization via native gateway).
+
+Note this commit is `f98f6eaaa "Read currency-unavailable answer from the refusal field in the native replay test"` — i.e., the replay test was adjusted at this commit, and it now passes.
+
+## 3. Push outcome — **skipped (not executed)**
+
+The condition was not met: run 49238198592 for `orchestrated-requirements-audit` is currently **in progress**, so the "no queued or in-progress run" precondition for pushing is false. I verified this is the only such run (`gh run list --branch orchestrated-requirements-audit` filtered to queued/waiting/in-progress returns exactly that one run).
+
+Local state left untouched:
+- `HEAD` = `a6640fab48ec508df9cab1bb8d23fd3da9e84ef4` ("Record plain-text summary requirements and configurable agent prompts")
+- Branch is `ahead 1` of `origin/orchestrated-requirements-audit` — the docs commit **a6640fab4 remains unpushed/local**.
+
+Once the CI/CD Pipeline run finishes (or is otherwise no longer active), the push of a6640fab4 can be made; pushing now would trigger a new run and race with the in-flight one.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/formal-ai do these steps. First run gh run list --limit 8 and report the status and conclusion of the CI/CD Pipeline run 49238198592 and any Layered CI run for branch orchestrated-requirements-audit, specifically whether the step Replay localized procedures and issue reporting against the native CLI passed or failed in the run testing commit f98f6eaaa. Second, if no run for that branch is queued or in progress, run git push origin orchestrated-requirements-audit to publish the pending docs commit a6640fab4 and report the result; otherwise skip the push and report why. Report the replay step outcome, the CI status, and the push outcome.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+All steps are complete. Here is the report.
+
+## 1. CI status
+
+**CI/CD Pipeline run 49238198592** (branch `orchestrated-requirements-audit`, PR "Orchestrate Formal AI for the dss requirements; improve the meta algorithm"):
+- **Status: `in_progress`** — conclusion is empty (no verdict yet). Started 2026-12-14T07:47:15Z, ~12m46s elapsed at time of query.
+- Testing commit: `f98f6eaaa425c84b04cf440b23c34966efcf2fcb`.
+- Inside it: Version Modification Check, Secrets Scan, Changelog Fragment Check, Release Preflight, Detect Changes, Fast Linux source/requirement checks, and the Native type and lint check jobs are complete/success; a few Native contracts lanes (coding-1, operational-2) still in progress; release/deploy/container lanes skipped.
+
+**Layered CI run for the branch:** run 49238198023, `completed` / `success` on commit f98f6eaaa. It contains **no** step named "Replay localized procedures and issue reporting against the native CLI" (its jobs are tier-change detection, js/ts tiers, and skipped rust/provers/server-parity jobs; its only replay-ish check is "Replay recorded sessions", which was `skipped`).
+
+## 2. Replay step outcome
+
+The step **`Replay localized procedures and issue reporting against the native CLI`** is defined in `.github/workflows/native-type-check.yml` (line 213), not in layered-ci.yml. In the run testing commit **f98f6eaaa**, it ran as job **"Native type and lint check / Rust compile inputs changed"** within run 49238198592:
+
+- **Step result: completed → `success` (PASSED).**
+- Its sibling replay steps in the same job all passed too (forced function requests, structured output/refusals, blocked attachment, local agent plans across both server runtimes, concept-link embeddings, prompt-local classification/record QA/text processing, prompt-local contradiction worksheets, operand-bound programs, Codex Default mode reporting, dynamic meta authorization via native gateway).
+
+Note this commit is `f98f6eaaa "Read currency-unavailable answer from the refusal field in the native replay test"` — i.e., the replay test was adjusted at this commit, and it now passes.
+
+## 3. Push outcome — **skipped (not executed)**
+
+The condition was not met: run 49238198592 for `orchestrated-requirements-audit` is currently **in progress**, so the "no queued or in-progress run" precondition for pushing is false. I verified this is the only such run (`gh run list --branch orchestrated-requirements-audit` filtered to queued/waiting/in-progress returns exactly that one run).
+
+Local state left untouched:
+- `HEAD` = `a6640fab48ec508df9cab1bb8d23fd3da9e84ef4` ("Record plain-text summary requirements and configurable agent prompts")
+- Branch is `ahead 1` of `origin/orchestrated-requirements-audit` — the docs commit **a6640fab4 remains unpushed/local**.
+
+Once the CI/CD Pipeline run finishes (or is otherwise no longer active), the push of a6640fab4 can be made; pushing now would trigger a new run and race with the in-flight one.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/formal-ai do these steps. First run gh run list --limit 8 and report the status and conclusion of the CI/CD Pipeline run 49238198592 and any Layered CI run for branch orchestrated-requirements-audit, specifically whether the step Replay localized procedures and issue reporting against the native CLI passed or failed in the run testing commit f98f6eaaa. Second, if no run for that branch is queued or in progress, run git push origin orchestrated-requirements-audit to publish the pending docs commit a6640fab4 and report the result; otherwise skip the push and report why. Report the replay step outcome, the CI status, and the push outcome.
+
+Formal AI output:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+
+Qwen output:
+All steps are complete. Here is the report.
+
+## 1. CI status
+
+**CI/CD Pipeline run 49238198592** (branch `orchestrated-requirements-audit`, PR "Orchestrate Formal AI for the dss requirements; improve the meta algorithm"):
+- **Status: `in_progress`** — conclusion is empty (no verdict yet). Started 2026-12-14T07:47:15Z, ~12m46s elapsed at time of query.
+- Testing commit: `f98f6eaaa425c84b04cf440b23c34966efcf2fcb`.
+- Inside it: Version Modification Check, Secrets Scan, Changelog Fragment Check, Release Preflight, Detect Changes, Fast Linux source/requirement checks, and the Native type and lint check jobs are complete/success; a few Native contracts lanes (coding-1, operational-2) still in progress; release/deploy/container lanes skipped.
+
+**Layered CI run for the branch:** run 49238198023, `completed` / `success` on commit f98f6eaaa. It contains **no** step named "Replay localized procedures and issue reporting against the native CLI" (its jobs are tier-change detection, js/ts tiers, and skipped rust/provers/server-parity jobs; its only replay-ish check is "Replay recorded sessions", which was `skipped`).
+
+## 2. Replay step outcome
+
+The step **`Replay localized procedures and issue reporting against the native CLI`** is defined in `.github/workflows/native-type-check.yml` (line 213), not in layered-ci.yml. In the run testing commit **f98f6eaaa**, it ran as job **"Native type and lint check / Rust compile inputs changed"** within run 49238198592:
+
+- **Step result: completed → `success` (PASSED).**
+- Its sibling replay steps in the same job all passed too (forced function requests, structured output/refusals, blocked attachment, local agent plans across both server runtimes, concept-link embeddings, prompt-local classification/record QA/text processing, prompt-local contradiction worksheets, operand-bound programs, Codex Default mode reporting, dynamic meta authorization via native gateway).
+
+Note this commit is `f98f6eaaa "Read currency-unavailable answer from the refusal field in the native replay test"` — i.e., the replay test was adjusted at this commit, and it now passes.
+
+## 3. Push outcome — **skipped (not executed)**
+
+The condition was not met: run 49238198592 for `orchestrated-requirements-audit` is currently **in progress**, so the "no queued or in-progress run" precondition for pushing is false. I verified this is the only such run (`gh run list --branch orchestrated-requirements-audit` filtered to queued/waiting/in-progress returns exactly that one run).
+
+Local state left untouched:
+- `HEAD` = `a6640fab48ec508df9cab1bb8d23fd3da9e84ef4` ("Record plain-text summary requirements and configurable agent prompts")
+- Branch is `ahead 1` of `origin/orchestrated-requirements-audit` — the docs commit **a6640fab4 remains unpushed/local**.
+
+Once the CI/CD Pipeline run finishes (or is otherwise no longer active), the push of a6640fab4 can be made; pushing now would trigger a new run and race with the in-flight one.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . lino` exited with code 127. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+All steps are complete. Here is the report. CI status
+
+**CI/CD Pipeline run 49238198592** (branch `orchestrated-requirements-audit`, PR "Orchestrate Formal AI for the dss requirements; improve the meta algorithm"):
+- **Status: `in_progress`** — conclusion is empty (no verdict yet). - Testing commit: `f98f6eaaa425c84b04cf440b23c34966efcf2fcb`. **Layered CI run for the branch:** run 49238198023, `completed` / `success` on commit f98f6eaaa. It contains **no** step named "Replay localized procedures and issue reporting against the native CLI" (its jobs are tier-change detection, js/ts tiers, and skipped rust/provers/server-parity jobs; its only replay-ish check is "Replay recorded sessions", which was `skipped`). In the run testing commit **f98f6eaaa**, it ran as job **"Native type and lint check / Rust compile inputs changed"** within run 49238198592:
+
+- **Step result: completed → `success` (PASSED).

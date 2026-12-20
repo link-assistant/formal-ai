@@ -1,0 +1,238 @@
+### formal-ai
+status: ok
+final answer:
+Nothing is in progress to continue. Tell me the task and I will start it.
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+Working-tree repair complete. Nothing was committed.
+
+## Git status BEFORE
+
+`git status --short` and `git diff --stat` reported **exactly one modified file**:
+
+```
+ M rust/tests/web/pull-request-1188-teach-f.test.mjs
+
+ rust/tests/web/pull-request-1188-teach-f.test.mjs | 706 +---------------------
+ 1 file changed, 1 insertion(+), 705 deletions(-)
+```
+
+The clobbering was confirmed on inspection: the file had collapsed to **1 line** containing the stray text `The command completed successfully without output.` — clearly a shell/tool output string written into the test file by accident, not real code. HEAD's version is 705 lines.
+
+## `ts/agentic/tool_result.mts` — premise did not hold
+
+I ran `git diff` on it as asked, and the file is **not modified**. It does not appear in `git status --short`, `git diff --stat`, or `git diff --cached --stat`. Its working-tree blob hash is byte-identical to HEAD's:
+
+- worktree: `4befeba27ab422527a6aec8d68b91e6f93925623`
+- HEAD:     `4befeba27ab422527a6aec8d68b91e6f93925623`
+
+So there is neither legitimate regeneration drift nor stray corruption to repair — the regeneration output from commit `c0aa20ed0` was already committed and the tree matches it. I also checked for a masked modification (skip-worktree / assume-unchanged flags) since that could hide a dirty file from `git status`; there are none. **No restore was performed on this file**, because it was already clean — restoring would have been a no-op.
+
+## Repair performed
+
+```
+git restore --source=HEAD -- rust/tests/web/pull-request-1188-teach-f.test.mjs
+```
+
+## Verification — teach-f suite is intact
+
+- **Byte-for-byte identical to HEAD**: `cmp` reports `IDENTICAL byte-for-byte`; SHA-256 matches on both (`c0b07576e4e40127ef681ae0c4f29e96134c7c18da92032515b9ce1e99d60b1b`).
+- **705 lines / 42,562 bytes** restored (was 1 line).
+- **Syntax valid**: `node --check` passes.
+- **Content sanity**: proper PR #1188 TEACH-F header, real `node:test` imports, **68 `test(` blocks** present — the suite structure is fully recovered, not just text-filled.
+
+## Git status AFTER
+
+```
+git status --short   -> (empty)
+git diff --stat      -> (empty)
+git status --porcelain --untracked-files=all -> (empty)
+```
+
+Branch `orchestrated-requirements-audit`, still at `c0aa20ed0 Regenerate the TypeScript projection for the empty-folder fix` — **HEAD is unchanged and nothing was committed or staged**, as requested. The working tree is fully clean with zero modified, staged, or untracked files.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/formal-ai repair the working tree. First run git status --short and git diff --stat and report every modified file. The regression test rust/tests/web/pull-request-1188-teach-f.test.mjs was clobbered by a destructive write down to a single stray line, deleting 705 lines; restore it to its committed version with git restore or git checkout from HEAD, then verify it matches HEAD byte-for-byte. Also inspect ts/agentic/tool_result.mts which shows as modified after commit c0aa20ed0; run git diff on it and report whether the modification is legitimate regeneration output or stray corruption; if it is stray corruption or unrelated drift, restore it from HEAD as well. Report the git status before and after, and confirm the teach-f suite file is intact. Do not commit; this is a working-tree repair only.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+Nothing is in progress to continue. Tell me the task and I will start it.
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+Working-tree repair complete. Nothing was committed.
+
+## Git status BEFORE
+
+`git status --short` and `git diff --stat` reported **exactly one modified file**:
+
+```
+ M rust/tests/web/pull-request-1188-teach-f.test.mjs
+
+ rust/tests/web/pull-request-1188-teach-f.test.mjs | 706 +---------------------
+ 1 file changed, 1 insertion(+), 705 deletions(-)
+```
+
+The clobbering was confirmed on inspection: the file had collapsed to **1 line** containing the stray text `The command completed successfully without output.` — clearly a shell/tool output string written into the test file by accident, not real code. HEAD's version is 705 lines.
+
+## `ts/agentic/tool_result.mts` — premise did not hold
+
+I ran `git diff` on it as asked, and the file is **not modified**. It does not appear in `git status --short`, `git diff --stat`, or `git diff --cached --stat`. Its working-tree blob hash is byte-identical to HEAD's:
+
+- worktree: `4befeba27ab422527a6aec8d68b91e6f93925623`
+- HEAD:     `4befeba27ab422527a6aec8d68b91e6f93925623`
+
+So there is neither legitimate regeneration drift nor stray corruption to repair — the regeneration output from commit `c0aa20ed0` was already committed and the tree matches it. I also checked for a masked modification (skip-worktree / assume-unchanged flags) since that could hide a dirty file from `git status`; there are none. **No restore was performed on this file**, because it was already clean — restoring would have been a no-op.
+
+## Repair performed
+
+```
+git restore --source=HEAD -- rust/tests/web/pull-request-1188-teach-f.test.mjs
+```
+
+## Verification — teach-f suite is intact
+
+- **Byte-for-byte identical to HEAD**: `cmp` reports `IDENTICAL byte-for-byte`; SHA-256 matches on both (`c0b07576e4e40127ef681ae0c4f29e96134c7c18da92032515b9ce1e99d60b1b`).
+- **705 lines / 42,562 bytes** restored (was 1 line).
+- **Syntax valid**: `node --check` passes.
+- **Content sanity**: proper PR #1188 TEACH-F header, real `node:test` imports, **68 `test(` blocks** present — the suite structure is fully recovered, not just text-filled.
+
+## Git status AFTER
+
+```
+git status --short   -> (empty)
+git diff --stat      -> (empty)
+git status --porcelain --untracked-files=all -> (empty)
+```
+
+Branch `orchestrated-requirements-audit`, still at `c0aa20ed0 Regenerate the TypeScript projection for the empty-folder fix` — **HEAD is unchanged and nothing was committed or staged**, as requested. The working tree is fully clean with zero modified, staged, or untracked files.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/formal-ai repair the working tree. First run git status --short and git diff --stat and report every modified file. The regression test rust/tests/web/pull-request-1188-teach-f.test.mjs was clobbered by a destructive write down to a single stray line, deleting 705 lines; restore it to its committed version with git restore or git checkout from HEAD, then verify it matches HEAD byte-for-byte. Also inspect ts/agentic/tool_result.mts which shows as modified after commit c0aa20ed0; run git diff on it and report whether the modification is legitimate regeneration output or stray corruption; if it is stray corruption or unrelated drift, restore it from HEAD as well. Report the git status before and after, and confirm the teach-f suite file is intact. Do not commit; this is a working-tree repair only.
+
+Formal AI output:
+Nothing is in progress to continue. Tell me the task and I will start it.
+
+Qwen output:
+Working-tree repair complete. Nothing was committed.
+
+## Git status BEFORE
+
+`git status --short` and `git diff --stat` reported **exactly one modified file**:
+
+```
+ M rust/tests/web/pull-request-1188-teach-f.test.mjs
+
+ rust/tests/web/pull-request-1188-teach-f.test.mjs | 706 +---------------------
+ 1 file changed, 1 insertion(+), 705 deletions(-)
+```
+
+The clobbering was confirmed on inspection: the file had collapsed to **1 line** containing the stray text `The command completed successfully without output.` — clearly a shell/tool output string written into the test file by accident, not real code. HEAD's version is 705 lines.
+
+## `ts/agentic/tool_result.mts` — premise did not hold
+
+I ran `git diff` on it as asked, and the file is **not modified**. It does not appear in `git status --short`, `git diff --stat`, or `git diff --cached --stat`. Its working-tree blob hash is byte-identical to HEAD's:
+
+- worktree: `4befeba27ab422527a6aec8d68b91e6f93925623`
+- HEAD:     `4befeba27ab422527a6aec8d68b91e6f93925623`
+
+So there is neither legitimate regeneration drift nor stray corruption to repair — the regeneration output from commit `c0aa20ed0` was already committed and the tree matches it. I also checked for a masked modification (skip-worktree / assume-unchanged flags) since that could hide a dirty file from `git status`; there are none. **No restore was performed on this file**, because it was already clean — restoring would have been a no-op.
+
+## Repair performed
+
+```
+git restore --source=HEAD -- rust/tests/web/pull-request-1188-teach-f.test.mjs
+```
+
+## Verification — teach-f suite is intact
+
+- **Byte-for-byte identical to HEAD**: `cmp` reports `IDENTICAL byte-for-byte`; SHA-256 matches on both (`c0b07576e4e40127ef681ae0c4f29e96134c7c18da92032515b9ce1e99d60b1b`).
+- **705 lines / 42,562 bytes** restored (was 1 line).
+- **Syntax valid**: `node --check` passes.
+- **Content sanity**: proper PR #1188 TEACH-F header, real `node:test` imports, **68 `test(` blocks** present — the suite structure is fully recovered, not just text-filled.
+
+## Git status AFTER
+
+```
+git status --short   -> (empty)
+git diff --stat      -> (empty)
+git status --porcelain --untracked-files=all -> (empty)
+```
+
+Branch `orchestrated-requirements-audit`, still at `c0aa20ed0 Regenerate the TypeScript projection for the empty-folder fix` — **HEAD is unchanged and nothing was committed or staged**, as requested. The working tree is fully clean with zero modified, staged, or untracked files.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+Nothing is in progress to continue. ## Git status BEFORE
+
+`git status --short` and `git diff --stat` reported **exactly one modified file**:
+
+```
+ M rust/tests/web/pull-request-1188-teach-f. mjs
+
+ rust/tests/web/pull-request-1188-teach-f. mjs | 706 +---------------------
+ 1 file changed, 1 insertion(+), 705 deletions(-)
+```
+
+The clobbering was confirmed on inspection: the file had collapsed to **1 line** containing the stray text `The command completed successfully without output. HEAD's version is 705 lines. ## `ts/agentic/tool_result. Its working-tree blob hash is byte-identical to HEAD's:
+
+- worktree: `4befeba27ab422527a6aec8d68b91e6f93925623`
+- HEAD:     `4befeba27ab422527a6aec8d68b91e6f93925623`
+
+So there is neither legitimate regeneration drift nor stray corruption to repair — the regeneration output from commit `c0aa20ed0` was already committed and the tree matches it. **No restore was performed on this file**, because it was already clean — restoring would have been a no-op.
+
+qwen summarization response:
+## Run record summary
+
+**Task:** repair working tree in `/home/konard/Archive/formal-ai` — restore the clobbered `rust/tests/web/pull-request-1188-teach-f.test.mjs` from HEAD, check whether `ts/agentic/tool_result.mts` is genuinely modified (regeneration vs. corruption), report status before/after, no commit.
+
+### formal-ai
+Status reported `ok`, but the run produced no real work. Its answer opens with *"Nothing is in progress to continue. Tell me the task and I will start it."* and then emits a degraded, garbled restatement of the findings rather than an independent report: filenames are truncated mid-token (`pull-request-1188-teach-f. mjs`, `ts/agentic/tool_result.`), sentences are spliced together incorrectly, and it omits the skip-worktree/assume-unchanged check, the repair step, the verification, and the post-repair `git status`. No verification evidence of restoration is offered.
+
+### Qwen
+Completed the repair; nothing committed.
+
+- **Status before:** exactly one modified file — `rust/tests/web/pull-request-1188-teach-f.test.mjs`, `1 file changed, 1 insertion(+), 705 deletions(-)`. The file had collapsed to a single stray line reading `The command completed successfully without output.` (HEAD version = 705 lines).
+- **`ts/agentic/tool_result.mts`:** premise did not hold. Not present in `git status --short`, `git diff --stat`, or `git diff --cached --stat`; worktree blob hash equals HEAD's (`4befeba27ab422527a6aec8d68b91e6f93925623`). Checked for skip-worktree/assume-unchanged flags — none. Neither legitimate drift nor corruption, so **no restore was performed** (a no-op).
+- **Repair:** restored the test file from HEAD.
+- **Verification:** byte-for-byte identical to HEAD (`cmp` + matching SHA-256 `c0b07576…d60b1b`); 705 lines / 42,562 bytes; `node --check` passes; correct PR #1188 TEACH-F header, real `node:test` imports, 68 `test(` blocks recovered.
+- **Status after:** empty for `--short`, `--diff --stat`, and `--porcelain --untracked-files=all`. Branch `orchestrated-requirements-audit` still at `c0aa20ed0`; HEAD unchanged, nothing staged or committed.
+
+**Outcome:** Qwen fully satisfied the task and flagged the false premise about `tool_result.mts`; formal-ai's record is non-substantive and textually corrupted.

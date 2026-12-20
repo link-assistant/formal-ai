@@ -1,0 +1,343 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 04:59:46.966
+Task: in-home-konard-archive-formal-ai-run-node-test-test-concurrency-1-experiments-issue-1580-hosted-javascript-scheduling-test-mjs-and-report-the-exact-number-of-tests-passed-and-failed-do-not-edit-commit-or-push-anything
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/formal-ai run node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs and report the exact number of tests passed and failed. Do not edit, commit, or push anything.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/formal-ai run node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs and report the exact number of tests passed and failed. Do not edit, commit, or push anything.
+  Response status: 200
+  Executed run_shell_command (id call_cbb7820027ee12b7) ok=true, exit_code=0:
+    TAP version 13
+    # Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8
+    ok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8
+    ---
+    duration_ms: 8.860591
+    ...
+    # Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945
+    ok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945
+    ---
+    duration_ms: 7.266917
+    ...
+    # Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately
+    ok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately
+    ---
+    duration_ms: 5.448514
+    ...
+    # Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations
+    ok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations
+    ---
+    duration_ms: 5.044555
+    ...
+    # Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold
+    ok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold
+    ---
+    duration_ms: 4.576512
+    ...
+    # Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold
+    ok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold
+    ---
+    duration_ms: 4.697018
+    ...
+    # Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold
+    ok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold
+    ---
+    duration_ms: 5.199247
+    ...
+    # Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance
+    ok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance
+    ---
+    duration_ms: 6.65507
+    ...
+    # Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance
+    ok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance
+    ---
+    duration_ms: 9.058333
+    ...
+    # Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance
+    ok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance
+    ---
+    duration_ms: 8.25435
+    ...
+    # Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget
+    ok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget
+    ---
+    duration_ms: 9.131043
+    ...
+    # Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts
+    ok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts
+    ---
+    duration_ms: 524.143114
+    ...
+    1..12
+    # tests 12
+    # suites 0
+    # pass 12
+    # fail 0
+    # cancelled 0
+    # skipped 0
+    # todo 0
+    # duration_ms 707.397658
+
+--- Round 2 ---
+  Request messages:
+  [user] In /home/konard/Archive/formal-ai run node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs and report the exact number of tests passed and failed. Do not edit, commit, or push anything.
+  [assistant] I’ll run `node`.
+    tool_call run_shell_command({"command":"node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs"})
+  [tool run_shell_command -> call_cbb7820027ee12b7] {"exit_code":0,"stdout":"TAP version 13\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8\nok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8\n  ---\n  duration_ms: 8.860591\n  ...\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945\nok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945\n  ---\n  duration_ms: 7.266917\n  ...\n# Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately\nok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately\n  ---\n  duration_ms: 5.448514\n  ...\n# Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\nok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\n  ---\n  duration_ms: 5.044555\n  ...\n# Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\nok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 4.576512\n  ...\n# Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\nok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\n  ---\n  duration_ms: 4.697018\n  ...\n# Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\nok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 5.199247\n  ...\n# Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\nok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\n  ---\n  duration_ms: 6.65507\n  ...\n# Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance\nok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance\n  ---\n  duration_ms: 9.058333\n  ...\n# Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\nok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\n  ---\n  duration_ms: 8.25435\n  ...\n# Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\nok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\n  ---\n  duration_ms: 9.131043\n  ...\n# Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\nok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\n  ---\n  duration_ms: 524.143114\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 707.397658\n"}
+  [user] please continue
+  Response status: 200
+
+Executed tool calls: 1
+  round 1: run_shell_command ok=true args={"command":"node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs"}
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_f5f91fea0fb3795b",
+  "object": "chat.completion",
+  "created": 1797224394,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "I’ll run `node`.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "tool_calls": [
+  {
+  "id": "call_cbb7820027ee12b7",
+  "type": "function",
+  "function": {
+  "name": "run_shell_command",
+  "arguments": "{\"command\":\"node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs\"}"
+  }
+  }
+  ]
+  },
+  "finish_reason": "tool_calls"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 226,
+  "completion_tokens": 140,
+  "total_tokens": 366
+  }
+  }
+  Round 2 response body:
+  {
+  "id": "chatcmpl_9d2e7766c715bc98",
+  "object": "chat.completion",
+  "created": 1797224401,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "The `node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs` command completed. Output:\n\n```text\nTAP version 13\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8\nok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8\n  ---\n  duration_ms: 8.860591\n  ...\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945\nok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945\n  ---\n  duration_ms: 7.266917\n  ...\n# Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately\nok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately\n  ---\n  duration_ms: 5.448514\n  ...\n# Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\nok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\n  ---\n  duration_ms: 5.044555\n  ...\n# Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\nok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 4.576512\n  ...\n# Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\nok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\n  ---\n  duration_ms: 4.697018\n  ...\n# Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\nok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 5.199247\n  ...\n# Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\nok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\n  ---\n  duration_ms: 6.65507\n  ...\n# Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance\nok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance\n  ---\n  duration_ms: 9.058333\n  ...\n# Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\nok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\n  ---\n  duration_ms: 8.25435\n  ...\n# Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\nok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\n  ---\n  duration_ms: 9.131043\n  ...\n# Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\nok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\n  ---\n  duration_ms: 524.143114\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 707.397658\n```",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  }
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 3353,
+  "completion_tokens": 3138,
+  "total_tokens": 6491
+  },
+  "output_projection": {
+  "content": "The `node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs` command completed. Output:\n\n```text\nTAP version 13\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8\nok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8\n  ---\n  duration_ms: 8.860591\n  ...\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945\nok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945\n  ---\n  duration_ms: 7.266917\n  ...\n# Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately\nok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately\n  ---\n  duration_ms: 5.448514\n  ...\n# Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\nok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\n  ---\n  duration_ms: 5.044555\n  ...\n# Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\nok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 4.576512\n  ...\n# Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\nok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\n  ---\n  duration_ms: 4.697018\n  ...\n# Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\nok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 5.199247\n  ...\n# Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\nok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\n  ---\n  duration_ms: 6.65507\n  ...\n# Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance\nok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance\n  ---\n  duration_ms: 9.058333\n  ...\n# Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\nok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\n  ---\n  duration_ms: 8.25435\n  ...\n# Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\nok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\n  ---\n  duration_ms: 9.131043\n  ...\n# Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\nok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\n  ---\n  duration_ms: 524.143114\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 707.397658\n```",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "The `node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs` command completed. Output:\n\n```text\nTAP version 13\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8\nok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8\n  ---\n  duration_ms: 8.860591\n  ...\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945\nok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945\n  ---\n  duration_ms: 7.266917\n  ...\n# Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately\nok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately\n  ---\n  duration_ms: 5.448514\n  ...\n# Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\nok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\n  ---\n  duration_ms: 5.044555\n  ...\n# Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\nok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 4.576512\n  ...\n# Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\nok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\n  ---\n  duration_ms: 4.697018\n  ...\n# Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\nok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 5.199247\n  ...\n# Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\nok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\n  ---\n  duration_ms: 6.65507\n  ...\n# Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance\nok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance\n  ---\n  duration_ms: 9.058333\n  ...\n# Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\nok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\n  ---\n  duration_ms: 8.25435\n  ...\n# Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\nok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\n  ---\n  duration_ms: 9.131043\n  ...\n# Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\nok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\n  ---\n  duration_ms: 524.143114\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 707.397658\n```"
+  }
+  ],
+  "source": "The `node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs` command completed. Output:\n\n```text\nTAP version 13\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8\nok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8\n  ---\n  duration_ms: 8.860591\n  ...\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945\nok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945\n  ---\n  duration_ms: 7.266917\n  ...\n# Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately\nok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately\n  ---\n  duration_ms: 5.448514\n  ...\n# Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\nok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\n  ---\n  duration_ms: 5.044555\n  ...\n# Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\nok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 4.576512\n  ...\n# Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\nok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\n  ---\n  duration_ms: 4.697018\n  ...\n# Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\nok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 5.199247\n  ...\n# Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\nok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\n  ---\n  duration_ms: 6.65507\n  ...\n# Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance\nok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance\n  ---\n  duration_ms: 9.058333\n  ...\n# Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\nok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\n  ---\n  duration_ms: 8.25435\n  ...\n# Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\nok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\n  ---\n  duration_ms: 9.131043\n  ...\n# Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\nok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\n  ---\n  duration_ms: 524.143114\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 707.397658\n```"
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"The `node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs` command completed. Output:\\n\\n```text\\nTAP version 13\\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8\\nok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8\\n  ---\\n  duration_ms: 8.860591\\n  ...\\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945\\nok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945\\n  ---\\n  duration_ms: 7.266917\\n  ...\\n# Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately\\nok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately\\n  ---\\n  duration_ms: 5.448514\\n  ...\\n# Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\\nok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\\n  ---\\n  duration_ms: 5.044555\\n  ...\\n# Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\\nok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\\n  ---\\n  duration_ms: 4.576512\\n  ...\\n# Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\\nok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\\n  ---\\n  duration_ms: 4.697018\\n  ...\\n# Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\\nok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\\n  ---\\n  duration_ms: 5.199247\\n  ...\\n# Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\\nok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\\n  ---\\n  duration_ms: 6.65507\\n  ...\\n# Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance\\nok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance\\n  ---\\n  duration_ms: 9.058333\\n  ...\\n# Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\\nok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\\n  ---\\n  duration_ms: 8.25435\\n  ...\\n# Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\\nok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\\n  ---\\n  duration_ms: 9.131043\\n  ...\\n# Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\\nok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\\n  ---\\n  duration_ms: 524.143114\\n  ...\\n1..12\\n# tests 12\\n# suites 0\\n# pass 12\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 707.397658\\n```\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": [
+  "sentence-length",
+  "explicit-references"
+  ]
+  },
+  "text": "The `node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs` command completed. Output:\n\n```text\nTAP version 13\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8\nok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8\n  ---\n  duration_ms: 8.860591\n  ...\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945\nok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945\n  ---\n  duration_ms: 7.266917\n  ...\n# Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately\nok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately\n  ---\n  duration_ms: 5.448514\n  ...\n# Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\nok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\n  ---\n  duration_ms: 5.044555\n  ...\n# Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\nok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 4.576512\n  ...\n# Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\nok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\n  ---\n  duration_ms: 4.697018\n  ...\n# Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\nok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 5.199247\n  ...\n# Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\nok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\n  ---\n  duration_ms: 6.65507\n  ...\n# Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance\nok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance\n  ---\n  duration_ms: 9.058333\n  ...\n# Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\nok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\n  ---\n  duration_ms: 8.25435\n  ...\n# Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\nok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\n  ---\n  duration_ms: 9.131043\n  ...\n# Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\nok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\n  ---\n  duration_ms: 524.143114\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 707.397658\n```"
+  }
+  }
+
+=== Final speech ===
+  The `node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs` command completed. Output:
+  
+  ```text
+  TAP version 13
+  # Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8
+  ok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8
+    ---
+    duration_ms: 8.860591
+    ...
+  # Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945
+  ok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945
+    ---
+    duration_ms: 7.266917
+    ...
+  # Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately
+  ok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately
+    ---
+    duration_ms: 5.448514
+    ...
+  # Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations
+  ok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations
+    ---
+    duration_ms: 5.044555
+    ...
+  # Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold
+  ok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold
+    ---
+    duration_ms: 4.576512
+    ...
+  # Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold
+  ok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold
+    ---
+    duration_ms: 4.697018
+    ...
+  # Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold
+  ok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold
+    ---
+    duration_ms: 5.199247
+    ...
+  # Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance
+  ok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance
+    ---
+    duration_ms: 6.65507
+    ...
+  # Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance
+  ok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance
+    ---
+    duration_ms: 9.058333
+    ...
+  # Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance
+  ok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance
+    ---
+    duration_ms: 8.25435
+    ...
+  # Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget
+  ok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget
+    ---
+    duration_ms: 9.131043
+    ...
+  # Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts
+  ok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts
+    ---
+    duration_ms: 524.143114
+    ...
+  1..12
+  # tests 12
+  # suites 0
+  # pass 12
+  # fail 0
+  # cancelled 0
+  # skipped 0
+  # todo 0
+  # duration_ms 707.397658
+  ```
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_9d2e7766c715bc98",
+    "object": "chat.completion",
+    "created": 1797224401,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "The `node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs` command completed. Output:\n\n```text\nTAP version 13\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8\nok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8\n  ---\n  duration_ms: 8.860591\n  ...\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945\nok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945\n  ---\n  duration_ms: 7.266917\n  ...\n# Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately\nok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately\n  ---\n  duration_ms: 5.448514\n  ...\n# Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\nok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\n  ---\n  duration_ms: 5.044555\n  ...\n# Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\nok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 4.576512\n  ...\n# Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\nok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\n  ---\n  duration_ms: 4.697018\n  ...\n# Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\nok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 5.199247\n  ...\n# Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\nok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\n  ---\n  duration_ms: 6.65507\n  ...\n# Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance\nok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance\n  ---\n  duration_ms: 9.058333\n  ...\n# Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\nok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\n  ---\n  duration_ms: 8.25435\n  ...\n# Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\nok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\n  ---\n  duration_ms: 9.131043\n  ...\n# Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\nok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\n  ---\n  duration_ms: 524.143114\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 707.397658\n```",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          }
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 3353,
+      "completion_tokens": 3138,
+      "total_tokens": 6491
+    },
+    "output_projection": {
+      "content": "The `node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs` command completed. Output:\n\n```text\nTAP version 13\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8\nok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8\n  ---\n  duration_ms: 8.860591\n  ...\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945\nok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945\n  ---\n  duration_ms: 7.266917\n  ...\n# Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately\nok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately\n  ---\n  duration_ms: 5.448514\n  ...\n# Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\nok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\n  ---\n  duration_ms: 5.044555\n  ...\n# Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\nok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 4.576512\n  ...\n# Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\nok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\n  ---\n  duration_ms: 4.697018\n  ...\n# Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\nok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 5.199247\n  ...\n# Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\nok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\n  ---\n  duration_ms: 6.65507\n  ...\n# Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance\nok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance\n  ---\n  duration_ms: 9.058333\n  ...\n# Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\nok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\n  ---\n  duration_ms: 8.25435\n  ...\n# Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\nok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\n  ---\n  duration_ms: 9.131043\n  ...\n# Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\nok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\n  ---\n  duration_ms: 524.143114\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 707.397658\n```",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "The `node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs` command completed. Output:\n\n```text\nTAP version 13\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8\nok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8\n  ---\n  duration_ms: 8.860591\n  ...\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945\nok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945\n  ---\n  duration_ms: 7.266917\n  ...\n# Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately\nok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately\n  ---\n  duration_ms: 5.448514\n  ...\n# Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\nok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\n  ---\n  duration_ms: 5.044555\n  ...\n# Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\nok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 4.576512\n  ...\n# Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\nok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\n  ---\n  duration_ms: 4.697018\n  ...\n# Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\nok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 5.199247\n  ...\n# Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\nok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\n  ---\n  duration_ms: 6.65507\n  ...\n# Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance\nok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance\n  ---\n  duration_ms: 9.058333\n  ...\n# Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\nok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\n  ---\n  duration_ms: 8.25435\n  ...\n# Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\nok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\n  ---\n  duration_ms: 9.131043\n  ...\n# Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\nok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\n  ---\n  duration_ms: 524.143114\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 707.397658\n```"
+          }
+        ],
+        "source": "The `node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs` command completed. Output:\n\n```text\nTAP version 13\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8\nok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8\n  ---\n  duration_ms: 8.860591\n  ...\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945\nok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945\n  ---\n  duration_ms: 7.266917\n  ...\n# Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately\nok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately\n  ---\n  duration_ms: 5.448514\n  ...\n# Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\nok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\n  ---\n  duration_ms: 5.044555\n  ...\n# Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\nok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 4.576512\n  ...\n# Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\nok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\n  ---\n  duration_ms: 4.697018\n  ...\n# Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\nok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 5.199247\n  ...\n# Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\nok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\n  ---\n  duration_ms: 6.65507\n  ...\n# Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance\nok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance\n  ---\n  duration_ms: 9.058333\n  ...\n# Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\nok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\n  ---\n  duration_ms: 8.25435\n  ...\n# Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\nok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\n  ---\n  duration_ms: 9.131043\n  ...\n# Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\nok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\n  ---\n  duration_ms: 524.143114\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 707.397658\n```"
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"The `node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs` command completed. Output:\\n\\n```text\\nTAP version 13\\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8\\nok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8\\n  ---\\n  duration_ms: 8.860591\\n  ...\\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945\\nok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945\\n  ---\\n  duration_ms: 7.266917\\n  ...\\n# Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately\\nok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately\\n  ---\\n  duration_ms: 5.448514\\n  ...\\n# Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\\nok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\\n  ---\\n  duration_ms: 5.044555\\n  ...\\n# Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\\nok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\\n  ---\\n  duration_ms: 4.576512\\n  ...\\n# Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\\nok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\\n  ---\\n  duration_ms: 4.697018\\n  ...\\n# Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\\nok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\\n  ---\\n  duration_ms: 5.199247\\n  ...\\n# Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\\nok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\\n  ---\\n  duration_ms: 6.65507\\n  ...\\n# Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance\\nok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance\\n  ---\\n  duration_ms: 9.058333\\n  ...\\n# Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\\nok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\\n  ---\\n  duration_ms: 8.25435\\n  ...\\n# Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\\nok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\\n  ---\\n  duration_ms: 9.131043\\n  ...\\n# Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\\nok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\\n  ---\\n  duration_ms: 524.143114\\n  ...\\n1..12\\n# tests 12\\n# suites 0\\n# pass 12\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 707.397658\\n```\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": [
+          "sentence-length",
+          "explicit-references"
+        ]
+      },
+      "text": "The `node --test --test-concurrency=1 experiments/issue-1580/hosted-javascript-scheduling.test.mjs` command completed. Output:\n\n```text\nTAP version 13\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 8d8\nok 1 - deployed JavaScript plan retains every suite and fits hosted costs: 8d8\n  ---\n  duration_ms: 8.860591\n  ...\n# Subtest: deployed JavaScript plan retains every suite and fits hosted costs: 9e945\nok 2 - deployed JavaScript plan retains every suite and fits hosted costs: 9e945\n  ---\n  duration_ms: 7.266917\n  ...\n# Subtest: latest unchanged suite costs fit the plan and all split provenance scenarios start separately\nok 3 - latest unchanged suite costs fit the plan and all split provenance scenarios start separately\n  ---\n  duration_ms: 5.448514\n  ...\n# Subtest: complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\nok 4 - complete current hosted costs fit the deployed shard plan without discarding failed-shard observations\n  ---\n  duration_ms: 5.044555\n  ...\n# Subtest: complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\nok 5 - complete c55 hosted costs retain failed-shard observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 4.576512\n  ...\n# Subtest: complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\nok 6 - complete 754 hosted costs retain the failed file and both budget warnings below the modeled threshold\n  ---\n  duration_ms: 4.697018\n  ...\n# Subtest: complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\nok 7 - complete a558 hosted costs preserve all failed observations and fit the unchanged warning threshold\n  ---\n  duration_ms: 5.199247\n  ...\n# Subtest: complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\nok 8 - complete bbc hosted costs retain the warning and fit the fixed runner-overhead allowance\n  ---\n  duration_ms: 6.65507\n  ...\n# Subtest: complete 79a hosted costs preserve both warnings and the fixed runner allowance\nok 9 - complete 79a hosted costs preserve both warnings and the fixed runner allowance\n  ---\n  duration_ms: 9.058333\n  ...\n# Subtest: complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\nok 10 - complete c90 costs retain the assertion-only file and fit the unchanged warning and runner allowance\n  ---\n  duration_ms: 8.25435\n  ...\n# Subtest: complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\nok 11 - complete e462 costs preserve both runtime warnings and fit the unchanged four-worker budget\n  ---\n  duration_ms: 9.131043\n  ...\n# Subtest: the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\nok 12 - the finite owner probe reproduces the historical nine-group policy under its original scheduling contracts\n  ---\n  duration_ms: 524.143114\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 707.397658\n```"
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 05:00:45.229

@@ -1,0 +1,5 @@
+# In this repository on branch natural-language-mode, report the current working tree state without editing any file. Run git status --short and git diff --stat. Then from the js directory run these three test files with bun test, each with the flag --timeout 30000: ./test/regression-255-loop.js, ./test/regression-257.js, and ./test/regression-258.js. Report the pass and fail counts for each file and the names of any failing tests with their error lines. Do not edit any file and do not commit or push.
+
+```text
+In this repository on branch natural-language-mode, report the current working tree state without editing any file. Run git status --short and git diff --stat. Then from the js directory run these three test files with bun test, each with the flag --timeout 30000: ./test/regression-255-loop.js, ./test/regression-257.js, and ./test/regression-258.js. Report the pass and fail counts for each file and the names of any failing tests with their error lines. Do not edit any file and do not commit or push.
+```

@@ -1,0 +1,5 @@
+# In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Read experiments/issue-1580/hosted-javascript-scheduling.test.mjs and report with line numbers every assertion that compares the reserve probe output proposed-scheduling-floor.lino or selected-reserve-policy.json against the golden durations file data/meta/javascript-test-durations.lino or against experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json, and the assertion tying selectedFactor to the maximum fitting factor. Report facts only and do not fabricate.
+
+```text
+In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Read experiments/issue-1580/hosted-javascript-scheduling.test.mjs and report with line numbers every assertion that compares the reserve probe output proposed-scheduling-floor.lino or selected-reserve-policy.json against the golden durations file data/meta/javascript-test-durations.lino or against experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json, and the assertion tying selectedFactor to the maximum fitting factor. Report facts only and do not fabricate.
+```

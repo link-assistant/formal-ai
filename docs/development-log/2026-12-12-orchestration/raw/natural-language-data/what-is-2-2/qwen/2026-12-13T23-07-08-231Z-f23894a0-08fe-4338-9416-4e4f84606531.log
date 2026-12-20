@@ -1,0 +1,47 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-13 23:07:08.231
+Task: what-is-2-2
+Target: qwen
+Endpoint: http://127.0.0.1:9932/v1
+
+=== System message ===
+  Trace of previous target formal-ai.
+  No tool calls were executed.
+  Final answer: 2 + 2 = 4
+  Do not recheck this work; it is already done. Continue only with what remains.
+
+=== Prompts ===
+  Request: What is 2 + 2?
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+No tool calls were executed.
+Final answer: 2 + 2 = 4
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] What is 2 + 2?
+  Response status: 200
+  Round thinking: The user asks a simple question: what is 2 + 2? There's a trace note saying previous work already answered 4. Just answer.
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {"id": "chatcmpl-8e218b6f93fb4bb9b4db58be", "object": "chat.completion", "created": 1797203230, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "2 + 2 = 4", "reasoning_content": "The user asks a simple question: what is 2 + 2? There's a trace note saying previous work already answered 4. Just answer."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 406, "completion_tokens": 40, "total_tokens": 446, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 32}}, "timings": {"cache_n": 0, "prompt_n": 406, "prompt_ms": 509.8, "prompt_per_token_ms": 1.256, "prompt_per_second": 796.4, "predicted_n": 40, "predicted_ms": 2086.5, "predicted_per_token_ms": 52.163, "predicted_per_second": 19.2, "draft_n": 34, "draft_n_accepted": 20}}
+
+=== Final speech ===
+  2 + 2 = 4
+
+=== Thinking ===
+  The user asks a simple question: what is 2 + 2? There's a trace note saying previous work already answered 4. Just answer.
+
+=== Raw receipt body (appendix) ===
+  {"id": "chatcmpl-8e218b6f93fb4bb9b4db58be", "object": "chat.completion", "created": 1797203230, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "2 + 2 = 4", "reasoning_content": "The user asks a simple question: what is 2 + 2? There's a trace note saying previous work already answered 4. Just answer."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 406, "completion_tokens": 40, "total_tokens": 446, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 32}}, "timings": {"cache_n": 0, "prompt_n": 406, "prompt_ms": 509.8, "prompt_per_token_ms": 1.256, "prompt_per_second": 796.4, "predicted_n": 40, "predicted_ms": 2086.5, "predicted_per_token_ms": 52.163, "predicted_per_second": 19.2, "draft_n": 34, "draft_n_accepted": 20}}
+
+==================================================
+Finished: 2026-12-13 23:07:15.241

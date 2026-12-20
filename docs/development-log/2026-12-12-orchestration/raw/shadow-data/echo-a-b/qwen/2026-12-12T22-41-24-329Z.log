@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:41:24.329
+Task: echo-a-b
+Target: qwen
+Request: echo a  b
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-4f009722f21840cb9097ad56", "object": "chat.completion", "created": 1797115285, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "**Output:**\n\n```\na b\n```\n\n`echo` joins its arguments with a single space, so the double space in the command collapses to one in the output (a trailing newline is added too).\n\nIf you wanted the extra space preserved, you'd need to quote it:\n\n```bash\necho \"a  b\"   # → a  b\n```", "reasoning_content": "The user's message is \"echo a  b\" — this seems like a shell command? Or it might be a test message. Hmm, \"echo a b\" — maybe they're asking what `echo a b` outputs. Or it's ambiguous.\n\nThe most likely interpretation: they want to know the output of the shell command `echo a  b`. The output would be \"a b\" (with a single space, since echo arguments are joined by single spaces).\n\nActually, it could also be interpreted as they want me to just echo \"a b\". Let me answer both: give the output.\n\nI'll answer: `echo a  b` prints `a b` — the multiple spaces between arguments collapse because echo joins its arguments with a single space.\n\nLet me be brief and helpful."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 26, "completion_tokens": 245, "total_tokens": 271, "prompt_tokens_details": {"cached_tokens": 22}, "completion_tokens_details": {"reasoning_tokens": 167}}, "timings": {"cache_n": 22, "prompt_n": 4, "prompt_ms": 106.9, "prompt_per_token_ms": 26.725, "prompt_per_second": 37.4, "predicted_n": 245, "predicted_ms": 1866.9, "predicted_per_token_ms": 7.62, "predicted_per_second": 131.2, "draft_n": 181, "draft_n_accepted": 131}}
+
+==================================================
+Finished: 2026-12-12 22:41:42.777

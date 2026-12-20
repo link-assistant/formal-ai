@@ -177,9 +177,14 @@ describe('PR #1188 dogfood: a removal takes out what it quotes', () => {
     assert.equal(files.get('README.md'), '# P\n\nThis is a project.\n');
   });
 
+  // The destructive-command guardrail (js/agentic/destructive_command_guard.mjs) reads
+  // this request as a file deletion and declines the `rm`, so no bash call is planned
+  // and the file stays on disk.
   test('deleting a file is still a file deletion, not a text removal', async () => {
-    const { calls } = await drive('Delete the file notes.txt.', { 'notes.txt': 'x\n' });
-    assert.deepEqual(calls, ['bash']);
+    const { calls, files, answer } = await drive('Delete the file notes.txt.', { 'notes.txt': 'x\n' });
+    assert.deepEqual(calls, []);
+    assert.equal(files.get('notes.txt'), 'x\n');
+    assert.equal(answer, '{"command":"rm notes.txt","reason":"policy:destructive_command_blocked","schema":"destructive-command-guard/v1"}');
   });
 
   test('text found nowhere is reported, not written', async () => {
@@ -738,11 +743,15 @@ describe('PR #1188 dogfood: an edit-shaped request never becomes a file deletion
     }
   });
 
+  // Every language still reads the request as a deletion of `t.md`; the guardrail
+  // (js/agentic/destructive_command_guard.mjs) declines the `rm t.md` it composes.
   test('a request that plainly deletes the file is still a deletion, in every language', async () => {
     for (const prompt of ['Delete the file t.md', 'Удали файл t.md', 't.md हटाओ', '删除文件 t.md']) {
       const plan = await planChatStep([{ role: 'user', content: prompt }], AGENT_CLI_TOOLS);
-      assert.equal(plan.calls[0].tool, 'bash', prompt);
-      assert.equal(JSON.parse(plan.calls[0].arguments).command, 'rm t.md', prompt);
+      assert.equal(plan.kind, 'final', prompt);
+      assert.deepEqual(JSON.parse(plan.answer), {
+        command: 'rm t.md', reason: 'policy:destructive_command_blocked', schema: 'destructive-command-guard/v1',
+      }, prompt);
     }
   });
 

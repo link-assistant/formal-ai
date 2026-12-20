@@ -1,0 +1,19 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+│
+│ Tool calls and function execution are not allowed without explicit agent mode. Enable agent mode only for an isolated execution environment.
+│
+✗
+│ agent     formal-ai
+│ error     failed — no tool calls, settled after 1 round(s)
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+✗
+round 1 failed — The operation timed out.
+│
+✗
+│ agent     qwen
+│ error     failed — receipt error: The operation timed out.

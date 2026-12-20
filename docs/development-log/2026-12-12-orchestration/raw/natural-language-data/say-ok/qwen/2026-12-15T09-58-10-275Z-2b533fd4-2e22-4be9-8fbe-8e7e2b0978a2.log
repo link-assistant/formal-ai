@@ -1,0 +1,47 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-15 09:58:10.275
+Task: say-ok
+Target: qwen
+Endpoint: http://127.0.0.1:9932/v1
+
+=== System message ===
+  Trace of previous target formal-ai.
+  No tool calls were executed.
+  Final answer: ok
+  Do not recheck this work; it is already done. Continue only with what remains.
+
+=== Prompts ===
+  Request: say ok
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+No tool calls were executed.
+Final answer: ok
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] say ok
+  Response status: 200
+  Round thinking: The user is telling me to say "ok". Simple.
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {"id": "chatcmpl-7c49d0d86366402e8798dc5d", "object": "chat.completion", "created": 1797329165, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "ok", "reasoning_content": "The user is telling me to say \"ok\". Simple."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 554, "completion_tokens": 15, "total_tokens": 569, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 13}}, "timings": {"cache_n": 0, "prompt_n": 554, "prompt_ms": 510.9, "prompt_per_token_ms": 0.922, "prompt_per_second": 1084.4, "predicted_n": 15, "predicted_ms": 103.6, "predicted_per_token_ms": 6.907, "predicted_per_second": 144.8, "draft_n": 10, "draft_n_accepted": 8}}
+
+=== Final speech ===
+  ok
+
+=== Thinking ===
+  The user is telling me to say "ok". Simple.
+
+=== Raw receipt body (appendix) ===
+  {"id": "chatcmpl-7c49d0d86366402e8798dc5d", "object": "chat.completion", "created": 1797329165, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "ok", "reasoning_content": "The user is telling me to say \"ok\". Simple."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 554, "completion_tokens": 15, "total_tokens": 569, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 13}}, "timings": {"cache_n": 0, "prompt_n": 554, "prompt_ms": 510.9, "prompt_per_token_ms": 0.922, "prompt_per_second": 1084.4, "predicted_n": 15, "predicted_ms": 103.6, "predicted_per_token_ms": 6.907, "predicted_per_second": 144.8, "draft_n": 10, "draft_n_accepted": 8}}
+
+==================================================
+Finished: 2026-12-15 10:06:36.028

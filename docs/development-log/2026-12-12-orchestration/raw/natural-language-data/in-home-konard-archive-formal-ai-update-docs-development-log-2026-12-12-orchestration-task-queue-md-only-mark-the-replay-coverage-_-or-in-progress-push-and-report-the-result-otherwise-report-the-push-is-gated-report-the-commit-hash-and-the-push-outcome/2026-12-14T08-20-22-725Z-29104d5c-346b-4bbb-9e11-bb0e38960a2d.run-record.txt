@@ -1,0 +1,128 @@
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+Task complete. Summary:
+
+**Edits (only `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`):**
+- **CI replay coverage blocker** → marked `[x]` delivered, noting the fix read the currency-unavailable answer from the refusal field in `rust/tests/web/issue-1396-native.test.mjs`, CI run 49238198592 on commit f98f6eaaa is fully green, and PR 1710 is now mergeable with merge state CLEAN, 46 passing checks, 0 failing.
+- **Recursive map-reduce summarization** → marked `[x]` delivered in start repository commit ac84dfe with 89 tests passing.
+
+**Commit:** `eb2c40cb3e4bcd2adc424bc2751abbd6dec18252` with message "Mark replay fix and recursive summarization delivered" (1 file changed, 7 insertions, 4 deletions).
+
+**Push gate check:** `gh run list --limit 5 --branch orchestrated-requirements-audit` showed all 5 runs `completed` (4 success, 1 skipped); no run queued or in progress, so the push was not gated.
+
+**Push outcome:** `git push origin orchestrated-requirements-audit` succeeded; `origin/orchestrated-requirements-audit` now points to `eb2c40cb3` and the local branch is in sync.
+executed tool calls:
+- read_file [ok]
+- run_shell_command [ok]
+- edit [ok]
+- edit [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/formal-ai update docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md only. Mark the replay coverage blocker queue item as delivered, noting the fix read the currency-unavailable answer from the refusal field in rust/tests/web/issue-1396-native.test.mjs and CI run 49238198592 on commit f98f6eaaa is fully green, and PR 1710 is now mergeable with merge state CLEAN and 46 passing checks and 0 failing. Also mark the recursive map-reduce summarization queue item as delivered in the start repository commit ac84dfe with 89 tests passing. Do not edit any other file. Commit with the message Mark replay fix and recursive summarization delivered. Then check gh run list --limit 5 for branch orchestrated-requirements-audit; if no run is queued or in progress, push and report the result; otherwise report the push is gated. Report the commit hash and the push outcome.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+Task complete. Summary:
+
+**Edits (only `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`):**
+- **CI replay coverage blocker** → marked `[x]` delivered, noting the fix read the currency-unavailable answer from the refusal field in `rust/tests/web/issue-1396-native.test.mjs`, CI run 49238198592 on commit f98f6eaaa is fully green, and PR 1710 is now mergeable with merge state CLEAN, 46 passing checks, 0 failing.
+- **Recursive map-reduce summarization** → marked `[x]` delivered in start repository commit ac84dfe with 89 tests passing.
+
+**Commit:** `eb2c40cb3e4bcd2adc424bc2751abbd6dec18252` with message "Mark replay fix and recursive summarization delivered" (1 file changed, 7 insertions, 4 deletions).
+
+**Push gate check:** `gh run list --limit 5 --branch orchestrated-requirements-audit` showed all 5 runs `completed` (4 success, 1 skipped); no run queued or in progress, so the push was not gated.
+
+**Push outcome:** `git push origin orchestrated-requirements-audit` succeeded; `origin/orchestrated-requirements-audit` now points to `eb2c40cb3` and the local branch is in sync.
+executed tool calls:
+- read_file [ok]
+- run_shell_command [ok]
+- edit [ok]
+- edit [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/formal-ai update docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md only. Mark the replay coverage blocker queue item as delivered, noting the fix read the currency-unavailable answer from the refusal field in rust/tests/web/issue-1396-native.test.mjs and CI run 49238198592 on commit f98f6eaaa is fully green, and PR 1710 is now mergeable with merge state CLEAN and 46 passing checks and 0 failing. Also mark the recursive map-reduce summarization queue item as delivered in the start repository commit ac84dfe with 89 tests passing. Do not edit any other file. Commit with the message Mark replay fix and recursive summarization delivered. Then check gh run list --limit 5 for branch orchestrated-requirements-audit; if no run is queued or in progress, push and report the result; otherwise report the push is gated. Report the commit hash and the push outcome.
+
+Formal AI output:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+
+Qwen output:
+Task complete. Summary:
+
+**Edits (only `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`):**
+- **CI replay coverage blocker** → marked `[x]` delivered, noting the fix read the currency-unavailable answer from the refusal field in `rust/tests/web/issue-1396-native.test.mjs`, CI run 49238198592 on commit f98f6eaaa is fully green, and PR 1710 is now mergeable with merge state CLEAN, 46 passing checks, 0 failing.
+- **Recursive map-reduce summarization** → marked `[x]` delivered in start repository commit ac84dfe with 89 tests passing.
+
+**Commit:** `eb2c40cb3e4bcd2adc424bc2751abbd6dec18252` with message "Mark replay fix and recursive summarization delivered" (1 file changed, 7 insertions, 4 deletions).
+
+**Push gate check:** `gh run list --limit 5 --branch orchestrated-requirements-audit` showed all 5 runs `completed` (4 success, 1 skipped); no run queued or in progress, so the push was not gated.
+
+**Push outcome:** `git push origin orchestrated-requirements-audit` succeeded; `origin/orchestrated-requirements-audit` now points to `eb2c40cb3` and the local branch is in sync.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . lino` exited with code 127. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+Task complete. md`):**
+- **CI replay coverage blocker** → marked `[x]` delivered, noting the fix read the currency-unavailable answer from the refusal field in `rust/tests/web/issue-1396-native.

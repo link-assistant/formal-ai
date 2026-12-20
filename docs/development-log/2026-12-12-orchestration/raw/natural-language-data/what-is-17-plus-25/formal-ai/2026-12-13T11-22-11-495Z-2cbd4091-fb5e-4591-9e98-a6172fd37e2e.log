@@ -1,0 +1,139 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-13 11:22:11.495
+Task: what-is-17-plus-25
+Target: formal-ai
+Request: What is 17 plus 25?
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+==================================================
+
+Status: 200
+
+{
+  "id": "chatcmpl_d899ef54205575c3",
+  "object": "chat.completion",
+  "created": 1797160932,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "17 plus 25 = 42",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        },
+        "thinking_steps": [
+          {
+            "id": "thinking_step_b4ceee2c0642a0c3",
+            "order": 0,
+            "step": "impulse",
+            "detail": "What is 17 plus 25?",
+            "summary": "Read the request: \"What is 17 plus 25?\".",
+            "level": "high",
+            "source_event": "impulse"
+          },
+          {
+            "id": "thinking_step_98d6c31b7eee9797",
+            "order": 1,
+            "step": "detect_language",
+            "detail": "en",
+            "summary": "Detect the request language: English.",
+            "level": "high",
+            "source_event": "language"
+          },
+          {
+            "id": "thinking_step_607dae06d32b99b9",
+            "order": 2,
+            "step": "formalize",
+            "detail": "arithmetic",
+            "summary": "Formalize the request as an arithmetic task.",
+            "level": "high",
+            "source_event": "intent_formalization:route"
+          },
+          {
+            "id": "thinking_step_2dc2ec40588110e8",
+            "order": 3,
+            "step": "compute",
+            "detail": "17 plus 25 = 42",
+            "summary": "Compute 17 plus 25 = 42.",
+            "level": "high",
+            "source_event": "calculation"
+          },
+          {
+            "id": "thinking_step_b964a4bf060657df",
+            "order": 4,
+            "step": "dispatch_handler",
+            "detail": "calculation",
+            "summary": "Route to the calculation handler.",
+            "level": "high",
+            "source_event": "intent"
+          },
+          {
+            "id": "thinking_step_6410c0f826dcaa6b",
+            "order": 5,
+            "step": "rule_verification",
+            "detail": "",
+            "summary": "Verify the result against the rules.",
+            "level": "detailed",
+            "source_event": "validation",
+            "source_origin": "validation:answer"
+          },
+          {
+            "id": "thinking_step_936529b1cb25cdbc",
+            "order": 6,
+            "step": "deformalize",
+            "detail": "17 plus 25 = 42",
+            "summary": "Compose the answer: \"17 plus 25 = 42\".",
+            "level": "high",
+            "source_event": "response"
+          }
+        ],
+        "reasoning_content": "This was a calculation, so I worked it out step by step and checked the result.\nRead the request: \"What is 17 plus 25?\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nCompute 17 plus 25 = 42.\nRoute to the calculation handler.\nVerify the result against the rules.\nCompose the answer: \"17 plus 25 = 42\".",
+        "reasoning": "This was a calculation, so I worked it out step by step and checked the result.\nRead the request: \"What is 17 plus 25?\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nCompute 17 plus 25 = 42.\nRoute to the calculation handler.\nVerify the result against the rules.\nCompose the answer: \"17 plus 25 = 42\"."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 19,
+    "completion_tokens": 15,
+    "total_tokens": 34
+  },
+  "output_projection": {
+    "content": "17 plus 25 = 42",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "17 plus 25 = 42"
+        }
+      ],
+      "source": "17 plus 25 = 42"
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"17 plus 25 = 42\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "explicit-references",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": []
+    },
+    "text": "17 plus 25 = 42"
+  }
+}
+
+==================================================
+Finished: 2026-12-13 11:22:42.533

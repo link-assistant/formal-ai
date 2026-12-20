@@ -167,6 +167,36 @@ function tryArithmeticExpression(prompt, preferences) {
   }
 }
 
+// Issue #865 fix (b): "A function doubles its input. What is the output for
+// input 7?" is a deterministic function application. The handler computes the
+// output and answers under the `calculation` intent instead of falling to the
+// unknown fallback. Only integer inputs and the seeded doubling/tripling
+// factors are recognized; anything else stays unrouted. The native Rust port is
+// a later parity step (D78: JavaScript first).
+const FUNCTION_APPLICATION_FACTORS = new Map([
+  ["doubles", 2],
+  ["triples", 3],
+]);
+
+function tryFunctionApplication(prompt) {
+  const match = /\bfunction\s+([a-z]+)\s+its\s+input\b[\s\S]*\boutput\s+for\s+input\s+(-?\d+)\b/iu.exec(
+    String(prompt || "")
+  );
+  if (match === null) return null;
+  const word = match[1].toLowerCase();
+  const factor = FUNCTION_APPLICATION_FACTORS.get(word);
+  if (factor === undefined) return null;
+  const input = Number(match[2]);
+  const result = input * factor;
+  const content = `${input} × ${factor} = ${result}`;
+  return {
+    intent: "calculation",
+    content: content,
+    confidence: 1.0,
+    evidence: [`calculation:${content}`, `function_application:${word}`],
+  };
+}
+
 const SYNTHESIS_NUMBER_WORDS = new Map([
   ["zero", 0],
   ["one", 1],

@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-14 08:25:57.519",
+  "formalSummaryOk": true,
+  "formalSummaryError": null,
+  "qwenSummaryOk": true,
+  "qwenSummaryError": null,
+  "qwenChangedFormalSummary": true,
+  "converged": false
+}

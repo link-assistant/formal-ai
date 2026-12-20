@@ -1,0 +1,5 @@
+# In /home/konard/Archive/tmp/opencode/start-repo do these steps. First delete the stray untracked file named -a at the repo root if it is 0 bytes, and report whether you deleted it. Second find any test files for natural-language-mode or natural-language-config under the js directory and report their paths; if they exist run them with bun test and report pass and fail counts. Third print the current contents of /home/konard/.config/start-command/natural-language.json. Do not edit any source files and do not modify the config file.
+
+```text
+In /home/konard/Archive/tmp/opencode/start-repo do these steps. First delete the stray untracked file named -a at the repo root if it is 0 bytes, and report whether you deleted it. Second find any test files for natural-language-mode or natural-language-config under the js directory and report their paths; if they exist run them with bun test and report pass and fail counts. Third print the current contents of /home/konard/.config/start-command/natural-language.json. Do not edit any source files and do not modify the config file.
+```

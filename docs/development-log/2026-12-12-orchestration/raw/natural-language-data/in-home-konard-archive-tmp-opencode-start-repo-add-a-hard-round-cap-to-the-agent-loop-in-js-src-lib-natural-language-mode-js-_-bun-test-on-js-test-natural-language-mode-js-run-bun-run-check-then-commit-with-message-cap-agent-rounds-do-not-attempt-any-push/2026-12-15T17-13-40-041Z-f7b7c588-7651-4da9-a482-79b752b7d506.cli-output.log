@@ -1,0 +1,153 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+$ find /home/konard/Archive/tmp/opencode/start-repo -type f -name "*.js" | head -50; echo ---; ls /home/konard/Archive/tmp/opencode/start-repo
+
+/home/konard/Archive/tmp/opencode/start-repo/js/verify-map-reduce.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/cgroup-memory.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/output-blocks.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/docker-labels.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/execution-cleanup.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/launch-persistence.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/execution-resume-all.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/docker-command-handoff.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/resume-resources.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/docker-snapshot-safety.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/command-builder.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-config.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/docker-isolation.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/status-probe.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/execution-pause.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/docker-init-option.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/version.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/store-lock.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-context.js
+/home/konard/Archive/tmp/opencode/start-repo/js/src/lib/attached-diagnostics.js
+…
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-config.js
+
+/**
+* Global natural-language-mode configuration for start-command (issue #284).
+*
+* Natural language mode is the multi-agent form of `$`: each task is passed to
+* the configured AI targets (formal-ai and/or qwen) with a saved log per target,
+* into a configurable folder that can be turned into a pull request. It is
+* configured globally — through a config file and/or environment — rather than
+* as a one-time per-call flag, so the user does not retype symbols on every
+* invocation.
+*
+* Precedence: environment variables win over the config file, which wins over
+* the built-in defaults.
+*/
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+const KNOWN_TARGETS = Object.freeze(['formal-ai', 'qwen']);
+const DEFAULT_TARGETS = Object.freeze(['formal-ai', 'qwen']);
+// Which targets execute the task instead of only answering it. Agent targets
+// get the agentic tool set advertised: the target plans tool calls that
+…
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-mode.js
+
+/**
+* Natural-language-mode execution for start-command (issue #284).
+*
+* The task is passed to the configured targets (formal-ai and/or qwen), saving
+* one log per target into a per-task folder named from the task; each target is
+* called through its OpenAI-compatible chat completions endpoint when
+* configured. The mode is the single source of console rendering: it streams
+* every session, the summary block and the final authority answer. With
+* `config.summarize` (experimental) streaming and the summary block are
+* silenced and a two-step summarization chain (formal-ai, then qwen; plain chat
+* completions, no tools) prints only its final summary plus the log locations.
+*
+* Agent targets receive the task with the agentic tool set advertised; each
+* planned call is executed here (shell, file read, file write) and fed back
+* until the target stops planning. Agent targets are opt-in (`agentTargets` /
+* START_NL_AGENT_TARGETS); every round is logged byte-exact for the record.
+*/
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && git status --short && git log --oneline -5 && sed -n '30,45p' js/src/lib/natural-language-config.js
+
+?? js/formal.txt
+?? js/note.txt
+?? js/proof.txt
+?? js/qwen.txt
+?? js/task.txt
+?? note.txt
+?? proof.txt
+4e33d8f Use bun wrapper for agent-commander dispatch
+3f8e76a Log summarization agent prompts and responses
+ab8dac5 Accumulate run records and summary artifacts into the dataset
+cdee73c Render the full-log footer without a spine
+2f0300c Use array literal instead of vec! in output_blocks test
+// (~19s baseline) and any complex agentic task before it could answer, so the
+// comparison stayed partial. Five minutes lets complex tasks finish; it stays
+// configurable (env / config file) for operators who want a tighter bound.
+const DEFAULT_TIMEOUT_MS = 300000;
+// Per-agent wall-clock ceiling for the plan-execute-feed loop. Each agent target
+// runs as many rounds as it needs until it stops planning or this budget
+// elapses — there is no round cap, so a long multi-step task is never cut off
+// by an arbitrary count. Twenty-four hours is a generous runaway guard, not a
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -n "maxRounds\|round-cap\|round cap" js/test/natural-language-mode.js | head -30
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -n "DEFAULT_MAX_ROUNDS\|maxRounds\|round-cap" js/src/lib/natural-language-config.js js/src/lib/natural-language-mode.js | head -40; echo "---line counts---"; wc -l js/src/lib/natural-language-config.js js/src/lib/natural-language-mode.js
+
+js/src/lib/natural-language-config.js:37:// or the hard round cap (maxRounds, below) is reached. Twenty-four hours is a
+js/src/lib/natural-language-config.js:45:// (they settle in a handful). Configurable via the `maxRounds` config key or
+js/src/lib/natural-language-config.js:47:const DEFAULT_MAX_ROUNDS = 40;
+js/src/lib/natural-language-config.js:411: * @returns {{enabled: boolean, targets: string[], agentTargets: string[], logDir: string|null, prDir: string|null, formalAiBaseUrl: string|null, qwenBaseUrl: string|null, timeoutMs: number, agentTimeBudgetMs: number, maxRounds: number, executionMode: string, handoffTrace: boolean, summarize: boolean, summaryFormat: string, summarySpine: boolean, timelineStyle: string, embedJson: boolean, agentContextBudget: number, targetEnv: object, agentSystemPrompts: object}}
+js/src/lib/natural-language-config.js:444: maxRounds: parsePositiveInt(
+js/src/lib/natural-language-config.js:446: parsePositiveInt(fileConfig.maxRounds, DEFAULT_MAX_ROUNDS)
+js/src/lib/natural-language-config.js:664: DEFAULT_MAX_ROUNDS,
+js/src/lib/natural-language-mode.js:31: DEFAULT_MAX_ROUNDS,
+js/src/lib/natural-language-mode.js:429:// or the hard round cap (`maxRounds`, default DEFAULT_MAX_ROUNDS) is reached.
+js/src/lib/natural-language-mode.js:430:// Options: {timeoutMs, commandTimeoutMs, timeBudgetMs, maxRounds, cwd, note,
+js/src/lib/natural-language-mode.js:438:// settled, stopReason, maxRounds, progress}.
+js/src/lib/natural-language-mode.js:444: maxRounds = DEFAULT_MAX_ROUNDS,
+js/src/lib/natural-language-mode.js:479: // Why the loop stopped without settling: 'time-budget', 'round-cap' or null.
+js/src/lib/natural-language-mode.js:600: // Hard round cap: the loop never exceeds maxRounds rounds, so a planner
+js/src/lib/natural-language-mode.js:602: if (roundNumber >= maxRounds) {
+js/src/lib/natural-language-mode.js:603: stopReason = 'round-cap';
+js/src/lib/natural-language-mode.js:617: maxRounds,
+js/src/lib/natural-language-mode.js:730: maxRounds: config.maxRounds,
+js/src/lib/natural-language-mode.js:756: : agent?.stopReason === 'round-cap'
+js/src/lib/natural-language-mode.js:757: ? `round cap of ${agent.maxRounds} reached without settling`
+…
+
+✓
+│
+✗
+round 5 failed — The operation timed out.
+│
+✗
+│ agent     qwen
+│ error     failed — receipt error: The operation timed out.

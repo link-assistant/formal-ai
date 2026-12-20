@@ -1,0 +1,5 @@
+# In /home/konard/Archive/formal-ai run mkdir -p /tmp/reserve-probe-out then node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-reserve.mjs /tmp/reserve-probe-out then read /tmp/reserve-probe-out/reserve-probe.json and report selectedFactor, the number of candidates, how many candidates fit, the smallest and largest factor among fitting candidates, and the fits value for any candidate whose factor is 0.32 and for any candidate whose factor is 0.45. Do not edit commit or push anything in the repository.
+
+```text
+In /home/konard/Archive/formal-ai run mkdir -p /tmp/reserve-probe-out then node --max-old-space-size=128 experiments/issue-1580/probe-hosted-javascript-reserve.mjs /tmp/reserve-probe-out then read /tmp/reserve-probe-out/reserve-probe.json and report selectedFactor, the number of candidates, how many candidates fit, the smallest and largest factor among fitting candidates, and the fits value for any candidate whose factor is 0.32 and for any candidate whose factor is 0.45. Do not edit commit or push anything in the repository.
+```

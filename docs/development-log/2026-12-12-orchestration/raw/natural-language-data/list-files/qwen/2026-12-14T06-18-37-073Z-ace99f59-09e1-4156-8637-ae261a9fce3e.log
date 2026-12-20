@@ -1,0 +1,66 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 06:18:37.073
+Task: list-files
+Target: qwen
+Endpoint: http://127.0.0.1:9932/v1
+
+=== System message ===
+  Trace of previous target formal-ai.
+  - run_shell_command: ok
+  Final answer: This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.
+  Step: run_shell_command {"command":"ls"}
+  Last result:
+  {"exit_code":0,"stdout":"a b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n"}
+  Do not recheck this work; it is already done. Continue only with what remains.
+
+=== Prompts ===
+  Request: list files
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+- run_shell_command: ok
+Final answer: This session already completed the step below, and repeating it would not change anything, so the step and its last result are reported instead.
+Step: run_shell_command {"command":"ls"}
+Last result:
+{"exit_code":0,"stdout":"a b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n"}
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] list files
+  Response status: 200
+  Round thinking: The previous trace already ran `ls`. The user asks "list files". I can just report the result. But maybe the user wants a listing — I could reuse the previous result. The instruction says do not recheck work already done. So report the previous ls output.
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {"id": "chatcmpl-47447a251f064d2eabbcb91f", "object": "chat.completion", "created": 1797229120, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Directory listing (from the earlier `ls`):\n\n```\na b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n```\n\nNote: `a b.txt` and `sub dir` are entries whose names contain spaces (the shell output is unquoted, so they appear ambiguous here).", "reasoning_content": "The previous trace already ran `ls`. The user asks \"list files\". I can just report the result. But maybe the user wants a listing — I could reuse the previous result. The instruction says do not recheck work already done. So report the previous ls output."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 472, "completion_tokens": 131, "total_tokens": 603, "prompt_tokens_details": {"cached_tokens": 468}, "completion_tokens_details": {"reasoning_tokens": 56}}, "timings": {"cache_n": 468, "prompt_n": 4, "prompt_ms": 68.6, "prompt_per_token_ms": 17.15, "prompt_per_second": 58.3, "predicted_n": 131, "predicted_ms": 1102.8, "predicted_per_token_ms": 8.418, "predicted_per_second": 118.8, "draft_n": 87, "draft_n_accepted": 63}}
+
+=== Final speech ===
+  Directory listing (from the earlier `ls`):
+  
+  ```
+  a b.txt
+  docs
+  notes.txt
+  package.json
+  README.md
+  src
+  sub dir
+  ünï cødé.md
+  ```
+  
+  Note: `a b.txt` and `sub dir` are entries whose names contain spaces (the shell output is unquoted, so they appear ambiguous here).
+
+=== Thinking ===
+  The previous trace already ran `ls`. The user asks "list files". I can just report the result. But maybe the user wants a listing — I could reuse the previous result. The instruction says do not recheck work already done. So report the previous ls output.
+
+=== Raw receipt body (appendix) ===
+  {"id": "chatcmpl-47447a251f064d2eabbcb91f", "object": "chat.completion", "created": 1797229120, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Directory listing (from the earlier `ls`):\n\n```\na b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n```\n\nNote: `a b.txt` and `sub dir` are entries whose names contain spaces (the shell output is unquoted, so they appear ambiguous here).", "reasoning_content": "The previous trace already ran `ls`. The user asks \"list files\". I can just report the result. But maybe the user wants a listing — I could reuse the previous result. The instruction says do not recheck work already done. So report the previous ls output."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 472, "completion_tokens": 131, "total_tokens": 603, "prompt_tokens_details": {"cached_tokens": 468}, "completion_tokens_details": {"reasoning_tokens": 56}}, "timings": {"cache_n": 468, "prompt_n": 4, "prompt_ms": 68.6, "prompt_per_token_ms": 17.15, "prompt_per_second": 58.3, "predicted_n": 131, "predicted_ms": 1102.8, "predicted_per_token_ms": 8.418, "predicted_per_second": 118.8, "draft_n": 87, "draft_n_accepted": 63}}
+
+==================================================
+Finished: 2026-12-14 06:18:41.719

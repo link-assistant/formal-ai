@@ -1,0 +1,75 @@
+{
+  "schema": "formal-ai-agent-session-v1",
+  "cli": "opencode",
+  "target": "formal_ai",
+  "task": "Write requirements/js-test.md containing the single line: js-server-ok",
+  "model": "formal-ai",
+  "base_url": "http://127.0.0.1:8081",
+  "workspace": ".",
+  "program": "/home/konard/Archive/tmp/formal-ai-target/debug/formal-ai",
+  "args": [
+    "with",
+    "--orchestration",
+    "--base-url",
+    "http://127.0.0.1:8081",
+    "--model",
+    "formal-ai",
+    "--non-interactive",
+    "--orchestration-home",
+    "/home/konard/Archive/tmp/opencode/sessions/audit-workspace/.formal-ai-orchestration/native-sessions/opencode",
+    "opencode",
+    "Write requirements/js-test.md containing the single line: js-server-ok"
+  ],
+  "status": "succeeded",
+  "exit_code": 0,
+  "wall_time_ms": 4394,
+  "stdout": "{\"part\":{\"id\":\"prt_269f2025f001tdzyfo6HJMwah0\",\"messageID\":\"msg_269f1fe1c0015KMwVeSEkSUSda\",\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"type\":\"step-start\"},\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"timestamp\":1797073797727,\"type\":\"step_start\"}\n{\"part\":{\"id\":\"prt_269f20268001Q7r0j9LjRcWI16\",\"messageID\":\"msg_269f1fe1c0015KMwVeSEkSUSda\",\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"text\":\"Let me update requirements/js-test.md for you.\",\"time\":{\"end\":1797073797768,\"start\":1797073797736},\"type\":\"text\"},\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"timestamp\":1797073797768,\"type\":\"text\"}\n{\"part\":{\"id\":\"call_257cd3a66d36f6e3\",\"messageID\":\"msg_269f1fe1c0015KMwVeSEkSUSda\",\"partID\":\"prt_269f2026e001WQbNSsrp5UoJZm\",\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"state\":{\"input\":{\"content\":\"the single line: js-server-ok\",\"path\":\"requirements/js-test.md\"},\"metadata\":{\"content\":[{\"text\":\"Created file successfully: requirements/js-test.md\",\"type\":\"text\"}],\"metadata\":{\"truncated\":false},\"providerCall\":{\"executed\":false},\"providerResult\":{\"executed\":false},\"rawInput\":\"{\\\"content\\\":\\\"the single line: js-server-ok\\\",\\\"path\\\":\\\"requirements/js-test.md\\\"}\"},\"output\":\"Created file successfully: requirements/js-test.md\",\"status\":\"completed\",\"time\":{\"end\":1797073797777,\"start\":1797073797742},\"title\":\"write\"},\"tool\":\"write\",\"type\":\"tool\"},\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"timestamp\":1797073797777,\"type\":\"tool_use\"}\n{\"part\":{\"cost\":0,\"id\":\"prt_269f20295001gcKXP4bCGkuoxe\",\"messageID\":\"msg_269f1fe1c0015KMwVeSEkSUSda\",\"reason\":\"tool-calls\",\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"tokens\":{\"cache\":{\"read\":0,\"write\":0},\"input\":6830,\"output\":127,\"reasoning\":0},\"type\":\"step-finish\"},\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"timestamp\":1797073797781,\"type\":\"step_finish\"}\n{\"part\":{\"id\":\"prt_269f20454001ehrRnbi7a5f4zM\",\"messageID\":\"msg_269f202a2001RPYkiMoNpHNAul\",\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"type\":\"step-start\"},\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"timestamp\":1797073798228,\"type\":\"step_start\"}\n{\"part\":{\"id\":\"prt_269f2045700182E0NjGhMwckdj\",\"messageID\":\"msg_269f202a2001RPYkiMoNpHNAul\",\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"text\":\"Let me open requirements/js-test.md and read what it says.\",\"time\":{\"end\":1797073798237,\"start\":1797073798231},\"type\":\"text\"},\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"timestamp\":1797073798237,\"type\":\"text\"}\n{\"part\":{\"id\":\"call_e61a6d9ade6c60d8\",\"messageID\":\"msg_269f202a2001RPYkiMoNpHNAul\",\"partID\":\"prt_269f204590029rA3MHq3H5YR7I\",\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"state\":{\"input\":{\"path\":\"requirements/js-test.md\"},\"metadata\":{\"content\":[{\"text\":\"Read file requirements/js-test.md, lines 1-1\\n1: the single line: js-server-ok\",\"type\":\"text\"}],\"metadata\":{\"truncated\":false},\"providerCall\":{\"executed\":false},\"providerResult\":{\"executed\":false},\"rawInput\":\"{\\\"path\\\":\\\"requirements/js-test.md\\\"}\"},\"output\":\"Read file requirements/js-test.md, lines 1-1\\n1: the single line: js-server-ok\",\"status\":\"completed\",\"time\":{\"end\":1797073798243,\"start\":1797073798233},\"title\":\"read\"},\"tool\":\"read\",\"type\":\"tool\"},\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"timestamp\":1797073798243,\"type\":\"tool_use\"}\n{\"part\":{\"cost\":0,\"id\":\"prt_269f20464001rZnl8gAcikFTH7\",\"messageID\":\"msg_269f202a2001RPYkiMoNpHNAul\",\"reason\":\"tool-calls\",\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"tokens\":{\"cache\":{\"read\":0,\"write\":0},\"input\":6926,\"output\":96,\"reasoning\":0},\"type\":\"step-finish\"},\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"timestamp\":1797073798244,\"type\":\"step_finish\"}\n{\"part\":{\"id\":\"prt_269f20627001uakGaZsDr7N6LO\",\"messageID\":\"msg_269f2046f001HlG7u3XTP0Fh3x\",\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"type\":\"step-start\"},\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"timestamp\":1797073798695,\"type\":\"step_start\"}\n{\"part\":{\"id\":\"prt_269f2062b001lWSnJcFwsxQ4oq\",\"messageID\":\"msg_269f2046f001HlG7u3XTP0Fh3x\",\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"text\":\"The command failed: Read file requirements/js-test.md, lines 1-1\\n1: the single line: js-server-ok\",\"time\":{\"end\":1797073798702,\"start\":1797073798699},\"type\":\"text\"},\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"timestamp\":1797073798702,\"type\":\"text\"}\n{\"part\":{\"cost\":0,\"id\":\"prt_269f20631001tQvsDgXbOFCKuV\",\"messageID\":\"msg_269f2046f001HlG7u3XTP0Fh3x\",\"reason\":\"stop\",\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"tokens\":{\"cache\":{\"read\":0,\"write\":0},\"input\":7061,\"output\":97,\"reasoning\":0},\"type\":\"step-finish\"},\"sessionID\":\"ses_d960e0410ffe9gZRxgrMVAJrKO\",\"timestamp\":1797073798705,\"type\":\"step_finish\"}\n{\"attempts\":1,\"completion_state\":\"complete\",\"observable_postcondition\":{\"expected\":true,\"kind\":\"workspace_effect\",\"observed\":true,\"paths\":[\"requirements/js-test.md\"]},\"rawMetadata\":{\"formalai\":{\"actual_endpoint\":null,\"endpoint\":\"http://127.0.0.1:8081/api/openai/v1\",\"input_tokens\":7061,\"model\":\"formal-ai\",\"output_tokens\":127}},\"reason\":\"workspace_effect_observed\",\"recovery\":{\"ledger\":\"/home/konard/.local/state/formal-ai/completion-recovery.lino\",\"max_attempts\":4,\"strategies_available\":[\"restate_postcondition\",\"name_target_artifact\",\"decompose_into_leaf\"],\"strategies_spent\":[]},\"type\":\"formal_ai_completion\"}\n",
+  "stderr": "(formal-ai-log-v1 (object (field component (string formal_ai%3A%3Aclient_integrations%3A%3Asession_files)) (field dialog_id (null)) (field kind (string orchestration_session)) (field level (string info)) (field message (string %5BREDACTED%5D%3A%20orchestration-session-json%3A%7B%22id%22%3A%22ses_d96131f2bffeGjv0PTcz6jFuD2%22%2C%22resume_command%22%3A%22opencode%20--session%20ses_d96131f2bffeGjv0PTcz6jFuD2%22%7D)) (field metadata (object)) (field pid (number 1361867)) (field schema (string %5BREDACTED%5D-control-v1)) (field sequence (number 3)) (field timestamp (string 2026-12-12T11%3A09%3A58.951622323Z)) (field timestamp_precision (string nanoseconds))))\n",
+  "changes": [
+    {
+      "path": "requirements/js-test.md",
+      "kind": "added",
+      "before_sha256": null,
+      "after_sha256": "b1af8bf305ebccf62259dbebb579b8c4b86394ada48901c2c45f269e22911897",
+      "bytes_changed": 29
+    }
+  ],
+  "verification": [],
+  "events": [
+    {
+      "sequence": 0,
+      "kind": "permission_granted",
+      "detail": ".",
+      "previous_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "sha256": "594cfd75a17289096b5ce1617774bc5f7d756e69826aa032dc51c109f180db59"
+    },
+    {
+      "sequence": 1,
+      "kind": "adapter_selected",
+      "detail": "opencode",
+      "previous_sha256": "594cfd75a17289096b5ce1617774bc5f7d756e69826aa032dc51c109f180db59",
+      "sha256": "d9c958d44004ae68084cb432bd5ba711fb9751530f0b3a8c54e0403aca949b5f"
+    },
+    {
+      "sequence": 2,
+      "kind": "process_started",
+      "detail": "opencode",
+      "previous_sha256": "d9c958d44004ae68084cb432bd5ba711fb9751530f0b3a8c54e0403aca949b5f",
+      "sha256": "9cb686e75643f74b0ec343313b3b104fd09ff8f80487459424104d65623c4239"
+    },
+    {
+      "sequence": 3,
+      "kind": "process_succeeded",
+      "detail": "opencode",
+      "previous_sha256": "9cb686e75643f74b0ec343313b3b104fd09ff8f80487459424104d65623c4239",
+      "sha256": "a67468f66ef4a28b3f1a79d544b05f90550f7a66cb794792792292f8810e94c1"
+    },
+    {
+      "sequence": 4,
+      "kind": "workspace_effect",
+      "detail": "requirements/js-test.md",
+      "previous_sha256": "a67468f66ef4a28b3f1a79d544b05f90550f7a66cb794792792292f8810e94c1",
+      "sha256": "634557a13b0bc3c70b2c5b4782d5fcbf32e3ca3833db52c2ca80bc586591c683"
+    }
+  ]
+}

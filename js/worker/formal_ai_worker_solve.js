@@ -833,6 +833,16 @@ async function solveImpl(prompt, history, prefs, userContext = {}, memory = [], 
       return finalize(events, steps, toolCalls, bareTermSearch, formalizationContext);
     }
   }
+  // Issue #865 fix (b): a deterministic function application ("a function doubles
+  // its input. What is the output for input 7?") is computed under the calculation
+  // intent. It runs before the meta reasoner so a deterministic task is answered
+  // exactly instead of being rewritten into a guessed program.
+  const functionApplication = tryFunctionApplication(prompt);
+  if (functionApplication) {
+    events.push(`handler:${functionApplication.intent}`);
+    steps.push({ step: "dispatch_handler", detail: "tryFunctionApplication" });
+    return finalize(events, steps, toolCalls, functionApplication, formalizationContext);
+  }
   if (meta.goal.startsWith("synthesize") || meta.goal === "decompose") {
     meta = await metaReasonTurn(prompt, language, preferences);
     formalizationContext.meta = meta;

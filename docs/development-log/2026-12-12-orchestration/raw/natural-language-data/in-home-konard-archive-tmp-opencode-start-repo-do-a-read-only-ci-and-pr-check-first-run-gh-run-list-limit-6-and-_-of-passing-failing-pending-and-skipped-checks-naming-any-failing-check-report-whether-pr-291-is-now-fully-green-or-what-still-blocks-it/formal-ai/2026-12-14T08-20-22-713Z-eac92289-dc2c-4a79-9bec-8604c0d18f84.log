@@ -1,0 +1,321 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 08:20:22.713
+Task: in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-ci-and-pr-check-first-run-gh-run-list-limit-6-and-_-of-passing-failing-pending-and-skipped-checks-naming-any-failing-check-report-whether-pr-291-is-now-fully-green-or-what-still-blocks-it
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.
+  Response status: 200
+  Round thinking: I read this as a calculation error request and replied.
+Read the request: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing,…".
+Detect the request language: English.
+Formalize the request as a web search task.
+Compute the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.
+Route to the calculation error handler.
+Verify the result against the rules.
+Compose the answer: "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.".
+I read this as a calculation error request and replied.
+Read the request: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing,…".
+Detect the request language: English.
+Formalize the request as a web search task.
+Compute the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.
+Route to the calculation error handler.
+Verify the result against the rules.
+Compose the answer: "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.".
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_2165a7b47daf35e6",
+  "object": "chat.completion",
+  "created": 1797236425,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "thinking_steps": [
+  {
+  "id": "thinking_step_812cb8ce33f36b7c",
+  "order": 0,
+  "step": "impulse",
+  "detail": "In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.",
+  "summary": "Read the request: \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing,…\".",
+  "level": "high",
+  "source_event": "impulse"
+  },
+  {
+  "id": "thinking_step_98d6c31b7eee9797",
+  "order": 1,
+  "step": "detect_language",
+  "detail": "en",
+  "summary": "Detect the request language: English.",
+  "level": "high",
+  "source_event": "language"
+  },
+  {
+  "id": "thinking_step_395788f4f2a7018e",
+  "order": 2,
+  "step": "formalize",
+  "detail": "web_search",
+  "summary": "Formalize the request as a web search task.",
+  "level": "high",
+  "source_event": "intent_formalization:route"
+  },
+  {
+  "id": "thinking_step_1906e11af0add059",
+  "order": 3,
+  "step": "compute",
+  "detail": "the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it",
+  "summary": "Compute the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.",
+  "level": "high",
+  "source_event": "calculation"
+  },
+  {
+  "id": "thinking_step_9469d82fbc8b3496",
+  "order": 4,
+  "step": "dispatch_handler",
+  "detail": "calculation_error",
+  "summary": "Route to the calculation error handler.",
+  "level": "high",
+  "source_event": "intent"
+  },
+  {
+  "id": "thinking_step_6410c0f826dcaa6b",
+  "order": 5,
+  "step": "rule_verification",
+  "detail": "",
+  "summary": "Verify the result against the rules.",
+  "level": "detailed",
+  "source_event": "validation",
+  "source_origin": "validation:answer"
+  },
+  {
+  "id": "thinking_step_6389322dcff3d32b",
+  "order": 6,
+  "step": "deformalize",
+  "detail": "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.",
+  "summary": "Compose the answer: \"I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.\".",
+  "level": "high",
+  "source_event": "response"
+  }
+  ],
+  "reasoning_content": "I read this as a calculation error request and replied.\nRead the request: \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing,…\".\nDetect the request language: English.\nFormalize the request as a web search task.\nCompute the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.\".",
+  "reasoning": "I read this as a calculation error request and replied.\nRead the request: \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing,…\".\nDetect the request language: English.\nFormalize the request as a web search task.\nCompute the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.\"."
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 719,
+  "completion_tokens": 324,
+  "total_tokens": 1043
+  },
+  "output_projection": {
+  "content": "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable."
+  }
+  ],
+  "source": "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable."
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": [
+  "sentence-length",
+  "explicit-references"
+  ]
+  },
+  "text": "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable."
+  }
+  }
+
+=== Final speech ===
+  I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.
+
+=== Thinking ===
+  I read this as a calculation error request and replied.
+  Read the request: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing,…".
+  Detect the request language: English.
+  Formalize the request as a web search task.
+  Compute the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.
+  Route to the calculation error handler.
+  Verify the result against the rules.
+  Compose the answer: "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.".
+  I read this as a calculation error request and replied.
+  Read the request: "In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing,…".
+  Detect the request language: English.
+  Formalize the request as a web search task.
+  Compute the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.
+  Route to the calculation error handler.
+  Verify the result against the rules.
+  Compose the answer: "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.".
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_2165a7b47daf35e6",
+    "object": "chat.completion",
+    "created": 1797236425,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          },
+          "thinking_steps": [
+            {
+              "id": "thinking_step_812cb8ce33f36b7c",
+              "order": 0,
+              "step": "impulse",
+              "detail": "In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.",
+              "summary": "Read the request: \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing,…\".",
+              "level": "high",
+              "source_event": "impulse"
+            },
+            {
+              "id": "thinking_step_98d6c31b7eee9797",
+              "order": 1,
+              "step": "detect_language",
+              "detail": "en",
+              "summary": "Detect the request language: English.",
+              "level": "high",
+              "source_event": "language"
+            },
+            {
+              "id": "thinking_step_395788f4f2a7018e",
+              "order": 2,
+              "step": "formalize",
+              "detail": "web_search",
+              "summary": "Formalize the request as a web search task.",
+              "level": "high",
+              "source_event": "intent_formalization:route"
+            },
+            {
+              "id": "thinking_step_1906e11af0add059",
+              "order": 3,
+              "step": "compute",
+              "detail": "the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it",
+              "summary": "Compute the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.",
+              "level": "high",
+              "source_event": "calculation"
+            },
+            {
+              "id": "thinking_step_9469d82fbc8b3496",
+              "order": 4,
+              "step": "dispatch_handler",
+              "detail": "calculation_error",
+              "summary": "Route to the calculation error handler.",
+              "level": "high",
+              "source_event": "intent"
+            },
+            {
+              "id": "thinking_step_6410c0f826dcaa6b",
+              "order": 5,
+              "step": "rule_verification",
+              "detail": "",
+              "summary": "Verify the result against the rules.",
+              "level": "detailed",
+              "source_event": "validation",
+              "source_origin": "validation:answer"
+            },
+            {
+              "id": "thinking_step_6389322dcff3d32b",
+              "order": 6,
+              "step": "deformalize",
+              "detail": "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.",
+              "summary": "Compose the answer: \"I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.\".",
+              "level": "high",
+              "source_event": "response"
+            }
+          ],
+          "reasoning_content": "I read this as a calculation error request and replied.\nRead the request: \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing,…\".\nDetect the request language: English.\nFormalize the request as a web search task.\nCompute the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.\".",
+          "reasoning": "I read this as a calculation error request and replied.\nRead the request: \"In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing,…\".\nDetect the request language: English.\nFormalize the request as a web search task.\nCompute the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.\"."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 719,
+      "completion_tokens": 324,
+      "total_tokens": 1043
+    },
+    "output_projection": {
+      "content": "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable."
+          }
+        ],
+        "source": "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable."
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": [
+          "sentence-length",
+          "explicit-references"
+        ]
+      },
+      "text": "I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable."
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 08:21:30.969

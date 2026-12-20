@@ -6,11 +6,14 @@
 // runs in its own copy of the workspace, and only a passing candidate's effects
 // are composed back, validated against drift first.
 //
-// Rust joins one OS thread per candidate; JavaScript starts every candidate's
-// `runAgent` promise and settles all of them before returning an error, so a
-// failing worker never leaves another one running behind the caller.
+// Rust joins one OS thread per candidate; JavaScript runs the candidates through
+// a pool of background workers capped at the machine's cores and settles all of
+// them before returning an error, so a burst of candidates never oversubscribes
+// the machine and a failing worker never leaves another one running behind the
+// caller.
 
 import { callbackText as canonicalUnaryText } from '../callback_values.mjs';
+import { settleWithWorkers, workerCount } from '../worker_pool.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -247,13 +250,13 @@ export async function dispatchAgents(config) {
       }
       const home = path.join(outputDir, 'native-sessions', candidateId);
       const run = candidateRunConfig(config, cli, task, candidate, home);
-      handles.push({ index, cli, candidate, promise: runAgent(run) });
+      handles.push({ index, cli, candidate, task: () => runAgent(run) });
     } catch (error) {
       setupError = error;
       break;
     }
   }
-  const settled = await Promise.allSettled(handles.map((handle) => handle.promise));
+  const settled = await settleWithWorkers(handles.map((handle) => handle.task), workerCount());
   if (setupError !== null) throw setupError;
   const completed = [];
   let firstError = null;

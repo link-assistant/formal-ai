@@ -1,0 +1,127 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+$ timeout 20 bun start-agent --version 2>&1; echo "EXIT:$?"
+
+error: Script not found "start-agent"
+EXIT:1
+
+✓
+│
+$ timeout 20 node start-agent --version 2>&1; echo "EXIT:$?"
+
+node:internal/modules/cjs/loader:1148
+throw err;
+^
+Error: Cannot find module '/home/konard/Archive/tmp/opencode/start-repo/start-agent'
+at Module._resolveFilename (node:internal/modules/cjs/loader:1145:15)
+at Module._load (node:internal/modules/cjs/loader:986:27)
+at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:174:12)
+at node:internal/main/run_main_module:28:49 {
+code: 'MODULE_NOT_FOUND',
+requireStack: []
+}
+Node.js v20.15.1
+EXIT:1
+
+✓
+│
+$ read js/src/lib/natural-language-agent-commander.js
+
+/**
+* Agent-commander routing for natural-language mode (context overflow fix).
+*
+* Agent control is routed through agent-commander (the `start-agent` CLI of
+* the `@link-assistant/agent-commander` package) instead of direct chat
+* completions POSTs: agent-commander owns the connection to the configured
+* models, reads the opencode global config (~/.config/opencode/opencode.json)
+* and applies each connected model's context window, so a qwen request never
+* overflows its context (one round failed at 214035 tokens against the
+* 196608-token limit) while formal-ai keeps essentially unlimited context.
+*
+* Availability: agent-commander is found in this order — the configured
+* override (START_NL_AGENT_COMMANDER / the `agentCommander` config key), the
+* `start-agent` CLI on PATH, then the `@link-assistant/agent-commander`
+* package in node_modules. When none is present the direct-HTTP chat
+* completions path stays the fallback; when one is present every agent round
+* is dispatched through it and falls back to direct HTTP if the dispatch
+* fails.
+*
+* Model limits come from the opencode global config: each provider model may
+…
+
+✓
+│
+$ which start-agent; command -v start-agent; echo "---"; ls node_modules/@link-assistant/agent-commander/bin/ 2>&1; echo "---"; head -1 "$(command -v start-agent 2>/dev/null)" 2>/dev/null; echo "---"; ls /home/konard/Archive/tmp/opencode/start-repo 2>/dev/null | head; echo "---"; cat node_modules/@link-assistant/agent-commander/package.json 2>/dev/null | grep '"version"'
+
+/home/konard/.nvm/versions/node/v20.15.1/bin/start-agent
+/home/konard/.nvm/versions/node/v20.15.1/bin/start-agent
+---
+ls: cannot access 'node_modules/@link-assistant/agent-commander/bin/': No such file or directory
+---
+#!/usr/bin/env node
+---
+AGENTS.md
+ARCHITECTURE.md
+CHANGELOG.md
+ci-logs
+CLAUDE.md
+CONTRIBUTING.md
+dev
+docs
+eslint.config.mjs
+examples
+---
+
+✗ (exit 1)
+│
+$ timeout 20 bun start-agent --version 2>&1; echo "EXIT_BUN:$?"; echo "---"; timeout 20 node /home/konard/.nvm/versions/node/v20.15.1/bin/start-agent --version 2>&1; echo "EXIT_NODE:$?"
+
+error: Script not found "start-agent"
+EXIT_BUN:1
+---
+file:///home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/node_modules/execa/lib/arguments/encoding-option.js:20
+const ENCODINGS = TEXT_ENCODINGS.union(BINARY_ENCODINGS);
+^
+TypeError: TEXT_ENCODINGS.union is not a function
+at file:///home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/node_modules/execa/lib/arguments/encoding-option.js:20:34
+at ModuleJob.run (node:internal/modules/esm/module_job:222:25)
+at async ModuleLoader.import (node:internal/modules/esm/loader:316:24)
+at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)
+Node.js v20.15.1
+EXIT_NODE:1
+
+✓
+│
+$ timeout 20 bun /home/konard/.nvm/versions/node/v20.15.1/bin/start-agent --version 2>&1; echo "EXIT_BUN_BIN:$?"; grep '"version"' /home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/package.json
+
+Error: Invalid options
+- --tool is required
+- --working-directory is required
+Run "start-agent --help" for usage information.
+EXIT_BUN_BIN:1
+"version": "0.18.1",
+
+✓
+│
+│
+│ **Runtime check (20 s timeout each):**
+│ - `node .../bin/start-agent --version` → **crashes**: `TypeError: TEXT_ENCODINGS.union is not a function` in bundled `execa` (incompatible with node v20.15.1). Exit 1.
+│ - `bun .../bin/start-agent --version` → **loads and runs** (CLI starts, then errors only on missing `--tool`/`--working-directory` flags, no crash). Installed version confirmed: agent-commander 0.18.1 at `~/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander`.
+│ (Note: bare `bun start-agent` / `node start-agent` in this repo fail with "script/module not found" — the CLI is only on PATH via the nvm global bin.)
+│ **What `resolveAgentCommander` would return here:** with `START_NL_AGENT_COMMANDER` unset, it falls to `findOnPath('start-agent', PATH)`, which finds `/home/konard/.nvm/versions/node/v20.15.1/bin/start-agent` (executable), so it returns `{available: true, bin: <that path>, source: 'cli', hint: "npm install -g @link-assistant/agent-commander ..."}` — i.e. it reports **available** and routes every agent round through it.
+│ **Consequence:** the bin's shebang is `#!/usr/bin/env node`, so `dispatchViaAgentCommander`'s `spawnSync` runs it under node v20.15.1 and it crashes; the receipt is `{ok: false, status: 1, error: "TypeError: TEXT_ENCODINGS.union is not a function"}`, and `dispatchAgentRound` falls back to direct HTTP every round. Net effect: agent-commander is **not usable at runtime** on this machine despite `resolveAgentCommander` reporting it available — bun could run it, but the resolver spawns via the node shebang (unless `START_NL_AGENT_COMMANDER` is pointed at a bun wrapper script, which would then be used with `source: 'config'`).
+│
+✓
+│ agent     qwen
+│ verdict   succeeded — settled after 5 round(s)

@@ -1,0 +1,163 @@
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+All steps are complete. Final report:
+
+**1. CI run 49238198592 (commit f98f6eaaa):** Status `completed`, conclusion **success** — fully green. No failed jobs; all executed jobs passed (✓), including Version Modification Check, Release Preflight, Fast Linux source/requirement checks, Secrets Scan, Changelog Fragment Check, all 15 "Native type and lint check" contract jobs, and Pipeline Status. The jobs shown with "-" ran 0s (skipped/not required), not failures.
+
+**2. First push (a6640fab4):** No runs for `orchestrated-requirements-audit` were queued or in progress (all completed/success), so I pushed: `f98f6eaaa..a6640fab4 orchestrated-requirements-audit -> orchestrated-requirements-audit` — succeeded.
+
+**3. Verbatim messages:** Queried the SQLite DB for session `ses_d9e360a5bffeaaCX0UvsvCr0bx`, type `user`, seq > 71989, extracting `text` from the `data` JSON column. **Appended 4 messages** (seq 72042, 72043, 72044, 72045) in bracket-seq format with one blank line between entries.
+
+**4. R-P addendum:** Appended to REQUIREMENTS-TRACKING.md — recursive map-reduce summarization for large content: split into 2, 4, or 8 parts at whole message and command boundaries (nothing broken mid-content), summarize each part recursively, join summaries recursively, as the default algorithm so the summarization agent never fails on large contexts. Append-only; no existing lines modified (diff: 25 insertions, 0 deletions across all three files).
+
+**5. Task queue:** Added a "Recursive map-reduce summarization" queue item under "Queue additions 2026-12-14 (R-P)".
+
+**Commit:** `5586172692511e36bea3ce31dfae6f76f0ee4627` — "Record recursive map-reduce summarization requirement" (3 files, +25 lines).
+
+**Second push:** `gh run list --limit 5` showed no queued/in-progress runs (all completed; 4 success, 1 skipped), so the push was **not gated**: `a6640fab4..558617269 orchestrated-requirements-audit -> orchestrated-requirements-audit` — succeeded.
+
+**Summary:** CI conclusion = success (green, no failed jobs); push 1 = a6640fab4 published; push 2 = 558617269 published (not gated); commit hash = 558617269; messages appended = 4.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/formal-ai do these steps. First run gh run view 49238198592 and report the final status and conclusion of that CI/CD Pipeline run on commit f98f6eaaa, listing any failed jobs or confirming fully green. Second, if no run for branch orchestrated-requirements-audit is queued or in progress, run git push origin orchestrated-requirements-audit to publish the pending docs commit a6640fab4 and report the result; otherwise skip the push and report why. Third, append the newest user messages to docs/development-log/2026-12-12-orchestration/raw/user-messages-verbatim.md: the file currently ends at seq 71989, so query the SQLite database /home/konard/.local/share/opencode/opencode.db table session_message for session ses_d9e360a5bffeaaCX0UvsvCr0bx type user seq greater than 71989 ordered by seq, and append each message text verbatim in the bracket-seq format with one blank line between entries, extracting text programmatically from the data JSON column. Fourth, add a short addendum R-P at the end of docs/development-log/2026-12-12-orchestration/REQUIREMENTS-TRACKING.md recording the new requirement from 2026-12-14: large content for summarization must be handled by recursive map-reduce, splitting into 2, 4, or 8 parts at whole message and command boundaries so no content is broken in the middle, summarizing each part recursively, joining the summaries recursively, making this the default algorithm so the summarization agent never fails on large contexts. Do not modify existing lines. Fifth, update docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md to add a queue item for the recursive map-reduce summarization. Commit the verbatim, requirements, and task-queue files with the message Record recursive map-reduce summarization requirement. Then check gh run list --limit 5 for the branch; if no run is queued or in progress, push and report the result; otherwise report the push is gated. Report the CI conclusion, the push outcomes, the commit hash, and the count of messages appended.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+All steps are complete. Final report:
+
+**1. CI run 49238198592 (commit f98f6eaaa):** Status `completed`, conclusion **success** — fully green. No failed jobs; all executed jobs passed (✓), including Version Modification Check, Release Preflight, Fast Linux source/requirement checks, Secrets Scan, Changelog Fragment Check, all 15 "Native type and lint check" contract jobs, and Pipeline Status. The jobs shown with "-" ran 0s (skipped/not required), not failures.
+
+**2. First push (a6640fab4):** No runs for `orchestrated-requirements-audit` were queued or in progress (all completed/success), so I pushed: `f98f6eaaa..a6640fab4 orchestrated-requirements-audit -> orchestrated-requirements-audit` — succeeded.
+
+**3. Verbatim messages:** Queried the SQLite DB for session `ses_d9e360a5bffeaaCX0UvsvCr0bx`, type `user`, seq > 71989, extracting `text` from the `data` JSON column. **Appended 4 messages** (seq 72042, 72043, 72044, 72045) in bracket-seq format with one blank line between entries.
+
+**4. R-P addendum:** Appended to REQUIREMENTS-TRACKING.md — recursive map-reduce summarization for large content: split into 2, 4, or 8 parts at whole message and command boundaries (nothing broken mid-content), summarize each part recursively, join summaries recursively, as the default algorithm so the summarization agent never fails on large contexts. Append-only; no existing lines modified (diff: 25 insertions, 0 deletions across all three files).
+
+**5. Task queue:** Added a "Recursive map-reduce summarization" queue item under "Queue additions 2026-12-14 (R-P)".
+
+**Commit:** `5586172692511e36bea3ce31dfae6f76f0ee4627` — "Record recursive map-reduce summarization requirement" (3 files, +25 lines).
+
+**Second push:** `gh run list --limit 5` showed no queued/in-progress runs (all completed; 4 success, 1 skipped), so the push was **not gated**: `a6640fab4..558617269 orchestrated-requirements-audit -> orchestrated-requirements-audit` — succeeded.
+
+**Summary:** CI conclusion = success (green, no failed jobs); push 1 = a6640fab4 published; push 2 = 558617269 published (not gated); commit hash = 558617269; messages appended = 4.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/formal-ai do these steps. First run gh run view 49238198592 and report the final status and conclusion of that CI/CD Pipeline run on commit f98f6eaaa, listing any failed jobs or confirming fully green. Second, if no run for branch orchestrated-requirements-audit is queued or in progress, run git push origin orchestrated-requirements-audit to publish the pending docs commit a6640fab4 and report the result; otherwise skip the push and report why. Third, append the newest user messages to docs/development-log/2026-12-12-orchestration/raw/user-messages-verbatim.md: the file currently ends at seq 71989, so query the SQLite database /home/konard/.local/share/opencode/opencode.db table session_message for session ses_d9e360a5bffeaaCX0UvsvCr0bx type user seq greater than 71989 ordered by seq, and append each message text verbatim in the bracket-seq format with one blank line between entries, extracting text programmatically from the data JSON column. Fourth, add a short addendum R-P at the end of docs/development-log/2026-12-12-orchestration/REQUIREMENTS-TRACKING.md recording the new requirement from 2026-12-14: large content for summarization must be handled by recursive map-reduce, splitting into 2, 4, or 8 parts at whole message and command boundaries so no content is broken in the middle, summarizing each part recursively, joining the summaries recursively, making this the default algorithm so the summarization agent never fails on large contexts. Do not modify existing lines. Fifth, update docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md to add a queue item for the recursive map-reduce summarization. Commit the verbatim, requirements, and task-queue files with the message Record recursive map-reduce summarization requirement. Then check gh run list --limit 5 for the branch; if no run is queued or in progress, push and report the result; otherwise report the push is gated. Report the CI conclusion, the push outcomes, the commit hash, and the count of messages appended.
+
+Formal AI output:
+The command failed: `formal-ai statement-audit --root . --output statement-audit.lino` exited with code 127.
+
+```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. No pinned publisher setup procedure is declared for `formal-ai`, so a grant alone would not install it. Failed command: `formal-ai statement-audit --root . --output statement-audit.lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+
+Qwen output:
+All steps are complete. Final report:
+
+**1. CI run 49238198592 (commit f98f6eaaa):** Status `completed`, conclusion **success** — fully green. No failed jobs; all executed jobs passed (✓), including Version Modification Check, Release Preflight, Fast Linux source/requirement checks, Secrets Scan, Changelog Fragment Check, all 15 "Native type and lint check" contract jobs, and Pipeline Status. The jobs shown with "-" ran 0s (skipped/not required), not failures.
+
+**2. First push (a6640fab4):** No runs for `orchestrated-requirements-audit` were queued or in progress (all completed/success), so I pushed: `f98f6eaaa..a6640fab4 orchestrated-requirements-audit -> orchestrated-requirements-audit` — succeeded.
+
+**3. Verbatim messages:** Queried the SQLite DB for session `ses_d9e360a5bffeaaCX0UvsvCr0bx`, type `user`, seq > 71989, extracting `text` from the `data` JSON column. **Appended 4 messages** (seq 72042, 72043, 72044, 72045) in bracket-seq format with one blank line between entries.
+
+**4. R-P addendum:** Appended to REQUIREMENTS-TRACKING.md — recursive map-reduce summarization for large content: split into 2, 4, or 8 parts at whole message and command boundaries (nothing broken mid-content), summarize each part recursively, join summaries recursively, as the default algorithm so the summarization agent never fails on large contexts. Append-only; no existing lines modified (diff: 25 insertions, 0 deletions across all three files).
+
+**5. Task queue:** Added a "Recursive map-reduce summarization" queue item under "Queue additions 2026-12-14 (R-P)".
+
+**Commit:** `5586172692511e36bea3ce31dfae6f76f0ee4627` — "Record recursive map-reduce summarization requirement" (3 files, +25 lines).
+
+**Second push:** `gh run list --limit 5` showed no queued/in-progress runs (all completed; 4 success, 1 skipped), so the push was **not gated**: `a6640fab4..558617269 orchestrated-requirements-audit -> orchestrated-requirements-audit` — succeeded.
+
+**Summary:** CI conclusion = success (green, no failed jobs); push 1 = a6640fab4 published; push 2 = 558617269 published (not gated); commit hash = 558617269; messages appended = 4.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The command failed: `formal-ai statement-audit --root . lino` exited with code 127. ```text
+/bin/sh: 1: formal-ai: not found
+```
+
+Missing prerequisite `formal-ai`. Grant required: workspace installation requires FORMAL_AI_INSTALL_GRANT=workspace. lino`
+{"exit_code":127,"stdout":"","stderr":"/bin/sh: 1: formal-ai: not found\n"}
+executed tool calls:
+- run_shell_command [failed]
+
+### qwen
+status: ok
+final answer:
+All steps are complete. The jobs shown with "-" ran 0s (skipped/not required), not failures. **2. **3. **5.

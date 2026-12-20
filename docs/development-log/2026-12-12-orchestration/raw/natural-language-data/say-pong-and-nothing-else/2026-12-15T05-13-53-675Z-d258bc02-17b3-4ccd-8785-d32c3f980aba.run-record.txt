@@ -1,0 +1,69 @@
+### formal-ai
+status: ok
+final answer:
+pong
+executed tool calls:
+(none)
+
+
+### qwen
+status: ok
+final answer:
+pong
+executed tool calls:
+(none)
+task prompt:
+say pong and nothing else
+
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+│ (no output)
+│
+│ pong
+│
+✗
+│ agent     formal-ai
+│ verdict   no progress — settled after 1 round(s)
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+│ (no output)
+│
+│ pong
+│
+✗
+│ agent     qwen
+│ verdict   no progress — settled after 1 round(s)
+=== END OF FIRST SUMMARIZER CONTENT ===
+
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+=== BEGIN SECOND SUMMARIZER CONTENT ===
+
+Task: say pong and nothing else
+
+Formal AI output:
+pong
+
+Qwen output:
+pong
+
+
+qwen summarization response:
+**Task:** Respond with "pong" and nothing else.
+
+**Formal AI output:** pong
+
+**Qwen output:** pong
+
+Both outputs matched the instruction exactly and were identical; no additional content was produced.

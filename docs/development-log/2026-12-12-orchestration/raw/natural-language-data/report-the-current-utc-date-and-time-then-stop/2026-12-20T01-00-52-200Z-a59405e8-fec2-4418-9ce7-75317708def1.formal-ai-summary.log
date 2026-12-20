@@ -1,0 +1,122 @@
+--- formal-ai request ---
+messages: [{"role":"user","content":"Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.\n\nRun record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 01:00:55 UTC**\n│\n✗\n│ agent     formal-ai\n│ error     failed — no tool calls, settled after 1 round(s)\n│\n├─────────────────────────────────────────────────\n│\n│ agent     qwen\n│ endpoint  http://127.0.0.1:9932/v1\n│\n│ Current UTC date and time: **2026-12-20 01:00:55 UTC**\n│\n✗\n│ agent     qwen\n│ error     failed — no tool calls, settled after 1 round(s)\n=== END OF FIRST SUMMARIZER CONTENT ==="}]
+result: status 200
+response: {
+  "id": "chatcmpl_d5787ab28c1ab2be",
+  "object": "chat.completion",
+  "created": 1797728472,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "I am not an LLM runtime and I do not perform neural inference. Current environment: browser demo with JavaScript and WebAssembly worker (`browser`). Runtime: JavaScript UI plus a WebAssembly worker mirror of the solver. The project exposes OpenAI-compatible API shapes, but answers come from a deterministic solver: it checks the local Links Notation seed, rules, and memory (browser IndexedDB/local storage plus worker state and imported memory) first; web search is used only when this environment allows it: available through browser CORS-readable providers when online and not blocked. The whole internet is not preloaded into local rules.",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        },
+        "thinking_steps": [
+          {
+            "id": "thinking_step_fd7f6a969261bb0a",
+            "order": 0,
+            "step": "impulse",
+            "detail": "Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.\n\nRun record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 01:00:55 UTC**\n│\n✗\n│ agent     formal-ai\n│ error     failed — no tool calls, settled after 1 round(s)\n│\n├─────────────────────────────────────────────────\n│\n│ agent     qwen\n│ endpoint  http://127.0.0.1:9932/v1\n│\n│ Current UTC date and time: **2026-12-20 01:00:55 UTC**\n│\n✗\n│ agent     qwen\n│ error     failed — no tool calls, settled after 1 round(s)\n=== END OF FIRST SUMMARIZER CONTENT ===",
+            "summary": "Read the request: \"Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.\n\nRun record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 01:00:55 UTC**\n│\n✗\n│ agent     formal-ai\n│ error     failed — no tool calls, settled after 1 round(s)\n│\n├─────────────────────────────────────────────────\n│\n│ agent     qwen\n│ endpoint  http://127.0.0.1:9932/v1\n│\n│ Current UTC date and time: **2026-12-20 01:…\".",
+            "level": "high",
+            "source_event": "impulse"
+          },
+          {
+            "id": "thinking_step_98d6c31b7eee9797",
+            "order": 1,
+            "step": "detect_language",
+            "detail": "en",
+            "summary": "Detect the request language: English.",
+            "level": "high",
+            "source_event": "language"
+          },
+          {
+            "id": "thinking_step_607dae06d32b99b9",
+            "order": 2,
+            "step": "formalize",
+            "detail": "arithmetic",
+            "summary": "Formalize the request as an arithmetic task.",
+            "level": "high",
+            "source_event": "intent_formalization:route"
+          },
+          {
+            "id": "thinking_step_812b02e60119756e",
+            "order": 3,
+            "step": "dispatch_handler",
+            "detail": "meta_explanation",
+            "summary": "Route to the meta explanation handler.",
+            "level": "high",
+            "source_event": "intent"
+          },
+          {
+            "id": "thinking_step_519d9737d6760c06",
+            "order": 4,
+            "step": "rule_verification",
+            "detail": "",
+            "summary": "Verify the result against the rules.",
+            "level": "detailed",
+            "source_event": "validation",
+            "source_origin": "validation:answer"
+          },
+          {
+            "id": "thinking_step_f2492532f570089e",
+            "order": 5,
+            "step": "deformalize",
+            "detail": "I am not an LLM runtime and I do not perform neural inference. Current environment: browser demo with JavaScript and WebAssembly worker (`browser`). Runtime: JavaScript UI plus a WebAssembly worker mirror of the solver. The project exposes OpenAI-compatible API shapes, but answers come from a deterministic solver: it checks the local Links Notation seed, rules, and memory (browser IndexedDB/local storage plus worker state and imported memory) first; web search is used only when this environment allows it: available through browser CORS-readable providers when online and not blocked. The whole internet is not preloaded into local rules.",
+            "summary": "Compose the answer: \"I am not an LLM runtime and I do not perform neural inference. Current environment: browser demo with JavaScript and WebAssembly worker (`browser`). Runtime: JavaScript UI plus a WebAssembly worker mirror of the solver. The project exposes OpenAI-compatible API shapes, but answers come from a deterministic solver: it checks the local Links Notation seed, rules, and memory (browser IndexedDB/local storage plus worker state and imported memory) first; web search is used only when this environment allows it: available through browser CORS-readable providers when online and not blocked. The whole…\".",
+            "level": "high",
+            "source_event": "response"
+          }
+        ],
+        "reasoning_content": "You asked how I work, so I walked through my reasoning.\nRead the request: \"Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.\n\nRun record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 01:00:55 UTC**\n│\n✗\n│ agent     formal-ai\n│ error     failed — no tool calls, settled after 1 round(s)\n│\n├─────────────────────────────────────────────────\n│\n│ agent     qwen\n│ endpoint  http://127.0.0.1:9932/v1\n│\n│ Current UTC date and time: **2026-12-20 01:…\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nRoute to the meta explanation handler.\nVerify the result against the rules.\nCompose the answer: \"I am not an LLM runtime and I do not perform neural inference. Current environment: browser demo with JavaScript and WebAssembly worker (`browser`). Runtime: JavaScript UI plus a WebAssembly worker mirror of the solver. The project exposes OpenAI-compatible API shapes, but answers come from a deterministic solver: it checks the local Links Notation seed, rules, and memory (browser IndexedDB/local storage plus worker state and imported memory) first; web search is used only when this environment allows it: available through browser CORS-readable providers when online and not blocked. The whole…\".",
+        "reasoning": "You asked how I work, so I walked through my reasoning.\nRead the request: \"Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.\n\nRun record:\n\n│ agent     formal-ai\n│ endpoint  http://127.0.0.1:8080/api/openai/v1\n│\n│ Current UTC date and time: **2026-12-20 01:00:55 UTC**\n│\n✗\n│ agent     formal-ai\n│ error     failed — no tool calls, settled after 1 round(s)\n│\n├─────────────────────────────────────────────────\n│\n│ agent     qwen\n│ endpoint  http://127.0.0.1:9932/v1\n│\n│ Current UTC date and time: **2026-12-20 01:…\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nRoute to the meta explanation handler.\nVerify the result against the rules.\nCompose the answer: \"I am not an LLM runtime and I do not perform neural inference. Current environment: browser demo with JavaScript and WebAssembly worker (`browser`). Runtime: JavaScript UI plus a WebAssembly worker mirror of the solver. The project exposes OpenAI-compatible API shapes, but answers come from a deterministic solver: it checks the local Links Notation seed, rules, and memory (browser IndexedDB/local storage plus worker state and imported memory) first; web search is used only when this environment allows it: available through browser CORS-readable providers when online and not blocked. The whole…\"."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 732,
+    "completion_tokens": 643,
+    "total_tokens": 1375
+  },
+  "output_projection": {
+    "content": "I am not an LLM runtime and I do not perform neural inference. Current environment: browser demo with JavaScript and WebAssembly worker (`browser`). Runtime: JavaScript UI plus a WebAssembly worker mirror of the solver. The project exposes OpenAI-compatible API shapes, but answers come from a deterministic solver: it checks the local Links Notation seed, rules, and memory (browser IndexedDB/local storage plus worker state and imported memory) first; web search is used only when this environment allows it: available through browser CORS-readable providers when online and not blocked. The whole internet is not preloaded into local rules.",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "I am not an LLM runtime and I do not perform neural inference. Current environment: browser demo with JavaScript and WebAssembly worker (`browser`). Runtime: JavaScript UI plus a WebAssembly worker mirror of the solver. The project exposes OpenAI-compatible API shapes, but answers come from a deterministic solver: it checks the local Links Notation seed, rules, and memory (browser IndexedDB/local storage plus worker state and imported memory) first; web search is used only when this environment allows it: available through browser CORS-readable providers when online and not blocked. The whole internet is not preloaded into local rules."
+        }
+      ],
+      "source": "I am not an LLM runtime and I do not perform neural inference. Current environment: browser demo with JavaScript and WebAssembly worker (`browser`). Runtime: JavaScript UI plus a WebAssembly worker mirror of the solver. The project exposes OpenAI-compatible API shapes, but answers come from a deterministic solver: it checks the local Links Notation seed, rules, and memory (browser IndexedDB/local storage plus worker state and imported memory) first; web search is used only when this environment allows it: available through browser CORS-readable providers when online and not blocked. The whole internet is not preloaded into local rules."
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"I am not an LLM runtime and I do not perform neural inference. Current environment: browser demo with JavaScript and WebAssembly worker (`browser`). Runtime: JavaScript UI plus a WebAssembly worker mirror of the solver. The project exposes OpenAI-compatible API shapes, but answers come from a deterministic solver: it checks the local Links Notation seed, rules, and memory (browser IndexedDB/local storage plus worker state and imported memory) first; web search is used only when this environment allows it: available through browser CORS-readable providers when online and not blocked. The whole internet is not preloaded into local rules.\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": [
+        "sentence-length",
+        "explicit-references"
+      ]
+    },
+    "text": "I am not an LLM runtime and I do not perform neural inference. Current environment: browser demo with JavaScript and WebAssembly worker (`browser`). Runtime: JavaScript UI plus a WebAssembly worker mirror of the solver. The project exposes OpenAI-compatible API shapes, but answers come from a deterministic solver: it checks the local Links Notation seed, rules, and memory (browser IndexedDB/local storage plus worker state and imported memory) first; web search is used only when this environment allows it: available through browser CORS-readable providers when online and not blocked. The whole internet is not preloaded into local rules."
+  }
+}

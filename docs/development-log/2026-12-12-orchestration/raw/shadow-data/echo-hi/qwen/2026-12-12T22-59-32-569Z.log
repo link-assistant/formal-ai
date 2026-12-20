@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:59:32.569
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-7caa5e03ca254a66b016283c", "object": "chat.completion", "created": 1797116373, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Hi! 👋\n\nIf you were trying to run that command, it would print `hi` to your terminal. Did you mean to paste something else here, or is there something I can help you with?", "reasoning_content": "The user typed \"echo hi\" — this looks like they might be testing something, or it's a shell command they typed. It's a bit ambiguous. They might want me to output \"hi\", or they might have pasted a command by accident.\n\nI should respond naturally. Probably just acknowledge and say hi, or ask what they need. Keep it brief.\n\nI think the best response is light and helpful: note that `echo hi` in a shell prints \"hi\", and ask if they wanted something else. Actually, simplest: just say hi back and ask if they meant to run that in a terminal.\n\nKeep it short."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 177, "total_tokens": 201, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 133}}, "timings": {"cache_n": 0, "prompt_n": 24, "prompt_ms": 177.2, "prompt_per_token_ms": 7.383, "prompt_per_second": 135.4, "predicted_n": 177, "predicted_ms": 1349.8, "predicted_per_token_ms": 7.626, "predicted_per_second": 131.1, "draft_n": 129, "draft_n_accepted": 93}}
+
+==================================================
+Finished: 2026-12-12 22:59:42.296

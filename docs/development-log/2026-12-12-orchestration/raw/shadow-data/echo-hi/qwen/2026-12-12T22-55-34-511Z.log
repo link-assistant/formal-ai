@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:55:34.511
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-21664aff51994b6e98e2eb3f", "object": "chat.completion", "created": 1797116135, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "That's a shell command — I can't run it, but if you typed it into your terminal it would print:\n\n```\nhi\n```\n\nDid you mean something else? Happy to help if you're trying to debug a script, learn shell basics, or just said hi 👋", "reasoning_content": "The user typed \"echo hi\" — this looks like a shell command. They may be testing if I'll act like a terminal, or they might be confused, or they might want me to explain what the command does.\n\nI should respond helpfully. I can't execute shell commands. I should probably just note what would happen: it prints \"hi\". And ask if they want something else — maybe they meant to run it in their own terminal.\n\nKeep it brief and not overly pedantic."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 163, "total_tokens": 187, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 103}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 57.9, "prompt_per_token_ms": 14.475, "prompt_per_second": 69.1, "predicted_n": 163, "predicted_ms": 1425.3, "predicted_per_token_ms": 8.744, "predicted_per_second": 114.4, "draft_n": 125, "draft_n_accepted": 76}}
+
+==================================================
+Finished: 2026-12-12 22:55:36.927

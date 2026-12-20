@@ -1,0 +1,5 @@
+# In /home/konard/Archive/formal-ai do a read-only check. Run gh run view 49230948289 and report the final status and conclusion of that CI/CD Pipeline run. Specifically report whether the step Replay localized procedures and issue reporting against the native CLI failed again, confirming the failure is deterministic, and list all failed jobs with their conclusions. If the run is still in progress, report which jobs are pending. Report the run id, status, conclusion, and the replay step outcome.
+
+```text
+In /home/konard/Archive/formal-ai do a read-only check. Run gh run view 49230948289 and report the final status and conclusion of that CI/CD Pipeline run. Specifically report whether the step Replay localized procedures and issue reporting against the native CLI failed again, confirming the failure is deterministic, and list all failed jobs with their conclusions. If the run is still in progress, report which jobs are pending. Report the run id, status, conclusion, and the replay step outcome.
+```

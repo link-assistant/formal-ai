@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:55:45.447
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-6eea459e955d451e84bacb68", "object": "chat.completion", "created": 1797116146, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "hi", "reasoning_content": "The user typed \"echo hi\" — this looks like a shell command. They might be testing, or expecting me to respond as if running a command. Probably they're just being playful/minimal. I should respond helpfully — likely just output \"hi\" as if echoing, or acknowledge the shell command context.\n\nThe natural interpretation: they want the output of `echo hi`, which is `hi`. I could just say \"hi\". Keep it brief. Maybe note I can't run commands but here's the output. Best: just respond \"hi\" — concise and matching intent.\n\nI'll keep it very short."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 130, "total_tokens": 154, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 128}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 26.1, "prompt_per_token_ms": 6.525, "prompt_per_second": 153.3, "predicted_n": 130, "predicted_ms": 1055.7, "predicted_per_token_ms": 8.121, "predicted_per_second": 123.1, "draft_n": 90, "draft_n_accepted": 63}}
+
+==================================================
+Finished: 2026-12-12 22:55:47.612

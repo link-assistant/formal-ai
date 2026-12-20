@@ -1,0 +1,28 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-13 20:35:00.187
+Task: book-me-a-flight-to-paris
+Target: qwen
+Request: book me a flight to Paris
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+Request messages:
+  [system] Trace of previous target formal-ai.
+No tool calls were executed.
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] book me a flight to Paris
+Response status: 200
+Response body:
+{"id": "chatcmpl-3a3542c5b0c247beb5e52396", "object": "chat.completion", "created": 1797194102, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "I can't book flights directly — I don't have access to any booking tools or the internet in this environment. I can only work with files and shell commands in a working directory.\n\nIf you'd like, I can help with something nearby instead:\n\n- **Draft a flight search request** or a comparison spreadsheet of options you find yourself\n- **Build a small CLI script** that queries a flight API (e.g., Amadeus, Skyscanner) — you'd just need to supply an API key\n- **Create an itinerary/trip planning file** for your Paris trip\n\nOtherwise, you'd need to book via an airline site or a travel service. Want me to help with any of the above?", "reasoning_content": "The user is requesting a flight booking to Paris. The flight booking tool is not available. Only file/shell tools exist. Also, the system message is strange — it says \"formal-ai\" traces are complete. I should respond that there's no booking capability and ask for details, or simply state I can't book flights. Keep it simple."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 392, "completion_tokens": 222, "total_tokens": 614, "prompt_tokens_details": {"cached_tokens": 388}, "completion_tokens_details": {"reasoning_tokens": 73}}, "timings": {"cache_n": 388, "prompt_n": 4, "prompt_ms": 73.4, "prompt_per_token_ms": 18.35, "prompt_per_second": 54.5, "predicted_n": 222, "predicted_ms": 2041.3, "predicted_per_token_ms": 9.195, "predicted_per_second": 108.8, "draft_n": 162, "draft_n_accepted": 101}}
+
+Executed tool calls: 0
+
+{"id": "chatcmpl-3a3542c5b0c247beb5e52396", "object": "chat.completion", "created": 1797194102, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "I can't book flights directly — I don't have access to any booking tools or the internet in this environment. I can only work with files and shell commands in a working directory.\n\nIf you'd like, I can help with something nearby instead:\n\n- **Draft a flight search request** or a comparison spreadsheet of options you find yourself\n- **Build a small CLI script** that queries a flight API (e.g., Amadeus, Skyscanner) — you'd just need to supply an API key\n- **Create an itinerary/trip planning file** for your Paris trip\n\nOtherwise, you'd need to book via an airline site or a travel service. Want me to help with any of the above?", "reasoning_content": "The user is requesting a flight booking to Paris. The flight booking tool is not available. Only file/shell tools exist. Also, the system message is strange — it says \"formal-ai\" traces are complete. I should respond that there's no booking capability and ask for details, or simply state I can't book flights. Keep it simple."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 392, "completion_tokens": 222, "total_tokens": 614, "prompt_tokens_details": {"cached_tokens": 388}, "completion_tokens_details": {"reasoning_tokens": 73}}, "timings": {"cache_n": 388, "prompt_n": 4, "prompt_ms": 73.4, "prompt_per_token_ms": 18.35, "prompt_per_second": 54.5, "predicted_n": 222, "predicted_ms": 2041.3, "predicted_per_token_ms": 9.195, "predicted_per_second": 108.8, "draft_n": 162, "draft_n_accepted": 101}}
+
+==================================================
+Finished: 2026-12-13 20:35:04.419

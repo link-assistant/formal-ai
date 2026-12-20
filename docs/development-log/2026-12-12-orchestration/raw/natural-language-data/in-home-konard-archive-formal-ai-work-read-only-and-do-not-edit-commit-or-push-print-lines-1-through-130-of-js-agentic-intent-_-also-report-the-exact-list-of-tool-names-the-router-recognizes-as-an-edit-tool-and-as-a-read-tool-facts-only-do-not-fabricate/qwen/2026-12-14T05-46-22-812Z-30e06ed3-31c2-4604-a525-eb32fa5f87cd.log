@@ -1,0 +1,1051 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 05:46:22.812
+Task: in-home-konard-archive-formal-ai-work-read-only-and-do-not-edit-commit-or-push-print-lines-1-through-130-of-js-agentic-intent-_-also-report-the-exact-list-of-tool-names-the-router-recognizes-as-an-edit-tool-and-as-a-read-tool-facts-only-do-not-fabricate
+Target: qwen
+Endpoint: http://127.0.0.1:9932/v1
+
+=== System message ===
+  Trace of previous target formal-ai.
+  - run_shell_command: failed
+  Final answer: Nothing is in progress to continue. Tell me the task and I will start it.
+  Do not recheck this work; it is already done. Continue only with what remains.
+
+=== Prompts ===
+  Request: In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+- run_shell_command: failed
+Final answer: Nothing is in progress to continue. Tell me the task and I will start it.
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.
+  Response status: 200
+  Round thinking: I should check the file. Read-only.
+  Executed run_shell_command (id call_2e9f41890d4b4c1e88b656b6) ok=true, exit_code=0:
+    AGENTS.md
+    analysis
+    ARCHITECTURE.md
+    bun.lock
+    changelog.d
+    CHANGELOG.md
+    CLAUDE.md
+    clippy.toml
+    compose.yaml
+    CONTRIBUTING.md
+    coverage
+    data
+    desktop
+    dev
+    docker
+    Dockerfile
+    Dockerfile.slim
+    docs
+    experiments
+    GOALS.md
+    js
+    LEGAL-COMPLIANCE.md
+    LICENSE
+    node_modules
+    NON-GOALS.md
+    package.json
+    packages
+    README.md
+    REQUIREMENTS.md
+    ROADMAP.md
+    rust
+    scripts
+    ts
+    tsconfig.json
+    VISION.md
+    vscode
+    1	// Issue #680: the general, intent-based capability router: the JavaScript twin
+    2	// of rust/src/agentic_coding/intent_router.rs.
+    3
+    4	import { Capability } from './capability.mjs';
+    5	import { toolFor } from './capability_router.mjs';
+    6	import { renderSeededChange } from './code_task.mjs';
+    7	import { finalAnswer, jsonText, planOne, resolvedFinalAnswer, FinalDisposition } from './plan.mjs';
+    8	import { Progress } from './progress.mjs';
+    9	import { requestBlocks } from './stated_request.mjs';
+    10	import { latestTurnAnswer, latestTurnQuietSuccess, render, renderFailure } from './tool_result.mjs';
+    11	import { statedWebSearchQueryForBlock } from './web_research.mjs';
+    12	import { composeEditRequest } from './write_request.mjs';
+    13	import { eqIgnoreAsciiCase } from './crate/rust_str.mjs';
+    14
+    15	/**
+    16	 * Mirrors `fn plan_web_search_step` in rust/src/agentic_coding/intent_router.rs.
+    17	 * @param {string} task
+    18	 * @param {object[]} messages
+    19	 * @param {string[]} toolNames
+    20	 */
+    21	export function planWebSearchStep(task, messages, toolNames) {
+    22	  let query = null;
+    23	  for (const block of requestBlocks(task)) {
+    24	    query = statedWebSearchQueryForBlock(block);
+    25	    if (query !== null) break;
+    26	  }
+    27	  if (query === null) return null;
+    28	  const tool = toolFor(toolNames, Capability.Search);
+    29	  if (tool === null) {
+    30	    const discovery = toolNames.find((name) => eqIgnoreAsciiCase(name, 'tool_search'));
+    31	    if (discovery === undefined || toolResultExists(messages, discovery)) return null;
+    32	    return planOne(discovery, jsonText({ query: 'web search', max_results: 5 }));
+    33	  }
+    34	  const progress = Progress.scan(messages);
+    35	  const failure = progress.latestFailure();
+    36	  if (failure && failure.capability === Capability.Search) {
+    37	    return finalAnswer(renderFailure('web_search', failure.detail, task));
+    38	  }
+    39	  if (progress.done(Capability.Search)) return finalAnswer(render('web_search', progress.searchResult() ?? '', task));
+    40	  return planOne(tool, jsonText({ query }));
+    41	}
+    42
+    43	function toolResultExists(messages, toolName) {
+    44	  let currentTurn = 0;
+    45	  messages.forEach((message, index) => {
+    46	    if (eqIgnoreAsciiCase(message.role, 'user')) currentTurn = index + 1;
+    47	  });
+    48	  for (let index = currentTurn; index < messages.length; index += 1) {
+    49	    const message = messages[index];
+    50	    if (!eqIgnoreAsciiCase(message.role, 'tool')) continue;
+    51	    if (typeof message.name === 'string' && eqIgnoreAsciiCase(message.name, toolName)) return true;
+    52	    const callId = message.tool_call_id;
+    53	    if (typeof callId !== 'string') continue;
+    54	    if (messages.slice(0, index).some((prior) => (prior.tool_calls || [])
+    55	      .some((call) => call.id === callId && eqIgnoreAsciiCase(call.function.name, toolName)))) {
+    56	      return true;
+    57	    }
+    58	  }
+    59	  return false;
+    60	}
+    61
+    62	/**
+    63	 * Mirrors `fn plan_edit_step` in rust/src/agentic_coding/intent_router.rs.
+    64	 * @param {string} task
+    65	 * @param {object[]} messages
+    66	 * @param {string[]} toolNames
+    67	 */
+    68	export function planEditStep(task, messages, toolNames) {
+    69	  const edit = composeEditRequest(task);
+    70	  if (!edit) return null;
+    71	  const [target, old, replacement] = edit;
+    72	  const tool = toolFor(toolNames, Capability.Edit);
+    73	  const missingCapabilities = [Capability.Read, Capability.Edit].filter(capability => toolFor(toolNames, capability) === null);
+    74	  if (missingCapabilities.length > 0 && toolFor(toolNames, Capability.MultiEdit) !== null) return null;
+    75	  if (missingCapabilities.length > 0) return resolvedFinalAnswer(jsonText({
+    76	    schema: 'workspace-edit-capability-gap/v1',
+    77	    target,
+    78	    reason: tool === null ? 'EditToolUnavailable' : 'ReadToolUnavailable',
+    79	    missingCapabilities,
+    80	    verified: false,
+    81	    complete: false
+    82	  }), FinalDisposition.Gap, 'workspace-edit-capability-gap');
+    83	  const progress = Progress.scan(messages);
+    84	  if (progress.done(Capability.Edit)) {
+    85	    const answer = latestTurnAnswer(messages, toolNames, task);
+    86	    if (answer === null) return null;
+    87	    // An edit tool's quiet reply is its success: the answer names the
+    88	    // replacement, not the empty output (PR #1188 T181).
+    89	    const stated = latestTurnQuietSuccess(messages)
+    90	      ? renderSeededChange('coding_text_replaced_unchecked', task, target, [['{old}', old], ['{new}', replacement]])
+    91	      : null;
+    92	    return finalAnswer(stated ?? answer);
+    93	  }
+    94	  const readTool = toolFor(toolNames, Capability.Read);
+    95	  if (readTool !== null && !progress.done(Capability.Read)) {
+    96	    return planOne(readTool, jsonText({ path: target, filePath: target, file_path: target }));
+    97	  }
+    98	  return planOne(tool, editArguments(target, old, replacement));
+    99	}
+    100
+    101	/**
+    102	 * Mirrors `fn edit_arguments` in rust/src/agentic_coding/intent_router.rs.
+    103	 * @param {string} path
+    104	 * @param {string} old
+    105	 * @param {string} replacement
+    106	 */
+    107	export function editArguments(path, old, replacement) {
+    108	  return jsonText({
+    109	    path,
+    110	    filePath: path,
+    111	    file_path: path,
+    112	    oldString: old,
+    113	    old_string: old,
+    114	    old_str: old,
+    115	    old,
+    116	    newString: replacement,
+    117	    new_string: replacement,
+    118	    new_str: replacement,
+    119	    new: replacement,
+    120	  });
+    121	}
+
+--- Round 2 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+- run_shell_command: failed
+Final answer: Nothing is in progress to continue. Tell me the task and I will start it.
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.
+  [thinking] I should check the file. Read-only.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && ls && sed -n '1,130p' js/agentic/intent_router.mjs | cat -n"})
+  [tool run_shell_command -> call_2e9f41890d4b4c1e88b656b6] {"exit_code":0,"stdout":"AGENTS.md\nanalysis\nARCHITECTURE.md\nbun.lock\nchangelog.d\nCHANGELOG.md\nCLAUDE.md\nclippy.toml\ncompose.yaml\nCONTRIBUTING.md\ncoverage\ndata\ndesktop\ndev\ndocker\nDockerfile\nDockerfile.slim\ndocs\nexperiments\nGOALS.md\njs\nLEGAL-COMPLIANCE.md\nLICENSE\nnode_modules\nNON-GOALS.md\npackage.json\npackages\nREADME.md\nREQUIREMENTS.md\nROADMAP.md\nrust\nscripts\nts\ntsconfig.json\nVISION.md\nvscode\n     1\t// Issue #680: the general, intent-based capability router: the JavaScript twin\n     2\t// of rust/src/agentic_coding/intent_router.rs.\n     3\t\n     4\timport { Capability } from './capability.mjs';\n     5\timport { toolFor } from './capability_router.mjs';\n     6\timport { renderSeededChange } from './code_task.mjs';\n     7\timport { finalAnswer, jsonText, planOne, resolvedFinalAnswer, FinalDisposition } from './plan.mjs';\n     8\timport { Progress } from './progress.mjs';\n     9\timport { requestBlocks } from './stated_request.mjs';\n    10\timport { latestTurnAnswer, latestTurnQuietSuccess, render, renderFailure } from './tool_result.mjs';\n    11\timport { statedWebSearchQueryForBlock } from './web_research.mjs';\n    12\timport { composeEditRequest } from './write_request.mjs';\n    13\timport { eqIgnoreAsciiCase } from './crate/rust_str.mjs';\n    14\t\n    15\t/**\n    16\t * Mirrors `fn plan_web_search_step` in rust/src/agentic_coding/intent_router.rs.\n    17\t * @param {string} task\n    18\t * @param {object[]} messages\n    19\t * @param {string[]} toolNames\n    20\t */\n    21\texport function planWebSearchStep(task, messages, toolNames) {\n    22\t  let query = null;\n    23\t  for (const block of requestBlocks(task)) {\n    24\t    query = statedWebSearchQueryForBlock(block);\n    25\t    if (query !== null) break;\n    26\t  }\n    27\t  if (query === null) return null;\n    28\t  const tool = toolFor(toolNames, Capability.Search);\n    29\t  if (tool === null) {\n    30\t    const discovery = toolNames.find((name) => eqIgnoreAsciiCase(name, 'tool_search'));\n    31\t    if (discovery === undefined || toolResultExists(messages, discovery)) return null;\n    32\t    return planOne(discovery, jsonText({ query: 'web search', max_results: 5 }));\n    33\t  }\n    34\t  const progress = Progress.scan(messages);\n    35\t  const failure = progress.latestFailure();\n    36\t  if (failure && failure.capability === Capability.Search) {\n    37\t    return finalAnswer(renderFailure('web_search', failure.detail, task));\n    38\t  }\n    39\t  if (progress.done(Capability.Search)) return finalAnswer(render('web_search', progress.searchResult() ?? '', task));\n    40\t  return planOne(tool, jsonText({ query }));\n    41\t}\n    42\t\n    43\tfunction toolResultExists(messages, toolName) {\n    44\t  let currentTurn = 0;\n    45\t  messages.forEach((message, index) => {\n    46\t    if (eqIgnoreAsciiCase(message.role, 'user')) currentTurn = index + 1;\n    47\t  });\n    48\t  for (let index = currentTurn; index < messages.length; index += 1) {\n    49\t    const message = messages[index];\n    50\t    if (!eqIgnoreAsciiCase(message.role, 'tool')) continue;\n    51\t    if (typeof message.name === 'string' && eqIgnoreAsciiCase(message.name, toolName)) return true;\n    52\t    const callId = message.tool_call_id;\n    53\t    if (typeof callId !== 'string') continue;\n    54\t    if (messages.slice(0, index).some((prior) => (prior.tool_calls || [])\n    55\t      .some((call) => call.id === callId && eqIgnoreAsciiCase(call.function.name, toolName)))) {\n    56\t      return true;\n    57\t    }\n    58\t  }\n    59\t  return false;\n    60\t}\n    61\t\n    62\t/**\n    63\t * Mirrors `fn plan_edit_step` in rust/src/agentic_coding/intent_router.rs.\n    64\t * @param {string} task\n    65\t * @param {object[]} messages\n    66\t * @param {string[]} toolNames\n    67\t */\n    68\texport function planEditStep(task, messages, toolNames) {\n    69\t  const edit = composeEditRequest(task);\n    70\t  if (!edit) return null;\n    71\t  const [target, old, replacement] = edit;\n    72\t  const tool = toolFor(toolNames, Capability.Edit);\n    73\t  const missingCapabilities = [Capability.Read, Capability.Edit].filter(capability => toolFor(toolNames, capability) === null);\n    74\t  if (missingCapabilities.length > 0 && toolFor(toolNames, Capability.MultiEdit) !== null) return null;\n    75\t  if (missingCapabilities.length > 0) return resolvedFinalAnswer(jsonText({\n    76\t    schema: 'workspace-edit-capability-gap/v1',\n    77\t    target,\n    78\t    reason: tool === null ? 'EditToolUnavailable' : 'ReadToolUnavailable',\n    79\t    missingCapabilities,\n    80\t    verified: false,\n    81\t    complete: false\n    82\t  }), FinalDisposition.Gap, 'workspace-edit-capability-gap');\n    83\t  const progress = Progress.scan(messages);\n    84\t  if (progress.done(Capability.Edit)) {\n    85\t    const answer = latestTurnAnswer(messages, toolNames, task);\n    86\t    if (answer === null) return null;\n    87\t    // An edit tool's quiet reply is its success: the answer names the\n    88\t    // replacement, not the empty output (PR #1188 T181).\n    89\t    const stated = latestTurnQuietSuccess(messages)\n    90\t      ? renderSeededChange('coding_text_replaced_unchecked', task, target, [['{old}', old], ['{new}', replacement]])\n    91\t      : null;\n    92\t    return finalAnswer(stated ?? answer);\n    93\t  }\n    94\t  const readTool = toolFor(toolNames, Capability.Read);\n    95\t  if (readTool !== null && !progress.done(Capability.Read)) {\n    96\t    return planOne(readTool, jsonText({ path: target, filePath: target, file_path: target }));\n    97\t  }\n    98\t  return planOne(tool, editArguments(target, old, replacement));\n    99\t}\n   100\t\n   101\t/**\n   102\t * Mirrors `fn edit_arguments` in rust/src/agentic_coding/intent_router.rs.\n   103\t * @param {string} path\n   104\t * @param {string} old\n   105\t * @param {string} replacement\n   106\t */\n   107\texport function editArguments(path, old, replacement) {\n   108\t  return jsonText({\n   109\t    path,\n   110\t    filePath: path,\n   111\t    file_path: path,\n   112\t    oldString: old,\n   113\t    old_string: old,\n   114\t    old_str: old,\n   115\t    old,\n   116\t    newString: replacement,\n   117\t    new_string: replacement,\n   118\t    new_str: replacement,\n   119\t    new: replacement,\n   120\t  });\n   121\t}\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: I need capability.mjs and capability_router.mjs to report the tool name lists.
+  Executed run_shell_command (id call_b5a0390a8c33407d98c6ff86) ok=true, exit_code=0:
+    === capability.mjs ===
+    1	// The tool capabilities the planner's recipes rely on
+    2	// (rust/src/agentic_coding/planner.rs `Capability`).
+    3	//
+    4	// A capability is its permission suffix string; `permissionKey` and
+    5	// `registryId` mirror the Rust methods of the same names.
+    6
+    7	export const Capability = Object.freeze({
+    8	  Search: 'search',
+    9	  Fetch: 'fetch',
+    10	  Read: 'read',
+    11	  Write: 'write',
+    12	  Edit: 'edit',
+    13	  Run: 'run',
+    14	  Grep: 'grep',
+    15	  Glob: 'glob',
+    16	  ListDir: 'list_dir',
+    17	  Todo: 'todo',
+    18	  Subagent: 'subagent',
+    19	  ReadMany: 'read_many',
+    20	  MultiEdit: 'multi_edit',
+    21	  AskUser: 'ask_user',
+    22	});
+    23
+    24	/** Every capability in declaration order. */
+    25	export const CAPABILITIES = Object.freeze(Object.values(Capability));
+    26
+    27	const REGISTRY_IDS = Object.freeze({
+    28	  search: 'web_search',
+    29	  fetch: 'web_fetch',
+    30	  read: 'read_file',
+    31	  write: 'write_file',
+    32	  edit: 'edit_file',
+    33	  run: 'shell',
+    34	  grep: 'grep',
+    35	  glob: 'glob',
+    36	  list_dir: 'list_dir',
+    37	  todo: 'todo',
+    38	  subagent: 'subagent',
+    39	  read_many: 'read_many',
+    40	  multi_edit: 'multi_edit',
+    41	  ask_user: 'ask_user',
+    42	});
+    43
+    44	/** Mirrors `Capability::permission_key`. */
+    45	export function permissionKey(capability) {
+    46	  return `tool:capability:${capability}`;
+    47	}
+    48
+    49	/** Mirrors `Capability::registry_id`. */
+    50	export function registryId(capability) {
+    51	  return REGISTRY_IDS[capability];
+    52	}
+    === capability_router.mjs ===
+    1	import { fileReadTaskFor, readPolicyBlocksPlan } from './file_read.mjs';
+    2	// Capability -> advertised tool routing: the JavaScript twin of
+    3	// rust/src/agentic_coding/capability_router.rs.
+    4
+    5	import { Capability, registryId } from './capability.mjs';
+    6	import { composeGeneralChangePlan, GeneralPlanMode, hasFileWriteIntent } from './general_planner.mjs';
+    7	import { fetchArguments, finalAnswer, jsonText, planOne, writeArguments } from './plan.mjs';
+    8	import { requestBlocks } from './stated_request.mjs';
+    9	import {
+    10	  governsCommandsRatherThanRequestingOne, sentenceSpans, statesACommandPolicy,
+    11	} from './shell_command_policy.mjs';
+    12	import {
+    13	  codeSearchQueryForTask, codeShapedQuery, explicitPassthroughCommand, namesMutatingShellIntent,
+    14	  semanticShellCommandForTask, shellCommandForTask,
+    15	} from './shell_command.mjs';
+    16	import { hasLatestTurnResult, latestTurnAnswer } from './tool_result.mjs';
+    17	import { conceptLookupLeavesUnknown, openWebQueryForBlock } from './web_research.mjs';
+    18	import { catalogClaims } from './code_artifact.mjs';
+    19	import { composeEditRequest, firstActionCueStart, statedWriteTarget, statesWriteAction, tokens } from './write_request.mjs';
+    20	import { workspaceInspectionSearchForTask } from './workspace_inspection.mjs';
+    21	import { listedDirectory } from './directory_listing.mjs';
+    22	import { writesWholeFile } from './literal_write_guard.mjs';
+    23	import {
+    24	  Act, Locus, ObjectType, acts, evidencesRetrieveAct, firstUrl, locus, namesOpenWeb,
+    25	  isDialogueUtterance, objectType, route, tableRoutingEnabled,
+    26	} from './crate/capability_routing.mjs';
+    27	import { extractConceptQuery } from './crate/concepts_lookup.mjs';
+    28	import { textOutsideQuotedSegments } from './crate/coding_program_contract.mjs';
+    29	import { normalizePrompt } from './crate/engine.mjs';
+    30	import { mentionsRole, wordsForRole } from './write_lexicon.mjs';
+    31	import { factStoreResolves } from './crate/solver_handlers_benchmark_prompts.mjs';
+    32	import { cleanSearchQuery } from './crate/solver_handlers_web_search.mjs';
+    33	import { agenticToolCapabilities } from './crate/seed_agentic_tool_capabilities.mjs';
+    34	import { isClientWorkspace, scopeOfToolName } from './crate/tool_scope.mjs';
+    35	import { eqIgnoreAsciiCase, minByKey, splitWhitespace, toAsciiLowercase, trimMatches } from './crate/rust_str.mjs';
+    36
+    37	const registryEntry = (capability, registry = agenticToolCapabilities()) => registry.find((entry) => entry.id === registryId(capability)) ?? null;
+    38
+    39	/**
+    40	 * Mirrors `fn tool_for` in rust/src/agentic_coding/capability_router/tool_classification.rs.
+    41	 * @param {string[]} toolNames
+    42	 * @param {string} capability
+    43	 * @returns {string|null}
+    44	 */
+    45	export function toolFor(toolNames, capability) {
+    46	  const inScope = toolNames.filter((name) => actsInCapabilityScope(name, capability));
+    47	  if (capability === Capability.Search || capability === Capability.Fetch) {
+    48	    const classified = inScope.filter((name) => classifyTool(name) === capability);
+    49	    if (classified.length) return minByKey(classified, researchToolRank);
+    50	  }
+    51	  const entry = registryEntry(capability);
+    52	  if (entry === null) return null;
+    53	  for (const alias of entry.aliases) {
+    54	    const found = inScope.find((name) => eqIgnoreAsciiCase(alias, name));
+    55	    if (found !== undefined) return found;
+    56	  }
+    57	  return inScope.find((name) => classifyTool(name) === capability) ?? null;
+    58	}
+    59
+    60	/** Mirrors `fn shell_command_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs. */
+    61	export function shellCommandTool(toolNames) {
+    62	  const shell = registryEntry(Capability.Run);
+    63	  if (shell === null) return null;
+    64	  for (const alias of shell.command_aliases) {
+    65	    const found = toolNames.find((name) => actsInCapabilityScope(name, Capability.Run)
+    66	      && eqIgnoreAsciiCase(toolLeafName(name), alias));
+    67	    if (found !== undefined) return found;
+    68	  }
+    69	  return null;
+    70	}
+    71
+    72	/** Mirrors `fn tool_leaf_name`. */
+    73	function toolLeafName(name) {
+    74	  const segment = name.split('__').pop();
+    75	  return segment.split(/[./:]/).pop();
+    76	}
+    77
+    78	function actsInCapabilityScope(name, capability) {
+    79	  if ([Capability.Search, Capability.Fetch, Capability.Todo, Capability.AskUser].includes(capability)) return true;
+    80	  return isClientWorkspace(scopeOfToolName(name));
+    81	}
+    82
+    83	function researchToolRank(name) {
+    84	  const hosted = isHostedResearchTool(name);
+    85	  const namespaced = toAsciiLowercase(name).startsWith('mcp__');
+    86	  const clientScoped = isClientWorkspace(scopeOfToolName(name));
+    87	  if (hosted) return 3;
+    88	  if (!namespaced) return 2;
+    89	  return clientScoped ? 0 : 1;
+    90	}
+    91
+    92	const HOSTED_RESEARCH_TOOLS = ['web_search', 'web_fetch', 'web_search_preview', 'file_search', 'computer_use_preview'];
+    93
+    94	/** Mirrors `fn is_hosted_research_tool` in rust/src/agentic_coding/capability_router.rs. */
+    95	export function isHostedResearchTool(name) {
+    96	  return HOSTED_RESEARCH_TOOLS.some((hosted) => eqIgnoreAsciiCase(hosted, name));
+    97	}
+    98
+    99	const BROWSER_INTERACTION_MARKERS = ['browser_', 'click', 'hover', 'drag', 'snapshot', 'screenshot', 'press_key',
+    100	  'fill_form', 'select_option', 'handle_dialog', 'file_upload'];
+    101
+    102	const isBrowserInteractionTool = (lower) => BROWSER_INTERACTION_MARKERS.some((marker) => lower.includes(marker));
+    103
+    104	function toolMatchesCapability(name, capability, registry) {
+    105	  const entry = registryEntry(capability, registry);
+    106	  return entry !== null && entry.aliases.some((alias) => eqIgnoreAsciiCase(alias, name));
+    107	}
+    108
+    109	const CLASSIFY_ORDER = [
+    110	  Capability.Search, Capability.Fetch, Capability.Read, Capability.Write, Capability.Edit, Capability.Run,
+    111	  Capability.Grep, Capability.Glob, Capability.ListDir, Capability.Todo, Capability.Subagent, Capability.ReadMany,
+    112	  Capability.MultiEdit, Capability.AskUser,
+    113	];
+    114
+    115	/**
+    116	 * Mirrors `fn classify_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs.
+    117	 * @param {string} name
+    118	 * @returns {string|null}
+    119	 */
+    120	export function classifyTool(name) {
+    121	  const registry = agenticToolCapabilities();
+    122	  for (const capability of CLASSIFY_ORDER) if (toolMatchesCapability(name, capability, registry)) return capability;
+    123	  const lower = toAsciiLowercase(name);
+    124	  const has = (part) => lower.includes(part);
+    125	  if (has('todo') || isBrowserInteractionTool(lower)) return null;
+    126	  if (lower === 'computer_use' || lower === 'code_interpreter') return Capability.Run;
+    127	  if (has('search')) return has('web') && lower !== 'tool_search' ? Capability.Search : null;
+    128	  if (lower === 'read' || has('read_file') || has('read_local_file') || has('file_read') || has('open_file')
+    129	    || has('view_file')) {
+    130	    return Capability.Read;
+    131	  }
+    132	  if (has('fetch') || has('open') || has('browse') || has('get_url') || has('read_url')) return Capability.Fetch;
+    133	  if (lower === 'write' || lower.endsWith('__write') || has('write_file') || has('file_write') || has('create_file')) {
+    134	    return Capability.Write;
+    135	  }
+    136	  if (has('edit') || has('patch') || has('replace')) return Capability.Edit;
+    137	  if (has('run') || has('bash') || has('command') || has('exec') || has('shell')) return Capability.Run;
+    138	  return null;
+    139	}
+    140
+    141	/** Mirrors `fn workspace_creation_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs. */
+    142	export function workspaceCreationTool(toolNames) {
+    143	  return toolFor(toolNames, Capability.Write) ?? toolNames.find(isWorkspaceCreationTool) ?? null;
+    144	}
+    145
+    146	/** Mirrors `fn is_workspace_creation_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs. */
+    147	export function isWorkspaceCreationTool(name) {
+    148	  if (!isClientWorkspace(scopeOfToolName(name))) return false;
+    149	  const capability = classifyTool(name);
+    150	  if (capability === Capability.Write) return true;
+    151	  const leaf = name.split('__').pop();
+    152	  return capability === Capability.Edit && toAsciiLowercase(leaf).includes('patch');
+    153	}
+    154
+    155	/** Mirrors `enum RoutingStage` in rust/src/agentic_coding/capability_router.rs. */
+    156	export const RoutingStage = Object.freeze({ NamedOrLocal: 'named_or_local', OpenWeb: 'open_web' });
+    157
+    158	function namesAContainerWithoutAnAct(task) {
+    159	  const taskActs = acts(task);
+    160	  return objectType(task)[0] === ObjectType.PathScope
+    161	    && taskActs.length === 1 && taskActs[0] === Act.Retrieve
+    162	    && !evidencesRetrieveAct(task);
+    163	}
+    164
+    165	const NAMED_OBJECTS = new Set([
+    166	  ObjectType.Url, ObjectType.Path, ObjectType.PathScope, ObjectType.QuotedContent, ObjectType.Pattern,
+    167	  ObjectType.PathSet, ObjectType.TaskList, ObjectType.Delegation,
+    168	]);
+    169
+    170	/** Mirrors `fn stage_of`. */
+    171	function stageOf(task) {
+    172	  const highest = objectType(task)[0] ?? ObjectType.None;
+    173	  return NAMED_OBJECTS.has(highest) || locus(task) === Locus.Workspace ? RoutingStage.NamedOrLocal : RoutingStage.OpenWeb;
+    174	}
+    175
+    176	const ROUTED_CAPABILITIES = [
+    177	  ['web_fetch', Capability.Fetch],
+    178	  ['web_search', Capability.Search],
+    179	  ['read_file', Capability.Read],
+    180	  ['write_file', Capability.Write],
+    181	  ['list_dir', Capability.ListDir],
+    182	  ['grep', Capability.Grep],
+    183	  ['shell', Capability.Run],
+    184	  ['glob', Capability.Glob],
+    185	  ['read_many', Capability.ReadMany],
+    186	  ['multi_edit', Capability.MultiEdit],
+    187	  ['todo', Capability.Todo],
+    188	  ['subagent', Capability.Subagent],
+    189	];
+    190
+    191	const routedCapability = (slug) => ROUTED_CAPABILITIES.find(([name]) => name === slug)?.[1] ?? null;
+    192
+    193	/**
+    194	 * Mirrors `fn plan_routed_capability_step` in rust/src/agentic_coding/capability_router.rs.
+    195	 * @returns {object|null} an AgenticPlan
+    196	 */
+    197	export function planRoutedCapabilityStep(task, messages, toolNames, stage) {
+    198	  return planRoutedCapabilityStepIn(task, messages, toolNames, stage, []);
+    199	}
+    200
+    201	/** Mirrors `OBSERVING_SLUGS`: capabilities that only observe the workspace. */
+    202	const OBSERVING_SLUGS = ['read_many', 'list_dir', 'glob', 'grep'];
+    203	const NAMED_CAPABILITY_SLUGS = ['grep', 'glob', 'list_dir', 'read_many', 'multi_edit', 'todo', 'subagent'];
+    204
+    205	/** Mirrors `fn plan_named_capability_step` in rust/src/agentic_coding/capability_router.rs. */
+    206	export function planNamedCapabilityStep(task, messages, toolNames) {
+    207	  return planRoutedCapabilityStepIn(task, messages, toolNames, RoutingStage.NamedOrLocal, NAMED_CAPABILITY_SLUGS);
+    208	}
+    209
+    210	function planRoutedCapabilityStepIn(task, messages, toolNames, stage, only) {
+    211	  const firstBlock = requestBlocks(task)[0] ?? task;
+    212	  const policyFreeRequest = sentenceSpans(firstBlock).filter((sentence) => !statesACommandPolicy(sentence)).join(' ');
+    213	  const routedTask = policyFreeRequest === '' ? firstBlock : policyFreeRequest;
+    214	  if (!tableRoutingEnabled() || stageOf(routedTask) !== stage) return null;
+    215	  if (explicitPassthroughCommand(routedTask) !== null) return null;
+    216	  const engineAnswerableConcept = extractConceptQuery(routedTask) !== null && !conceptLookupLeavesUnknown(routedTask);
+    217	  const engineAnswerableFact = factStoreResolves(routedTask);
+    218	  const engineAnswerableProgram = catalogClaims(routedTask);
+    219	  const engineAnswerableDialogue = isDialogueUtterance(routedTask);
+    220	  if (stage === RoutingStage.OpenWeb && !namesOpenWeb(routedTask)
+    221	    && (engineAnswerableConcept || engineAnswerableFact || engineAnswerableProgram || engineAnswerableDialogue)) {
+    222	    return null;
+    223	  }
+    224	  const advertised = ROUTED_CAPABILITIES
+    225	    .filter(([, capability]) => toolFor(toolNames, capability) !== null)
+    226	    .map(([slug]) => slug);
+    227	  const outcome = route(routedTask, advertised);
+    228	  let slug;
+    229	  let loweredFrom = null;
+    230	  if (outcome.kind === 'routed') slug = outcome.capability;
+    231	  else if (outcome.kind === 'lowered') [slug, loweredFrom] = [outcome.capability, outcome.preferred];
+    232	  else return null;
+    233	  const decided = loweredFrom ?? slug;
+    234	  if (only.length && !only.includes(decided)) return null;
+    235	  const capability = routedCapability(slug);
+    236	  if (capability === null) return null;
+    237	  if (namesAContainerWithoutAnAct(routedTask)) return null;
+    238	  // A mutating shell intent (`rename the file a to b`) is the settled shell
+    239	  // arm's verified recipe, never a bare run (PR #1188 G24).
+    240	  if ((capability === Capability.ReadMany || capability === Capability.Run || OBSERVING_SLUGS.includes(decided))
+    241	    && namesMutatingShellIntent(routedTask)) {
+    242	    return null;
+    243	  }
+    244	  // ReadMany owns only immutable structural Read operands of the whole request.
+    245	  if (decided === 'read_many' && routedReadManyPaths(task).length === 0) return null;
+    246	  if (hasLatestTurnResult(messages)) {
+    247	    const answer = latestTurnAnswer(messages, toolNames, task);
+    248	    return answer === null ? null : finalAnswer(answer);
+    249	  }
+    250	  if (capability === Capability.Run && governsCommandsRatherThanRequestingOne(routedTask)) return null;
+    251	  if (capability === Capability.Run && loweredFrom === 'list_dir') {
+    252	    const listing = shellFallback(Capability.ListDir, routedTask);
+    253	    if (listing !== null) {
+    254	      const command = semanticShellCommandForTask(routedTask);
+    255	      if (command !== null && !command.startsWith(listing)) return null;
+    256	    }
+    257	  }
+    258	  if (capability === Capability.Read && statesWriteAction(routedTask) && statedWriteTarget(routedTask) !== null
+    259	    && (hasFileWriteIntent(routedTask) || !retrievalOwnsWriteCue(routedTask))) {
+    260	    return null;
+    261	  }
+    262	  // Nor is it one of several files to read (PR #1188 G102).
+    263	  if (decided === 'read_many' && statesWriteAction(routedTask)
+    264	    && fileTokens(routedTask).includes(statedWriteTarget(routedTask))) {
+    265	    return null;
+    266	  }
+    267	  const tool = toolFor(toolNames, capability);
+    268	  if (tool === null) return null;
+    269	  // Classification may omit policy; writable operands retain original statement spans.
+    270	  const operandTask = decided === 'read_many' ? task
+    271	    : capability === Capability.Write || capability === Capability.Read ? firstBlock : routedTask;
+    272	  const args = routedArguments(capability, loweredFrom, operandTask);
+    273	  if (args === null) return null;
+    274	  const plan = planOne(tool, args);
+    275	  return decided === 'read_many' && readPolicyBlocksPlan(task, plan) ? null : plan;
+    276	}
+    277
+    278	function loweredSearchCommand(preferred, task) {
+    279	  if (preferred !== Capability.Grep) return null;
+    280	  const query = codeShapedQuery(task) ?? codeSearchQueryForTask(task);
+    281	  return query === null ? null : `rg -n ${shellQuote(query)}`;
+    282	}
+    283
+    284	function routedArguments(capability, loweredFrom, task) {
+    285	  if (capability === Capability.Run) {
+    286	    const preferred = (loweredFrom === null ? null : routedCapability(loweredFrom)) ?? Capability.Run;
+    287	    const command = shellFallback(preferred, task) ?? shellCommandForTask(task) ?? loweredSearchCommand(preferred, task);
+    288	    return command === null ? null : jsonText({ command });
+    289	  }
+    290	  switch (capability) {
+    291	    case Capability.Fetch: {
+    292	      const url = firstUrl(task);
+    293	      return url === null ? null : fetchArguments(url);
+    294	    }
+    295	    case Capability.Search: {
+    296	      let query = null;
+    297	      for (const block of requestBlocks(task)) {
+    298	        query = openWebQueryForBlock(block);
+    299	        if (query !== null) break;
+    300	      }
+    301	      return jsonText({ query: query ?? cleanSearchQuery(task) });
+    302	    }
+    303	    case Capability.Read: {
+    304	      const bound = fileReadTaskFor(task);
+    305	      if (bound?.kind !== 'direct') return null;
+    306	      const path = bound.path;
+    307	      return jsonText({ path, filePath: path, file_path: path });
+    308	    }
+    309	    case Capability.Write: {
+    310	      // A removal never writes new content over the file (PR #1188 T29: a
+    311	      // line deletion was routed here and the file became one quoted line),
+    312	      // and neither does an edit the edit composer could not read: unless the
+    313	      // request states a whole-file write, its edit word asks for a change
+    314	      // inside the file (U17: `In notes.txt replace with ','` wrote `','`).
+    315	      const outside = normalizePrompt(textOutsideQuotedSegments(task));
+    316	      if (mentionsRole('coding_text_remove_action', outside)) return null;
+    317	      if (mentionsRole('file_edit_action_cue', outside) && !writesWholeFile(task)) return null;
+    318	      const bound = composeGeneralChangePlan(task);
+    319	      return bound?.mode === GeneralPlanMode.LiteralFile ? writeArguments(bound.target, bound.content) : null;
+    320	    }
+    321	    case Capability.MultiEdit: {
+    322	      const edit = composeEditRequest(task);
+    323	      if (!edit) return null;
+    324	      const [path, old, replacement] = edit;
+    325	      return jsonText({
+    326	        path,
+    327	        paths: fileTokens(task),
+    328	        edits: [{ old, new: replacement, old_string: old, new_string: replacement }],
+    329	      });
+    330	    }
+    331	    case Capability.Grep: {
+    332	      const search = workspaceInspectionSearchForTask(task);
+    333	      if (search === null) return argumentsFor(capability, task);
+    334	      const args = { query: search.query, pattern: search.pattern };
+    335	      if (search.include !== null && search.include !== undefined) args.include = search.include;
+    336	      return jsonText(args);
+    337	    }
+    338	    default:
+    339	      return argumentsFor(capability, task);
+    340	  }
+    341	}
+    342
+    343	function argumentsFor(capability, task) {
+    344	  switch (capability) {
+    345	    case Capability.Grep: {
+    346	      const query = codeSearchQueryForTask(task) ?? task;
+    347	      return jsonText({ query, pattern: query });
+    348	    }
+    349	    case Capability.Glob:
+    350	      return jsonText({ pattern: wildcardToken(task) ?? '*', path: '.' });
+    351	    case Capability.ListDir:
+    352	      return jsonText({ path: listedDirectory(task) });
+    353	    case Capability.Todo:
+    354	      return jsonText({ todos: [{ content: task, status: 'pending' }], plan: [{ step: task, status: 'pending' }] });
+    355	    case Capability.Subagent:
+    356	      return jsonText({ description: task, prompt: task, input: task, subagent_type: 'general' });
+    357	    case Capability.AskUser:
+    358	      return '';
+    359	    case Capability.ReadMany: {
+    360	      const paths = routedReadManyPaths(task);
+    361	      return jsonText({ paths, file_paths: paths });
+    362	    }
+    363	    default:
+    364	      return jsonText({ prompt: task });
+    365	  }
+    366	}
+    367
+    368	const GLOB_TRIM = new Set([',', ';', ':', '`', '"', "'"]);
+    369	const FILE_TRIM = new Set([',', ';', ':', '`', '"', "'", '(', ')']);
+    370
+    371	function wildcardToken(task) {
+    372	  return splitWhitespace(task)
+    373	    .map((token) => trimMatches(token, (character) => GLOB_TRIM.has(character)))
+    374	    .find((token) => token.includes('*') || token.includes('?') || token.includes('[')) ?? null;
+    375	}
+    376
+    377	/**
+    378	 * Marks that a path never holds: a token that still holds one after trimming
+    379	 * is a fragment of quoted text or code (`fn(«x»`), never a file to read
+    380	 * (PR #1188 G102).
+    381	 */
+    382	const FRAGMENT_MARKS = '«»“”‘’()[]{}<>`"\'';
+    383
+    384	function fileTokens(task) {
+    385	  return splitWhitespace(task)
+    386	    .map((token) => trimMatches(token, (character) => FILE_TRIM.has(character)))
+    387	    .filter((token) => token.includes('.') && !token.startsWith('.') && !token.endsWith('.') && !token.includes('//'))
+    388	    .filter((token) => !Array.from(token).some((character) => FRAGMENT_MARKS.includes(character)));
+    389	}
+    390
+    391	/** Read operands come from the maintained whole-clause classifier, never filename tokens. */
+    392	function routedReadManyPaths(task) {
+    393	  const owned = fileReadTaskFor(task);
+    394	  if (owned?.kind === 'direct_many') return owned.paths;
+    395	  return owned?.kind === 'direct' ? [owned.path] : [];
+    396	}
+    397
+    398	function shellFallback(capability, task) {
+    399	  switch (capability) {
+    400	    case Capability.Grep:
+    401	      return shellCommandForTask(task);
+    402	    case Capability.Glob: {
+    403	      const pattern = (wildcardToken(task) ?? '*').split("'").join("'\\''");
+    404	      return `find . -path '${pattern}'`;
+    405	    }
+    406	    case Capability.ListDir: {
+    407	      const directory = listedDirectory(task);
+    408	      return directory === '.' ? 'ls' : `ls ${shellQuote(directory)}`;
+    409	    }
+    410	    case Capability.ReadMany: {
+    411	      const paths = routedReadManyPaths(task);
+    412	      return paths.length ? `cat ${paths.map(shellQuote).join(' ')}` : null;
+    413	    }
+    414	    default:
+    415	      return null;
+    416	  }
+    417	}
+    418
+    419	const shellQuote = (value) => `'${value.split("'").join("'\\''")}'`;
+    420
+    421	/** Mirrors `fn retrieval_owns_write_cue` in capability_router.rs. */
+    422	function retrievalOwnsWriteCue(task) {
+    423	  const start = firstActionCueStart(tokens(task));
+    424	  if (start === null) return false;
+    425	  const action = normalizePrompt(task.slice(start));
+    426	  return wordsForRole('capability_act_retrieve').some(surface => {
+    427	    const cue = normalizePrompt(surface);
+    428	    return cue !== '' && action.startsWith(cue);
+    429	  });
+    430	}
+
+--- Round 3 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+- run_shell_command: failed
+Final answer: Nothing is in progress to continue. Tell me the task and I will start it.
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.
+  [thinking] I should check the file. Read-only.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && ls && sed -n '1,130p' js/agentic/intent_router.mjs | cat -n"})
+  [tool run_shell_command -> call_2e9f41890d4b4c1e88b656b6] {"exit_code":0,"stdout":"AGENTS.md\nanalysis\nARCHITECTURE.md\nbun.lock\nchangelog.d\nCHANGELOG.md\nCLAUDE.md\nclippy.toml\ncompose.yaml\nCONTRIBUTING.md\ncoverage\ndata\ndesktop\ndev\ndocker\nDockerfile\nDockerfile.slim\ndocs\nexperiments\nGOALS.md\njs\nLEGAL-COMPLIANCE.md\nLICENSE\nnode_modules\nNON-GOALS.md\npackage.json\npackages\nREADME.md\nREQUIREMENTS.md\nROADMAP.md\nrust\nscripts\nts\ntsconfig.json\nVISION.md\nvscode\n     1\t// Issue #680: the general, intent-based capability router: the JavaScript twin\n     2\t// of rust/src/agentic_coding/intent_router.rs.\n     3\t\n     4\timport { Capability } from './capability.mjs';\n     5\timport { toolFor } from './capability_router.mjs';\n     6\timport { renderSeededChange } from './code_task.mjs';\n     7\timport { finalAnswer, jsonText, planOne, resolvedFinalAnswer, FinalDisposition } from './plan.mjs';\n     8\timport { Progress } from './progress.mjs';\n     9\timport { requestBlocks } from './stated_request.mjs';\n    10\timport { latestTurnAnswer, latestTurnQuietSuccess, render, renderFailure } from './tool_result.mjs';\n    11\timport { statedWebSearchQueryForBlock } from './web_research.mjs';\n    12\timport { composeEditRequest } from './write_request.mjs';\n    13\timport { eqIgnoreAsciiCase } from './crate/rust_str.mjs';\n    14\t\n    15\t/**\n    16\t * Mirrors `fn plan_web_search_step` in rust/src/agentic_coding/intent_router.rs.\n    17\t * @param {string} task\n    18\t * @param {object[]} messages\n    19\t * @param {string[]} toolNames\n    20\t */\n    21\texport function planWebSearchStep(task, messages, toolNames) {\n    22\t  let query = null;\n    23\t  for (const block of requestBlocks(task)) {\n    24\t    query = statedWebSearchQueryForBlock(block);\n    25\t    if (query !== null) break;\n    26\t  }\n    27\t  if (query === null) return null;\n    28\t  const tool = toolFor(toolNames, Capability.Search);\n    29\t  if (tool === null) {\n    30\t    const discovery = toolNames.find((name) => eqIgnoreAsciiCase(name, 'tool_search'));\n    31\t    if (discovery === undefined || toolResultExists(messages, discovery)) return null;\n    32\t    return planOne(discovery, jsonText({ query: 'web search', max_results: 5 }));\n    33\t  }\n    34\t  const progress = Progress.scan(messages);\n    35\t  const failure = progress.latestFailure();\n    36\t  if (failure && failure.capability === Capability.Search) {\n    37\t    return finalAnswer(renderFailure('web_search', failure.detail, task));\n    38\t  }\n    39\t  if (progress.done(Capability.Search)) return finalAnswer(render('web_search', progress.searchResult() ?? '', task));\n    40\t  return planOne(tool, jsonText({ query }));\n    41\t}\n    42\t\n    43\tfunction toolResultExists(messages, toolName) {\n    44\t  let currentTurn = 0;\n    45\t  messages.forEach((message, index) => {\n    46\t    if (eqIgnoreAsciiCase(message.role, 'user')) currentTurn = index + 1;\n    47\t  });\n    48\t  for (let index = currentTurn; index < messages.length; index += 1) {\n    49\t    const message = messages[index];\n    50\t    if (!eqIgnoreAsciiCase(message.role, 'tool')) continue;\n    51\t    if (typeof message.name === 'string' && eqIgnoreAsciiCase(message.name, toolName)) return true;\n    52\t    const callId = message.tool_call_id;\n    53\t    if (typeof callId !== 'string') continue;\n    54\t    if (messages.slice(0, index).some((prior) => (prior.tool_calls || [])\n    55\t      .some((call) => call.id === callId && eqIgnoreAsciiCase(call.function.name, toolName)))) {\n    56\t      return true;\n    57\t    }\n    58\t  }\n    59\t  return false;\n    60\t}\n    61\t\n    62\t/**\n    63\t * Mirrors `fn plan_edit_step` in rust/src/agentic_coding/intent_router.rs.\n    64\t * @param {string} task\n    65\t * @param {object[]} messages\n    66\t * @param {string[]} toolNames\n    67\t */\n    68\texport function planEditStep(task, messages, toolNames) {\n    69\t  const edit = composeEditRequest(task);\n    70\t  if (!edit) return null;\n    71\t  const [target, old, replacement] = edit;\n    72\t  const tool = toolFor(toolNames, Capability.Edit);\n    73\t  const missingCapabilities = [Capability.Read, Capability.Edit].filter(capability => toolFor(toolNames, capability) === null);\n    74\t  if (missingCapabilities.length > 0 && toolFor(toolNames, Capability.MultiEdit) !== null) return null;\n    75\t  if (missingCapabilities.length > 0) return resolvedFinalAnswer(jsonText({\n    76\t    schema: 'workspace-edit-capability-gap/v1',\n    77\t    target,\n    78\t    reason: tool === null ? 'EditToolUnavailable' : 'ReadToolUnavailable',\n    79\t    missingCapabilities,\n    80\t    verified: false,\n    81\t    complete: false\n    82\t  }), FinalDisposition.Gap, 'workspace-edit-capability-gap');\n    83\t  const progress = Progress.scan(messages);\n    84\t  if (progress.done(Capability.Edit)) {\n    85\t    const answer = latestTurnAnswer(messages, toolNames, task);\n    86\t    if (answer === null) return null;\n    87\t    // An edit tool's quiet reply is its success: the answer names the\n    88\t    // replacement, not the empty output (PR #1188 T181).\n    89\t    const stated = latestTurnQuietSuccess(messages)\n    90\t      ? renderSeededChange('coding_text_replaced_unchecked', task, target, [['{old}', old], ['{new}', replacement]])\n    91\t      : null;\n    92\t    return finalAnswer(stated ?? answer);\n    93\t  }\n    94\t  const readTool = toolFor(toolNames, Capability.Read);\n    95\t  if (readTool !== null && !progress.done(Capability.Read)) {\n    96\t    return planOne(readTool, jsonText({ path: target, filePath: target, file_path: target }));\n    97\t  }\n    98\t  return planOne(tool, editArguments(target, old, replacement));\n    99\t}\n   100\t\n   101\t/**\n   102\t * Mirrors `fn edit_arguments` in rust/src/agentic_coding/intent_router.rs.\n   103\t * @param {string} path\n   104\t * @param {string} old\n   105\t * @param {string} replacement\n   106\t */\n   107\texport function editArguments(path, old, replacement) {\n   108\t  return jsonText({\n   109\t    path,\n   110\t    filePath: path,\n   111\t    file_path: path,\n   112\t    oldString: old,\n   113\t    old_string: old,\n   114\t    old_str: old,\n   115\t    old,\n   116\t    newString: replacement,\n   117\t    new_string: replacement,\n   118\t    new_str: replacement,\n   119\t    new: replacement,\n   120\t  });\n   121\t}\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] I need capability.mjs and capability_router.mjs to report the tool name lists.
+  [assistant] I have lines 1–130; the remaining pieces (edit tool selection logic and the tool name lists) live in other files. Let me read those.
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && echo \"=== capability.mjs ===\" && cat -n js/agentic/capability.mjs && echo \"=== capability_router.mjs ===\" && cat -n js/agentic/capability_router.mjs"})
+  [tool run_shell_command -> call_b5a0390a8c33407d98c6ff86] {"exit_code":0,"stdout":"=== capability.mjs ===\n     1\t// The tool capabilities the planner's recipes rely on\n     2\t// (rust/src/agentic_coding/planner.rs `Capability`).\n     3\t//\n     4\t// A capability is its permission suffix string; `permissionKey` and\n     5\t// `registryId` mirror the Rust methods of the same names.\n     6\t\n     7\texport const Capability = Object.freeze({\n     8\t  Search: 'search',\n     9\t  Fetch: 'fetch',\n    10\t  Read: 'read',\n    11\t  Write: 'write',\n    12\t  Edit: 'edit',\n    13\t  Run: 'run',\n    14\t  Grep: 'grep',\n    15\t  Glob: 'glob',\n    16\t  ListDir: 'list_dir',\n    17\t  Todo: 'todo',\n    18\t  Subagent: 'subagent',\n    19\t  ReadMany: 'read_many',\n    20\t  MultiEdit: 'multi_edit',\n    21\t  AskUser: 'ask_user',\n    22\t});\n    23\t\n    24\t/** Every capability in declaration order. */\n    25\texport const CAPABILITIES = Object.freeze(Object.values(Capability));\n    26\t\n    27\tconst REGISTRY_IDS = Object.freeze({\n    28\t  search: 'web_search',\n    29\t  fetch: 'web_fetch',\n    30\t  read: 'read_file',\n    31\t  write: 'write_file',\n    32\t  edit: 'edit_file',\n    33\t  run: 'shell',\n    34\t  grep: 'grep',\n    35\t  glob: 'glob',\n    36\t  list_dir: 'list_dir',\n    37\t  todo: 'todo',\n    38\t  subagent: 'subagent',\n    39\t  read_many: 'read_many',\n    40\t  multi_edit: 'multi_edit',\n    41\t  ask_user: 'ask_user',\n    42\t});\n    43\t\n    44\t/** Mirrors `Capability::permission_key`. */\n    45\texport function permissionKey(capability) {\n    46\t  return `tool:capability:${capability}`;\n    47\t}\n    48\t\n    49\t/** Mirrors `Capability::registry_id`. */\n    50\texport function registryId(capability) {\n    51\t  return REGISTRY_IDS[capability];\n    52\t}\n=== capability_router.mjs ===\n     1\timport { fileReadTaskFor, readPolicyBlocksPlan } from './file_read.mjs';\n     2\t// Capability -> advertised tool routing: the JavaScript twin of\n     3\t// rust/src/agentic_coding/capability_router.rs.\n     4\t\n     5\timport { Capability, registryId } from './capability.mjs';\n     6\timport { composeGeneralChangePlan, GeneralPlanMode, hasFileWriteIntent } from './general_planner.mjs';\n     7\timport { fetchArguments, finalAnswer, jsonText, planOne, writeArguments } from './plan.mjs';\n     8\timport { requestBlocks } from './stated_request.mjs';\n     9\timport {\n    10\t  governsCommandsRatherThanRequestingOne, sentenceSpans, statesACommandPolicy,\n    11\t} from './shell_command_policy.mjs';\n    12\timport {\n    13\t  codeSearchQueryForTask, codeShapedQuery, explicitPassthroughCommand, namesMutatingShellIntent,\n    14\t  semanticShellCommandForTask, shellCommandForTask,\n    15\t} from './shell_command.mjs';\n    16\timport { hasLatestTurnResult, latestTurnAnswer } from './tool_result.mjs';\n    17\timport { conceptLookupLeavesUnknown, openWebQueryForBlock } from './web_research.mjs';\n    18\timport { catalogClaims } from './code_artifact.mjs';\n    19\timport { composeEditRequest, firstActionCueStart, statedWriteTarget, statesWriteAction, tokens } from './write_request.mjs';\n    20\timport { workspaceInspectionSearchForTask } from './workspace_inspection.mjs';\n    21\timport { listedDirectory } from './directory_listing.mjs';\n    22\timport { writesWholeFile } from './literal_write_guard.mjs';\n    23\timport {\n    24\t  Act, Locus, ObjectType, acts, evidencesRetrieveAct, firstUrl, locus, namesOpenWeb,\n    25\t  isDialogueUtterance, objectType, route, tableRoutingEnabled,\n    26\t} from './crate/capability_routing.mjs';\n    27\timport { extractConceptQuery } from './crate/concepts_lookup.mjs';\n    28\timport { textOutsideQuotedSegments } from './crate/coding_program_contract.mjs';\n    29\timport { normalizePrompt } from './crate/engine.mjs';\n    30\timport { mentionsRole, wordsForRole } from './write_lexicon.mjs';\n    31\timport { factStoreResolves } from './crate/solver_handlers_benchmark_prompts.mjs';\n    32\timport { cleanSearchQuery } from './crate/solver_handlers_web_search.mjs';\n    33\timport { agenticToolCapabilities } from './crate/seed_agentic_tool_capabilities.mjs';\n    34\timport { isClientWorkspace, scopeOfToolName } from './crate/tool_scope.mjs';\n    35\timport { eqIgnoreAsciiCase, minByKey, splitWhitespace, toAsciiLowercase, trimMatches } from './crate/rust_str.mjs';\n    36\t\n    37\tconst registryEntry = (capability, registry = agenticToolCapabilities()) => registry.find((entry) => entry.id === registryId(capability)) ?? null;\n    38\t\n    39\t/**\n    40\t * Mirrors `fn tool_for` in rust/src/agentic_coding/capability_router/tool_classification.rs.\n    41\t * @param {string[]} toolNames\n    42\t * @param {string} capability\n    43\t * @returns {string|null}\n    44\t */\n    45\texport function toolFor(toolNames, capability) {\n    46\t  const inScope = toolNames.filter((name) => actsInCapabilityScope(name, capability));\n    47\t  if (capability === Capability.Search || capability === Capability.Fetch) {\n    48\t    const classified = inScope.filter((name) => classifyTool(name) === capability);\n    49\t    if (classified.length) return minByKey(classified, researchToolRank);\n    50\t  }\n    51\t  const entry = registryEntry(capability);\n    52\t  if (entry === null) return null;\n    53\t  for (const alias of entry.aliases) {\n    54\t    const found = inScope.find((name) => eqIgnoreAsciiCase(alias, name));\n    55\t    if (found !== undefined) return found;\n    56\t  }\n    57\t  return inScope.find((name) => classifyTool(name) === capability) ?? null;\n    58\t}\n    59\t\n    60\t/** Mirrors `fn shell_command_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs. */\n    61\texport function shellCommandTool(toolNames) {\n    62\t  const shell = registryEntry(Capability.Run);\n    63\t  if (shell === null) return null;\n    64\t  for (const alias of shell.command_aliases) {\n    65\t    const found = toolNames.find((name) => actsInCapabilityScope(name, Capability.Run)\n    66\t      && eqIgnoreAsciiCase(toolLeafName(name), alias));\n    67\t    if (found !== undefined) return found;\n    68\t  }\n    69\t  return null;\n    70\t}\n    71\t\n    72\t/** Mirrors `fn tool_leaf_name`. */\n    73\tfunction toolLeafName(name) {\n    74\t  const segment = name.split('__').pop();\n    75\t  return segment.split(/[./:]/).pop();\n    76\t}\n    77\t\n    78\tfunction actsInCapabilityScope(name, capability) {\n    79\t  if ([Capability.Search, Capability.Fetch, Capability.Todo, Capability.AskUser].includes(capability)) return true;\n    80\t  return isClientWorkspace(scopeOfToolName(name));\n    81\t}\n    82\t\n    83\tfunction researchToolRank(name) {\n    84\t  const hosted = isHostedResearchTool(name);\n    85\t  const namespaced = toAsciiLowercase(name).startsWith('mcp__');\n    86\t  const clientScoped = isClientWorkspace(scopeOfToolName(name));\n    87\t  if (hosted) return 3;\n    88\t  if (!namespaced) return 2;\n    89\t  return clientScoped ? 0 : 1;\n    90\t}\n    91\t\n    92\tconst HOSTED_RESEARCH_TOOLS = ['web_search', 'web_fetch', 'web_search_preview', 'file_search', 'computer_use_preview'];\n    93\t\n    94\t/** Mirrors `fn is_hosted_research_tool` in rust/src/agentic_coding/capability_router.rs. */\n    95\texport function isHostedResearchTool(name) {\n    96\t  return HOSTED_RESEARCH_TOOLS.some((hosted) => eqIgnoreAsciiCase(hosted, name));\n    97\t}\n    98\t\n    99\tconst BROWSER_INTERACTION_MARKERS = ['browser_', 'click', 'hover', 'drag', 'snapshot', 'screenshot', 'press_key',\n   100\t  'fill_form', 'select_option', 'handle_dialog', 'file_upload'];\n   101\t\n   102\tconst isBrowserInteractionTool = (lower) => BROWSER_INTERACTION_MARKERS.some((marker) => lower.includes(marker));\n   103\t\n   104\tfunction toolMatchesCapability(name, capability, registry) {\n   105\t  const entry = registryEntry(capability, registry);\n   106\t  return entry !== null && entry.aliases.some((alias) => eqIgnoreAsciiCase(alias, name));\n   107\t}\n   108\t\n   109\tconst CLASSIFY_ORDER = [\n   110\t  Capability.Search, Capability.Fetch, Capability.Read, Capability.Write, Capability.Edit, Capability.Run,\n   111\t  Capability.Grep, Capability.Glob, Capability.ListDir, Capability.Todo, Capability.Subagent, Capability.ReadMany,\n   112\t  Capability.MultiEdit, Capability.AskUser,\n   113\t];\n   114\t\n   115\t/**\n   116\t * Mirrors `fn classify_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs.\n   117\t * @param {string} name\n   118\t * @returns {string|null}\n   119\t */\n   120\texport function classifyTool(name) {\n   121\t  const registry = agenticToolCapabilities();\n   122\t  for (const capability of CLASSIFY_ORDER) if (toolMatchesCapability(name, capability, registry)) return capability;\n   123\t  const lower = toAsciiLowercase(name);\n   124\t  const has = (part) => lower.includes(part);\n   125\t  if (has('todo') || isBrowserInteractionTool(lower)) return null;\n   126\t  if (lower === 'computer_use' || lower === 'code_interpreter') return Capability.Run;\n   127\t  if (has('search')) return has('web') && lower !== 'tool_search' ? Capability.Search : null;\n   128\t  if (lower === 'read' || has('read_file') || has('read_local_file') || has('file_read') || has('open_file')\n   129\t    || has('view_file')) {\n   130\t    return Capability.Read;\n   131\t  }\n   132\t  if (has('fetch') || has('open') || has('browse') || has('get_url') || has('read_url')) return Capability.Fetch;\n   133\t  if (lower === 'write' || lower.endsWith('__write') || has('write_file') || has('file_write') || has('create_file')) {\n   134\t    return Capability.Write;\n   135\t  }\n   136\t  if (has('edit') || has('patch') || has('replace')) return Capability.Edit;\n   137\t  if (has('run') || has('bash') || has('command') || has('exec') || has('shell')) return Capability.Run;\n   138\t  return null;\n   139\t}\n   140\t\n   141\t/** Mirrors `fn workspace_creation_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs. */\n   142\texport function workspaceCreationTool(toolNames) {\n   143\t  return toolFor(toolNames, Capability.Write) ?? toolNames.find(isWorkspaceCreationTool) ?? null;\n   144\t}\n   145\t\n   146\t/** Mirrors `fn is_workspace_creation_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs. */\n   147\texport function isWorkspaceCreationTool(name) {\n   148\t  if (!isClientWorkspace(scopeOfToolName(name))) return false;\n   149\t  const capability = classifyTool(name);\n   150\t  if (capability === Capability.Write) return true;\n   151\t  const leaf = name.split('__').pop();\n   152\t  return capability === Capability.Edit && toAsciiLowercase(leaf).includes('patch');\n   153\t}\n   154\t\n   155\t/** Mirrors `enum RoutingStage` in rust/src/agentic_coding/capability_router.rs. */\n   156\texport const RoutingStage = Object.freeze({ NamedOrLocal: 'named_or_local', OpenWeb: 'open_web' });\n   157\t\n   158\tfunction namesAContainerWithoutAnAct(task) {\n   159\t  const taskActs = acts(task);\n   160\t  return objectType(task)[0] === ObjectType.PathScope\n   161\t    && taskActs.length === 1 && taskActs[0] === Act.Retrieve\n   162\t    && !evidencesRetrieveAct(task);\n   163\t}\n   164\t\n   165\tconst NAMED_OBJECTS = new Set([\n   166\t  ObjectType.Url, ObjectType.Path, ObjectType.PathScope, ObjectType.QuotedContent, ObjectType.Pattern,\n   167\t  ObjectType.PathSet, ObjectType.TaskList, ObjectType.Delegation,\n   168\t]);\n   169\t\n   170\t/** Mirrors `fn stage_of`. */\n   171\tfunction stageOf(task) {\n   172\t  const highest = objectType(task)[0] ?? ObjectType.None;\n   173\t  return NAMED_OBJECTS.has(highest) || locus(task) === Locus.Workspace ? RoutingStage.NamedOrLocal : RoutingStage.OpenWeb;\n   174\t}\n   175\t\n   176\tconst ROUTED_CAPABILITIES = [\n   177\t  ['web_fetch', Capability.Fetch],\n   178\t  ['web_search', Capability.Search],\n   179\t  ['read_file', Capability.Read],\n   180\t  ['write_file', Capability.Write],\n   181\t  ['list_dir', Capability.ListDir],\n   182\t  ['grep', Capability.Grep],\n   183\t  ['shell', Capability.Run],\n   184\t  ['glob', Capability.Glob],\n   185\t  ['read_many', Capability.ReadMany],\n   186\t  ['multi_edit', Capability.MultiEdit],\n   187\t  ['todo', Capability.Todo],\n   188\t  ['subagent', Capability.Subagent],\n   189\t];\n   190\t\n   191\tconst routedCapability = (slug) => ROUTED_CAPABILITIES.find(([name]) => name === slug)?.[1] ?? null;\n   192\t\n   193\t/**\n   194\t * Mirrors `fn plan_routed_capability_step` in rust/src/agentic_coding/capability_router.rs.\n   195\t * @returns {object|null} an AgenticPlan\n   196\t */\n   197\texport function planRoutedCapabilityStep(task, messages, toolNames, stage) {\n   198\t  return planRoutedCapabilityStepIn(task, messages, toolNames, stage, []);\n   199\t}\n   200\t\n   201\t/** Mirrors `OBSERVING_SLUGS`: capabilities that only observe the workspace. */\n   202\tconst OBSERVING_SLUGS = ['read_many', 'list_dir', 'glob', 'grep'];\n   203\tconst NAMED_CAPABILITY_SLUGS = ['grep', 'glob', 'list_dir', 'read_many', 'multi_edit', 'todo', 'subagent'];\n   204\t\n   205\t/** Mirrors `fn plan_named_capability_step` in rust/src/agentic_coding/capability_router.rs. */\n   206\texport function planNamedCapabilityStep(task, messages, toolNames) {\n   207\t  return planRoutedCapabilityStepIn(task, messages, toolNames, RoutingStage.NamedOrLocal, NAMED_CAPABILITY_SLUGS);\n   208\t}\n   209\t\n   210\tfunction planRoutedCapabilityStepIn(task, messages, toolNames, stage, only) {\n   211\t  const firstBlock = requestBlocks(task)[0] ?? task;\n   212\t  const policyFreeRequest = sentenceSpans(firstBlock).filter((sentence) => !statesACommandPolicy(sentence)).join(' ');\n   213\t  const routedTask = policyFreeRequest === '' ? firstBlock : policyFreeRequest;\n   214\t  if (!tableRoutingEnabled() || stageOf(routedTask) !== stage) return null;\n   215\t  if (explicitPassthroughCommand(routedTask) !== null) return null;\n   216\t  const engineAnswerableConcept = extractConceptQuery(routedTask) !== null && !conceptLookupLeavesUnknown(routedTask);\n   217\t  const engineAnswerableFact = factStoreResolves(routedTask);\n   218\t  const engineAnswerableProgram = catalogClaims(routedTask);\n   219\t  const engineAnswerableDialogue = isDialogueUtterance(routedTask);\n   220\t  if (stage === RoutingStage.OpenWeb && !namesOpenWeb(routedTask)\n   221\t    && (engineAnswerableConcept || engineAnswerableFact || engineAnswerableProgram || engineAnswerableDialogue)) {\n   222\t    return null;\n   223\t  }\n   224\t  const advertised = ROUTED_CAPABILITIES\n   225\t    .filter(([, capability]) => toolFor(toolNames, capability) !== null)\n   226\t    .map(([slug]) => slug);\n   227\t  const outcome = route(routedTask, advertised);\n   228\t  let slug;\n   229\t  let loweredFrom = null;\n   230\t  if (outcome.kind === 'routed') slug = outcome.capability;\n   231\t  else if (outcome.kind === 'lowered') [slug, loweredFrom] = [outcome.capability, outcome.preferred];\n   232\t  else return null;\n   233\t  const decided = loweredFrom ?? slug;\n   234\t  if (only.length && !only.includes(decided)) return null;\n   235\t  const capability = routedCapability(slug);\n   236\t  if (capability === null) return null;\n   237\t  if (namesAContainerWithoutAnAct(routedTask)) return null;\n   238\t  // A mutating shell intent (`rename the file a to b`) is the settled shell\n   239\t  // arm's verified recipe, never a bare run (PR #1188 G24).\n   240\t  if ((capability === Capability.ReadMany || capability === Capability.Run || OBSERVING_SLUGS.includes(decided))\n   241\t    && namesMutatingShellIntent(routedTask)) {\n   242\t    return null;\n   243\t  }\n   244\t  // ReadMany owns only immutable structural Read operands of the whole request.\n   245\t  if (decided === 'read_many' && routedReadManyPaths(task).length === 0) return null;\n   246\t  if (hasLatestTurnResult(messages)) {\n   247\t    const answer = latestTurnAnswer(messages, toolNames, task);\n   248\t    return answer === null ? null : finalAnswer(answer);\n   249\t  }\n   250\t  if (capability === Capability.Run && governsCommandsRatherThanRequestingOne(routedTask)) return null;\n   251\t  if (capability === Capability.Run && loweredFrom === 'list_dir') {\n   252\t    const listing = shellFallback(Capability.ListDir, routedTask);\n   253\t    if (listing !== null) {\n   254\t      const command = semanticShellCommandForTask(routedTask);\n   255\t      if (command !== null && !command.startsWith(listing)) return null;\n   256\t    }\n   257\t  }\n   258\t  if (capability === Capability.Read && statesWriteAction(routedTask) && statedWriteTarget(routedTask) !== null\n   259\t    && (hasFileWriteIntent(routedTask) || !retrievalOwnsWriteCue(routedTask))) {\n   260\t    return null;\n   261\t  }\n   262\t  // Nor is it one of several files to read (PR #1188 G102).\n   263\t  if (decided === 'read_many' && statesWriteAction(routedTask)\n   264\t    && fileTokens(routedTask).includes(statedWriteTarget(routedTask))) {\n   265\t    return null;\n   266\t  }\n   267\t  const tool = toolFor(toolNames, capability);\n   268\t  if (tool === null) return null;\n   269\t  // Classification may omit policy; writable operands retain original statement spans.\n   270\t  const operandTask = decided === 'read_many' ? task\n   271\t    : capability === Capability.Write || capability === Capability.Read ? firstBlock : routedTask;\n   272\t  const args = routedArguments(capability, loweredFrom, operandTask);\n   273\t  if (args === null) return null;\n   274\t  const plan = planOne(tool, args);\n   275\t  return decided === 'read_many' && readPolicyBlocksPlan(task, plan) ? null : plan;\n   276\t}\n   277\t\n   278\tfunction loweredSearchCommand(preferred, task) {\n   279\t  if (preferred !== Capability.Grep) return null;\n   280\t  const query = codeShapedQuery(task) ?? codeSearchQueryForTask(task);\n   281\t  return query === null ? null : `rg -n ${shellQuote(query)}`;\n   282\t}\n   283\t\n   284\tfunction routedArguments(capability, loweredFrom, task) {\n   285\t  if (capability === Capability.Run) {\n   286\t    const preferred = (loweredFrom === null ? null : routedCapability(loweredFrom)) ?? Capability.Run;\n   287\t    const command = shellFallback(preferred, task) ?? shellCommandForTask(task) ?? loweredSearchCommand(preferred, task);\n   288\t    return command === null ? null : jsonText({ command });\n   289\t  }\n   290\t  switch (capability) {\n   291\t    case Capability.Fetch: {\n   292\t      const url = firstUrl(task);\n   293\t      return url === null ? null : fetchArguments(url);\n   294\t    }\n   295\t    case Capability.Search: {\n   296\t      let query = null;\n   297\t      for (const block of requestBlocks(task)) {\n   298\t        query = openWebQueryForBlock(block);\n   299\t        if (query !== null) break;\n   300\t      }\n   301\t      return jsonText({ query: query ?? cleanSearchQuery(task) });\n   302\t    }\n   303\t    case Capability.Read: {\n   304\t      const bound = fileReadTaskFor(task);\n   305\t      if (bound?.kind !== 'direct') return null;\n   306\t      const path = bound.path;\n   307\t      return jsonText({ path, filePath: path, file_path: path });\n   308\t    }\n   309\t    case Capability.Write: {\n   310\t      // A removal never writes new content over the file (PR #1188 T29: a\n   311\t      // line deletion was routed here and the file became one quoted line),\n   312\t      // and neither does an edit the edit composer could not read: unless the\n   313\t      // request states a whole-file write, its edit word asks for a change\n   314\t      // inside the file (U17: `In notes.txt replace with ','` wrote `','`).\n   315\t      const outside = normalizePrompt(textOutsideQuotedSegments(task));\n   316\t      if (mentionsRole('coding_text_remove_action', outside)) return null;\n   317\t      if (mentionsRole('file_edit_action_cue', outside) && !writesWholeFile(task)) return null;\n   318\t      const bound = composeGeneralChangePlan(task);\n   319\t      return bound?.mode === GeneralPlanMode.LiteralFile ? writeArguments(bound.target, bound.content) : null;\n   320\t    }\n   321\t    case Capability.MultiEdit: {\n   322\t      const edit = composeEditRequest(task);\n   323\t      if (!edit) return null;\n   324\t      const [path, old, replacement] = edit;\n   325\t      return jsonText({\n   326\t        path,\n   327\t        paths: fileTokens(task),\n   328\t        edits: [{ old, new: replacement, old_string: old, new_string: replacement }],\n   329\t      });\n   330\t    }\n   331\t    case Capability.Grep: {\n   332\t      const search = workspaceInspectionSearchForTask(task);\n   333\t      if (search === null) return argumentsFor(capability, task);\n   334\t      const args = { query: search.query, pattern: search.pattern };\n   335\t      if (search.include !== null && search.include !== undefined) args.include = search.include;\n   336\t      return jsonText(args);\n   337\t    }\n   338\t    default:\n   339\t      return argumentsFor(capability, task);\n   340\t  }\n   341\t}\n   342\t\n   343\tfunction argumentsFor(capability, task) {\n   344\t  switch (capability) {\n   345\t    case Capability.Grep: {\n   346\t      const query = codeSearchQueryForTask(task) ?? task;\n   347\t      return jsonText({ query, pattern: query });\n   348\t    }\n   349\t    case Capability.Glob:\n   350\t      return jsonText({ pattern: wildcardToken(task) ?? '*', path: '.' });\n   351\t    case Capability.ListDir:\n   352\t      return jsonText({ path: listedDirectory(task) });\n   353\t    case Capability.Todo:\n   354\t      return jsonText({ todos: [{ content: task, status: 'pending' }], plan: [{ step: task, status: 'pending' }] });\n   355\t    case Capability.Subagent:\n   356\t      return jsonText({ description: task, prompt: task, input: task, subagent_type: 'general' });\n   357\t    case Capability.AskUser:\n   358\t      return '';\n   359\t    case Capability.ReadMany: {\n   360\t      const paths = routedReadManyPaths(task);\n   361\t      return jsonText({ paths, file_paths: paths });\n   362\t    }\n   363\t    default:\n   364\t      return jsonText({ prompt: task });\n   365\t  }\n   366\t}\n   367\t\n   368\tconst GLOB_TRIM = new Set([',', ';', ':', '`', '\"', \"'\"]);\n   369\tconst FILE_TRIM = new Set([',', ';', ':', '`', '\"', \"'\", '(', ')']);\n   370\t\n   371\tfunction wildcardToken(task) {\n   372\t  return splitWhitespace(task)\n   373\t    .map((token) => trimMatches(token, (character) => GLOB_TRIM.has(character)))\n   374\t    .find((token) => token.includes('*') || token.includes('?') || token.includes('[')) ?? null;\n   375\t}\n   376\t\n   377\t/**\n   378\t * Marks that a path never holds: a token that still holds one after trimming\n   379\t * is a fragment of quoted text or code (`fn(«x»`), never a file to read\n   380\t * (PR #1188 G102).\n   381\t */\n   382\tconst FRAGMENT_MARKS = '«»“”‘’()[]{}<>`\"\\'';\n   383\t\n   384\tfunction fileTokens(task) {\n   385\t  return splitWhitespace(task)\n   386\t    .map((token) => trimMatches(token, (character) => FILE_TRIM.has(character)))\n   387\t    .filter((token) => token.includes('.') && !token.startsWith('.') && !token.endsWith('.') && !token.includes('//'))\n   388\t    .filter((token) => !Array.from(token).some((character) => FRAGMENT_MARKS.includes(character)));\n   389\t}\n   390\t\n   391\t/** Read operands come from the maintained whole-clause classifier, never filename tokens. */\n   392\tfunction routedReadManyPaths(task) {\n   393\t  const owned = fileReadTaskFor(task);\n   394\t  if (owned?.kind === 'direct_many') return owned.paths;\n   395\t  return owned?.kind === 'direct' ? [owned.path] : [];\n   396\t}\n   397\t\n   398\tfunction shellFallback(capability, task) {\n   399\t  switch (capability) {\n   400\t    case Capability.Grep:\n   401\t      return shellCommandForTask(task);\n   402\t    case Capability.Glob: {\n   403\t      const pattern = (wildcardToken(task) ?? '*').split(\"'\").join(\"'\\\\''\");\n   404\t      return `find . -path '${pattern}'`;\n   405\t    }\n   406\t    case Capability.ListDir: {\n   407\t      const directory = listedDirectory(task);\n   408\t      return directory === '.' ? 'ls' : `ls ${shellQuote(directory)}`;\n   409\t    }\n   410\t    case Capability.ReadMany: {\n   411\t      const paths = routedReadManyPaths(task);\n   412\t      return paths.length ? `cat ${paths.map(shellQuote).join(' ')}` : null;\n   413\t    }\n   414\t    default:\n   415\t      return null;\n   416\t  }\n   417\t}\n   418\t\n   419\tconst shellQuote = (value) => `'${value.split(\"'\").join(\"'\\\\''\")}'`;\n   420\t\n   421\t/** Mirrors `fn retrieval_owns_write_cue` in capability_router.rs. */\n   422\tfunction retrievalOwnsWriteCue(task) {\n   423\t  const start = firstActionCueStart(tokens(task));\n   424\t  if (start === null) return false;\n   425\t  const action = normalizePrompt(task.slice(start));\n   426\t  return wordsForRole('capability_act_retrieve').some(surface => {\n   427\t    const cue = normalizePrompt(surface);\n   428\t    return cue !== '' && action.startsWith(cue);\n   429\t  });\n   430\t}\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: I need the exact tool names list — agenticToolCapabilities registry aliases. Let me read js/agentic/crate/seed_agentic_tool_capabilities.mjs.
+  Executed run_shell_command (id call_e84c10e119ea4e74b1c194ac) ok=true, exit_code=0:
+    1	// `crate::seed::agentic_tool_capabilities` (rust/src/seed/agentic_tool_capabilities.rs):
+    2	// the shared alias registry of data/seed/agentic-tool-capabilities.lino.
+    3	// An entry is `{id, aliases, command_aliases, cues}`.
+    4
+    5	import { lower as canonicalUnaryLower } from './rust_str.mjs';
+    6	import { cached, readText } from '../host.mjs';
+    7	import { splitPipeList } from './seed.mjs';
+    8	import { findChildValue, parseRoot } from './seed_parser.mjs';
+    9
+    10	/** Mirrors `fn agentic_tool_capabilities`. */
+    11	export function agenticToolCapabilities() {
+    12	  return cached('agentic-tool-capabilities', () => {
+    13	    const root = parseRoot(readText('data/seed/agentic-tool-capabilities.lino')).children[0];
+    14	    if (!root) return [];
+    15	    return (root.children || []).filter((node) => node.name === 'capability').map((node) => {
+    16	      const group = (node.children || []).find((child) => child.name === 'cues');
+    17	      const cues = (group ? group.children || [] : [])
+    18	        .flatMap((language) => splitPipeList(language.value))
+    19	        .map(canonicalUnaryLower);
+    20	      return {
+    21	        id: node.value,
+    22	        aliases: splitPipeList(findChildValue(node, 'aliases')),
+    23	        command_aliases: splitPipeList(findChildValue(node, 'command_aliases')),
+    24	        cues,
+    25	      };
+    26	    });
+    27	  });
+    28	}
+
+--- Round 4 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+- run_shell_command: failed
+Final answer: Nothing is in progress to continue. Tell me the task and I will start it.
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.
+  [thinking] I should check the file. Read-only.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && ls && sed -n '1,130p' js/agentic/intent_router.mjs | cat -n"})
+  [tool run_shell_command -> call_2e9f41890d4b4c1e88b656b6] {"exit_code":0,"stdout":"AGENTS.md\nanalysis\nARCHITECTURE.md\nbun.lock\nchangelog.d\nCHANGELOG.md\nCLAUDE.md\nclippy.toml\ncompose.yaml\nCONTRIBUTING.md\ncoverage\ndata\ndesktop\ndev\ndocker\nDockerfile\nDockerfile.slim\ndocs\nexperiments\nGOALS.md\njs\nLEGAL-COMPLIANCE.md\nLICENSE\nnode_modules\nNON-GOALS.md\npackage.json\npackages\nREADME.md\nREQUIREMENTS.md\nROADMAP.md\nrust\nscripts\nts\ntsconfig.json\nVISION.md\nvscode\n     1\t// Issue #680: the general, intent-based capability router: the JavaScript twin\n     2\t// of rust/src/agentic_coding/intent_router.rs.\n     3\t\n     4\timport { Capability } from './capability.mjs';\n     5\timport { toolFor } from './capability_router.mjs';\n     6\timport { renderSeededChange } from './code_task.mjs';\n     7\timport { finalAnswer, jsonText, planOne, resolvedFinalAnswer, FinalDisposition } from './plan.mjs';\n     8\timport { Progress } from './progress.mjs';\n     9\timport { requestBlocks } from './stated_request.mjs';\n    10\timport { latestTurnAnswer, latestTurnQuietSuccess, render, renderFailure } from './tool_result.mjs';\n    11\timport { statedWebSearchQueryForBlock } from './web_research.mjs';\n    12\timport { composeEditRequest } from './write_request.mjs';\n    13\timport { eqIgnoreAsciiCase } from './crate/rust_str.mjs';\n    14\t\n    15\t/**\n    16\t * Mirrors `fn plan_web_search_step` in rust/src/agentic_coding/intent_router.rs.\n    17\t * @param {string} task\n    18\t * @param {object[]} messages\n    19\t * @param {string[]} toolNames\n    20\t */\n    21\texport function planWebSearchStep(task, messages, toolNames) {\n    22\t  let query = null;\n    23\t  for (const block of requestBlocks(task)) {\n    24\t    query = statedWebSearchQueryForBlock(block);\n    25\t    if (query !== null) break;\n    26\t  }\n    27\t  if (query === null) return null;\n    28\t  const tool = toolFor(toolNames, Capability.Search);\n    29\t  if (tool === null) {\n    30\t    const discovery = toolNames.find((name) => eqIgnoreAsciiCase(name, 'tool_search'));\n    31\t    if (discovery === undefined || toolResultExists(messages, discovery)) return null;\n    32\t    return planOne(discovery, jsonText({ query: 'web search', max_results: 5 }));\n    33\t  }\n    34\t  const progress = Progress.scan(messages);\n    35\t  const failure = progress.latestFailure();\n    36\t  if (failure && failure.capability === Capability.Search) {\n    37\t    return finalAnswer(renderFailure('web_search', failure.detail, task));\n    38\t  }\n    39\t  if (progress.done(Capability.Search)) return finalAnswer(render('web_search', progress.searchResult() ?? '', task));\n    40\t  return planOne(tool, jsonText({ query }));\n    41\t}\n    42\t\n    43\tfunction toolResultExists(messages, toolName) {\n    44\t  let currentTurn = 0;\n    45\t  messages.forEach((message, index) => {\n    46\t    if (eqIgnoreAsciiCase(message.role, 'user')) currentTurn = index + 1;\n    47\t  });\n    48\t  for (let index = currentTurn; index < messages.length; index += 1) {\n    49\t    const message = messages[index];\n    50\t    if (!eqIgnoreAsciiCase(message.role, 'tool')) continue;\n    51\t    if (typeof message.name === 'string' && eqIgnoreAsciiCase(message.name, toolName)) return true;\n    52\t    const callId = message.tool_call_id;\n    53\t    if (typeof callId !== 'string') continue;\n    54\t    if (messages.slice(0, index).some((prior) => (prior.tool_calls || [])\n    55\t      .some((call) => call.id === callId && eqIgnoreAsciiCase(call.function.name, toolName)))) {\n    56\t      return true;\n    57\t    }\n    58\t  }\n    59\t  return false;\n    60\t}\n    61\t\n    62\t/**\n    63\t * Mirrors `fn plan_edit_step` in rust/src/agentic_coding/intent_router.rs.\n    64\t * @param {string} task\n    65\t * @param {object[]} messages\n    66\t * @param {string[]} toolNames\n    67\t */\n    68\texport function planEditStep(task, messages, toolNames) {\n    69\t  const edit = composeEditRequest(task);\n    70\t  if (!edit) return null;\n    71\t  const [target, old, replacement] = edit;\n    72\t  const tool = toolFor(toolNames, Capability.Edit);\n    73\t  const missingCapabilities = [Capability.Read, Capability.Edit].filter(capability => toolFor(toolNames, capability) === null);\n    74\t  if (missingCapabilities.length > 0 && toolFor(toolNames, Capability.MultiEdit) !== null) return null;\n    75\t  if (missingCapabilities.length > 0) return resolvedFinalAnswer(jsonText({\n    76\t    schema: 'workspace-edit-capability-gap/v1',\n    77\t    target,\n    78\t    reason: tool === null ? 'EditToolUnavailable' : 'ReadToolUnavailable',\n    79\t    missingCapabilities,\n    80\t    verified: false,\n    81\t    complete: false\n    82\t  }), FinalDisposition.Gap, 'workspace-edit-capability-gap');\n    83\t  const progress = Progress.scan(messages);\n    84\t  if (progress.done(Capability.Edit)) {\n    85\t    const answer = latestTurnAnswer(messages, toolNames, task);\n    86\t    if (answer === null) return null;\n    87\t    // An edit tool's quiet reply is its success: the answer names the\n    88\t    // replacement, not the empty output (PR #1188 T181).\n    89\t    const stated = latestTurnQuietSuccess(messages)\n    90\t      ? renderSeededChange('coding_text_replaced_unchecked', task, target, [['{old}', old], ['{new}', replacement]])\n    91\t      : null;\n    92\t    return finalAnswer(stated ?? answer);\n    93\t  }\n    94\t  const readTool = toolFor(toolNames, Capability.Read);\n    95\t  if (readTool !== null && !progress.done(Capability.Read)) {\n    96\t    return planOne(readTool, jsonText({ path: target, filePath: target, file_path: target }));\n    97\t  }\n    98\t  return planOne(tool, editArguments(target, old, replacement));\n    99\t}\n   100\t\n   101\t/**\n   102\t * Mirrors `fn edit_arguments` in rust/src/agentic_coding/intent_router.rs.\n   103\t * @param {string} path\n   104\t * @param {string} old\n   105\t * @param {string} replacement\n   106\t */\n   107\texport function editArguments(path, old, replacement) {\n   108\t  return jsonText({\n   109\t    path,\n   110\t    filePath: path,\n   111\t    file_path: path,\n   112\t    oldString: old,\n   113\t    old_string: old,\n   114\t    old_str: old,\n   115\t    old,\n   116\t    newString: replacement,\n   117\t    new_string: replacement,\n   118\t    new_str: replacement,\n   119\t    new: replacement,\n   120\t  });\n   121\t}\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] I need capability.mjs and capability_router.mjs to report the tool name lists.
+  [assistant] I have lines 1–130; the remaining pieces (edit tool selection logic and the tool name lists) live in other files. Let me read those.
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && echo \"=== capability.mjs ===\" && cat -n js/agentic/capability.mjs && echo \"=== capability_router.mjs ===\" && cat -n js/agentic/capability_router.mjs"})
+  [tool run_shell_command -> call_b5a0390a8c33407d98c6ff86] {"exit_code":0,"stdout":"=== capability.mjs ===\n     1\t// The tool capabilities the planner's recipes rely on\n     2\t// (rust/src/agentic_coding/planner.rs `Capability`).\n     3\t//\n     4\t// A capability is its permission suffix string; `permissionKey` and\n     5\t// `registryId` mirror the Rust methods of the same names.\n     6\t\n     7\texport const Capability = Object.freeze({\n     8\t  Search: 'search',\n     9\t  Fetch: 'fetch',\n    10\t  Read: 'read',\n    11\t  Write: 'write',\n    12\t  Edit: 'edit',\n    13\t  Run: 'run',\n    14\t  Grep: 'grep',\n    15\t  Glob: 'glob',\n    16\t  ListDir: 'list_dir',\n    17\t  Todo: 'todo',\n    18\t  Subagent: 'subagent',\n    19\t  ReadMany: 'read_many',\n    20\t  MultiEdit: 'multi_edit',\n    21\t  AskUser: 'ask_user',\n    22\t});\n    23\t\n    24\t/** Every capability in declaration order. */\n    25\texport const CAPABILITIES = Object.freeze(Object.values(Capability));\n    26\t\n    27\tconst REGISTRY_IDS = Object.freeze({\n    28\t  search: 'web_search',\n    29\t  fetch: 'web_fetch',\n    30\t  read: 'read_file',\n    31\t  write: 'write_file',\n    32\t  edit: 'edit_file',\n    33\t  run: 'shell',\n    34\t  grep: 'grep',\n    35\t  glob: 'glob',\n    36\t  list_dir: 'list_dir',\n    37\t  todo: 'todo',\n    38\t  subagent: 'subagent',\n    39\t  read_many: 'read_many',\n    40\t  multi_edit: 'multi_edit',\n    41\t  ask_user: 'ask_user',\n    42\t});\n    43\t\n    44\t/** Mirrors `Capability::permission_key`. */\n    45\texport function permissionKey(capability) {\n    46\t  return `tool:capability:${capability}`;\n    47\t}\n    48\t\n    49\t/** Mirrors `Capability::registry_id`. */\n    50\texport function registryId(capability) {\n    51\t  return REGISTRY_IDS[capability];\n    52\t}\n=== capability_router.mjs ===\n     1\timport { fileReadTaskFor, readPolicyBlocksPlan } from './file_read.mjs';\n     2\t// Capability -> advertised tool routing: the JavaScript twin of\n     3\t// rust/src/agentic_coding/capability_router.rs.\n     4\t\n     5\timport { Capability, registryId } from './capability.mjs';\n     6\timport { composeGeneralChangePlan, GeneralPlanMode, hasFileWriteIntent } from './general_planner.mjs';\n     7\timport { fetchArguments, finalAnswer, jsonText, planOne, writeArguments } from './plan.mjs';\n     8\timport { requestBlocks } from './stated_request.mjs';\n     9\timport {\n    10\t  governsCommandsRatherThanRequestingOne, sentenceSpans, statesACommandPolicy,\n    11\t} from './shell_command_policy.mjs';\n    12\timport {\n    13\t  codeSearchQueryForTask, codeShapedQuery, explicitPassthroughCommand, namesMutatingShellIntent,\n    14\t  semanticShellCommandForTask, shellCommandForTask,\n    15\t} from './shell_command.mjs';\n    16\timport { hasLatestTurnResult, latestTurnAnswer } from './tool_result.mjs';\n    17\timport { conceptLookupLeavesUnknown, openWebQueryForBlock } from './web_research.mjs';\n    18\timport { catalogClaims } from './code_artifact.mjs';\n    19\timport { composeEditRequest, firstActionCueStart, statedWriteTarget, statesWriteAction, tokens } from './write_request.mjs';\n    20\timport { workspaceInspectionSearchForTask } from './workspace_inspection.mjs';\n    21\timport { listedDirectory } from './directory_listing.mjs';\n    22\timport { writesWholeFile } from './literal_write_guard.mjs';\n    23\timport {\n    24\t  Act, Locus, ObjectType, acts, evidencesRetrieveAct, firstUrl, locus, namesOpenWeb,\n    25\t  isDialogueUtterance, objectType, route, tableRoutingEnabled,\n    26\t} from './crate/capability_routing.mjs';\n    27\timport { extractConceptQuery } from './crate/concepts_lookup.mjs';\n    28\timport { textOutsideQuotedSegments } from './crate/coding_program_contract.mjs';\n    29\timport { normalizePrompt } from './crate/engine.mjs';\n    30\timport { mentionsRole, wordsForRole } from './write_lexicon.mjs';\n    31\timport { factStoreResolves } from './crate/solver_handlers_benchmark_prompts.mjs';\n    32\timport { cleanSearchQuery } from './crate/solver_handlers_web_search.mjs';\n    33\timport { agenticToolCapabilities } from './crate/seed_agentic_tool_capabilities.mjs';\n    34\timport { isClientWorkspace, scopeOfToolName } from './crate/tool_scope.mjs';\n    35\timport { eqIgnoreAsciiCase, minByKey, splitWhitespace, toAsciiLowercase, trimMatches } from './crate/rust_str.mjs';\n    36\t\n    37\tconst registryEntry = (capability, registry = agenticToolCapabilities()) => registry.find((entry) => entry.id === registryId(capability)) ?? null;\n    38\t\n    39\t/**\n    40\t * Mirrors `fn tool_for` in rust/src/agentic_coding/capability_router/tool_classification.rs.\n    41\t * @param {string[]} toolNames\n    42\t * @param {string} capability\n    43\t * @returns {string|null}\n    44\t */\n    45\texport function toolFor(toolNames, capability) {\n    46\t  const inScope = toolNames.filter((name) => actsInCapabilityScope(name, capability));\n    47\t  if (capability === Capability.Search || capability === Capability.Fetch) {\n    48\t    const classified = inScope.filter((name) => classifyTool(name) === capability);\n    49\t    if (classified.length) return minByKey(classified, researchToolRank);\n    50\t  }\n    51\t  const entry = registryEntry(capability);\n    52\t  if (entry === null) return null;\n    53\t  for (const alias of entry.aliases) {\n    54\t    const found = inScope.find((name) => eqIgnoreAsciiCase(alias, name));\n    55\t    if (found !== undefined) return found;\n    56\t  }\n    57\t  return inScope.find((name) => classifyTool(name) === capability) ?? null;\n    58\t}\n    59\t\n    60\t/** Mirrors `fn shell_command_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs. */\n    61\texport function shellCommandTool(toolNames) {\n    62\t  const shell = registryEntry(Capability.Run);\n    63\t  if (shell === null) return null;\n    64\t  for (const alias of shell.command_aliases) {\n    65\t    const found = toolNames.find((name) => actsInCapabilityScope(name, Capability.Run)\n    66\t      && eqIgnoreAsciiCase(toolLeafName(name), alias));\n    67\t    if (found !== undefined) return found;\n    68\t  }\n    69\t  return null;\n    70\t}\n    71\t\n    72\t/** Mirrors `fn tool_leaf_name`. */\n    73\tfunction toolLeafName(name) {\n    74\t  const segment = name.split('__').pop();\n    75\t  return segment.split(/[./:]/).pop();\n    76\t}\n    77\t\n    78\tfunction actsInCapabilityScope(name, capability) {\n    79\t  if ([Capability.Search, Capability.Fetch, Capability.Todo, Capability.AskUser].includes(capability)) return true;\n    80\t  return isClientWorkspace(scopeOfToolName(name));\n    81\t}\n    82\t\n    83\tfunction researchToolRank(name) {\n    84\t  const hosted = isHostedResearchTool(name);\n    85\t  const namespaced = toAsciiLowercase(name).startsWith('mcp__');\n    86\t  const clientScoped = isClientWorkspace(scopeOfToolName(name));\n    87\t  if (hosted) return 3;\n    88\t  if (!namespaced) return 2;\n    89\t  return clientScoped ? 0 : 1;\n    90\t}\n    91\t\n    92\tconst HOSTED_RESEARCH_TOOLS = ['web_search', 'web_fetch', 'web_search_preview', 'file_search', 'computer_use_preview'];\n    93\t\n    94\t/** Mirrors `fn is_hosted_research_tool` in rust/src/agentic_coding/capability_router.rs. */\n    95\texport function isHostedResearchTool(name) {\n    96\t  return HOSTED_RESEARCH_TOOLS.some((hosted) => eqIgnoreAsciiCase(hosted, name));\n    97\t}\n    98\t\n    99\tconst BROWSER_INTERACTION_MARKERS = ['browser_', 'click', 'hover', 'drag', 'snapshot', 'screenshot', 'press_key',\n   100\t  'fill_form', 'select_option', 'handle_dialog', 'file_upload'];\n   101\t\n   102\tconst isBrowserInteractionTool = (lower) => BROWSER_INTERACTION_MARKERS.some((marker) => lower.includes(marker));\n   103\t\n   104\tfunction toolMatchesCapability(name, capability, registry) {\n   105\t  const entry = registryEntry(capability, registry);\n   106\t  return entry !== null && entry.aliases.some((alias) => eqIgnoreAsciiCase(alias, name));\n   107\t}\n   108\t\n   109\tconst CLASSIFY_ORDER = [\n   110\t  Capability.Search, Capability.Fetch, Capability.Read, Capability.Write, Capability.Edit, Capability.Run,\n   111\t  Capability.Grep, Capability.Glob, Capability.ListDir, Capability.Todo, Capability.Subagent, Capability.ReadMany,\n   112\t  Capability.MultiEdit, Capability.AskUser,\n   113\t];\n   114\t\n   115\t/**\n   116\t * Mirrors `fn classify_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs.\n   117\t * @param {string} name\n   118\t * @returns {string|null}\n   119\t */\n   120\texport function classifyTool(name) {\n   121\t  const registry = agenticToolCapabilities();\n   122\t  for (const capability of CLASSIFY_ORDER) if (toolMatchesCapability(name, capability, registry)) return capability;\n   123\t  const lower = toAsciiLowercase(name);\n   124\t  const has = (part) => lower.includes(part);\n   125\t  if (has('todo') || isBrowserInteractionTool(lower)) return null;\n   126\t  if (lower === 'computer_use' || lower === 'code_interpreter') return Capability.Run;\n   127\t  if (has('search')) return has('web') && lower !== 'tool_search' ? Capability.Search : null;\n   128\t  if (lower === 'read' || has('read_file') || has('read_local_file') || has('file_read') || has('open_file')\n   129\t    || has('view_file')) {\n   130\t    return Capability.Read;\n   131\t  }\n   132\t  if (has('fetch') || has('open') || has('browse') || has('get_url') || has('read_url')) return Capability.Fetch;\n   133\t  if (lower === 'write' || lower.endsWith('__write') || has('write_file') || has('file_write') || has('create_file')) {\n   134\t    return Capability.Write;\n   135\t  }\n   136\t  if (has('edit') || has('patch') || has('replace')) return Capability.Edit;\n   137\t  if (has('run') || has('bash') || has('command') || has('exec') || has('shell')) return Capability.Run;\n   138\t  return null;\n   139\t}\n   140\t\n   141\t/** Mirrors `fn workspace_creation_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs. */\n   142\texport function workspaceCreationTool(toolNames) {\n   143\t  return toolFor(toolNames, Capability.Write) ?? toolNames.find(isWorkspaceCreationTool) ?? null;\n   144\t}\n   145\t\n   146\t/** Mirrors `fn is_workspace_creation_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs. */\n   147\texport function isWorkspaceCreationTool(name) {\n   148\t  if (!isClientWorkspace(scopeOfToolName(name))) return false;\n   149\t  const capability = classifyTool(name);\n   150\t  if (capability === Capability.Write) return true;\n   151\t  const leaf = name.split('__').pop();\n   152\t  return capability === Capability.Edit && toAsciiLowercase(leaf).includes('patch');\n   153\t}\n   154\t\n   155\t/** Mirrors `enum RoutingStage` in rust/src/agentic_coding/capability_router.rs. */\n   156\texport const RoutingStage = Object.freeze({ NamedOrLocal: 'named_or_local', OpenWeb: 'open_web' });\n   157\t\n   158\tfunction namesAContainerWithoutAnAct(task) {\n   159\t  const taskActs = acts(task);\n   160\t  return objectType(task)[0] === ObjectType.PathScope\n   161\t    && taskActs.length === 1 && taskActs[0] === Act.Retrieve\n   162\t    && !evidencesRetrieveAct(task);\n   163\t}\n   164\t\n   165\tconst NAMED_OBJECTS = new Set([\n   166\t  ObjectType.Url, ObjectType.Path, ObjectType.PathScope, ObjectType.QuotedContent, ObjectType.Pattern,\n   167\t  ObjectType.PathSet, ObjectType.TaskList, ObjectType.Delegation,\n   168\t]);\n   169\t\n   170\t/** Mirrors `fn stage_of`. */\n   171\tfunction stageOf(task) {\n   172\t  const highest = objectType(task)[0] ?? ObjectType.None;\n   173\t  return NAMED_OBJECTS.has(highest) || locus(task) === Locus.Workspace ? RoutingStage.NamedOrLocal : RoutingStage.OpenWeb;\n   174\t}\n   175\t\n   176\tconst ROUTED_CAPABILITIES = [\n   177\t  ['web_fetch', Capability.Fetch],\n   178\t  ['web_search', Capability.Search],\n   179\t  ['read_file', Capability.Read],\n   180\t  ['write_file', Capability.Write],\n   181\t  ['list_dir', Capability.ListDir],\n   182\t  ['grep', Capability.Grep],\n   183\t  ['shell', Capability.Run],\n   184\t  ['glob', Capability.Glob],\n   185\t  ['read_many', Capability.ReadMany],\n   186\t  ['multi_edit', Capability.MultiEdit],\n   187\t  ['todo', Capability.Todo],\n   188\t  ['subagent', Capability.Subagent],\n   189\t];\n   190\t\n   191\tconst routedCapability = (slug) => ROUTED_CAPABILITIES.find(([name]) => name === slug)?.[1] ?? null;\n   192\t\n   193\t/**\n   194\t * Mirrors `fn plan_routed_capability_step` in rust/src/agentic_coding/capability_router.rs.\n   195\t * @returns {object|null} an AgenticPlan\n   196\t */\n   197\texport function planRoutedCapabilityStep(task, messages, toolNames, stage) {\n   198\t  return planRoutedCapabilityStepIn(task, messages, toolNames, stage, []);\n   199\t}\n   200\t\n   201\t/** Mirrors `OBSERVING_SLUGS`: capabilities that only observe the workspace. */\n   202\tconst OBSERVING_SLUGS = ['read_many', 'list_dir', 'glob', 'grep'];\n   203\tconst NAMED_CAPABILITY_SLUGS = ['grep', 'glob', 'list_dir', 'read_many', 'multi_edit', 'todo', 'subagent'];\n   204\t\n   205\t/** Mirrors `fn plan_named_capability_step` in rust/src/agentic_coding/capability_router.rs. */\n   206\texport function planNamedCapabilityStep(task, messages, toolNames) {\n   207\t  return planRoutedCapabilityStepIn(task, messages, toolNames, RoutingStage.NamedOrLocal, NAMED_CAPABILITY_SLUGS);\n   208\t}\n   209\t\n   210\tfunction planRoutedCapabilityStepIn(task, messages, toolNames, stage, only) {\n   211\t  const firstBlock = requestBlocks(task)[0] ?? task;\n   212\t  const policyFreeRequest = sentenceSpans(firstBlock).filter((sentence) => !statesACommandPolicy(sentence)).join(' ');\n   213\t  const routedTask = policyFreeRequest === '' ? firstBlock : policyFreeRequest;\n   214\t  if (!tableRoutingEnabled() || stageOf(routedTask) !== stage) return null;\n   215\t  if (explicitPassthroughCommand(routedTask) !== null) return null;\n   216\t  const engineAnswerableConcept = extractConceptQuery(routedTask) !== null && !conceptLookupLeavesUnknown(routedTask);\n   217\t  const engineAnswerableFact = factStoreResolves(routedTask);\n   218\t  const engineAnswerableProgram = catalogClaims(routedTask);\n   219\t  const engineAnswerableDialogue = isDialogueUtterance(routedTask);\n   220\t  if (stage === RoutingStage.OpenWeb && !namesOpenWeb(routedTask)\n   221\t    && (engineAnswerableConcept || engineAnswerableFact || engineAnswerableProgram || engineAnswerableDialogue)) {\n   222\t    return null;\n   223\t  }\n   224\t  const advertised = ROUTED_CAPABILITIES\n   225\t    .filter(([, capability]) => toolFor(toolNames, capability) !== null)\n   226\t    .map(([slug]) => slug);\n   227\t  const outcome = route(routedTask, advertised);\n   228\t  let slug;\n   229\t  let loweredFrom = null;\n   230\t  if (outcome.kind === 'routed') slug = outcome.capability;\n   231\t  else if (outcome.kind === 'lowered') [slug, loweredFrom] = [outcome.capability, outcome.preferred];\n   232\t  else return null;\n   233\t  const decided = loweredFrom ?? slug;\n   234\t  if (only.length && !only.includes(decided)) return null;\n   235\t  const capability = routedCapability(slug);\n   236\t  if (capability === null) return null;\n   237\t  if (namesAContainerWithoutAnAct(routedTask)) return null;\n   238\t  // A mutating shell intent (`rename the file a to b`) is the settled shell\n   239\t  // arm's verified recipe, never a bare run (PR #1188 G24).\n   240\t  if ((capability === Capability.ReadMany || capability === Capability.Run || OBSERVING_SLUGS.includes(decided))\n   241\t    && namesMutatingShellIntent(routedTask)) {\n   242\t    return null;\n   243\t  }\n   244\t  // ReadMany owns only immutable structural Read operands of the whole request.\n   245\t  if (decided === 'read_many' && routedReadManyPaths(task).length === 0) return null;\n   246\t  if (hasLatestTurnResult(messages)) {\n   247\t    const answer = latestTurnAnswer(messages, toolNames, task);\n   248\t    return answer === null ? null : finalAnswer(answer);\n   249\t  }\n   250\t  if (capability === Capability.Run && governsCommandsRatherThanRequestingOne(routedTask)) return null;\n   251\t  if (capability === Capability.Run && loweredFrom === 'list_dir') {\n   252\t    const listing = shellFallback(Capability.ListDir, routedTask);\n   253\t    if (listing !== null) {\n   254\t      const command = semanticShellCommandForTask(routedTask);\n   255\t      if (command !== null && !command.startsWith(listing)) return null;\n   256\t    }\n   257\t  }\n   258\t  if (capability === Capability.Read && statesWriteAction(routedTask) && statedWriteTarget(routedTask) !== null\n   259\t    && (hasFileWriteIntent(routedTask) || !retrievalOwnsWriteCue(routedTask))) {\n   260\t    return null;\n   261\t  }\n   262\t  // Nor is it one of several files to read (PR #1188 G102).\n   263\t  if (decided === 'read_many' && statesWriteAction(routedTask)\n   264\t    && fileTokens(routedTask).includes(statedWriteTarget(routedTask))) {\n   265\t    return null;\n   266\t  }\n   267\t  const tool = toolFor(toolNames, capability);\n   268\t  if (tool === null) return null;\n   269\t  // Classification may omit policy; writable operands retain original statement spans.\n   270\t  const operandTask = decided === 'read_many' ? task\n   271\t    : capability === Capability.Write || capability === Capability.Read ? firstBlock : routedTask;\n   272\t  const args = routedArguments(capability, loweredFrom, operandTask);\n   273\t  if (args === null) return null;\n   274\t  const plan = planOne(tool, args);\n   275\t  return decided === 'read_many' && readPolicyBlocksPlan(task, plan) ? null : plan;\n   276\t}\n   277\t\n   278\tfunction loweredSearchCommand(preferred, task) {\n   279\t  if (preferred !== Capability.Grep) return null;\n   280\t  const query = codeShapedQuery(task) ?? codeSearchQueryForTask(task);\n   281\t  return query === null ? null : `rg -n ${shellQuote(query)}`;\n   282\t}\n   283\t\n   284\tfunction routedArguments(capability, loweredFrom, task) {\n   285\t  if (capability === Capability.Run) {\n   286\t    const preferred = (loweredFrom === null ? null : routedCapability(loweredFrom)) ?? Capability.Run;\n   287\t    const command = shellFallback(preferred, task) ?? shellCommandForTask(task) ?? loweredSearchCommand(preferred, task);\n   288\t    return command === null ? null : jsonText({ command });\n   289\t  }\n   290\t  switch (capability) {\n   291\t    case Capability.Fetch: {\n   292\t      const url = firstUrl(task);\n   293\t      return url === null ? null : fetchArguments(url);\n   294\t    }\n   295\t    case Capability.Search: {\n   296\t      let query = null;\n   297\t      for (const block of requestBlocks(task)) {\n   298\t        query = openWebQueryForBlock(block);\n   299\t        if (query !== null) break;\n   300\t      }\n   301\t      return jsonText({ query: query ?? cleanSearchQuery(task) });\n   302\t    }\n   303\t    case Capability.Read: {\n   304\t      const bound = fileReadTaskFor(task);\n   305\t      if (bound?.kind !== 'direct') return null;\n   306\t      const path = bound.path;\n   307\t      return jsonText({ path, filePath: path, file_path: path });\n   308\t    }\n   309\t    case Capability.Write: {\n   310\t      // A removal never writes new content over the file (PR #1188 T29: a\n   311\t      // line deletion was routed here and the file became one quoted line),\n   312\t      // and neither does an edit the edit composer could not read: unless the\n   313\t      // request states a whole-file write, its edit word asks for a change\n   314\t      // inside the file (U17: `In notes.txt replace with ','` wrote `','`).\n   315\t      const outside = normalizePrompt(textOutsideQuotedSegments(task));\n   316\t      if (mentionsRole('coding_text_remove_action', outside)) return null;\n   317\t      if (mentionsRole('file_edit_action_cue', outside) && !writesWholeFile(task)) return null;\n   318\t      const bound = composeGeneralChangePlan(task);\n   319\t      return bound?.mode === GeneralPlanMode.LiteralFile ? writeArguments(bound.target, bound.content) : null;\n   320\t    }\n   321\t    case Capability.MultiEdit: {\n   322\t      const edit = composeEditRequest(task);\n   323\t      if (!edit) return null;\n   324\t      const [path, old, replacement] = edit;\n   325\t      return jsonText({\n   326\t        path,\n   327\t        paths: fileTokens(task),\n   328\t        edits: [{ old, new: replacement, old_string: old, new_string: replacement }],\n   329\t      });\n   330\t    }\n   331\t    case Capability.Grep: {\n   332\t      const search = workspaceInspectionSearchForTask(task);\n   333\t      if (search === null) return argumentsFor(capability, task);\n   334\t      const args = { query: search.query, pattern: search.pattern };\n   335\t      if (search.include !== null && search.include !== undefined) args.include = search.include;\n   336\t      return jsonText(args);\n   337\t    }\n   338\t    default:\n   339\t      return argumentsFor(capability, task);\n   340\t  }\n   341\t}\n   342\t\n   343\tfunction argumentsFor(capability, task) {\n   344\t  switch (capability) {\n   345\t    case Capability.Grep: {\n   346\t      const query = codeSearchQueryForTask(task) ?? task;\n   347\t      return jsonText({ query, pattern: query });\n   348\t    }\n   349\t    case Capability.Glob:\n   350\t      return jsonText({ pattern: wildcardToken(task) ?? '*', path: '.' });\n   351\t    case Capability.ListDir:\n   352\t      return jsonText({ path: listedDirectory(task) });\n   353\t    case Capability.Todo:\n   354\t      return jsonText({ todos: [{ content: task, status: 'pending' }], plan: [{ step: task, status: 'pending' }] });\n   355\t    case Capability.Subagent:\n   356\t      return jsonText({ description: task, prompt: task, input: task, subagent_type: 'general' });\n   357\t    case Capability.AskUser:\n   358\t      return '';\n   359\t    case Capability.ReadMany: {\n   360\t      const paths = routedReadManyPaths(task);\n   361\t      return jsonText({ paths, file_paths: paths });\n   362\t    }\n   363\t    default:\n   364\t      return jsonText({ prompt: task });\n   365\t  }\n   366\t}\n   367\t\n   368\tconst GLOB_TRIM = new Set([',', ';', ':', '`', '\"', \"'\"]);\n   369\tconst FILE_TRIM = new Set([',', ';', ':', '`', '\"', \"'\", '(', ')']);\n   370\t\n   371\tfunction wildcardToken(task) {\n   372\t  return splitWhitespace(task)\n   373\t    .map((token) => trimMatches(token, (character) => GLOB_TRIM.has(character)))\n   374\t    .find((token) => token.includes('*') || token.includes('?') || token.includes('[')) ?? null;\n   375\t}\n   376\t\n   377\t/**\n   378\t * Marks that a path never holds: a token that still holds one after trimming\n   379\t * is a fragment of quoted text or code (`fn(«x»`), never a file to read\n   380\t * (PR #1188 G102).\n   381\t */\n   382\tconst FRAGMENT_MARKS = '«»“”‘’()[]{}<>`\"\\'';\n   383\t\n   384\tfunction fileTokens(task) {\n   385\t  return splitWhitespace(task)\n   386\t    .map((token) => trimMatches(token, (character) => FILE_TRIM.has(character)))\n   387\t    .filter((token) => token.includes('.') && !token.startsWith('.') && !token.endsWith('.') && !token.includes('//'))\n   388\t    .filter((token) => !Array.from(token).some((character) => FRAGMENT_MARKS.includes(character)));\n   389\t}\n   390\t\n   391\t/** Read operands come from the maintained whole-clause classifier, never filename tokens. */\n   392\tfunction routedReadManyPaths(task) {\n   393\t  const owned = fileReadTaskFor(task);\n   394\t  if (owned?.kind === 'direct_many') return owned.paths;\n   395\t  return owned?.kind === 'direct' ? [owned.path] : [];\n   396\t}\n   397\t\n   398\tfunction shellFallback(capability, task) {\n   399\t  switch (capability) {\n   400\t    case Capability.Grep:\n   401\t      return shellCommandForTask(task);\n   402\t    case Capability.Glob: {\n   403\t      const pattern = (wildcardToken(task) ?? '*').split(\"'\").join(\"'\\\\''\");\n   404\t      return `find . -path '${pattern}'`;\n   405\t    }\n   406\t    case Capability.ListDir: {\n   407\t      const directory = listedDirectory(task);\n   408\t      return directory === '.' ? 'ls' : `ls ${shellQuote(directory)}`;\n   409\t    }\n   410\t    case Capability.ReadMany: {\n   411\t      const paths = routedReadManyPaths(task);\n   412\t      return paths.length ? `cat ${paths.map(shellQuote).join(' ')}` : null;\n   413\t    }\n   414\t    default:\n   415\t      return null;\n   416\t  }\n   417\t}\n   418\t\n   419\tconst shellQuote = (value) => `'${value.split(\"'\").join(\"'\\\\''\")}'`;\n   420\t\n   421\t/** Mirrors `fn retrieval_owns_write_cue` in capability_router.rs. */\n   422\tfunction retrievalOwnsWriteCue(task) {\n   423\t  const start = firstActionCueStart(tokens(task));\n   424\t  if (start === null) return false;\n   425\t  const action = normalizePrompt(task.slice(start));\n   426\t  return wordsForRole('capability_act_retrieve').some(surface => {\n   427\t    const cue = normalizePrompt(surface);\n   428\t    return cue !== '' && action.startsWith(cue);\n   429\t  });\n   430\t}\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] I need the exact tool names list — agenticToolCapabilities registry aliases. Let me read js/agentic/crate/seed_agentic_tool_capabilities.mjs.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && cat -n js/agentic/crate/seed_agentic_tool_capabilities.mjs | head -120"})
+  [tool run_shell_command -> call_e84c10e119ea4e74b1c194ac] {"exit_code":0,"stdout":"     1\t// `crate::seed::agentic_tool_capabilities` (rust/src/seed/agentic_tool_capabilities.rs):\n     2\t// the shared alias registry of data/seed/agentic-tool-capabilities.lino.\n     3\t// An entry is `{id, aliases, command_aliases, cues}`.\n     4\t\n     5\timport { lower as canonicalUnaryLower } from './rust_str.mjs';\n     6\timport { cached, readText } from '../host.mjs';\n     7\timport { splitPipeList } from './seed.mjs';\n     8\timport { findChildValue, parseRoot } from './seed_parser.mjs';\n     9\t\n    10\t/** Mirrors `fn agentic_tool_capabilities`. */\n    11\texport function agenticToolCapabilities() {\n    12\t  return cached('agentic-tool-capabilities', () => {\n    13\t    const root = parseRoot(readText('data/seed/agentic-tool-capabilities.lino')).children[0];\n    14\t    if (!root) return [];\n    15\t    return (root.children || []).filter((node) => node.name === 'capability').map((node) => {\n    16\t      const group = (node.children || []).find((child) => child.name === 'cues');\n    17\t      const cues = (group ? group.children || [] : [])\n    18\t        .flatMap((language) => splitPipeList(language.value))\n    19\t        .map(canonicalUnaryLower);\n    20\t      return {\n    21\t        id: node.value,\n    22\t        aliases: splitPipeList(findChildValue(node, 'aliases')),\n    23\t        command_aliases: splitPipeList(findChildValue(node, 'command_aliases')),\n    24\t        cues,\n    25\t      };\n    26\t    });\n    27\t  });\n    28\t}\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: The registry data file: data/seed/agentic-tool-capabilities.lino. Read it for edit and read aliases.
+  Executed run_shell_command (id call_4ad136a9b766433fa52b4a5c) ok=true, exit_code=0:
+    8:  capability "read_file"
+    9:    aliases ("read" "read_file" "view_file" "Read" "openFile" "open_file" "read_local_file" "file_read")
+    10-  capability "write_file"
+    11-    aliases ("write" "write_file" "create_file" "Write")
+    12:  capability "edit_file"
+    13-    aliases ("edit" "str_replace_editor" "str_replace" "apply_patch" "Edit" "patch" "replace")
+    14-  capability "multi_edit"
+    15-    aliases ("multi_edit" "MultiEdit")
+    16-  capability "read_many"
+    17-    aliases "read_many_files"
+    18-  capability "shell"
+    ---- full file ----
+    1	agentic_tool_capabilities
+    2	  record-schema "general-change-plan"
+    3	    header "general_change_plan"
+    4	  capability "web_search"
+    5	    aliases ("web_search" "websearch" "google_web_search" "search_web" "WebSearch")
+    6	  capability "web_fetch"
+    7	    aliases ("web_fetch" "webfetch" "fetch" "WebFetch" "open_url" "read_url")
+    8	  capability "read_file"
+    9	    aliases ("read" "read_file" "view_file" "Read" "openFile" "open_file" "read_local_file" "file_read")
+    10	  capability "write_file"
+    11	    aliases ("write" "write_file" "create_file" "Write")
+    12	  capability "edit_file"
+    13	    aliases ("edit" "str_replace_editor" "str_replace" "apply_patch" "Edit" "patch" "replace")
+    14	  capability "multi_edit"
+    15	    aliases ("multi_edit" "MultiEdit")
+    16	  capability "read_many"
+    17	    aliases "read_many_files"
+    18	  capability "shell"
+    19	    aliases ("bash" "exec_command" "shell" "run_command" "run_shell_command" "run_terminal_command" "Bash" "computer_use" "code_interpreter")
+    20	    command_aliases ("bash" "exec_command" "shell" "run_command" "run_shell_command" "run_terminal_command" "Bash")
+    21	  capability "grep"
+    22	    aliases ("grep" "grep_search" "search" "codesearch" "Grep" "file_search")
+    23	    cues
+    24	      en ("search the code" "search code" "search the repository" "search the local" "find in the code" "find in the repository" "grep for" "look through source" "locate in source" "scan the code")
+    25	      ru ("найди в коде" "поиск в коде" "найди в репозитории" "поищи в файлах" "найди в исходниках" "выполни grep" "просмотри код" "отыщи в коде" "сканируй код" "поиск по репозиторию")
+    26	      hi ("कोड में खोजें" "कोड खोजें" "रिपॉजिटरी में खोजें" "स्थानीय फ़ाइलों में खोजें" "कोड में ढूँढें" "स्रोत में खोजें" "grep करें" "कोड देखें" "स्रोत में पता लगाएँ" "कोड स्कैन करें")
+    27	      zh ("在代码中搜索" "搜索代码" "在仓库中搜索" "搜索本地文件" "在代码中查找" "在源代码中查找" "执行 grep" "查看代码" "定位源代码" "扫描代码")
+    28	  capability "glob"
+    29	    aliases ("glob" "Glob" "find_files")
+    30	  capability "list_dir"
+    31	    aliases ("list_directory" "list" "ls" "LS")
+    32	  capability "todo"
+    33	    aliases ("todo_write" "todowrite" "update_plan" "create_todo_list" "update_todo_list" "TodoWrite")
+    34	  capability "subagent"
+    35	    aliases ("task" "multi_agent_v1" "invoke_agent" "Task" "Agent")
+    36	  capability "save_memory"
+    37	    aliases "save_memory"
+    38	  capability "view_image"
+    39	    aliases "view_image"
+    40	  capability "ask_user"
+    41	    aliases ("request_user_input" "question" "ask_user" "AskUserQuestion")
+
+--- Round 5 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+- run_shell_command: failed
+Final answer: Nothing is in progress to continue. Tell me the task and I will start it.
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.
+  [thinking] I should check the file. Read-only.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && ls && sed -n '1,130p' js/agentic/intent_router.mjs | cat -n"})
+  [tool run_shell_command -> call_2e9f41890d4b4c1e88b656b6] {"exit_code":0,"stdout":"AGENTS.md\nanalysis\nARCHITECTURE.md\nbun.lock\nchangelog.d\nCHANGELOG.md\nCLAUDE.md\nclippy.toml\ncompose.yaml\nCONTRIBUTING.md\ncoverage\ndata\ndesktop\ndev\ndocker\nDockerfile\nDockerfile.slim\ndocs\nexperiments\nGOALS.md\njs\nLEGAL-COMPLIANCE.md\nLICENSE\nnode_modules\nNON-GOALS.md\npackage.json\npackages\nREADME.md\nREQUIREMENTS.md\nROADMAP.md\nrust\nscripts\nts\ntsconfig.json\nVISION.md\nvscode\n     1\t// Issue #680: the general, intent-based capability router: the JavaScript twin\n     2\t// of rust/src/agentic_coding/intent_router.rs.\n     3\t\n     4\timport { Capability } from './capability.mjs';\n     5\timport { toolFor } from './capability_router.mjs';\n     6\timport { renderSeededChange } from './code_task.mjs';\n     7\timport { finalAnswer, jsonText, planOne, resolvedFinalAnswer, FinalDisposition } from './plan.mjs';\n     8\timport { Progress } from './progress.mjs';\n     9\timport { requestBlocks } from './stated_request.mjs';\n    10\timport { latestTurnAnswer, latestTurnQuietSuccess, render, renderFailure } from './tool_result.mjs';\n    11\timport { statedWebSearchQueryForBlock } from './web_research.mjs';\n    12\timport { composeEditRequest } from './write_request.mjs';\n    13\timport { eqIgnoreAsciiCase } from './crate/rust_str.mjs';\n    14\t\n    15\t/**\n    16\t * Mirrors `fn plan_web_search_step` in rust/src/agentic_coding/intent_router.rs.\n    17\t * @param {string} task\n    18\t * @param {object[]} messages\n    19\t * @param {string[]} toolNames\n    20\t */\n    21\texport function planWebSearchStep(task, messages, toolNames) {\n    22\t  let query = null;\n    23\t  for (const block of requestBlocks(task)) {\n    24\t    query = statedWebSearchQueryForBlock(block);\n    25\t    if (query !== null) break;\n    26\t  }\n    27\t  if (query === null) return null;\n    28\t  const tool = toolFor(toolNames, Capability.Search);\n    29\t  if (tool === null) {\n    30\t    const discovery = toolNames.find((name) => eqIgnoreAsciiCase(name, 'tool_search'));\n    31\t    if (discovery === undefined || toolResultExists(messages, discovery)) return null;\n    32\t    return planOne(discovery, jsonText({ query: 'web search', max_results: 5 }));\n    33\t  }\n    34\t  const progress = Progress.scan(messages);\n    35\t  const failure = progress.latestFailure();\n    36\t  if (failure && failure.capability === Capability.Search) {\n    37\t    return finalAnswer(renderFailure('web_search', failure.detail, task));\n    38\t  }\n    39\t  if (progress.done(Capability.Search)) return finalAnswer(render('web_search', progress.searchResult() ?? '', task));\n    40\t  return planOne(tool, jsonText({ query }));\n    41\t}\n    42\t\n    43\tfunction toolResultExists(messages, toolName) {\n    44\t  let currentTurn = 0;\n    45\t  messages.forEach((message, index) => {\n    46\t    if (eqIgnoreAsciiCase(message.role, 'user')) currentTurn = index + 1;\n    47\t  });\n    48\t  for (let index = currentTurn; index < messages.length; index += 1) {\n    49\t    const message = messages[index];\n    50\t    if (!eqIgnoreAsciiCase(message.role, 'tool')) continue;\n    51\t    if (typeof message.name === 'string' && eqIgnoreAsciiCase(message.name, toolName)) return true;\n    52\t    const callId = message.tool_call_id;\n    53\t    if (typeof callId !== 'string') continue;\n    54\t    if (messages.slice(0, index).some((prior) => (prior.tool_calls || [])\n    55\t      .some((call) => call.id === callId && eqIgnoreAsciiCase(call.function.name, toolName)))) {\n    56\t      return true;\n    57\t    }\n    58\t  }\n    59\t  return false;\n    60\t}\n    61\t\n    62\t/**\n    63\t * Mirrors `fn plan_edit_step` in rust/src/agentic_coding/intent_router.rs.\n    64\t * @param {string} task\n    65\t * @param {object[]} messages\n    66\t * @param {string[]} toolNames\n    67\t */\n    68\texport function planEditStep(task, messages, toolNames) {\n    69\t  const edit = composeEditRequest(task);\n    70\t  if (!edit) return null;\n    71\t  const [target, old, replacement] = edit;\n    72\t  const tool = toolFor(toolNames, Capability.Edit);\n    73\t  const missingCapabilities = [Capability.Read, Capability.Edit].filter(capability => toolFor(toolNames, capability) === null);\n    74\t  if (missingCapabilities.length > 0 && toolFor(toolNames, Capability.MultiEdit) !== null) return null;\n    75\t  if (missingCapabilities.length > 0) return resolvedFinalAnswer(jsonText({\n    76\t    schema: 'workspace-edit-capability-gap/v1',\n    77\t    target,\n    78\t    reason: tool === null ? 'EditToolUnavailable' : 'ReadToolUnavailable',\n    79\t    missingCapabilities,\n    80\t    verified: false,\n    81\t    complete: false\n    82\t  }), FinalDisposition.Gap, 'workspace-edit-capability-gap');\n    83\t  const progress = Progress.scan(messages);\n    84\t  if (progress.done(Capability.Edit)) {\n    85\t    const answer = latestTurnAnswer(messages, toolNames, task);\n    86\t    if (answer === null) return null;\n    87\t    // An edit tool's quiet reply is its success: the answer names the\n    88\t    // replacement, not the empty output (PR #1188 T181).\n    89\t    const stated = latestTurnQuietSuccess(messages)\n    90\t      ? renderSeededChange('coding_text_replaced_unchecked', task, target, [['{old}', old], ['{new}', replacement]])\n    91\t      : null;\n    92\t    return finalAnswer(stated ?? answer);\n    93\t  }\n    94\t  const readTool = toolFor(toolNames, Capability.Read);\n    95\t  if (readTool !== null && !progress.done(Capability.Read)) {\n    96\t    return planOne(readTool, jsonText({ path: target, filePath: target, file_path: target }));\n    97\t  }\n    98\t  return planOne(tool, editArguments(target, old, replacement));\n    99\t}\n   100\t\n   101\t/**\n   102\t * Mirrors `fn edit_arguments` in rust/src/agentic_coding/intent_router.rs.\n   103\t * @param {string} path\n   104\t * @param {string} old\n   105\t * @param {string} replacement\n   106\t */\n   107\texport function editArguments(path, old, replacement) {\n   108\t  return jsonText({\n   109\t    path,\n   110\t    filePath: path,\n   111\t    file_path: path,\n   112\t    oldString: old,\n   113\t    old_string: old,\n   114\t    old_str: old,\n   115\t    old,\n   116\t    newString: replacement,\n   117\t    new_string: replacement,\n   118\t    new_str: replacement,\n   119\t    new: replacement,\n   120\t  });\n   121\t}\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] I need capability.mjs and capability_router.mjs to report the tool name lists.
+  [assistant] I have lines 1–130; the remaining pieces (edit tool selection logic and the tool name lists) live in other files. Let me read those.
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && echo \"=== capability.mjs ===\" && cat -n js/agentic/capability.mjs && echo \"=== capability_router.mjs ===\" && cat -n js/agentic/capability_router.mjs"})
+  [tool run_shell_command -> call_b5a0390a8c33407d98c6ff86] {"exit_code":0,"stdout":"=== capability.mjs ===\n     1\t// The tool capabilities the planner's recipes rely on\n     2\t// (rust/src/agentic_coding/planner.rs `Capability`).\n     3\t//\n     4\t// A capability is its permission suffix string; `permissionKey` and\n     5\t// `registryId` mirror the Rust methods of the same names.\n     6\t\n     7\texport const Capability = Object.freeze({\n     8\t  Search: 'search',\n     9\t  Fetch: 'fetch',\n    10\t  Read: 'read',\n    11\t  Write: 'write',\n    12\t  Edit: 'edit',\n    13\t  Run: 'run',\n    14\t  Grep: 'grep',\n    15\t  Glob: 'glob',\n    16\t  ListDir: 'list_dir',\n    17\t  Todo: 'todo',\n    18\t  Subagent: 'subagent',\n    19\t  ReadMany: 'read_many',\n    20\t  MultiEdit: 'multi_edit',\n    21\t  AskUser: 'ask_user',\n    22\t});\n    23\t\n    24\t/** Every capability in declaration order. */\n    25\texport const CAPABILITIES = Object.freeze(Object.values(Capability));\n    26\t\n    27\tconst REGISTRY_IDS = Object.freeze({\n    28\t  search: 'web_search',\n    29\t  fetch: 'web_fetch',\n    30\t  read: 'read_file',\n    31\t  write: 'write_file',\n    32\t  edit: 'edit_file',\n    33\t  run: 'shell',\n    34\t  grep: 'grep',\n    35\t  glob: 'glob',\n    36\t  list_dir: 'list_dir',\n    37\t  todo: 'todo',\n    38\t  subagent: 'subagent',\n    39\t  read_many: 'read_many',\n    40\t  multi_edit: 'multi_edit',\n    41\t  ask_user: 'ask_user',\n    42\t});\n    43\t\n    44\t/** Mirrors `Capability::permission_key`. */\n    45\texport function permissionKey(capability) {\n    46\t  return `tool:capability:${capability}`;\n    47\t}\n    48\t\n    49\t/** Mirrors `Capability::registry_id`. */\n    50\texport function registryId(capability) {\n    51\t  return REGISTRY_IDS[capability];\n    52\t}\n=== capability_router.mjs ===\n     1\timport { fileReadTaskFor, readPolicyBlocksPlan } from './file_read.mjs';\n     2\t// Capability -> advertised tool routing: the JavaScript twin of\n     3\t// rust/src/agentic_coding/capability_router.rs.\n     4\t\n     5\timport { Capability, registryId } from './capability.mjs';\n     6\timport { composeGeneralChangePlan, GeneralPlanMode, hasFileWriteIntent } from './general_planner.mjs';\n     7\timport { fetchArguments, finalAnswer, jsonText, planOne, writeArguments } from './plan.mjs';\n     8\timport { requestBlocks } from './stated_request.mjs';\n     9\timport {\n    10\t  governsCommandsRatherThanRequestingOne, sentenceSpans, statesACommandPolicy,\n    11\t} from './shell_command_policy.mjs';\n    12\timport {\n    13\t  codeSearchQueryForTask, codeShapedQuery, explicitPassthroughCommand, namesMutatingShellIntent,\n    14\t  semanticShellCommandForTask, shellCommandForTask,\n    15\t} from './shell_command.mjs';\n    16\timport { hasLatestTurnResult, latestTurnAnswer } from './tool_result.mjs';\n    17\timport { conceptLookupLeavesUnknown, openWebQueryForBlock } from './web_research.mjs';\n    18\timport { catalogClaims } from './code_artifact.mjs';\n    19\timport { composeEditRequest, firstActionCueStart, statedWriteTarget, statesWriteAction, tokens } from './write_request.mjs';\n    20\timport { workspaceInspectionSearchForTask } from './workspace_inspection.mjs';\n    21\timport { listedDirectory } from './directory_listing.mjs';\n    22\timport { writesWholeFile } from './literal_write_guard.mjs';\n    23\timport {\n    24\t  Act, Locus, ObjectType, acts, evidencesRetrieveAct, firstUrl, locus, namesOpenWeb,\n    25\t  isDialogueUtterance, objectType, route, tableRoutingEnabled,\n    26\t} from './crate/capability_routing.mjs';\n    27\timport { extractConceptQuery } from './crate/concepts_lookup.mjs';\n    28\timport { textOutsideQuotedSegments } from './crate/coding_program_contract.mjs';\n    29\timport { normalizePrompt } from './crate/engine.mjs';\n    30\timport { mentionsRole, wordsForRole } from './write_lexicon.mjs';\n    31\timport { factStoreResolves } from './crate/solver_handlers_benchmark_prompts.mjs';\n    32\timport { cleanSearchQuery } from './crate/solver_handlers_web_search.mjs';\n    33\timport { agenticToolCapabilities } from './crate/seed_agentic_tool_capabilities.mjs';\n    34\timport { isClientWorkspace, scopeOfToolName } from './crate/tool_scope.mjs';\n    35\timport { eqIgnoreAsciiCase, minByKey, splitWhitespace, toAsciiLowercase, trimMatches } from './crate/rust_str.mjs';\n    36\t\n    37\tconst registryEntry = (capability, registry = agenticToolCapabilities()) => registry.find((entry) => entry.id === registryId(capability)) ?? null;\n    38\t\n    39\t/**\n    40\t * Mirrors `fn tool_for` in rust/src/agentic_coding/capability_router/tool_classification.rs.\n    41\t * @param {string[]} toolNames\n    42\t * @param {string} capability\n    43\t * @returns {string|null}\n    44\t */\n    45\texport function toolFor(toolNames, capability) {\n    46\t  const inScope = toolNames.filter((name) => actsInCapabilityScope(name, capability));\n    47\t  if (capability === Capability.Search || capability === Capability.Fetch) {\n    48\t    const classified = inScope.filter((name) => classifyTool(name) === capability);\n    49\t    if (classified.length) return minByKey(classified, researchToolRank);\n    50\t  }\n    51\t  const entry = registryEntry(capability);\n    52\t  if (entry === null) return null;\n    53\t  for (const alias of entry.aliases) {\n    54\t    const found = inScope.find((name) => eqIgnoreAsciiCase(alias, name));\n    55\t    if (found !== undefined) return found;\n    56\t  }\n    57\t  return inScope.find((name) => classifyTool(name) === capability) ?? null;\n    58\t}\n    59\t\n    60\t/** Mirrors `fn shell_command_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs. */\n    61\texport function shellCommandTool(toolNames) {\n    62\t  const shell = registryEntry(Capability.Run);\n    63\t  if (shell === null) return null;\n    64\t  for (const alias of shell.command_aliases) {\n    65\t    const found = toolNames.find((name) => actsInCapabilityScope(name, Capability.Run)\n    66\t      && eqIgnoreAsciiCase(toolLeafName(name), alias));\n    67\t    if (found !== undefined) return found;\n    68\t  }\n    69\t  return null;\n    70\t}\n    71\t\n    72\t/** Mirrors `fn tool_leaf_name`. */\n    73\tfunction toolLeafName(name) {\n    74\t  const segment = name.split('__').pop();\n    75\t  return segment.split(/[./:]/).pop();\n    76\t}\n    77\t\n    78\tfunction actsInCapabilityScope(name, capability) {\n    79\t  if ([Capability.Search, Capability.Fetch, Capability.Todo, Capability.AskUser].includes(capability)) return true;\n    80\t  return isClientWorkspace(scopeOfToolName(name));\n    81\t}\n    82\t\n    83\tfunction researchToolRank(name) {\n    84\t  const hosted = isHostedResearchTool(name);\n    85\t  const namespaced = toAsciiLowercase(name).startsWith('mcp__');\n    86\t  const clientScoped = isClientWorkspace(scopeOfToolName(name));\n    87\t  if (hosted) return 3;\n    88\t  if (!namespaced) return 2;\n    89\t  return clientScoped ? 0 : 1;\n    90\t}\n    91\t\n    92\tconst HOSTED_RESEARCH_TOOLS = ['web_search', 'web_fetch', 'web_search_preview', 'file_search', 'computer_use_preview'];\n    93\t\n    94\t/** Mirrors `fn is_hosted_research_tool` in rust/src/agentic_coding/capability_router.rs. */\n    95\texport function isHostedResearchTool(name) {\n    96\t  return HOSTED_RESEARCH_TOOLS.some((hosted) => eqIgnoreAsciiCase(hosted, name));\n    97\t}\n    98\t\n    99\tconst BROWSER_INTERACTION_MARKERS = ['browser_', 'click', 'hover', 'drag', 'snapshot', 'screenshot', 'press_key',\n   100\t  'fill_form', 'select_option', 'handle_dialog', 'file_upload'];\n   101\t\n   102\tconst isBrowserInteractionTool = (lower) => BROWSER_INTERACTION_MARKERS.some((marker) => lower.includes(marker));\n   103\t\n   104\tfunction toolMatchesCapability(name, capability, registry) {\n   105\t  const entry = registryEntry(capability, registry);\n   106\t  return entry !== null && entry.aliases.some((alias) => eqIgnoreAsciiCase(alias, name));\n   107\t}\n   108\t\n   109\tconst CLASSIFY_ORDER = [\n   110\t  Capability.Search, Capability.Fetch, Capability.Read, Capability.Write, Capability.Edit, Capability.Run,\n   111\t  Capability.Grep, Capability.Glob, Capability.ListDir, Capability.Todo, Capability.Subagent, Capability.ReadMany,\n   112\t  Capability.MultiEdit, Capability.AskUser,\n   113\t];\n   114\t\n   115\t/**\n   116\t * Mirrors `fn classify_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs.\n   117\t * @param {string} name\n   118\t * @returns {string|null}\n   119\t */\n   120\texport function classifyTool(name) {\n   121\t  const registry = agenticToolCapabilities();\n   122\t  for (const capability of CLASSIFY_ORDER) if (toolMatchesCapability(name, capability, registry)) return capability;\n   123\t  const lower = toAsciiLowercase(name);\n   124\t  const has = (part) => lower.includes(part);\n   125\t  if (has('todo') || isBrowserInteractionTool(lower)) return null;\n   126\t  if (lower === 'computer_use' || lower === 'code_interpreter') return Capability.Run;\n   127\t  if (has('search')) return has('web') && lower !== 'tool_search' ? Capability.Search : null;\n   128\t  if (lower === 'read' || has('read_file') || has('read_local_file') || has('file_read') || has('open_file')\n   129\t    || has('view_file')) {\n   130\t    return Capability.Read;\n   131\t  }\n   132\t  if (has('fetch') || has('open') || has('browse') || has('get_url') || has('read_url')) return Capability.Fetch;\n   133\t  if (lower === 'write' || lower.endsWith('__write') || has('write_file') || has('file_write') || has('create_file')) {\n   134\t    return Capability.Write;\n   135\t  }\n   136\t  if (has('edit') || has('patch') || has('replace')) return Capability.Edit;\n   137\t  if (has('run') || has('bash') || has('command') || has('exec') || has('shell')) return Capability.Run;\n   138\t  return null;\n   139\t}\n   140\t\n   141\t/** Mirrors `fn workspace_creation_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs. */\n   142\texport function workspaceCreationTool(toolNames) {\n   143\t  return toolFor(toolNames, Capability.Write) ?? toolNames.find(isWorkspaceCreationTool) ?? null;\n   144\t}\n   145\t\n   146\t/** Mirrors `fn is_workspace_creation_tool` in rust/src/agentic_coding/capability_router/tool_classification.rs. */\n   147\texport function isWorkspaceCreationTool(name) {\n   148\t  if (!isClientWorkspace(scopeOfToolName(name))) return false;\n   149\t  const capability = classifyTool(name);\n   150\t  if (capability === Capability.Write) return true;\n   151\t  const leaf = name.split('__').pop();\n   152\t  return capability === Capability.Edit && toAsciiLowercase(leaf).includes('patch');\n   153\t}\n   154\t\n   155\t/** Mirrors `enum RoutingStage` in rust/src/agentic_coding/capability_router.rs. */\n   156\texport const RoutingStage = Object.freeze({ NamedOrLocal: 'named_or_local', OpenWeb: 'open_web' });\n   157\t\n   158\tfunction namesAContainerWithoutAnAct(task) {\n   159\t  const taskActs = acts(task);\n   160\t  return objectType(task)[0] === ObjectType.PathScope\n   161\t    && taskActs.length === 1 && taskActs[0] === Act.Retrieve\n   162\t    && !evidencesRetrieveAct(task);\n   163\t}\n   164\t\n   165\tconst NAMED_OBJECTS = new Set([\n   166\t  ObjectType.Url, ObjectType.Path, ObjectType.PathScope, ObjectType.QuotedContent, ObjectType.Pattern,\n   167\t  ObjectType.PathSet, ObjectType.TaskList, ObjectType.Delegation,\n   168\t]);\n   169\t\n   170\t/** Mirrors `fn stage_of`. */\n   171\tfunction stageOf(task) {\n   172\t  const highest = objectType(task)[0] ?? ObjectType.None;\n   173\t  return NAMED_OBJECTS.has(highest) || locus(task) === Locus.Workspace ? RoutingStage.NamedOrLocal : RoutingStage.OpenWeb;\n   174\t}\n   175\t\n   176\tconst ROUTED_CAPABILITIES = [\n   177\t  ['web_fetch', Capability.Fetch],\n   178\t  ['web_search', Capability.Search],\n   179\t  ['read_file', Capability.Read],\n   180\t  ['write_file', Capability.Write],\n   181\t  ['list_dir', Capability.ListDir],\n   182\t  ['grep', Capability.Grep],\n   183\t  ['shell', Capability.Run],\n   184\t  ['glob', Capability.Glob],\n   185\t  ['read_many', Capability.ReadMany],\n   186\t  ['multi_edit', Capability.MultiEdit],\n   187\t  ['todo', Capability.Todo],\n   188\t  ['subagent', Capability.Subagent],\n   189\t];\n   190\t\n   191\tconst routedCapability = (slug) => ROUTED_CAPABILITIES.find(([name]) => name === slug)?.[1] ?? null;\n   192\t\n   193\t/**\n   194\t * Mirrors `fn plan_routed_capability_step` in rust/src/agentic_coding/capability_router.rs.\n   195\t * @returns {object|null} an AgenticPlan\n   196\t */\n   197\texport function planRoutedCapabilityStep(task, messages, toolNames, stage) {\n   198\t  return planRoutedCapabilityStepIn(task, messages, toolNames, stage, []);\n   199\t}\n   200\t\n   201\t/** Mirrors `OBSERVING_SLUGS`: capabilities that only observe the workspace. */\n   202\tconst OBSERVING_SLUGS = ['read_many', 'list_dir', 'glob', 'grep'];\n   203\tconst NAMED_CAPABILITY_SLUGS = ['grep', 'glob', 'list_dir', 'read_many', 'multi_edit', 'todo', 'subagent'];\n   204\t\n   205\t/** Mirrors `fn plan_named_capability_step` in rust/src/agentic_coding/capability_router.rs. */\n   206\texport function planNamedCapabilityStep(task, messages, toolNames) {\n   207\t  return planRoutedCapabilityStepIn(task, messages, toolNames, RoutingStage.NamedOrLocal, NAMED_CAPABILITY_SLUGS);\n   208\t}\n   209\t\n   210\tfunction planRoutedCapabilityStepIn(task, messages, toolNames, stage, only) {\n   211\t  const firstBlock = requestBlocks(task)[0] ?? task;\n   212\t  const policyFreeRequest = sentenceSpans(firstBlock).filter((sentence) => !statesACommandPolicy(sentence)).join(' ');\n   213\t  const routedTask = policyFreeRequest === '' ? firstBlock : policyFreeRequest;\n   214\t  if (!tableRoutingEnabled() || stageOf(routedTask) !== stage) return null;\n   215\t  if (explicitPassthroughCommand(routedTask) !== null) return null;\n   216\t  const engineAnswerableConcept = extractConceptQuery(routedTask) !== null && !conceptLookupLeavesUnknown(routedTask);\n   217\t  const engineAnswerableFact = factStoreResolves(routedTask);\n   218\t  const engineAnswerableProgram = catalogClaims(routedTask);\n   219\t  const engineAnswerableDialogue = isDialogueUtterance(routedTask);\n   220\t  if (stage === RoutingStage.OpenWeb && !namesOpenWeb(routedTask)\n   221\t    && (engineAnswerableConcept || engineAnswerableFact || engineAnswerableProgram || engineAnswerableDialogue)) {\n   222\t    return null;\n   223\t  }\n   224\t  const advertised = ROUTED_CAPABILITIES\n   225\t    .filter(([, capability]) => toolFor(toolNames, capability) !== null)\n   226\t    .map(([slug]) => slug);\n   227\t  const outcome = route(routedTask, advertised);\n   228\t  let slug;\n   229\t  let loweredFrom = null;\n   230\t  if (outcome.kind === 'routed') slug = outcome.capability;\n   231\t  else if (outcome.kind === 'lowered') [slug, loweredFrom] = [outcome.capability, outcome.preferred];\n   232\t  else return null;\n   233\t  const decided = loweredFrom ?? slug;\n   234\t  if (only.length && !only.includes(decided)) return null;\n   235\t  const capability = routedCapability(slug);\n   236\t  if (capability === null) return null;\n   237\t  if (namesAContainerWithoutAnAct(routedTask)) return null;\n   238\t  // A mutating shell intent (`rename the file a to b`) is the settled shell\n   239\t  // arm's verified recipe, never a bare run (PR #1188 G24).\n   240\t  if ((capability === Capability.ReadMany || capability === Capability.Run || OBSERVING_SLUGS.includes(decided))\n   241\t    && namesMutatingShellIntent(routedTask)) {\n   242\t    return null;\n   243\t  }\n   244\t  // ReadMany owns only immutable structural Read operands of the whole request.\n   245\t  if (decided === 'read_many' && routedReadManyPaths(task).length === 0) return null;\n   246\t  if (hasLatestTurnResult(messages)) {\n   247\t    const answer = latestTurnAnswer(messages, toolNames, task);\n   248\t    return answer === null ? null : finalAnswer(answer);\n   249\t  }\n   250\t  if (capability === Capability.Run && governsCommandsRatherThanRequestingOne(routedTask)) return null;\n   251\t  if (capability === Capability.Run && loweredFrom === 'list_dir') {\n   252\t    const listing = shellFallback(Capability.ListDir, routedTask);\n   253\t    if (listing !== null) {\n   254\t      const command = semanticShellCommandForTask(routedTask);\n   255\t      if (command !== null && !command.startsWith(listing)) return null;\n   256\t    }\n   257\t  }\n   258\t  if (capability === Capability.Read && statesWriteAction(routedTask) && statedWriteTarget(routedTask) !== null\n   259\t    && (hasFileWriteIntent(routedTask) || !retrievalOwnsWriteCue(routedTask))) {\n   260\t    return null;\n   261\t  }\n   262\t  // Nor is it one of several files to read (PR #1188 G102).\n   263\t  if (decided === 'read_many' && statesWriteAction(routedTask)\n   264\t    && fileTokens(routedTask).includes(statedWriteTarget(routedTask))) {\n   265\t    return null;\n   266\t  }\n   267\t  const tool = toolFor(toolNames, capability);\n   268\t  if (tool === null) return null;\n   269\t  // Classification may omit policy; writable operands retain original statement spans.\n   270\t  const operandTask = decided === 'read_many' ? task\n   271\t    : capability === Capability.Write || capability === Capability.Read ? firstBlock : routedTask;\n   272\t  const args = routedArguments(capability, loweredFrom, operandTask);\n   273\t  if (args === null) return null;\n   274\t  const plan = planOne(tool, args);\n   275\t  return decided === 'read_many' && readPolicyBlocksPlan(task, plan) ? null : plan;\n   276\t}\n   277\t\n   278\tfunction loweredSearchCommand(preferred, task) {\n   279\t  if (preferred !== Capability.Grep) return null;\n   280\t  const query = codeShapedQuery(task) ?? codeSearchQueryForTask(task);\n   281\t  return query === null ? null : `rg -n ${shellQuote(query)}`;\n   282\t}\n   283\t\n   284\tfunction routedArguments(capability, loweredFrom, task) {\n   285\t  if (capability === Capability.Run) {\n   286\t    const preferred = (loweredFrom === null ? null : routedCapability(loweredFrom)) ?? Capability.Run;\n   287\t    const command = shellFallback(preferred, task) ?? shellCommandForTask(task) ?? loweredSearchCommand(preferred, task);\n   288\t    return command === null ? null : jsonText({ command });\n   289\t  }\n   290\t  switch (capability) {\n   291\t    case Capability.Fetch: {\n   292\t      const url = firstUrl(task);\n   293\t      return url === null ? null : fetchArguments(url);\n   294\t    }\n   295\t    case Capability.Search: {\n   296\t      let query = null;\n   297\t      for (const block of requestBlocks(task)) {\n   298\t        query = openWebQueryForBlock(block);\n   299\t        if (query !== null) break;\n   300\t      }\n   301\t      return jsonText({ query: query ?? cleanSearchQuery(task) });\n   302\t    }\n   303\t    case Capability.Read: {\n   304\t      const bound = fileReadTaskFor(task);\n   305\t      if (bound?.kind !== 'direct') return null;\n   306\t      const path = bound.path;\n   307\t      return jsonText({ path, filePath: path, file_path: path });\n   308\t    }\n   309\t    case Capability.Write: {\n   310\t      // A removal never writes new content over the file (PR #1188 T29: a\n   311\t      // line deletion was routed here and the file became one quoted line),\n   312\t      // and neither does an edit the edit composer could not read: unless the\n   313\t      // request states a whole-file write, its edit word asks for a change\n   314\t      // inside the file (U17: `In notes.txt replace with ','` wrote `','`).\n   315\t      const outside = normalizePrompt(textOutsideQuotedSegments(task));\n   316\t      if (mentionsRole('coding_text_remove_action', outside)) return null;\n   317\t      if (mentionsRole('file_edit_action_cue', outside) && !writesWholeFile(task)) return null;\n   318\t      const bound = composeGeneralChangePlan(task);\n   319\t      return bound?.mode === GeneralPlanMode.LiteralFile ? writeArguments(bound.target, bound.content) : null;\n   320\t    }\n   321\t    case Capability.MultiEdit: {\n   322\t      const edit = composeEditRequest(task);\n   323\t      if (!edit) return null;\n   324\t      const [path, old, replacement] = edit;\n   325\t      return jsonText({\n   326\t        path,\n   327\t        paths: fileTokens(task),\n   328\t        edits: [{ old, new: replacement, old_string: old, new_string: replacement }],\n   329\t      });\n   330\t    }\n   331\t    case Capability.Grep: {\n   332\t      const search = workspaceInspectionSearchForTask(task);\n   333\t      if (search === null) return argumentsFor(capability, task);\n   334\t      const args = { query: search.query, pattern: search.pattern };\n   335\t      if (search.include !== null && search.include !== undefined) args.include = search.include;\n   336\t      return jsonText(args);\n   337\t    }\n   338\t    default:\n   339\t      return argumentsFor(capability, task);\n   340\t  }\n   341\t}\n   342\t\n   343\tfunction argumentsFor(capability, task) {\n   344\t  switch (capability) {\n   345\t    case Capability.Grep: {\n   346\t      const query = codeSearchQueryForTask(task) ?? task;\n   347\t      return jsonText({ query, pattern: query });\n   348\t    }\n   349\t    case Capability.Glob:\n   350\t      return jsonText({ pattern: wildcardToken(task) ?? '*', path: '.' });\n   351\t    case Capability.ListDir:\n   352\t      return jsonText({ path: listedDirectory(task) });\n   353\t    case Capability.Todo:\n   354\t      return jsonText({ todos: [{ content: task, status: 'pending' }], plan: [{ step: task, status: 'pending' }] });\n   355\t    case Capability.Subagent:\n   356\t      return jsonText({ description: task, prompt: task, input: task, subagent_type: 'general' });\n   357\t    case Capability.AskUser:\n   358\t      return '';\n   359\t    case Capability.ReadMany: {\n   360\t      const paths = routedReadManyPaths(task);\n   361\t      return jsonText({ paths, file_paths: paths });\n   362\t    }\n   363\t    default:\n   364\t      return jsonText({ prompt: task });\n   365\t  }\n   366\t}\n   367\t\n   368\tconst GLOB_TRIM = new Set([',', ';', ':', '`', '\"', \"'\"]);\n   369\tconst FILE_TRIM = new Set([',', ';', ':', '`', '\"', \"'\", '(', ')']);\n   370\t\n   371\tfunction wildcardToken(task) {\n   372\t  return splitWhitespace(task)\n   373\t    .map((token) => trimMatches(token, (character) => GLOB_TRIM.has(character)))\n   374\t    .find((token) => token.includes('*') || token.includes('?') || token.includes('[')) ?? null;\n   375\t}\n   376\t\n   377\t/**\n   378\t * Marks that a path never holds: a token that still holds one after trimming\n   379\t * is a fragment of quoted text or code (`fn(«x»`), never a file to read\n   380\t * (PR #1188 G102).\n   381\t */\n   382\tconst FRAGMENT_MARKS = '«»“”‘’()[]{}<>`\"\\'';\n   383\t\n   384\tfunction fileTokens(task) {\n   385\t  return splitWhitespace(task)\n   386\t    .map((token) => trimMatches(token, (character) => FILE_TRIM.has(character)))\n   387\t    .filter((token) => token.includes('.') && !token.startsWith('.') && !token.endsWith('.') && !token.includes('//'))\n   388\t    .filter((token) => !Array.from(token).some((character) => FRAGMENT_MARKS.includes(character)));\n   389\t}\n   390\t\n   391\t/** Read operands come from the maintained whole-clause classifier, never filename tokens. */\n   392\tfunction routedReadManyPaths(task) {\n   393\t  const owned = fileReadTaskFor(task);\n   394\t  if (owned?.kind === 'direct_many') return owned.paths;\n   395\t  return owned?.kind === 'direct' ? [owned.path] : [];\n   396\t}\n   397\t\n   398\tfunction shellFallback(capability, task) {\n   399\t  switch (capability) {\n   400\t    case Capability.Grep:\n   401\t      return shellCommandForTask(task);\n   402\t    case Capability.Glob: {\n   403\t      const pattern = (wildcardToken(task) ?? '*').split(\"'\").join(\"'\\\\''\");\n   404\t      return `find . -path '${pattern}'`;\n   405\t    }\n   406\t    case Capability.ListDir: {\n   407\t      const directory = listedDirectory(task);\n   408\t      return directory === '.' ? 'ls' : `ls ${shellQuote(directory)}`;\n   409\t    }\n   410\t    case Capability.ReadMany: {\n   411\t      const paths = routedReadManyPaths(task);\n   412\t      return paths.length ? `cat ${paths.map(shellQuote).join(' ')}` : null;\n   413\t    }\n   414\t    default:\n   415\t      return null;\n   416\t  }\n   417\t}\n   418\t\n   419\tconst shellQuote = (value) => `'${value.split(\"'\").join(\"'\\\\''\")}'`;\n   420\t\n   421\t/** Mirrors `fn retrieval_owns_write_cue` in capability_router.rs. */\n   422\tfunction retrievalOwnsWriteCue(task) {\n   423\t  const start = firstActionCueStart(tokens(task));\n   424\t  if (start === null) return false;\n   425\t  const action = normalizePrompt(task.slice(start));\n   426\t  return wordsForRole('capability_act_retrieve').some(surface => {\n   427\t    const cue = normalizePrompt(surface);\n   428\t    return cue !== '' && action.startsWith(cue);\n   429\t  });\n   430\t}\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] I need the exact tool names list — agenticToolCapabilities registry aliases. Let me read js/agentic/crate/seed_agentic_tool_capabilities.mjs.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && cat -n js/agentic/crate/seed_agentic_tool_capabilities.mjs | head -120"})
+  [tool run_shell_command -> call_e84c10e119ea4e74b1c194ac] {"exit_code":0,"stdout":"     1\t// `crate::seed::agentic_tool_capabilities` (rust/src/seed/agentic_tool_capabilities.rs):\n     2\t// the shared alias registry of data/seed/agentic-tool-capabilities.lino.\n     3\t// An entry is `{id, aliases, command_aliases, cues}`.\n     4\t\n     5\timport { lower as canonicalUnaryLower } from './rust_str.mjs';\n     6\timport { cached, readText } from '../host.mjs';\n     7\timport { splitPipeList } from './seed.mjs';\n     8\timport { findChildValue, parseRoot } from './seed_parser.mjs';\n     9\t\n    10\t/** Mirrors `fn agentic_tool_capabilities`. */\n    11\texport function agenticToolCapabilities() {\n    12\t  return cached('agentic-tool-capabilities', () => {\n    13\t    const root = parseRoot(readText('data/seed/agentic-tool-capabilities.lino')).children[0];\n    14\t    if (!root) return [];\n    15\t    return (root.children || []).filter((node) => node.name === 'capability').map((node) => {\n    16\t      const group = (node.children || []).find((child) => child.name === 'cues');\n    17\t      const cues = (group ? group.children || [] : [])\n    18\t        .flatMap((language) => splitPipeList(language.value))\n    19\t        .map(canonicalUnaryLower);\n    20\t      return {\n    21\t        id: node.value,\n    22\t        aliases: splitPipeList(findChildValue(node, 'aliases')),\n    23\t        command_aliases: splitPipeList(findChildValue(node, 'command_aliases')),\n    24\t        cues,\n    25\t      };\n    26\t    });\n    27\t  });\n    28\t}\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] The registry data file: data/seed/agentic-tool-capabilities.lino. Read it for edit and read aliases.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && grep -n -i -A6 \"edit_file\\|read_file\" data/seed/agentic-tool-capabilities.lino | head -60; echo \"---- full file ----\"; cat -n data/seed/agentic-tool-capabilities.lino"})
+  [tool run_shell_command -> call_4ad136a9b766433fa52b4a5c] {"exit_code":0,"stdout":"8:  capability \"read_file\"\n9:    aliases (\"read\" \"read_file\" \"view_file\" \"Read\" \"openFile\" \"open_file\" \"read_local_file\" \"file_read\")\n10-  capability \"write_file\"\n11-    aliases (\"write\" \"write_file\" \"create_file\" \"Write\")\n12:  capability \"edit_file\"\n13-    aliases (\"edit\" \"str_replace_editor\" \"str_replace\" \"apply_patch\" \"Edit\" \"patch\" \"replace\")\n14-  capability \"multi_edit\"\n15-    aliases (\"multi_edit\" \"MultiEdit\")\n16-  capability \"read_many\"\n17-    aliases \"read_many_files\"\n18-  capability \"shell\"\n---- full file ----\n     1\tagentic_tool_capabilities\n     2\t  record-schema \"general-change-plan\"\n     3\t    header \"general_change_plan\"\n     4\t  capability \"web_search\"\n     5\t    aliases (\"web_search\" \"websearch\" \"google_web_search\" \"search_web\" \"WebSearch\")\n     6\t  capability \"web_fetch\"\n     7\t    aliases (\"web_fetch\" \"webfetch\" \"fetch\" \"WebFetch\" \"open_url\" \"read_url\")\n     8\t  capability \"read_file\"\n     9\t    aliases (\"read\" \"read_file\" \"view_file\" \"Read\" \"openFile\" \"open_file\" \"read_local_file\" \"file_read\")\n    10\t  capability \"write_file\"\n    11\t    aliases (\"write\" \"write_file\" \"create_file\" \"Write\")\n    12\t  capability \"edit_file\"\n    13\t    aliases (\"edit\" \"str_replace_editor\" \"str_replace\" \"apply_patch\" \"Edit\" \"patch\" \"replace\")\n    14\t  capability \"multi_edit\"\n    15\t    aliases (\"multi_edit\" \"MultiEdit\")\n    16\t  capability \"read_many\"\n    17\t    aliases \"read_many_files\"\n    18\t  capability \"shell\"\n    19\t    aliases (\"bash\" \"exec_command\" \"shell\" \"run_command\" \"run_shell_command\" \"run_terminal_command\" \"Bash\" \"computer_use\" \"code_interpreter\")\n    20\t    command_aliases (\"bash\" \"exec_command\" \"shell\" \"run_command\" \"run_shell_command\" \"run_terminal_command\" \"Bash\")\n    21\t  capability \"grep\"\n    22\t    aliases (\"grep\" \"grep_search\" \"search\" \"codesearch\" \"Grep\" \"file_search\")\n    23\t    cues\n    24\t      en (\"search the code\" \"search code\" \"search the repository\" \"search the local\" \"find in the code\" \"find in the repository\" \"grep for\" \"look through source\" \"locate in source\" \"scan the code\")\n    25\t      ru (\"найди в коде\" \"поиск в коде\" \"найди в репозитории\" \"поищи в файлах\" \"найди в исходниках\" \"выполни grep\" \"просмотри код\" \"отыщи в коде\" \"сканируй код\" \"поиск по репозиторию\")\n    26\t      hi (\"कोड में खोजें\" \"कोड खोजें\" \"रिपॉजिटरी में खोजें\" \"स्थानीय फ़ाइलों में खोजें\" \"कोड में ढूँढें\" \"स्रोत में खोजें\" \"grep करें\" \"कोड देखें\" \"स्रोत में पता लगाएँ\" \"कोड स्कैन करें\")\n    27\t      zh (\"在代码中搜索\" \"搜索代码\" \"在仓库中搜索\" \"搜索本地文件\" \"在代码中查找\" \"在源代码中查找\" \"执行 grep\" \"查看代码\" \"定位源代码\" \"扫描代码\")\n    28\t  capability \"glob\"\n    29\t    aliases (\"glob\" \"Glob\" \"find_files\")\n    30\t  capability \"list_dir\"\n    31\t    aliases (\"list_directory\" \"list\" \"ls\" \"LS\")\n    32\t  capability \"todo\"\n    33\t    aliases (\"todo_write\" \"todowrite\" \"update_plan\" \"create_todo_list\" \"update_todo_list\" \"TodoWrite\")\n    34\t  capability \"subagent\"\n    35\t    aliases (\"task\" \"multi_agent_v1\" \"invoke_agent\" \"Task\" \"Agent\")\n    36\t  capability \"save_memory\"\n    37\t    aliases \"save_memory\"\n    38\t  capability \"view_image\"\n    39\t    aliases \"view_image\"\n    40\t  capability \"ask_user\"\n    41\t    aliases (\"request_user_input\" \"question\" \"ask_user\" \"AskUserQuestion\")\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Print lines 1 through 130 of js/agentic/intent_router.mjs with line numbers and report how the edit tool is selected and under what condition the selected tool is null so that line 78 produces EditToolUnavailable. Also report the exact list of tool names the router recognizes as an edit tool and as a read tool. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: Now I have everything. Print lines 1–130 with line numbers (file has 121 lines). Report facts.
+
+Note: line 78 reason EditToolUnavailable requires tool === null, i.e. toolFor(toolNames, Capability.Edit) === null, reached only when missingCapabilities.length > 0 and MultiEdit tool is null (line 74). missingCapabilities non-empty means at least one of Read/Edit unresolved. If Edit tool null → reason EditToolUnavailable.
+
+Also scope filter: actsInCapabilityScope — Edit and Read require isClientWorkspace(scopeOfToolName(name)).
+
+Edit alias names (case-insensitive): edit, str_replace_editor, str_replace, apply_patch, Edit, patch, replace. Read: read, read_file, view_file, Read, openFile, open_file, read_local_file, file_read.
+
+Plus classifyTool substring fallback: name containing 'edit'/'patch'/'replace' → Edit; 'read', contains read_file/read_local_file/file_read/open_file/view_file → Read. And in-scope requirement.
+
+Write final answer.
+
+Executed tool calls: 4
+  round 1: run_shell_command ok=true args={"command":"cd /home/konard/Archive/formal-ai && ls && sed -n '1,130p' js/agentic/intent_router.mjs | cat -n"}
+  round 2: run_shell_command ok=true args={"command":"cd /home/konard/Archive/formal-ai && echo \"=== capability.mjs ===\" && cat -n js/agentic/capability.mjs && echo \"=== capability_router.mjs ===\" && cat -n js/agentic/capability_router.mjs"}
+  round 3: run_shell_command ok=true args={"command":"cd /home/konard/Archive/formal-ai && cat -n js/agentic/crate/seed_agentic_tool_capabilities.mjs | head -120"}
+  round 4: run_shell_command ok=true args={"command":"cd /home/konard/Archive/formal-ai && grep -n -i -A6 \"edit_file\\|read_file\" data/seed/agentic-tool-capabilities.lino | head -60; echo \"---- full file ----\"; cat -n data/seed/agentic-tool-capabilities.lino"}
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {"id": "chatcmpl-6799af6398534002a28e6473", "object": "chat.completion", "created": 1797227199, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "I should check the file. Read-only.", "tool_calls": [{"id": "call_2e9f41890d4b4c1e88b656b6", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/formal-ai && ls && sed -n '1,130p' js/agentic/intent_router.mjs | cat -n\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 508, "completion_tokens": 75, "total_tokens": 583, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 10}}, "timings": {"cache_n": 0, "prompt_n": 508, "prompt_ms": 505.4, "prompt_per_token_ms": 0.995, "prompt_per_second": 1005.1, "predicted_n": 75, "predicted_ms": 1861.3, "predicted_per_token_ms": 24.817, "predicted_per_second": 40.3, "draft_n": 60, "draft_n_accepted": 46}}
+  Round 2 response body:
+  {"id": "chatcmpl-fd18bf80b586473c8ebeb58c", "object": "chat.completion", "created": 1797227206, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "I have lines 1–130; the remaining pieces (edit tool selection logic and the tool name lists) live in other files. Let me read those.", "reasoning_content": "I need capability.mjs and capability_router.mjs to report the tool name lists.", "tool_calls": [{"id": "call_b5a0390a8c33407d98c6ff86", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/formal-ai && echo \\\"=== capability.mjs ===\\\" && cat -n js/agentic/capability.mjs && echo \\\"=== capability_router.mjs ===\\\" && cat -n js/agentic/capability_router.mjs\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 2863, "completion_tokens": 135, "total_tokens": 2998, "prompt_tokens_details": {"cached_tokens": 582}, "completion_tokens_details": {"reasoning_tokens": 18}}, "timings": {"cache_n": 582, "prompt_n": 2281, "prompt_ms": 22437.0, "prompt_per_token_ms": 9.836, "prompt_per_second": 101.7, "predicted_n": 135, "predicted_ms": 6720.1, "predicted_per_token_ms": 49.779, "predicted_per_second": 20.1, "draft_n": 110, "draft_n_accepted": 86}}
+  Round 3 response body:
+  {"id": "chatcmpl-75b3dd2176654a219a81a1b8", "object": "chat.completion", "created": 1797227244, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "I need the exact tool names list — agenticToolCapabilities registry aliases. Let me read js/agentic/crate/seed_agentic_tool_capabilities.mjs.", "tool_calls": [{"id": "call_e84c10e119ea4e74b1c194ac", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/formal-ai && cat -n js/agentic/crate/seed_agentic_tool_capabilities.mjs | head -120\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 11641, "completion_tokens": 95, "total_tokens": 11736, "prompt_tokens_details": {"cached_tokens": 2997}, "completion_tokens_details": {"reasoning_tokens": 33}}, "timings": {"cache_n": 2997, "prompt_n": 8644, "prompt_ms": 4034.7, "prompt_per_token_ms": 0.467, "prompt_per_second": 2142.4, "predicted_n": 95, "predicted_ms": 644.0, "predicted_per_token_ms": 6.779, "predicted_per_second": 147.5, "draft_n": 82, "draft_n_accepted": 59}}
+  Round 4 response body:
+  {"id": "chatcmpl-1d7a697ee5ff4880a5ba1ba2", "object": "chat.completion", "created": 1797227257, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "The registry data file: data/seed/agentic-tool-capabilities.lino. Read it for edit and read aliases.", "tool_calls": [{"id": "call_4ad136a9b766433fa52b4a5c", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/formal-ai && grep -n -i -A6 \\\"edit_file\\\\|read_file\\\" data/seed/agentic-tool-capabilities.lino | head -60; echo \\\"---- full file ----\\\"; cat -n data/seed/agentic-tool-capabilities.lino\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 12378, "completion_tokens": 117, "total_tokens": 12495, "prompt_tokens_details": {"cached_tokens": 11735}, "completion_tokens_details": {"reasoning_tokens": 25}}, "timings": {"cache_n": 11735, "prompt_n": 643, "prompt_ms": 696.4, "prompt_per_token_ms": 1.083, "prompt_per_second": 923.3, "predicted_n": 117, "predicted_ms": 802.0, "predicted_per_token_ms": 6.855, "predicted_per_second": 145.9, "draft_n": 100, "draft_n_accepted": 73}}
+  Round 5 response body:
+  {"id": "chatcmpl-c3708c8f2fe942ff9d6db134", "object": "chat.completion", "created": 1797227264, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "## Lines 1–130 of `js/agentic/intent_router.mjs` (file is 121 lines; no lines exist past 121)\n\n```\n  1  // Issue #680: the general, intent-based capability router: the JavaScript twin\n  2  // of rust/src/agentic_coding/intent_router.rs.\n  3\n  4  import { Capability } from './capability.mjs';\n  5  import { toolFor } from './capability_router.mjs';\n  6  import { renderSeededChange } from './code_task.mjs';\n  7  import { finalAnswer, jsonText, planOne, resolvedFinalAnswer, FinalDisposition } from './plan.mjs';\n  8  import { Progress } from './progress.mjs';\n  9  import { requestBlocks } from './stated_request.mjs';\n 10  import { latestTurnAnswer, latestTurnQuietSuccess, render, renderFailure } from './tool_result.mjs';\n 11  import { statedWebSearchQueryForBlock } from './web_research.mjs';\n 12  import { composeEditRequest } from './write_request.mjs';\n 13  import { eqIgnoreAsciiCase } from './crate/rust_str.mjs';\n 14\n 15  /**\n 16   * Mirrors `fn plan_web_search_step` in rust/src/agentic_coding/intent_router.rs.\n 17   * @param {string} task\n 18   * @param {object[]} messages\n 19   * @param {string[]} toolNames\n 20   */\n 21  export function planWebSearchStep(task, messages, toolNames) {\n 22    let query = null;\n 23    for (const block of requestBlocks(task)) {\n 24      query = statedWebSearchQueryForBlock(block);\n 25      if (query !== null) break;\n 26    }\n 27    if (query === null) return null;\n 28    const tool = toolFor(toolNames, Capability.Search);\n 29    if (tool === null) {\n 30      const discovery = toolNames.find((name) => eqIgnoreAsciiCase(name, 'tool_search'));\n 31      if (discovery === undefined || toolResultExists(messages, discovery)) return null;\n 32      return planOne(discovery, jsonText({ query: 'web search', max_results: 5 }));\n 33    }\n 34    const progress = Progress.scan(messages);\n 35    const failure = progress.latestFailure();\n 36    if (failure && failure.capability === Capability.Search) {\n 37      return finalAnswer(renderFailure('web_search', failure.detail, task));\n 38    }\n 39    if (progress.done(Capability.Search)) return finalAnswer(render('web_search', progress.searchResult() ?? '', task));\n 40    return planOne(tool, jsonText({ query }));\n 41  }\n 42\n 43  function toolResultExists(messages, toolName) {\n 44    let currentTurn = 0;\n 45    messages.forEach((message, index) => {\n 46      if (eqIgnoreAsciiCase(message.role, 'user')) currentTurn = index + 1;\n 47    });\n 48    for (let index = currentTurn; index < messages.length; index += 1) {\n 49      const message = messages[index];\n 50      if (!eqIgnoreAsciiCase(message.role, 'tool')) continue;\n 51      if (typeof message.name === 'string' && eqIgnoreAsciiCase(message.name, toolName)) return true;\n 52      const callId = message.tool_call_id;\n 53      if (typeof callId !== 'string') continue;\n 54      if (messages.slice(0, index).some((prior) => (prior.tool_calls || [])\n 55        .some((call) => call.id === callId && eqIgnoreAsciiCase(call.function.name, toolName)))) {\n 56        return true;\n 57      }\n 58    }\n 59    return false;\n 60  }\n 61\n 62  /**\n 63   * Mirrors `fn plan_edit_step` in rust/src/agentic_coding/intent_router.rs.\n 64   * @param {string} task\n 65   * @param {object[]} messages\n 66   * @param {string[]} toolNames\n 67   */\n 68  export function planEditStep(task, messages, toolNames) {\n 69    const edit = composeEditRequest(task);\n 70    if (!edit) return null;\n 71    const [target, old, replacement] = edit;\n 72    const tool = toolFor(toolNames, Capability.Edit);\n 73    const missingCapabilities = [Capability.Read, Capability.Edit].filter(capability => toolFor(toolNames, capability) === null);\n 74    if (missingCapabilities.length > 0 && toolFor(toolNames, Capability.MultiEdit) !== null) return null;\n 75    if (missingCapabilities.length > 0) return resolvedFinalAnswer(jsonText({\n 76      schema: 'workspace-edit-capability-gap/v1',\n 77      target,\n 78      reason: tool === null ? 'EditToolUnavailable' : 'ReadToolUnavailable',\n 79      missingCapabilities,\n 80      verified: false,\n 81      complete: false\n 82    }), FinalDisposition.Gap, 'workspace-edit-capability-gap');\n 83    const progress = Progress.scan(messages);\n 84    if (progress.done(Capability.Edit)) {\n 85      const answer = latestTurnAnswer(messages, toolNames, task);\n 86      if (answer === null) return null;\n 87      // An edit tool's quiet reply is its success: the answer names the\n 88      // replacement, not the empty output (PR #1188 T181).\n 89      const stated = latestTurnQuietSuccess(messages)\n 90        ? renderSeededChange('coding_text_replaced_unchecked', task, target, [['{old}', old], ['{new}', replacement]])\n 91        : null;\n 92      return finalAnswer(stated ?? answer);\n 93    }\n 94    const readTool = toolFor(toolNames, Capability.Read);\n 95    if (readTool !== null && !progress.done(Capability.Read)) {\n 96      return planOne(readTool, jsonText({ path: target, filePath: target, file_path: target }));\n 97    }\n 98    return planOne(tool, editArguments(target, old, replacement));\n 99  }\n100\n101  /**\n102   * Mirrors `fn edit_arguments` in rust/src/agentic_coding/intent_router.rs.\n103   * @param {string} path\n104   * @param {string} old\n105   * @param {string} replacement\n106   */\n107  export function editArguments(path, old, replacement) {\n108    return jsonText({\n109      path,\n110      filePath: path,\n111      file_path: path,\n112      oldString: old,\n113      old_string: old,\n114      old_str: old,\n115      old,\n116      newString: replacement,\n117      new_string: replacement,\n118      new_str: replacement,\n119      new: replacement,\n120    });\n121  }\n```\n\n## How the edit tool is selected\n\n`intent_router.mjs:72` → `tool = toolFor(toolNames, Capability.Edit)`, and `Capability.Edit === 'edit'` (`js/agentic/capability.mjs:12`), whose registry id is `'edit_file'` (`capability.mjs:32`).\n\n`toolFor` (`js/agentic/capability_router.mjs:45-58`) does, in order:\n1. `inScope = toolNames.filter(name => actsInCapabilityScope(name, 'edit'))`. For Edit (not Search/Fetch/Todo/AskUser), scope means `isClientWorkspace(scopeOfToolName(name))` (line 80) — server-side/remote tool names are dropped.\n2. The Search/Fetch classification branch (lines 47–50) is skipped for Edit.\n3. `entry = registryEntry(Capability.Edit)` — the `edit_file` entry from `agenticToolCapabilities()`; if it is `null` (registry has no `edit_file` capability) it returns `null` immediately (line 52).\n4. For each alias in `entry.aliases`, the first `inScope` name equal to the alias ignoring ASCII case is returned (lines 53–56).\n5. Otherwise the first `inScope` name where `classifyTool(name) === 'edit'`, else `null` (line 57). `classifyTool` (lines 120–139) falls back to substring rules on the lowercased name: `edit`, `patch`, or `replace` → Edit (line 136), but only if it isn't shadowed by earlier rules (`todo`/browser markers → `null`; `computer_use`/`code_interpreter` → Run; `search`; read patterns; fetch/open/browse/get_url/read_url; write patterns).\n\n## Condition for line 78 yielding `EditToolUnavailable`\n\nLine 78 emits `'EditToolUnavailable'` only when `tool === null`, i.e. `toolFor(toolNames, Capability.Edit) === null`. To even reach line 75–82:\n- `composeEditRequest(task)` must have produced an edit (line 69–70), otherwise `planEditStep` returns `null`;\n- `missingCapabilities` (Read and Edit unresolved) must be non-empty (line 73), otherwise line 98;\n- `toolFor(toolNames, Capability.MultiEdit)` must be `null` (line 74) — if a multi-edit tool is advertised, the step returns `null` instead.\n\nSo: line 78 reports `EditToolUnavailable` exactly when no advertised, client-workspace-scoped tool resolves to Edit capability **and** no multi_edit tool is advertised (and the Read capability is also unresolved, so `missingCapabilities.length > 0`). Conversely, if only Read is unresolved, the reason is `ReadToolUnavailable`.\n\n## Exact recognized tool names\n\nEdit tool (`Capability.Edit` → registry id `edit_file`, aliases from `data/seed/agentic-tool-capabilities.lino:12-13`):\n`edit`, `str_replace_editor`, `str_replace`, `apply_patch`, `Edit`, `patch`, `replace`\n\nRead tool (`Capability.Read` → registry id `read_file`, aliases from `data/seed/agentic-tool-capabilities.lino:8-9`):\n`read`, `read_file`, `view_file`, `Read`, `openFile`, `open_file`, `read_local_file`, `file_read`\n\nMatching is ASCII-case-insensitive (`eqIgnoreAsciiCase`), and both additionally require the name to be in client-workspace scope; unmatched names can still classify via `classifyTool`'s substring rules above. (For reference, `multi_edit` aliases are `multi_edit`, `MultiEdit`, and `read_many` is `read_many_files`.)\n\nNo files were modified, committed, or pushed.", "reasoning_content": "Now I have everything. Print lines 1–130 with line numbers (file has 121 lines). Report facts.\n\nNote: line 78 reason EditToolUnavailable requires tool === null, i.e. toolFor(toolNames, Capability.Edit) === null, reached only when missingCapabilities.length > 0 and MultiEdit tool is null (line 74). missingCapabilities non-empty means at least one of Read/Edit unresolved. If Edit tool null → reason EditToolUnavailable.\n\nAlso scope filter: actsInCapabilityScope — Edit and Read require isClientWorkspace(scopeOfToolName(name)).\n\nEdit alias names (case-insensitive): edit, str_replace_editor, str_replace, apply_patch, Edit, patch, replace. Read: read, read_file, view_file, Read, openFile, open_file, read_local_file, file_read.\n\nPlus classifyTool substring fallback: name containing 'edit'/'patch'/'replace' → Edit; 'read', contains read_file/read_local_file/file_read/open_file/view_file → Read. And in-scope requirement.\n\nWrite final answer."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 13843, "completion_tokens": 2856, "total_tokens": 16699, "prompt_tokens_details": {"cached_tokens": 12494}, "completion_tokens_details": {"reasoning_tokens": 228}}, "timings": {"cache_n": 12494, "prompt_n": 1349, "prompt_ms": 1047.8, "prompt_per_token_ms": 0.777, "prompt_per_second": 1287.5, "predicted_n": 2856, "predicted_ms": 19093.6, "predicted_per_token_ms": 6.685, "predicted_per_second": 149.6, "draft_n": 2336, "draft_n_accepted": 1825}}
+
+=== Final speech ===
+  ## Lines 1–130 of `js/agentic/intent_router.mjs` (file is 121 lines; no lines exist past 121)
+  
+  ```
+    1  // Issue #680: the general, intent-based capability router: the JavaScript twin
+    2  // of rust/src/agentic_coding/intent_router.rs.
+    3
+    4  import { Capability } from './capability.mjs';
+    5  import { toolFor } from './capability_router.mjs';
+    6  import { renderSeededChange } from './code_task.mjs';
+    7  import { finalAnswer, jsonText, planOne, resolvedFinalAnswer, FinalDisposition } from './plan.mjs';
+    8  import { Progress } from './progress.mjs';
+    9  import { requestBlocks } from './stated_request.mjs';
+   10  import { latestTurnAnswer, latestTurnQuietSuccess, render, renderFailure } from './tool_result.mjs';
+   11  import { statedWebSearchQueryForBlock } from './web_research.mjs';
+   12  import { composeEditRequest } from './write_request.mjs';
+   13  import { eqIgnoreAsciiCase } from './crate/rust_str.mjs';
+   14
+   15  /**
+   16   * Mirrors `fn plan_web_search_step` in rust/src/agentic_coding/intent_router.rs.
+   17   * @param {string} task
+   18   * @param {object[]} messages
+   19   * @param {string[]} toolNames
+   20   */
+   21  export function planWebSearchStep(task, messages, toolNames) {
+   22    let query = null;
+   23    for (const block of requestBlocks(task)) {
+   24      query = statedWebSearchQueryForBlock(block);
+   25      if (query !== null) break;
+   26    }
+   27    if (query === null) return null;
+   28    const tool = toolFor(toolNames, Capability.Search);
+   29    if (tool === null) {
+   30      const discovery = toolNames.find((name) => eqIgnoreAsciiCase(name, 'tool_search'));
+   31      if (discovery === undefined || toolResultExists(messages, discovery)) return null;
+   32      return planOne(discovery, jsonText({ query: 'web search', max_results: 5 }));
+   33    }
+   34    const progress = Progress.scan(messages);
+   35    const failure = progress.latestFailure();
+   36    if (failure && failure.capability === Capability.Search) {
+   37      return finalAnswer(renderFailure('web_search', failure.detail, task));
+   38    }
+   39    if (progress.done(Capability.Search)) return finalAnswer(render('web_search', progress.searchResult() ?? '', task));
+   40    return planOne(tool, jsonText({ query }));
+   41  }
+   42
+   43  function toolResultExists(messages, toolName) {
+   44    let currentTurn = 0;
+   45    messages.forEach((message, index) => {
+   46      if (eqIgnoreAsciiCase(message.role, 'user')) currentTurn = index + 1;
+   47    });
+   48    for (let index = currentTurn; index < messages.length; index += 1) {
+   49      const message = messages[index];
+   50      if (!eqIgnoreAsciiCase(message.role, 'tool')) continue;
+   51      if (typeof message.name === 'string' && eqIgnoreAsciiCase(message.name, toolName)) return true;
+   52      const callId = message.tool_call_id;
+   53      if (typeof callId !== 'string') continue;
+   54      if (messages.slice(0, index).some((prior) => (prior.tool_calls || [])
+   55        .some((call) => call.id === callId && eqIgnoreAsciiCase(call.function.name, toolName)))) {
+   56        return true;
+   57      }
+   58    }
+   59    return false;
+   60  }
+   61
+   62  /**
+   63   * Mirrors `fn plan_edit_step` in rust/src/agentic_coding/intent_router.rs.
+   64   * @param {string} task
+   65   * @param {object[]} messages
+   66   * @param {string[]} toolNames
+   67   */
+   68  export function planEditStep(task, messages, toolNames) {
+   69    const edit = composeEditRequest(task);
+   70    if (!edit) return null;
+   71    const [target, old, replacement] = edit;
+   72    const tool = toolFor(toolNames, Capability.Edit);
+   73    const missingCapabilities = [Capability.Read, Capability.Edit].filter(capability => toolFor(toolNames, capability) === null);
+   74    if (missingCapabilities.length > 0 && toolFor(toolNames, Capability.MultiEdit) !== null) return null;
+   75    if (missingCapabilities.length > 0) return resolvedFinalAnswer(jsonText({
+   76      schema: 'workspace-edit-capability-gap/v1',
+   77      target,
+   78      reason: tool === null ? 'EditToolUnavailable' : 'ReadToolUnavailable',
+   79      missingCapabilities,
+   80      verified: false,
+   81      complete: false
+   82    }), FinalDisposition.Gap, 'workspace-edit-capability-gap');
+   83    const progress = Progress.scan(messages);
+   84    if (progress.done(Capability.Edit)) {
+   85      const answer = latestTurnAnswer(messages, toolNames, task);
+   86      if (answer === null) return null;
+   87      // An edit tool's quiet reply is its success: the answer names the
+   88      // replacement, not the empty output (PR #1188 T181).
+   89      const stated = latestTurnQuietSuccess(messages)
+   90        ? renderSeededChange('coding_text_replaced_unchecked', task, target, [['{old}', old], ['{new}', replacement]])
+   91        : null;
+   92      return finalAnswer(stated ?? answer);
+   93    }
+   94    const readTool = toolFor(toolNames, Capability.Read);
+   95    if (readTool !== null && !progress.done(Capability.Read)) {
+   96      return planOne(readTool, jsonText({ path: target, filePath: target, file_path: target }));
+   97    }
+   98    return planOne(tool, editArguments(target, old, replacement));
+   99  }
+  100
+  101  /**
+  102   * Mirrors `fn edit_arguments` in rust/src/agentic_coding/intent_router.rs.
+  103   * @param {string} path
+  104   * @param {string} old
+  105   * @param {string} replacement
+  106   */
+  107  export function editArguments(path, old, replacement) {
+  108    return jsonText({
+  109      path,
+  110      filePath: path,
+  111      file_path: path,
+  112      oldString: old,
+  113      old_string: old,
+  114      old_str: old,
+  115      old,
+  116      newString: replacement,
+  117      new_string: replacement,
+  118      new_str: replacement,
+  119      new: replacement,
+  120    });
+  121  }
+  ```
+  
+  ## How the edit tool is selected
+  
+  `intent_router.mjs:72` → `tool = toolFor(toolNames, Capability.Edit)`, and `Capability.Edit === 'edit'` (`js/agentic/capability.mjs:12`), whose registry id is `'edit_file'` (`capability.mjs:32`).
+  
+  `toolFor` (`js/agentic/capability_router.mjs:45-58`) does, in order:
+  1. `inScope = toolNames.filter(name => actsInCapabilityScope(name, 'edit'))`. For Edit (not Search/Fetch/Todo/AskUser), scope means `isClientWorkspace(scopeOfToolName(name))` (line 80) — server-side/remote tool names are dropped.
+  2. The Search/Fetch classification branch (lines 47–50) is skipped for Edit.
+  3. `entry = registryEntry(Capability.Edit)` — the `edit_file` entry from `agenticToolCapabilities()`; if it is `null` (registry has no `edit_file` capability) it returns `null` immediately (line 52).
+  4. For each alias in `entry.aliases`, the first `inScope` name equal to the alias ignoring ASCII case is returned (lines 53–56).
+  5. Otherwise the first `inScope` name where `classifyTool(name) === 'edit'`, else `null` (line 57). `classifyTool` (lines 120–139) falls back to substring rules on the lowercased name: `edit`, `patch`, or `replace` → Edit (line 136), but only if it isn't shadowed by earlier rules (`todo`/browser markers → `null`; `computer_use`/`code_interpreter` → Run; `search`; read patterns; fetch/open/browse/get_url/read_url; write patterns).
+  
+  ## Condition for line 78 yielding `EditToolUnavailable`
+  
+  Line 78 emits `'EditToolUnavailable'` only when `tool === null`, i.e. `toolFor(toolNames, Capability.Edit) === null`. To even reach line 75–82:
+  - `composeEditRequest(task)` must have produced an edit (line 69–70), otherwise `planEditStep` returns `null`;
+  - `missingCapabilities` (Read and Edit unresolved) must be non-empty (line 73), otherwise line 98;
+  - `toolFor(toolNames, Capability.MultiEdit)` must be `null` (line 74) — if a multi-edit tool is advertised, the step returns `null` instead.
+  
+  So: line 78 reports `EditToolUnavailable` exactly when no advertised, client-workspace-scoped tool resolves to Edit capability **and** no multi_edit tool is advertised (and the Read capability is also unresolved, so `missingCapabilities.length > 0`). Conversely, if only Read is unresolved, the reason is `ReadToolUnavailable`.
+  
+  ## Exact recognized tool names
+  
+  Edit tool (`Capability.Edit` → registry id `edit_file`, aliases from `data/seed/agentic-tool-capabilities.lino:12-13`):
+  `edit`, `str_replace_editor`, `str_replace`, `apply_patch`, `Edit`, `patch`, `replace`
+  
+  Read tool (`Capability.Read` → registry id `read_file`, aliases from `data/seed/agentic-tool-capabilities.lino:8-9`):
+  `read`, `read_file`, `view_file`, `Read`, `openFile`, `open_file`, `read_local_file`, `file_read`
+  
+  Matching is ASCII-case-insensitive (`eqIgnoreAsciiCase`), and both additionally require the name to be in client-workspace scope; unmatched names can still classify via `classifyTool`'s substring rules above. (For reference, `multi_edit` aliases are `multi_edit`, `MultiEdit`, and `read_many` is `read_many_files`.)
+  
+  No files were modified, committed, or pushed.
+
+=== Thinking ===
+  Now I have everything. Print lines 1–130 with line numbers (file has 121 lines). Report facts.
+  
+  Note: line 78 reason EditToolUnavailable requires tool === null, i.e. toolFor(toolNames, Capability.Edit) === null, reached only when missingCapabilities.length > 0 and MultiEdit tool is null (line 74). missingCapabilities non-empty means at least one of Read/Edit unresolved. If Edit tool null → reason EditToolUnavailable.
+  
+  Also scope filter: actsInCapabilityScope — Edit and Read require isClientWorkspace(scopeOfToolName(name)).
+  
+  Edit alias names (case-insensitive): edit, str_replace_editor, str_replace, apply_patch, Edit, patch, replace. Read: read, read_file, view_file, Read, openFile, open_file, read_local_file, file_read.
+  
+  Plus classifyTool substring fallback: name containing 'edit'/'patch'/'replace' → Edit; 'read', contains read_file/read_local_file/file_read/open_file/view_file → Read. And in-scope requirement.
+  
+  Write final answer.
+
+=== Raw receipt body (appendix) ===
+  {"id": "chatcmpl-c3708c8f2fe942ff9d6db134", "object": "chat.completion", "created": 1797227264, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "## Lines 1–130 of `js/agentic/intent_router.mjs` (file is 121 lines; no lines exist past 121)\n\n```\n  1  // Issue #680: the general, intent-based capability router: the JavaScript twin\n  2  // of rust/src/agentic_coding/intent_router.rs.\n  3\n  4  import { Capability } from './capability.mjs';\n  5  import { toolFor } from './capability_router.mjs';\n  6  import { renderSeededChange } from './code_task.mjs';\n  7  import { finalAnswer, jsonText, planOne, resolvedFinalAnswer, FinalDisposition } from './plan.mjs';\n  8  import { Progress } from './progress.mjs';\n  9  import { requestBlocks } from './stated_request.mjs';\n 10  import { latestTurnAnswer, latestTurnQuietSuccess, render, renderFailure } from './tool_result.mjs';\n 11  import { statedWebSearchQueryForBlock } from './web_research.mjs';\n 12  import { composeEditRequest } from './write_request.mjs';\n 13  import { eqIgnoreAsciiCase } from './crate/rust_str.mjs';\n 14\n 15  /**\n 16   * Mirrors `fn plan_web_search_step` in rust/src/agentic_coding/intent_router.rs.\n 17   * @param {string} task\n 18   * @param {object[]} messages\n 19   * @param {string[]} toolNames\n 20   */\n 21  export function planWebSearchStep(task, messages, toolNames) {\n 22    let query = null;\n 23    for (const block of requestBlocks(task)) {\n 24      query = statedWebSearchQueryForBlock(block);\n 25      if (query !== null) break;\n 26    }\n 27    if (query === null) return null;\n 28    const tool = toolFor(toolNames, Capability.Search);\n 29    if (tool === null) {\n 30      const discovery = toolNames.find((name) => eqIgnoreAsciiCase(name, 'tool_search'));\n 31      if (discovery === undefined || toolResultExists(messages, discovery)) return null;\n 32      return planOne(discovery, jsonText({ query: 'web search', max_results: 5 }));\n 33    }\n 34    const progress = Progress.scan(messages);\n 35    const failure = progress.latestFailure();\n 36    if (failure && failure.capability === Capability.Search) {\n 37      return finalAnswer(renderFailure('web_search', failure.detail, task));\n 38    }\n 39    if (progress.done(Capability.Search)) return finalAnswer(render('web_search', progress.searchResult() ?? '', task));\n 40    return planOne(tool, jsonText({ query }));\n 41  }\n 42\n 43  function toolResultExists(messages, toolName) {\n 44    let currentTurn = 0;\n 45    messages.forEach((message, index) => {\n 46      if (eqIgnoreAsciiCase(message.role, 'user')) currentTurn = index + 1;\n 47    });\n 48    for (let index = currentTurn; index < messages.length; index += 1) {\n 49      const message = messages[index];\n 50      if (!eqIgnoreAsciiCase(message.role, 'tool')) continue;\n 51      if (typeof message.name === 'string' && eqIgnoreAsciiCase(message.name, toolName)) return true;\n 52      const callId = message.tool_call_id;\n 53      if (typeof callId !== 'string') continue;\n 54      if (messages.slice(0, index).some((prior) => (prior.tool_calls || [])\n 55        .some((call) => call.id === callId && eqIgnoreAsciiCase(call.function.name, toolName)))) {\n 56        return true;\n 57      }\n 58    }\n 59    return false;\n 60  }\n 61\n 62  /**\n 63   * Mirrors `fn plan_edit_step` in rust/src/agentic_coding/intent_router.rs.\n 64   * @param {string} task\n 65   * @param {object[]} messages\n 66   * @param {string[]} toolNames\n 67   */\n 68  export function planEditStep(task, messages, toolNames) {\n 69    const edit = composeEditRequest(task);\n 70    if (!edit) return null;\n 71    const [target, old, replacement] = edit;\n 72    const tool = toolFor(toolNames, Capability.Edit);\n 73    const missingCapabilities = [Capability.Read, Capability.Edit].filter(capability => toolFor(toolNames, capability) === null);\n 74    if (missingCapabilities.length > 0 && toolFor(toolNames, Capability.MultiEdit) !== null) return null;\n 75    if (missingCapabilities.length > 0) return resolvedFinalAnswer(jsonText({\n 76      schema: 'workspace-edit-capability-gap/v1',\n 77      target,\n 78      reason: tool === null ? 'EditToolUnavailable' : 'ReadToolUnavailable',\n 79      missingCapabilities,\n 80      verified: false,\n 81      complete: false\n 82    }), FinalDisposition.Gap, 'workspace-edit-capability-gap');\n 83    const progress = Progress.scan(messages);\n 84    if (progress.done(Capability.Edit)) {\n 85      const answer = latestTurnAnswer(messages, toolNames, task);\n 86      if (answer === null) return null;\n 87      // An edit tool's quiet reply is its success: the answer names the\n 88      // replacement, not the empty output (PR #1188 T181).\n 89      const stated = latestTurnQuietSuccess(messages)\n 90        ? renderSeededChange('coding_text_replaced_unchecked', task, target, [['{old}', old], ['{new}', replacement]])\n 91        : null;\n 92      return finalAnswer(stated ?? answer);\n 93    }\n 94    const readTool = toolFor(toolNames, Capability.Read);\n 95    if (readTool !== null && !progress.done(Capability.Read)) {\n 96      return planOne(readTool, jsonText({ path: target, filePath: target, file_path: target }));\n 97    }\n 98    return planOne(tool, editArguments(target, old, replacement));\n 99  }\n100\n101  /**\n102   * Mirrors `fn edit_arguments` in rust/src/agentic_coding/intent_router.rs.\n103   * @param {string} path\n104   * @param {string} old\n105   * @param {string} replacement\n106   */\n107  export function editArguments(path, old, replacement) {\n108    return jsonText({\n109      path,\n110      filePath: path,\n111      file_path: path,\n112      oldString: old,\n113      old_string: old,\n114      old_str: old,\n115      old,\n116      newString: replacement,\n117      new_string: replacement,\n118      new_str: replacement,\n119      new: replacement,\n120    });\n121  }\n```\n\n## How the edit tool is selected\n\n`intent_router.mjs:72` → `tool = toolFor(toolNames, Capability.Edit)`, and `Capability.Edit === 'edit'` (`js/agentic/capability.mjs:12`), whose registry id is `'edit_file'` (`capability.mjs:32`).\n\n`toolFor` (`js/agentic/capability_router.mjs:45-58`) does, in order:\n1. `inScope = toolNames.filter(name => actsInCapabilityScope(name, 'edit'))`. For Edit (not Search/Fetch/Todo/AskUser), scope means `isClientWorkspace(scopeOfToolName(name))` (line 80) — server-side/remote tool names are dropped.\n2. The Search/Fetch classification branch (lines 47–50) is skipped for Edit.\n3. `entry = registryEntry(Capability.Edit)` — the `edit_file` entry from `agenticToolCapabilities()`; if it is `null` (registry has no `edit_file` capability) it returns `null` immediately (line 52).\n4. For each alias in `entry.aliases`, the first `inScope` name equal to the alias ignoring ASCII case is returned (lines 53–56).\n5. Otherwise the first `inScope` name where `classifyTool(name) === 'edit'`, else `null` (line 57). `classifyTool` (lines 120–139) falls back to substring rules on the lowercased name: `edit`, `patch`, or `replace` → Edit (line 136), but only if it isn't shadowed by earlier rules (`todo`/browser markers → `null`; `computer_use`/`code_interpreter` → Run; `search`; read patterns; fetch/open/browse/get_url/read_url; write patterns).\n\n## Condition for line 78 yielding `EditToolUnavailable`\n\nLine 78 emits `'EditToolUnavailable'` only when `tool === null`, i.e. `toolFor(toolNames, Capability.Edit) === null`. To even reach line 75–82:\n- `composeEditRequest(task)` must have produced an edit (line 69–70), otherwise `planEditStep` returns `null`;\n- `missingCapabilities` (Read and Edit unresolved) must be non-empty (line 73), otherwise line 98;\n- `toolFor(toolNames, Capability.MultiEdit)` must be `null` (line 74) — if a multi-edit tool is advertised, the step returns `null` instead.\n\nSo: line 78 reports `EditToolUnavailable` exactly when no advertised, client-workspace-scoped tool resolves to Edit capability **and** no multi_edit tool is advertised (and the Read capability is also unresolved, so `missingCapabilities.length > 0`). Conversely, if only Read is unresolved, the reason is `ReadToolUnavailable`.\n\n## Exact recognized tool names\n\nEdit tool (`Capability.Edit` → registry id `edit_file`, aliases from `data/seed/agentic-tool-capabilities.lino:12-13`):\n`edit`, `str_replace_editor`, `str_replace`, `apply_patch`, `Edit`, `patch`, `replace`\n\nRead tool (`Capability.Read` → registry id `read_file`, aliases from `data/seed/agentic-tool-capabilities.lino:8-9`):\n`read`, `read_file`, `view_file`, `Read`, `openFile`, `open_file`, `read_local_file`, `file_read`\n\nMatching is ASCII-case-insensitive (`eqIgnoreAsciiCase`), and both additionally require the name to be in client-workspace scope; unmatched names can still classify via `classifyTool`'s substring rules above. (For reference, `multi_edit` aliases are `multi_edit`, `MultiEdit`, and `read_many` is `read_many_files`.)\n\nNo files were modified, committed, or pushed.", "reasoning_content": "Now I have everything. Print lines 1–130 with line numbers (file has 121 lines). Report facts.\n\nNote: line 78 reason EditToolUnavailable requires tool === null, i.e. toolFor(toolNames, Capability.Edit) === null, reached only when missingCapabilities.length > 0 and MultiEdit tool is null (line 74). missingCapabilities non-empty means at least one of Read/Edit unresolved. If Edit tool null → reason EditToolUnavailable.\n\nAlso scope filter: actsInCapabilityScope — Edit and Read require isClientWorkspace(scopeOfToolName(name)).\n\nEdit alias names (case-insensitive): edit, str_replace_editor, str_replace, apply_patch, Edit, patch, replace. Read: read, read_file, view_file, Read, openFile, open_file, read_local_file, file_read.\n\nPlus classifyTool substring fallback: name containing 'edit'/'patch'/'replace' → Edit; 'read', contains read_file/read_local_file/file_read/open_file/view_file → Read. And in-scope requirement.\n\nWrite final answer."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 13843, "completion_tokens": 2856, "total_tokens": 16699, "prompt_tokens_details": {"cached_tokens": 12494}, "completion_tokens_details": {"reasoning_tokens": 228}}, "timings": {"cache_n": 12494, "prompt_n": 1349, "prompt_ms": 1047.8, "prompt_per_token_ms": 0.777, "prompt_per_second": 1287.5, "predicted_n": 2856, "predicted_ms": 19093.6, "predicted_per_token_ms": 6.685, "predicted_per_second": 149.6, "draft_n": 2336, "draft_n_accepted": 1825}}
+
+==================================================
+Finished: 2026-12-14 05:48:11.658

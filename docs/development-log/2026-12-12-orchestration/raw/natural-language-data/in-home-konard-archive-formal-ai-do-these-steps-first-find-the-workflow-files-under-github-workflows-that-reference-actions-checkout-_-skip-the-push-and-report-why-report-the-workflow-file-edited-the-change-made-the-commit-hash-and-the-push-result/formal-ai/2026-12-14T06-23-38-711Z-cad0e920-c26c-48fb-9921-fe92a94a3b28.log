@@ -1,0 +1,236 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 06:23:38.711
+Task: in-home-konard-archive-formal-ai-do-these-steps-first-find-the-workflow-files-under-github-workflows-that-reference-actions-checkout-_-skip-the-push-and-report-why-report-the-workflow-file-edited-the-change-made-the-commit-hash-and-the-push-result
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/formal-ai do these steps. First find the workflow files under .github/workflows that reference actions/checkout and set GIT_HTTP_LOW_SPEED_LIMIT or perform a partial clone; print the relevant sections with line numbers. The native type and lint jobs failed on a checkout flake with curl error 28, bad pack header, and could not fetch from promisor remote. Fix the flake with the smallest safe change to the workflow YAML: add a retry step around the checkout, or increase fetch depth, or remove the aggressive low speed throttle. Second update docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md to mark the CI native checkout flake item as in progress with a note that the workflow hardening landed, and mark the summarization chaining item as delivered via the experimental summarize config option in start-repo. Third check CI state with gh run list --limit 5, then commit the workflow change and the TASK-QUEUE update with the message Harden CI checkout against partial clone flake and update task queue, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the workflow file edited, the change made, the commit hash, and the push result.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/formal-ai do these steps. First find the workflow files under .github/workflows that reference actions/checkout and set GIT_HTTP_LOW_SPEED_LIMIT or perform a partial clone; print the relevant sections with line numbers. The native type and lint jobs failed on a checkout flake with curl error 28, bad pack header, and could not fetch from promisor remote. Fix the flake with the smallest safe change to the workflow YAML: add a retry step around the checkout, or increase fetch depth, or remove the aggressive low speed throttle. Second update docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md to mark the CI native checkout flake item as in progress with a note that the workflow hardening landed, and mark the summarization chaining item as delivered via the experimental summarize config option in start-repo. Third check CI state with gh run list --limit 5, then commit the workflow change and the TASK-QUEUE update with the message Harden CI checkout against partial clone flake and update task queue, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the workflow file edited, the change made, the commit hash, and the push result.
+  Response status: 200
+  Executed read_file (id call_56b20701422d2280) ok=true, exit_code=0:
+    # Task queue — undelivered work (2026-12-14)
+    This is the markdown task queue that must be kept in the Formal AI pull requests.
+    It lists the work that is currently **not delivered**, smallest-first, so every
+    iteration can pick up the next item without asking questions. Status markers:
+    `[ ]` pending, `[~]` in progress, `[x]` delivered, `[!]` blocked/flaky.
+    Requirement provenance lives in `REQUIREMENTS-TRACKING.md` (addendum R-M records
+    the queue itself as a standing requirement); verbatim user wording is in
+    `raw/user-messages-verbatim.md`.
+    ## Queue
+    - [~] **Summarization chaining** — chain summarizer agents to the end of an
+    `s`/`start` agent sequence so the final CLI output is a short summary instead
+    of the full agentic dump. The full trace must remain in the log files, and the
+    link to the full log is always printed. When any summarizer is chained, nothing
+    is printed in the CLI until the last summarizer decides the shape of the final
+    output. Enable it globally once implemented, so Formal AI is also taught to
+    produce good summarizations. *(R-M; user messages seq 71557, 71581)*
+    - [~] **formal-ai hot reload + global `bin`** — bun `watch serve` script so a
+    Formal AI server restart is not needed between iterations, plus a global `bin`
+    entry in `package.json` so the repository can be linked into global
+    `node_modules` and changes apply on the next `s`/`start`. *(R-L)*
+    - [!] **CI native checkout flake fix** — formal-ai native type and lint jobs fail
+    on a partial-clone checkout flake (curl error 28, bad pack header); needs a
+    workflow retry or a throttle fix. *(R-L)*
+    - [ ] **start-repo prettier bump + parity fixes** — bump prettier 3.10.2 → 3.10.3
+    across `js/package.json`, `package-lock.json` and `bun.lock`, apply the
+    `rust/tests/regression_265.rs` parity change, and fix the `execution-control`,
+    `execution-resume` and `status` parity errors via `parity/features.json`.
+    *(R-L)*
+    - [ ] **Formal AI prompt-support backlog** — fixed smallest-first:
+    `program_gap:no_complete_seeded_family`; "expression could not be parsed";
+    fabricated statement-audit exit 127; composed shell command suggestions instead
+    of executing; `EditToolUnavailable` because natural-language mode offers no edit
+    tool; multi-file-edit refusal. *(R-J, R-L)*
+    ## Rules for keeping this queue
+    - One item per undelivered requirement; a delivered item is marked `[x]` and kept
+    in the document rather than deleted, so history stays visible.
+    - Every pull request carries this file (or a pointer to it) so the undelivered
+    backlog and the standing guidelines are always in markdown documents.
+    - Pick the smallest ready item; work up to 3 parallel foreground `s` commands and
+    record every task and failure.
+
+--- Round 2 ---
+  Request messages:
+  [user] In /home/konard/Archive/formal-ai do these steps. First find the workflow files under .github/workflows that reference actions/checkout and set GIT_HTTP_LOW_SPEED_LIMIT or perform a partial clone; print the relevant sections with line numbers. The native type and lint jobs failed on a checkout flake with curl error 28, bad pack header, and could not fetch from promisor remote. Fix the flake with the smallest safe change to the workflow YAML: add a retry step around the checkout, or increase fetch depth, or remove the aggressive low speed throttle. Second update docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md to mark the CI native checkout flake item as in progress with a note that the workflow hardening landed, and mark the summarization chaining item as delivered via the experimental summarize config option in start-repo. Third check CI state with gh run list --limit 5, then commit the workflow change and the TASK-QUEUE update with the message Harden CI checkout against partial clone flake and update task queue, and push only if no earlier run for the branch is queued or in progress; otherwise skip the push and report why. Report the workflow file edited, the change made, the commit hash, and the push result.
+  [assistant] Let me open docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md and read what it says.
+    tool_call read_file({"path":"docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md"})
+  [tool read_file -> call_56b20701422d2280] {"path":"docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md","success":true,"complete":true,"format":"raw","exit_code":0,"content":"# Task queue — undelivered work (2026-12-14)\n\nThis is the markdown task queue that must be kept in the Formal AI pull requests.\nIt lists the work that is currently **not delivered**, smallest-first, so every\niteration can pick up the next item without asking questions. Status markers:\n`[ ]` pending, `[~]` in progress, `[x]` delivered, `[!]` blocked/flaky.\nRequirement provenance lives in `REQUIREMENTS-TRACKING.md` (addendum R-M records\nthe queue itself as a standing requirement); verbatim user wording is in\n`raw/user-messages-verbatim.md`.\n\n## Queue\n\n- [~] **Summarization chaining** — chain summarizer agents to the end of an\n  `s`/`start` agent sequence so the final CLI output is a short summary instead\n  of the full agentic dump. The full trace must remain in the log files, and the\n  link to the full log is always printed. When any summarizer is chained, nothing\n  is printed in the CLI until the last summarizer decides the shape of the final\n  output. Enable it globally once implemented, so Formal AI is also taught to\n  produce good summarizations. *(R-M; user messages seq 71557, 71581)*\n- [~] **formal-ai hot reload + global `bin`** — bun `watch serve` script so a\n  Formal AI server restart is not needed between iterations, plus a global `bin`\n  entry in `package.json` so the repository can be linked into global\n  `node_modules` and changes apply on the next `s`/`start`. *(R-L)*\n- [!] **CI native checkout flake fix** — formal-ai native type and lint jobs fail\n  on a partial-clone checkout flake (curl error 28, bad pack header); needs a\n  workflow retry or a throttle fix. *(R-L)*\n- [ ] **start-repo prettier bump + parity fixes** — bump prettier 3.10.2 → 3.10.3\n  across `js/package.json`, `package-lock.json` and `bun.lock`, apply the\n  `rust/tests/regression_265.rs` parity change, and fix the `execution-control`,\n  `execution-resume` and `status` parity errors via `parity/features.json`.\n  *(R-L)*\n- [ ] **Formal AI prompt-support backlog** — fixed smallest-first:\n  `program_gap:no_complete_seeded_family`; \"expression could not be parsed\";\n  fabricated statement-audit exit 127; composed shell command suggestions instead\n  of executing; `EditToolUnavailable` because natural-language mode offers no edit\n  tool; multi-file-edit refusal. *(R-J, R-L)*\n\n## Rules for keeping this queue\n\n- One item per undelivered requirement; a delivered item is marked `[x]` and kept\n  in the document rather than deleted, so history stays visible.\n- Every pull request carries this file (or a pointer to it) so the undelivered\n  backlog and the standing guidelines are always in markdown documents.\n- Pick the smallest ready item; work up to 3 parallel foreground `s` commands and\n  record every task and failure."}
+  [user] please continue
+  Response status: 200
+
+Executed tool calls: 1
+  round 1: read_file ok=true args={"path":"docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md"}
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_aecd9e06329898b7",
+  "object": "chat.completion",
+  "created": 1797229429,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "Let me open docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md and read what it says.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "tool_calls": [
+  {
+  "id": "call_56b20701422d2280",
+  "type": "function",
+  "function": {
+  "name": "read_file",
+  "arguments": "{\"path\":\"docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md\"}"
+  }
+  }
+  ]
+  },
+  "finish_reason": "tool_calls"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 1241,
+  "completion_tokens": 173,
+  "total_tokens": 1414
+  }
+  }
+  Round 2 response body:
+  {
+  "id": "chatcmpl_9d2e7766c715bc98",
+  "object": "chat.completion",
+  "created": 1797229436,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "Verification failed for `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`: the observed bytes differ from the planned workspace effect.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  }
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 4269,
+  "completion_tokens": 147,
+  "total_tokens": 4416
+  },
+  "output_projection": {
+  "content": "Verification failed for `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`: the observed bytes differ from the planned workspace effect.",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "Verification failed for `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`: the observed bytes differ from the planned workspace effect."
+  }
+  ],
+  "source": "Verification failed for `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`: the observed bytes differ from the planned workspace effect."
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Verification failed for `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`: the observed bytes differ from the planned workspace effect.\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "explicit-references",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": []
+  },
+  "text": "Verification failed for `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`: the observed bytes differ from the planned workspace effect."
+  }
+  }
+
+=== Final speech ===
+  Verification failed for `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`: the observed bytes differ from the planned workspace effect.
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_9d2e7766c715bc98",
+    "object": "chat.completion",
+    "created": 1797229436,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Verification failed for `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`: the observed bytes differ from the planned workspace effect.",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          }
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 4269,
+      "completion_tokens": 147,
+      "total_tokens": 4416
+    },
+    "output_projection": {
+      "content": "Verification failed for `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`: the observed bytes differ from the planned workspace effect.",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "Verification failed for `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`: the observed bytes differ from the planned workspace effect."
+          }
+        ],
+        "source": "Verification failed for `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`: the observed bytes differ from the planned workspace effect."
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Verification failed for `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`: the observed bytes differ from the planned workspace effect.\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "explicit-references",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": []
+      },
+      "text": "Verification failed for `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md`: the observed bytes differ from the planned workspace effect."
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 06:24:58.339

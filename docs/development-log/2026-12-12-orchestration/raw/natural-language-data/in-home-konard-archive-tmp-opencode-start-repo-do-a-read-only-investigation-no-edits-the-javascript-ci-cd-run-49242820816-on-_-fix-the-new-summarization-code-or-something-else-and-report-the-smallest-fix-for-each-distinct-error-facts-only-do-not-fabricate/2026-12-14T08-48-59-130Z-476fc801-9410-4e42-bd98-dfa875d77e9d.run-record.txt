@@ -1,0 +1,314 @@
+### formal-ai
+status: ok
+final answer:
+I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+Investigation complete. All findings below are taken verbatim from the GitHub run data and the local repo at commit fb3b004 (read-only; no edits made).
+
+## 1. Run conclusion
+
+`gh run view 49242820816` / `gh api repos/link-foundation/start/actions/runs/49242820816`:
+- Run: **natural-language-mode JavaScript CI/CD** (link-foundation/start#291), status `completed`, **conclusion: `failure`**, head_sha `fb3b00405fef90bbf2f93a97973e96dab92e8a22`.
+- All JavaScript-side jobs passed. All failures are on the Rust side, exactly the 5 jobs described, plus the aggregate `Rust CI/CD / Rust Stage` job failing with annotations "required lint/test/coverage: failure".
+
+## 2. Exact first error lines (from `gh run view --log-failed`)
+
+**Lint and Format Check — "Run Clippy" step, exit code 101:**
+```
+error: unused import: `Path`
+  --> src/bin/main.rs:11:17
+   |
+11 | use std::path::{Path, PathBuf};
+   |                 ^^^^
+   = note: `-D unused-imports` implied by `-D warnings`
+error: could not compile `start-command` (bin "start") due to 1 previous error
+```
+
+**Test (ubuntu-26.04) — exit code 101, and Test (macos-26) — exit code 101:**
+```
+error[E0596]: cannot borrow `expected_body` as mutable, as it is not declared as mutable
+   --> tests/regression_286.rs:188:17
+188 |     expected_body["env"] = json!({"FORMAL_AI_INSTALL_GRANT": "workspace"});
+    |     ^^^^^^^^^^^^^ cannot borrow as mutable
+help: consider changing this to be mutable
+185 |     let mut expected_body =
+    |         +++
+error: could not compile `start-command` (test "regression_286") due to 1 previous error
+```
+
+**Test (windows-2025) — exit code 1:** same `unused import: Path` at `src\bin\main.rs:11:17`, but from the `(bin "start" test)` target: `error: could not compile start-command (bin "start" test) due to 1 previous error`.
+
+**Code Coverage (Rust, Linux only) — exit code 1:** tarpaulin hit the same compile error (`Error: "Failed to compile tests! error[E0596] ... tests/regression_286.rs:188:17"`), so no coverage summary was produced: `❌ Could not determine coverage: no tarpaulin "% coverage" summary in the log`.
+
+## 3. Root-cause attribution
+
+There are exactly **two distinct errors**, and **neither comes from the dead_code fixes**:
+
+1. **`unused import: Path` (src/bin/main.rs:11:17)** — the import `use std::path::{Path, PathBuf};` dates from commit 6590862 ("Use command-stream for native Rust pipe execution"). At fb3b004, `Path` has no remaining use in main.rs (only `PathBuf` is used, at line 106). The dead_code fix commits (e7eb5fe "Clear Rust dead_code in natural_language_config" and 1dab2e9 "Allow dead_code for target_env_for") only touched `rust/src/lib/natural_language_config.rs` and added `#[allow(dead_code)]` attributes — they did not touch main.rs. This is a pre-existing unused import, surfaced because CI runs with `RUSTFLAGS: -Dwarnings`.
+
+2. **E0596 on `expected_body` (tests/regression_286.rs:185/188)** — introduced by commit 7b5c8cb ("test(natural-language-mode): pin the shared contract to the shipped default target grants"), which added the `if target == "formal-ai" { expected_body["env"] = ... }` branch after declaring `let expected_body = json!(...)` without `mut`. Not from the dead_code fixes and not from the summarization code (ac84dfe/97e356c/d5d513e touch other areas).
+
+The new summarization code is not implicated in any failure.
+
+## 4. Smallest fix for each distinct error
+
+1. **src/bin/main.rs:11** — remove `Path` from the import: `use std::path::PathBuf;`. (One-token change; fixes the Clippy job, the windows test job.)
+2. **rust/tests/regression_286.rs:185** — add `mut`: `let mut expected_body = json!(...)` (exactly the compiler's suggested help). This fixes the ubuntu, macos, and coverage jobs, since all three fail from the same E0596.
+
+After both one-line changes, all 5 failed Rust jobs would clear; coverage's failure is purely downstream of the same compile error, not a real threshold breach.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. The JavaScript CI/CD run 49242820816 on commit fb3b004 reported 5 failed Rust-side jobs: Lint and Format Check with Clippy exit code 101, Test on ubuntu-26.04, windows-2025 and macos-26 with exit code 101, and Code Coverage Rust with threshold failure. First run gh run view 49242820816 and report the final conclusion. Then fetch the failed job logs with gh run view 49242820816 --log-failed or gh api and report the exact first error lines for the Clippy failure and the test failures, including file paths and line numbers. Determine whether the errors come from the dead_code fix, the new summarization code, or something else, and report the smallest fix for each distinct error. Facts only, do not fabricate.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+Investigation complete. All findings below are taken verbatim from the GitHub run data and the local repo at commit fb3b004 (read-only; no edits made).
+
+## 1. Run conclusion
+
+`gh run view 49242820816` / `gh api repos/link-foundation/start/actions/runs/49242820816`:
+- Run: **natural-language-mode JavaScript CI/CD** (link-foundation/start#291), status `completed`, **conclusion: `failure`**, head_sha `fb3b00405fef90bbf2f93a97973e96dab92e8a22`.
+- All JavaScript-side jobs passed. All failures are on the Rust side, exactly the 5 jobs described, plus the aggregate `Rust CI/CD / Rust Stage` job failing with annotations "required lint/test/coverage: failure".
+
+## 2. Exact first error lines (from `gh run view --log-failed`)
+
+**Lint and Format Check — "Run Clippy" step, exit code 101:**
+```
+error: unused import: `Path`
+  --> src/bin/main.rs:11:17
+   |
+11 | use std::path::{Path, PathBuf};
+   |                 ^^^^
+   = note: `-D unused-imports` implied by `-D warnings`
+error: could not compile `start-command` (bin "start") due to 1 previous error
+```
+
+**Test (ubuntu-26.04) — exit code 101, and Test (macos-26) — exit code 101:**
+```
+error[E0596]: cannot borrow `expected_body` as mutable, as it is not declared as mutable
+   --> tests/regression_286.rs:188:17
+188 |     expected_body["env"] = json!({"FORMAL_AI_INSTALL_GRANT": "workspace"});
+    |     ^^^^^^^^^^^^^ cannot borrow as mutable
+help: consider changing this to be mutable
+185 |     let mut expected_body =
+    |         +++
+error: could not compile `start-command` (test "regression_286") due to 1 previous error
+```
+
+**Test (windows-2025) — exit code 1:** same `unused import: Path` at `src\bin\main.rs:11:17`, but from the `(bin "start" test)` target: `error: could not compile start-command (bin "start" test) due to 1 previous error`.
+
+**Code Coverage (Rust, Linux only) — exit code 1:** tarpaulin hit the same compile error (`Error: "Failed to compile tests! error[E0596] ... tests/regression_286.rs:188:17"`), so no coverage summary was produced: `❌ Could not determine coverage: no tarpaulin "% coverage" summary in the log`.
+
+## 3. Root-cause attribution
+
+There are exactly **two distinct errors**, and **neither comes from the dead_code fixes**:
+
+1. **`unused import: Path` (src/bin/main.rs:11:17)** — the import `use std::path::{Path, PathBuf};` dates from commit 6590862 ("Use command-stream for native Rust pipe execution"). At fb3b004, `Path` has no remaining use in main.rs (only `PathBuf` is used, at line 106). The dead_code fix commits (e7eb5fe "Clear Rust dead_code in natural_language_config" and 1dab2e9 "Allow dead_code for target_env_for") only touched `rust/src/lib/natural_language_config.rs` and added `#[allow(dead_code)]` attributes — they did not touch main.rs. This is a pre-existing unused import, surfaced because CI runs with `RUSTFLAGS: -Dwarnings`.
+
+2. **E0596 on `expected_body` (tests/regression_286.rs:185/188)** — introduced by commit 7b5c8cb ("test(natural-language-mode): pin the shared contract to the shipped default target grants"), which added the `if target == "formal-ai" { expected_body["env"] = ... }` branch after declaring `let expected_body = json!(...)` without `mut`. Not from the dead_code fixes and not from the summarization code (ac84dfe/97e356c/d5d513e touch other areas).
+
+The new summarization code is not implicated in any failure.
+
+## 4. Smallest fix for each distinct error
+
+1. **src/bin/main.rs:11** — remove `Path` from the import: `use std::path::PathBuf;`. (One-token change; fixes the Clippy job, the windows test job.)
+2. **rust/tests/regression_286.rs:185** — add `mut`: `let mut expected_body = json!(...)` (exactly the compiler's suggested help). This fixes the ubuntu, macos, and coverage jobs, since all three fail from the same E0596.
+
+After both one-line changes, all 5 failed Rust jobs would clear; coverage's failure is purely downstream of the same compile error, not a real threshold breach.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. The JavaScript CI/CD run 49242820816 on commit fb3b004 reported 5 failed Rust-side jobs: Lint and Format Check with Clippy exit code 101, Test on ubuntu-26.04, windows-2025 and macos-26 with exit code 101, and Code Coverage Rust with threshold failure. First run gh run view 49242820816 and report the final conclusion. Then fetch the failed job logs with gh run view 49242820816 --log-failed or gh api and report the exact first error lines for the Clippy failure and the test failures, including file paths and line numbers. Determine whether the errors come from the dead_code fix, the new summarization code, or something else, and report the smallest fix for each distinct error. Facts only, do not fabricate.
+
+Formal AI output:
+I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family
+
+Qwen output:
+Investigation complete. All findings below are taken verbatim from the GitHub run data and the local repo at commit fb3b004 (read-only; no edits made).
+
+## 1. Run conclusion
+
+`gh run view 49242820816` / `gh api repos/link-foundation/start/actions/runs/49242820816`:
+- Run: **natural-language-mode JavaScript CI/CD** (link-foundation/start#291), status `completed`, **conclusion: `failure`**, head_sha `fb3b00405fef90bbf2f93a97973e96dab92e8a22`.
+- All JavaScript-side jobs passed. All failures are on the Rust side, exactly the 5 jobs described, plus the aggregate `Rust CI/CD / Rust Stage` job failing with annotations "required lint/test/coverage: failure".
+
+## 2. Exact first error lines (from `gh run view --log-failed`)
+
+**Lint and Format Check — "Run Clippy" step, exit code 101:**
+```
+error: unused import: `Path`
+  --> src/bin/main.rs:11:17
+   |
+11 | use std::path::{Path, PathBuf};
+   |                 ^^^^
+   = note: `-D unused-imports` implied by `-D warnings`
+error: could not compile `start-command` (bin "start") due to 1 previous error
+```
+
+**Test (ubuntu-26.04) — exit code 101, and Test (macos-26) — exit code 101:**
+```
+error[E0596]: cannot borrow `expected_body` as mutable, as it is not declared as mutable
+   --> tests/regression_286.rs:188:17
+188 |     expected_body["env"] = json!({"FORMAL_AI_INSTALL_GRANT": "workspace"});
+    |     ^^^^^^^^^^^^^ cannot borrow as mutable
+help: consider changing this to be mutable
+185 |     let mut expected_body =
+    |         +++
+error: could not compile `start-command` (test "regression_286") due to 1 previous error
+```
+
+**Test (windows-2025) — exit code 1:** same `unused import: Path` at `src\bin\main.rs:11:17`, but from the `(bin "start" test)` target: `error: could not compile start-command (bin "start" test) due to 1 previous error`.
+
+**Code Coverage (Rust, Linux only) — exit code 1:** tarpaulin hit the same compile error (`Error: "Failed to compile tests! error[E0596] ... tests/regression_286.rs:188:17"`), so no coverage summary was produced: `❌ Could not determine coverage: no tarpaulin "% coverage" summary in the log`.
+
+## 3. Root-cause attribution
+
+There are exactly **two distinct errors**, and **neither comes from the dead_code fixes**:
+
+1. **`unused import: Path` (src/bin/main.rs:11:17)** — the import `use std::path::{Path, PathBuf};` dates from commit 6590862 ("Use command-stream for native Rust pipe execution"). At fb3b004, `Path` has no remaining use in main.rs (only `PathBuf` is used, at line 106). The dead_code fix commits (e7eb5fe "Clear Rust dead_code in natural_language_config" and 1dab2e9 "Allow dead_code for target_env_for") only touched `rust/src/lib/natural_language_config.rs` and added `#[allow(dead_code)]` attributes — they did not touch main.rs. This is a pre-existing unused import, surfaced because CI runs with `RUSTFLAGS: -Dwarnings`.
+
+2. **E0596 on `expected_body` (tests/regression_286.rs:185/188)** — introduced by commit 7b5c8cb ("test(natural-language-mode): pin the shared contract to the shipped default target grants"), which added the `if target == "formal-ai" { expected_body["env"] = ... }` branch after declaring `let expected_body = json!(...)` without `mut`. Not from the dead_code fixes and not from the summarization code (ac84dfe/97e356c/d5d513e touch other areas).
+
+The new summarization code is not implicated in any failure.
+
+## 4. Smallest fix for each distinct error
+
+1. **src/bin/main.rs:11** — remove `Path` from the import: `use std::path::PathBuf;`. (One-token change; fixes the Clippy job, the windows test job.)
+2. **rust/tests/regression_286.rs:185** — add `mut`: `let mut expected_body = json!(...)` (exactly the compiler's suggested help). This fixes the ubuntu, macos, and coverage jobs, since all three fail from the same E0596.
+
+After both one-line changes, all 5 failed Rust jobs would clear; coverage's failure is purely downstream of the same compile error, not a real threshold breach.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+I could not compile this memory request without dropping a step. ## 1. All failures are on the Rust side, exactly the 5 jobs described, plus the aggregate `Rust CI/CD / Rust Stage` job failing with annotations "required lint/test/coverage: failure". Exact first error lines (from `gh run view --log-failed`)
+
+**Lint and Format Check — "Run Clippy" step, exit code 101:**
+```
+error: unused import: `Path`
+  --> src/bin/main. rs:11:17
+   |
+11 | use std::path::{Path, PathBuf};
+   |                 ^^^^
+   = note: `-D unused-imports` implied by `-D warnings`
+error: could not compile `start-command` (bin "start") due to 1 previous error
+```
+
+**Test (ubuntu-26.04) — exit code 101, and Test (macos-26) — exit code 101:**
+```
+error[E0596]: cannot borrow `expected_body` as mutable, as it is not declared as mutable
+   --> tests/regression_286. rs:188:17
+188 |     expected_body["env"] = json! ({"FORMAL_AI_INSTALL_GRANT": "workspace"});
+    |     ^^^^^^^^^^^^^ cannot borrow as mutable
+help: consider changing this to be mutable
+185 |     let mut expected_body =
+    |         +++
+error: could not compile `start-command` (test "regression_286") due to 1 previous error
+```
+
+**Test (windows-2025) — exit code 1:** same `unused import: Path` at `src\bin\main. rs:11:17`, but from the `(bin "start" test)` target: `error: could not compile start-command (bin "start" test) due to 1 previous error`. **Code Coverage (Rust, Linux only) — exit code 1:** tarpaulin hit the same compile error (`Error: "Failed to compile tests! rs:188:17"`), so no coverage summary was produced: `❌ Could not determine coverage: no tarpaulin "% coverage" summary in the log`. rs:11:17)** — the import `use std::path::{Path, PathBuf};` dates from commit 6590862 ("Use command-stream for native Rust pipe execution"). rs (only `PathBuf` is used, at line 106). )` without `mut`. )` (exactly the compiler's suggested help).
+
+qwen summarization response:
+## Run record
+
+**Task:** Read-only investigation of CI/CD run 49242820816 (link-foundation/start, commit fb3b004) in `/home/konard/Archive/tmp/opencode/start-repo`; report run conclusion, exact first error lines for the 5 failed Rust jobs, root-cause attribution (dead_code fix vs summarization code vs other), and smallest fix per distinct error. No edits permitted.
+
+### formal-ai output
+Failed to produce an investigation: `I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family`
+
+### Qwen output (complete)
+Investigation done, read-only, no edits.
+
+**Run conclusion:** Run 49242820816 = "natural-language-mode JavaScript CI/CD" (link-foundation/start#291), status `completed`, **conclusion `failure`**, head_sha `fb3b00405fef90bbf2f93a97973e96dab92e8a22`. All JavaScript jobs passed; all failures Rust-side — the 5 described jobs plus aggregate `Rust CI/CD / Rust Stage` annotated "required lint/test/coverage: failure".
+
+**Exact first error lines:**
+
+- *Lint and Format Check (Clippy, exit 101):*
+```
+error: unused import: `Path`
+  --> src/bin/main.rs:11:17
+11 | use std::path::{Path, PathBuf};
+   |                 ^^^^
+   = note: `-D unused-imports` implied by `-D warnings`
+error: could not compile `start-command` (bin "start") due to 1 previous error
+```
+- *Test ubuntu-26.04 and macos-26 (exit 101):*
+```
+error[E0596]: cannot borrow `expected_body` as mutable, as it is not declared as mutable
+   --> tests/regression_286.rs:188:17
+188 |     expected_body["env"] = json!({"FORMAL_AI_INSTALL_GRANT": "workspace"});
+help: consider changing this to be mutable
+185 |     let mut expected_body =
+error: could not compile `start-command` (test "regression_286") due to 1 previous error
+```
+- *Test windows-2025 (exit 1):* same unused-import `Path` at `src\bin\main.rs:11:17`, from `(bin "start" test)`.
+- *Code Coverage Rust (exit 1):* tarpaulin hit the same E0596 (`Failed to compile tests! ... tests/regression_286.rs:188:17`), so `❌ Could not determine coverage: no tarpaulin "% coverage" summary in the log`.
+
+**Root cause — two distinct errors, neither from dead_code fixes nor summarization code:**
+1. `unused import: Path` (src/bin/main.rs:11) — pre-existing since commit 6590862 ("Use command-stream for native Rust pipe execution"); `Path` unused at fb3b004 (only `PathBuf`, line 106). The dead_code commits (e7eb5fe, 1dab2e9) only touched `rust/src/lib/natural_language_config.rs` adding `#[allow(dead_code)]`. Surfaced because CI sets `RUSTFLAGS: -Dwarnings`.
+2. E0596 on `expected_body` — introduced by 7b5c8cb ("pin the shared contract to the shipped default target grants"), which added `if target == "formal-ai" { expected_body["env"] = ... }` after `let expected_body = json!(...)` without `mut`. Not from summarization commits (ac84dfe/97e356c/d5d513e touch other areas).
+
+**Smallest fixes:**
+1. `src/bin/main.rs:11` → `use std::path::PathBuf;` (clears Clippy and windows test).
+2. `rust/tests/regression_286.rs:185` → `let mut expected_body = json!(...)` (clears ubuntu, macos, coverage). Coverage failure is downstream of the same compile error, not a real threshold breach.
+
+### formal-ai summary
+Marked `status: ok`, but the content is a corrupted merge of the Qwen answer: retains the formal-ai failure marker and garbled code blocks (paths mangled as `src/bin/main. rs:11:17`, `tests/regression_286. rs:188:17`), with the root-cause and fix sections largely dropped.

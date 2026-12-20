@@ -31,10 +31,10 @@ const EXPECTED = {
   // A content search is the workspace-search arm's grep, which lists file:line
   // hits (PR #1188 T90).
   agent_shell_search_todo: shell("grep -rnHw --exclude-dir=.git -- 'TODO' '.'"),
-  agent_shell_delete_en: shell("rm old.txt"),
-  agent_shell_delete_ru: shell("rm old.txt"),
-  agent_shell_delete_hi: shell("rm old.txt"),
-  agent_shell_delete_zh: shell("rm old.txt"),
+  agent_shell_delete_en: { final: "{\"command\":\"rm old.txt\",\"reason\":\"policy:destructive_command_blocked\",\"schema\":\"destructive-command-guard/v1\"}" },
+  agent_shell_delete_ru: { final: "{\"command\":\"rm old.txt\",\"reason\":\"policy:destructive_command_blocked\",\"schema\":\"destructive-command-guard/v1\"}" },
+  agent_shell_delete_hi: { final: "{\"command\":\"rm old.txt\",\"reason\":\"policy:destructive_command_blocked\",\"schema\":\"destructive-command-guard/v1\"}" },
+  agent_shell_delete_zh: { final: "{\"command\":\"rm old.txt\",\"reason\":\"policy:destructive_command_blocked\",\"schema\":\"destructive-command-guard/v1\"}" },
   agent_shell_opencode_quotes: shell("echo ISSUE749_OPENCODE_TWO_WORDS SECOND_ARGUMENT"),
   agent_shell_delete_step_two: { final: "The command completed successfully without output." },
   agent_shell_pwd_done: { final: "The `pwd` command completed. Output:" },

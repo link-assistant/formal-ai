@@ -1,0 +1,32 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+│
+│ Here's the git status for this repo (`/home/konard/Archive/tmp/opencode/start-repo`):
+│ **Branch:** `natural-language-mode`
+│ - Ahead of `origin/natural-language-mode` by **6 commits** (not yet pushed)
+│ **Untracked files** (not staged):
+│ - `js/note.txt`
+│ - `js/proof.txt`
+│ **Working tree:** clean otherwise — nothing staged, no modified tracked files. Only the two untracked files are present.
+│ Note: per the repo's CI-owner rules, those 6 local commits should not be pushed until the single-push gate is satisfied (all required JS checks pass on the same commit, clean worktree, current main ancestry). Want me to check the diff of those 6 commits or the CI status before anything else?
+│
+✗
+│ agent     formal-ai
+│ error     failed — no tool calls, settled after 1 round(s)
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+│
+│ Git status for `/home/konard/Archive/tmp/opencode/start-repo`:
+│ **Branch:** `natural-language-mode` — ahead of `origin/natural-language-mode` by **6 commits** (unpushed)
+│ **Untracked files:**
+│ - `js/note.txt`
+│ - `js/proof.txt`
+│ **Otherwise clean:** nothing staged, no modified tracked files.
+│ Per the CI-owner rules, those 6 local commits stay unpushed until the single-push gate is satisfied (JS checks pass on the same commit, clean worktree, current main ancestry). Nothing else remains to do here — let me know if you want the diff of the 6 commits or CI status checked.
+│
+✗
+│ agent     qwen
+│ error     failed — no tool calls, settled after 1 round(s)

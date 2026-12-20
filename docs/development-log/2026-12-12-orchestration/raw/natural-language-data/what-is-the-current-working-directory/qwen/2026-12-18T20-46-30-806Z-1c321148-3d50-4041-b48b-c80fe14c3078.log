@@ -1,0 +1,44 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-18 20:46:30.806
+Task: what-is-the-current-working-directory
+Target: qwen
+Endpoint: http://127.0.0.1:9932/v1
+Round cap: (none)
+
+=== System message ===
+  Trace of previous target formal-ai.
+  No tool calls were executed.
+  Final answer: /home/konard
+  Do not recheck this work; it is already done. Continue only with what remains.
+
+=== Prompts ===
+  Request: What is the current working directory?
+==================================================
+
+  Status: 0
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+No tool calls were executed.
+Final answer: /home/konard
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] What is the current working directory?
+  Response status: 0
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {"id":"start-agent-bun-1797626825125","object":"chat.completion","model":"qwen","choices":[{"index":0,"message":{"role":"assistant","content":"The current working directory is `/home/konard`."},"finish_reason":"stop"}]}
+
+=== Final speech ===
+  The current working directory is `/home/konard`.
+
+=== Raw receipt body (appendix) ===
+  {"id":"start-agent-bun-1797626825125","object":"chat.completion","model":"qwen","choices":[{"index":0,"message":{"role":"assistant","content":"The current working directory is `/home/konard`."},"finish_reason":"stop"}]}
+
+==================================================
+Finished: 2026-12-18 20:47:05.135

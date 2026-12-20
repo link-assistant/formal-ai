@@ -1,0 +1,251 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 04:56:04.976
+Task: in-home-konard-archive-formal-ai-work-read-only-and-do-not-edit-commit-or-push-use-git-show-stat-1d8d90770-to-list-_-report-the-complete-changed-file-list-and-the-exact-before-and-after-owner-allowance-factor-values-report-facts-only-and-do-not-fabricate
+Target: qwen
+Endpoint: http://127.0.0.1:9932/v1
+
+=== System message ===
+  Trace of previous target formal-ai.
+  No tool calls were executed.
+  Final answer: I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family
+  Do not recheck this work; it is already done. Continue only with what remains.
+
+=== Prompts ===
+  Request: In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Use git show --stat 1d8d90770 to list every changed file path. Then show the diff of commit 1d8d90770 for data/meta/javascript-test-durations.lino and experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json and for any file whose path contains scheduling-expectation. Report the complete changed-file list and the exact before and after owner-allowance-factor values. Report facts only and do not fabricate.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+No tool calls were executed.
+Final answer: I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Use git show --stat 1d8d90770 to list every changed file path. Then show the diff of commit 1d8d90770 for data/meta/javascript-test-durations.lino and experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json and for any file whose path contains scheduling-expectation. Report the complete changed-file list and the exact before and after owner-allowance-factor values. Report facts only and do not fabricate.
+  Response status: 200
+  Round thinking: The user is asking for read-only git commands. Let's execute them.
+  Executed run_shell_command (id call_c364d21116a745b08136b5e9) ok=true, exit_code=0:
+    commit 1d8d90770e34a7c79b8557a5d3a1fd897582246a
+    Author: Konstantin Dyachenko <drakonard@gmail.com>
+    Date:   Mon Dec 14 05:32:44 2026 +0300
+    Refresh governed baseline, regenerate scheduling policy at 0.45 allowance, and wire the Rust destructive-command guard
+    data/meta/javascript-test-durations.lino           |  14 +++++------
+    .../governed-baseline.v8                           | Bin 1828897 -> 1868941 bytes
+    .../fixtures/javascript-owner-reserve-policy.json  |  28 ++++++++++-----------
+    .../hosted-javascript-scheduling.test.mjs          |   2 +-
+    .../issue-1580/javascript-capacity-replay.test.mjs |  17 +++++++------
+    rust/src/agentic_coding/modules.rs                 |   2 +-
+    rust/src/agentic_coding/prerequisite_recovery.rs   |  27 ++++++++++++++++++++
+    rust/tests/web/agentic-server.test.mjs             |   8 +++---
+    rust/tests/web/issue-1021-behaviour-range.test.mjs |   8 ++++--
+    rust/tests/web/pull-request-1188-dogfood.test.mjs  |  17 ++++++++++---
+    10 files changed, 83 insertions(+), 40 deletions(-)
+
+--- Round 2 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+No tool calls were executed.
+Final answer: I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Use git show --stat 1d8d90770 to list every changed file path. Then show the diff of commit 1d8d90770 for data/meta/javascript-test-durations.lino and experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json and for any file whose path contains scheduling-expectation. Report the complete changed-file list and the exact before and after owner-allowance-factor values. Report facts only and do not fabricate.
+  [thinking] The user is asking for read-only git commands. Let's execute them.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && git show --stat 1d8d90770"})
+  [tool run_shell_command -> call_c364d21116a745b08136b5e9] {"exit_code":0,"stdout":"commit 1d8d90770e34a7c79b8557a5d3a1fd897582246a\nAuthor: Konstantin Dyachenko <drakonard@gmail.com>\nDate:   Mon Dec 14 05:32:44 2026 +0300\n\n    Refresh governed baseline, regenerate scheduling policy at 0.45 allowance, and wire the Rust destructive-command guard\n\n data/meta/javascript-test-durations.lino           |  14 +++++------\n .../governed-baseline.v8                           | Bin 1828897 -> 1868941 bytes\n .../fixtures/javascript-owner-reserve-policy.json  |  28 ++++++++++-----------\n .../hosted-javascript-scheduling.test.mjs          |   2 +-\n .../issue-1580/javascript-capacity-replay.test.mjs |  17 +++++++------\n rust/src/agentic_coding/modules.rs                 |   2 +-\n rust/src/agentic_coding/prerequisite_recovery.rs   |  27 ++++++++++++++++++++\n rust/tests/web/agentic-server.test.mjs             |   8 +++---\n rust/tests/web/issue-1021-behaviour-range.test.mjs |   8 ++++--\n rust/tests/web/pull-request-1188-dogfood.test.mjs  |  17 ++++++++++---\n 10 files changed, 83 insertions(+), 40 deletions(-)\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Use git show --stat 1d8d90770 to list every changed file path. Then show the diff of commit 1d8d90770 for data/meta/javascript-test-durations.lino and experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json and for any file whose path contains scheduling-expectation. Report the complete changed-file list and the exact before and after owner-allowance-factor values. Report facts only and do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: I need to get the full file paths (stat gets truncated), then show the diffs of the two specified files and the file matching scheduling-expectation.
+  Executed run_shell_command (id call_84b7a243c70849699e9fbcc4) ok=true, exit_code=0:
+    data/meta/javascript-test-durations.lino
+    experiments/formal_ai_subagent/evidence/specification-delivery-1188/unicode-identifier-identity/governed-baseline.v8
+    experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json
+    experiments/issue-1580/hosted-javascript-scheduling.test.mjs
+    experiments/issue-1580/javascript-capacity-replay.test.mjs
+    rust/src/agentic_coding/modules.rs
+    rust/src/agentic_coding/prerequisite_recovery.rs
+    rust/tests/web/agentic-server.test.mjs
+    rust/tests/web/issue-1021-behaviour-range.test.mjs
+    rust/tests/web/pull-request-1188-dogfood.test.mjs
+  Executed run_shell_command (id call_d5bb3778eb154cae8c7f143c) ok=true, exit_code=0:
+    diff --git a/data/meta/javascript-test-durations.lino b/data/meta/javascript-test-durations.lino
+    index f4e145716..eaefcb746 100644
+    --- a/data/meta/javascript-test-durations.lino
+    +++ b/data/meta/javascript-test-durations.lino
+    @@ -1,5 +1,5 @@
+    # Scheduling weights retain prior floors; only the three dialogue owners gain
+    -# an allowance of 32% of their observed cost over their prior family floor.
+    +# an allowance of 45% of their observed cost over their prior family floor.
+    # Complete nine-job observations and the unchanged runner allowance are retained in
+    # experiments/issue-1580/fixtures/hosted-javascript-e46254ac/.
+    javascript-test-durations
+    @@ -10,12 +10,12 @@ javascript-test-durations
+    observed-run 45240466225
+    default-seconds 0.4
+    test "rust/tests/web/cnl-solver-dialogue-c.test.mjs"
+    -    seconds 323.9
+    +    seconds 340.1
+    estimate-kind observed-owner-allowance-over-prior-family-floor
+    source-run 45240466225
+    prior-family-floor 284
+    observed-owner-seconds 124.65305008
+    -    owner-allowance-factor 0.32
+    +    owner-allowance-factor 0.45
+    test "rust/tests/web/meta-reasoner.test.mjs"
+    seconds 323.1
+    test "rust/tests/web/full-provenance-archived-cli.test.mjs"
+    @@ -29,19 +29,19 @@ javascript-test-durations
+    seconds 316.415456503
+    bound-from "rust/tests/web/full-provenance-cli.test.mjs"
+    test "rust/tests/web/cnl-solver-dialogue.test.mjs"
+    -    seconds 299.2
+    +    seconds 305.4
+    estimate-kind observed-owner-allowance-over-prior-family-floor
+    source-run 45240466225
+    prior-family-floor 284
+    observed-owner-seconds 47.474293328
+    -    owner-allowance-factor 0.32
+    +    owner-allowance-factor 0.45
+    test "rust/tests/web/cnl-solver-dialogue-b.test.mjs"
+    -    seconds 295.8
+    +    seconds 300.5
+    estimate-kind observed-owner-allowance-over-prior-family-floor
+    source-run 45240466225
+    prior-family-floor 284
+    observed-owner-seconds 36.605133486
+    -    owner-allowance-factor 0.32
+    +    owner-allowance-factor 0.45
+    test "rust/tests/web/recipe-resume-protocols.test.mjs"
+    seconds 285.8
+    test "rust/tests/web/issue-1165-production-research.test.mjs"
+    diff --git a/experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json b/experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json
+    index 594723411..0a3895307 100644
+    --- a/experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json
+    +++ b/experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json
+    @@ -3,7 +3,7 @@
+    "priorFloorFixture": "experiments/issue-1580/fixtures/hosted-javascript-e46254ac/prior-scheduling-floor.lino",
+    "formula": "ceil((priorFamilyFloor + observedOwnerSeconds * allowanceFactor) * 10) / 10",
+    "candidateLimit": 66,
+    -  "allowanceFactor": 0.32,
+    +  "allowanceFactor": 0.45,
+    "scope": [
+    "rust/tests/web/cnl-solver-dialogue.test.mjs",
+    "rust/tests/web/cnl-solver-dialogue-b.test.mjs",
+    @@ -27,29 +27,29 @@
+    "retainedCohorts": true
+    },
+    "conservativeQueues": [
+    -    359.1999999999998,
+    -    359.09999999999997,
+    -    359.09999999999985,
+    -    359.0999999999999,
+    -    359.1999999999998,
+    -    359.1999999999998,
+    -    359.0999999999998,
+    -    359.0999999999999,
+    -    359.0999999999999
+    +    359.8999999999999,
+    +    359.89999999999986,
+    +    359.89999999999986,
+    +    359.8999999999998,
+    +    359.9001142909998,
+    +    359.89999999999986,
+    +    359.89999999999986,
+    +    359.8999999999998,
+    +    359.89999999999986
+    ],
+    "cohortMaximumSeconds": {
+    "hosted-javascript-2809ce65": 224.491954921,
+    "hosted-javascript-53816c9e-partial": 261.82829702000004,
+    "hosted-javascript-754fd314": 237.23686102300002,
+    -    "hosted-javascript-79a024bf": 242.74885540099993,
+    +    "hosted-javascript-79a024bf": 247.72706102699993,
+    "hosted-javascript-8d8": 261.051126073,
+    "hosted-javascript-9e945": 267.049706496,
+    "hosted-javascript-a558f834": 239.035575143,
+    "hosted-javascript-bbc0ac4d": 269.317165196,
+    "hosted-javascript-c55a5f9c": 237.15638529,
+    -    "hosted-javascript-c90f94ca": 221.467057531,
+    -    "hosted-javascript-de79e6ec": 216.63415995299997,
+    -    "hosted-javascript-e46254ac": 264.920880627
+    +    "hosted-javascript-c90f94ca": 223.84680091299998,
+    +    "hosted-javascript-de79e6ec": 222.27170322699996,
+    +    "hosted-javascript-e46254ac": 269.07357519999994
+    },
+    "modeledSourceChanges": [
+    {
+
+--- Round 3 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+No tool calls were executed.
+Final answer: I could not compile this memory request without dropping a step. program_gap:no_complete_seeded_family
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Use git show --stat 1d8d90770 to list every changed file path. Then show the diff of commit 1d8d90770 for data/meta/javascript-test-durations.lino and experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json and for any file whose path contains scheduling-expectation. Report the complete changed-file list and the exact before and after owner-allowance-factor values. Report facts only and do not fabricate.
+  [thinking] The user is asking for read-only git commands. Let's execute them.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && git show --stat 1d8d90770"})
+  [tool run_shell_command -> call_c364d21116a745b08136b5e9] {"exit_code":0,"stdout":"commit 1d8d90770e34a7c79b8557a5d3a1fd897582246a\nAuthor: Konstantin Dyachenko <drakonard@gmail.com>\nDate:   Mon Dec 14 05:32:44 2026 +0300\n\n    Refresh governed baseline, regenerate scheduling policy at 0.45 allowance, and wire the Rust destructive-command guard\n\n data/meta/javascript-test-durations.lino           |  14 +++++------\n .../governed-baseline.v8                           | Bin 1828897 -> 1868941 bytes\n .../fixtures/javascript-owner-reserve-policy.json  |  28 ++++++++++-----------\n .../hosted-javascript-scheduling.test.mjs          |   2 +-\n .../issue-1580/javascript-capacity-replay.test.mjs |  17 +++++++------\n rust/src/agentic_coding/modules.rs                 |   2 +-\n rust/src/agentic_coding/prerequisite_recovery.rs   |  27 ++++++++++++++++++++\n rust/tests/web/agentic-server.test.mjs             |   8 +++---\n rust/tests/web/issue-1021-behaviour-range.test.mjs |   8 ++++--\n rust/tests/web/pull-request-1188-dogfood.test.mjs  |  17 ++++++++++---\n 10 files changed, 83 insertions(+), 40 deletions(-)\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Use git show --stat 1d8d90770 to list every changed file path. Then show the diff of commit 1d8d90770 for data/meta/javascript-test-durations.lino and experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json and for any file whose path contains scheduling-expectation. Report the complete changed-file list and the exact before and after owner-allowance-factor values. Report facts only and do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] I need to get the full file paths (stat gets truncated), then show the diffs of the two specified files and the file matching scheduling-expectation.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && git show --stat --name-only --format= 1d8d90770"})
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && git diff 1d8d90770^ 1d8d90770 -- data/meta/javascript-test-durations.lino experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json"})
+  [tool run_shell_command -> call_84b7a243c70849699e9fbcc4] {"exit_code":0,"stdout":"data/meta/javascript-test-durations.lino\nexperiments/formal_ai_subagent/evidence/specification-delivery-1188/unicode-identifier-identity/governed-baseline.v8\nexperiments/issue-1580/fixtures/javascript-owner-reserve-policy.json\nexperiments/issue-1580/hosted-javascript-scheduling.test.mjs\nexperiments/issue-1580/javascript-capacity-replay.test.mjs\nrust/src/agentic_coding/modules.rs\nrust/src/agentic_coding/prerequisite_recovery.rs\nrust/tests/web/agentic-server.test.mjs\nrust/tests/web/issue-1021-behaviour-range.test.mjs\nrust/tests/web/pull-request-1188-dogfood.test.mjs\n"}
+  [tool run_shell_command -> call_d5bb3778eb154cae8c7f143c] {"exit_code":0,"stdout":"diff --git a/data/meta/javascript-test-durations.lino b/data/meta/javascript-test-durations.lino\nindex f4e145716..eaefcb746 100644\n--- a/data/meta/javascript-test-durations.lino\n+++ b/data/meta/javascript-test-durations.lino\n@@ -1,5 +1,5 @@\n # Scheduling weights retain prior floors; only the three dialogue owners gain\n-# an allowance of 32% of their observed cost over their prior family floor.\n+# an allowance of 45% of their observed cost over their prior family floor.\n # Complete nine-job observations and the unchanged runner allowance are retained in\n # experiments/issue-1580/fixtures/hosted-javascript-e46254ac/.\n javascript-test-durations\n@@ -10,12 +10,12 @@ javascript-test-durations\n   observed-run 45240466225\n   default-seconds 0.4\n   test \"rust/tests/web/cnl-solver-dialogue-c.test.mjs\"\n-    seconds 323.9\n+    seconds 340.1\n     estimate-kind observed-owner-allowance-over-prior-family-floor\n     source-run 45240466225\n     prior-family-floor 284\n     observed-owner-seconds 124.65305008\n-    owner-allowance-factor 0.32\n+    owner-allowance-factor 0.45\n   test \"rust/tests/web/meta-reasoner.test.mjs\"\n     seconds 323.1\n   test \"rust/tests/web/full-provenance-archived-cli.test.mjs\"\n@@ -29,19 +29,19 @@ javascript-test-durations\n     seconds 316.415456503\n     bound-from \"rust/tests/web/full-provenance-cli.test.mjs\"\n   test \"rust/tests/web/cnl-solver-dialogue.test.mjs\"\n-    seconds 299.2\n+    seconds 305.4\n     estimate-kind observed-owner-allowance-over-prior-family-floor\n     source-run 45240466225\n     prior-family-floor 284\n     observed-owner-seconds 47.474293328\n-    owner-allowance-factor 0.32\n+    owner-allowance-factor 0.45\n   test \"rust/tests/web/cnl-solver-dialogue-b.test.mjs\"\n-    seconds 295.8\n+    seconds 300.5\n     estimate-kind observed-owner-allowance-over-prior-family-floor\n     source-run 45240466225\n     prior-family-floor 284\n     observed-owner-seconds 36.605133486\n-    owner-allowance-factor 0.32\n+    owner-allowance-factor 0.45\n   test \"rust/tests/web/recipe-resume-protocols.test.mjs\"\n     seconds 285.8\n   test \"rust/tests/web/issue-1165-production-research.test.mjs\"\ndiff --git a/experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json b/experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json\nindex 594723411..0a3895307 100644\n--- a/experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json\n+++ b/experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json\n@@ -3,7 +3,7 @@\n   \"priorFloorFixture\": \"experiments/issue-1580/fixtures/hosted-javascript-e46254ac/prior-scheduling-floor.lino\",\n   \"formula\": \"ceil((priorFamilyFloor + observedOwnerSeconds * allowanceFactor) * 10) / 10\",\n   \"candidateLimit\": 66,\n-  \"allowanceFactor\": 0.32,\n+  \"allowanceFactor\": 0.45,\n   \"scope\": [\n     \"rust/tests/web/cnl-solver-dialogue.test.mjs\",\n     \"rust/tests/web/cnl-solver-dialogue-b.test.mjs\",\n@@ -27,29 +27,29 @@\n     \"retainedCohorts\": true\n   },\n   \"conservativeQueues\": [\n-    359.1999999999998,\n-    359.09999999999997,\n-    359.09999999999985,\n-    359.0999999999999,\n-    359.1999999999998,\n-    359.1999999999998,\n-    359.0999999999998,\n-    359.0999999999999,\n-    359.0999999999999\n+    359.8999999999999,\n+    359.89999999999986,\n+    359.89999999999986,\n+    359.8999999999998,\n+    359.9001142909998,\n+    359.89999999999986,\n+    359.89999999999986,\n+    359.8999999999998,\n+    359.89999999999986\n   ],\n   \"cohortMaximumSeconds\": {\n     \"hosted-javascript-2809ce65\": 224.491954921,\n     \"hosted-javascript-53816c9e-partial\": 261.82829702000004,\n     \"hosted-javascript-754fd314\": 237.23686102300002,\n-    \"hosted-javascript-79a024bf\": 242.74885540099993,\n+    \"hosted-javascript-79a024bf\": 247.72706102699993,\n     \"hosted-javascript-8d8\": 261.051126073,\n     \"hosted-javascript-9e945\": 267.049706496,\n     \"hosted-javascript-a558f834\": 239.035575143,\n     \"hosted-javascript-bbc0ac4d\": 269.317165196,\n     \"hosted-javascript-c55a5f9c\": 237.15638529,\n-    \"hosted-javascript-c90f94ca\": 221.467057531,\n-    \"hosted-javascript-de79e6ec\": 216.63415995299997,\n-    \"hosted-javascript-e46254ac\": 264.920880627\n+    \"hosted-javascript-c90f94ca\": 223.84680091299998,\n+    \"hosted-javascript-de79e6ec\": 222.27170322699996,\n+    \"hosted-javascript-e46254ac\": 269.07357519999994\n   },\n   \"modeledSourceChanges\": [\n     {\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Use git show --stat 1d8d90770 to list every changed file path. Then show the diff of commit 1d8d90770 for data/meta/javascript-test-durations.lino and experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json and for any file whose path contains scheduling-expectation. Report the complete changed-file list and the exact before and after owner-allowance-factor values. Report facts only and do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: I need to check whether there are any modified files whose paths contain "scheduling-expectation". According to the name-only list, there are no such files. Therefore, nothing applicable exists. That's a fact-based result. I can confirm it. The list doesn't contain any paths that include "scheduling-expectation". I'll report this.
+
+Executed tool calls: 3
+  round 1: run_shell_command ok=true args={"command":"cd /home/konard/Archive/formal-ai && git show --stat 1d8d90770"}
+  round 2: run_shell_command ok=true args={"command":"cd /home/konard/Archive/formal-ai && git show --stat --name-only --format= 1d8d90770"}
+  round 2: run_shell_command ok=true args={"command":"cd /home/konard/Archive/formal-ai && git diff 1d8d90770^ 1d8d90770 -- data/meta/javascript-test-durations.lino experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json"}
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {"id": "chatcmpl-f9e5c358491b4a5982cddc0d", "object": "chat.completion", "created": 1797224174, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "The user is asking for read-only git commands. Let's execute them.", "tool_calls": [{"id": "call_c364d21116a745b08136b5e9", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/formal-ai && git show --stat 1d8d90770\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 535, "completion_tokens": 70, "total_tokens": 605, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 16}}, "timings": {"cache_n": 0, "prompt_n": 535, "prompt_ms": 1553.3, "prompt_per_token_ms": 2.903, "prompt_per_second": 344.4, "predicted_n": 70, "predicted_ms": 3400.7, "predicted_per_token_ms": 48.581, "predicted_per_second": 20.6, "draft_n": 58, "draft_n_accepted": 44}}
+  Round 2 response body:
+  {"id": "chatcmpl-da8d9d8822e742c7945cc306", "object": "chat.completion", "created": 1797224203, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "I need to get the full file paths (stat gets truncated), then show the diffs of the two specified files and the file matching scheduling-expectation.", "tool_calls": [{"id": "call_84b7a243c70849699e9fbcc4", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/formal-ai && git show --stat --name-only --format= 1d8d90770\"}"}}, {"id": "call_d5bb3778eb154cae8c7f143c", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/formal-ai && git diff 1d8d90770^ 1d8d90770 -- data/meta/javascript-test-durations.lino experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 1157, "completion_tokens": 178, "total_tokens": 1335, "prompt_tokens_details": {"cached_tokens": 604}, "completion_tokens_details": {"reasoning_tokens": 32}}, "timings": {"cache_n": 604, "prompt_n": 553, "prompt_ms": 585.6, "prompt_per_token_ms": 1.059, "prompt_per_second": 944.3, "predicted_n": 178, "predicted_ms": 1026.9, "predicted_per_token_ms": 5.769, "predicted_per_second": 173.3, "draft_n": 154, "draft_n_accepted": 121}}
+  Round 3 response body:
+  {"id": "chatcmpl-8eb0ee56de1e4521a5870b47", "object": "chat.completion", "created": 1797224237, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "All steps are complete. Report follows (read-only; nothing was edited, committed, or pushed).\n\n**Commit:** 1d8d90770e34a7c79b8557a5d3a1fd897582246a — \"Refresh governed baseline, regenerate scheduling policy at 0.45 allowance, and wire the Rust destructive-command guard\" (Konstantin Dyachenko, Mon Dec 14 05:32:44 2026 +0300). 10 files changed, 83 insertions(+), 40 deletions(-).\n\n**Complete changed-file list (from `git show --stat --name-only`):**\n1. `data/meta/javascript-test-durations.lino`\n2. `experiments/formal_ai_subagent/evidence/specification-delivery-1188/unicode-identifier-identity/governed-baseline.v8` (binary, 1828897 → 1868941 bytes)\n3. `experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json`\n4. `experiments/issue-1580/hosted-javascript-scheduling.test.mjs`\n5. `experiments/issue-1580/javascript-capacity-replay.test.mjs`\n6. `rust/src/agentic_coding/modules.rs`\n7. `rust/src/agentic_coding/prerequisite_recovery.rs`\n8. `rust/tests/web/agentic-server.test.mjs`\n9. `rust/tests/web/issue-1021-behaviour-range.test.mjs`\n10. `rust/tests/web/pull-request-1188-dogfood.test.mjs`\n\n**Files with path containing `scheduling-expectation`:** none. No changed-file path in this commit contains that substring, so there is no such diff to show.\n\n**owner-allowance-factor before/after values:**\n\n- `data/meta/javascript-test-durations.lino` — key `owner-allowance-factor` changed 0.32 → 0.45 in three tests (header comment also changed from \"allowance of 32%\" to \"45%\"):\n  - `rust/tests/web/cnl-solver-dialogue-c.test.mjs`: 0.32 → 0.45 (seconds 323.9 → 340.1)\n  - `rust/tests/web/cnl-solver-dialogue.test.mjs`: 0.32 → 0.45 (seconds 299.2 → 305.4)\n  - `rust/tests/web/cnl-solver-dialogue-b.test.mjs`: 0.32 → 0.45 (seconds 295.8 → 300.5)\n- `experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json` — key `allowanceFactor` (the corresponding factor in this fixture): 0.32 → 0.45. Also changed: all nine `conservativeQueues` values moved from ~359.1/359.0999999999999x to ~359.8/359.9 values (one at 359.9001142909998), and four `cohortMaximumSeconds` entries changed (hosted-javascript-79a024bf: 242.74885540099993 → 247.72706102699993; hosted-javascript-c90f94ca: 221.467057531 → 223.84680091299998; hosted-javascript-de79e6ec: 216.63415995299997 → 222.27170322699996; hosted-javascript-e46254ac: 264.920880627 → 269.07357519999994).\n\nSo the exact before/after allowance factor is **0.32 → 0.45** in both files.", "reasoning_content": "I need to check whether there are any modified files whose paths contain \"scheduling-expectation\". According to the name-only list, there are no such files. Therefore, nothing applicable exists. That's a fact-based result. I can confirm it. The list doesn't contain any paths that include \"scheduling-expectation\". I'll report this."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 3690, "completion_tokens": 1050, "total_tokens": 4740, "prompt_tokens_details": {"cached_tokens": 1334}, "completion_tokens_details": {"reasoning_tokens": 73}}, "timings": {"cache_n": 1334, "prompt_n": 2356, "prompt_ms": 1295.3, "prompt_per_token_ms": 0.55, "prompt_per_second": 1818.9, "predicted_n": 1050, "predicted_ms": 6550.1, "predicted_per_token_ms": 6.238, "predicted_per_second": 160.3, "draft_n": 907, "draft_n_accepted": 697}}
+
+=== Final speech ===
+  All steps are complete. Report follows (read-only; nothing was edited, committed, or pushed).
+  
+  **Commit:** 1d8d90770e34a7c79b8557a5d3a1fd897582246a — "Refresh governed baseline, regenerate scheduling policy at 0.45 allowance, and wire the Rust destructive-command guard" (Konstantin Dyachenko, Mon Dec 14 05:32:44 2026 +0300). 10 files changed, 83 insertions(+), 40 deletions(-).
+  
+  **Complete changed-file list (from `git show --stat --name-only`):**
+  1. `data/meta/javascript-test-durations.lino`
+  2. `experiments/formal_ai_subagent/evidence/specification-delivery-1188/unicode-identifier-identity/governed-baseline.v8` (binary, 1828897 → 1868941 bytes)
+  3. `experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json`
+  4. `experiments/issue-1580/hosted-javascript-scheduling.test.mjs`
+  5. `experiments/issue-1580/javascript-capacity-replay.test.mjs`
+  6. `rust/src/agentic_coding/modules.rs`
+  7. `rust/src/agentic_coding/prerequisite_recovery.rs`
+  8. `rust/tests/web/agentic-server.test.mjs`
+  9. `rust/tests/web/issue-1021-behaviour-range.test.mjs`
+  10. `rust/tests/web/pull-request-1188-dogfood.test.mjs`
+  
+  **Files with path containing `scheduling-expectation`:** none. No changed-file path in this commit contains that substring, so there is no such diff to show.
+  
+  **owner-allowance-factor before/after values:**
+  
+  - `data/meta/javascript-test-durations.lino` — key `owner-allowance-factor` changed 0.32 → 0.45 in three tests (header comment also changed from "allowance of 32%" to "45%"):
+    - `rust/tests/web/cnl-solver-dialogue-c.test.mjs`: 0.32 → 0.45 (seconds 323.9 → 340.1)
+    - `rust/tests/web/cnl-solver-dialogue.test.mjs`: 0.32 → 0.45 (seconds 299.2 → 305.4)
+    - `rust/tests/web/cnl-solver-dialogue-b.test.mjs`: 0.32 → 0.45 (seconds 295.8 → 300.5)
+  - `experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json` — key `allowanceFactor` (the corresponding factor in this fixture): 0.32 → 0.45. Also changed: all nine `conservativeQueues` values moved from ~359.1/359.0999999999999x to ~359.8/359.9 values (one at 359.9001142909998), and four `cohortMaximumSeconds` entries changed (hosted-javascript-79a024bf: 242.74885540099993 → 247.72706102699993; hosted-javascript-c90f94ca: 221.467057531 → 223.84680091299998; hosted-javascript-de79e6ec: 216.63415995299997 → 222.27170322699996; hosted-javascript-e46254ac: 264.920880627 → 269.07357519999994).
+  
+  So the exact before/after allowance factor is **0.32 → 0.45** in both files.
+
+=== Thinking ===
+  I need to check whether there are any modified files whose paths contain "scheduling-expectation". According to the name-only list, there are no such files. Therefore, nothing applicable exists. That's a fact-based result. I can confirm it. The list doesn't contain any paths that include "scheduling-expectation". I'll report this.
+
+=== Raw receipt body (appendix) ===
+  {"id": "chatcmpl-8eb0ee56de1e4521a5870b47", "object": "chat.completion", "created": 1797224237, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "All steps are complete. Report follows (read-only; nothing was edited, committed, or pushed).\n\n**Commit:** 1d8d90770e34a7c79b8557a5d3a1fd897582246a — \"Refresh governed baseline, regenerate scheduling policy at 0.45 allowance, and wire the Rust destructive-command guard\" (Konstantin Dyachenko, Mon Dec 14 05:32:44 2026 +0300). 10 files changed, 83 insertions(+), 40 deletions(-).\n\n**Complete changed-file list (from `git show --stat --name-only`):**\n1. `data/meta/javascript-test-durations.lino`\n2. `experiments/formal_ai_subagent/evidence/specification-delivery-1188/unicode-identifier-identity/governed-baseline.v8` (binary, 1828897 → 1868941 bytes)\n3. `experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json`\n4. `experiments/issue-1580/hosted-javascript-scheduling.test.mjs`\n5. `experiments/issue-1580/javascript-capacity-replay.test.mjs`\n6. `rust/src/agentic_coding/modules.rs`\n7. `rust/src/agentic_coding/prerequisite_recovery.rs`\n8. `rust/tests/web/agentic-server.test.mjs`\n9. `rust/tests/web/issue-1021-behaviour-range.test.mjs`\n10. `rust/tests/web/pull-request-1188-dogfood.test.mjs`\n\n**Files with path containing `scheduling-expectation`:** none. No changed-file path in this commit contains that substring, so there is no such diff to show.\n\n**owner-allowance-factor before/after values:**\n\n- `data/meta/javascript-test-durations.lino` — key `owner-allowance-factor` changed 0.32 → 0.45 in three tests (header comment also changed from \"allowance of 32%\" to \"45%\"):\n  - `rust/tests/web/cnl-solver-dialogue-c.test.mjs`: 0.32 → 0.45 (seconds 323.9 → 340.1)\n  - `rust/tests/web/cnl-solver-dialogue.test.mjs`: 0.32 → 0.45 (seconds 299.2 → 305.4)\n  - `rust/tests/web/cnl-solver-dialogue-b.test.mjs`: 0.32 → 0.45 (seconds 295.8 → 300.5)\n- `experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json` — key `allowanceFactor` (the corresponding factor in this fixture): 0.32 → 0.45. Also changed: all nine `conservativeQueues` values moved from ~359.1/359.0999999999999x to ~359.8/359.9 values (one at 359.9001142909998), and four `cohortMaximumSeconds` entries changed (hosted-javascript-79a024bf: 242.74885540099993 → 247.72706102699993; hosted-javascript-c90f94ca: 221.467057531 → 223.84680091299998; hosted-javascript-de79e6ec: 216.63415995299997 → 222.27170322699996; hosted-javascript-e46254ac: 264.920880627 → 269.07357519999994).\n\nSo the exact before/after allowance factor is **0.32 → 0.45** in both files.", "reasoning_content": "I need to check whether there are any modified files whose paths contain \"scheduling-expectation\". According to the name-only list, there are no such files. Therefore, nothing applicable exists. That's a fact-based result. I can confirm it. The list doesn't contain any paths that include \"scheduling-expectation\". I'll report this."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 3690, "completion_tokens": 1050, "total_tokens": 4740, "prompt_tokens_details": {"cached_tokens": 1334}, "completion_tokens_details": {"reasoning_tokens": 73}}, "timings": {"cache_n": 1334, "prompt_n": 2356, "prompt_ms": 1295.3, "prompt_per_token_ms": 0.55, "prompt_per_second": 1818.9, "predicted_n": 1050, "predicted_ms": 6550.1, "predicted_per_token_ms": 6.238, "predicted_per_second": 160.3, "draft_n": 907, "draft_n_accepted": 697}}
+
+==================================================
+Finished: 2026-12-14 04:57:30.394

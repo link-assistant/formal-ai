@@ -1,0 +1,78 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+$ ls -t /home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data | head -3
+
+in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-diagnosis-no-edits-a-recent-s-run-failed-because-qwen-_-whether-executing-context-bounding-limited-the-prompt-read-the-relevant-code-paths-and-report-the-exact-root-cause-and-the-smallest-fix
+in-home-konard-archive-tmp-opencode-start-repo-give-each-summarization-agent-its-own-log-file-in-js-src-lib-natural-_-check-commit-with-message-log-summarization-agent-prompts-and-responses-then-attempt-one-bounded-git-push-report-gated-if-it-fails
+in-home-konard-archive-tmp-opencode-start-repo-extend-accumulatetaskfolder-in-js-src-lib-natural-language-store-js-so-the-_-accumulate-run-records-and-summary-artifacts-into-the-dataset-then-attempt-one-bounded-git-push-report-gated-if-it-fails
+
+✓
+│
+$ ls -la "/home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data/in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-diagnosis-no-edits-a-recent-s-run-failed-because-qwen-_-whether-executing-context-bounding-limited-the-prompt-read-the-relevant-code-paths-and-report-the-exact-root-cause-and-the-smallest-fix"
+
+total 4056
+drwxrwxr-x 4 konard konard 4096 дек 15 07:55 .
+drwxrwxr-x 123 konard konard 45056 дек 15 07:55 ..
+-rw-rw-r-- 1 konard konard 4086063 дек 15 07:55 2026-12-15T01-37-24-259Z-598f1bd3-4bea-4dd7-9802-67ac89cdcb73.cli-output.log
+drwxrwxr-x 2 konard konard 4096 дек 15 07:55 formal-ai
+-rw-rw-r-- 1 konard konard 1223 дек 15 07:55 prompt.md
+drwxrwxr-x 2 konard konard 4096 дек 15 07:55 qwen
+
+✓
+│
+$ BASE="/home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data/in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-diagnosis-no-edits-a-recent-s-run-failed-because-qwen-_-whether-executing-context-bounding-limited-the-prompt-read-the-relevant-code-paths-and-report-the-exact-root-cause-and-the-smallest-fix"; find "$BASE" -type f | sed "s|$BASE/||"; echo ---; ls -la "$BASE/formal-ai" "$BASE/qwen"
+
+qwen/2026-12-15T01-37-24-259Z-598f1bd3-4bea-4dd7-9802-67ac89cdcb73.log
+2026-12-15T01-37-24-259Z-598f1bd3-4bea-4dd7-9802-67ac89cdcb73.cli-output.log
+prompt.md
+formal-ai/2026-12-15T01-37-24-259Z-598f1bd3-4bea-4dd7-9802-67ac89cdcb73.log
+---
+/home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data/in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-diagnosis-no-edits-a-recent-s-run-failed-because-qwen-_-whether-executing-context-bounding-limited-the-prompt-read-the-relevant-code-paths-and-report-the-exact-root-cause-and-the-smallest-fix/formal-ai:
+total 12
+drwxrwxr-x 2 konard konard 4096 дек 15 07:55 .
+drwxrwxr-x 4 konard konard 4096 дек 15 07:55 ..
+-rw-rw-r-- 1 konard konard 2082 дек 15 07:55 2026-12-15T01-37-24-259Z-598f1bd3-4bea-4dd7-9802-67ac89cdcb73.log
+/home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data/in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-diagnosis-no-edits-a-recent-s-run-failed-because-qwen-_-whether-executing-context-bounding-limited-the-prompt-read-the-relevant-code-paths-and-report-the-exact-root-cause-and-the-smallest-fix/qwen:
+total 8
+drwxrwxr-x 2 konard konard 4096 дек 15 07:55 .
+drwxrwxr-x 4 konard konard 4096 дек 15 07:55 ..
+-rw-rw-r-- 1 konard konard 0 дек 15 07:55 2026-12-15T01-37-24-259Z-598f1bd3-4bea-4dd7-9802-67ac89cdcb73.log
+
+✓
+│
+$ BASE="/home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data/in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-diagnosis-no-edits-a-recent-s-run-failed-because-qwen-_-whether-executing-context-bounding-limited-the-prompt-read-the-relevant-code-paths-and-report-the-exact-root-cause-and-the-smallest-fix"; head -c 600 "$BASE/formal-ai/"*.log
+
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-15 01:37:24.259
+Task: in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-diagnosis-no-edits-a-recent-s-run-failed-because-qwen-_-whether-executing-context-bounding-limited-the-prompt-read-the-relevant-code-paths-and-report-the-exact-root-cause-and-the-smallest-fix
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+=== Prompts ===
+Request: In /home/konard/Archive/tmp/opencode/start-repo do a read-only diagnosis, no edits. A recent s run failed because qwen got a 197893 token prompt exceeding its 196608 wind
+
+✓
+│
+│
+│ Newest folder (from `ls -t | head -3`):
+│ `in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-diagnosis-no-edits-a-recent-s-run-failed-because-qwen-_-whether-executing-context-bounding-limited-the-prompt-read-the-relevant-code-paths-and-report-the-exact-root-cause-and-the-smallest-fix`
+│ Contents:
+│ - `prompt.md` (1223 B)
+│ - `2026-12-15T01-37-24-259Z-598f1bd3-4bea-4dd7-9802-67ac89cdcb73.cli-output.log` (4.1 MB)
+│ - `formal-ai/2026-12-15T01-37-24-259Z-...log` (2082 B)
+│ - `qwen/2026-12-15T01-37-24-259Z-...log` (0 B, empty)
+│ Run-record/summary artifact: yes — `formal-ai/...log` is a "Start Command Natural Language Log" containing timestamp, task, target, endpoint, and prompts/responses (i.e., a run record). No standalone `summary`/`run-record` JSON artifact file; the qwen log is empty, consistent with that task failing (197893-token prompt vs. 196608 window).
+│
+✓
+│ agent     qwen
+│ verdict   succeeded — settled after 5 round(s)

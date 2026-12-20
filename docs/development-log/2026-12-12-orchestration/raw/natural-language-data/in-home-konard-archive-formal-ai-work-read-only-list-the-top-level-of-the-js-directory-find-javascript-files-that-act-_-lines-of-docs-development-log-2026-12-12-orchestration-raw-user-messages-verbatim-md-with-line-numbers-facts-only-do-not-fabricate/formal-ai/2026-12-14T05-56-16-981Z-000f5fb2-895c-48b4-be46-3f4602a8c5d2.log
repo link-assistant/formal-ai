@@ -1,0 +1,154 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 05:56:16.981
+Task: in-home-konard-archive-formal-ai-work-read-only-list-the-top-level-of-the-js-directory-find-javascript-files-that-act-_-lines-of-docs-development-log-2026-12-12-orchestration-raw-user-messages-verbatim-md-with-line-numbers-facts-only-do-not-fabricate
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line. Then print the last 40 lines of docs/development-log/2026-12-12-orchestration/raw/user-messages-verbatim.md with line numbers. Facts only, do not fabricate.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line. Then print the last 40 lines of docs/development-log/2026-12-12-orchestration/raw/user-messages-verbatim.md with line numbers. Facts only, do not fabricate.
+  Response status: 200
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_7e502b4115fcf894",
+  "object": "chat.completion",
+  "created": 1797227781,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "obligation_018e7cce8a39e5fc\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line.\"\n  span_start \"0\"\n  span_end \"359\"\n  reason \"no_artifact_in_clause\"",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  }
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 516,
+  "completion_tokens": 496,
+  "total_tokens": 1012
+  },
+  "output_projection": {
+  "content": "obligation_018e7cce8a39e5fc\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line.\"\n  span_start \"0\"\n  span_end \"359\"\n  reason \"no_artifact_in_clause\"",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "obligation_018e7cce8a39e5fc\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line.\"\n  span_start \"0\"\n  span_end \"359\"\n  reason \"no_artifact_in_clause\""
+  }
+  ],
+  "source": "obligation_018e7cce8a39e5fc\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line.\"\n  span_start \"0\"\n  span_end \"359\"\n  reason \"no_artifact_in_clause\""
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"obligation_018e7cce8a39e5fc\\n  record_type \\\"obligation_gap\\\"\\n  clause \\\"In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line.\\\"\\n  span_start \\\"0\\\"\\n  span_end \\\"359\\\"\\n  reason \\\"no_artifact_in_clause\\\"\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": [
+  "explicit-references"
+  ]
+  },
+  "text": "obligation_018e7cce8a39e5fc\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line.\"\n  span_start \"0\"\n  span_end \"359\"\n  reason \"no_artifact_in_clause\""
+  }
+  }
+
+=== Final speech ===
+  obligation_018e7cce8a39e5fc
+    record_type "obligation_gap"
+    clause "In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line."
+    span_start "0"
+    span_end "359"
+    reason "no_artifact_in_clause"
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_7e502b4115fcf894",
+    "object": "chat.completion",
+    "created": 1797227781,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "obligation_018e7cce8a39e5fc\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line.\"\n  span_start \"0\"\n  span_end \"359\"\n  reason \"no_artifact_in_clause\"",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          }
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 516,
+      "completion_tokens": 496,
+      "total_tokens": 1012
+    },
+    "output_projection": {
+      "content": "obligation_018e7cce8a39e5fc\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line.\"\n  span_start \"0\"\n  span_end \"359\"\n  reason \"no_artifact_in_clause\"",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "obligation_018e7cce8a39e5fc\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line.\"\n  span_start \"0\"\n  span_end \"359\"\n  reason \"no_artifact_in_clause\""
+          }
+        ],
+        "source": "obligation_018e7cce8a39e5fc\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line.\"\n  span_start \"0\"\n  span_end \"359\"\n  reason \"no_artifact_in_clause\""
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"obligation_018e7cce8a39e5fc\\n  record_type \\\"obligation_gap\\\"\\n  clause \\\"In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line.\\\"\\n  span_start \\\"0\\\"\\n  span_end \\\"359\\\"\\n  reason \\\"no_artifact_in_clause\\\"\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": [
+          "explicit-references"
+        ]
+      },
+      "text": "obligation_018e7cce8a39e5fc\n  record_type \"obligation_gap\"\n  clause \"In /home/konard/Archive/formal-ai work read only. List the top level of the js directory. Find JavaScript files that act as command-line entry points besides js/server/main.mjs, meaning files with a shebang line or that parse process.argv, and report their paths. Search every package.json in the repo for a bin field and report each match with file and line.\"\n  span_start \"0\"\n  span_end \"359\"\n  reason \"no_artifact_in_clause\""
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 05:58:58.949

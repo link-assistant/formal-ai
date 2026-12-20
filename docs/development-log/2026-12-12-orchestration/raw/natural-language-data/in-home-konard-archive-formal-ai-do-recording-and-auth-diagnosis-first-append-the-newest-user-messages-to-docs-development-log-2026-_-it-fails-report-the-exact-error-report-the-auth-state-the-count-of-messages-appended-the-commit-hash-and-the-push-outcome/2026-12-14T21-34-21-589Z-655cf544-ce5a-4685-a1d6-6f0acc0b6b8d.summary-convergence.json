@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-14 21:40:10.951",
+  "formalSummaryOk": false,
+  "formalSummaryError": "ECONNREFUSED: Unable to connect. Is the computer able to access the url?",
+  "qwenSummaryOk": true,
+  "qwenSummaryError": null,
+  "qwenChangedFormalSummary": true,
+  "converged": false
+}

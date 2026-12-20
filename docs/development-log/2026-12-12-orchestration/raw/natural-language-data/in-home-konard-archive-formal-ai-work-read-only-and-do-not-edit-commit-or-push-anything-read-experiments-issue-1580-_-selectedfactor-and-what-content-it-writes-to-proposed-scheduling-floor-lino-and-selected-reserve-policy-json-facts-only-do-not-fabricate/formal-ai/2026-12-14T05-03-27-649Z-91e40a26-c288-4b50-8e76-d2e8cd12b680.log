@@ -1,0 +1,297 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 05:03:27.649
+Task: in-home-konard-archive-formal-ai-work-read-only-and-do-not-edit-commit-or-push-anything-read-experiments-issue-1580-_-selectedfactor-and-what-content-it-writes-to-proposed-scheduling-floor-lino-and-selected-reserve-policy-json-facts-only-do-not-fabricate
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.
+  Response status: 200
+  Round thinking: I read this as a text manipulation request and replied.
+Read the request: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.".
+Detect the request language: English.
+Formalize the request as an identity task.
+Route to the text manipulation handler.
+Verify the result against the rules.
+Compose the answer: "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.".
+I read this as a text manipulation request and replied.
+Read the request: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.".
+Detect the request language: English.
+Formalize the request as an identity task.
+Route to the text manipulation handler.
+Verify the result against the rules.
+Compose the answer: "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.".
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_1b519033d04f050b",
+  "object": "chat.completion",
+  "created": 1797224610,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "thinking_steps": [
+  {
+  "id": "thinking_step_fa1710f88c0f313f",
+  "order": 0,
+  "step": "impulse",
+  "detail": "In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.",
+  "summary": "Read the request: \"In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.\".",
+  "level": "high",
+  "source_event": "impulse"
+  },
+  {
+  "id": "thinking_step_98d6c31b7eee9797",
+  "order": 1,
+  "step": "detect_language",
+  "detail": "en",
+  "summary": "Detect the request language: English.",
+  "level": "high",
+  "source_event": "language"
+  },
+  {
+  "id": "thinking_step_311ff47b9cd17417",
+  "order": 2,
+  "step": "formalize",
+  "detail": "identity",
+  "summary": "Formalize the request as an identity task.",
+  "level": "high",
+  "source_event": "intent_formalization:route"
+  },
+  {
+  "id": "thinking_step_1b5297bfa788eed8",
+  "order": 3,
+  "step": "dispatch_handler",
+  "detail": "text_manipulation",
+  "summary": "Route to the text manipulation handler.",
+  "level": "high",
+  "source_event": "intent"
+  },
+  {
+  "id": "thinking_step_519d9737d6760c06",
+  "order": 4,
+  "step": "rule_verification",
+  "detail": "",
+  "summary": "Verify the result against the rules.",
+  "level": "detailed",
+  "source_event": "validation",
+  "source_origin": "validation:answer"
+  },
+  {
+  "id": "thinking_step_1ebe9c21eec1ec95",
+  "order": 5,
+  "step": "deformalize",
+  "detail": "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.",
+  "summary": "Compose the answer: \"1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.\".",
+  "level": "high",
+  "source_event": "response"
+  }
+  ],
+  "reasoning_content": "I read this as a text manipulation request and replied.\nRead the request: \"In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.\".\nDetect the request language: English.\nFormalize the request as an identity task.\nRoute to the text manipulation handler.\nVerify the result against the rules.\nCompose the answer: \"1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.\".",
+  "reasoning": "I read this as a text manipulation request and replied.\nRead the request: \"In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.\".\nDetect the request language: English.\nFormalize the request as an identity task.\nRoute to the text manipulation handler.\nVerify the result against the rules.\nCompose the answer: \"1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.\"."
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 535,
+  "completion_tokens": 346,
+  "total_tokens": 881
+  },
+  "output_projection": {
+  "content": "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate."
+  }
+  ],
+  "source": "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate."
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": [
+  "explicit-references"
+  ]
+  },
+  "text": "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate."
+  }
+  }
+
+=== Final speech ===
+  1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.
+
+=== Thinking ===
+  I read this as a text manipulation request and replied.
+  Read the request: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.".
+  Detect the request language: English.
+  Formalize the request as an identity task.
+  Route to the text manipulation handler.
+  Verify the result against the rules.
+  Compose the answer: "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.".
+  I read this as a text manipulation request and replied.
+  Read the request: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.".
+  Detect the request language: English.
+  Formalize the request as an identity task.
+  Route to the text manipulation handler.
+  Verify the result against the rules.
+  Compose the answer: "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.".
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_1b519033d04f050b",
+    "object": "chat.completion",
+    "created": 1797224610,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          },
+          "thinking_steps": [
+            {
+              "id": "thinking_step_fa1710f88c0f313f",
+              "order": 0,
+              "step": "impulse",
+              "detail": "In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.",
+              "summary": "Read the request: \"In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.\".",
+              "level": "high",
+              "source_event": "impulse"
+            },
+            {
+              "id": "thinking_step_98d6c31b7eee9797",
+              "order": 1,
+              "step": "detect_language",
+              "detail": "en",
+              "summary": "Detect the request language: English.",
+              "level": "high",
+              "source_event": "language"
+            },
+            {
+              "id": "thinking_step_311ff47b9cd17417",
+              "order": 2,
+              "step": "formalize",
+              "detail": "identity",
+              "summary": "Formalize the request as an identity task.",
+              "level": "high",
+              "source_event": "intent_formalization:route"
+            },
+            {
+              "id": "thinking_step_1b5297bfa788eed8",
+              "order": 3,
+              "step": "dispatch_handler",
+              "detail": "text_manipulation",
+              "summary": "Route to the text manipulation handler.",
+              "level": "high",
+              "source_event": "intent"
+            },
+            {
+              "id": "thinking_step_519d9737d6760c06",
+              "order": 4,
+              "step": "rule_verification",
+              "detail": "",
+              "summary": "Verify the result against the rules.",
+              "level": "detailed",
+              "source_event": "validation",
+              "source_origin": "validation:answer"
+            },
+            {
+              "id": "thinking_step_1ebe9c21eec1ec95",
+              "order": 5,
+              "step": "deformalize",
+              "detail": "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.",
+              "summary": "Compose the answer: \"1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.\".",
+              "level": "high",
+              "source_event": "response"
+            }
+          ],
+          "reasoning_content": "I read this as a text manipulation request and replied.\nRead the request: \"In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.\".\nDetect the request language: English.\nFormalize the request as an identity task.\nRoute to the text manipulation handler.\nVerify the result against the rules.\nCompose the answer: \"1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.\".",
+          "reasoning": "I read this as a text manipulation request and replied.\nRead the request: \"In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.\".\nDetect the request language: English.\nFormalize the request as an identity task.\nRoute to the text manipulation handler.\nVerify the result against the rules.\nCompose the answer: \"1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.\"."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 535,
+      "completion_tokens": 346,
+      "total_tokens": 881
+    },
+    "output_projection": {
+      "content": "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate."
+          }
+        ],
+        "source": "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate."
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": [
+          "explicit-references"
+        ]
+      },
+      "text": "1. whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate."
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 05:03:46.217

@@ -1,0 +1,5 @@
+# Inspect this Linux machine and find the best CLI VPN solution for it. Detect the distribution and package manager first. Then check which VPN clients are already installed: wireguard-tools with wg-quick, openvpn, tailscale, cloudflare warp-cli, mullvad, protonvpn-cli, nordvpn, strongswan, and any other VPN CLI. Check whether any VPN interface is currently active and whether a system-wide proxy is configured. Then recommend one CLI VPN that fits this machine, with the exact install commands. Do not install anything yet; only report findings and the recommendation.
+
+```text
+Inspect this Linux machine and find the best CLI VPN solution for it. Detect the distribution and package manager first. Then check which VPN clients are already installed: wireguard-tools with wg-quick, openvpn, tailscale, cloudflare warp-cli, mullvad, protonvpn-cli, nordvpn, strongswan, and any other VPN CLI. Check whether any VPN interface is currently active and whether a system-wide proxy is configured. Then recommend one CLI VPN that fits this machine, with the exact install commands. Do not install anything yet; only report findings and the recommendation.
+```

@@ -1,0 +1,5 @@
+# In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Use git show --stat 1d8d90770 to list every changed file path. Then show the diff of commit 1d8d90770 for data/meta/javascript-test-durations.lino and experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json and for any file whose path contains scheduling-expectation. Report the complete changed-file list and the exact before and after owner-allowance-factor values. Report facts only and do not fabricate.
+
+```text
+In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Use git show --stat 1d8d90770 to list every changed file path. Then show the diff of commit 1d8d90770 for data/meta/javascript-test-durations.lino and experiments/issue-1580/fixtures/javascript-owner-reserve-policy.json and for any file whose path contains scheduling-expectation. Report the complete changed-file list and the exact before and after owner-allowance-factor values. Report facts only and do not fabricate.
+```

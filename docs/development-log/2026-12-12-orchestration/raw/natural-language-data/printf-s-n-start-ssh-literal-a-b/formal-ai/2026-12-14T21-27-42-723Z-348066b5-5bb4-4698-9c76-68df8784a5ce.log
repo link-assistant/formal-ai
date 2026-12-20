@@ -1,0 +1,12 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 21:27:42.723
+Task: printf-s-n-start-ssh-literal-a-b
+Target: formal-ai
+Request: printf [%s]\n $START_SSH_LITERAL a b 
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+==================================================
+
+Error: io: Connection refused (os error 111)
+
+==================================================
+Finished: 2026-12-14 21:28:00.206

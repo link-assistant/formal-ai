@@ -1,0 +1,205 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-13 22:08:21.861
+Task: print-list-of-files-in-current-directory
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+Request: print list of files in current directory
+==================================================
+
+Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+Request messages:
+  [user] print list of files in current directory
+Response status: 200
+Response body:
+{
+  "id": "chatcmpl_e5ee3cddd877ef0f",
+  "object": "chat.completion",
+  "created": 1797199703,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "I’ll run `ls`.",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        },
+        "tool_calls": [
+          {
+            "id": "call_a46db2762f67f152",
+            "type": "function",
+            "function": {
+              "name": "run_shell_command",
+              "arguments": "{\"command\":\"ls\"}"
+            }
+          }
+        ]
+      },
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 40,
+    "completion_tokens": 47,
+    "total_tokens": 87
+  }
+}
+Executed run_shell_command (id call_a46db2762f67f152) ok=true:
+{"exit_code":0,"stdout":"a b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n"}
+
+--- Round 2 ---
+Request messages:
+  [user] print list of files in current directory
+  [assistant] I’ll run `ls`.
+    tool_call run_shell_command({"command":"ls"})
+  [tool run_shell_command -> call_a46db2762f67f152] {"exit_code":0,"stdout":"a b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n"}
+  [user] please continue
+Response status: 200
+Response body:
+{
+  "id": "chatcmpl_9d2e7766c715bc98",
+  "object": "chat.completion",
+  "created": 1797199707,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "The `ls` command completed. Output:\n\n```text\na b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n```",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        }
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 174,
+    "completion_tokens": 118,
+    "total_tokens": 292
+  },
+  "output_projection": {
+    "content": "The `ls` command completed. Output:\n\n```text\na b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n```",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "The `ls` command completed. Output:\n\n```text\na b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n```"
+        }
+      ],
+      "source": "The `ls` command completed. Output:\n\n```text\na b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n```"
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"The `ls` command completed. Output:\\n\\n```text\\na b.txt\\ndocs\\nnotes.txt\\npackage.json\\nREADME.md\\nsrc\\nsub dir\\nünï cødé.md\\n```\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "explicit-references",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": []
+    },
+    "text": "The `ls` command completed. Output:\n\n```text\na b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n```"
+  }
+}
+
+Executed tool calls: 1
+  round 1: run_shell_command ok=true args={"command":"ls"}
+
+=== Final speech ===
+The `ls` command completed. Output:
+
+```text
+a b.txt
+docs
+notes.txt
+package.json
+README.md
+src
+sub dir
+ünï cødé.md
+```
+
+{
+  "id": "chatcmpl_9d2e7766c715bc98",
+  "object": "chat.completion",
+  "created": 1797199707,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "The `ls` command completed. Output:\n\n```text\na b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n```",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        }
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 174,
+    "completion_tokens": 118,
+    "total_tokens": 292
+  },
+  "output_projection": {
+    "content": "The `ls` command completed. Output:\n\n```text\na b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n```",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "The `ls` command completed. Output:\n\n```text\na b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n```"
+        }
+      ],
+      "source": "The `ls` command completed. Output:\n\n```text\na b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n```"
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"The `ls` command completed. Output:\\n\\n```text\\na b.txt\\ndocs\\nnotes.txt\\npackage.json\\nREADME.md\\nsrc\\nsub dir\\nünï cødé.md\\n```\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "explicit-references",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": []
+    },
+    "text": "The `ls` command completed. Output:\n\n```text\na b.txt\ndocs\nnotes.txt\npackage.json\nREADME.md\nsrc\nsub dir\nünï cødé.md\n```"
+  }
+}
+
+==================================================
+Finished: 2026-12-13 22:08:48.653

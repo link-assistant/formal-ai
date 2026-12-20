@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 23:04:19.108
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-d5c39f48b9c643ecbb584174", "object": "chat.completion", "created": 1797116660, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "hi 👋\n\nThough for the record, I'm not a shell — `echo hi` would just print `hi` in a terminal. Happy to help if there's something you actually want to do.", "reasoning_content": "The user typed \"echo hi\". This is ambiguous — it could be a shell command they're testing, or a joke, or they want me to respond. I should respond in a helpful, natural way. The best interpretation: they're just typing a command as if to a terminal. I could playfully note I'm not a shell but respond with \"hi\" or explain what `echo hi` does.\n\nI think a light, brief response is best. Maybe acknowledge that I'm not a terminal but happy to help. Keep it short and not overly chatty.\n\nLet me just do something useful: note that running `echo hi` in a shell prints \"hi\", and if they meant to say hi back, hi! Keep it concise."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 197, "total_tokens": 221, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 154}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 131.0, "prompt_per_token_ms": 32.75, "prompt_per_second": 30.5, "predicted_n": 197, "predicted_ms": 1643.0, "predicted_per_token_ms": 8.34, "predicted_per_second": 119.9, "draft_n": 145, "draft_n_accepted": 93}}
+
+==================================================
+Finished: 2026-12-12 23:04:21.897

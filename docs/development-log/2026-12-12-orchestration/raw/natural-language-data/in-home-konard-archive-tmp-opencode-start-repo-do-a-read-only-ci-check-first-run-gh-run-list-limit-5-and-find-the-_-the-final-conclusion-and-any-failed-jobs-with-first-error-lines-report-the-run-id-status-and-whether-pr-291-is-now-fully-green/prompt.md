@@ -1,0 +1,5 @@
+# In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI check. First run gh run list --limit 5 and find the JavaScript CI/CD run for commit e7eb5fe on branch natural-language-mode. Report its status and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially the Rust Lint and Format Check, the Rust Test jobs, and Code Coverage (Rust). If it completed, report the final conclusion and any failed jobs with first error lines. Report the run id, status, and whether PR 291 is now fully green.
+
+```text
+In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI check. First run gh run list --limit 5 and find the JavaScript CI/CD run for commit e7eb5fe on branch natural-language-mode. Report its status and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially the Rust Lint and Format Check, the Rust Test jobs, and Code Coverage (Rust). If it completed, report the final conclusion and any failed jobs with first error lines. Report the run id, status, and whether PR 291 is now fully green.
+```

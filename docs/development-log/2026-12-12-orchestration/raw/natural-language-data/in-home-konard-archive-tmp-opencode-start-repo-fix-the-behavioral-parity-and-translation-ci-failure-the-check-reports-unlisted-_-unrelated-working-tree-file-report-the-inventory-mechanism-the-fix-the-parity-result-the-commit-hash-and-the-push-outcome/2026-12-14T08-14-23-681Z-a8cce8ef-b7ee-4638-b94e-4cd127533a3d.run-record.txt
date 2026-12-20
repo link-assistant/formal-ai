@@ -1,0 +1,168 @@
+### formal-ai
+status: ok
+final answer:
+1. js/src/lib/natural-language-summary.js. First read scripts/check-feature-parity.mjs and the parity inventory it uses, and report how implementations are registered and what evidence the checker requires, printing the relevant lines with line numbers. Then determine the smallest correct fix to register js/src/lib/natural-language-summary.js so the parity check passes, without falsifying any existing fixture.If the checker requires a matching Rust twin,.  if it allows registering the file as JS-only or translation-exempt, do that instead. Do not attempt a cargo build; it is blocked offline. Run the parity check script if it can run locally and report the result. Then check gh run list --limit 5 for branch natural-language-mode; if no run is queued or in progress, commit only the parity inventory files you changed with the message Register natural-language-summary in the parity inventory and push, reporting the commit hash and push result; otherwise commit only and report the push is gated. Do not stage any unrelated working-tree file. Report the inventory mechanism, the fix, the parity result, the commit hash, and the push outcome.
+executed tool calls:
+- write_file [ok]
+- run_shell_command [ok]
+
+### qwen
+status: ok
+final answer:
+All parts of the task are done. Final report:
+
+## Inventory mechanism (`scripts/check-feature-parity.mjs`)
+
+Implementations are registered in `parity/features.json` (the manifest, referenced at line 138), with generated Rust translation pairs listed in `parity/translation.json`. Relevant checker lines:
+
+- **L143–153** — every feature must have non-empty `javascript` and `rust` `implementation` and `tests` arrays; each listed path must exist (`missing evidence file`, L150), and every `implementation` path is added to a global `evidence` set (L153).
+- **L184–189** — every `.js` under `js/src` and every `.rs` under `rust/src` must be in that `evidence` set, else `Unlisted implementation: <path>` (L189) — this is the reported failure for `js/src/lib/natural-language-summary.js`.
+- **L191–196** — hand-written Rust files must appear in `translation.json`'s `generated` list or in a feature's `manualRust` blockers, else `Hand-written Rust has no translation blocker`.
+- **L74–84 (`checkFeatureChanges`)** — per feature, the diff vs. base must touch JavaScript and Rust implementations/tests *together* (a feature-level rule, not a per-file twin rule). The `natural-language-mode` feature already satisfies this via its other JS and Rust files in the diff.
+
+## Fix
+
+The checker does **not** require a per-file matching Rust twin for a JS implementation — it only requires the JS file to be listed under some feature. The feature-level paired-change rule was already satisfied. So the smallest correct fix was JS-only registration, one line added to `parity/features.json` under the `natural-language-mode` feature's `javascript.implementation` (after `natural-language-chat.js`):
+
+```
+"js/src/lib/natural-language-summary.js",
+```
+
+No fixtures were altered, and no Rust twin was created (none was required; nothing was committed on the Rust side).
+
+## Parity result
+
+`bun scripts/check-feature-parity.mjs` → `Verified 23 features, source inventory and behavior evidence.` exit code 0. ✅
+
+## Commit and push
+
+`gh run list --limit 5` on `natural-language-mode` showed all 5 runs `completed` — nothing queued or in progress — so I committed and pushed:
+
+- Commit: **`fb3b00405fef90bbf2f93a97973e96dab92e8a22`** — "Register natural-language-summary in the parity inventory" (only `parity/features.json`, 1 insertion; working tree clean, no unrelated files staged).
+- Push: **succeeded** — `80b09d9..fb3b004  natural-language-mode -> natural-language-mode` (this also published the two previously unpushed local commits). Push is not gated.
+executed tool calls:
+- run_shell_command [ok]
+- read_file [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- edit [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/tmp/opencode/start-repo fix the Behavioral Parity and Translation CI failure. The check reports Unlisted implementation: js/src/lib/natural-language-summary.js. First read scripts/check-feature-parity.mjs and the parity inventory it uses, and report how implementations are registered and what evidence the checker requires, printing the relevant lines with line numbers. Then determine the smallest correct fix to register js/src/lib/natural-language-summary.js so the parity check passes, without falsifying any existing fixture. If the checker requires a matching Rust twin, create rust/src/lib/natural_language_summary.rs mirroring the summarization logic; if it allows registering the file as JS-only or translation-exempt, do that instead. Do not attempt a cargo build; it is blocked offline. Run the parity check script if it can run locally and report the result. Then check gh run list --limit 5 for branch natural-language-mode; if no run is queued or in progress, commit only the parity inventory files you changed with the message Register natural-language-summary in the parity inventory and push, reporting the commit hash and push result; otherwise commit only and report the push is gated. Do not stage any unrelated working-tree file. Report the inventory mechanism, the fix, the parity result, the commit hash, and the push outcome.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+1. js/src/lib/natural-language-summary.js. First read scripts/check-feature-parity.mjs and the parity inventory it uses, and report how implementations are registered and what evidence the checker requires, printing the relevant lines with line numbers. Then determine the smallest correct fix to register js/src/lib/natural-language-summary.js so the parity check passes, without falsifying any existing fixture.If the checker requires a matching Rust twin,.  if it allows registering the file as JS-only or translation-exempt, do that instead. Do not attempt a cargo build; it is blocked offline. Run the parity check script if it can run locally and report the result. Then check gh run list --limit 5 for branch natural-language-mode; if no run is queued or in progress, commit only the parity inventory files you changed with the message Register natural-language-summary in the parity inventory and push, reporting the commit hash and push result; otherwise commit only and report the push is gated. Do not stage any unrelated working-tree file. Report the inventory mechanism, the fix, the parity result, the commit hash, and the push outcome.
+executed tool calls:
+- write_file [ok]
+- run_shell_command [ok]
+
+### qwen
+status: ok
+final answer:
+All parts of the task are done. Final report:
+
+## Inventory mechanism (`scripts/check-feature-parity.mjs`)
+
+Implementations are registered in `parity/features.json` (the manifest, referenced at line 138), with generated Rust translation pairs listed in `parity/translation.json`. Relevant checker lines:
+
+- **L143–153** — every feature must have non-empty `javascript` and `rust` `implementation` and `tests` arrays; each listed path must exist (`missing evidence file`, L150), and every `implementation` path is added to a global `evidence` set (L153).
+- **L184–189** — every `.js` under `js/src` and every `.rs` under `rust/src` must be in that `evidence` set, else `Unlisted implementation: <path>` (L189) — this is the reported failure for `js/src/lib/natural-language-summary.js`.
+- **L191–196** — hand-written Rust files must appear in `translation.json`'s `generated` list or in a feature's `manualRust` blockers, else `Hand-written Rust has no translation blocker`.
+- **L74–84 (`checkFeatureChanges`)** — per feature, the diff vs. base must touch JavaScript and Rust implementations/tests *together* (a feature-level rule, not a per-file twin rule). The `natural-language-mode` feature already satisfies this via its other JS and Rust files in the diff.
+
+## Fix
+
+The checker does **not** require a per-file matching Rust twin for a JS implementation — it only requires the JS file to be listed under some feature. The feature-level paired-change rule was already satisfied. So the smallest correct fix was JS-only registration, one line added to `parity/features.json` under the `natural-language-mode` feature's `javascript.implementation` (after `natural-language-chat.js`):
+
+```
+"js/src/lib/natural-language-summary.js",
+```
+
+No fixtures were altered, and no Rust twin was created (none was required; nothing was committed on the Rust side).
+
+## Parity result
+
+`bun scripts/check-feature-parity.mjs` → `Verified 23 features, source inventory and behavior evidence.` exit code 0. ✅
+
+## Commit and push
+
+`gh run list --limit 5` on `natural-language-mode` showed all 5 runs `completed` — nothing queued or in progress — so I committed and pushed:
+
+- Commit: **`fb3b00405fef90bbf2f93a97973e96dab92e8a22`** — "Register natural-language-summary in the parity inventory" (only `parity/features.json`, 1 insertion; working tree clean, no unrelated files staged).
+- Push: **succeeded** — `80b09d9..fb3b004  natural-language-mode -> natural-language-mode` (this also published the two previously unpushed local commits). Push is not gated.
+executed tool calls:
+- run_shell_command [ok]
+- read_file [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- edit [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/tmp/opencode/start-repo fix the Behavioral Parity and Translation CI failure. The check reports Unlisted implementation: js/src/lib/natural-language-summary.js. First read scripts/check-feature-parity.mjs and the parity inventory it uses, and report how implementations are registered and what evidence the checker requires, printing the relevant lines with line numbers. Then determine the smallest correct fix to register js/src/lib/natural-language-summary.js so the parity check passes, without falsifying any existing fixture. If the checker requires a matching Rust twin, create rust/src/lib/natural_language_summary.rs mirroring the summarization logic; if it allows registering the file as JS-only or translation-exempt, do that instead. Do not attempt a cargo build; it is blocked offline. Run the parity check script if it can run locally and report the result. Then check gh run list --limit 5 for branch natural-language-mode; if no run is queued or in progress, commit only the parity inventory files you changed with the message Register natural-language-summary in the parity inventory and push, reporting the commit hash and push result; otherwise commit only and report the push is gated. Do not stage any unrelated working-tree file. Report the inventory mechanism, the fix, the parity result, the commit hash, and the push outcome.
+
+Formal AI output:
+1. js/src/lib/natural-language-summary.js. First read scripts/check-feature-parity.mjs and the parity inventory it uses, and report how implementations are registered and what evidence the checker requires, printing the relevant lines with line numbers. Then determine the smallest correct fix to register js/src/lib/natural-language-summary.js so the parity check passes, without falsifying any existing fixture.If the checker requires a matching Rust twin,.  if it allows registering the file as JS-only or translation-exempt, do that instead. Do not attempt a cargo build; it is blocked offline. Run the parity check script if it can run locally and report the result. Then check gh run list --limit 5 for branch natural-language-mode; if no run is queued or in progress, commit only the parity inventory files you changed with the message Register natural-language-summary in the parity inventory and push, reporting the commit hash and push result; otherwise commit only and report the push is gated. Do not stage any unrelated working-tree file. Report the inventory mechanism, the fix, the parity result, the commit hash, and the push outcome.
+
+Qwen output:
+All parts of the task are done. Final report:
+
+## Inventory mechanism (`scripts/check-feature-parity.mjs`)
+
+Implementations are registered in `parity/features.json` (the manifest, referenced at line 138), with generated Rust translation pairs listed in `parity/translation.json`. Relevant checker lines:
+
+- **L143–153** — every feature must have non-empty `javascript` and `rust` `implementation` and `tests` arrays; each listed path must exist (`missing evidence file`, L150), and every `implementation` path is added to a global `evidence` set (L153).
+- **L184–189** — every `.js` under `js/src` and every `.rs` under `rust/src` must be in that `evidence` set, else `Unlisted implementation: <path>` (L189) — this is the reported failure for `js/src/lib/natural-language-summary.js`.
+- **L191–196** — hand-written Rust files must appear in `translation.json`'s `generated` list or in a feature's `manualRust` blockers, else `Hand-written Rust has no translation blocker`.
+- **L74–84 (`checkFeatureChanges`)** — per feature, the diff vs. base must touch JavaScript and Rust implementations/tests *together* (a feature-level rule, not a per-file twin rule). The `natural-language-mode` feature already satisfies this via its other JS and Rust files in the diff.
+
+## Fix
+
+The checker does **not** require a per-file matching Rust twin for a JS implementation — it only requires the JS file to be listed under some feature. The feature-level paired-change rule was already satisfied. So the smallest correct fix was JS-only registration, one line added to `parity/features.json` under the `natural-language-mode` feature's `javascript.implementation` (after `natural-language-chat.js`):
+
+```
+"js/src/lib/natural-language-summary.js",
+```
+
+No fixtures were altered, and no Rust twin was created (none was required; nothing was committed on the Rust side).
+
+## Parity result
+
+`bun scripts/check-feature-parity.mjs` → `Verified 23 features, source inventory and behavior evidence.` exit code 0. ✅
+
+## Commit and push
+
+`gh run list --limit 5` on `natural-language-mode` showed all 5 runs `completed` — nothing queued or in progress — so I committed and pushed:
+
+- Commit: **`fb3b00405fef90bbf2f93a97973e96dab92e8a22`** — "Register natural-language-summary in the parity inventory" (only `parity/features.json`, 1 insertion; working tree clean, no unrelated files staged).
+- Push: **succeeded** — `80b09d9..fb3b004  natural-language-mode -> natural-language-mode` (this also published the two previously unpushed local commits). Push is not gated.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+1. js/src/lib/natural-language-summary. First read scripts/check-feature-parity. mjs and the parity inventory it uses, and report how implementations are registered and what evidence the checker requires, printing the relevant lines with line numbers. Then determine the smallest correct fix to register js/src/lib/natural-language-summary. js so the parity check passes, without falsifying any existing fixture. If the checker requires a matching Rust twin,. Then check gh run list --limit 5 for branch natural-language-mode; if no run is queued or in progress, commit only the parity inventory files you changed with the message Register natural-language-summary in the parity inventory and push, reporting the commit hash and push result; otherwise commit only and report the push is gated. Do not stage any unrelated working-tree file. json` (the manifest, referenced at line 138), with generated Rust translation pairs listed in `parity/translation. Relevant checker lines:
+
+- **L143–153** — every feature must have non-empty `javascript` and `rust` `implementation` and `tests` arrays; each listed path must exist (`missing evidence file`, L150), and every `implementation` path is added to a global `evidence` set (L153). rs` under `rust/src` must be in that `evidence` set, else `Unlisted implementation: <path>` (L189) — this is the reported failure for `js/src/lib/natural-language-summary. - **L74–84 (`checkFeatureChanges`)** — per feature, the diff vs. - Push: **succeeded** — `80b09d9.

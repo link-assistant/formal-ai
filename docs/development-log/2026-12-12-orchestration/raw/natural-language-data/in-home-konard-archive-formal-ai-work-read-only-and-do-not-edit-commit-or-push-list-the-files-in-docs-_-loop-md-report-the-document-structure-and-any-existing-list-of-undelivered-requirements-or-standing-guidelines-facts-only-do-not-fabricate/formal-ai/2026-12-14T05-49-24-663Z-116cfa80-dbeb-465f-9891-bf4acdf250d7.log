@@ -1,0 +1,278 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 05:49:24.663
+Task: in-home-konard-archive-formal-ai-work-read-only-and-do-not-edit-commit-or-push-list-the-files-in-docs-_-loop-md-report-the-document-structure-and-any-existing-list-of-undelivered-requirements-or-standing-guidelines-facts-only-do-not-fabricate
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In /home/konard/Archive/formal-ai work read only and do not edit commit or push. List the files in docs/development-log/2026-12-12-orchestration and print the full contents of REQUIREMENTS-TRACKING.md and the first 80 lines of docs/architect-notes/2026-12-13-natural-language-mode-executes-and-the-meta-loop.md. Report the document structure and any existing list of undelivered requirements or standing guidelines. Facts only, do not fabricate.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. List the files in docs/development-log/2026-12-12-orchestration and print the full contents of REQUIREMENTS-TRACKING.md and the first 80 lines of docs/architect-notes/2026-12-13-natural-language-mode-executes-and-the-meta-loop.md. Report the document structure and any existing list of undelivered requirements or standing guidelines. Facts only, do not fabricate.
+  Response status: 200
+  Executed run_shell_command (id call_e4bd01c730d9fdc2) ok=true, exit_code=0:
+    AGENTS.md
+    ARCHITECTURE.md
+    bun.lock
+    .bun-version
+    CHANGELOG.md
+    CLAUDE.md
+    clippy.toml
+    compose.yaml
+    CONTRIBUTING.md
+    Dockerfile
+    Dockerfile.slim
+    .dockerignore
+    .gitattributes
+    .gitignore
+    .gitkeep
+    GOALS.md
+    LEGAL-COMPLIANCE.md
+    LICENSE
+    .lycheeignore
+    NON-GOALS.md
+    package.json
+    .pre-commit-config.yaml
+    README.md
+    REQUIREMENTS.md
+    ROADMAP.md
+    .secretlintrc.json
+    tsconfig.json
+    VISION.md
+
+--- Round 2 ---
+  Request messages:
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. List the files in docs/development-log/2026-12-12-orchestration and print the full contents of REQUIREMENTS-TRACKING.md and the first 80 lines of docs/architect-notes/2026-12-13-natural-language-mode-executes-and-the-meta-loop.md. Report the document structure and any existing list of undelivered requirements or standing guidelines. Facts only, do not fabricate.
+  [assistant] I’ll run `find`.
+    tool_call run_shell_command({"command":"find . -maxdepth 1 -type f | sed 's#^./##' | sort"})
+  [tool run_shell_command -> call_e4bd01c730d9fdc2] {"exit_code":0,"stdout":"AGENTS.md\nARCHITECTURE.md\nbun.lock\n.bun-version\nCHANGELOG.md\nCLAUDE.md\nclippy.toml\ncompose.yaml\nCONTRIBUTING.md\nDockerfile\nDockerfile.slim\n.dockerignore\n.gitattributes\n.gitignore\n.gitkeep\nGOALS.md\nLEGAL-COMPLIANCE.md\nLICENSE\n.lycheeignore\nNON-GOALS.md\npackage.json\n.pre-commit-config.yaml\nREADME.md\nREQUIREMENTS.md\nROADMAP.md\n.secretlintrc.json\ntsconfig.json\nVISION.md\n"}
+  [user] please continue
+  Response status: 200
+  Executed read_file (id call_e40b7bc5cd38a131) ok=false, exit_code=1:
+    ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{"exit_code":0,"stdout":"AGENTS.md\nARCHITECTURE.md\nbun.lock\n.bun-version\nCHANGELOG.md\nCLAUDE.md\nclippy.toml\ncompose.yaml\nCONTRIBUTING.md\nDockerfile\nDockerfile.slim\n.dockerignore\n.gitattributes\n.gitignore\n.gitkeep\nGOALS.md\nLEGAL-COMPLIANCE.md\nLICENSE\n.lycheeignore\nNON-GOALS.md\npackage.json\n.pre-commit-config.yaml\nREADME.md\nREQUIREMENTS.md\nROADMAP.md\n.secretlintrc.json\ntsconfig.json\nVISION.md\n"}'
+
+--- Round 3 ---
+  Request messages:
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. List the files in docs/development-log/2026-12-12-orchestration and print the full contents of REQUIREMENTS-TRACKING.md and the first 80 lines of docs/architect-notes/2026-12-13-natural-language-mode-executes-and-the-meta-loop.md. Report the document structure and any existing list of undelivered requirements or standing guidelines. Facts only, do not fabricate.
+  [assistant] I’ll run `find`.
+    tool_call run_shell_command({"command":"find . -maxdepth 1 -type f | sed 's#^./##' | sort"})
+  [tool run_shell_command -> call_e4bd01c730d9fdc2] {"exit_code":0,"stdout":"AGENTS.md\nARCHITECTURE.md\nbun.lock\n.bun-version\nCHANGELOG.md\nCLAUDE.md\nclippy.toml\ncompose.yaml\nCONTRIBUTING.md\nDockerfile\nDockerfile.slim\n.dockerignore\n.gitattributes\n.gitignore\n.gitkeep\nGOALS.md\nLEGAL-COMPLIANCE.md\nLICENSE\n.lycheeignore\nNON-GOALS.md\npackage.json\n.pre-commit-config.yaml\nREADME.md\nREQUIREMENTS.md\nROADMAP.md\n.secretlintrc.json\ntsconfig.json\nVISION.md\n"}
+  [user] please continue
+  [assistant] Let me open {"exit_code":0,"stdout":"AGENTS.md\nARCHITECTURE.md\nbun.lock\n.bun-version\nCHANGELOG.md\nCLAUDE.md\nclippy.toml\ncompose.yaml\nCONTRIBUTING.md\nDockerfile\nDo… and read what it says.
+    tool_call read_file({"path":"{\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDockerfile.slim\\n.dockerignore\\n.gitattributes\\n.gitignore\\n.gitkeep\\nGOALS.md\\nLEGAL-COMPLIANCE.md\\nLICENSE\\n.lycheeignore\\nNON-GOALS.md\\npackage.json\\n.pre-commit-config.yaml\\nREADME.md\\nREQUIREMENTS.md\\nROADMAP.md\\n.secretlintrc.json\\ntsconfig.json\\nVISION.md\\n\"}"})
+  [tool read_file -> call_e40b7bc5cd38a131] {"error":"ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDockerfile.slim\\n.dockerignore\\n.gitattributes\\n.gitignore\\n.gitkeep\\nGOALS.md\\nLEGAL-COMPLIANCE.md\\nLICENSE\\n.lycheeignore\\nNON-GOALS.md\\npackage.json\\n.pre-commit-config.yaml\\nREADME.md\\nREQUIREMENTS.md\\nROADMAP.md\\n.secretlintrc.json\\ntsconfig.json\\nVISION.md\\n\"}'","path":"{\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDockerfile.slim\\n.dockerignore\\n.gitattributes\\n.gitignore\\n.gitkeep\\nGOALS.md\\nLEGAL-COMPLIANCE.md\\nLICENSE\\n.lycheeignore\\nNON-GOALS.md\\npackage.json\\n.pre-commit-config.yaml\\nREADME.md\\nREQUIREMENTS.md\\nROADMAP.md\\n.secretlintrc.json\\ntsconfig.json\\nVISION.md\\n\"}"}
+  [user] please continue
+  Response status: 200
+
+Executed tool calls: 2
+  round 1: run_shell_command ok=true args={"command":"find . -maxdepth 1 -type f | sed 's#^./##' | sort"}
+  round 2: read_file ok=false args={"path":"{\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDockerfile.slim\\n.dockerignore\\n.gitattributes\\n.gitignore\\n.gitkeep\\nGOALS.md\\nLEGAL-COMPLIANCE.md\\nLICENSE\\n.lycheeignore\\nNON-GOALS.md\\npackage.json\\n.pre-commit-config.yaml\\nREADME.md\\nREQUIREMENTS.md\\nROADMAP.md\\n.secretlintrc.json\\ntsconfig.json\\nVISION.md\\n\"}"}
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_7912aee2d1786296",
+  "object": "chat.completion",
+  "created": 1797227366,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "I’ll run `find`.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "tool_calls": [
+  {
+  "id": "call_e4bd01c730d9fdc2",
+  "type": "function",
+  "function": {
+  "name": "run_shell_command",
+  "arguments": "{\"command\":\"find . -maxdepth 1 -type f | sed 's#^./##' | sort\"}"
+  }
+  }
+  ]
+  },
+  "finish_reason": "tool_calls"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 445,
+  "completion_tokens": 96,
+  "total_tokens": 541
+  }
+  }
+  Round 2 response body:
+  {
+  "id": "chatcmpl_9d2e7766c715bc98",
+  "object": "chat.completion",
+  "created": 1797227381,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "Let me open {\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDo… and read what it says.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "tool_calls": [
+  {
+  "id": "call_e40b7bc5cd38a131",
+  "type": "function",
+  "function": {
+  "name": "read_file",
+  "arguments": "{\"path\":\"{\\\"exit_code\\\":0,\\\"stdout\\\":\\\"AGENTS.md\\\\nARCHITECTURE.md\\\\nbun.lock\\\\n.bun-version\\\\nCHANGELOG.md\\\\nCLAUDE.md\\\\nclippy.toml\\\\ncompose.yaml\\\\nCONTRIBUTING.md\\\\nDockerfile\\\\nDockerfile.slim\\\\n.dockerignore\\\\n.gitattributes\\\\n.gitignore\\\\n.gitkeep\\\\nGOALS.md\\\\nLEGAL-COMPLIANCE.md\\\\nLICENSE\\\\n.lycheeignore\\\\nNON-GOALS.md\\\\npackage.json\\\\n.pre-commit-config.yaml\\\\nREADME.md\\\\nREQUIREMENTS.md\\\\nROADMAP.md\\\\n.secretlintrc.json\\\\ntsconfig.json\\\\nVISION.md\\\\n\\\"}\"}"
+  }
+  }
+  ]
+  },
+  "finish_reason": "tool_calls"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 900,
+  "completion_tokens": 674,
+  "total_tokens": 1574
+  }
+  }
+  Round 3 response body:
+  {
+  "id": "chatcmpl_9d2e7766c715bc98",
+  "object": "chat.completion",
+  "created": 1797227388,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "The command failed: ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDockerfile.slim\\n.dockerignore\\n.gitattributes\\n.gitignore\\n.gitkeep\\nGOALS.md\\nLEGAL-COMPLIANCE.md\\nLICENSE\\n.lycheeignore\\nNON-GOALS.md\\npackage.json\\n.pre-commit-config.yaml\\nREADME.md\\nREQUIREMENTS.md\\nROADMAP.md\\n.secretlintrc.json\\ntsconfig.json\\nVISION.md\\n\"}'",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  }
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 2116,
+  "completion_tokens": 511,
+  "total_tokens": 2627
+  },
+  "output_projection": {
+  "content": "The command failed: ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDockerfile.slim\\n.dockerignore\\n.gitattributes\\n.gitignore\\n.gitkeep\\nGOALS.md\\nLEGAL-COMPLIANCE.md\\nLICENSE\\n.lycheeignore\\nNON-GOALS.md\\npackage.json\\n.pre-commit-config.yaml\\nREADME.md\\nREQUIREMENTS.md\\nROADMAP.md\\n.secretlintrc.json\\ntsconfig.json\\nVISION.md\\n\"}'",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "The command failed: ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDockerfile.slim\\n.dockerignore\\n.gitattributes\\n.gitignore\\n.gitkeep\\nGOALS.md\\nLEGAL-COMPLIANCE.md\\nLICENSE\\n.lycheeignore\\nNON-GOALS.md\\npackage.json\\n.pre-commit-config.yaml\\nREADME.md\\nREQUIREMENTS.md\\nROADMAP.md\\n.secretlintrc.json\\ntsconfig.json\\nVISION.md\\n\"}'"
+  }
+  ],
+  "source": "The command failed: ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDockerfile.slim\\n.dockerignore\\n.gitattributes\\n.gitignore\\n.gitkeep\\nGOALS.md\\nLEGAL-COMPLIANCE.md\\nLICENSE\\n.lycheeignore\\nNON-GOALS.md\\npackage.json\\n.pre-commit-config.yaml\\nREADME.md\\nREQUIREMENTS.md\\nROADMAP.md\\n.secretlintrc.json\\ntsconfig.json\\nVISION.md\\n\"}'"
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"The command failed: ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{\\\"exit_code\\\":0,\\\"stdout\\\":\\\"AGENTS.md\\\\nARCHITECTURE.md\\\\nbun.lock\\\\n.bun-version\\\\nCHANGELOG.md\\\\nCLAUDE.md\\\\nclippy.toml\\\\ncompose.yaml\\\\nCONTRIBUTING.md\\\\nDockerfile\\\\nDockerfile.slim\\\\n.dockerignore\\\\n.gitattributes\\\\n.gitignore\\\\n.gitkeep\\\\nGOALS.md\\\\nLEGAL-COMPLIANCE.md\\\\nLICENSE\\\\n.lycheeignore\\\\nNON-GOALS.md\\\\npackage.json\\\\n.pre-commit-config.yaml\\\\nREADME.md\\\\nREQUIREMENTS.md\\\\nROADMAP.md\\\\n.secretlintrc.json\\\\ntsconfig.json\\\\nVISION.md\\\\n\\\"}'\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "explicit-references",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": []
+  },
+  "text": "The command failed: ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDockerfile.slim\\n.dockerignore\\n.gitattributes\\n.gitignore\\n.gitkeep\\nGOALS.md\\nLEGAL-COMPLIANCE.md\\nLICENSE\\n.lycheeignore\\nNON-GOALS.md\\npackage.json\\n.pre-commit-config.yaml\\nREADME.md\\nREQUIREMENTS.md\\nROADMAP.md\\n.secretlintrc.json\\ntsconfig.json\\nVISION.md\\n\"}'"
+  }
+  }
+
+=== Final speech ===
+  The command failed: ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{"exit_code":0,"stdout":"AGENTS.md\nARCHITECTURE.md\nbun.lock\n.bun-version\nCHANGELOG.md\nCLAUDE.md\nclippy.toml\ncompose.yaml\nCONTRIBUTING.md\nDockerfile\nDockerfile.slim\n.dockerignore\n.gitattributes\n.gitignore\n.gitkeep\nGOALS.md\nLEGAL-COMPLIANCE.md\nLICENSE\n.lycheeignore\nNON-GOALS.md\npackage.json\n.pre-commit-config.yaml\nREADME.md\nREQUIREMENTS.md\nROADMAP.md\n.secretlintrc.json\ntsconfig.json\nVISION.md\n"}'
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_9d2e7766c715bc98",
+    "object": "chat.completion",
+    "created": 1797227388,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "The command failed: ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDockerfile.slim\\n.dockerignore\\n.gitattributes\\n.gitignore\\n.gitkeep\\nGOALS.md\\nLEGAL-COMPLIANCE.md\\nLICENSE\\n.lycheeignore\\nNON-GOALS.md\\npackage.json\\n.pre-commit-config.yaml\\nREADME.md\\nREQUIREMENTS.md\\nROADMAP.md\\n.secretlintrc.json\\ntsconfig.json\\nVISION.md\\n\"}'",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          }
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 2116,
+      "completion_tokens": 511,
+      "total_tokens": 2627
+    },
+    "output_projection": {
+      "content": "The command failed: ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDockerfile.slim\\n.dockerignore\\n.gitattributes\\n.gitignore\\n.gitkeep\\nGOALS.md\\nLEGAL-COMPLIANCE.md\\nLICENSE\\n.lycheeignore\\nNON-GOALS.md\\npackage.json\\n.pre-commit-config.yaml\\nREADME.md\\nREQUIREMENTS.md\\nROADMAP.md\\n.secretlintrc.json\\ntsconfig.json\\nVISION.md\\n\"}'",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "The command failed: ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDockerfile.slim\\n.dockerignore\\n.gitattributes\\n.gitignore\\n.gitkeep\\nGOALS.md\\nLEGAL-COMPLIANCE.md\\nLICENSE\\n.lycheeignore\\nNON-GOALS.md\\npackage.json\\n.pre-commit-config.yaml\\nREADME.md\\nREQUIREMENTS.md\\nROADMAP.md\\n.secretlintrc.json\\ntsconfig.json\\nVISION.md\\n\"}'"
+          }
+        ],
+        "source": "The command failed: ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDockerfile.slim\\n.dockerignore\\n.gitattributes\\n.gitignore\\n.gitkeep\\nGOALS.md\\nLEGAL-COMPLIANCE.md\\nLICENSE\\n.lycheeignore\\nNON-GOALS.md\\npackage.json\\n.pre-commit-config.yaml\\nREADME.md\\nREQUIREMENTS.md\\nROADMAP.md\\n.secretlintrc.json\\ntsconfig.json\\nVISION.md\\n\"}'"
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"The command failed: ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{\\\"exit_code\\\":0,\\\"stdout\\\":\\\"AGENTS.md\\\\nARCHITECTURE.md\\\\nbun.lock\\\\n.bun-version\\\\nCHANGELOG.md\\\\nCLAUDE.md\\\\nclippy.toml\\\\ncompose.yaml\\\\nCONTRIBUTING.md\\\\nDockerfile\\\\nDockerfile.slim\\\\n.dockerignore\\\\n.gitattributes\\\\n.gitignore\\\\n.gitkeep\\\\nGOALS.md\\\\nLEGAL-COMPLIANCE.md\\\\nLICENSE\\\\n.lycheeignore\\\\nNON-GOALS.md\\\\npackage.json\\\\n.pre-commit-config.yaml\\\\nREADME.md\\\\nREQUIREMENTS.md\\\\nROADMAP.md\\\\n.secretlintrc.json\\\\ntsconfig.json\\\\nVISION.md\\\\n\\\"}'\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "explicit-references",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": []
+      },
+      "text": "The command failed: ENAMETOOLONG: name too long, open '/home/konard/Archive/formal-ai/{\"exit_code\":0,\"stdout\":\"AGENTS.md\\nARCHITECTURE.md\\nbun.lock\\n.bun-version\\nCHANGELOG.md\\nCLAUDE.md\\nclippy.toml\\ncompose.yaml\\nCONTRIBUTING.md\\nDockerfile\\nDockerfile.slim\\n.dockerignore\\n.gitattributes\\n.gitignore\\n.gitkeep\\nGOALS.md\\nLEGAL-COMPLIANCE.md\\nLICENSE\\n.lycheeignore\\nNON-GOALS.md\\npackage.json\\n.pre-commit-config.yaml\\nREADME.md\\nREQUIREMENTS.md\\nROADMAP.md\\n.secretlintrc.json\\ntsconfig.json\\nVISION.md\\n\"}'"
+    }
+  }
+
+==================================================
+Finished: 2026-12-14 05:51:49.544

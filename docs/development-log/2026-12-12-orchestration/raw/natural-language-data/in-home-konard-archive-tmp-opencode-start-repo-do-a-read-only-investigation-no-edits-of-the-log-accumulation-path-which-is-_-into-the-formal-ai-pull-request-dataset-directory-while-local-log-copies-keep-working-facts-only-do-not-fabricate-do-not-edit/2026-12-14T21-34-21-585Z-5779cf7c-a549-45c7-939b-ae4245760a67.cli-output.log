@@ -1,0 +1,506 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+$ ls /home/konard/Archive/tmp/opencode/start-repo && echo --- && cat ~/.config/start-command/natural-language.json 2>/dev/null || echo "NO CONFIG FILE"
+
+AGENTS.md
+ARCHITECTURE.md
+CHANGELOG.md
+ci-logs
+CLAUDE.md
+CONTRIBUTING.md
+dev
+docs
+eslint.config.mjs
+examples
+experiments
+js
+LICENSE
+parity
+README.md
+REQUIREMENTS.md
+rust
+scripts
+---
+{
+…
+
+✓
+│
+$ ls /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/ 2>/dev/null | head -50
+
+args-parser.js
+args-parser-queries.js
+atomic-write.js
+attached-diagnostics.js
+cgroup-memory.js
+command-builder.js
+command-stream.js
+container-removal.js
+cpu-penalty.js
+cpu-penalty-monitor.js
+detached-finalize.js
+detached-output.js
+docker-cleanup.js
+docker-command-handoff.js
+docker-init-option.js
+docker-inspect-batch.js
+docker-isolation.js
+docker-labels.js
+docker-network-lifecycle.js
+docker-network-options.js
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -n "logDir\|prDir\|log" js/src/lib/natural-language-mode.js | head -80
+
+5: * one log per target into a per-task folder named from the task; each target is
+11: * completions, no tools) prints only its final summary plus the log locations.
+16: * START_NL_AGENT_TARGETS); every round is logged byte-exact for the record.
+196:// Clamp tool output to the log-friendly byte cap, marking the cut.
+525: // The model's thinking for this round, never lost from the log.
+628: // Logged once at the top of the per-target log (full trace recoverable).
+637:// handoffTrace, waitForCommand, note}. Returns {logDir, taskDir, taskName,
+657: // streaming CLI-output log is opened the moment the task log folder opens
+658: // and every line is flushed immediately, so the log holds the complete
+660: // the folder opens are collected and flushed into the log as it opens.
+815: const logDir = resolveLogDir(config, cwd);
+816: fs.mkdirSync(logDir, { recursive: true });
+817: // The formal-ai pull request dataset folder: when a prDir is configured and
+819: // accumulated into it (accumulateTaskFolder, below) so all logs land in the
+821: const datasetDir = resolveDatasetDir(config, logDir, cwd);
+826: } = claimTaskDir(logDir, request);
+827: // The CLI-output log opens here and stays open for the rest of the run:
+829: // collected before the folder opened are flushed into the log first, so no
+831: cliOutputLog = createStreamLog(path.join(taskDir, `${stamp}.cli-output.log`));
+855: const logPath = path.join(targetDir, `${stamp}.log`);
+…
+
+✓
+│
+$ ls -la /home/konard/Archive/tmp/opencode/natural-language-data 2>/dev/null | head -30; echo ---; ls -d /home/konard/Archive/tmp/opencode/*/ 2>/dev/null
+
+total 1624
+drwxrwxr-x 373 konard konard 135168 дек 15 00:32 .
+drwxrwxr-x 44 konard konard 4096 дек 13 13:47 ..
+drwxrwxr-x 4 konard konard 4096 дек 13 23:33 book-me-a-flight-to-paris
+drwxrwxr-x 4 konard konard 4096 дек 13 19:00 check-the-readiness-of-the-natural-language-mode-environment-verify-the-formal-ai-agent-server-and-the-qwen-corrector-server-are-_-and-report-whether-the-start-repository-working-tree-is-clean-and-which-branch-it-is-on-summarize-all-three-checks-clearly
+drwxrwxr-x 4 konard konard 4096 дек 13 19:05 count-the-number-of-subdirectories-in-home-konard-archive-tmp-opencode-natural-language-data-and-list-the-three-most-recently-modified-directory-names
+drwxrwxr-x 4 konard konard 4096 дек 13 16:54 create-a-file-named-rust-changelog-d-291-md-containing-exactly-this-text-bump-minor-natural-language-mode-executes-tasks-through-configured-agent-targets-and-the-cli-exposes-dollar-s-and-start-as-global-entry-points
+drwxrwxr-x 4 konard konard 4096 дек 14 11:56 create-the-file-tmp-opencode-demo-note-txt-containing-exactly-one-line-with-the-text-hello-from-formal-ai-then-read-the-_-is-a-verification-task-to-confirm-the-executing-agent-can-perform-file-creation-now-that-the-global-formal-ai-command-is-installed
+drwxrwxr-x 4 konard konard 4096 дек 14 22:17 determine-the-origin-and-maintainer-community-for-each-of-these-open-source-projects-xtls-xray-core-sagernet-sing-box-metacubex-_-use-github-api-or-web-search-answer-briefly-with-one-short-paragraph-per-project-and-a-one-line-overall-summary
+drwxrwxr-x 4 konard konard 4096 дек 15 00:27 echo-hello
+drwxrwxr-x 4 konard konard 4096 дек 14 09:24 edit-only-the-file-home-konard-config-start-command-natural-language-json-to-add-a-boolean-key-summarize-with-value-_-type-service-and-report-whether-any-formal-ai-related-service-exists-report-the-final-config-contents-and-both-process-findings
+drwxrwxr-x 4 konard konard 4096 дек 14 01:38 edit-the-file-agents-md-in-the-current-working-directory-in-the-operational-mandate-numbered-list-rule-7-currently-limits-_-commands-are-s-start-or-dollar-commands-run-in-the-foreground-keep-all-other-rules-and-all-other-content-unchanged
+drwxrwxr-x 4 konard konard 4096 дек 14 01:28 edit-the-file-agents-md-in-the-current-working-directory-to-make-the-operational-mandate-explicit-and-durable-add-one-clear-_-there-are-no-exceptions-except-manual-work-after-a-confirmed-s-failure-in-the-conversation-log-keep-all-other-content-unchanged
+drwxrwxr-x 4 konard konard 4096 дек 13 16:42 execute-this-shell-command-in-the-current-directory-using-the-shell-tool-bun-test-test-natural-language-mode-js-test-natural-language-config-js-test-regression-286-js-after-it-finishes-state-how-many-tests-passed-and-how-many-failed
+drwxrwxr-x 4 konard konard 4096 дек 13 21:51 exploratory-read-only-task-change-nothing-repository-link-foundation-start-branch-natural-language-mode-head-a07e433-and-repository-link-_-formal-ai-report-the-same-and-whether-the-native-contracts-shards-have-finished-do-not-fabricate-do-not-wait
+drwxrwxr-x 4 konard konard 4096 дек 13 14:33 h-_-i
+drwxrwxr-x 4 konard konard 4096 дек 14 01:25 improve-the-readability-of-the-per-target-natural-language-trace-log-without-losing-any-recorded-data-make-a-separate-edit-for-each-_-report-the-final-pass-and-fail-counts-and-each-command-exit-status-create-one-commit-with-a-clear-message-do-not-push
+drwxrwxr-x 4 konard konard 4096 дек 14 09:01 in-home-konard-archive-formal-ai-append-one-new-addendum-section-at-the-very-end-of-docs-development-log-2026-12-12-orchestration-_-in-the-same-markdown-style-as-the-existing-addenda-do-not-edit-any-other-file-report-the-final-line-count-of-the-file
+drwxrwxr-x 4 konard konard 4096 дек 14 11:26 in-home-konard-archive-formal-ai-append-the-newest-user-messages-to-docs-development-log-2026-12-12-orchestration-raw-user-_-commit-only-and-report-the-push-is-gated-report-the-count-of-messages-appended-the-commit-hash-and-the-push-outcome
+drwxrwxr-x 4 konard konard 4096 дек 14 09:06 in-home-konard-archive-formal-ai-append-the-newest-user-messages-to-docs-development-log-2026-12-12-orchestration-raw-user-messages-_-from-the-data-json-column-not-by-retyping-report-the-count-appended-and-the-seq-numbers-do-not-edit-any-other-file
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -n "resolveDatasetDir\|resolveLogDir\|accumulateTaskFolder\|datasetDir\|prDir\|DATA_DIR\|dataDir" js/src/lib/natural-language-mode.js
+
+92: accumulateTaskFolder,
+97: resolveDatasetDir,
+98: resolveLogDir,
+815: const logDir = resolveLogDir(config, cwd);
+817: // The formal-ai pull request dataset folder: when a prDir is configured and
+819: // accumulated into it (accumulateTaskFolder, below) so all logs land in the
+821: const datasetDir = resolveDatasetDir(config, logDir, cwd);
+903: // folder (prDir): every log lands in the dataset while the local task folder
+904: // keeps its own copies. datasetDir is null when no prDir is configured.
+906: if (datasetDir) {
+907: datasetTaskDir = accumulateTaskFolder(datasetDir, taskDir, request);
+956: datasetDir,
+987: resolveDatasetDir,
+988: resolveLogDir,
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && git log --oneline -15 -- js/src/lib/natural-language-mode.js && git status --short | head
+
+fd952ca Route agent control through agent-commander with opencode config
+a1c3f0f Add layered summarization with log-folder footer and boundary markers
+bd4bb6e Bound the executing-agent request context
+ac84dfe Add recursive map-reduce summarization for large contexts
+80b09d9 Make summary plain text by default and add configurable agent system prompts
+69b692c Fix CodeQL command-line alert on the shell tool
+12ef9ab Fix lint issues in the edit tool
+a41682e Advertise an edit tool and add a literal-replacement executor so formal-ai can edit
+d5d513e Add experimental summarization chaining to natural language mode
+aa00be4 Merge origin/main into natural-language-mode
+6050ab7 Fix false-positive verdict for zero-tool-call agent sessions
+1ecbb9d Resolve shell per platform in executeToolCall and restore console fetch stubs safely
+4f7cfae feat(natural-language-mode): record the complete agentic trace in every per-target log
+733fad0 feat(natural-language-mode): T-junction handoff separator and marker adjacent to spine
+b805156 fix(natural-language-mode): verdict reflects actual work, no false positives
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '80,100p' js/src/lib/natural-language-mode.js && grep -rn "resolveDatasetDir\|resolveLogDir\|accumulateTaskFolder" js/src/lib/ --include=*.js -l
+
+reasoningTextOf,
+THINKING_FIELDS,
+} from './natural-language-trace.js';
+// Request-context bounding lives in the sibling module (line budget).
+import {
+PRUNED_TOOL_RESULT,
+agentContextBudgetFor,
+boundAgentMessages,
+contextCharacters,
+} from './natural-language-context.js';
+// Task-folder storage lives in the sibling module (line budget).
+import {
+accumulateTaskFolder,
+agentLog,
+claimTaskDir,
+fileStamp,
+publishNewFile,
+resolveDatasetDir,
+resolveLogDir,
+timestamp,
+…
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-store.js
+
+/**
+* Task-folder storage for natural-language mode (issue #284).
+*
+* The log/prompt layout lives here so the client module stays within the line
+* budget: one collection folder holds one folder per task named from the task
+* itself, each holding the prompt as Markdown and a log subfolder per target.
+* Writing is publish-once (link from a temporary file) so a task folder is
+* claimed by exactly one process and never overwritten.
+*/
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { slugifyRequest } from './natural-language-config.js';
+import { renderAgentTranscript } from './natural-language-console.js';
+// The indent applied to every line of a section's content, so a log reads as
+// a hierarchy of labels and indented content instead of one flat column.
+const SECTION_INDENT = ' ';
+/**
+* Current timestamp in the start log format.
+* @returns {string}
+…
+
+✓
+│
+$ ls -d /home/konard/Archive/formal-ai 2>/dev/null && ls /home/konard/Archive/formal-ai | head -40; echo ---; ls -d /home/konard/Archive/formal-ai/*/ 2>/dev/null
+
+/home/konard/Archive/formal-ai
+AGENTS.md
+analysis
+ARCHITECTURE.md
+bun.lock
+changelog.d
+CHANGELOG.md
+CLAUDE.md
+clippy.toml
+compose.yaml
+CONTRIBUTING.md
+coverage
+data
+desktop
+dev
+docker
+Dockerfile
+Dockerfile.slim
+docs
+experiments
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -rn "prDir\|dataset" js/src/lib/natural-language-config.js | head -30
+
+405: * @returns {{enabled: boolean, targets: string[], agentTargets: string[], logDir: string|null, prDir: string|null, formalAiBaseUrl: string|null, qwenBaseUrl: string|null, timeoutMs: number, agentTimeBudgetMs: number, executionMode: string, handoffTrace: boolean, summarize: boolean, summaryFormat: string, summarySpine: boolean, timelineStyle: string, embedJson: boolean, agentContextBudget: number, targetEnv: object, agentSystemPrompts: object}}
+427: prDir: setting('START_NL_PR_DIR', 'prDir'),
+
+✓
+│
+$ ls -la /home/konard/Archive/formal-ai/data/ | head -30; echo ---; cd /home/konard/Archive/formal-ai && git branch --show-current && git status --short data 2>/dev/null | head; git log --oneline -5
+
+total 104
+drwxrwxr-x 14 konard konard 4096 дек 12 11:46 .
+drwxrwxr-x 23 konard konard 4096 дек 14 09:05 ..
+drwxrwxr-x 2 konard konard 4096 дек 12 11:46 agentic-coding
+drwxrwxr-x 14 konard konard 4096 дек 12 11:46 benchmarks
+drwxrwxr-x 6 konard konard 4096 дек 12 11:46 cache
+drwxrwxr-x 2 konard konard 4096 дек 12 11:46 language-additions
+drwxrwxr-x 2 konard konard 4096 дек 12 11:46 lexicon-import
+drwxrwxr-x 12 konard konard 16384 дек 14 08:29 meta
+drwxrwxr-x 4 konard konard 4096 дек 12 11:46 overrides
+drwxrwxr-x 3 konard konard 4096 дек 12 11:46 parity
+-rw-rw-r-- 1 konard konard 902 дек 12 11:46 README.md
+drwxrwxr-x 2 konard konard 20480 дек 12 11:46 seed
+-rw-rw-r-- 1 konard konard 14224 дек 12 11:46 source-index.lino
+drwxrwxr-x 2 konard konard 4096 дек 12 11:46 summarization
+drwxrwxr-x 2 konard konard 4096 дек 12 11:46 training
+drwxrwxr-x 3 konard konard 4096 дек 12 11:46 view
+---
+orchestrated-requirements-audit
+6fe4a6ad1 Record the latest vision and focus-order requirements
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '800,960p' js/src/lib/natural-language-mode.js
+
+if (config.executionMode === 'parallel') {
+settled = await Promise.allSettled(config.targets.map(callTarget));
+} else {
+// Sequential is the default: each target answers in order.
+for (const target of config.targets) {
+try {
+settled.push({ status: 'fulfilled', value: await callTarget(target) });
+} catch (reason) {
+settled.push({ status: 'rejected', reason });
+}
+}
+}
+// Keep the command's workspace free of natural-language writes until it finishes.
+await waitForCommand;
+const logDir = resolveLogDir(config, cwd);
+fs.mkdirSync(logDir, { recursive: true });
+// The formal-ai pull request dataset folder: when a prDir is configured and
+// differs from the local collection folder, every run's task folder is also
+// accumulated into it (accumulateTaskFolder, below) so all logs land in the
+// dataset while the local copies keep working.
+…
+
+✓
+│
+$ cd /home/konard/Archive/formal-ai && git log --oneline -8 -- data/ && echo --- && git log --all --oneline --diff-filter=A --name-only -- '*natural*' 2>/dev/null | head; echo ---; find data -maxdepth 2 -type d | head -40
+
+5936010cb Restore 0.32 scheduling allowance and relax reserve-probe coupling
+1d8d90770 Refresh governed baseline, regenerate scheduling policy at 0.45 allowance, and wire the Rust destructive-command guard
+ade4c36aa fix(data): keep worker budget rationales parseable as one LiNo reference
+de5ded3f6 fix #865: function-application computation and shell-compose counted paths
+46e699bef feat(agentic): land the Rust twins and coreCount port, clearing the parity gates
+66d3a1913 chore: release v0.359.9
+d5622f00a Correlate Agent CLI reports with their server dialogs
+1b3489e4f Replay the planner route budget before merge
+---
+fee3f1c1d fix: unparseable tasks resolve to an honest gap instead of a succeeded verdict
+docs/development-log/2026-12-12-orchestration/raw/natural-language-data/read-only-disk-audit-do-not-delete-anything-run-df-h-to-confirm-free-space-then-list-the-top-disk-consumers-run-du-_-the-top-10-space-consumers-with-sizes-and-total-reclaimable-looking-caches-do-not-delete-or-modify-anything-do-not-restart-any-server/formal-ai/2026-12-13T21-21-37-850Z-c92309e7-84a6-4920-b615-6f83d2b81f67.log
+docs/development-log/2026-12-12-orchestration/raw/natural-language-data/read-only-disk-audit-do-not-delete-anything-run-df-h-to-confirm-free-space-then-list-the-top-disk-consumers-run-du-_-the-top-10-space-consumers-with-sizes-and-total-reclaimable-looking-caches-do-not-delete-or-modify-anything-do-not-restart-any-server/prompt.md
+docs/development-log/2026-12-12-orchestration/raw/natural-language-data/read-only-disk-audit-do-not-delete-anything-run-df-h-to-confirm-free-space-then-list-the-top-disk-consumers-run-du-_-the-top-10-space-consumers-with-sizes-and-total-reclaimable-looking-caches-do-not-delete-or-modify-anything-do-not-restart-any-server/qwen/2026-12-13T21-21-37-850Z-c92309e7-84a6-4920-b615-6f83d2b81f67.log
+docs/development-log/2026-12-12-orchestration/raw/natural-language-data/session-failures-2026-12-13-unparseable-task.md
+docs/development-log/2026-12-12-orchestration/raw/natural-language-data/the-file-home-konard-agents-md-must-be-simplified-so-it-has-fewer-exceptions-and-is-easier-to-follow-and-it-must-not-_-text-leave-the-output-console-rules-ci-owner-rules-and-repos-and-live-state-sections-unchanged-after-editing-display-the-full-final-file/formal-ai/2026-12-13T21-03-17-202Z-914be271-77b3-490d-8a72-0a7f6336f154.log
+docs/development-log/2026-12-12-orchestration/raw/natural-language-data/the-file-home-konard-agents-md-must-be-simplified-so-it-has-fewer-exceptions-and-is-easier-to-follow-and-it-must-not-_-text-leave-the-output-console-rules-ci-owner-rules-and-repos-and-live-state-sections-unchanged-after-editing-display-the-full-final-file/prompt.md
+docs/development-log/2026-12-12-orchestration/raw/natural-language-data/the-file-home-konard-agents-md-must-be-simplified-so-it-has-fewer-exceptions-and-is-easier-to-follow-and-it-must-not-_-text-leave-the-output-console-rules-ci-owner-rules-and-repos-and-live-state-sections-unchanged-after-editing-display-the-full-final-file/qwen/2026-12-13T21-03-17-202Z-914be271-77b3-490d-8a72-0a7f6336f154.log
+docs/development-log/2026-12-12-orchestration/raw/natural-language-data/work-in-home-konard-archive-formal-ai-on-branch-orchestrated-requirements-audit-critical-bug-top-priority-during-a-recent-s-_-complete-and-tests-pass-otherwise-report-your-findings-and-plan-without-committing-do-not-push-do-not-restart-any-server/formal-ai/2026-12-13T21-15-43-771Z-fe58c15f-0b80-41ce-be83-9f976672b975.log
+docs/development-log/2026-12-12-orchestration/raw/natural-language-data/work-in-home-konard-archive-formal-ai-on-branch-orchestrated-requirements-audit-critical-bug-top-priority-during-a-recent-s-_-complete-and-tests-pass-otherwise-report-your-findings-and-plan-without-committing-do-not-push-do-not-restart-any-server/prompt.md
+---
+…
+
+✓
+│
+$ ls /home/konard/Archive/tmp/opencode/natural-language-data | wc -l; ls /home/konard/Archive/tmp/opencode/natural-language-data/echo-hello/ 2>/dev/null; find /home/konard/Archive/tmp/opencode/natural-language-data/echo-hello -type f | head -20
+
+371
+formal-ai
+prompt.md
+qwen
+/home/konard/Archive/tmp/opencode/natural-language-data/echo-hello/qwen/2026-12-14T21-27-27-923Z-025d0b4b-75b8-4bbc-952a-fc5f83d32d0c.log
+/home/konard/Archive/tmp/opencode/natural-language-data/echo-hello/prompt.md
+/home/konard/Archive/tmp/opencode/natural-language-data/echo-hello/formal-ai/2026-12-14T21-27-27-923Z-025d0b4b-75b8-4bbc-952a-fc5f83d32d0c.log
+
+✓
+│
+$ cd /home/konard/Archive/formal-ai && ls docs/development-log/2026-12-12-orchestration/raw/natural-language-data 2>/dev/null | head -20; echo "count: $(ls docs/development-log/2026-12-12-orchestration/raw/natural-language-data 2>/dev/null | wc -l)"; echo ---; find docs/development-log -maxdepth 3 -type d | head -20; echo ---; git log --oneline -5 -- docs/development-log/2026-12-12-orchestration/raw/natural-language-data
+
+book-me-a-flight-to-paris
+check-the-readiness-of-the-natural-language-mode-environment-verify-the-formal-ai-agent-server-and-the-qwen-corrector-server-are-_-and-report-whether-the-start-repository-working-tree-is-clean-and-which-branch-it-is-on-summarize-all-three-checks-clearly
+count-the-number-of-subdirectories-in-home-konard-archive-tmp-opencode-natural-language-data-and-list-the-three-most-recently-modified-directory-names
+create-a-file-named-rust-changelog-d-291-md-containing-exactly-this-text-bump-minor-natural-language-mode-executes-tasks-through-configured-agent-targets-and-the-cli-exposes-dollar-s-and-start-as-global-entry-points
+execute-this-shell-command-in-the-current-directory-using-the-shell-tool-bun-test-test-natural-language-mode-js-test-natural-language-config-js-test-regression-286-js-after-it-finishes-state-how-many-tests-passed-and-how-many-failed
+exploratory-read-only-task-change-nothing-repository-link-foundation-start-branch-natural-language-mode-head-a07e433-and-repository-link-_-formal-ai-report-the-same-and-whether-the-native-contracts-shards-have-finished-do-not-fabricate-do-not-wait
+gap-report.jsonl
+h-_-i
+in-the-rust-directory-run-cargo-update-then-cargo-fmt-all-then-cargo-clippy-all-targets-all-features-and-report-whether-each-succeeded
+in-this-formal-ai-repository-show-me-the-current-git-status-so-i-can-see-which-files-are-changed-and-untracked
+list-files-in-docs
+read-only-disk-audit-do-not-delete-anything-run-df-h-to-confirm-free-space-then-list-the-top-disk-consumers-run-du-_-the-top-10-space-consumers-with-sizes-and-total-reclaimable-looking-caches-do-not-delete-or-modify-anything-do-not-restart-any-server
+read-only-investigation-change-nothing-in-home-konard-archive-formal-ai-the-natural-language-agent-target-formal-ai-server-started-as-_-change-so-an-operational-task-gets-executed-as-tool-calls-rather-than-answered-with-the-menu-do-not-modify-any-files
+read-only-investigation-change-nothing-in-this-directory-find-the-most-recent-capture-directory-whose-name-starts-with-repository-_-that-it-cannot-run-commands-instead-of-executing-gh-api-report-file-names-and-the-relevant-json-fields-exactly
+read-only-investigation-in-home-konard-archive-formal-ai-change-nothing-the-natural-language-client-in-the-start-repository-sends-_-ai-either-produce-real-tool-calls-for-operational-tasks-or-return-an-explicit-structured-gap-instead-of-menu-meta-text
+regen-gap-report.py
+report-the-git-branch-name-and-the-first-heading-line-of-readme-md-in-this-repository-keep-the-task-short-two-read-only-commands-then-report
+report-the-status-and-conclusion-of-the-most-recent-github-actions-workflow-run-for-the-natural-language-mode-branch-in-the-link-foundation-start-repository
+report-which-processes-are-listening-on-tcp-ports-8080-and-9932-on-this-host-including-the-process-id-and-command
+repository-link-assistant-formal-ai-report-the-status-and-conclusion-of-runs-49139291979-and-49139292420-and-any-other-runs-for-branch-_-8-jq-showing-id-name-status-conclusion-head-sha-do-not-fabricate-report-exactly-what-the-api-returns-do-not-wait
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -rn "prDir" docs/ js/test/ 2>/dev/null | head -20; echo ---; git log --oneline -5 -- js/src/lib/natural-language-store.js
+
+js/test/natural-language-config.js:389: 'prDir',
+js/test/regression-286.js:75: prDir: fixture.standalone ? undefined : 'pr',
+js/test/natural-language-mode.js:189: prDir: null,
+---
+fd952ca Route agent control through agent-commander with opencode config
+aa00be4 Merge origin/main into natural-language-mode
+4013790 feat(natural-language-mode): render the per-target trace log for a human reader
+4f7cfae feat(natural-language-mode): record the complete agentic trace in every per-target log
+a07e433 feat(natural-language-mode): console timeline redesign with trace handoff, timeline-style and embed-JSON options, per-target env config
+
+✓
+│
+$ grep -rn "natural-language-data" /home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/*.md 2>/dev/null | grep -i "prDir\|pr dir\|dataset" | head; echo ---; grep -rln "prDir" /home/konard/.config/start-command/ 2>/dev/null; ls /home/konard/.config/start-command/
+
+---
+/home/konard/.config/start-command/natural-language.json
+natural-language.json
+
+✓
+│
+$ stat -c '%y %n' /home/konard/.config/start-command/natural-language.json; echo ---; ls -lt /home/konard/Archive/tmp/opencode/natural-language-data | head -5; echo ---; ls -lt /home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data | head -5; echo ---; cd /home/konard/Archive/formal-ai && git log -1 --format='%ci %s'
+
+2026-12-14 09:25:52.827921181 +0300 /home/konard/.config/start-command/natural-language.json
+---
+total 1484
+drwxrwxr-x 4 konard konard 4096 дек 15 00:33 in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-investigation-no-edits-the-rust-ci-cd-jobs-failed-on-commit-_-line-numbers-for-each-distinct-rust-failure-then-the-smallest-fix-for-each-distinct-error-facts-only-do-not-fabricate-do-not-edit
+drwxrwxr-x 4 konard konard 4096 дек 15 00:27 printf-s-n-start-ssh-literal-a-b
+drwxrwxr-x 4 konard konard 4096 дек 15 00:27 echo-hello
+drwxrwxr-x 4 konard konard 4096 дек 15 00:27 in-home-konard-archive-tmp-opencode-start-repo-fix-the-context-issue-by-routing-agent-control-through-agent-commander-instead-_-is-gated-report-the-agent-commander-availability-the-integration-approach-the-test-results-the-commit-hash-and-the-push-outcome
+---
+total 600
+-rw-rw-r-- 1 konard konard 4521 дек 14 00:44 regen-gap-report.py
+-rw-rw-r-- 1 konard konard 147280 дек 14 00:44 gap-report.jsonl
+-rw-rw-r-- 1 konard konard 2809 дек 14 00:44 session-failures-2026-12-13-unparseable-task.md
+drwxrwxr-x 4 konard konard 4096 дек 14 00:37 work-in-home-konard-archive-formal-ai-on-branch-orchestrated-requirements-audit-two-tasks-first-capture-these-session-failures-into-the-formal-_-is-queued-or-in-progress-report-the-gate-state-and-do-not-push-do-not-force-push-do-not-restart-any-server
+---
+2026-12-15 00:35:05 +0300 Record the agent-commander context fix requirements
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && sed -n '60,110p' js/test/regression-286.js
+
+status: reply.status,
+});
+},
+});
+try {
+fs.writeFileSync(path.join(root, 'fixture.txt'), fixtures.fileContents);
+const config = path.join(root, 'config', 'start-command');
+fs.mkdirSync(config, { recursive: true });
+const base = `http://127.0.0.1:${server.port}`;
+fs.writeFileSync(
+path.join(config, 'natural-language.json'),
+JSON.stringify({
+enabled: fixture.enabled,
+targets: fixture.targets,
+logDir: fixture.logDir,
+prDir: fixture.standalone ? undefined : 'pr',
+formalAiBaseUrl: `${base}/formal-ai/`,
+qwenBaseUrl: `${base}/qwen`,
+})
+);
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && git log --oneline -S resolveDatasetDir -- js/src/lib/natural-language-store.js; echo ---; git log -1 --format='%ci %s' fd952ca; echo ---; env | grep -i START_NL | head; which s; head -5 $(which s) 2>/dev/null
+
+fd952ca Route agent control through agent-commander with opencode config
+---
+2026-12-15 00:23:07 +0300 Route agent control through agent-commander with opencode config
+---
+/home/konard/.nvm/versions/node/v20.15.1/bin/s
+#!/usr/bin/env bun
+import process from 'node:process';
+import os from 'node:os';
+import path from 'node:path';
+
+✓
+│
+$ grep -n "import\|natural-language" /home/konard/.nvm/versions/node/v20.15.1/bin/s | head; echo ---; ls /home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/ | head
+
+3:import process from 'node:process';
+4:import os from 'node:os';
+5:import path from 'node:path';
+6:import { processCommand } from '../lib/substitution.js';
+7:import {
+14:import {
+26:import {
+32:import { handleFailure } from '../lib/failure-handler.js';
+33:import { ExecutionStore, ExecutionRecord } from '../lib/execution-store.js';
+34:import { reconcileFinalizedRecord } from '../lib/detached-finalize.js';
+---
+command-stream-v-1.6.2
+corepack
+disk-space-saviour
+formal-ai-web-bundle
+lodash-v-4.17.21
+npm
+start-command
+yarn
+
+✓
+│
+$ grep -n "natural-language-mode\|natural-language-store\|resolveDatasetDir\|resolveLogDir" /home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/src/lib/natural-language-mode.js /home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/src/lib/natural-language-store.js 2>/dev/null | head -20; echo ---; diff -q /home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/src/lib/natural-language-store.js /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-store.js && echo IDENTICAL || echo DIFFERS
+
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/src/lib/natural-language-mode.js:97: resolveDatasetDir,
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/src/lib/natural-language-mode.js:98: resolveLogDir,
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/src/lib/natural-language-mode.js:100:} from './natural-language-store.js';
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/src/lib/natural-language-mode.js:815: const logDir = resolveLogDir(config, cwd);
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/src/lib/natural-language-mode.js:821: const datasetDir = resolveDatasetDir(config, logDir, cwd);
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/src/lib/natural-language-mode.js:987: resolveDatasetDir,
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/src/lib/natural-language-mode.js:988: resolveLogDir,
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/src/lib/natural-language-store.js:45:function resolveLogDir(config, cwd) {
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/src/lib/natural-language-store.js:66:function resolveDatasetDir(config, logDir, cwd) {
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/src/lib/natural-language-store.js:310: resolveDatasetDir,
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/src/lib/natural-language-store.js:311: resolveLogDir,
+---
+IDENTICAL
+
+✓
+│
+│
+│ Investigation complete (read-only; nothing edited). Facts, all verified by reading files and directory listings:
+│ ## Where s-command logs are written now
+│ Config `~/.config/start-command/natural-language.json` (last modified 2026-12-14 09:25):
+│ - `logDir`: `/home/konard/Archive/tmp/opencode/natural-language-data` (absolute)
+│ - `prDir`: `/home/konard/Archive/tmp/opencode/natural-language-data` — **the same path**
+│ Flow in `js/src/lib/natural-language-mode.js` (lines 815–821, 903–907): `resolveLogDir` returns the absolute `logDir`, then `resolveDatasetDir(config, logDir, cwd)` (defined in `js/src/lib/natural-language-store.js`, lines 60–70) computes `datasetDir = path.resolve(cwd, config.prDir)` and returns **`null` when it equals the resolved logDir** ("nothing to accumulate separately"). Since `prDir === logDir`, `datasetDir` is null, so the `accumulateTaskFolder(...)` call at line 907 never runs.
+│ Result: all 371 task folders (prompt.md + per-target `formal-ai/` and `qwen/` logs) land **only** in `/home/konard/Archive/tmp/opencode/natural-language-data` (latest entries 2026-12-15). Local copies work; accumulation into the formal-ai repo does not.
+│ ## Where they should accumulate
+│ The formal-ai repository (`/home/konard/Archive/formal-ai`, branch `orchestrated-requirements-audit`) has a dataset directory of s-command captures used by its pull request:
+│ - `docs/development-log/2026-12-12-orchestration/raw/natural-language-data/` — 114 entries, same slug-folder structure (task folder with `prompt.md` + per-target logs) that `accumulateTaskFolder` produces, plus `gap-report.jsonl`, `regen-gap-report.py`, and session-failure notes. Committed history shows this is the PR dataset ("data: sync natural-language captures and gap-report", "fix: unparseable tasks resolve to an honest gap...", etc.).
+│ - It stopped receiving new captures at 2026-12-14 00:44, while the tmp folder kept filling through 2026-12-15 — i.e., accumulation is currently broken/stale by roughly a day's worth of runs.
+│ The installed global `s` (`/home/konard/.nvm/.../bin/s` → `start-command` package) uses `natural-language-store.js` **identical** to the repo copy, so the behavior matches the source exactly; no code drift is involved.
+│ ## What broke
+│ The configuration: `prDir` was set to the same path as `logDir` (`/home/konard/Archive/tmp/opencode/natural-language-data`). `resolveDatasetDir` deliberately collapses to `null` in that case, so the dataset-accumulation branch (`accumulateTaskFolder`) is dead. The mechanism in the code is intact — it is simply never triggered because the config points `prDir` at the local folder instead of at the formal-ai PR dataset directory.
+│ ## Smallest fix (not applied, per instructions)
+│ One-line config change in `~/.config/start-command/natural-language.json`: set
+│ ```
+│ "prDir": "/home/konard/Archive/formal-ai/docs/development-log/2026-12-12-orchestration/raw/natural-language-data"
+│ ```
+│ leaving `logDir` unchanged. Then `resolveDatasetDir` returns that path (≠ logDir), and `accumulateTaskFolder` copies each finished task folder into the formal-ai dataset directory (claim-by-slug with prompt reuse, skipping re-copy of `prompt.md`), while the local task folder in `natural-language-data` keeps its own copies — exactly the behavior the PR dataset history shows. No code edit is required, and no environment override (`START_NL_PR_DIR`) is set that would interfere.
+│
+✓
+│ agent     qwen
+│ verdict   succeeded — settled after 15 round(s)

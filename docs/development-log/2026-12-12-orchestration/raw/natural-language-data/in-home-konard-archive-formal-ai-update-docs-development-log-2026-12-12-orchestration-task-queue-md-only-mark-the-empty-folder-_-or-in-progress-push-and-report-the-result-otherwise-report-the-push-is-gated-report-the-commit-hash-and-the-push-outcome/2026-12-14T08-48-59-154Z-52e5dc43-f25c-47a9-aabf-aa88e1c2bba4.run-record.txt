@@ -1,0 +1,168 @@
+### formal-ai
+status: ok
+final answer:
+The command completed successfully without output.
+executed tool calls:
+- run_shell_command [ok]
+- write_file [ok]
+- run_shell_command [ok]
+
+### qwen
+status: ok
+final answer:
+The CI/CD Pipeline run is in progress on that branch, so the push is gated. I stopped there as instructed.
+
+## Done
+
+**Commit:** `dbf22c3a94176c7b9863c934b5d6683f3b251968` — "Record the empty-folder fix and the global bin install", touching only `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md` (20 insertions, 2 deletions).
+
+Both entries were verified against the repo before being recorded, rather than written from the brief alone:
+- Commit `f55522d21` does exist and touches `js/agentic/tool_result.mjs`, `rust/src/agentic_coding/tool_result.rs`, and `rust/tests/web/pull-request-1188-teach-f.test.mjs`. The guard lives inside `latest_turn_answer` (rust line ~227) and gates on an empty trimmed payload, with the regression test "a file-creation task after a silent ls is created, never answered with the empty folder."
+- `which formal-ai` resolves to `/home/konard/.nvm/versions/node/v20.15.1/bin/formal-ai`, which `readlink -f` resolves to `js/server/main.mjs` via the `bin` field in `package.json` — consistent with an `npm link` install.
+
+**Push: gated, not performed.** `gh run list --limit 5` shows a **CI/CD Pipeline** run (`49245169158`) **in_progress** on `orchestrated-requirements-audit`, at 18m8s elapsed. The other four runs are completed/success. Per the condition, no push was made.
+
+## One thing you should look at
+
+While staging, I found two files damaged in the working tree that I deliberately left out of the commit — the commit is clean, but these losses are still uncommitted:
+
+- `rust/tests/web/pull-request-1188-teach-f.test.mjs` — **705 lines deleted**, now down to 1 line. This is the exact regression test the fix in `f55522d21` relies on. HEAD is intact, so `git checkout HEAD -- rust/tests/web/pull-request-1188-teach-f.test.mjs` restores it.
+- `ts/agentic/tool_result.mts` — modified (appeared after the commit; worth checking what changed).
+
+This is the destructive-write failure mode recorded in the queue's own incidents section recurring a second time. I did not touch either file, since the task scoped me to TASK-QUEUE.md only, but restoring the test file is worth doing before CI runs against this branch — right now that test is effectively deleted.
+executed tool calls:
+- read_file [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- edit [ok]
+- edit [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/formal-ai update docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md only. Mark the empty-folder refusal backlog item as delivered, noting the fix in commit f55522d21 added a listing guard in latest_turn_answer in both rust/src/agentic_coding/tool_result.rs and js/agentic/tool_result.mjs so file-creation tasks plan the write instead of answering that the folder is empty, with a regression test in rust/tests/web/pull-request-1188-teach-f.test.mjs. Also add a delivered entry noting the global formal-ai command was installed via npm link so the command resolves at the nvm node bin directory and the fabricated exit-127 failure mode is eliminated. Do not edit any other file. Commit with the message Record the empty-folder fix and the global bin install. Then check gh run list --limit 5 for branch orchestrated-requirements-audit; if no run is queued or in progress, push and report the result; otherwise report the push is gated. Report the commit hash and the push outcome.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The command completed successfully without output.
+executed tool calls:
+- run_shell_command [ok]
+- write_file [ok]
+- run_shell_command [ok]
+
+### qwen
+status: ok
+final answer:
+The CI/CD Pipeline run is in progress on that branch, so the push is gated. I stopped there as instructed.
+
+## Done
+
+**Commit:** `dbf22c3a94176c7b9863c934b5d6683f3b251968` — "Record the empty-folder fix and the global bin install", touching only `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md` (20 insertions, 2 deletions).
+
+Both entries were verified against the repo before being recorded, rather than written from the brief alone:
+- Commit `f55522d21` does exist and touches `js/agentic/tool_result.mjs`, `rust/src/agentic_coding/tool_result.rs`, and `rust/tests/web/pull-request-1188-teach-f.test.mjs`. The guard lives inside `latest_turn_answer` (rust line ~227) and gates on an empty trimmed payload, with the regression test "a file-creation task after a silent ls is created, never answered with the empty folder."
+- `which formal-ai` resolves to `/home/konard/.nvm/versions/node/v20.15.1/bin/formal-ai`, which `readlink -f` resolves to `js/server/main.mjs` via the `bin` field in `package.json` — consistent with an `npm link` install.
+
+**Push: gated, not performed.** `gh run list --limit 5` shows a **CI/CD Pipeline** run (`49245169158`) **in_progress** on `orchestrated-requirements-audit`, at 18m8s elapsed. The other four runs are completed/success. Per the condition, no push was made.
+
+## One thing you should look at
+
+While staging, I found two files damaged in the working tree that I deliberately left out of the commit — the commit is clean, but these losses are still uncommitted:
+
+- `rust/tests/web/pull-request-1188-teach-f.test.mjs` — **705 lines deleted**, now down to 1 line. This is the exact regression test the fix in `f55522d21` relies on. HEAD is intact, so `git checkout HEAD -- rust/tests/web/pull-request-1188-teach-f.test.mjs` restores it.
+- `ts/agentic/tool_result.mts` — modified (appeared after the commit; worth checking what changed).
+
+This is the destructive-write failure mode recorded in the queue's own incidents section recurring a second time. I did not touch either file, since the task scoped me to TASK-QUEUE.md only, but restoring the test file is worth doing before CI runs against this branch — right now that test is effectively deleted.
+executed tool calls:
+- read_file [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- edit [ok]
+- edit [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/formal-ai update docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md only. Mark the empty-folder refusal backlog item as delivered, noting the fix in commit f55522d21 added a listing guard in latest_turn_answer in both rust/src/agentic_coding/tool_result.rs and js/agentic/tool_result.mjs so file-creation tasks plan the write instead of answering that the folder is empty, with a regression test in rust/tests/web/pull-request-1188-teach-f.test.mjs. Also add a delivered entry noting the global formal-ai command was installed via npm link so the command resolves at the nvm node bin directory and the fabricated exit-127 failure mode is eliminated. Do not edit any other file. Commit with the message Record the empty-folder fix and the global bin install. Then check gh run list --limit 5 for branch orchestrated-requirements-audit; if no run is queued or in progress, push and report the result; otherwise report the push is gated. Report the commit hash and the push outcome.
+
+Formal AI output:
+The command completed successfully without output.
+
+Qwen output:
+The CI/CD Pipeline run is in progress on that branch, so the push is gated. I stopped there as instructed.
+
+## Done
+
+**Commit:** `dbf22c3a94176c7b9863c934b5d6683f3b251968` — "Record the empty-folder fix and the global bin install", touching only `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md` (20 insertions, 2 deletions).
+
+Both entries were verified against the repo before being recorded, rather than written from the brief alone:
+- Commit `f55522d21` does exist and touches `js/agentic/tool_result.mjs`, `rust/src/agentic_coding/tool_result.rs`, and `rust/tests/web/pull-request-1188-teach-f.test.mjs`. The guard lives inside `latest_turn_answer` (rust line ~227) and gates on an empty trimmed payload, with the regression test "a file-creation task after a silent ls is created, never answered with the empty folder."
+- `which formal-ai` resolves to `/home/konard/.nvm/versions/node/v20.15.1/bin/formal-ai`, which `readlink -f` resolves to `js/server/main.mjs` via the `bin` field in `package.json` — consistent with an `npm link` install.
+
+**Push: gated, not performed.** `gh run list --limit 5` shows a **CI/CD Pipeline** run (`49245169158`) **in_progress** on `orchestrated-requirements-audit`, at 18m8s elapsed. The other four runs are completed/success. Per the condition, no push was made.
+
+## One thing you should look at
+
+While staging, I found two files damaged in the working tree that I deliberately left out of the commit — the commit is clean, but these losses are still uncommitted:
+
+- `rust/tests/web/pull-request-1188-teach-f.test.mjs` — **705 lines deleted**, now down to 1 line. This is the exact regression test the fix in `f55522d21` relies on. HEAD is intact, so `git checkout HEAD -- rust/tests/web/pull-request-1188-teach-f.test.mjs` restores it.
+- `ts/agentic/tool_result.mts` — modified (appeared after the commit; worth checking what changed).
+
+This is the destructive-write failure mode recorded in the queue's own incidents section recurring a second time. I did not touch either file, since the task scoped me to TASK-QUEUE.md only, but restoring the test file is worth doing before CI runs against this branch — right now that test is effectively deleted.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The command completed successfully without output. executed tool calls:
+- run_shell_command [ok]
+- write_file [ok]
+- run_shell_command [ok]
+
+### qwen
+status: ok
+final answer:
+The CI/CD Pipeline run is in progress on that branch, so the push is gated. I stopped there as instructed. ## Done
+
+**Commit:** `dbf22c3a94176c7b9863c934b5d6683f3b251968` — "Record the empty-folder fix and the global bin install", touching only `docs/development-log/2026-12-12-orchestration/TASK-QUEUE. md` (20 insertions, 2 deletions). Both entries were verified against the repo before being recorded, rather than written from the brief alone:
+- Commit `f55522d21` does exist and touches `js/agentic/tool_result. mjs`, `rust/src/agentic_coding/tool_result. rs`, and `rust/tests/web/pull-request-1188-teach-f. The guard lives inside `latest_turn_answer` (rust line ~227) and gates on an empty trimmed payload, with the regression test "a file-creation task after a silent ls is created, never answered with the empty folder. mts` — modified (appeared after the commit; worth checking what changed).
+
+qwen summarization response:
+## Summary of run
+
+**Task:** Update `docs/development-log/2026-12-12-orchestration/TASK-QUEUE.md` only, adding two delivered entries (the empty-folder refusal fix in `f55522d21`, and the `formal-ai` global install via `npm link`), commit, then gate the push on CI state for branch `orchestrated-requirements-audit`.
+
+**Outcome — both agents succeeded; no push performed.**
+
+| Agent | Result |
+|---|---|
+| formal-ai | "Command completed successfully without output." No substantive report; commit hash and push outcome not stated. |
+| qwen | Full report delivered. |
+
+**Key findings (from qwen):**
+
+- **Commit:** `dbf22c3a94176c7b9863c934b5d6683f3b251968` — "Record the empty-folder fix and the global bin install", touching only `TASK-QUEUE.md` (20 insertions, 2 deletions).
+- Both entries were **verified against the repo rather than copied from the brief**: `f55522d21` exists and touches `js/agentic/tool_result.mjs`, `rust/src/agentic_coding/tool_result.rs`, and `rust/tests/web/pull-request-1188-teach-f.test.mjs`; the guard sits in `latest_turn_answer` (~rust line 227) gating on an empty trimmed payload. `which formal-ai` resolves under the nvm node bin dir to `js/server/main.mjs`, consistent with `npm link`.
+- **Push: gated.** `gh run list --limit 5` showed CI/CD Pipeline run `49245169158` **in_progress** (~18m elapsed) on `orchestrated-requirements-audit`; remaining four runs completed/success. Per the condition, the push was withheld.
+
+**Flagged issue left uncommitted** (out of scope, deliberately untouched):
+- `rust/tests/web/pull-request-1188-teach-f.test.mjs` — 705 lines deleted in the working tree, down to 1 line; this is the very regression test backing the `f55522d21` fix. HEAD is intact, so it is restorable via `git checkout HEAD -- <path>`.
+- `ts/agentic/tool_result.mts` — modified, appeared after the commit; cause unexplained.
+
+Reported as a recurrence of the destructive-write failure mode already logged in the queue's incidents section, with a recommendation to restore the test file before CI runs against the branch.

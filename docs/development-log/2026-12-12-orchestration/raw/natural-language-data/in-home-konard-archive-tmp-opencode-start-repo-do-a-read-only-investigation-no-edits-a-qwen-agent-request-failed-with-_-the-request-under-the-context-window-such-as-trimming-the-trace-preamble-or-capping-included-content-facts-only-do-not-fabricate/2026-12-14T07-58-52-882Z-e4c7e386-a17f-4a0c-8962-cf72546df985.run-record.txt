@@ -1,0 +1,241 @@
+### formal-ai
+status: ok
+final answer:
+obligation_dfd0bc3e2bad47dd
+  record_type "obligation_gap"
+  clause "In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components."
+  span_start "0"
+  span_end "667"
+  reason "no_artifact_in_clause"
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+Investigation complete (read-only; no files were modified).
+
+## Where the request body and message array are assembled
+
+**`js/src/lib/natural-language-chat.js`** (124 lines) — request body:
+- L32 `postChatMessages(baseUrl, target, messages, options)`; L38 `const payload = { model: target, messages };`
+- L39–42 adds `payload.tools` + `payload.tool_choice = 'auto'` when tools are advertised
+- L44–47 adds `payload.env` when non-empty; L51 `body: JSON.stringify(payload)` POSTed to `${baseUrl}/chat/completions`
+- L86–92 `postChatCompletion` builds `messages = [trace?, {role:'user',content:request}]` (plain, non-agent path)
+- The file contains no token counting, no context limit and no compaction (grep for `token`, `context_length`, `max_context`, `196608` returns nothing).
+
+**`js/src/lib/natural-language-mode.js`** (876 lines) — agent message array, in `runAgentTarget`:
+- L444 `const messages = []`; L445–447 leading `system` message from the configured executing prompt; L448–450 the handoff `trace` message; L451 the user task message
+- L464–471 loop: L466 `postChatMessages(...)` re-sends the **entire** `messages` array each round with `tools: AGENT_TOOLS`, `toolChoice: 'auto'`
+- L510–521 assistant message pushed back (content, `tool_calls`, plus the reasoning/thinking fields L516–520)
+- L526–564 every tool result pushed as a `tool` message, `content: result.output` (L555), plus `source_read` metadata (L557–563)
+- L567–569 the only break condition is the wall-clock budget — there is **no size/token check**; L570–573 each round appends another user message `continuationNudge` (L148–154) that restates the whole task text
+- L615–623 builds `previousAgentTrace` via `handoffMessage`; L669 `traceMessage: previousAgentTrace`; L673 `systemPrompt: agentSystemPromptFor(target, 'executing', config)`
+
+## Largest contributing components
+
+1. **Tool outputs, unbounded in aggregate.** `MAX_TOOL_OUTPUT_BYTES = 256 * 1024` (L78), clamped per result by `clampToolOutput` (L171–177, marker `[truncated at 262144 bytes]`). `read_file` returns the **whole file content** in JSON (L275, L278–287); `run_shell_command` returns stdout clamped to 262144 bytes (L244) plus stderr on failure (L249), with `spawnSync` `maxBuffer` = 512 KiB (L224). So one tool message can carry ~256 KiB, and the repo contains files far larger than that (e.g. `docs/case-studies/issue-197/data/repository-events-before.json` actually produced `[truncated at 262144 bytes]` when I read it).
+2. **Accumulated history that is never pruned.** The array only grows (L521, L564, L570) and is fully resent on every round (L466).
+3. **Reasoning text riding back** into assistant messages (L516–521), uncapped.
+4. **Repeated continuation nudges** restating the full task (L570–573).
+5. **Trace preamble — not the main contributor.** `buildTrace` in `natural-language-trace.js` caps the final answer at 2000 bytes and failure text at 500 bytes (trace.js L27–28) plus one short line per executed tool call, so it is at most a few KB.
+6. **System message normally absent**: the shipped defaults are empty for both targets (verified by importing the config module: `formalAi/qwen` executing = 0 bytes, summarizing = 0 bytes), so L445–447 only fires if prompts are declared in config/env.
+
+196917 tokens is ~309 tokens over the 196608 limit; at the 256 KiB per-result cap that corresponds to roughly 0.7–0.8 MB of text, i.e. about two to three full-size file/shell results plus the rest of the history. I could not measure the failed request itself — no log containing `196917` or `196608` exists anywhere in the repo.
+
+## Smallest change that keeps the request under the window
+
+- **Trimming the trace preamble would not help** — it is already capped at 2000 + 500 bytes.
+- **One-constant change**: lowering `MAX_TOOL_OUTPUT_BYTES` (L78) from `256 * 1024` caps each tool result, but the array still grows every round, so it does not guarantee staying under the window.
+- **Smallest change that actually bounds the request**: inside the loop in `runAgentTarget`, immediately before the `postChatMessages` call at L466, drop the payloads of old rounds — replace earlier `tool` message `content` (and the reasoning fields added at L516–520) with a short stub, keeping the system message, the trace message, the task message and only the most recent round. That is a few lines at L566–569 (the existing budget check) and leaves the receipts in `rounds` (L474–486, which already record full tool results) byte-exact for the log, since logging reads from `rounds`, not from `messages`.
+
+A stricter variant is to bound the serialized size of `messages` in `postChatMessages` (chat.js L38) before `JSON.stringify` at L51, but that places the guard in the shared helper used by the plain path as well.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- read_file [ok]
+- run_shell_command [ok]
+- read_file [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components. Then report the smallest change that would keep the request under the context window, such as trimming the trace preamble or capping included content. Facts only, do not fabricate.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+obligation_dfd0bc3e2bad47dd
+  record_type "obligation_gap"
+  clause "In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components."
+  span_start "0"
+  span_end "667"
+  reason "no_artifact_in_clause"
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+Investigation complete (read-only; no files were modified).
+
+## Where the request body and message array are assembled
+
+**`js/src/lib/natural-language-chat.js`** (124 lines) — request body:
+- L32 `postChatMessages(baseUrl, target, messages, options)`; L38 `const payload = { model: target, messages };`
+- L39–42 adds `payload.tools` + `payload.tool_choice = 'auto'` when tools are advertised
+- L44–47 adds `payload.env` when non-empty; L51 `body: JSON.stringify(payload)` POSTed to `${baseUrl}/chat/completions`
+- L86–92 `postChatCompletion` builds `messages = [trace?, {role:'user',content:request}]` (plain, non-agent path)
+- The file contains no token counting, no context limit and no compaction (grep for `token`, `context_length`, `max_context`, `196608` returns nothing).
+
+**`js/src/lib/natural-language-mode.js`** (876 lines) — agent message array, in `runAgentTarget`:
+- L444 `const messages = []`; L445–447 leading `system` message from the configured executing prompt; L448–450 the handoff `trace` message; L451 the user task message
+- L464–471 loop: L466 `postChatMessages(...)` re-sends the **entire** `messages` array each round with `tools: AGENT_TOOLS`, `toolChoice: 'auto'`
+- L510–521 assistant message pushed back (content, `tool_calls`, plus the reasoning/thinking fields L516–520)
+- L526–564 every tool result pushed as a `tool` message, `content: result.output` (L555), plus `source_read` metadata (L557–563)
+- L567–569 the only break condition is the wall-clock budget — there is **no size/token check**; L570–573 each round appends another user message `continuationNudge` (L148–154) that restates the whole task text
+- L615–623 builds `previousAgentTrace` via `handoffMessage`; L669 `traceMessage: previousAgentTrace`; L673 `systemPrompt: agentSystemPromptFor(target, 'executing', config)`
+
+## Largest contributing components
+
+1. **Tool outputs, unbounded in aggregate.** `MAX_TOOL_OUTPUT_BYTES = 256 * 1024` (L78), clamped per result by `clampToolOutput` (L171–177, marker `[truncated at 262144 bytes]`). `read_file` returns the **whole file content** in JSON (L275, L278–287); `run_shell_command` returns stdout clamped to 262144 bytes (L244) plus stderr on failure (L249), with `spawnSync` `maxBuffer` = 512 KiB (L224). So one tool message can carry ~256 KiB, and the repo contains files far larger than that (e.g. `docs/case-studies/issue-197/data/repository-events-before.json` actually produced `[truncated at 262144 bytes]` when I read it).
+2. **Accumulated history that is never pruned.** The array only grows (L521, L564, L570) and is fully resent on every round (L466).
+3. **Reasoning text riding back** into assistant messages (L516–521), uncapped.
+4. **Repeated continuation nudges** restating the full task (L570–573).
+5. **Trace preamble — not the main contributor.** `buildTrace` in `natural-language-trace.js` caps the final answer at 2000 bytes and failure text at 500 bytes (trace.js L27–28) plus one short line per executed tool call, so it is at most a few KB.
+6. **System message normally absent**: the shipped defaults are empty for both targets (verified by importing the config module: `formalAi/qwen` executing = 0 bytes, summarizing = 0 bytes), so L445–447 only fires if prompts are declared in config/env.
+
+196917 tokens is ~309 tokens over the 196608 limit; at the 256 KiB per-result cap that corresponds to roughly 0.7–0.8 MB of text, i.e. about two to three full-size file/shell results plus the rest of the history. I could not measure the failed request itself — no log containing `196917` or `196608` exists anywhere in the repo.
+
+## Smallest change that keeps the request under the window
+
+- **Trimming the trace preamble would not help** — it is already capped at 2000 + 500 bytes.
+- **One-constant change**: lowering `MAX_TOOL_OUTPUT_BYTES` (L78) from `256 * 1024` caps each tool result, but the array still grows every round, so it does not guarantee staying under the window.
+- **Smallest change that actually bounds the request**: inside the loop in `runAgentTarget`, immediately before the `postChatMessages` call at L466, drop the payloads of old rounds — replace earlier `tool` message `content` (and the reasoning fields added at L516–520) with a short stub, keeping the system message, the trace message, the task message and only the most recent round. That is a few lines at L566–569 (the existing budget check) and leaves the receipts in `rounds` (L474–486, which already record full tool results) byte-exact for the log, since logging reads from `rounds`, not from `messages`.
+
+A stricter variant is to bound the serialized size of `messages` in `postChatMessages` (chat.js L38) before `JSON.stringify` at L51, but that places the guard in the shared helper used by the plain path as well.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- read_file [ok]
+- run_shell_command [ok]
+- read_file [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components. Then report the smallest change that would keep the request under the context window, such as trimming the trace preamble or capping included content. Facts only, do not fabricate.
+
+Formal AI output:
+obligation_dfd0bc3e2bad47dd
+  record_type "obligation_gap"
+  clause "In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode.js and js/src/lib/natural-language-chat.js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. Report the file and line numbers of the request assembly and the largest contributing components."
+  span_start "0"
+  span_end "667"
+  reason "no_artifact_in_clause"
+
+Qwen output:
+Investigation complete (read-only; no files were modified).
+
+## Where the request body and message array are assembled
+
+**`js/src/lib/natural-language-chat.js`** (124 lines) — request body:
+- L32 `postChatMessages(baseUrl, target, messages, options)`; L38 `const payload = { model: target, messages };`
+- L39–42 adds `payload.tools` + `payload.tool_choice = 'auto'` when tools are advertised
+- L44–47 adds `payload.env` when non-empty; L51 `body: JSON.stringify(payload)` POSTed to `${baseUrl}/chat/completions`
+- L86–92 `postChatCompletion` builds `messages = [trace?, {role:'user',content:request}]` (plain, non-agent path)
+- The file contains no token counting, no context limit and no compaction (grep for `token`, `context_length`, `max_context`, `196608` returns nothing).
+
+**`js/src/lib/natural-language-mode.js`** (876 lines) — agent message array, in `runAgentTarget`:
+- L444 `const messages = []`; L445–447 leading `system` message from the configured executing prompt; L448–450 the handoff `trace` message; L451 the user task message
+- L464–471 loop: L466 `postChatMessages(...)` re-sends the **entire** `messages` array each round with `tools: AGENT_TOOLS`, `toolChoice: 'auto'`
+- L510–521 assistant message pushed back (content, `tool_calls`, plus the reasoning/thinking fields L516–520)
+- L526–564 every tool result pushed as a `tool` message, `content: result.output` (L555), plus `source_read` metadata (L557–563)
+- L567–569 the only break condition is the wall-clock budget — there is **no size/token check**; L570–573 each round appends another user message `continuationNudge` (L148–154) that restates the whole task text
+- L615–623 builds `previousAgentTrace` via `handoffMessage`; L669 `traceMessage: previousAgentTrace`; L673 `systemPrompt: agentSystemPromptFor(target, 'executing', config)`
+
+## Largest contributing components
+
+1. **Tool outputs, unbounded in aggregate.** `MAX_TOOL_OUTPUT_BYTES = 256 * 1024` (L78), clamped per result by `clampToolOutput` (L171–177, marker `[truncated at 262144 bytes]`). `read_file` returns the **whole file content** in JSON (L275, L278–287); `run_shell_command` returns stdout clamped to 262144 bytes (L244) plus stderr on failure (L249), with `spawnSync` `maxBuffer` = 512 KiB (L224). So one tool message can carry ~256 KiB, and the repo contains files far larger than that (e.g. `docs/case-studies/issue-197/data/repository-events-before.json` actually produced `[truncated at 262144 bytes]` when I read it).
+2. **Accumulated history that is never pruned.** The array only grows (L521, L564, L570) and is fully resent on every round (L466).
+3. **Reasoning text riding back** into assistant messages (L516–521), uncapped.
+4. **Repeated continuation nudges** restating the full task (L570–573).
+5. **Trace preamble — not the main contributor.** `buildTrace` in `natural-language-trace.js` caps the final answer at 2000 bytes and failure text at 500 bytes (trace.js L27–28) plus one short line per executed tool call, so it is at most a few KB.
+6. **System message normally absent**: the shipped defaults are empty for both targets (verified by importing the config module: `formalAi/qwen` executing = 0 bytes, summarizing = 0 bytes), so L445–447 only fires if prompts are declared in config/env.
+
+196917 tokens is ~309 tokens over the 196608 limit; at the 256 KiB per-result cap that corresponds to roughly 0.7–0.8 MB of text, i.e. about two to three full-size file/shell results plus the rest of the history. I could not measure the failed request itself — no log containing `196917` or `196608` exists anywhere in the repo.
+
+## Smallest change that keeps the request under the window
+
+- **Trimming the trace preamble would not help** — it is already capped at 2000 + 500 bytes.
+- **One-constant change**: lowering `MAX_TOOL_OUTPUT_BYTES` (L78) from `256 * 1024` caps each tool result, but the array still grows every round, so it does not guarantee staying under the window.
+- **Smallest change that actually bounds the request**: inside the loop in `runAgentTarget`, immediately before the `postChatMessages` call at L466, drop the payloads of old rounds — replace earlier `tool` message `content` (and the reasoning fields added at L516–520) with a short stub, keeping the system message, the trace message, the task message and only the most recent round. That is a few lines at L566–569 (the existing budget check) and leaves the receipts in `rounds` (L474–486, which already record full tool results) byte-exact for the log, since logging reads from `rounds`, not from `messages`.
+
+A stricter variant is to bound the serialized size of `messages` in `postChatMessages` (chat.js L38) before `JSON.stringify` at L51, but that places the guard in the shared helper used by the plain path as well.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+obligation_dfd0bc3e2bad47dd
+  record_type "obligation_gap"
+  clause "In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. A qwen agent request failed with the error that the prompt of 196917 tokens leaves no room to answer in the context of 196608 tokens. Find in js/src/lib/natural-language-mode. js where the request body and the message array sent to an agent target are assembled, and report what content is included that makes the prompt reach about 196k tokens, such as a system message, a trace of the previous target, file contents, or accumulated history. "
+  span_start "0"
+  span_end "667"
+  reason "no_artifact_in_clause"
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+Investigation complete (read-only; no files were modified). ## Where the request body and message array are assembled
+
+**`js/src/lib/natural-language-chat. js`** (124 lines) — request body:
+- L32 `postChatMessages(baseUrl, target, messages, options)`; L38 `const payload = { model: target, messages };`
+- L39–42 adds `payload. tools` + `payload. tool_choice = 'auto'` when tools are advertised
+- L44–47 adds `payload. env` when non-empty; L51 `body: JSON. , {role:'user',content:request}]` (plain, non-agent path)
+- The file contains no token counting, no context limit and no compaction (grep for `token`, `context_length`, `max_context`, `196608` returns nothing). js`** (876 lines) — agent message array, in `runAgentTarget`:
+- L444 `const messages = []`; L445–447 leading `system` message from the configured executing prompt; L448–450 the handoff `trace` message; L451 the user task message
+- L464–471 loop: L466 `postChatMessages(. )` re-sends the **entire** `messages` array each round with `tools: AGENT_TOOLS`, `toolChoice: 'auto'`
+- L510–521 assistant message pushed back (content, `tool_calls`, plus the reasoning/thinking fields L516–520)
+- L526–564 every tool result pushed as a `tool` message, `content: result. output` (L555), plus `source_read` metadata (L557–563)
+- L567–569 the only break condition is the wall-clock budget — there is **no size/token check**; L570–573 each round appends another user message `continuationNudge` (L148–154) that restates the whole task text
+- L615–623 builds `previousAgentTrace` via `handoffMessage`; L669 `traceMessage: previousAgentTrace`; L673 `systemPrompt: agentSystemPromptFor(target, 'executing', config)`
+
+## Largest contributing components
+
+1. ** `MAX_TOOL_OUTPUT_BYTES = 256 * 1024` (L78), clamped per result by `clampToolOutput` (L171–177, marker `[truncated at 262144 bytes]`). `docs/case-studies/issue-197/data/repository-events-before. **Trace preamble — not the main contributor.
+
+Learned standing requirement (entire): Its entire content must be the single line: formal-ai smoke test passed

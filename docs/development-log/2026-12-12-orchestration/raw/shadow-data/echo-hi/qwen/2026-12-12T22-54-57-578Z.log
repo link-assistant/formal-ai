@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:54:57.578
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-c30232c924444838b29add2d", "object": "chat.completion", "created": 1797116098, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "hi", "reasoning_content": "The user just typed \"echo hi\" — a shell command. They probably want me to output \"hi\", or they may be testing. It's ambiguous: this could be a user testing command execution, but I have no shell tool. I should just respond simply — probably output \"hi\" as if echoing. Keep it brief.\n\nI think the best response is minimal: \"hi\". Maybe note I can't run shell commands but here's the echo. Keep it short and not overly chatty."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 105, "total_tokens": 129, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 103}}, "timings": {"cache_n": 0, "prompt_n": 24, "prompt_ms": 185.0, "prompt_per_token_ms": 7.708, "prompt_per_second": 129.7, "predicted_n": 105, "predicted_ms": 1729.8, "predicted_per_token_ms": 16.474, "predicted_per_second": 60.7, "draft_n": 83, "draft_n_accepted": 49}}
+
+==================================================
+Finished: 2026-12-12 22:55:00.454

@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:55:22.605
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-18efe5482e0a46a2a8de4b5f", "object": "chat.completion", "created": 1797116123, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "hi\n\n(If you're looking for an actual shell to run commands in, I can't execute those directly — but I'm happy to help with the command itself or explain what it does.)", "reasoning_content": "The user wrote \"echo hi\" — this looks like a shell command. They probably want me to respond as if executing the command, or they're testing something. The natural response: output \"hi\".\n\nI should just be helpful and brief. Probably they want me to act like a terminal. I'll respond with \"hi\" and maybe note I'm not a shell.\n\nKeep it short."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 122, "total_tokens": 146, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 82}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 66.1, "prompt_per_token_ms": 16.525, "prompt_per_second": 60.5, "predicted_n": 122, "predicted_ms": 1259.5, "predicted_per_token_ms": 10.324, "predicted_per_second": 96.9, "draft_n": 88, "draft_n_accepted": 64}}
+
+==================================================
+Finished: 2026-12-12 22:55:25.317

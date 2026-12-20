@@ -1,0 +1,100 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:42:21.842
+Task: sh-c-seq-1-200000-exit-3
+Target: formal-ai
+Request: sh -c seq 1 200000; exit 3
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+==================================================
+
+Status: 200
+
+{
+  "id": "chatcmpl_ab15323e1eeeba72",
+  "object": "chat.completion",
+  "created": 1797115342,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "refusal": "I'm not sure how to respond to that yet. I cannot answer that from local links rules yet. To inspect what I can do, send `List behavior rules`, then `Show behavior rule unknown`. To teach this dialog a response, send: When I say `your prompt`, answer `your answer`. If this still needs a shared Links Notation seed fact or links rule after those checks, use Report issue with the reasoning trace, or export memory to keep a dialog-local rule durable.",
+        "formal_ai": {
+          "status": "unanswered",
+          "provenance": [
+            "local_rules"
+          ]
+        },
+        "thinking_steps": [
+          {
+            "id": "thinking_step_0fea3f1788644f16",
+            "order": 0,
+            "step": "impulse",
+            "detail": "sh -c seq 1 200000; exit 3",
+            "summary": "Read the request: \"sh -c seq 1 200000; exit 3\".",
+            "level": "high",
+            "source_event": "impulse"
+          },
+          {
+            "id": "thinking_step_98d6c31b7eee9797",
+            "order": 1,
+            "step": "detect_language",
+            "detail": "en",
+            "summary": "Detect the request language: English.",
+            "level": "high",
+            "source_event": "language"
+          },
+          {
+            "id": "thinking_step_607dae06d32b99b9",
+            "order": 2,
+            "step": "formalize",
+            "detail": "arithmetic",
+            "summary": "Formalize the request as an arithmetic task.",
+            "level": "high",
+            "source_event": "intent_formalization:route"
+          },
+          {
+            "id": "thinking_step_288204f3443f74d3",
+            "order": 3,
+            "step": "dispatch_handler",
+            "detail": "unknown",
+            "summary": "Route to the unknown handler.",
+            "level": "high",
+            "source_event": "intent"
+          },
+          {
+            "id": "thinking_step_519d9737d6760c06",
+            "order": 4,
+            "step": "rule_verification",
+            "detail": "",
+            "summary": "Verify the result against the rules.",
+            "level": "detailed",
+            "source_event": "validation",
+            "source_origin": "validation:answer"
+          },
+          {
+            "id": "thinking_step_78b8c61117fb9b6e",
+            "order": 5,
+            "step": "deformalize",
+            "detail": "I'm not sure how to respond to that yet. I cannot answer that from local links rules yet. To inspect what I can do, send `List behavior rules`, then `Show behavior rule unknown`. To teach this dialog a response, send: When I say `your prompt`, answer `your answer`. If this still needs a shared Links Notation seed fact or links rule after those checks, use Report issue with the reasoning trace, or export memory to keep a dialog-local rule durable.",
+            "summary": "Compose the answer: \"I'm not sure how to respond to that yet. I cannot answer that from local links rules yet. To inspect what I can do, send `List behavior rules`, then `Show behavior rule unknown`. To teach this dialog a response, send: When I say `your prompt`, answer `your answer`. If this still needs a shared Links Notation seed fact or links rule after those checks, use Report issue with the reasoning trace, or export memory to keep a dialog-local rule durable.\".",
+            "level": "high",
+            "source_event": "response"
+          }
+        ],
+        "reasoning_content": "I wasn't sure how to handle this one yet, so I explained what I can do.\nRead the request: \"sh -c seq 1 200000; exit 3\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nRoute to the unknown handler.\nVerify the result against the rules.\nCompose the answer: \"I'm not sure how to respond to that yet. I cannot answer that from local links rules yet. To inspect what I can do, send `List behavior rules`, then `Show behavior rule unknown`. To teach this dialog a response, send: When I say `your prompt`, answer `your answer`. If this still needs a shared Links Notation seed fact or links rule after those checks, use Report issue with the reasoning trace, or export memory to keep a dialog-local rule durable.\".",
+        "reasoning": "I wasn't sure how to handle this one yet, so I explained what I can do.\nRead the request: \"sh -c seq 1 200000; exit 3\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nRoute to the unknown handler.\nVerify the result against the rules.\nCompose the answer: \"I'm not sure how to respond to that yet. I cannot answer that from local links rules yet. To inspect what I can do, send `List behavior rules`, then `Show behavior rule unknown`. To teach this dialog a response, send: When I say `your prompt`, answer `your answer`. If this still needs a shared Links Notation seed fact or links rule after those checks, use Report issue with the reasoning trace, or export memory to keep a dialog-local rule durable.\"."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 26,
+    "completion_tokens": 450,
+    "total_tokens": 476
+  }
+}
+
+==================================================
+Finished: 2026-12-12 22:42:22.993

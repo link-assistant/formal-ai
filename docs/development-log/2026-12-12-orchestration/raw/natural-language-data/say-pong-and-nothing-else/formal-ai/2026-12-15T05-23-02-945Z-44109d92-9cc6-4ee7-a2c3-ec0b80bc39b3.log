@@ -1,0 +1,33 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-15 05:23:02.945
+Task: say-pong-and-nothing-else
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: say pong and nothing else
+==================================================
+
+  Status: 0
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] say pong and nothing else
+  Response status: 0
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {"id":"start-agent-bun-1797312190498","object":"chat.completion","model":"formal-ai","choices":[{"index":0,"message":{"role":"assistant","content":"pong"},"finish_reason":"stop"}]}
+
+=== Final speech ===
+  pong
+
+=== Raw receipt body (appendix) ===
+  {"id":"start-agent-bun-1797312190498","object":"chat.completion","model":"formal-ai","choices":[{"index":0,"message":{"role":"assistant","content":"pong"},"finish_reason":"stop"}]}
+
+==================================================
+Finished: 2026-12-15 05:23:23.065

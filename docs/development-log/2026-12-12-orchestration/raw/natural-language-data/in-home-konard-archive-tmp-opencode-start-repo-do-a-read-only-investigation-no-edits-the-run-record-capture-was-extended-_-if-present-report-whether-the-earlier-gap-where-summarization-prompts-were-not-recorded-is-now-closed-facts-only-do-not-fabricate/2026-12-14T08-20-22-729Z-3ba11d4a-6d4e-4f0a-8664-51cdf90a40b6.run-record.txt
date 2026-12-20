@@ -1,0 +1,164 @@
+### formal-ai
+status: ok
+final answer:
+I could not evaluate `The run-record capture was extended in commit ac84dfe to record the task prompt and the summarization prompts and responses sent to formal-ai and qwen. Inspect the most recent completed s run under /home/konard/Archive/tmp/opencode/natural-language-data that was recorded after commit ac84dfe, and report whether its run-record file now includes the task prompt and the summarization prompts and responses for both formal-ai and qwen`: unparseable.
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+## Findings (facts only, no edits made)
+
+**Commit ac84dfe**: "Add recursive map-reduce summarization for large contexts", dated Mon Dec 14 11:13:07 2026 +0300. It touches `js/src/lib/natural-language-summary.js` among others.
+
+**Most recent completed run recorded after that commit**: the run stamped `2026-12-14T08-14-23-675Z` (= 11:14:23 +0300, after the 11:13:07 commit), task directory:
+`natural-language-data/in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-investigation-no-edits-the-pr-291-codeql-check-reports-2-_-near-the-sink-third-report-...` (the PR 291 CodeQL investigation), with its `...run-record.txt` written at 11:19:16 (173 lines, 17,685 bytes).
+
+**Contents of the run-record file** — it now includes:
+
+1. **Task prompt** — present, under the header `task prompt:` (line 59), containing the full PR 291 CodeQL investigation request.
+2. **Summarization prompt sent to formal-ai** — present, under `summarization prompt sent to formal-ai:` (line 62).
+3. **Summarization prompt sent to qwen** — present, under `summarization prompt sent to qwen:` (line 125).
+
+Short excerpt of a summarization prompt (identical instruction sent to both):
+> `Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.`
+
+**Summarization responses**:
+- The **formal-ai summarization response** is present, appearing as `Formal AI summary:` (lines 158–173) — it was passed into the recorded qwen context, so it is recoverable from the record.
+- The **qwen summarization response itself is NOT in the run-record file**. The record ends with the formal-ai summary text inside the qwen context. This matches the code (`natural-language-summary.js`): the record is built from `buildRunRecord(results, rejected, {request, formalAiPrompt, formalAiSystemPrompt, qwenPrompt, qwenSystemPrompt})` — prompts only, plus the formal-ai summary embedded in the qwen context; qwen's final summary text is only printed to the CLI. The companion `...summary-convergence.json` records only flags for it: `"qwenSummaryOk": true`, `"qwenChangedFormalSummary": true`, `"converged": false`.
+- The code also supports recording the summarizing system prompts (`formal-ai summarizing system prompt:` / `qwen summarizing system prompt:`), but these sections are absent in this run — i.e., no system prompts were configured for this run.
+
+**Is the earlier gap closed?** Partially, as facts stand:
+- Closed for what the extension claims: the task prompt and both summarization prompts (formal-ai and qwen) are now recorded, and the formal-ai summarization response is recoverable from the record.
+- Not fully closed for responses: qwen's own summarization response text is still not written to the run-record file; only the `qwenSummaryOk: true` flag appears in the convergence marker. So "responses for both formal-ai and qwen" is not entirely in the run-record — formal-ai's is present, qwen's is not.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. The run-record capture was extended in commit ac84dfe to record the task prompt and the summarization prompts and responses sent to formal-ai and qwen. Inspect the most recent completed s run under /home/konard/Archive/tmp/opencode/natural-language-data that was recorded after commit ac84dfe, and report whether its run-record file now includes the task prompt and the summarization prompts and responses for both formal-ai and qwen. Quote a short excerpt showing a summarization prompt if present. Report whether the earlier gap where summarization prompts were not recorded is now closed. Facts only, do not fabricate.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+I could not evaluate `The run-record capture was extended in commit ac84dfe to record the task prompt and the summarization prompts and responses sent to formal-ai and qwen. Inspect the most recent completed s run under /home/konard/Archive/tmp/opencode/natural-language-data that was recorded after commit ac84dfe, and report whether its run-record file now includes the task prompt and the summarization prompts and responses for both formal-ai and qwen`: unparseable.
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+## Findings (facts only, no edits made)
+
+**Commit ac84dfe**: "Add recursive map-reduce summarization for large contexts", dated Mon Dec 14 11:13:07 2026 +0300. It touches `js/src/lib/natural-language-summary.js` among others.
+
+**Most recent completed run recorded after that commit**: the run stamped `2026-12-14T08-14-23-675Z` (= 11:14:23 +0300, after the 11:13:07 commit), task directory:
+`natural-language-data/in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-investigation-no-edits-the-pr-291-codeql-check-reports-2-_-near-the-sink-third-report-...` (the PR 291 CodeQL investigation), with its `...run-record.txt` written at 11:19:16 (173 lines, 17,685 bytes).
+
+**Contents of the run-record file** — it now includes:
+
+1. **Task prompt** — present, under the header `task prompt:` (line 59), containing the full PR 291 CodeQL investigation request.
+2. **Summarization prompt sent to formal-ai** — present, under `summarization prompt sent to formal-ai:` (line 62).
+3. **Summarization prompt sent to qwen** — present, under `summarization prompt sent to qwen:` (line 125).
+
+Short excerpt of a summarization prompt (identical instruction sent to both):
+> `Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.`
+
+**Summarization responses**:
+- The **formal-ai summarization response** is present, appearing as `Formal AI summary:` (lines 158–173) — it was passed into the recorded qwen context, so it is recoverable from the record.
+- The **qwen summarization response itself is NOT in the run-record file**. The record ends with the formal-ai summary text inside the qwen context. This matches the code (`natural-language-summary.js`): the record is built from `buildRunRecord(results, rejected, {request, formalAiPrompt, formalAiSystemPrompt, qwenPrompt, qwenSystemPrompt})` — prompts only, plus the formal-ai summary embedded in the qwen context; qwen's final summary text is only printed to the CLI. The companion `...summary-convergence.json` records only flags for it: `"qwenSummaryOk": true`, `"qwenChangedFormalSummary": true`, `"converged": false`.
+- The code also supports recording the summarizing system prompts (`formal-ai summarizing system prompt:` / `qwen summarizing system prompt:`), but these sections are absent in this run — i.e., no system prompts were configured for this run.
+
+**Is the earlier gap closed?** Partially, as facts stand:
+- Closed for what the extension claims: the task prompt and both summarization prompts (formal-ai and qwen) are now recorded, and the formal-ai summarization response is recoverable from the record.
+- Not fully closed for responses: qwen's own summarization response text is still not written to the run-record file; only the `qwenSummaryOk: true` flag appears in the convergence marker. So "responses for both formal-ai and qwen" is not entirely in the run-record — formal-ai's is present, qwen's is not.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/tmp/opencode/start-repo do a read-only investigation, no edits. The run-record capture was extended in commit ac84dfe to record the task prompt and the summarization prompts and responses sent to formal-ai and qwen. Inspect the most recent completed s run under /home/konard/Archive/tmp/opencode/natural-language-data that was recorded after commit ac84dfe, and report whether its run-record file now includes the task prompt and the summarization prompts and responses for both formal-ai and qwen. Quote a short excerpt showing a summarization prompt if present. Report whether the earlier gap where summarization prompts were not recorded is now closed. Facts only, do not fabricate.
+
+Formal AI output:
+I could not evaluate `The run-record capture was extended in commit ac84dfe to record the task prompt and the summarization prompts and responses sent to formal-ai and qwen. Inspect the most recent completed s run under /home/konard/Archive/tmp/opencode/natural-language-data that was recorded after commit ac84dfe, and report whether its run-record file now includes the task prompt and the summarization prompts and responses for both formal-ai and qwen`: unparseable.
+
+Qwen output:
+## Findings (facts only, no edits made)
+
+**Commit ac84dfe**: "Add recursive map-reduce summarization for large contexts", dated Mon Dec 14 11:13:07 2026 +0300. It touches `js/src/lib/natural-language-summary.js` among others.
+
+**Most recent completed run recorded after that commit**: the run stamped `2026-12-14T08-14-23-675Z` (= 11:14:23 +0300, after the 11:13:07 commit), task directory:
+`natural-language-data/in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-investigation-no-edits-the-pr-291-codeql-check-reports-2-_-near-the-sink-third-report-...` (the PR 291 CodeQL investigation), with its `...run-record.txt` written at 11:19:16 (173 lines, 17,685 bytes).
+
+**Contents of the run-record file** — it now includes:
+
+1. **Task prompt** — present, under the header `task prompt:` (line 59), containing the full PR 291 CodeQL investigation request.
+2. **Summarization prompt sent to formal-ai** — present, under `summarization prompt sent to formal-ai:` (line 62).
+3. **Summarization prompt sent to qwen** — present, under `summarization prompt sent to qwen:` (line 125).
+
+Short excerpt of a summarization prompt (identical instruction sent to both):
+> `Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.`
+
+**Summarization responses**:
+- The **formal-ai summarization response** is present, appearing as `Formal AI summary:` (lines 158–173) — it was passed into the recorded qwen context, so it is recoverable from the record.
+- The **qwen summarization response itself is NOT in the run-record file**. The record ends with the formal-ai summary text inside the qwen context. This matches the code (`natural-language-summary.js`): the record is built from `buildRunRecord(results, rejected, {request, formalAiPrompt, formalAiSystemPrompt, qwenPrompt, qwenSystemPrompt})` — prompts only, plus the formal-ai summary embedded in the qwen context; qwen's final summary text is only printed to the CLI. The companion `...summary-convergence.json` records only flags for it: `"qwenSummaryOk": true`, `"qwenChangedFormalSummary": true`, `"converged": false`.
+- The code also supports recording the summarizing system prompts (`formal-ai summarizing system prompt:` / `qwen summarizing system prompt:`), but these sections are absent in this run — i.e., no system prompts were configured for this run.
+
+**Is the earlier gap closed?** Partially, as facts stand:
+- Closed for what the extension claims: the task prompt and both summarization prompts (formal-ai and qwen) are now recorded, and the formal-ai summarization response is recoverable from the record.
+- Not fully closed for responses: qwen's own summarization response text is still not written to the run-record file; only the `qwenSummaryOk: true` flag appears in the convergence marker. So "responses for both formal-ai and qwen" is not entirely in the run-record — formal-ai's is present, qwen's is not.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+I could not evaluate `The run-record capture was extended in commit ac84dfe to record the task prompt and the summarization prompts and responses sent to formal-ai and qwen. Inspect the most recent completed s run under /home/konard/Archive/tmp/opencode/natural-language-data that was recorded after commit ac84dfe, and report whether its run-record file now includes the task prompt and the summarization prompts and responses for both formal-ai and qwen`: unparseable. executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+## Findings (facts only, no edits made)
+
+**Commit ac84dfe**: "Add recursive map-reduce summarization for large contexts", dated Mon Dec 14 11:13:07 2026 +0300. js` among others. **Most recent completed run recorded after that commit**: the run stamped `2026-12-14T08-14-23-675Z` (= 11:14:23 +0300, after the 11:13:07 commit), task directory:
+`natural-language-data/in-home-konard-archive-tmp-opencode-start-repo-do-a-read-only-investigation-no-edits-the-pr-291-codeql-check-reports-2-_-near-the-sink-third-report-. txt` written at 11:19:16 (173 lines, 17,685 bytes). **Contents of the run-record file** — it now includes:
+
+1. **Summarization prompt sent to formal-ai** — present, under `summarization prompt sent to formal-ai:` (line 62). **Summarization prompt sent to qwen** — present, under `summarization prompt sent to qwen:` (line 125). Short excerpt of a summarization prompt (identical instruction sent to both):
+> `Summarize the run record of this task. `
+
+**Summarization responses**:
+- The **formal-ai summarization response** is present, appearing as `Formal AI summary:` (lines 158–173) — it was passed into the recorded qwen context, so it is recoverable from the record. The record ends with the formal-ai summary text inside the qwen context.

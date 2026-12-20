@@ -1,0 +1,14 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-13 11:30:04.741
+Task: h-_-i
+Target: qwen
+Request: hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-f2bedd9a83824417a78c9a2e", "object": "chat.completion", "created": 1797161406, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Hi! Good to see you. What's on your mind — anything I can help with, or just stopping by to say hello?", "reasoning_content": "The user just said \"hi\". I should respond warmly and briefly, and invite them to share what they'd like to talk about."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 23, "completion_tokens": 56, "total_tokens": 79, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 28}}, "timings": {"cache_n": 0, "prompt_n": 23, "prompt_ms": 299.1, "prompt_per_token_ms": 13.004, "prompt_per_second": 76.9, "predicted_n": 56, "predicted_ms": 5108.5, "predicted_per_token_ms": 91.223, "predicted_per_second": 11.0, "draft_n": 49, "draft_n_accepted": 30}}
+
+==================================================
+Finished: 2026-12-13 11:33:19.016

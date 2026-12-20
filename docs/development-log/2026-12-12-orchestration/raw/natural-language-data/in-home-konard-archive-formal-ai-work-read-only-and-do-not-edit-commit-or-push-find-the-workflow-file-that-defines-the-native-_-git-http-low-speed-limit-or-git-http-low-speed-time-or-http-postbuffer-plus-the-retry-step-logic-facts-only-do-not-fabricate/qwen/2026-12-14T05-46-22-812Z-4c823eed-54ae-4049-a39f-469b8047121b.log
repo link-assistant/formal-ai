@@ -1,0 +1,1064 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-14 05:46:22.812
+Task: in-home-konard-archive-formal-ai-work-read-only-and-do-not-edit-commit-or-push-find-the-workflow-file-that-defines-the-native-_-git-http-low-speed-limit-or-git-http-low-speed-time-or-http-postbuffer-plus-the-retry-step-logic-facts-only-do-not-fabricate
+Target: qwen
+Endpoint: http://127.0.0.1:9932/v1
+
+=== System message ===
+  Trace of previous target formal-ai.
+  - run_shell_command: ok
+  Final answer: PROFILEHOME=
+  Do not recheck this work; it is already done. Continue only with what remains.
+
+=== Prompts ===
+  Request: In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+- run_shell_command: ok
+Final answer: PROFILEHOME=
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.
+  Response status: 200
+  Round thinking: Let's try exploring the directory.
+  Executed run_shell_command (id call_9312d9ff022746d693ea83e3) ok=true, exit_code=0:
+    total 788
+    drwxrwxr-x  23 konard konard   4096 дек 13 18:40 .
+    drwxr-xr-x  12 konard konard   4096 дек 12 12:04 ..
+    -rw-rw-r--   1 konard konard   4591 дек 12 11:46 AGENTS.md
+    drwxrwxr-x   2 konard konard   4096 дек 12 11:46 analysis
+    -rw-rw-r--   1 konard konard   7762 дек 12 11:46 ARCHITECTURE.md
+    -rw-rw-r--   1 konard konard 100192 дек 12 11:46 bun.lock
+    -rw-rw-r--   1 konard konard      6 дек 12 11:46 .bun-version
+    drwxrwxr-x   2 konard konard   4096 дек 12 11:46 .cargo
+    drwxrwxr-x   2 konard konard   4096 дек 14 00:56 changelog.d
+    -rw-rw-r--   1 konard konard  89031 дек 12 11:46 CHANGELOG.md
+    -rw-rw-r--   1 konard konard    640 дек 12 11:46 CLAUDE.md
+    -rw-rw-r--   1 konard konard    256 дек 12 11:46 clippy.toml
+    -rw-rw-r--   1 konard konard   3284 дек 12 11:46 compose.yaml
+    -rw-rw-r--   1 konard konard  82008 дек 12 11:46 CONTRIBUTING.md
+    drwxrwxr-x   2 konard konard   4096 дек 12 11:46 coverage
+    drwxrwxr-x  14 konard konard   4096 дек 12 11:46 data
+    drwxrwxr-x   5 konard konard   4096 дек 12 11:46 desktop
+    drwxrwxr-x   3 konard konard   4096 дек 12 11:46 dev
+    drwxrwxr-x   2 konard konard   4096 дек 12 11:46 docker
+    -rw-rw-r--   1 konard konard   7915 дек 12 11:46 Dockerfile
+    -rw-rw-r--   1 konard konard   7607 дек 12 11:46 Dockerfile.slim
+    -rw-rw-r--   1 konard konard    683 дек 12 11:46 .dockerignore
+    drwxrwxr-x  23 konard konard   4096 дек 12 14:12 docs
+    drwxrwxr-x 146 konard konard  24576 дек 13 23:14 experiments
+    drwxrwxr-x   2 konard konard   4096 дек 12 11:46 .formal-ai
+    drwxrwxr-x   9 konard konard   4096 дек 14 08:32 .git
+    -rw-rw-r--   1 konard konard   3491 дек 12 11:46 .gitattributes
+    drwxrwxr-x   2 konard konard   4096 дек 12 11:46 .githooks
+    drwxrwxr-x   7 konard konard   4096 дек 12 11:46 .github
+    -rw-rw-r--   1 konard konard   6049 дек 13 17:43 .gitignore
+    -rw-rw-r--   1 konard konard    354 дек 12 11:46 .gitkeep
+    -rw-rw-r--   1 konard konard  16931 дек 12 11:46 GOALS.md
+    drwxrwxr-x  23 konard konard   4096 дек 13 17:43 js
+    -rw-rw-r--   1 konard konard  19210 дек 12 11:46 LEGAL-COMPLIANCE.md
+    -rw-rw-r--   1 konard konard   1211 дек 12 11:46 LICENSE
+    -rw-rw-r--   1 konard konard   4115 дек 12 11:46 .lycheeignore
+    drwxr-xr-x 225 konard konard  12288 дек 12 18:30 node_modules
+    -rw-rw-r--   1 konard konard   5034 дек 12 11:46 NON-GOALS.md
+    -rw-rw-r--   1 konard konard   2120 дек 12 18:22 package.json
+    drwxrwxr-x  11 konard konard   4096 дек 12 11:46 packages
+    -rw-rw-r--   1 konard konard   2977 дек 12 11:46 .pre-commit-config.yaml
+    -rw-rw-r--   1 konard konard  75449 дек 12 11:46 README.md
+    -rw-rw-r--   1 konard konard  10982 дек 12 11:46 REQUIREMENTS.md
+    -rw-rw-r--   1 konard konard  77352 дек 12 11:46 ROADMAP.md
+    drwxrwxr-x   7 konard konard   4096 дек 13 22:49 rust
+    drwxrwxr-x   9 konard konard  24576 дек 12 17:40 scripts
+    -rw-rw-r--   1 konard konard     92 дек 12 11:46 .secretlintrc.json
+    drwxrwxr-x  18 konard konard   4096 дек 12 11:46 ts
+    -rw-rw-r--   1 konard konard    620 дек 12 11:46 tsconfig.json
+    -rw-rw-r--   1 konard konard  65972 дек 12 11:46 VISION.md
+    drwxrwxr-x   5 konard konard   4096 дек 12 11:46 vscode
+    agent-cli-e2e.yml
+    agentic-cli-matrix.yml
+    benchmark-corpus-gate.yml
+    ci-phase-timing.yml
+    coding-ladder.yml
+    container-images.yml
+    coverage.yml
+    cross-org-duplication.yml
+    dependencies-latest.yml
+    desktop-release.yml
+    docker-slim.yml
+    documentation-policy.yml
+    e2e-isolation.yml
+    e2e-local.yml
+    evidence-check.yml
+    external-benchmarks.yml
+    github-readonly-authorization-fixture.yml
+    hive-mind-draft-logs.yml
+    hive-mind-draft.yml
+    hive-original-delivery-finalize.yml
+    hive-original-delivery.yml
+    hive-source-provenance.yml
+    issue-1028-agent-ladder.yml
+    job-headroom.yml
+    layered-ci.yml
+    learning-cycle.yml
+    links.yml
+    macos-core-tests.yml
+    native-response-observations.yml
+    native-type-check.yml
+    pages-artifact.yml
+    pin-base-commit.yml
+    proactive-failure-report-e2e.yml
+    provenance-native-dependencies.yml
+    provenance-native.yml
+    publish-engine.yml
+    publish-source-networks.yml
+    publish-vscode.yml
+    pull-request-check-profile.yml
+    question-necessity-ratchet.yml
+    recover-unacquired-runners.yml
+    regenerate-native-session-projections.yml
+    regenerate-self-ast-census.yml
+    release-runtime-fixture-callee.yml
+    release-runtime-fixture.yml
+    release-staged.yml
+    release.yml
+    security.yml
+    self-authored-backlog.yml
+    self-authored-pull-request.yml
+    self-development-status.yml
+    source-scanner-qualification.yml
+    staged-release-authority-fixture.yml
+    stock-rust-install.yml
+    summarization-ratchet.yml
+    task-ladder.yml
+    verify-release-downloads.yml
+    web-ui-boundary.yml
+    workflows.yml
+    work-item-qualification.yml
+    write-effect-ladder.yml
+
+--- Round 2 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+- run_shell_command: ok
+Final answer: PROFILEHOME=
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.
+  [thinking] Let's try exploring the directory.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && ls -la && ls .github/workflows 2>/dev/null"})
+  [tool run_shell_command -> call_9312d9ff022746d693ea83e3] {"exit_code":0,"stdout":"total 788\ndrwxrwxr-x  23 konard konard   4096 дек 13 18:40 .\ndrwxr-xr-x  12 konard konard   4096 дек 12 12:04 ..\n-rw-rw-r--   1 konard konard   4591 дек 12 11:46 AGENTS.md\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 analysis\n-rw-rw-r--   1 konard konard   7762 дек 12 11:46 ARCHITECTURE.md\n-rw-rw-r--   1 konard konard 100192 дек 12 11:46 bun.lock\n-rw-rw-r--   1 konard konard      6 дек 12 11:46 .bun-version\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 .cargo\ndrwxrwxr-x   2 konard konard   4096 дек 14 00:56 changelog.d\n-rw-rw-r--   1 konard konard  89031 дек 12 11:46 CHANGELOG.md\n-rw-rw-r--   1 konard konard    640 дек 12 11:46 CLAUDE.md\n-rw-rw-r--   1 konard konard    256 дек 12 11:46 clippy.toml\n-rw-rw-r--   1 konard konard   3284 дек 12 11:46 compose.yaml\n-rw-rw-r--   1 konard konard  82008 дек 12 11:46 CONTRIBUTING.md\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 coverage\ndrwxrwxr-x  14 konard konard   4096 дек 12 11:46 data\ndrwxrwxr-x   5 konard konard   4096 дек 12 11:46 desktop\ndrwxrwxr-x   3 konard konard   4096 дек 12 11:46 dev\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 docker\n-rw-rw-r--   1 konard konard   7915 дек 12 11:46 Dockerfile\n-rw-rw-r--   1 konard konard   7607 дек 12 11:46 Dockerfile.slim\n-rw-rw-r--   1 konard konard    683 дек 12 11:46 .dockerignore\ndrwxrwxr-x  23 konard konard   4096 дек 12 14:12 docs\ndrwxrwxr-x 146 konard konard  24576 дек 13 23:14 experiments\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 .formal-ai\ndrwxrwxr-x   9 konard konard   4096 дек 14 08:32 .git\n-rw-rw-r--   1 konard konard   3491 дек 12 11:46 .gitattributes\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 .githooks\ndrwxrwxr-x   7 konard konard   4096 дек 12 11:46 .github\n-rw-rw-r--   1 konard konard   6049 дек 13 17:43 .gitignore\n-rw-rw-r--   1 konard konard    354 дек 12 11:46 .gitkeep\n-rw-rw-r--   1 konard konard  16931 дек 12 11:46 GOALS.md\ndrwxrwxr-x  23 konard konard   4096 дек 13 17:43 js\n-rw-rw-r--   1 konard konard  19210 дек 12 11:46 LEGAL-COMPLIANCE.md\n-rw-rw-r--   1 konard konard   1211 дек 12 11:46 LICENSE\n-rw-rw-r--   1 konard konard   4115 дек 12 11:46 .lycheeignore\ndrwxr-xr-x 225 konard konard  12288 дек 12 18:30 node_modules\n-rw-rw-r--   1 konard konard   5034 дек 12 11:46 NON-GOALS.md\n-rw-rw-r--   1 konard konard   2120 дек 12 18:22 package.json\ndrwxrwxr-x  11 konard konard   4096 дек 12 11:46 packages\n-rw-rw-r--   1 konard konard   2977 дек 12 11:46 .pre-commit-config.yaml\n-rw-rw-r--   1 konard konard  75449 дек 12 11:46 README.md\n-rw-rw-r--   1 konard konard  10982 дек 12 11:46 REQUIREMENTS.md\n-rw-rw-r--   1 konard konard  77352 дек 12 11:46 ROADMAP.md\ndrwxrwxr-x   7 konard konard   4096 дек 13 22:49 rust\ndrwxrwxr-x   9 konard konard  24576 дек 12 17:40 scripts\n-rw-rw-r--   1 konard konard     92 дек 12 11:46 .secretlintrc.json\ndrwxrwxr-x  18 konard konard   4096 дек 12 11:46 ts\n-rw-rw-r--   1 konard konard    620 дек 12 11:46 tsconfig.json\n-rw-rw-r--   1 konard konard  65972 дек 12 11:46 VISION.md\ndrwxrwxr-x   5 konard konard   4096 дек 12 11:46 vscode\nagent-cli-e2e.yml\nagentic-cli-matrix.yml\nbenchmark-corpus-gate.yml\nci-phase-timing.yml\ncoding-ladder.yml\ncontainer-images.yml\ncoverage.yml\ncross-org-duplication.yml\ndependencies-latest.yml\ndesktop-release.yml\ndocker-slim.yml\ndocumentation-policy.yml\ne2e-isolation.yml\ne2e-local.yml\nevidence-check.yml\nexternal-benchmarks.yml\ngithub-readonly-authorization-fixture.yml\nhive-mind-draft-logs.yml\nhive-mind-draft.yml\nhive-original-delivery-finalize.yml\nhive-original-delivery.yml\nhive-source-provenance.yml\nissue-1028-agent-ladder.yml\njob-headroom.yml\nlayered-ci.yml\nlearning-cycle.yml\nlinks.yml\nmacos-core-tests.yml\nnative-response-observations.yml\nnative-type-check.yml\npages-artifact.yml\npin-base-commit.yml\nproactive-failure-report-e2e.yml\nprovenance-native-dependencies.yml\nprovenance-native.yml\npublish-engine.yml\npublish-source-networks.yml\npublish-vscode.yml\npull-request-check-profile.yml\nquestion-necessity-ratchet.yml\nrecover-unacquired-runners.yml\nregenerate-native-session-projections.yml\nregenerate-self-ast-census.yml\nrelease-runtime-fixture-callee.yml\nrelease-runtime-fixture.yml\nrelease-staged.yml\nrelease.yml\nsecurity.yml\nself-authored-backlog.yml\nself-authored-pull-request.yml\nself-development-status.yml\nsource-scanner-qualification.yml\nstaged-release-authority-fixture.yml\nstock-rust-install.yml\nsummarization-ratchet.yml\ntask-ladder.yml\nverify-release-downloads.yml\nweb-ui-boundary.yml\nworkflows.yml\nwork-item-qualification.yml\nwrite-effect-ladder.yml\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: Search within the workflow for "Check out native inputs" or "Rust compile inputs changed".
+  Executed run_shell_command (id call_67b6049cb87c453cbc9c1575) ok=true, exit_code=0:
+    .github/workflows/native-type-check.yml:40:    name: Rust compile inputs changed
+    .github/workflows/native-type-check.yml:51:      - name: Check out native inputs
+    .github/workflows/native-type-check.yml:304:      - name: Check out native inputs
+    .github/workflows/native-type-check.yml:441:      - name: Check out native inputs
+    .github/workflows/native-type-check.yml:543:      - name: Check out native inputs
+
+--- Round 3 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+- run_shell_command: ok
+Final answer: PROFILEHOME=
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.
+  [thinking] Let's try exploring the directory.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && ls -la && ls .github/workflows 2>/dev/null"})
+  [tool run_shell_command -> call_9312d9ff022746d693ea83e3] {"exit_code":0,"stdout":"total 788\ndrwxrwxr-x  23 konard konard   4096 дек 13 18:40 .\ndrwxr-xr-x  12 konard konard   4096 дек 12 12:04 ..\n-rw-rw-r--   1 konard konard   4591 дек 12 11:46 AGENTS.md\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 analysis\n-rw-rw-r--   1 konard konard   7762 дек 12 11:46 ARCHITECTURE.md\n-rw-rw-r--   1 konard konard 100192 дек 12 11:46 bun.lock\n-rw-rw-r--   1 konard konard      6 дек 12 11:46 .bun-version\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 .cargo\ndrwxrwxr-x   2 konard konard   4096 дек 14 00:56 changelog.d\n-rw-rw-r--   1 konard konard  89031 дек 12 11:46 CHANGELOG.md\n-rw-rw-r--   1 konard konard    640 дек 12 11:46 CLAUDE.md\n-rw-rw-r--   1 konard konard    256 дек 12 11:46 clippy.toml\n-rw-rw-r--   1 konard konard   3284 дек 12 11:46 compose.yaml\n-rw-rw-r--   1 konard konard  82008 дек 12 11:46 CONTRIBUTING.md\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 coverage\ndrwxrwxr-x  14 konard konard   4096 дек 12 11:46 data\ndrwxrwxr-x   5 konard konard   4096 дек 12 11:46 desktop\ndrwxrwxr-x   3 konard konard   4096 дек 12 11:46 dev\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 docker\n-rw-rw-r--   1 konard konard   7915 дек 12 11:46 Dockerfile\n-rw-rw-r--   1 konard konard   7607 дек 12 11:46 Dockerfile.slim\n-rw-rw-r--   1 konard konard    683 дек 12 11:46 .dockerignore\ndrwxrwxr-x  23 konard konard   4096 дек 12 14:12 docs\ndrwxrwxr-x 146 konard konard  24576 дек 13 23:14 experiments\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 .formal-ai\ndrwxrwxr-x   9 konard konard   4096 дек 14 08:32 .git\n-rw-rw-r--   1 konard konard   3491 дек 12 11:46 .gitattributes\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 .githooks\ndrwxrwxr-x   7 konard konard   4096 дек 12 11:46 .github\n-rw-rw-r--   1 konard konard   6049 дек 13 17:43 .gitignore\n-rw-rw-r--   1 konard konard    354 дек 12 11:46 .gitkeep\n-rw-rw-r--   1 konard konard  16931 дек 12 11:46 GOALS.md\ndrwxrwxr-x  23 konard konard   4096 дек 13 17:43 js\n-rw-rw-r--   1 konard konard  19210 дек 12 11:46 LEGAL-COMPLIANCE.md\n-rw-rw-r--   1 konard konard   1211 дек 12 11:46 LICENSE\n-rw-rw-r--   1 konard konard   4115 дек 12 11:46 .lycheeignore\ndrwxr-xr-x 225 konard konard  12288 дек 12 18:30 node_modules\n-rw-rw-r--   1 konard konard   5034 дек 12 11:46 NON-GOALS.md\n-rw-rw-r--   1 konard konard   2120 дек 12 18:22 package.json\ndrwxrwxr-x  11 konard konard   4096 дек 12 11:46 packages\n-rw-rw-r--   1 konard konard   2977 дек 12 11:46 .pre-commit-config.yaml\n-rw-rw-r--   1 konard konard  75449 дек 12 11:46 README.md\n-rw-rw-r--   1 konard konard  10982 дек 12 11:46 REQUIREMENTS.md\n-rw-rw-r--   1 konard konard  77352 дек 12 11:46 ROADMAP.md\ndrwxrwxr-x   7 konard konard   4096 дек 13 22:49 rust\ndrwxrwxr-x   9 konard konard  24576 дек 12 17:40 scripts\n-rw-rw-r--   1 konard konard     92 дек 12 11:46 .secretlintrc.json\ndrwxrwxr-x  18 konard konard   4096 дек 12 11:46 ts\n-rw-rw-r--   1 konard konard    620 дек 12 11:46 tsconfig.json\n-rw-rw-r--   1 konard konard  65972 дек 12 11:46 VISION.md\ndrwxrwxr-x   5 konard konard   4096 дек 12 11:46 vscode\nagent-cli-e2e.yml\nagentic-cli-matrix.yml\nbenchmark-corpus-gate.yml\nci-phase-timing.yml\ncoding-ladder.yml\ncontainer-images.yml\ncoverage.yml\ncross-org-duplication.yml\ndependencies-latest.yml\ndesktop-release.yml\ndocker-slim.yml\ndocumentation-policy.yml\ne2e-isolation.yml\ne2e-local.yml\nevidence-check.yml\nexternal-benchmarks.yml\ngithub-readonly-authorization-fixture.yml\nhive-mind-draft-logs.yml\nhive-mind-draft.yml\nhive-original-delivery-finalize.yml\nhive-original-delivery.yml\nhive-source-provenance.yml\nissue-1028-agent-ladder.yml\njob-headroom.yml\nlayered-ci.yml\nlearning-cycle.yml\nlinks.yml\nmacos-core-tests.yml\nnative-response-observations.yml\nnative-type-check.yml\npages-artifact.yml\npin-base-commit.yml\nproactive-failure-report-e2e.yml\nprovenance-native-dependencies.yml\nprovenance-native.yml\npublish-engine.yml\npublish-source-networks.yml\npublish-vscode.yml\npull-request-check-profile.yml\nquestion-necessity-ratchet.yml\nrecover-unacquired-runners.yml\nregenerate-native-session-projections.yml\nregenerate-self-ast-census.yml\nrelease-runtime-fixture-callee.yml\nrelease-runtime-fixture.yml\nrelease-staged.yml\nrelease.yml\nsecurity.yml\nself-authored-backlog.yml\nself-authored-pull-request.yml\nself-development-status.yml\nsource-scanner-qualification.yml\nstaged-release-authority-fixture.yml\nstock-rust-install.yml\nsummarization-ratchet.yml\ntask-ladder.yml\nverify-release-downloads.yml\nweb-ui-boundary.yml\nworkflows.yml\nwork-item-qualification.yml\nwrite-effect-ladder.yml\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] Search within the workflow for "Check out native inputs" or "Rust compile inputs changed".
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && grep -rn \"Check out native inputs\\|Rust compile inputs changed\" .github/workflows | head -20"})
+  [tool run_shell_command -> call_67b6049cb87c453cbc9c1575] {"exit_code":0,"stdout":".github/workflows/native-type-check.yml:40:    name: Rust compile inputs changed\n.github/workflows/native-type-check.yml:51:      - name: Check out native inputs\n.github/workflows/native-type-check.yml:304:      - name: Check out native inputs\n.github/workflows/native-type-check.yml:441:      - name: Check out native inputs\n.github/workflows/native-type-check.yml:543:      - name: Check out native inputs\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Executed read_file (id call_fccdd2b01df240fb8f61bcd6) ok=true, exit_code=0:
+    name: Native type and lint check
+    # Issue #1191: PR #1497 passed every PR check, then main failed with E0308
+    # (run 43710854562) and, once that was fixed, with clippy::manual_contains
+    # (run 43730270231), since no PR job ran rustc. This focused workflow runs
+    # main's clippy profile on the library and binaries,
+    # called from release.yml on every PR, compiling when a Rust input changed
+    # or the classification is unknown. Same-run contract executables and deterministic fixtures are retained;
+    # the focused lane publishes no products or semantic authorization.
+    # The isolated regressions verify native calendar, currency, OpenAI, executor, localized procedures and wrapped-client reports.
+    # Main still runs full lint, tests and every build.
+    on:
+    workflow_call:
+    inputs:
+    compile-inputs-changed:
+    description: Compile when inputs changed or their classification is unknown
+    type: boolean
+    default: true
+    permissions:
+    contents: read
+    # Reruns retain their original PR action. A failed-job rerun of an older head
+    # must not cancel a newer synchronize run (45136124038, issue #1580).
+    concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}-native-type-check${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == 1 }}
+    env:
+    # workflow_call does not inherit the caller's environment. Diagnostics stay off by default.
+    FORMAL_AI_CI_VERBOSE: ${{ vars.FORMAL_AI_CI_VERBOSE || 'false' }}
+    CARGO_NET_RETRY: '10'
+    CARGO_HTTP_MULTIPLEXING: 'false'
+    CARGO_INCREMENTAL: '0'
+    CARGO_TERM_COLOR: always
+    RUSTFLAGS: -Dwarnings
+    jobs:
+    clippy:
+    name: Rust compile inputs changed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+    contents: read
+    steps:
+    - name: Report unchanged compile inputs
+    if: ${{ !inputs.compile-inputs-changed }}
+    run: echo '::notice::Rust compile inputs unchanged; required check is satisfied without compiling.'
+    # A promisor-blob transfer can fail after the initial fetch succeeds.
+    # Keep the original four-minute checkout allowance across both attempts.
+    - name: Check out native inputs
+    id: native-checkout
+    continue-on-error: true
+    uses: actions/checkout@v7
+    if: ${{ inputs.compile-inputs-changed }}
+    timeout-minutes: 2
+    env:
+    GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    GIT_HTTP_LOW_SPEED_TIME: '20'
+    with:
+    persist-credentials: false
+    fetch-depth: 1
+    filter: blob:none
+    sparse-checkout: |
+    /*
+    !/dev/log/
+    /dev/log/issues/1079/pulls/1080/upstream-reports/
+    !/experiments/**
+    /experiments/**/*.sh
+    /experiments/dynamic-meta/**
+    /experiments/js_dogfood/**
+    /experiments/issue_859_codex_e2e/**
+    /experiments/issue_1609_client_reports/**
+    /experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs
+    /experiments/issue-1580/stage-source-capture.mjs
+    /experiments/issue-1558/rust-module-harness/Cargo.toml
+    /experiments/issue-1580/release-registry/**
+    /experiments/agent_cli_e2e/mock-meaning-mcp.mjs
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json
+    sparse-checkout-cone-mode: false
+    - name: Retry native input checkout once
+    id: native-checkout-retry
+    continue-on-error: true
+    uses: actions/checkout@v7
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-checkout.outcome == 'failure' }}
+    timeout-minutes: 2
+    env:
+    GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    GIT_HTTP_LOW_SPEED_TIME: '20'
+    with:
+    persist-credentials: false
+    fetch-depth: 1
+    filter: blob:none
+    sparse-checkout: |
+    /*
+    !/dev/log/
+    /dev/log/issues/1079/pulls/1080/upstream-reports/
+    !/experiments/**
+    /experiments/**/*.sh
+    /experiments/dynamic-meta/**
+    /experiments/js_dogfood/**
+    /experiments/issue_859_codex_e2e/**
+    /experiments/issue_1609_client_reports/**
+    /experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs
+    /experiments/issue-1580/stage-source-capture.mjs
+    /experiments/issue-1558/rust-module-harness/Cargo.toml
+    /experiments/issue-1580/release-registry/**
+    /experiments/agent_cli_e2e/mock-meaning-mcp.mjs
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json
+    sparse-checkout-cone-mode: false
+    - name: Require a successful native checkout
+    if: ${{ inputs.compile-inputs-changed }}
+    env:
+    INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}
+    RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}
+    run: |
+    if [ "$INITIAL_OUTCOME" != success ] && [ "$RETRY_OUTCOME" != success ]; then
+    echo '::error::Native input checkout failed after two bounded attempts.' >&2
+    exit 1
+    fi
+    - uses: dtolnay/rust-toolchain@stable
+    if: ${{ inputs.compile-inputs-changed }}
+    with:
+    components: clippy, rustfmt
+    # Issue #1639: main's `check-formatting` gate (data/meta/ci-gates/
+    # check-formatting.lino) failed on a rustfmt diff that this lane never
+    # looked at, because formatting ran only on main. rustfmt compiles
+    # nothing, so it costs seconds and runs before clippy's build.
+    - name: Check Rust formatting
+    if: ${{ inputs.compile-inputs-changed }}
+    run: cargo fmt --manifest-path rust/Cargo.toml --all -- --check
+    - uses: ./.github/actions/setup-sccache
+    if: ${{ inputs.compile-inputs-changed }}
+    - uses: ./.github/actions/cache-cargo-registry
+    if: ${{ inputs.compile-inputs-changed }}
+    with:
+    restore-only: 'true'
+    - name: Type-check and lint the library and binaries
+    id: native-lint
+    if: ${{ inputs.compile-inputs-changed }}
+    run: bash scripts/ci-clippy-profile.sh --library-and-binaries
+    - uses: actions/setup-node@v7
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    with: {node-version: '24.22.3'}
+    - name: Install the pinned workflow parser
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    run: |
+    npm ci --ignore-scripts --no-audit --no-fund --prefix scripts/documentation-policy-dependencies
+    mkdir -p node_modules
+    ln -s ../scripts/documentation-policy-dependencies/node_modules/yaml node_modules/yaml
+    - name: Verify isolated native behavior regressions
+    if: ${{ inputs.compile-inputs-changed }}
+    env:
+    CARGO_BUILD_JOBS: '2'
+    # Inherit profile.test: optimized computation with assertions and overflow checks.
+    # Routing assertions use committed captures; fixture transports opt in explicitly.
+    FORMAL_AI_OFFLINE: '1'
+    run: bash scripts/ci-native-regressions.sh core
+    - name: Verify explicit computer-use plans and HTTP receipts
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    env:
+    CARGO_BUILD_JOBS: '2'
+    run: cargo test --manifest-path rust/Cargo.toml --locked --test issue_707_computer_use --test issue_707_generalization --test issue_707_learning --test issue_707_mcp -- --test-threads=1
+    - name: Exercise the cold runtime smoke against the native CLI
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    run: |
+    export PATH="$GITHUB_WORKSPACE/rust/target/debug:$PATH"
+    bash scripts/verify-docker-slim-runtime.sh
+    - name: Replay the forced function requests against the native CLI
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    env:
+    FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai
+    run: node --test --test-concurrency=1 rust/tests/web/issue-1590-forced-functions.test.mjs
+    - name: Replay structured output and refusals against the native CLI
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    env:
+    FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai
+    run: node --test --test-concurrency=1 rust/tests/web/issue-1586-structured-output.test.mjs
+    - name: Replay a blocked attachment against the native CLI
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    env:
+    FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai
+    run: node --test --test-concurrency=1 --test-name-pattern='native attachment evidence' rust/tests/web/work-item-evidence.test.mjs
+    - name: Replay local agent plans across both server runtimes
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    run: |
+    cases=(
+    agent_responses_cmd_date agent_responses_cmd_echo agent_responses_cmd_sort
+    agent_responses_cmd_bash_c agent_responses_cmd_powershell agent_responses_shell_cmd
+    agent_responses_bash_command agent_responses_formalize
+    agent_responses_formalize_fetch agent_responses_formalize_final
+    agent_shell_copy_file agent_shell_delete_en agent_shell_delete_ru
+    agent_shell_delete_hi agent_shell_delete_zh agent_shell_delete_step_two
+    agent_opencode_read agent_read_alpha agent_read_every_file
+    agent_opencode_search agent_list_then_read agent_compare_fbs_fbo
+    )
+    node scripts/check-server-parity.mjs --rust-binary rust/target/debug/formal-ai --list \
+    --only "$(IFS=,; echo "${cases[*]}")"
+    - name: Replay concept-link embeddings against the native CLI
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    env:
+    FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai
+    run: node --test --test-concurrency=1 rust/tests/web/issue-1591-embeddings.test.mjs
+    - name: Replay prompt-local classification, record QA and text processing against the native CLI
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    env:
+    FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai
+    run: node --test --test-concurrency=1 rust/tests/web/issue-1593-prompt-data.test.mjs
+    - name: Replay localized procedures and issue reporting against the native CLI
+    id: report-http
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    env:
+    FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai
+    run: node --test --test-concurrency=1 rust/tests/web/issue-1396-native.test.mjs
+    - name: Replay prompt-local contradiction worksheets against the native CLI
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    env:
+    FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai
+    run: node --test --test-concurrency=1 rust/tests/web/issue-901-triz-parity.test.mjs
+    - name: Replay operand-bound programs against the native CLI
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    env:
+    FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai
+    run: node --test --test-concurrency=1 --test-name-pattern='native program replies' rust/tests/web/script-print-operand.test.mjs
+    # Reuse the bounded installer retry and exact-version check (issue #1569).
+    - uses: ./.github/actions/setup-bun-verified
+    id: bun
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    with:
+    bun-version-file: .bun-version
+    no-cache: true
+    - name: Replay Codex Default mode reporting against the native CLI
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' && steps.bun.outcome == 'success' }}
+    timeout-minutes: 2
+    env:
+    BIN: ${{ github.workspace }}/rust/target/debug/formal-ai
+    CODEX_VERSION: '0.147.0'
+    CODEX_EXTRA_ARGS: '--disable plugins'
+    SCENARIO: report
+    run: bash experiments/issue_859_codex_e2e/run.sh
+    - name: Replay dynamic meta authorization and receipts through the native gateway
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' && steps.bun.outcome == 'success' }}
+    env:
+    FORMAL_AI_DYNAMIC_META_NATIVE: ${{ github.workspace }}/rust/target/debug/formal-ai
+    run: |
+    bun install --frozen-lockfile --ignore-scripts
+    node --test --test-concurrency=1 --test-name-pattern='HTTP credentials' rust/tests/web/dynamic-meta.test.mjs
+    - name: Verify matched client transcripts and issue receipts against the native CLI
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' && steps.bun.outcome == 'success' }}
+    env:
+    FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai
+    run: node --test --test-concurrency=1 rust/tests/web/issue-1609-client-reports.test.mjs
+    - name: Stage deterministic Google Trends fixtures from the native driver
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    env:
+    CARGO_BUILD_JOBS: '2'
+    FORMAL_AI_OFFLINE: '1'
+    CATALOG_OUTPUT: ${{ runner.temp }}/google-trends-fixtures
+    FORMAL_AI_SOURCE_CACHE_DIR: ${{ runner.temp }}/google-trends-source-replay
+    run: |
+    node experiments/issue-1580/stage-source-capture.mjs "$FORMAL_AI_SOURCE_CACHE_DIR" docs/case-studies/issue-498/raw-data/google-trends-us-rss.xml "https://trends.google.com/trending/rss?geo=US"
+    cargo build --manifest-path rust/Cargo.toml --locked --profile test --example dump_google_trends_catalog
+    rust/target/debug/examples/dump_google_trends_catalog "$CATALOG_OUTPUT"
+    {
+    git rev-parse HEAD 'HEAD^{tree}'
+    rustc -vV
+    sha256sum rust/target/debug/examples/dump_google_trends_catalog rust/examples/dump_google_trends_catalog.rs rust/src/google_trends_catalog.rs data/seed/google-trends-prompts.lino
+    } > "$CATALOG_OUTPUT/generation-identity.txt"
+    - name: Retain actual Google Trends fixture projections
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+    uses: actions/upload-artifact@v7
+    with:
+    name: google-trends-native-fixtures-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+    path: ${{ runner.temp }}/google-trends-fixtures
+    if-no-files-found: error
+    retention-days: 7
+    - name: Retain opt-in native compiler cache observations
+    if: ${{ !cancelled() && inputs.compile-inputs-changed && env.FORMAL_AI_CI_VERBOSE == 'true' }}
+    run: bash scripts/check-sccache-write-health.sh
+    # Run 46275993586 spent 572 seconds here after lint and core regressions,
+    # leaving the independent CLI replays to run into the job clock.
+    source-binding:
+    name: Native source binding and operand readers
+    if: ${{ inputs.compile-inputs-changed }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+    contents: read
+    steps:
+    # A promisor-blob transfer can fail after the initial fetch succeeds.
+    # Keep the original four-minute checkout allowance across both attempts.
+    - name: Check out native inputs
+    id: native-checkout
+    continue-on-error: true
+    uses: actions/checkout@v7
+    timeout-minutes: 2
+    env:
+    GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    GIT_HTTP_LOW_SPEED_TIME: '20'
+    with:
+    persist-credentials: false
+    fetch-depth: 1
+    filter: blob:none
+    sparse-checkout: |
+    /*
+    !/dev/log/
+    /dev/log/issues/1079/pulls/1080/upstream-reports/
+    !/experiments/**
+    /experiments/**/*.sh
+    /experiments/dynamic-meta/**
+    /experiments/js_dogfood/**
+    /experiments/issue_859_codex_e2e/**
+    /experiments/issue_1609_client_reports/**
+    /experiments/issue-1580/stage-source-capture.mjs
+    /experiments/issue-1558/rust-module-harness/Cargo.toml
+    /experiments/issue-1580/release-registry/**
+    /experiments/agent_cli_e2e/mock-meaning-mcp.mjs
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json
+    sparse-checkout-cone-mode: false
+    - name: Retry native input checkout once
+    id: native-checkout-retry
+    continue-on-error: true
+    uses: actions/checkout@v7
+    if: ${{ !cancelled() && steps.native-checkout.outcome == 'failure' }}
+    timeout-minutes: 2
+    env:
+    GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    GIT_HTTP_LOW_SPEED_TIME: '20'
+    with:
+    persist-credentials: false
+    fetch-depth: 1
+    filter: blob:none
+    sparse-checkout: |
+    /*
+    !/dev/log/
+    /dev/log/issues/1079/pulls/1080/upstream-reports/
+    !/experiments/**
+    /experiments/**/*.sh
+    /experiments/dynamic-meta/**
+    /experiments/js_dogfood/**
+    /experiments/issue_859_codex_e2e/**
+    /experiments/issue_1609_client_reports/**
+    /experiments/issue-1580/stage-source-capture.mjs
+    /experiments/issue-1558/rust-module-harness/Cargo.toml
+    /experiments/issue-1580/release-registry/**
+    /experiments/agent_cli_e2e/mock-meaning-mcp.mjs
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json
+    sparse-checkout-cone-mode: false
+    - name: Require a successful native checkout
+    env:
+    INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}
+    RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}
+    run: |
+    if [ "$INITIAL_OUTCOME" != success ] && [ "$RETRY_OUTCOME" != success ]; then
+    echo '::error::Native input checkout failed after two bounded attempts.' >&2
+    exit 1
+    fi
+    - uses: dtolnay/rust-toolchain@stable
+    - uses: ./.github/actions/setup-sccache
+    - uses: ./.github/actions/cache-cargo-registry
+    with:
+    restore-only: 'true'
+    - uses: actions/setup-node@v7
+    with: {node-version: '24.22.3'}
+    - name: Install the pinned workflow parser
+    run: |
+    npm ci --ignore-scripts --no-audit --no-fund --prefix scripts/documentation-policy-dependencies
+    mkdir -p node_modules
+    ln -s ../scripts/documentation-policy-dependencies/node_modules/yaml node_modules/yaml
+    - name: Verify native source binding and canonical operand readers
+    env:
+    CARGO_BUILD_JOBS: '2'
+    run: |
+    regression_status=0
+    cargo test --manifest-path rust/Cargo.toml --locked --lib -- --test-threads=1 \
+    solver_unknown_reasoning::tests:: \
+    solver_helpers::code::javascript_program_tests:: \
+    rule_interpreter::parser::reference_list_tests:: \
+    solver_synthesis::parent_tests:: \
+    client_integrations::tests:: \
+    links_format::tests:: \
+    agentic_coding::work_item_evidence::tests:: \
+    calculation_word_problem::tests:: \
+    coding::composition::tests:: \
+    entity_resolution::tests:: \
+    meta_reasoner::answer::tests:: \
+    program_skill_gap::tests:: \
+    protocol_memory::tests:: \
+    seed::meanings::parse::tests:: \
+    solver_dispatch::tests:: \
+    solver_handler_how_synthesis::tests:: \
+    solver_handlers::shell_command_compose::tests:: \
+    telegram::reply_parts_tests:: || regression_status=$?
+    cargo test --manifest-path rust/Cargo.toml --locked --test any_language a_language_without_localized_openers_reports_a_gap_not_english -- --exact --test-threads=1 || regression_status=$?
+    cargo test --manifest-path rust/Cargo.toml --locked --test integration issue_461_php_followup::russian_capabilities_follow_up_can_request_php_hello_world -- --exact --test-threads=1 || regression_status=$?
+    exit "$regression_status"
+    # Run 44918895118 exhausted the coding clock after 58/62 passing tests.
+    # Run 46269586250 exhausted the lint job clock during operational contracts,
+    # before the native HTTP and client replays. Those contracts use the same
+    # build-once transport and have their own measured execution groups.
+    # Partition the live listing while preserving the existing 20-minute clock.
+    contract-build:
+    name: Compile focused native contracts once
+    outputs:
+    artifact-id: ${{ steps.contract-upload.outputs.artifact-id }}
+    build-attempt: ${{ github.run_attempt }}
+    if: ${{ inputs.compile-inputs-changed }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+    contents: read
+    env:
+    CARGO_BUILD_JOBS: '2'
+    FORMAL_AI_OFFLINE: '1'
+    steps:
+    # A promisor-blob transfer can fail after the initial fetch succeeds.
+    # Keep the original four-minute checkout allowance across both attempts.
+    - name: Check out native inputs
+    id: native-checkout
+    continue-on-error: true
+    uses: actions/checkout@v7
+    timeout-minutes: 2
+    env:
+    GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    GIT_HTTP_LOW_SPEED_TIME: '20'
+    with:
+    persist-credentials: false
+    fetch-depth: 1
+    filter: blob:none
+    sparse-checkout: |
+    /*
+    !/dev/log/
+    !/experiments/**
+    /experiments/**/*.sh
+    /experiments/issue-1580/release-registry/
+    /experiments/agent_cli_e2e/mock-meaning-mcp.mjs
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json
+    sparse-checkout-cone-mode: false
+    - name: Retry native input checkout once
+    id: native-checkout-retry
+    continue-on-error: true
+    uses: actions/checkout@v7
+    if: ${{ !cancelled() && steps.native-checkout.outcome == 'failure' }}
+    timeout-minutes: 2
+    env:
+    GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    GIT_HTTP_LOW_SPEED_TIME: '20'
+    with:
+    persist-credentials: false
+    fetch-depth: 1
+    filter: blob:none
+    sparse-checkout: |
+    /*
+    !/dev/log/
+    !/experiments/**
+    /experiments/**/*.sh
+    /experiments/issue-1580/release-registry/
+    /experiments/agent_cli_e2e/mock-meaning-mcp.mjs
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json
+    sparse-checkout-cone-mode: false
+    - name: Require a successful native checkout
+    env:
+    INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}
+    RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}
+    run: |
+    if [ "$INITIAL_OUTCOME" != success ] && [ "$RETRY_OUTCOME" != success ]; then
+    echo '::error::Native input checkout failed after two bounded attempts.' >&2
+    exit 1
+    fi
+    - uses: dtolnay/rust-toolchain@stable
+    - uses: ./.github/actions/setup-sccache
+    - uses: ./.github/actions/cache-cargo-registry
+    with:
+    restore-only: 'true'
+    - uses: actions/setup-node@v7
+    with: {node-version: 22}
+    - name: Compile and bind focused test targets
+    env:
+    TEST_WARN_RATIO_PERCENT: '75'
+    run: bash scripts/run-with-budget-warning.sh 900 "Compile native contracts" node scripts/native-contract-artifact.mjs build "${{ runner.temp }}/native-contracts"
+    - uses: actions/upload-artifact@v7
+    id: contract-upload
+    with:
+    name: native-contracts-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+    path: ${{ runner.temp }}/native-contracts
+    if-no-files-found: error
+    compression-level: 0
+    retention-days: 1
+    contract-family:
+    name: Native contracts (${{ matrix.group }})
+    if: ${{ inputs.compile-inputs-changed }}
+    needs: contract-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+    contents: read
+    strategy:
+    fail-fast: false
+    matrix:
+    group: [coding-1, coding-2, coding-3, reasoning-1, reasoning-2, operational-1, operational-2, operational-3, benchmarks, interfaces, hive-1, hive-2, hive-3, hive-4]
+    env:
+    CARGO_BUILD_JOBS: '2'
+    FORMAL_AI_OFFLINE: '1'
+    FORMAL_AI_NATIVE_CONTRACT_ARTIFACT_ID: ${{ needs.contract-build.outputs.artifact-id }}
+    FORMAL_AI_NATIVE_CONTRACT_PRODUCER_ATTEMPT: ${{ needs.contract-build.outputs.build-attempt }}
+    steps:
+    # A promisor-blob transfer can fail after the initial fetch succeeds.
+    # Keep the original four-minute checkout allowance across both attempts.
+    - name: Check out native inputs
+    id: native-checkout
+    continue-on-error: true
+    uses: actions/checkout@v7
+    timeout-minutes: 2
+    env:
+    GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    GIT_HTTP_LOW_SPEED_TIME: '20'
+    with:
+    persist-credentials: false
+    fetch-depth: 1
+    filter: blob:none
+    sparse-checkout: |
+    /*
+    /.github/actions/download-artifact/
+    /scripts/extract-artifacts.py
+    !/dev/log/
+    !/experiments/**
+    /experiments/**/*.sh
+    /experiments/issue-1580/release-registry/
+    /experiments/agent_cli_e2e/mock-meaning-mcp.mjs
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json
+    sparse-checkout-cone-mode: false
+    - name: Retry native input checkout once
+    id: native-checkout-retry
+    continue-on-error: true
+    uses: actions/checkout@v7
+    if: ${{ !cancelled() && steps.native-checkout.outcome == 'failure' }}
+    timeout-minutes: 2
+    env:
+    GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    GIT_HTTP_LOW_SPEED_TIME: '20'
+    with:
+    persist-credentials: false
+    fetch-depth: 1
+    filter: blob:none
+    sparse-checkout: |
+    /*
+    /.github/actions/download-artifact/
+    /scripts/extract-artifacts.py
+    !/dev/log/
+    !/experiments/**
+    /experiments/**/*.sh
+    /experiments/issue-1580/release-registry/
+    /experiments/agent_cli_e2e/mock-meaning-mcp.mjs
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt
+    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json
+    sparse-checkout-cone-mode: false
+    - name: Require a successful native checkout
+    env:
+    INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}
+    RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}
+    run: |
+    if [ "$INITIAL_OUTCOME" != success ] && [ "$RETRY_OUTCOME" != success ]; then
+    echo '::error::Native input checkout failed after two bounded attempts.' >&2
+    exit 1
+    fi
+    - uses: dtolnay/rust-toolchain@stable
+    - uses: actions/setup-node@v7
+    with: {node-version: 22}
+    - name: Require the producer upload receipt
+    run: node scripts/native-contract-artifact.mjs selection
+    - uses: ./.github/actions/download-artifact
+    with:
+    artifact-ids: ${{ needs.contract-build.outputs.artifact-id }}
+    path: ${{ runner.temp }}/native-contracts
+    - name: Verify the complete selected contract family
+    env:
+    TEST_WARN_RATIO_PERCENT: '75'
+    FORMAL_AI_NATIVE_CONTRACT_ARTIFACT: ${{ runner.temp }}/native-contracts
+    run: bash scripts/run-with-budget-warning.sh 900 "Native contracts ${{ matrix.group }}" bash scripts/ci-native-regressions.sh "${{ matrix.group }}"
+    release-registry:
+    name: Release registry scripts
+    if: ${{ inputs.compile-inputs-changed }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+    contents: read
+    env:
+    CARGO_BUILD_JOBS: '2'
+    CARGO_TARGET_DIR: ${{ github.workspace }}/rust/target/release-registry
+    steps:
+    - uses: actions/checkout@v7
+    with:
+    persist-credentials: false
+    fetch-depth: 1
+    filter: blob:none
+    sparse-checkout: |
+    /scripts/
+    /.github/actions/cache-cargo-registry/
+    /experiments/issue-1580/release-registry/
+    sparse-checkout-cone-mode: false
+    - uses: dtolnay/rust-toolchain@stable
+    - uses: ./.github/actions/cache-cargo-registry
+    with:
+    restore-only: 'true'
+    - name: Verify real release registry requests and CLI decisions
+    run: |
+    cargo test --manifest-path experiments/issue-1580/release-registry/Cargo.toml --locked --lib --test assemble_requirements --test normalize_ordered_lists --test self_hosting_metric -- --test-threads=1 --nocapture
+    python3 experiments/issue-1580/release-registry/cli_regressions.py
+
+--- Round 4 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+- run_shell_command: ok
+Final answer: PROFILEHOME=
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.
+  [thinking] Let's try exploring the directory.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && ls -la && ls .github/workflows 2>/dev/null"})
+  [tool run_shell_command -> call_9312d9ff022746d693ea83e3] {"exit_code":0,"stdout":"total 788\ndrwxrwxr-x  23 konard konard   4096 дек 13 18:40 .\ndrwxr-xr-x  12 konard konard   4096 дек 12 12:04 ..\n-rw-rw-r--   1 konard konard   4591 дек 12 11:46 AGENTS.md\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 analysis\n-rw-rw-r--   1 konard konard   7762 дек 12 11:46 ARCHITECTURE.md\n-rw-rw-r--   1 konard konard 100192 дек 12 11:46 bun.lock\n-rw-rw-r--   1 konard konard      6 дек 12 11:46 .bun-version\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 .cargo\ndrwxrwxr-x   2 konard konard   4096 дек 14 00:56 changelog.d\n-rw-rw-r--   1 konard konard  89031 дек 12 11:46 CHANGELOG.md\n-rw-rw-r--   1 konard konard    640 дек 12 11:46 CLAUDE.md\n-rw-rw-r--   1 konard konard    256 дек 12 11:46 clippy.toml\n-rw-rw-r--   1 konard konard   3284 дек 12 11:46 compose.yaml\n-rw-rw-r--   1 konard konard  82008 дек 12 11:46 CONTRIBUTING.md\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 coverage\ndrwxrwxr-x  14 konard konard   4096 дек 12 11:46 data\ndrwxrwxr-x   5 konard konard   4096 дек 12 11:46 desktop\ndrwxrwxr-x   3 konard konard   4096 дек 12 11:46 dev\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 docker\n-rw-rw-r--   1 konard konard   7915 дек 12 11:46 Dockerfile\n-rw-rw-r--   1 konard konard   7607 дек 12 11:46 Dockerfile.slim\n-rw-rw-r--   1 konard konard    683 дек 12 11:46 .dockerignore\ndrwxrwxr-x  23 konard konard   4096 дек 12 14:12 docs\ndrwxrwxr-x 146 konard konard  24576 дек 13 23:14 experiments\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 .formal-ai\ndrwxrwxr-x   9 konard konard   4096 дек 14 08:32 .git\n-rw-rw-r--   1 konard konard   3491 дек 12 11:46 .gitattributes\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 .githooks\ndrwxrwxr-x   7 konard konard   4096 дек 12 11:46 .github\n-rw-rw-r--   1 konard konard   6049 дек 13 17:43 .gitignore\n-rw-rw-r--   1 konard konard    354 дек 12 11:46 .gitkeep\n-rw-rw-r--   1 konard konard  16931 дек 12 11:46 GOALS.md\ndrwxrwxr-x  23 konard konard   4096 дек 13 17:43 js\n-rw-rw-r--   1 konard konard  19210 дек 12 11:46 LEGAL-COMPLIANCE.md\n-rw-rw-r--   1 konard konard   1211 дек 12 11:46 LICENSE\n-rw-rw-r--   1 konard konard   4115 дек 12 11:46 .lycheeignore\ndrwxr-xr-x 225 konard konard  12288 дек 12 18:30 node_modules\n-rw-rw-r--   1 konard konard   5034 дек 12 11:46 NON-GOALS.md\n-rw-rw-r--   1 konard konard   2120 дек 12 18:22 package.json\ndrwxrwxr-x  11 konard konard   4096 дек 12 11:46 packages\n-rw-rw-r--   1 konard konard   2977 дек 12 11:46 .pre-commit-config.yaml\n-rw-rw-r--   1 konard konard  75449 дек 12 11:46 README.md\n-rw-rw-r--   1 konard konard  10982 дек 12 11:46 REQUIREMENTS.md\n-rw-rw-r--   1 konard konard  77352 дек 12 11:46 ROADMAP.md\ndrwxrwxr-x   7 konard konard   4096 дек 13 22:49 rust\ndrwxrwxr-x   9 konard konard  24576 дек 12 17:40 scripts\n-rw-rw-r--   1 konard konard     92 дек 12 11:46 .secretlintrc.json\ndrwxrwxr-x  18 konard konard   4096 дек 12 11:46 ts\n-rw-rw-r--   1 konard konard    620 дек 12 11:46 tsconfig.json\n-rw-rw-r--   1 konard konard  65972 дек 12 11:46 VISION.md\ndrwxrwxr-x   5 konard konard   4096 дек 12 11:46 vscode\nagent-cli-e2e.yml\nagentic-cli-matrix.yml\nbenchmark-corpus-gate.yml\nci-phase-timing.yml\ncoding-ladder.yml\ncontainer-images.yml\ncoverage.yml\ncross-org-duplication.yml\ndependencies-latest.yml\ndesktop-release.yml\ndocker-slim.yml\ndocumentation-policy.yml\ne2e-isolation.yml\ne2e-local.yml\nevidence-check.yml\nexternal-benchmarks.yml\ngithub-readonly-authorization-fixture.yml\nhive-mind-draft-logs.yml\nhive-mind-draft.yml\nhive-original-delivery-finalize.yml\nhive-original-delivery.yml\nhive-source-provenance.yml\nissue-1028-agent-ladder.yml\njob-headroom.yml\nlayered-ci.yml\nlearning-cycle.yml\nlinks.yml\nmacos-core-tests.yml\nnative-response-observations.yml\nnative-type-check.yml\npages-artifact.yml\npin-base-commit.yml\nproactive-failure-report-e2e.yml\nprovenance-native-dependencies.yml\nprovenance-native.yml\npublish-engine.yml\npublish-source-networks.yml\npublish-vscode.yml\npull-request-check-profile.yml\nquestion-necessity-ratchet.yml\nrecover-unacquired-runners.yml\nregenerate-native-session-projections.yml\nregenerate-self-ast-census.yml\nrelease-runtime-fixture-callee.yml\nrelease-runtime-fixture.yml\nrelease-staged.yml\nrelease.yml\nsecurity.yml\nself-authored-backlog.yml\nself-authored-pull-request.yml\nself-development-status.yml\nsource-scanner-qualification.yml\nstaged-release-authority-fixture.yml\nstock-rust-install.yml\nsummarization-ratchet.yml\ntask-ladder.yml\nverify-release-downloads.yml\nweb-ui-boundary.yml\nworkflows.yml\nwork-item-qualification.yml\nwrite-effect-ladder.yml\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] Search within the workflow for "Check out native inputs" or "Rust compile inputs changed".
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && grep -rn \"Check out native inputs\\|Rust compile inputs changed\" .github/workflows | head -20"})
+  [tool run_shell_command -> call_67b6049cb87c453cbc9c1575] {"exit_code":0,"stdout":".github/workflows/native-type-check.yml:40:    name: Rust compile inputs changed\n.github/workflows/native-type-check.yml:51:      - name: Check out native inputs\n.github/workflows/native-type-check.yml:304:      - name: Check out native inputs\n.github/workflows/native-type-check.yml:441:      - name: Check out native inputs\n.github/workflows/native-type-check.yml:543:      - name: Check out native inputs\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [assistant] 
+    tool_call read_file({"path":"/home/konard/Archive/formal-ai/.github/workflows/native-type-check.yml"})
+  [tool read_file -> call_fccdd2b01df240fb8f61bcd6] {"path":"/home/konard/Archive/formal-ai/.github/workflows/native-type-check.yml","success":true,"complete":true,"format":"raw","exit_code":0,"content":"name: Native type and lint check\n\n# Issue #1191: PR #1497 passed every PR check, then main failed with E0308\n# (run 43710854562) and, once that was fixed, with clippy::manual_contains\n# (run 43730270231), since no PR job ran rustc. This focused workflow runs\n# main's clippy profile on the library and binaries,\n# called from release.yml on every PR, compiling when a Rust input changed\n# or the classification is unknown. Same-run contract executables and deterministic fixtures are retained;\n# the focused lane publishes no products or semantic authorization.\n# The isolated regressions verify native calendar, currency, OpenAI, executor, localized procedures and wrapped-client reports.\n# Main still runs full lint, tests and every build.\non:\n  workflow_call:\n    inputs:\n      compile-inputs-changed:\n        description: Compile when inputs changed or their classification is unknown\n        type: boolean\n        default: true\n\npermissions:\n  contents: read\n\n# Reruns retain their original PR action. A failed-job rerun of an older head\n# must not cancel a newer synchronize run (45136124038, issue #1580).\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}-native-type-check${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}\n  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == 1 }}\n\nenv:\n  # workflow_call does not inherit the caller's environment. Diagnostics stay off by default.\n  FORMAL_AI_CI_VERBOSE: ${{ vars.FORMAL_AI_CI_VERBOSE || 'false' }}\n  CARGO_NET_RETRY: '10'\n  CARGO_HTTP_MULTIPLEXING: 'false'\n  CARGO_INCREMENTAL: '0'\n  CARGO_TERM_COLOR: always\n  RUSTFLAGS: -Dwarnings\n\njobs:\n  clippy:\n    name: Rust compile inputs changed\n    runs-on: ubuntu-24.04\n    timeout-minutes: 20\n    permissions:\n      contents: read\n    steps:\n      - name: Report unchanged compile inputs\n        if: ${{ !inputs.compile-inputs-changed }}\n        run: echo '::notice::Rust compile inputs unchanged; required check is satisfied without compiling.'\n      # A promisor-blob transfer can fail after the initial fetch succeeds.\n      # Keep the original four-minute checkout allowance across both attempts.\n      - name: Check out native inputs\n        id: native-checkout\n        continue-on-error: true\n        uses: actions/checkout@v7\n        if: ${{ inputs.compile-inputs-changed }}\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            !/dev/log/\n            /dev/log/issues/1079/pulls/1080/upstream-reports/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/dynamic-meta/**\n            /experiments/js_dogfood/**\n            /experiments/issue_859_codex_e2e/**\n            /experiments/issue_1609_client_reports/**\n            /experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs\n            /experiments/issue-1580/stage-source-capture.mjs\n            /experiments/issue-1558/rust-module-harness/Cargo.toml\n            /experiments/issue-1580/release-registry/**\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Retry native input checkout once\n        id: native-checkout-retry\n        continue-on-error: true\n        uses: actions/checkout@v7\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-checkout.outcome == 'failure' }}\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            !/dev/log/\n            /dev/log/issues/1079/pulls/1080/upstream-reports/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/dynamic-meta/**\n            /experiments/js_dogfood/**\n            /experiments/issue_859_codex_e2e/**\n            /experiments/issue_1609_client_reports/**\n            /experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs\n            /experiments/issue-1580/stage-source-capture.mjs\n            /experiments/issue-1558/rust-module-harness/Cargo.toml\n            /experiments/issue-1580/release-registry/**\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Require a successful native checkout\n        if: ${{ inputs.compile-inputs-changed }}\n        env:\n          INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}\n          RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}\n        run: |\n          if [ \"$INITIAL_OUTCOME\" != success ] && [ \"$RETRY_OUTCOME\" != success ]; then\n            echo '::error::Native input checkout failed after two bounded attempts.' >&2\n            exit 1\n          fi\n      - uses: dtolnay/rust-toolchain@stable\n        if: ${{ inputs.compile-inputs-changed }}\n        with:\n          components: clippy, rustfmt\n      # Issue #1639: main's `check-formatting` gate (data/meta/ci-gates/\n      # check-formatting.lino) failed on a rustfmt diff that this lane never\n      # looked at, because formatting ran only on main. rustfmt compiles\n      # nothing, so it costs seconds and runs before clippy's build.\n      - name: Check Rust formatting\n        if: ${{ inputs.compile-inputs-changed }}\n        run: cargo fmt --manifest-path rust/Cargo.toml --all -- --check\n      - uses: ./.github/actions/setup-sccache\n        if: ${{ inputs.compile-inputs-changed }}\n      - uses: ./.github/actions/cache-cargo-registry\n        if: ${{ inputs.compile-inputs-changed }}\n        with:\n          restore-only: 'true'\n      - name: Type-check and lint the library and binaries\n        id: native-lint\n        if: ${{ inputs.compile-inputs-changed }}\n        run: bash scripts/ci-clippy-profile.sh --library-and-binaries\n      - uses: actions/setup-node@v7\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        with: {node-version: '24.22.3'}\n      - name: Install the pinned workflow parser\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        run: |\n          npm ci --ignore-scripts --no-audit --no-fund --prefix scripts/documentation-policy-dependencies\n          mkdir -p node_modules\n          ln -s ../scripts/documentation-policy-dependencies/node_modules/yaml node_modules/yaml\n      - name: Verify isolated native behavior regressions\n        if: ${{ inputs.compile-inputs-changed }}\n        env:\n          CARGO_BUILD_JOBS: '2'\n          # Inherit profile.test: optimized computation with assertions and overflow checks.\n          # Routing assertions use committed captures; fixture transports opt in explicitly.\n          FORMAL_AI_OFFLINE: '1'\n        run: bash scripts/ci-native-regressions.sh core\n      - name: Verify explicit computer-use plans and HTTP receipts\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          CARGO_BUILD_JOBS: '2'\n        run: cargo test --manifest-path rust/Cargo.toml --locked --test issue_707_computer_use --test issue_707_generalization --test issue_707_learning --test issue_707_mcp -- --test-threads=1\n      - name: Exercise the cold runtime smoke against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        run: |\n          export PATH=\"$GITHUB_WORKSPACE/rust/target/debug:$PATH\"\n          bash scripts/verify-docker-slim-runtime.sh\n      - name: Replay the forced function requests against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 rust/tests/web/issue-1590-forced-functions.test.mjs\n      - name: Replay structured output and refusals against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 rust/tests/web/issue-1586-structured-output.test.mjs\n      - name: Replay a blocked attachment against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 --test-name-pattern='native attachment evidence' rust/tests/web/work-item-evidence.test.mjs\n      - name: Replay local agent plans across both server runtimes\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        run: |\n          cases=(\n            agent_responses_cmd_date agent_responses_cmd_echo agent_responses_cmd_sort\n            agent_responses_cmd_bash_c agent_responses_cmd_powershell agent_responses_shell_cmd\n            agent_responses_bash_command agent_responses_formalize\n            agent_responses_formalize_fetch agent_responses_formalize_final\n            agent_shell_copy_file agent_shell_delete_en agent_shell_delete_ru\n            agent_shell_delete_hi agent_shell_delete_zh agent_shell_delete_step_two\n            agent_opencode_read agent_read_alpha agent_read_every_file\n            agent_opencode_search agent_list_then_read agent_compare_fbs_fbo\n          )\n          node scripts/check-server-parity.mjs --rust-binary rust/target/debug/formal-ai --list \\\n            --only \"$(IFS=,; echo \"${cases[*]}\")\"\n      - name: Replay concept-link embeddings against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 rust/tests/web/issue-1591-embeddings.test.mjs\n      - name: Replay prompt-local classification, record QA and text processing against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 rust/tests/web/issue-1593-prompt-data.test.mjs\n      - name: Replay localized procedures and issue reporting against the native CLI\n        id: report-http\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 rust/tests/web/issue-1396-native.test.mjs\n      - name: Replay prompt-local contradiction worksheets against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 rust/tests/web/issue-901-triz-parity.test.mjs\n      - name: Replay operand-bound programs against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 --test-name-pattern='native program replies' rust/tests/web/script-print-operand.test.mjs\n      # Reuse the bounded installer retry and exact-version check (issue #1569).\n      - uses: ./.github/actions/setup-bun-verified\n        id: bun\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        with:\n          bun-version-file: .bun-version\n          no-cache: true\n      - name: Replay Codex Default mode reporting against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' && steps.bun.outcome == 'success' }}\n        timeout-minutes: 2\n        env:\n          BIN: ${{ github.workspace }}/rust/target/debug/formal-ai\n          CODEX_VERSION: '0.147.0'\n          CODEX_EXTRA_ARGS: '--disable plugins'\n          SCENARIO: report\n        run: bash experiments/issue_859_codex_e2e/run.sh\n      - name: Replay dynamic meta authorization and receipts through the native gateway\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' && steps.bun.outcome == 'success' }}\n        env:\n          FORMAL_AI_DYNAMIC_META_NATIVE: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: |\n          bun install --frozen-lockfile --ignore-scripts\n          node --test --test-concurrency=1 --test-name-pattern='HTTP credentials' rust/tests/web/dynamic-meta.test.mjs\n      - name: Verify matched client transcripts and issue receipts against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' && steps.bun.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 rust/tests/web/issue-1609-client-reports.test.mjs\n      - name: Stage deterministic Google Trends fixtures from the native driver\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          CARGO_BUILD_JOBS: '2'\n          FORMAL_AI_OFFLINE: '1'\n          CATALOG_OUTPUT: ${{ runner.temp }}/google-trends-fixtures\n          FORMAL_AI_SOURCE_CACHE_DIR: ${{ runner.temp }}/google-trends-source-replay\n        run: |\n          node experiments/issue-1580/stage-source-capture.mjs \"$FORMAL_AI_SOURCE_CACHE_DIR\" docs/case-studies/issue-498/raw-data/google-trends-us-rss.xml \"https://trends.google.com/trending/rss?geo=US\"\n          cargo build --manifest-path rust/Cargo.toml --locked --profile test --example dump_google_trends_catalog\n          rust/target/debug/examples/dump_google_trends_catalog \"$CATALOG_OUTPUT\"\n          {\n            git rev-parse HEAD 'HEAD^{tree}'\n            rustc -vV\n            sha256sum rust/target/debug/examples/dump_google_trends_catalog rust/examples/dump_google_trends_catalog.rs rust/src/google_trends_catalog.rs data/seed/google-trends-prompts.lino\n          } > \"$CATALOG_OUTPUT/generation-identity.txt\"\n      - name: Retain actual Google Trends fixture projections\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        uses: actions/upload-artifact@v7\n        with:\n          name: google-trends-native-fixtures-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}\n          path: ${{ runner.temp }}/google-trends-fixtures\n          if-no-files-found: error\n          retention-days: 7\n\n      - name: Retain opt-in native compiler cache observations\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && env.FORMAL_AI_CI_VERBOSE == 'true' }}\n        run: bash scripts/check-sccache-write-health.sh\n\n  # Run 46275993586 spent 572 seconds here after lint and core regressions,\n  # leaving the independent CLI replays to run into the job clock.\n  source-binding:\n    name: Native source binding and operand readers\n    if: ${{ inputs.compile-inputs-changed }}\n    runs-on: ubuntu-24.04\n    timeout-minutes: 20\n    permissions:\n      contents: read\n    steps:\n      # A promisor-blob transfer can fail after the initial fetch succeeds.\n      # Keep the original four-minute checkout allowance across both attempts.\n      - name: Check out native inputs\n        id: native-checkout\n        continue-on-error: true\n        uses: actions/checkout@v7\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            !/dev/log/\n            /dev/log/issues/1079/pulls/1080/upstream-reports/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/dynamic-meta/**\n            /experiments/js_dogfood/**\n            /experiments/issue_859_codex_e2e/**\n            /experiments/issue_1609_client_reports/**\n            /experiments/issue-1580/stage-source-capture.mjs\n            /experiments/issue-1558/rust-module-harness/Cargo.toml\n            /experiments/issue-1580/release-registry/**\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Retry native input checkout once\n        id: native-checkout-retry\n        continue-on-error: true\n        uses: actions/checkout@v7\n        if: ${{ !cancelled() && steps.native-checkout.outcome == 'failure' }}\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            !/dev/log/\n            /dev/log/issues/1079/pulls/1080/upstream-reports/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/dynamic-meta/**\n            /experiments/js_dogfood/**\n            /experiments/issue_859_codex_e2e/**\n            /experiments/issue_1609_client_reports/**\n            /experiments/issue-1580/stage-source-capture.mjs\n            /experiments/issue-1558/rust-module-harness/Cargo.toml\n            /experiments/issue-1580/release-registry/**\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Require a successful native checkout\n        env:\n          INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}\n          RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}\n        run: |\n          if [ \"$INITIAL_OUTCOME\" != success ] && [ \"$RETRY_OUTCOME\" != success ]; then\n            echo '::error::Native input checkout failed after two bounded attempts.' >&2\n            exit 1\n          fi\n      - uses: dtolnay/rust-toolchain@stable\n      - uses: ./.github/actions/setup-sccache\n      - uses: ./.github/actions/cache-cargo-registry\n        with:\n          restore-only: 'true'\n      - uses: actions/setup-node@v7\n        with: {node-version: '24.22.3'}\n      - name: Install the pinned workflow parser\n        run: |\n          npm ci --ignore-scripts --no-audit --no-fund --prefix scripts/documentation-policy-dependencies\n          mkdir -p node_modules\n          ln -s ../scripts/documentation-policy-dependencies/node_modules/yaml node_modules/yaml\n      - name: Verify native source binding and canonical operand readers\n        env:\n          CARGO_BUILD_JOBS: '2'\n        run: |\n          regression_status=0\n          cargo test --manifest-path rust/Cargo.toml --locked --lib -- --test-threads=1 \\\n            solver_unknown_reasoning::tests:: \\\n            solver_helpers::code::javascript_program_tests:: \\\n            rule_interpreter::parser::reference_list_tests:: \\\n            solver_synthesis::parent_tests:: \\\n            client_integrations::tests:: \\\n            links_format::tests:: \\\n            agentic_coding::work_item_evidence::tests:: \\\n            calculation_word_problem::tests:: \\\n            coding::composition::tests:: \\\n            entity_resolution::tests:: \\\n            meta_reasoner::answer::tests:: \\\n            program_skill_gap::tests:: \\\n            protocol_memory::tests:: \\\n            seed::meanings::parse::tests:: \\\n            solver_dispatch::tests:: \\\n            solver_handler_how_synthesis::tests:: \\\n            solver_handlers::shell_command_compose::tests:: \\\n            telegram::reply_parts_tests:: || regression_status=$?\n          cargo test --manifest-path rust/Cargo.toml --locked --test any_language a_language_without_localized_openers_reports_a_gap_not_english -- --exact --test-threads=1 || regression_status=$?\n          cargo test --manifest-path rust/Cargo.toml --locked --test integration issue_461_php_followup::russian_capabilities_follow_up_can_request_php_hello_world -- --exact --test-threads=1 || regression_status=$?\n          exit \"$regression_status\"\n\n  # Run 44918895118 exhausted the coding clock after 58/62 passing tests.\n  # Run 46269586250 exhausted the lint job clock during operational contracts,\n  # before the native HTTP and client replays. Those contracts use the same\n  # build-once transport and have their own measured execution groups.\n  # Partition the live listing while preserving the existing 20-minute clock.\n  contract-build:\n    name: Compile focused native contracts once\n    outputs:\n      artifact-id: ${{ steps.contract-upload.outputs.artifact-id }}\n      build-attempt: ${{ github.run_attempt }}\n    if: ${{ inputs.compile-inputs-changed }}\n    runs-on: ubuntu-24.04\n    timeout-minutes: 20\n    permissions:\n      contents: read\n    env:\n      CARGO_BUILD_JOBS: '2'\n      FORMAL_AI_OFFLINE: '1'\n    steps:\n      # A promisor-blob transfer can fail after the initial fetch succeeds.\n      # Keep the original four-minute checkout allowance across both attempts.\n      - name: Check out native inputs\n        id: native-checkout\n        continue-on-error: true\n        uses: actions/checkout@v7\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            !/dev/log/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/issue-1580/release-registry/\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Retry native input checkout once\n        id: native-checkout-retry\n        continue-on-error: true\n        uses: actions/checkout@v7\n        if: ${{ !cancelled() && steps.native-checkout.outcome == 'failure' }}\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            !/dev/log/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/issue-1580/release-registry/\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Require a successful native checkout\n        env:\n          INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}\n          RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}\n        run: |\n          if [ \"$INITIAL_OUTCOME\" != success ] && [ \"$RETRY_OUTCOME\" != success ]; then\n            echo '::error::Native input checkout failed after two bounded attempts.' >&2\n            exit 1\n          fi\n      - uses: dtolnay/rust-toolchain@stable\n      - uses: ./.github/actions/setup-sccache\n      - uses: ./.github/actions/cache-cargo-registry\n        with:\n          restore-only: 'true'\n      - uses: actions/setup-node@v7\n        with: {node-version: 22}\n      - name: Compile and bind focused test targets\n        env:\n          TEST_WARN_RATIO_PERCENT: '75'\n        run: bash scripts/run-with-budget-warning.sh 900 \"Compile native contracts\" node scripts/native-contract-artifact.mjs build \"${{ runner.temp }}/native-contracts\"\n      - uses: actions/upload-artifact@v7\n        id: contract-upload\n        with:\n          name: native-contracts-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}\n          path: ${{ runner.temp }}/native-contracts\n          if-no-files-found: error\n          compression-level: 0\n          retention-days: 1\n\n  contract-family:\n    name: Native contracts (${{ matrix.group }})\n    if: ${{ inputs.compile-inputs-changed }}\n    needs: contract-build\n    runs-on: ubuntu-24.04\n    timeout-minutes: 20\n    permissions:\n      contents: read\n    strategy:\n      fail-fast: false\n      matrix:\n        group: [coding-1, coding-2, coding-3, reasoning-1, reasoning-2, operational-1, operational-2, operational-3, benchmarks, interfaces, hive-1, hive-2, hive-3, hive-4]\n    env:\n      CARGO_BUILD_JOBS: '2'\n      FORMAL_AI_OFFLINE: '1'\n      FORMAL_AI_NATIVE_CONTRACT_ARTIFACT_ID: ${{ needs.contract-build.outputs.artifact-id }}\n      FORMAL_AI_NATIVE_CONTRACT_PRODUCER_ATTEMPT: ${{ needs.contract-build.outputs.build-attempt }}\n    steps:\n      # A promisor-blob transfer can fail after the initial fetch succeeds.\n      # Keep the original four-minute checkout allowance across both attempts.\n      - name: Check out native inputs\n        id: native-checkout\n        continue-on-error: true\n        uses: actions/checkout@v7\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            /.github/actions/download-artifact/\n            /scripts/extract-artifacts.py\n            !/dev/log/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/issue-1580/release-registry/\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Retry native input checkout once\n        id: native-checkout-retry\n        continue-on-error: true\n        uses: actions/checkout@v7\n        if: ${{ !cancelled() && steps.native-checkout.outcome == 'failure' }}\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            /.github/actions/download-artifact/\n            /scripts/extract-artifacts.py\n            !/dev/log/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/issue-1580/release-registry/\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Require a successful native checkout\n        env:\n          INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}\n          RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}\n        run: |\n          if [ \"$INITIAL_OUTCOME\" != success ] && [ \"$RETRY_OUTCOME\" != success ]; then\n            echo '::error::Native input checkout failed after two bounded attempts.' >&2\n            exit 1\n          fi\n      - uses: dtolnay/rust-toolchain@stable\n      - uses: actions/setup-node@v7\n        with: {node-version: 22}\n      - name: Require the producer upload receipt\n        run: node scripts/native-contract-artifact.mjs selection\n      - uses: ./.github/actions/download-artifact\n        with:\n          artifact-ids: ${{ needs.contract-build.outputs.artifact-id }}\n          path: ${{ runner.temp }}/native-contracts\n      - name: Verify the complete selected contract family\n        env:\n          TEST_WARN_RATIO_PERCENT: '75'\n          FORMAL_AI_NATIVE_CONTRACT_ARTIFACT: ${{ runner.temp }}/native-contracts\n        run: bash scripts/run-with-budget-warning.sh 900 \"Native contracts ${{ matrix.group }}\" bash scripts/ci-native-regressions.sh \"${{ matrix.group }}\"\n\n  release-registry:\n    name: Release registry scripts\n    if: ${{ inputs.compile-inputs-changed }}\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    permissions:\n      contents: read\n    env:\n      CARGO_BUILD_JOBS: '2'\n      CARGO_TARGET_DIR: ${{ github.workspace }}/rust/target/release-registry\n    steps:\n      - uses: actions/checkout@v7\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /scripts/\n            /.github/actions/cache-cargo-registry/\n            /experiments/issue-1580/release-registry/\n          sparse-checkout-cone-mode: false\n      - uses: dtolnay/rust-toolchain@stable\n      - uses: ./.github/actions/cache-cargo-registry\n        with:\n          restore-only: 'true'\n      - name: Verify real release registry requests and CLI decisions\n        run: |\n          cargo test --manifest-path experiments/issue-1580/release-registry/Cargo.toml --locked --lib --test assemble_requirements --test normalize_ordered_lists --test self_hosting_metric -- --test-threads=1 --nocapture\n          python3 experiments/issue-1580/release-registry/cli_regressions.py\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: All the content is available. I need the line numbers. Let me try to calculate the exact line numbers with grep -n. I've got the file content, but I need line numbers. Let me run a simple command that gets line numbers for the main items: workflow name (line 1), job clippy / name Rust compile inputs changed (line 40), checkout step, retry step. Let me try grepping.
+  Executed run_shell_command (id call_f2f8bad207544eb1b2da8793) ok=true, exit_code=0:
+    1:name: Native type and lint check
+    39:  clippy:
+    40:    name: Rust compile inputs changed
+    51:      - name: Check out native inputs
+    54:        uses: actions/checkout@v7
+    58:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    59:          GIT_HTTP_LOW_SPEED_TIME: '20'
+    62:          fetch-depth: 1
+    63:          filter: blob:none
+    64:          sparse-checkout: |
+    85:          sparse-checkout-cone-mode: false
+    86:      - name: Retry native input checkout once
+    89:        uses: actions/checkout@v7
+    93:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    94:          GIT_HTTP_LOW_SPEED_TIME: '20'
+    97:          fetch-depth: 1
+    98:          filter: blob:none
+    99:          sparse-checkout: |
+    120:          sparse-checkout-cone-mode: false
+    121:      - name: Require a successful native checkout
+    294:  source-binding:
+    304:      - name: Check out native inputs
+    307:        uses: actions/checkout@v7
+    310:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    311:          GIT_HTTP_LOW_SPEED_TIME: '20'
+    314:          fetch-depth: 1
+    315:          filter: blob:none
+    316:          sparse-checkout: |
+    336:          sparse-checkout-cone-mode: false
+    337:      - name: Retry native input checkout once
+    340:        uses: actions/checkout@v7
+    344:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    345:          GIT_HTTP_LOW_SPEED_TIME: '20'
+    348:          fetch-depth: 1
+    349:          filter: blob:none
+    350:          sparse-checkout: |
+    370:          sparse-checkout-cone-mode: false
+    371:      - name: Require a successful native checkout
+    425:  contract-build:
+    441:      - name: Check out native inputs
+    444:        uses: actions/checkout@v7
+    447:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    448:          GIT_HTTP_LOW_SPEED_TIME: '20'
+    451:          fetch-depth: 1
+    452:          filter: blob:none
+    453:          sparse-checkout: |
+    466:          sparse-checkout-cone-mode: false
+    467:      - name: Retry native input checkout once
+    470:        uses: actions/checkout@v7
+    474:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    475:          GIT_HTTP_LOW_SPEED_TIME: '20'
+    478:          fetch-depth: 1
+    479:          filter: blob:none
+    480:          sparse-checkout: |
+    493:          sparse-checkout-cone-mode: false
+    494:      - name: Require a successful native checkout
+    523:  contract-family:
+    543:      - name: Check out native inputs
+    546:        uses: actions/checkout@v7
+    549:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    550:          GIT_HTTP_LOW_SPEED_TIME: '20'
+    553:          fetch-depth: 1
+    554:          filter: blob:none
+    555:          sparse-checkout: |
+    570:          sparse-checkout-cone-mode: false
+    571:      - name: Retry native input checkout once
+    574:        uses: actions/checkout@v7
+    578:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'
+    579:          GIT_HTTP_LOW_SPEED_TIME: '20'
+    582:          fetch-depth: 1
+    583:          filter: blob:none
+    584:          sparse-checkout: |
+    599:          sparse-checkout-cone-mode: false
+    600:      - name: Require a successful native checkout
+    624:  release-registry:
+    635:      - uses: actions/checkout@v7
+    638:          fetch-depth: 1
+    639:          filter: blob:none
+    640:          sparse-checkout: |
+    644:          sparse-checkout-cone-mode: false
+
+--- Round 5 ---
+  Request messages:
+  [system] Trace of previous target formal-ai.
+- run_shell_command: ok
+Final answer: PROFILEHOME=
+Do not recheck this work; it is already done. Continue only with what remains.
+  [user] In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.
+  [thinking] Let's try exploring the directory.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && ls -la && ls .github/workflows 2>/dev/null"})
+  [tool run_shell_command -> call_9312d9ff022746d693ea83e3] {"exit_code":0,"stdout":"total 788\ndrwxrwxr-x  23 konard konard   4096 дек 13 18:40 .\ndrwxr-xr-x  12 konard konard   4096 дек 12 12:04 ..\n-rw-rw-r--   1 konard konard   4591 дек 12 11:46 AGENTS.md\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 analysis\n-rw-rw-r--   1 konard konard   7762 дек 12 11:46 ARCHITECTURE.md\n-rw-rw-r--   1 konard konard 100192 дек 12 11:46 bun.lock\n-rw-rw-r--   1 konard konard      6 дек 12 11:46 .bun-version\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 .cargo\ndrwxrwxr-x   2 konard konard   4096 дек 14 00:56 changelog.d\n-rw-rw-r--   1 konard konard  89031 дек 12 11:46 CHANGELOG.md\n-rw-rw-r--   1 konard konard    640 дек 12 11:46 CLAUDE.md\n-rw-rw-r--   1 konard konard    256 дек 12 11:46 clippy.toml\n-rw-rw-r--   1 konard konard   3284 дек 12 11:46 compose.yaml\n-rw-rw-r--   1 konard konard  82008 дек 12 11:46 CONTRIBUTING.md\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 coverage\ndrwxrwxr-x  14 konard konard   4096 дек 12 11:46 data\ndrwxrwxr-x   5 konard konard   4096 дек 12 11:46 desktop\ndrwxrwxr-x   3 konard konard   4096 дек 12 11:46 dev\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 docker\n-rw-rw-r--   1 konard konard   7915 дек 12 11:46 Dockerfile\n-rw-rw-r--   1 konard konard   7607 дек 12 11:46 Dockerfile.slim\n-rw-rw-r--   1 konard konard    683 дек 12 11:46 .dockerignore\ndrwxrwxr-x  23 konard konard   4096 дек 12 14:12 docs\ndrwxrwxr-x 146 konard konard  24576 дек 13 23:14 experiments\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 .formal-ai\ndrwxrwxr-x   9 konard konard   4096 дек 14 08:32 .git\n-rw-rw-r--   1 konard konard   3491 дек 12 11:46 .gitattributes\ndrwxrwxr-x   2 konard konard   4096 дек 12 11:46 .githooks\ndrwxrwxr-x   7 konard konard   4096 дек 12 11:46 .github\n-rw-rw-r--   1 konard konard   6049 дек 13 17:43 .gitignore\n-rw-rw-r--   1 konard konard    354 дек 12 11:46 .gitkeep\n-rw-rw-r--   1 konard konard  16931 дек 12 11:46 GOALS.md\ndrwxrwxr-x  23 konard konard   4096 дек 13 17:43 js\n-rw-rw-r--   1 konard konard  19210 дек 12 11:46 LEGAL-COMPLIANCE.md\n-rw-rw-r--   1 konard konard   1211 дек 12 11:46 LICENSE\n-rw-rw-r--   1 konard konard   4115 дек 12 11:46 .lycheeignore\ndrwxr-xr-x 225 konard konard  12288 дек 12 18:30 node_modules\n-rw-rw-r--   1 konard konard   5034 дек 12 11:46 NON-GOALS.md\n-rw-rw-r--   1 konard konard   2120 дек 12 18:22 package.json\ndrwxrwxr-x  11 konard konard   4096 дек 12 11:46 packages\n-rw-rw-r--   1 konard konard   2977 дек 12 11:46 .pre-commit-config.yaml\n-rw-rw-r--   1 konard konard  75449 дек 12 11:46 README.md\n-rw-rw-r--   1 konard konard  10982 дек 12 11:46 REQUIREMENTS.md\n-rw-rw-r--   1 konard konard  77352 дек 12 11:46 ROADMAP.md\ndrwxrwxr-x   7 konard konard   4096 дек 13 22:49 rust\ndrwxrwxr-x   9 konard konard  24576 дек 12 17:40 scripts\n-rw-rw-r--   1 konard konard     92 дек 12 11:46 .secretlintrc.json\ndrwxrwxr-x  18 konard konard   4096 дек 12 11:46 ts\n-rw-rw-r--   1 konard konard    620 дек 12 11:46 tsconfig.json\n-rw-rw-r--   1 konard konard  65972 дек 12 11:46 VISION.md\ndrwxrwxr-x   5 konard konard   4096 дек 12 11:46 vscode\nagent-cli-e2e.yml\nagentic-cli-matrix.yml\nbenchmark-corpus-gate.yml\nci-phase-timing.yml\ncoding-ladder.yml\ncontainer-images.yml\ncoverage.yml\ncross-org-duplication.yml\ndependencies-latest.yml\ndesktop-release.yml\ndocker-slim.yml\ndocumentation-policy.yml\ne2e-isolation.yml\ne2e-local.yml\nevidence-check.yml\nexternal-benchmarks.yml\ngithub-readonly-authorization-fixture.yml\nhive-mind-draft-logs.yml\nhive-mind-draft.yml\nhive-original-delivery-finalize.yml\nhive-original-delivery.yml\nhive-source-provenance.yml\nissue-1028-agent-ladder.yml\njob-headroom.yml\nlayered-ci.yml\nlearning-cycle.yml\nlinks.yml\nmacos-core-tests.yml\nnative-response-observations.yml\nnative-type-check.yml\npages-artifact.yml\npin-base-commit.yml\nproactive-failure-report-e2e.yml\nprovenance-native-dependencies.yml\nprovenance-native.yml\npublish-engine.yml\npublish-source-networks.yml\npublish-vscode.yml\npull-request-check-profile.yml\nquestion-necessity-ratchet.yml\nrecover-unacquired-runners.yml\nregenerate-native-session-projections.yml\nregenerate-self-ast-census.yml\nrelease-runtime-fixture-callee.yml\nrelease-runtime-fixture.yml\nrelease-staged.yml\nrelease.yml\nsecurity.yml\nself-authored-backlog.yml\nself-authored-pull-request.yml\nself-development-status.yml\nsource-scanner-qualification.yml\nstaged-release-authority-fixture.yml\nstock-rust-install.yml\nsummarization-ratchet.yml\ntask-ladder.yml\nverify-release-downloads.yml\nweb-ui-boundary.yml\nworkflows.yml\nwork-item-qualification.yml\nwrite-effect-ladder.yml\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] Search within the workflow for "Check out native inputs" or "Rust compile inputs changed".
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && grep -rn \"Check out native inputs\\|Rust compile inputs changed\" .github/workflows | head -20"})
+  [tool run_shell_command -> call_67b6049cb87c453cbc9c1575] {"exit_code":0,"stdout":".github/workflows/native-type-check.yml:40:    name: Rust compile inputs changed\n.github/workflows/native-type-check.yml:51:      - name: Check out native inputs\n.github/workflows/native-type-check.yml:304:      - name: Check out native inputs\n.github/workflows/native-type-check.yml:441:      - name: Check out native inputs\n.github/workflows/native-type-check.yml:543:      - name: Check out native inputs\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [assistant] 
+    tool_call read_file({"path":"/home/konard/Archive/formal-ai/.github/workflows/native-type-check.yml"})
+  [tool read_file -> call_fccdd2b01df240fb8f61bcd6] {"path":"/home/konard/Archive/formal-ai/.github/workflows/native-type-check.yml","success":true,"complete":true,"format":"raw","exit_code":0,"content":"name: Native type and lint check\n\n# Issue #1191: PR #1497 passed every PR check, then main failed with E0308\n# (run 43710854562) and, once that was fixed, with clippy::manual_contains\n# (run 43730270231), since no PR job ran rustc. This focused workflow runs\n# main's clippy profile on the library and binaries,\n# called from release.yml on every PR, compiling when a Rust input changed\n# or the classification is unknown. Same-run contract executables and deterministic fixtures are retained;\n# the focused lane publishes no products or semantic authorization.\n# The isolated regressions verify native calendar, currency, OpenAI, executor, localized procedures and wrapped-client reports.\n# Main still runs full lint, tests and every build.\non:\n  workflow_call:\n    inputs:\n      compile-inputs-changed:\n        description: Compile when inputs changed or their classification is unknown\n        type: boolean\n        default: true\n\npermissions:\n  contents: read\n\n# Reruns retain their original PR action. A failed-job rerun of an older head\n# must not cancel a newer synchronize run (45136124038, issue #1580).\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}-native-type-check${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}\n  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == 1 }}\n\nenv:\n  # workflow_call does not inherit the caller's environment. Diagnostics stay off by default.\n  FORMAL_AI_CI_VERBOSE: ${{ vars.FORMAL_AI_CI_VERBOSE || 'false' }}\n  CARGO_NET_RETRY: '10'\n  CARGO_HTTP_MULTIPLEXING: 'false'\n  CARGO_INCREMENTAL: '0'\n  CARGO_TERM_COLOR: always\n  RUSTFLAGS: -Dwarnings\n\njobs:\n  clippy:\n    name: Rust compile inputs changed\n    runs-on: ubuntu-24.04\n    timeout-minutes: 20\n    permissions:\n      contents: read\n    steps:\n      - name: Report unchanged compile inputs\n        if: ${{ !inputs.compile-inputs-changed }}\n        run: echo '::notice::Rust compile inputs unchanged; required check is satisfied without compiling.'\n      # A promisor-blob transfer can fail after the initial fetch succeeds.\n      # Keep the original four-minute checkout allowance across both attempts.\n      - name: Check out native inputs\n        id: native-checkout\n        continue-on-error: true\n        uses: actions/checkout@v7\n        if: ${{ inputs.compile-inputs-changed }}\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            !/dev/log/\n            /dev/log/issues/1079/pulls/1080/upstream-reports/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/dynamic-meta/**\n            /experiments/js_dogfood/**\n            /experiments/issue_859_codex_e2e/**\n            /experiments/issue_1609_client_reports/**\n            /experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs\n            /experiments/issue-1580/stage-source-capture.mjs\n            /experiments/issue-1558/rust-module-harness/Cargo.toml\n            /experiments/issue-1580/release-registry/**\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Retry native input checkout once\n        id: native-checkout-retry\n        continue-on-error: true\n        uses: actions/checkout@v7\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-checkout.outcome == 'failure' }}\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            !/dev/log/\n            /dev/log/issues/1079/pulls/1080/upstream-reports/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/dynamic-meta/**\n            /experiments/js_dogfood/**\n            /experiments/issue_859_codex_e2e/**\n            /experiments/issue_1609_client_reports/**\n            /experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs\n            /experiments/issue-1580/stage-source-capture.mjs\n            /experiments/issue-1558/rust-module-harness/Cargo.toml\n            /experiments/issue-1580/release-registry/**\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Require a successful native checkout\n        if: ${{ inputs.compile-inputs-changed }}\n        env:\n          INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}\n          RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}\n        run: |\n          if [ \"$INITIAL_OUTCOME\" != success ] && [ \"$RETRY_OUTCOME\" != success ]; then\n            echo '::error::Native input checkout failed after two bounded attempts.' >&2\n            exit 1\n          fi\n      - uses: dtolnay/rust-toolchain@stable\n        if: ${{ inputs.compile-inputs-changed }}\n        with:\n          components: clippy, rustfmt\n      # Issue #1639: main's `check-formatting` gate (data/meta/ci-gates/\n      # check-formatting.lino) failed on a rustfmt diff that this lane never\n      # looked at, because formatting ran only on main. rustfmt compiles\n      # nothing, so it costs seconds and runs before clippy's build.\n      - name: Check Rust formatting\n        if: ${{ inputs.compile-inputs-changed }}\n        run: cargo fmt --manifest-path rust/Cargo.toml --all -- --check\n      - uses: ./.github/actions/setup-sccache\n        if: ${{ inputs.compile-inputs-changed }}\n      - uses: ./.github/actions/cache-cargo-registry\n        if: ${{ inputs.compile-inputs-changed }}\n        with:\n          restore-only: 'true'\n      - name: Type-check and lint the library and binaries\n        id: native-lint\n        if: ${{ inputs.compile-inputs-changed }}\n        run: bash scripts/ci-clippy-profile.sh --library-and-binaries\n      - uses: actions/setup-node@v7\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        with: {node-version: '24.22.3'}\n      - name: Install the pinned workflow parser\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        run: |\n          npm ci --ignore-scripts --no-audit --no-fund --prefix scripts/documentation-policy-dependencies\n          mkdir -p node_modules\n          ln -s ../scripts/documentation-policy-dependencies/node_modules/yaml node_modules/yaml\n      - name: Verify isolated native behavior regressions\n        if: ${{ inputs.compile-inputs-changed }}\n        env:\n          CARGO_BUILD_JOBS: '2'\n          # Inherit profile.test: optimized computation with assertions and overflow checks.\n          # Routing assertions use committed captures; fixture transports opt in explicitly.\n          FORMAL_AI_OFFLINE: '1'\n        run: bash scripts/ci-native-regressions.sh core\n      - name: Verify explicit computer-use plans and HTTP receipts\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          CARGO_BUILD_JOBS: '2'\n        run: cargo test --manifest-path rust/Cargo.toml --locked --test issue_707_computer_use --test issue_707_generalization --test issue_707_learning --test issue_707_mcp -- --test-threads=1\n      - name: Exercise the cold runtime smoke against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        run: |\n          export PATH=\"$GITHUB_WORKSPACE/rust/target/debug:$PATH\"\n          bash scripts/verify-docker-slim-runtime.sh\n      - name: Replay the forced function requests against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 rust/tests/web/issue-1590-forced-functions.test.mjs\n      - name: Replay structured output and refusals against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 rust/tests/web/issue-1586-structured-output.test.mjs\n      - name: Replay a blocked attachment against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 --test-name-pattern='native attachment evidence' rust/tests/web/work-item-evidence.test.mjs\n      - name: Replay local agent plans across both server runtimes\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        run: |\n          cases=(\n            agent_responses_cmd_date agent_responses_cmd_echo agent_responses_cmd_sort\n            agent_responses_cmd_bash_c agent_responses_cmd_powershell agent_responses_shell_cmd\n            agent_responses_bash_command agent_responses_formalize\n            agent_responses_formalize_fetch agent_responses_formalize_final\n            agent_shell_copy_file agent_shell_delete_en agent_shell_delete_ru\n            agent_shell_delete_hi agent_shell_delete_zh agent_shell_delete_step_two\n            agent_opencode_read agent_read_alpha agent_read_every_file\n            agent_opencode_search agent_list_then_read agent_compare_fbs_fbo\n          )\n          node scripts/check-server-parity.mjs --rust-binary rust/target/debug/formal-ai --list \\\n            --only \"$(IFS=,; echo \"${cases[*]}\")\"\n      - name: Replay concept-link embeddings against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 rust/tests/web/issue-1591-embeddings.test.mjs\n      - name: Replay prompt-local classification, record QA and text processing against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 rust/tests/web/issue-1593-prompt-data.test.mjs\n      - name: Replay localized procedures and issue reporting against the native CLI\n        id: report-http\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 rust/tests/web/issue-1396-native.test.mjs\n      - name: Replay prompt-local contradiction worksheets against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 rust/tests/web/issue-901-triz-parity.test.mjs\n      - name: Replay operand-bound programs against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 --test-name-pattern='native program replies' rust/tests/web/script-print-operand.test.mjs\n      # Reuse the bounded installer retry and exact-version check (issue #1569).\n      - uses: ./.github/actions/setup-bun-verified\n        id: bun\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        with:\n          bun-version-file: .bun-version\n          no-cache: true\n      - name: Replay Codex Default mode reporting against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' && steps.bun.outcome == 'success' }}\n        timeout-minutes: 2\n        env:\n          BIN: ${{ github.workspace }}/rust/target/debug/formal-ai\n          CODEX_VERSION: '0.147.0'\n          CODEX_EXTRA_ARGS: '--disable plugins'\n          SCENARIO: report\n        run: bash experiments/issue_859_codex_e2e/run.sh\n      - name: Replay dynamic meta authorization and receipts through the native gateway\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' && steps.bun.outcome == 'success' }}\n        env:\n          FORMAL_AI_DYNAMIC_META_NATIVE: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: |\n          bun install --frozen-lockfile --ignore-scripts\n          node --test --test-concurrency=1 --test-name-pattern='HTTP credentials' rust/tests/web/dynamic-meta.test.mjs\n      - name: Verify matched client transcripts and issue receipts against the native CLI\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' && steps.bun.outcome == 'success' }}\n        env:\n          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai\n        run: node --test --test-concurrency=1 rust/tests/web/issue-1609-client-reports.test.mjs\n      - name: Stage deterministic Google Trends fixtures from the native driver\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        env:\n          CARGO_BUILD_JOBS: '2'\n          FORMAL_AI_OFFLINE: '1'\n          CATALOG_OUTPUT: ${{ runner.temp }}/google-trends-fixtures\n          FORMAL_AI_SOURCE_CACHE_DIR: ${{ runner.temp }}/google-trends-source-replay\n        run: |\n          node experiments/issue-1580/stage-source-capture.mjs \"$FORMAL_AI_SOURCE_CACHE_DIR\" docs/case-studies/issue-498/raw-data/google-trends-us-rss.xml \"https://trends.google.com/trending/rss?geo=US\"\n          cargo build --manifest-path rust/Cargo.toml --locked --profile test --example dump_google_trends_catalog\n          rust/target/debug/examples/dump_google_trends_catalog \"$CATALOG_OUTPUT\"\n          {\n            git rev-parse HEAD 'HEAD^{tree}'\n            rustc -vV\n            sha256sum rust/target/debug/examples/dump_google_trends_catalog rust/examples/dump_google_trends_catalog.rs rust/src/google_trends_catalog.rs data/seed/google-trends-prompts.lino\n          } > \"$CATALOG_OUTPUT/generation-identity.txt\"\n      - name: Retain actual Google Trends fixture projections\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}\n        uses: actions/upload-artifact@v7\n        with:\n          name: google-trends-native-fixtures-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}\n          path: ${{ runner.temp }}/google-trends-fixtures\n          if-no-files-found: error\n          retention-days: 7\n\n      - name: Retain opt-in native compiler cache observations\n        if: ${{ !cancelled() && inputs.compile-inputs-changed && env.FORMAL_AI_CI_VERBOSE == 'true' }}\n        run: bash scripts/check-sccache-write-health.sh\n\n  # Run 46275993586 spent 572 seconds here after lint and core regressions,\n  # leaving the independent CLI replays to run into the job clock.\n  source-binding:\n    name: Native source binding and operand readers\n    if: ${{ inputs.compile-inputs-changed }}\n    runs-on: ubuntu-24.04\n    timeout-minutes: 20\n    permissions:\n      contents: read\n    steps:\n      # A promisor-blob transfer can fail after the initial fetch succeeds.\n      # Keep the original four-minute checkout allowance across both attempts.\n      - name: Check out native inputs\n        id: native-checkout\n        continue-on-error: true\n        uses: actions/checkout@v7\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            !/dev/log/\n            /dev/log/issues/1079/pulls/1080/upstream-reports/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/dynamic-meta/**\n            /experiments/js_dogfood/**\n            /experiments/issue_859_codex_e2e/**\n            /experiments/issue_1609_client_reports/**\n            /experiments/issue-1580/stage-source-capture.mjs\n            /experiments/issue-1558/rust-module-harness/Cargo.toml\n            /experiments/issue-1580/release-registry/**\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Retry native input checkout once\n        id: native-checkout-retry\n        continue-on-error: true\n        uses: actions/checkout@v7\n        if: ${{ !cancelled() && steps.native-checkout.outcome == 'failure' }}\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            !/dev/log/\n            /dev/log/issues/1079/pulls/1080/upstream-reports/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/dynamic-meta/**\n            /experiments/js_dogfood/**\n            /experiments/issue_859_codex_e2e/**\n            /experiments/issue_1609_client_reports/**\n            /experiments/issue-1580/stage-source-capture.mjs\n            /experiments/issue-1558/rust-module-harness/Cargo.toml\n            /experiments/issue-1580/release-registry/**\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Require a successful native checkout\n        env:\n          INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}\n          RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}\n        run: |\n          if [ \"$INITIAL_OUTCOME\" != success ] && [ \"$RETRY_OUTCOME\" != success ]; then\n            echo '::error::Native input checkout failed after two bounded attempts.' >&2\n            exit 1\n          fi\n      - uses: dtolnay/rust-toolchain@stable\n      - uses: ./.github/actions/setup-sccache\n      - uses: ./.github/actions/cache-cargo-registry\n        with:\n          restore-only: 'true'\n      - uses: actions/setup-node@v7\n        with: {node-version: '24.22.3'}\n      - name: Install the pinned workflow parser\n        run: |\n          npm ci --ignore-scripts --no-audit --no-fund --prefix scripts/documentation-policy-dependencies\n          mkdir -p node_modules\n          ln -s ../scripts/documentation-policy-dependencies/node_modules/yaml node_modules/yaml\n      - name: Verify native source binding and canonical operand readers\n        env:\n          CARGO_BUILD_JOBS: '2'\n        run: |\n          regression_status=0\n          cargo test --manifest-path rust/Cargo.toml --locked --lib -- --test-threads=1 \\\n            solver_unknown_reasoning::tests:: \\\n            solver_helpers::code::javascript_program_tests:: \\\n            rule_interpreter::parser::reference_list_tests:: \\\n            solver_synthesis::parent_tests:: \\\n            client_integrations::tests:: \\\n            links_format::tests:: \\\n            agentic_coding::work_item_evidence::tests:: \\\n            calculation_word_problem::tests:: \\\n            coding::composition::tests:: \\\n            entity_resolution::tests:: \\\n            meta_reasoner::answer::tests:: \\\n            program_skill_gap::tests:: \\\n            protocol_memory::tests:: \\\n            seed::meanings::parse::tests:: \\\n            solver_dispatch::tests:: \\\n            solver_handler_how_synthesis::tests:: \\\n            solver_handlers::shell_command_compose::tests:: \\\n            telegram::reply_parts_tests:: || regression_status=$?\n          cargo test --manifest-path rust/Cargo.toml --locked --test any_language a_language_without_localized_openers_reports_a_gap_not_english -- --exact --test-threads=1 || regression_status=$?\n          cargo test --manifest-path rust/Cargo.toml --locked --test integration issue_461_php_followup::russian_capabilities_follow_up_can_request_php_hello_world -- --exact --test-threads=1 || regression_status=$?\n          exit \"$regression_status\"\n\n  # Run 44918895118 exhausted the coding clock after 58/62 passing tests.\n  # Run 46269586250 exhausted the lint job clock during operational contracts,\n  # before the native HTTP and client replays. Those contracts use the same\n  # build-once transport and have their own measured execution groups.\n  # Partition the live listing while preserving the existing 20-minute clock.\n  contract-build:\n    name: Compile focused native contracts once\n    outputs:\n      artifact-id: ${{ steps.contract-upload.outputs.artifact-id }}\n      build-attempt: ${{ github.run_attempt }}\n    if: ${{ inputs.compile-inputs-changed }}\n    runs-on: ubuntu-24.04\n    timeout-minutes: 20\n    permissions:\n      contents: read\n    env:\n      CARGO_BUILD_JOBS: '2'\n      FORMAL_AI_OFFLINE: '1'\n    steps:\n      # A promisor-blob transfer can fail after the initial fetch succeeds.\n      # Keep the original four-minute checkout allowance across both attempts.\n      - name: Check out native inputs\n        id: native-checkout\n        continue-on-error: true\n        uses: actions/checkout@v7\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            !/dev/log/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/issue-1580/release-registry/\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Retry native input checkout once\n        id: native-checkout-retry\n        continue-on-error: true\n        uses: actions/checkout@v7\n        if: ${{ !cancelled() && steps.native-checkout.outcome == 'failure' }}\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            !/dev/log/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/issue-1580/release-registry/\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Require a successful native checkout\n        env:\n          INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}\n          RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}\n        run: |\n          if [ \"$INITIAL_OUTCOME\" != success ] && [ \"$RETRY_OUTCOME\" != success ]; then\n            echo '::error::Native input checkout failed after two bounded attempts.' >&2\n            exit 1\n          fi\n      - uses: dtolnay/rust-toolchain@stable\n      - uses: ./.github/actions/setup-sccache\n      - uses: ./.github/actions/cache-cargo-registry\n        with:\n          restore-only: 'true'\n      - uses: actions/setup-node@v7\n        with: {node-version: 22}\n      - name: Compile and bind focused test targets\n        env:\n          TEST_WARN_RATIO_PERCENT: '75'\n        run: bash scripts/run-with-budget-warning.sh 900 \"Compile native contracts\" node scripts/native-contract-artifact.mjs build \"${{ runner.temp }}/native-contracts\"\n      - uses: actions/upload-artifact@v7\n        id: contract-upload\n        with:\n          name: native-contracts-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}\n          path: ${{ runner.temp }}/native-contracts\n          if-no-files-found: error\n          compression-level: 0\n          retention-days: 1\n\n  contract-family:\n    name: Native contracts (${{ matrix.group }})\n    if: ${{ inputs.compile-inputs-changed }}\n    needs: contract-build\n    runs-on: ubuntu-24.04\n    timeout-minutes: 20\n    permissions:\n      contents: read\n    strategy:\n      fail-fast: false\n      matrix:\n        group: [coding-1, coding-2, coding-3, reasoning-1, reasoning-2, operational-1, operational-2, operational-3, benchmarks, interfaces, hive-1, hive-2, hive-3, hive-4]\n    env:\n      CARGO_BUILD_JOBS: '2'\n      FORMAL_AI_OFFLINE: '1'\n      FORMAL_AI_NATIVE_CONTRACT_ARTIFACT_ID: ${{ needs.contract-build.outputs.artifact-id }}\n      FORMAL_AI_NATIVE_CONTRACT_PRODUCER_ATTEMPT: ${{ needs.contract-build.outputs.build-attempt }}\n    steps:\n      # A promisor-blob transfer can fail after the initial fetch succeeds.\n      # Keep the original four-minute checkout allowance across both attempts.\n      - name: Check out native inputs\n        id: native-checkout\n        continue-on-error: true\n        uses: actions/checkout@v7\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            /.github/actions/download-artifact/\n            /scripts/extract-artifacts.py\n            !/dev/log/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/issue-1580/release-registry/\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Retry native input checkout once\n        id: native-checkout-retry\n        continue-on-error: true\n        uses: actions/checkout@v7\n        if: ${{ !cancelled() && steps.native-checkout.outcome == 'failure' }}\n        timeout-minutes: 2\n        env:\n          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n          GIT_HTTP_LOW_SPEED_TIME: '20'\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /*\n            /.github/actions/download-artifact/\n            /scripts/extract-artifacts.py\n            !/dev/log/\n            !/experiments/**\n            /experiments/**/*.sh\n            /experiments/issue-1580/release-registry/\n            /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n            /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n          sparse-checkout-cone-mode: false\n      - name: Require a successful native checkout\n        env:\n          INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}\n          RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}\n        run: |\n          if [ \"$INITIAL_OUTCOME\" != success ] && [ \"$RETRY_OUTCOME\" != success ]; then\n            echo '::error::Native input checkout failed after two bounded attempts.' >&2\n            exit 1\n          fi\n      - uses: dtolnay/rust-toolchain@stable\n      - uses: actions/setup-node@v7\n        with: {node-version: 22}\n      - name: Require the producer upload receipt\n        run: node scripts/native-contract-artifact.mjs selection\n      - uses: ./.github/actions/download-artifact\n        with:\n          artifact-ids: ${{ needs.contract-build.outputs.artifact-id }}\n          path: ${{ runner.temp }}/native-contracts\n      - name: Verify the complete selected contract family\n        env:\n          TEST_WARN_RATIO_PERCENT: '75'\n          FORMAL_AI_NATIVE_CONTRACT_ARTIFACT: ${{ runner.temp }}/native-contracts\n        run: bash scripts/run-with-budget-warning.sh 900 \"Native contracts ${{ matrix.group }}\" bash scripts/ci-native-regressions.sh \"${{ matrix.group }}\"\n\n  release-registry:\n    name: Release registry scripts\n    if: ${{ inputs.compile-inputs-changed }}\n    runs-on: ubuntu-24.04\n    timeout-minutes: 10\n    permissions:\n      contents: read\n    env:\n      CARGO_BUILD_JOBS: '2'\n      CARGO_TARGET_DIR: ${{ github.workspace }}/rust/target/release-registry\n    steps:\n      - uses: actions/checkout@v7\n        with:\n          persist-credentials: false\n          fetch-depth: 1\n          filter: blob:none\n          sparse-checkout: |\n            /scripts/\n            /.github/actions/cache-cargo-registry/\n            /experiments/issue-1580/release-registry/\n          sparse-checkout-cone-mode: false\n      - uses: dtolnay/rust-toolchain@stable\n      - uses: ./.github/actions/cache-cargo-registry\n        with:\n          restore-only: 'true'\n      - name: Verify real release registry requests and CLI decisions\n        run: |\n          cargo test --manifest-path experiments/issue-1580/release-registry/Cargo.toml --locked --lib --test assemble_requirements --test normalize_ordered_lists --test self_hosting_metric -- --test-threads=1 --nocapture\n          python3 experiments/issue-1580/release-registry/cli_regressions.py\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  [thinking] All the content is available. I need the line numbers. Let me try to calculate the exact line numbers with grep -n. I've got the file content, but I need line numbers. Let me run a simple command that gets line numbers for the main items: workflow name (line 1), job clippy / name Rust compile inputs changed (line 40), checkout step, retry step. Let me try grepping.
+  [assistant] 
+    tool_call run_shell_command({"command":"cd /home/konard/Archive/formal-ai && grep -n \"name: Native type and lint check\\|name: Rust compile inputs changed\\|Check out native inputs\\|Retry native input checkout once\\|Require a successful native checkout\\|actions/checkout@v7\\|fetch-depth\\|filter:\\|sparse-checkout\\|submodules\\|GIT_HTTP_LOW_SPEED\\|postBuffer\\|^  clippy:\\|^  source-binding:\\|^  contract-build:\\|^  contract-family:\\|^  release-registry:\" .github/workflows/native-type-check.yml"})
+  [tool run_shell_command -> call_f2f8bad207544eb1b2da8793] {"exit_code":0,"stdout":"1:name: Native type and lint check\n39:  clippy:\n40:    name: Rust compile inputs changed\n51:      - name: Check out native inputs\n54:        uses: actions/checkout@v7\n58:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n59:          GIT_HTTP_LOW_SPEED_TIME: '20'\n62:          fetch-depth: 1\n63:          filter: blob:none\n64:          sparse-checkout: |\n85:          sparse-checkout-cone-mode: false\n86:      - name: Retry native input checkout once\n89:        uses: actions/checkout@v7\n93:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n94:          GIT_HTTP_LOW_SPEED_TIME: '20'\n97:          fetch-depth: 1\n98:          filter: blob:none\n99:          sparse-checkout: |\n120:          sparse-checkout-cone-mode: false\n121:      - name: Require a successful native checkout\n294:  source-binding:\n304:      - name: Check out native inputs\n307:        uses: actions/checkout@v7\n310:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n311:          GIT_HTTP_LOW_SPEED_TIME: '20'\n314:          fetch-depth: 1\n315:          filter: blob:none\n316:          sparse-checkout: |\n336:          sparse-checkout-cone-mode: false\n337:      - name: Retry native input checkout once\n340:        uses: actions/checkout@v7\n344:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n345:          GIT_HTTP_LOW_SPEED_TIME: '20'\n348:          fetch-depth: 1\n349:          filter: blob:none\n350:          sparse-checkout: |\n370:          sparse-checkout-cone-mode: false\n371:      - name: Require a successful native checkout\n425:  contract-build:\n441:      - name: Check out native inputs\n444:        uses: actions/checkout@v7\n447:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n448:          GIT_HTTP_LOW_SPEED_TIME: '20'\n451:          fetch-depth: 1\n452:          filter: blob:none\n453:          sparse-checkout: |\n466:          sparse-checkout-cone-mode: false\n467:      - name: Retry native input checkout once\n470:        uses: actions/checkout@v7\n474:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n475:          GIT_HTTP_LOW_SPEED_TIME: '20'\n478:          fetch-depth: 1\n479:          filter: blob:none\n480:          sparse-checkout: |\n493:          sparse-checkout-cone-mode: false\n494:      - name: Require a successful native checkout\n523:  contract-family:\n543:      - name: Check out native inputs\n546:        uses: actions/checkout@v7\n549:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n550:          GIT_HTTP_LOW_SPEED_TIME: '20'\n553:          fetch-depth: 1\n554:          filter: blob:none\n555:          sparse-checkout: |\n570:          sparse-checkout-cone-mode: false\n571:      - name: Retry native input checkout once\n574:        uses: actions/checkout@v7\n578:          GIT_HTTP_LOW_SPEED_LIMIT: '1024'\n579:          GIT_HTTP_LOW_SPEED_TIME: '20'\n582:          fetch-depth: 1\n583:          filter: blob:none\n584:          sparse-checkout: |\n599:          sparse-checkout-cone-mode: false\n600:      - name: Require a successful native checkout\n624:  release-registry:\n635:      - uses: actions/checkout@v7\n638:          fetch-depth: 1\n639:          filter: blob:none\n640:          sparse-checkout: |\n644:          sparse-checkout-cone-mode: false\n"}
+  [user] The task is not complete yet. The task is: "In /home/konard/Archive/formal-ai work read only and do not edit commit or push. Find the workflow file that defines the Native type and lint check jobs including the job named Rust compile inputs changed and the step named Check out native inputs, likely under .github/workflows. Report the file name and line numbers and the full checkout configuration: the uses actions/checkout version, the fetch-depth value, the filter value, the sparse-checkout setting, any submodules setting, and any environment variables named GIT_HTTP_LOW_SPEED_LIMIT or GIT_HTTP_LOW_SPEED_TIME or http.postBuffer, plus the retry step logic. Facts only, do not fabricate.". Continue executing it with the tools until every part of the task has actually been done. When the whole task is finished, give the final answer.
+  Response status: 200
+  Round thinking: All facts have been collected. Report only, no editing (already read-only). Confirm there's no postBuffer/submodules anywhere in the file — grep didn't find any matches for those (only searched within the file; grep covered the whole file and submodules and postBuffer didn't match). Good.
+
+Executed tool calls: 4
+  round 1: run_shell_command ok=true args={"command":"cd /home/konard/Archive/formal-ai && ls -la && ls .github/workflows 2>/dev/null"}
+  round 2: run_shell_command ok=true args={"command":"cd /home/konard/Archive/formal-ai && grep -rn \"Check out native inputs\\|Rust compile inputs changed\" .github/workflows | head -20"}
+  round 3: read_file ok=true args={"path":"/home/konard/Archive/formal-ai/.github/workflows/native-type-check.yml"}
+  round 4: run_shell_command ok=true args={"command":"cd /home/konard/Archive/formal-ai && grep -n \"name: Native type and lint check\\|name: Rust compile inputs changed\\|Check out native inputs\\|Retry native input checkout once\\|Require a successful native checkout\\|actions/checkout@v7\\|fetch-depth\\|filter:\\|sparse-checkout\\|submodules\\|GIT_HTTP_LOW_SPEED\\|postBuffer\\|^  clippy:\\|^  source-binding:\\|^  contract-build:\\|^  contract-family:\\|^  release-registry:\" .github/workflows/native-type-check.yml"}
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {"id": "chatcmpl-ab9951d6cbd34152bed1c88d", "object": "chat.completion", "created": 1797227196, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "Let's try exploring the directory.", "tool_calls": [{"id": "call_9312d9ff022746d693ea83e3", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/formal-ai && ls -la && ls .github/workflows 2>/dev/null\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 528, "completion_tokens": 62, "total_tokens": 590, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 8}}, "timings": {"cache_n": 0, "prompt_n": 528, "prompt_ms": 1936.4, "prompt_per_token_ms": 3.667, "prompt_per_second": 272.7, "predicted_n": 62, "predicted_ms": 1121.7, "predicted_per_token_ms": 18.092, "predicted_per_second": 55.3, "draft_n": 50, "draft_n_accepted": 38}}
+  Round 2 response body:
+  {"id": "chatcmpl-399430e7227644c1a08e612f", "object": "chat.completion", "created": 1797227204, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "Search within the workflow for \"Check out native inputs\" or \"Rust compile inputs changed\".", "tool_calls": [{"id": "call_67b6049cb87c453cbc9c1575", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/formal-ai && grep -rn \\\"Check out native inputs\\\\|Rust compile inputs changed\\\" .github/workflows | head -20\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 2877, "completion_tokens": 85, "total_tokens": 2962, "prompt_tokens_details": {"cached_tokens": 589}, "completion_tokens_details": {"reasoning_tokens": 20}}, "timings": {"cache_n": 589, "prompt_n": 2288, "prompt_ms": 1684.1, "prompt_per_token_ms": 0.736, "prompt_per_second": 1358.6, "predicted_n": 85, "predicted_ms": 489.6, "predicted_per_token_ms": 5.76, "predicted_per_second": 173.6, "draft_n": 68, "draft_n_accepted": 58}}
+  Round 3 response body:
+  {"id": "chatcmpl-cf0d580c9f4f4cfdbbdabd97", "object": "chat.completion", "created": 1797227252, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "tool_calls": [{"id": "call_fccdd2b01df240fb8f61bcd6", "type": "function", "function": {"name": "read_file", "arguments": "{\"path\":\"/home/konard/Archive/formal-ai/.github/workflows/native-type-check.yml\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 3266, "completion_tokens": 43, "total_tokens": 3309, "prompt_tokens_details": {"cached_tokens": 2961}, "completion_tokens_details": {"reasoning_tokens": 1}}, "timings": {"cache_n": 2961, "prompt_n": 305, "prompt_ms": 496.6, "prompt_per_token_ms": 1.628, "prompt_per_second": 614.2, "predicted_n": 43, "predicted_ms": 271.3, "predicted_per_token_ms": 6.309, "predicted_per_second": 158.5, "draft_n": 40, "draft_n_accepted": 28}}
+  Round 4 response body:
+  {"id": "chatcmpl-4d5a3068d8574514bb366849", "object": "chat.completion", "created": 1797227263, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "reasoning_content": "All the content is available. I need the line numbers. Let me try to calculate the exact line numbers with grep -n. I've got the file content, but I need line numbers. Let me run a simple command that gets line numbers for the main items: workflow name (line 1), job clippy / name Rust compile inputs changed (line 40), checkout step, retry step. Let me try grepping.", "tool_calls": [{"id": "call_f2f8bad207544eb1b2da8793", "type": "function", "function": {"name": "run_shell_command", "arguments": "{\"command\":\"cd /home/konard/Archive/formal-ai && grep -n \\\"name: Native type and lint check\\\\|name: Rust compile inputs changed\\\\|Check out native inputs\\\\|Retry native input checkout once\\\\|Require a successful native checkout\\\\|actions/checkout@v7\\\\|fetch-depth\\\\|filter:\\\\|sparse-checkout\\\\|submodules\\\\|GIT_HTTP_LOW_SPEED\\\\|postBuffer\\\\|^  clippy:\\\\|^  source-binding:\\\\|^  contract-build:\\\\|^  contract-family:\\\\|^  release-registry:\\\" .github/workflows/native-type-check.yml\"}"}}]}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 12801, "completion_tokens": 237, "total_tokens": 13038, "prompt_tokens_details": {"cached_tokens": 3308}, "completion_tokens_details": {"reasoning_tokens": 89}}, "timings": {"cache_n": 3308, "prompt_n": 9493, "prompt_ms": 4190.7, "prompt_per_token_ms": 0.441, "prompt_per_second": 2265.3, "predicted_n": 237, "predicted_ms": 1777.1, "predicted_per_token_ms": 7.498, "predicted_per_second": 133.4, "draft_n": 210, "draft_n_accepted": 136}}
+  Round 5 response body:
+  {"id": "chatcmpl-65a1c2f58aaf43d3bf65c2d0", "object": "chat.completion", "created": 1797227270, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "All facts are gathered read-only (no edits, no commits, no pushes). Here is the report.\n\n## File\n\n`.github/workflows/native-type-check.yml` — workflow name `Native type and lint check` (line 1), triggered via `workflow_call` with a boolean input `compile-inputs-changed` (default `true`).\n\n## Jobs defined in the file\n\n| Job ID | Job name | Line |\n|---|---|---|\n| `clippy` | **Rust compile inputs changed** | 39–40 |\n| `source-binding` | Native source binding and operand readers | 294 |\n| `contract-build` | Compile focused native contracts once | 425 |\n| `contract-family` | Native contracts (`${{ matrix.group }}`) | 523 |\n| `release-registry` | Release registry scripts | 624 |\n\nThe step `Check out native inputs` appears at lines **51** (clippy / \"Rust compile inputs changed\" job), **304** (source-binding), **441** (contract-build), and **543** (contract-family).\n\n## Checkout configuration — job `clippy` (\"Rust compile inputs changed\"), lines 49–120\n\n**Step \"Check out native inputs\"** (lines 51–85):\n- `id: native-checkout`, `continue-on-error: true`, `timeout-minutes: 2`, `if: ${{ inputs.compile-inputs-changed }}`\n- `uses: actions/checkout@v7` (line 54)\n- env: `GIT_HTTP_LOW_SPEED_LIMIT: '1024'` (line 58), `GIT_HTTP_LOW_SPEED_TIME: '20'` (line 59)\n- with:\n  - `persist-credentials: false`\n  - `fetch-depth: 1` (line 62)\n  - `filter: blob:none` (line 63)\n  - `sparse-checkout: |` (non-cone, line 64) with entries:\n    ```\n    /*\n    !/dev/log/\n    /dev/log/issues/1079/pulls/1080/upstream-reports/\n    !/experiments/**\n    /experiments/**/*.sh\n    /experiments/dynamic-meta/**\n    /experiments/js_dogfood/**\n    /experiments/issue_859_codex_e2e/**\n    /experiments/issue_1609_client_reports/**\n    /experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs\n    /experiments/issue-1580/stage-source-capture.mjs\n    /experiments/issue-1558/rust-module-harness/Cargo.toml\n    /experiments/issue-1580/release-registry/**\n    /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n    ```\n  - `sparse-checkout-cone-mode: false` (line 85)\n\n**Retry logic** (lines 86–135):\n- Step `Retry native input checkout once` (line 86), `id: native-checkout-retry`, `continue-on-error: true`, `uses: actions/checkout@v7` (line 89), `timeout-minutes: 2`, `if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-checkout.outcome == 'failure' }}` — same env (`GIT_HTTP_LOW_SPEED_LIMIT: '1024'`, `GIT_HTTP_LOW_SPEED_TIME: '20'`, lines 93–94) and same `with:` block (fetch-depth 1, filter `blob:none`, identical sparse-checkout, `sparse-checkout-cone-mode: false`), lines 97–120.\n- Step `Require a successful native checkout` (line 121), `if: ${{ inputs.compile-inputs-changed }}`, env `INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}` and `RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}`, and a shell gate: if neither outcome is `success`, prints `::error::Native input checkout failed after two bounded attempts.` to stderr and exits 1. So: max one retry, and the job fails only if both the initial checkout and the retry fail. The comment above lines 49–50 notes: \"A promisor-blob transfer can fail after the initial fetch succeeds. Keep the original four-minute checkout allowance across both attempts\" (2 × `timeout-minutes: 2`).\n\n## Other jobs\n\nThe same pattern repeats in the other three jobs, with minor differences:\n- **source-binding** (checkout at 304, retry at 337, gate at 371): identical checkout options (`actions/checkout@v7`, fetch-depth 1, filter `blob:none`, non-cone sparse-checkout with the same env vars at 310–311/344–345); retry `if` lacks the `inputs.compile-inputs-changed` clause (job-level `if` gates it instead); sparse-checkout omits the `issue_859_codex_e2e`, `agent_cli_e2e/issue_819_tui` entries.\n- **contract-build** (checkout at 441, retry at 467, gate at 494): same options and env; smaller sparse-checkout (`!/experiments/**`, `/experiments/**/*.sh`, `/experiments/issue-1580/release-registry/`, mock-meaning-mcp.mjs, dormant-staged-release files).\n- **contract-family** (checkout at 543, retry at 571, gate at 600): same options and env; sparse-checkout additionally includes `/.github/actions/download-artifact/` and `/scripts/extract-artifacts.py`.\n- **release-registry** (line 635): a plain checkout (`actions/checkout@v7`, fetch-depth 1, filter `blob:none`, sparse-checkout of `/scripts/`, `/.github/actions/cache-cargo-registry/`, `/experiments/issue-1580/release-registry/`, `sparse-checkout-cone-mode: false`) — no retry step, no low-speed env vars.\n\n## Requested items — explicit answers\n\n- `uses`: `actions/checkout@v7` everywhere\n- `fetch-depth`: `1` everywhere\n- `filter`: `blob:none` everywhere\n- `sparse-checkout`: non-cone (`sparse-checkout-cone-mode: false`), contents listed per job above\n- `submodules`: **not set anywhere** in the file (no `submodules` key appears)\n- `GIT_HTTP_LOW_SPEED_LIMIT: '1024'` / `GIT_HTTP_LOW_SPEED_TIME: '20'`: set on all four \"Check out native inputs\" steps and all four retry checkouts (not on the release-registry checkout)\n- `http.postBuffer`: **not present** anywhere in the file (no `postBuffer` occurrence)\n- Related workflow-level env (not per-step): `CARGO_NET_RETRY: '10'`, plus `CARGO_HTTP_MULTIPLEXING: 'false'`, `CARGO_INCREMENTAL: '0'`, `CARGO_TERM_COLOR: always`, `RUSTFLAGS: -Dwarnings`, `FORMAL_AI_CI_VERBOSE` (lines 31–37)", "reasoning_content": "All facts have been collected. Report only, no editing (already read-only). Confirm there's no postBuffer/submodules anywhere in the file — grep didn't find any matches for those (only searched within the file; grep covered the whole file and submodules and postBuffer didn't match). Good."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 14266, "completion_tokens": 1924, "total_tokens": 16190, "prompt_tokens_details": {"cached_tokens": 13037}, "completion_tokens_details": {"reasoning_tokens": 62}}, "timings": {"cache_n": 13037, "prompt_n": 1229, "prompt_ms": 889.5, "prompt_per_token_ms": 0.724, "prompt_per_second": 1381.7, "predicted_n": 1924, "predicted_ms": 12888.1, "predicted_per_token_ms": 6.699, "predicted_per_second": 149.3, "draft_n": 1579, "draft_n_accepted": 1216}}
+
+=== Final speech ===
+  All facts are gathered read-only (no edits, no commits, no pushes). Here is the report.
+  
+  ## File
+  
+  `.github/workflows/native-type-check.yml` — workflow name `Native type and lint check` (line 1), triggered via `workflow_call` with a boolean input `compile-inputs-changed` (default `true`).
+  
+  ## Jobs defined in the file
+  
+  | Job ID | Job name | Line |
+  |---|---|---|
+  | `clippy` | **Rust compile inputs changed** | 39–40 |
+  | `source-binding` | Native source binding and operand readers | 294 |
+  | `contract-build` | Compile focused native contracts once | 425 |
+  | `contract-family` | Native contracts (`${{ matrix.group }}`) | 523 |
+  | `release-registry` | Release registry scripts | 624 |
+  
+  The step `Check out native inputs` appears at lines **51** (clippy / "Rust compile inputs changed" job), **304** (source-binding), **441** (contract-build), and **543** (contract-family).
+  
+  ## Checkout configuration — job `clippy` ("Rust compile inputs changed"), lines 49–120
+  
+  **Step "Check out native inputs"** (lines 51–85):
+  - `id: native-checkout`, `continue-on-error: true`, `timeout-minutes: 2`, `if: ${{ inputs.compile-inputs-changed }}`
+  - `uses: actions/checkout@v7` (line 54)
+  - env: `GIT_HTTP_LOW_SPEED_LIMIT: '1024'` (line 58), `GIT_HTTP_LOW_SPEED_TIME: '20'` (line 59)
+  - with:
+    - `persist-credentials: false`
+    - `fetch-depth: 1` (line 62)
+    - `filter: blob:none` (line 63)
+    - `sparse-checkout: |` (non-cone, line 64) with entries:
+      ```
+      /*
+      !/dev/log/
+      /dev/log/issues/1079/pulls/1080/upstream-reports/
+      !/experiments/**
+      /experiments/**/*.sh
+      /experiments/dynamic-meta/**
+      /experiments/js_dogfood/**
+      /experiments/issue_859_codex_e2e/**
+      /experiments/issue_1609_client_reports/**
+      /experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs
+      /experiments/issue-1580/stage-source-capture.mjs
+      /experiments/issue-1558/rust-module-harness/Cargo.toml
+      /experiments/issue-1580/release-registry/**
+      /experiments/agent_cli_e2e/mock-meaning-mcp.mjs
+      /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json
+      /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml
+      /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml
+      /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt
+      /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt
+      /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json
+      ```
+    - `sparse-checkout-cone-mode: false` (line 85)
+  
+  **Retry logic** (lines 86–135):
+  - Step `Retry native input checkout once` (line 86), `id: native-checkout-retry`, `continue-on-error: true`, `uses: actions/checkout@v7` (line 89), `timeout-minutes: 2`, `if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-checkout.outcome == 'failure' }}` — same env (`GIT_HTTP_LOW_SPEED_LIMIT: '1024'`, `GIT_HTTP_LOW_SPEED_TIME: '20'`, lines 93–94) and same `with:` block (fetch-depth 1, filter `blob:none`, identical sparse-checkout, `sparse-checkout-cone-mode: false`), lines 97–120.
+  - Step `Require a successful native checkout` (line 121), `if: ${{ inputs.compile-inputs-changed }}`, env `INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}` and `RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}`, and a shell gate: if neither outcome is `success`, prints `::error::Native input checkout failed after two bounded attempts.` to stderr and exits 1. So: max one retry, and the job fails only if both the initial checkout and the retry fail. The comment above lines 49–50 notes: "A promisor-blob transfer can fail after the initial fetch succeeds. Keep the original four-minute checkout allowance across both attempts" (2 × `timeout-minutes: 2`).
+  
+  ## Other jobs
+  
+  The same pattern repeats in the other three jobs, with minor differences:
+  - **source-binding** (checkout at 304, retry at 337, gate at 371): identical checkout options (`actions/checkout@v7`, fetch-depth 1, filter `blob:none`, non-cone sparse-checkout with the same env vars at 310–311/344–345); retry `if` lacks the `inputs.compile-inputs-changed` clause (job-level `if` gates it instead); sparse-checkout omits the `issue_859_codex_e2e`, `agent_cli_e2e/issue_819_tui` entries.
+  - **contract-build** (checkout at 441, retry at 467, gate at 494): same options and env; smaller sparse-checkout (`!/experiments/**`, `/experiments/**/*.sh`, `/experiments/issue-1580/release-registry/`, mock-meaning-mcp.mjs, dormant-staged-release files).
+  - **contract-family** (checkout at 543, retry at 571, gate at 600): same options and env; sparse-checkout additionally includes `/.github/actions/download-artifact/` and `/scripts/extract-artifacts.py`.
+  - **release-registry** (line 635): a plain checkout (`actions/checkout@v7`, fetch-depth 1, filter `blob:none`, sparse-checkout of `/scripts/`, `/.github/actions/cache-cargo-registry/`, `/experiments/issue-1580/release-registry/`, `sparse-checkout-cone-mode: false`) — no retry step, no low-speed env vars.
+  
+  ## Requested items — explicit answers
+  
+  - `uses`: `actions/checkout@v7` everywhere
+  - `fetch-depth`: `1` everywhere
+  - `filter`: `blob:none` everywhere
+  - `sparse-checkout`: non-cone (`sparse-checkout-cone-mode: false`), contents listed per job above
+  - `submodules`: **not set anywhere** in the file (no `submodules` key appears)
+  - `GIT_HTTP_LOW_SPEED_LIMIT: '1024'` / `GIT_HTTP_LOW_SPEED_TIME: '20'`: set on all four "Check out native inputs" steps and all four retry checkouts (not on the release-registry checkout)
+  - `http.postBuffer`: **not present** anywhere in the file (no `postBuffer` occurrence)
+  - Related workflow-level env (not per-step): `CARGO_NET_RETRY: '10'`, plus `CARGO_HTTP_MULTIPLEXING: 'false'`, `CARGO_INCREMENTAL: '0'`, `CARGO_TERM_COLOR: always`, `RUSTFLAGS: -Dwarnings`, `FORMAL_AI_CI_VERBOSE` (lines 31–37)
+
+=== Thinking ===
+  All facts have been collected. Report only, no editing (already read-only). Confirm there's no postBuffer/submodules anywhere in the file — grep didn't find any matches for those (only searched within the file; grep covered the whole file and submodules and postBuffer didn't match). Good.
+
+=== Raw receipt body (appendix) ===
+  {"id": "chatcmpl-65a1c2f58aaf43d3bf65c2d0", "object": "chat.completion", "created": 1797227270, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "All facts are gathered read-only (no edits, no commits, no pushes). Here is the report.\n\n## File\n\n`.github/workflows/native-type-check.yml` — workflow name `Native type and lint check` (line 1), triggered via `workflow_call` with a boolean input `compile-inputs-changed` (default `true`).\n\n## Jobs defined in the file\n\n| Job ID | Job name | Line |\n|---|---|---|\n| `clippy` | **Rust compile inputs changed** | 39–40 |\n| `source-binding` | Native source binding and operand readers | 294 |\n| `contract-build` | Compile focused native contracts once | 425 |\n| `contract-family` | Native contracts (`${{ matrix.group }}`) | 523 |\n| `release-registry` | Release registry scripts | 624 |\n\nThe step `Check out native inputs` appears at lines **51** (clippy / \"Rust compile inputs changed\" job), **304** (source-binding), **441** (contract-build), and **543** (contract-family).\n\n## Checkout configuration — job `clippy` (\"Rust compile inputs changed\"), lines 49–120\n\n**Step \"Check out native inputs\"** (lines 51–85):\n- `id: native-checkout`, `continue-on-error: true`, `timeout-minutes: 2`, `if: ${{ inputs.compile-inputs-changed }}`\n- `uses: actions/checkout@v7` (line 54)\n- env: `GIT_HTTP_LOW_SPEED_LIMIT: '1024'` (line 58), `GIT_HTTP_LOW_SPEED_TIME: '20'` (line 59)\n- with:\n  - `persist-credentials: false`\n  - `fetch-depth: 1` (line 62)\n  - `filter: blob:none` (line 63)\n  - `sparse-checkout: |` (non-cone, line 64) with entries:\n    ```\n    /*\n    !/dev/log/\n    /dev/log/issues/1079/pulls/1080/upstream-reports/\n    !/experiments/**\n    /experiments/**/*.sh\n    /experiments/dynamic-meta/**\n    /experiments/js_dogfood/**\n    /experiments/issue_859_codex_e2e/**\n    /experiments/issue_1609_client_reports/**\n    /experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs\n    /experiments/issue-1580/stage-source-capture.mjs\n    /experiments/issue-1558/rust-module-harness/Cargo.toml\n    /experiments/issue-1580/release-registry/**\n    /experiments/agent_cli_e2e/mock-meaning-mcp.mjs\n    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-output-bindings.json\n    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/candidate-release-caller.yml\n    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.yml\n    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-1.txt\n    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/original-release-workflow.part-2.txt\n    /experiments/formal_ai_subagent/evidence/specification-delivery-1188/dormant-staged-release/stage-source-coverage.json\n    ```\n  - `sparse-checkout-cone-mode: false` (line 85)\n\n**Retry logic** (lines 86–135):\n- Step `Retry native input checkout once` (line 86), `id: native-checkout-retry`, `continue-on-error: true`, `uses: actions/checkout@v7` (line 89), `timeout-minutes: 2`, `if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-checkout.outcome == 'failure' }}` — same env (`GIT_HTTP_LOW_SPEED_LIMIT: '1024'`, `GIT_HTTP_LOW_SPEED_TIME: '20'`, lines 93–94) and same `with:` block (fetch-depth 1, filter `blob:none`, identical sparse-checkout, `sparse-checkout-cone-mode: false`), lines 97–120.\n- Step `Require a successful native checkout` (line 121), `if: ${{ inputs.compile-inputs-changed }}`, env `INITIAL_OUTCOME: ${{ steps.native-checkout.outcome }}` and `RETRY_OUTCOME: ${{ steps.native-checkout-retry.outcome }}`, and a shell gate: if neither outcome is `success`, prints `::error::Native input checkout failed after two bounded attempts.` to stderr and exits 1. So: max one retry, and the job fails only if both the initial checkout and the retry fail. The comment above lines 49–50 notes: \"A promisor-blob transfer can fail after the initial fetch succeeds. Keep the original four-minute checkout allowance across both attempts\" (2 × `timeout-minutes: 2`).\n\n## Other jobs\n\nThe same pattern repeats in the other three jobs, with minor differences:\n- **source-binding** (checkout at 304, retry at 337, gate at 371): identical checkout options (`actions/checkout@v7`, fetch-depth 1, filter `blob:none`, non-cone sparse-checkout with the same env vars at 310–311/344–345); retry `if` lacks the `inputs.compile-inputs-changed` clause (job-level `if` gates it instead); sparse-checkout omits the `issue_859_codex_e2e`, `agent_cli_e2e/issue_819_tui` entries.\n- **contract-build** (checkout at 441, retry at 467, gate at 494): same options and env; smaller sparse-checkout (`!/experiments/**`, `/experiments/**/*.sh`, `/experiments/issue-1580/release-registry/`, mock-meaning-mcp.mjs, dormant-staged-release files).\n- **contract-family** (checkout at 543, retry at 571, gate at 600): same options and env; sparse-checkout additionally includes `/.github/actions/download-artifact/` and `/scripts/extract-artifacts.py`.\n- **release-registry** (line 635): a plain checkout (`actions/checkout@v7`, fetch-depth 1, filter `blob:none`, sparse-checkout of `/scripts/`, `/.github/actions/cache-cargo-registry/`, `/experiments/issue-1580/release-registry/`, `sparse-checkout-cone-mode: false`) — no retry step, no low-speed env vars.\n\n## Requested items — explicit answers\n\n- `uses`: `actions/checkout@v7` everywhere\n- `fetch-depth`: `1` everywhere\n- `filter`: `blob:none` everywhere\n- `sparse-checkout`: non-cone (`sparse-checkout-cone-mode: false`), contents listed per job above\n- `submodules`: **not set anywhere** in the file (no `submodules` key appears)\n- `GIT_HTTP_LOW_SPEED_LIMIT: '1024'` / `GIT_HTTP_LOW_SPEED_TIME: '20'`: set on all four \"Check out native inputs\" steps and all four retry checkouts (not on the release-registry checkout)\n- `http.postBuffer`: **not present** anywhere in the file (no `postBuffer` occurrence)\n- Related workflow-level env (not per-step): `CARGO_NET_RETRY: '10'`, plus `CARGO_HTTP_MULTIPLEXING: 'false'`, `CARGO_INCREMENTAL: '0'`, `CARGO_TERM_COLOR: always`, `RUSTFLAGS: -Dwarnings`, `FORMAL_AI_CI_VERBOSE` (lines 31–37)", "reasoning_content": "All facts have been collected. Report only, no editing (already read-only). Confirm there's no postBuffer/submodules anywhere in the file — grep didn't find any matches for those (only searched within the file; grep covered the whole file and submodules and postBuffer didn't match). Good."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 14266, "completion_tokens": 1924, "total_tokens": 16190, "prompt_tokens_details": {"cached_tokens": 13037}, "completion_tokens_details": {"reasoning_tokens": 62}}, "timings": {"cache_n": 13037, "prompt_n": 1229, "prompt_ms": 889.5, "prompt_per_token_ms": 0.724, "prompt_per_second": 1381.7, "predicted_n": 1924, "predicted_ms": 12888.1, "predicted_per_token_ms": 6.699, "predicted_per_second": 149.3, "draft_n": 1579, "draft_n_accepted": 1216}}
+
+==================================================
+Finished: 2026-12-14 05:48:25.447

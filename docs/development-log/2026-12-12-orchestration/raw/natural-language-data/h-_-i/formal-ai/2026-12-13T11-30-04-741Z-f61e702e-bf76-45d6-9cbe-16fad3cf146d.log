@@ -1,0 +1,130 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-13 11:30:04.741
+Task: h-_-i
+Target: formal-ai
+Request: hi
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+==================================================
+
+Status: 200
+
+{
+  "id": "chatcmpl_08ba5f07b55ec3da",
+  "object": "chat.completion",
+  "created": 1797161406,
+  "model": "formal-ai",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Hi, how may I help you?",
+        "formal_ai": {
+          "status": "answered",
+          "provenance": [
+            "local_rules"
+          ]
+        },
+        "thinking_steps": [
+          {
+            "id": "thinking_step_cc0c181c1a892722",
+            "order": 0,
+            "step": "impulse",
+            "detail": "hi",
+            "summary": "Read the request: \"hi\".",
+            "level": "high",
+            "source_event": "impulse"
+          },
+          {
+            "id": "thinking_step_98d6c31b7eee9797",
+            "order": 1,
+            "step": "detect_language",
+            "detail": "en",
+            "summary": "Detect the request language: English.",
+            "level": "high",
+            "source_event": "language"
+          },
+          {
+            "id": "thinking_step_84b48f334f6448f2",
+            "order": 2,
+            "step": "formalize",
+            "detail": "greeting",
+            "summary": "Formalize the request as a greeting task.",
+            "level": "high",
+            "source_event": "intent_formalization:route"
+          },
+          {
+            "id": "thinking_step_5b3ee71ca26710e8",
+            "order": 3,
+            "step": "dispatch_handler",
+            "detail": "greeting",
+            "summary": "Route to the greeting handler.",
+            "level": "high",
+            "source_event": "intent"
+          },
+          {
+            "id": "thinking_step_519d9737d6760c06",
+            "order": 4,
+            "step": "rule_verification",
+            "detail": "",
+            "summary": "Verify the result against the rules.",
+            "level": "detailed",
+            "source_event": "validation",
+            "source_origin": "validation:answer"
+          },
+          {
+            "id": "thinking_step_9fda762bf4123c75",
+            "order": 5,
+            "step": "deformalize",
+            "detail": "Hi, how may I help you?",
+            "summary": "Compose the answer: \"Hi, how may I help you?\".",
+            "level": "high",
+            "source_event": "response"
+          }
+        ],
+        "reasoning_content": "You said hello, so I greeted you back.\nRead the request: \"hi\".\nDetect the request language: English.\nFormalize the request as a greeting task.\nRoute to the greeting handler.\nVerify the result against the rules.\nCompose the answer: \"Hi, how may I help you?\".",
+        "reasoning": "You said hello, so I greeted you back.\nRead the request: \"hi\".\nDetect the request language: English.\nFormalize the request as a greeting task.\nRoute to the greeting handler.\nVerify the result against the rules.\nCompose the answer: \"Hi, how may I help you?\"."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2,
+    "completion_tokens": 23,
+    "total_tokens": 25
+  },
+  "output_projection": {
+    "content": "Hi, how may I help you?",
+    "document": {
+      "language": "en",
+      "parts": [
+        {
+          "kind": "opaque",
+          "text": "Hi, how may I help you?"
+        }
+      ],
+      "source": "Hi, how may I help you?"
+    },
+    "links_notation": "output-meaning\n  language \"en\"\n  opaque \"Hi, how may I help you?\"\n",
+    "notice": "",
+    "report": {
+      "compliant": false,
+      "lexical_density": "standard",
+      "output_standard": "cnl-default",
+      "unchecked": [
+        "active-voice",
+        "explicit-references",
+        "unambiguous-vocabulary",
+        "ace-grammar",
+        "ste-dictionary",
+        "plain-language-rules",
+        "minimal-english-semantics"
+      ],
+      "violations": []
+    },
+    "text": "Hi, how may I help you?"
+  }
+}
+
+==================================================
+Finished: 2026-12-13 11:33:19.015

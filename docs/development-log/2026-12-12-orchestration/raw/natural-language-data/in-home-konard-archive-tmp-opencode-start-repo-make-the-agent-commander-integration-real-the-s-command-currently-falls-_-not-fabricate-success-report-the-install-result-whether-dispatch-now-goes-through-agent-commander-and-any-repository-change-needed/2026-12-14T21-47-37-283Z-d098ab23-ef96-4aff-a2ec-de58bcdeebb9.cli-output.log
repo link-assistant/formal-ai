@@ -1,0 +1,580 @@
+│ agent     formal-ai
+│ endpoint  http://127.0.0.1:8080/api/openai/v1
+✗
+round 1 failed — ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+✗
+│ agent     formal-ai
+│ error     failed — receipt error: ECONNREFUSED: Unable to connect. Is the computer able to access the url?
+│
+├─────────────────────────────────────────────────
+│
+│ agent     qwen
+│ endpoint  http://127.0.0.1:9932/v1
+$ cd /home/konard/Archive/tmp/opencode/start-repo && ls -la && git status 2>&1 | head -20
+
+total 236
+drwxrwxr-x 16 konard konard 4096 дек 14 18:26 .
+drwxrwxr-x 44 konard konard 4096 дек 13 13:47 ..
+-rw-rw-r-- 1 konard konard 2469 дек 14 05:42 AGENTS.md
+-rw-rw-r-- 1 konard konard 29318 дек 14 05:42 ARCHITECTURE.md
+-rw-rw-r-- 1 konard konard 9239 дек 13 00:35 CHANGELOG.md
+drwxrwxr-x 13 konard konard 4096 дек 13 00:35 ci-logs
+-rw-rw-r-- 1 konard konard 1136 дек 14 05:42 CLAUDE.md
+-rw-rw-r-- 1 konard konard 4556 дек 14 05:42 CONTRIBUTING.md
+drwxrwxr-x 3 konard konard 4096 дек 13 00:35 dev
+drwxrwxr-x 4 konard konard 4096 дек 14 05:42 docs
+-rw-rw-r-- 1 konard konard 1038 дек 14 05:42 eslint.config.mjs
+drwxrwxr-x 2 konard konard 4096 дек 14 06:02 examples
+drwxrwxr-x 17 konard konard 4096 дек 14 05:42 experiments
+drwxrwxr-x 2 konard konard 4096 дек 14 11:55 .formal-ai
+drwxrwxr-x 9 konard konard 4096 дек 15 00:48 .git
+drwxrwxr-x 4 konard konard 4096 дек 13 02:55 .github
+-rw-rw-r-- 1 konard konard 2360 дек 13 00:35 .gitignore
+drwxrwxr-x 3 konard konard 4096 дек 14 05:42 .husky
+drwxrwxr-x 6 konard konard 4096 дек 14 15:05 js
+…
+
+✓
+│
+$ npm install -g @link-assistant/agent-commander 2>&1; echo "EXIT: $?"
+
+npm error code E404
+npm error 404 Not Found - GET https://registry.npmjs.org/@link-assistant%2fagent-commander - Not found
+npm error 404
+npm error 404 '@link-assistant/agent-commander@*' is not in this registry.
+npm error 404
+npm error 404 Note that you can also install from a
+npm error 404 tarball, folder, http url, or git url.
+npm error A complete log of this run can be found in: /home/konard/.npm/_logs/2026-12-14T21_48_15_429Z-debug-0.log
+EXIT: 1
+
+✓
+│
+│
+│ The global install already failed with E404 (package not in registry). Let me check whether agent-commander exists anywhere else (already installed, vendored, or referenced in the repo) before concluding.
+│
+$ which agent-commander s 2>&1; npm ls -g --depth=0 2>&1 | grep -i -E "agent|commander"; ls /usr/lib/node_modules /usr/local/lib/node_modules 2>/dev/null | grep -i agent
+
+/home/konard/.nvm/versions/node/v20.15.1/bin/s
+
+✗ (exit 1)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && grep -rn "agent-commander" --include="*.md" --include="*.json" --include="*.js" --include="*.ts" --include="*.rs" -l . | head -20
+
+./js/src/lib/natural-language-mode.js
+./js/src/lib/natural-language-agent-commander.js
+./js/test/natural-language-agent-commander.js
+
+✓
+│
+$ cat ~/.config/opencode/opencode.json 2>&1 | head -80
+
+{
+"provider": {
+"llama-cpp": {
+"npm": "@ai-sdk/openai-compatible",
+"name": "llama.cpp (local)",
+"options": {
+"baseURL": "http://127.0.0.1:9931/v1",
+"apiKey": "local"
+},
+"models": {
+"qwen": {
+"name": "Qwen4-35B-A3B",
+"tool_call": true,
+"options": {
+"temperature": 0.7,
+"top_p": 0.95,
+"top_k": 20
+},
+"limit": {
+"context": 172032,
+…
+
+✓
+│
+│
+│ The `s` binary exists globally — let me inspect what it is and how the repo's code resolves agent-commander.
+│
+$ ls -la /home/konard/.nvm/versions/node/v20.15.1/bin/s; head -5 "$(readlink -f /home/konard/.nvm/versions/node/v20.15.1/bin/s)" 2>/dev/null; ls /home/konard/.nvm/versions/node/v20.15.1/lib/node_modules 2>/dev/null
+
+lrwxrwxrwx 1 konard konard 48 дек 13 14:28 /home/konard/.nvm/versions/node/v20.15.1/bin/s -> ../lib/node_modules/start-command/src/bin/cli.js
+#!/usr/bin/env bun
+import process from 'node:process';
+import os from 'node:os';
+import path from 'node:path';
+command-stream-v-1.6.2
+corepack
+disk-space-saviour
+formal-ai-web-bundle
+lodash-v-4.17.21
+npm
+start-command
+yarn
+
+✓
+│
+$ read /home/konard/Archive/tmp/opencode/start-repo/js/src/lib/natural-language-agent-commander.js
+
+/**
+* Agent-commander routing for natural-language mode (context overflow fix).
+*
+* Agent control is routed through agent-commander (the `start-agent` CLI of
+* the `@link-assistant/agent-commander` package) instead of direct chat
+* completions POSTs: agent-commander owns the connection to the configured
+* models, reads the opencode global config (~/.config/opencode/opencode.json)
+* and applies each connected model's context window, so a qwen request never
+* overflows its context (one round failed at 214035 tokens against the
+* 196608-token limit) while formal-ai keeps essentially unlimited context.
+*
+* Availability: agent-commander is found in this order — the configured
+* override (START_NL_AGENT_COMMANDER / the `agentCommander` config key), the
+* `start-agent` CLI on PATH, then the `@link-assistant/agent-commander`
+* package in node_modules. When none is present the direct-HTTP chat
+* completions path stays the fallback; when one is present every agent round
+* is dispatched through it and falls back to direct HTTP if the dispatch
+* fails.
+*
+* Model limits come from the opencode global config: each provider model may
+…
+
+✓
+│
+$ which start-agent; echo "EXIT: $?"; ls /home/konard/Archive/tmp/opencode/start-repo/js; cat /home/konard/Archive/tmp/opencode/start-repo/js/package.json 2>/dev/null
+
+EXIT: 1
+bunfig.toml
+bun.lock
+CHANGELOG.md
+eslint.config.mjs
+node_modules
+package.json
+package-lock.json
+README.md
+src
+test
+verify-map-reduce.js
+{
+"name": "start-command",
+"version": "1.0.1",
+"description": "Gamification of coding, execute any command with ability to auto-report issues on GitHub",
+"type": "module",
+"main": "src/bin/cli.js",
+"exports": {
+".": "./src/bin/cli.js",
+…
+
+✓
+│
+$ ls /home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command; cat /home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command/package.json 2>/dev/null | head -40; readlink -f /home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/start-command
+
+bunfig.toml
+bun.lock
+CHANGELOG.md
+eslint.config.mjs
+node_modules
+package.json
+package-lock.json
+README.md
+src
+test
+verify-map-reduce.js
+{
+"name": "start-command",
+"version": "1.0.1",
+"description": "Gamification of coding, execute any command with ability to auto-report issues on GitHub",
+"type": "module",
+"main": "src/bin/cli.js",
+"exports": {
+".": "./src/bin/cli.js",
+"./execution-store": "./src/lib/execution-store.js"
+…
+
+✓
+│
+$ find / -maxdepth 6 -name "agent-commander*" -not -path "/proc/*" 2>/dev/null | head; ls ~/.npm/_cacache 2>/dev/null >/dev/null && grep -rl "agent-commander" ~/.npm/_cacache/index-v5 2>/dev/null | head -3
+
+✓
+│
+│
+│ The package does not exist anywhere on this machine. Let me examine how the `s` command wires in agent-commander, and run a real check of the current resolution state and qwen limit handling.
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && grep -n "resolveAgentCommander\|dispatchAgentRound\|agentCommander\|effectiveContextBudget\|readOpenCodeModelLimits" src/lib/natural-language-mode.js | head -30
+
+58: dispatchAgentRound,
+59: effectiveContextBudget,
+61: readOpenCodeModelLimits,
+62: resolveAgentCommander,
+452:// renderer, traceMessage, env, systemPrompt, contextBudget, agentCommander,
+472: agentCommander: commanderOption,
+475: const commander = commanderOption ?? resolveAgentCommander();
+476: const modelLimits = limitsOption ?? readOpenCodeModelLimits();
+478: const contextBudget = effectiveContextBudget(target, rawBudget, modelLimits);
+511: receipt = await dispatchAgentRound(
+681: const agentCommander = resolveAgentCommander(
+682: config.agentCommander ?? process.env
+684: const modelLimits = readOpenCodeModelLimits(
+749: agentCommander,
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && node -e " import('./src/lib/natural-language-agent-commander.js').then(m => { console.log('resolveAgentCommander (current env):', JSON.stringify(m.resolveAgentCommander())); console.log('opencode config path:', m.opencodeConfigPath()); console.log('limits:', JSON.stringify(m.readOpenCodeModelLimits())); console.log('qwen ceiling:', m.modelTokenCeiling('qwen', m.readOpenCodeModelLimits())); console.log('qwen budget @131072:', m.effectiveContextBudget('qwen', 131072, m.readOpenCodeModelLimits())); console.log('formal-ai ceiling:', m.modelTokenCeiling('formal-ai', m.readOpenCodeModelLimits())); });"
+
+resolveAgentCommander (current env): {"available":false,"bin":null,"source":"none","hint":"npm install -g @link-assistant/agent-commander (provides the start-agent CLI)"}
+opencode config path: /home/konard/.config/opencode/opencode.json
+limits: {"qwen":{"context":172032,"input":147456,"output":49152}}
+qwen ceiling: 122880
+qwen budget @131072: 122880
+formal-ai ceiling: null
+
+✓
+│
+│
+│ The integration currently reports `available: false` → direct-HTTP fallback. Before concluding, let me exhaustively confirm agent-commander isn't obtainable (registry alternatives, local sources), and run the repo's own tests to verify the dispatch/fallback logic.
+│
+$ npm view @link-foundation/agent-commander version 2>&1 | tail -3; echo "---"; npm view start-agent version 2>&1 | tail -3; echo "---"; timeout 20 npm search agent-commander --json 2>&1 | head -20
+
+npm error 404 Note that you can also install from a
+npm error 404 tarball, folder, http url, or git url.
+npm error A complete log of this run can be found in: /home/konard/.npm/_logs/2026-12-14T21_48_58_186Z-debug-0.log
+---
+npm error 404 Note that you can also install from a
+npm error 404 tarball, folder, http url, or git url.
+npm error A complete log of this run can be found in: /home/konard/.npm/_logs/2026-12-14T21_48_58_780Z-debug-0.log
+---
+[
+{"name":"agent-commander","keywords":["agent","cli","automation","process-management","ai","commander"],"version":"0.18.1","description":"A JavaScript library to control agents enclosed in CLI commands like Anthropic Claude Code CLI","sanitized_name":"agent-commander","publisher":{"email":"npm-oidc-no-reply@github.com","trustedPublisher":{"oidcConfigId":"ddae5c98-bd1c-42a4-8b54-ee4ee8f43ca2","id":"github"},"username":"GitHub Actions"},"maintainers":[{"email":"drakonard@gmail.com","username":"konard"}],"license":"Unlicense","date":"2026-12-13T11:08:40.389Z","links":{"homepage":"https://github.com/link-assistant/agent-commander#readme","repository":"git+https://github.com/link-assistant/agent-commander.git","bugs":"https://github.com/link-assistant/agent-commander/issues","npm":"https://www.npmjs.com/package/agent-commander"}}
+,
+{"name":"@link-assistant/image-to-number","keywords":["claude","claude-code","haiku","ocr","image-to-number","agent-commander","ai-driven","cli"],"version":"0.1.0","description":"Read the number drawn in an image by asking the Claude Code CLI (haiku) via agent-commander.","sanitized_name":"@link-assistant/image-to-number","publisher":{"email":"drakonard@gmail.com","username":"konard"},"maintainers":[{"email":"drakonard@gmail.com","username":"konard"}],"license":"Unlicense","date":"2026-11-19T13:09:07.118Z","links":{"homepage":"https://github.com/link-assistant/image-to-number#readme","repository":"git+https://github.com/link-assistant/image-to-number.git","bugs":"https://github.com/link-assistant/image-to-number/issues","npm":"https://www.npmjs.com/package/@link-assistant/image-to-number"}}
+,
+{"name":"@ziweiwu/agent-commander","keywords":["claude","claude-code","agent","dashboard","tmux","cli","monitoring"],"version":"0.19.2","description":"See every Claude Code and Kiro CLI agent on your machine at a glance — status, folder, progress — and drop into any one of them from the browser.","sanitized_name":"@ziweiwu/agent-commander","publisher":{"email":"npm-oidc-no-reply@github.com","trustedPublisher":{"oidcConfigId":"b6c51ab9-cb9e-4669-8706-c1381002de5b","id":"github"},"username":"GitHub Actions"},"maintainers":[{"email":"ziweiwu@gmail.com","username":"ziweiwu"}],"license":"MIT","date":"2026-10-17T15:24:17.641Z","links":{"homepage":"https://github.com/ziweiwu/agent-commander#readme","repository":"git+https://github.com/ziweiwu/agent-commander.git","bugs":"https://github.com/ziweiwu/agent-commander/issues","npm":"https://www.npmjs.com/package/@ziweiwu/agent-commander"}}
+,
+{"name":"@commander-js/extra-typings","keywords":[],"version":"15.1.0","description":"Infer strong typings for commander options and action handlers","sanitized_name":"@commander-js/extra-typings","publisher":{"email":"npm_j@ruru.gen.nz","username":"shadowspawn"},"maintainers":[{"email":"abe@enzou.tokyo","username":"abetomo"},{"email":"npm_j@ruru.gen.nz","username":"shadowspawn"}],"license":"MIT","date":"2026-11-08T01:17:47.195Z","links":{"homepage":"https://github.com/commander-js/extra-typings#readme","repository":"git+https://github.com/commander-js/extra-typings.git","bugs":"https://github.com/commander-js/extra-typings/issues","npm":"https://www.npmjs.com/package/@commander-js/extra-typings"}}
+,
+{"name":"commander","keywords":["commander","command","option","parser","cli","argument","args","argv"],"version":"15.1.0","description":"the complete solution for node.js command-line programs","sanitized_name":"commander","publisher":{"email":"abe@enzou.tokyo","username":"abetomo"},"maintainers":[{"email":"npm_j@ruru.gen.nz","username":"shadowspawn"},{"email":"abe@enzou.tokyo","username":"abetomo"}],"license":"MIT","date":"2026-11-07T01:27:22.311Z","links":{"homepage":"https://github.com/tj/commander.js#readme","repository":"git+https://github.com/tj/commander.js.git","bugs":"https://github.com/tj/commander.js/issues","npm":"https://www.npmjs.com/package/commander"}}
+
+✓
+│
+$ find /home/konard -maxdepth 8 \( -name "start-agent" -o -type d -name "*agent-commander*" \) -not -path "*/.git/*" 2>/dev/null | head; git -C /home/konard/Archive/tmp/opencode/start-repo log --oneline -5
+
+/home/konard/Archive/tmp/opencode/natural-language-data/in-home-konard-archive-tmp-opencode-start-repo-fix-the-context-issue-by-routing-agent-control-through-agent-commander-instead-_-is-gated-report-the-agent-commander-availability-the-integration-approach-the-test-results-the-commit-hash-and-the-push-outcome
+2f0300c Use array literal instead of vec! in output_blocks test
+fd952ca Route agent control through agent-commander with opencode config
+a1c3f0f Add layered summarization with log-folder footer and boundary markers
+aa3f7b1 Fix the unused Path import and the missing mut in the regression test
+bd4bb6e Bound the executing-agent request context
+
+✓
+│
+│
+│ Important finding: the scoped `@link-assistant/agent-commander` does not exist, but the unscoped package `agent-commander` v0.18.1 does exist, and its repository is precisely `github.com/link-assistant/agent-commander`. I'll check its bin entries and install it.
+│
+$ npm view agent-commander bin dist-tags 2>&1; echo "---"; npm install -g agent-commander 2>&1; echo "EXIT: $?"
+
+bin = {
+'stop-agent': 'bin/stop-agent.mjs',
+'start-agent': 'bin/start-agent.mjs'
+}
+dist-tags = { latest: '0.18.1' }
+---
+added 8 packages in 2s
+EXIT: 0
+
+✓
+│
+│
+│ The unscoped `agent-commander` package (the npm release of `github.com/link-assistant/agent-commander`) installed successfully and provides the `start-agent` CLI that the repo resolves. Next, verify resolution and actual dispatch.
+│
+$ which start-agent; start-agent --version 2>&1 | head -3; cd /home/konard/Archive/tmp/opencode/start-repo/js && node -e " import('./src/lib/natural-language-agent-commander.js').then(m => { console.log('resolve:', JSON.stringify(m.resolveAgentCommander())); });"
+
+/home/konard/.nvm/versions/node/v20.15.1/bin/start-agent
+Error: Invalid options
+- --tool is required
+resolve: {"available":true,"bin":"/home/konard/.nvm/versions/node/v20.15.1/bin/start-agent","source":"cli","hint":"npm install -g @link-assistant/agent-commander (provides the start-agent CLI)"}
+
+✓
+│
+$ start-agent --help 2>&1 | head -40
+
+Usage: start-agent [options]
+Options:
+--tool <name> CLI tool to use (e.g., 'claude') [required]
+--working-directory <path> Working directory for the agent [required]
+--prompt <text> Prompt for the agent
+--prompt-file <path> Read prompt input from a file
+--system-prompt <text> System prompt for the agent
+--append-system-prompt <text> Append to the default system prompt
+--model <model> Model to use (e.g., 'sonnet', 'opus', 'haiku')
+--fallback-model <model> Fallback model when default is overloaded
+--verbose Enable verbose mode
+--read-only Enforce native read-only mode (agent: --permission-mode readonly)
+--plan-only Enforce native planning mode (agent: --permission-mode plan)
+--approve-each Approve each command (ask mode); relayable for: claude, agent
+--permission-mode ask Alias for --approve-each
+--resume <sessionId> Resume a previous session by ID
+--session-id <uuid> Use a specific session ID (must be valid UUID)
+--fork-session Create new session ID when resuming
+--replay-user-messages Re-emit user messages on stdout (streaming mode)
+--tool-executable <path> Override the tool executable path/name
+…
+
+✓
+│
+│
+│ Resolution is now working via PATH. However, the repository's dispatcher calls `start-agent --model qwen --json` using JSON on stdin, but the help output for the installed CLI shows that `--tool` and `--working-directory` are required, and there's no `--json` flag. Let's actually test the real dispatch and confirm what happens.
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && node -e " import('./src/lib/natural-language-agent-commander.js').then(m => { const commander = m.resolveAgentCommander(); const receipt = m.dispatchViaAgentCommander(commander, 'qwen', [{role:'user', content:'ping'}], {timeoutMs: 20000}); console.log('receipt:', JSON.stringify(receipt).slice(0, 600)); });"
+
+receipt: {"ok":false,"status":1,"body":"","error":"Error: Invalid options\n\n - --tool is required\n - --working-directory is required\n\nRun \"start-agent --help\" for usage information."}
+
+✓
+│
+│
+│ The dispatch protocol mismatch is real. Let me inspect the installed CLI to see if it has any JSON/stdin mode the repo could use, before deciding on repo changes.
+│
+$ PKG=/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander; ls $PKG/bin $PKG/src 2>/dev/null; grep -rn "json\|stdin" $PKG/bin/*.mjs 2>/dev/null | head -20; grep -rn "\-\-json" $PKG/src 2>/dev/null | head -10
+
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/bin:
+start-agent.mjs
+stop-agent.mjs
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/src:
+cli-parser.mjs
+command-builder.mjs
+completion.mjs
+executor.mjs
+index.mjs
+permissions
+result-metadata.mjs
+streaming
+tools
+tui.mjs
+utils
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/bin/start-agent.mjs:15: parseNdjsonLine,
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/bin/start-agent.mjs:16: stringifyNdjsonLine,
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/bin/start-agent.mjs:17:} from '../src/streaming/ndjson.mjs';
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/bin/start-agent.mjs:24: * an NDJSON line and wait for the consumer to reply on stdin with a matching
+/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/bin/start-agent.mjs:27: * the native CLI's stdin in the correct wire format.
+…
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && ls test/ && head -60 test/natural-language-agent-commander.js
+
+args-parser-attach-resume.js
+args-parser-control.js
+args-parser-docker-cleanup.js
+args-parser-isolation-alias.js
+args-parser.js
+args-parser-shell.js
+cargo-lock-version.mjs
+check-file-size.js
+check-js-coverage.mjs
+check-rust-coverage.mjs
+check-web-archive.mjs
+ci-workflow-invariants.js
+cli.js
+command-builder-docker-cleanup.js
+command-exit-codes.mjs
+command-stream-log.js
+create-github-release.mjs
+dependency-freshness.mjs
+docker-autoremove.js
+docker-command-handoff.js
+…
+
+✓
+│
+│
+│ The installed CLI is a wrapper around a prompt-based CLI agent, not a stdin-JSON chat bridge, so dispatch will fail and fall back. Before deciding on the minimal repo changes, I'll check the available CLI tools and whether the local qwen server is running, and then run the repo's own tests against this module.
+│
+$ ls /home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/src/tools/; curl -s -m 3 http://127.0.0.1:9931/v1/models | head -5; echo "9931 EXIT: $?"; curl -s -m 3 http://127.0.0.1:9932/v1/models | head -5; echo "9932 EXIT: $?"
+
+agent.mjs
+claude.mjs
+codex.mjs
+gemini.mjs
+index.mjs
+model-catalog.mjs
+opencode.mjs
+qwen.mjs
+shell.mjs
+usage.mjs
+9931 EXIT: 0
+{"object": "list", "data": [{"id": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "object": "model", "created": 1797259998, "owned_by": "strata", "status": {"value": "loaded"}, "max_model_len": 196608, "context_length": 196608, "max_context_length": 196608, "limit": {"context": 196608, "output": 196600}, "meta": {"n_ctx": 196608, "llamaswap": {"max_output_tokens": 196600}}, "architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}}]}9932 EXIT: 0
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && bun test test/natural-language-agent-commander.js 2>&1 | tail -15
+
+bun test v1.4.5 (a7733435c)
+The following filters did not match any test files in --cwd="/home/konard/Archive/tmp/opencode/start-repo/js":
+test/natural-language-agent-commander.js
+257 files were searched [3.00ms]
+note: Tests need ".test", "_test_", ".spec" or "_spec_" in the filename (ex: "MyApp.test.ts")
+note: To treat the "test/natural-language-agent-commander.js" filter as a path, run "bun test ./test/natural-language-agent-commander.js"
+
+✓
+│
+│
+│ The CLI has tools for `qwen` and `opencode`, and there's `completion.mjs` — the installed agent-commander might actually support the repo's protocol. Let me investigate.
+│
+$ PKG=/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander; head -60 $PKG/src/completion.mjs; echo ===; head -40 $PKG/src/tools/qwen.mjs
+
+/** Track the last native turn; an OS exit code alone cannot prove completion. */
+export function completionState(tool, messages) {
+let state = null;
+for (const event of messages) {
+if (event?.parent_tool_use_id) {
+continue;
+}
+const type = event?.type;
+if (
+tool === 'gemini' &&
+!type &&
+event?.stats &&
+(event.response !== undefined || event.error)
+) {
+state = event.error ? 'failed' : 'completed';
+}
+if (tool === 'codex') {
+if (type === 'thread.started' || type === 'turn.started') {
+state = 'incomplete';
+}
+…
+
+✓
+│
+$ PKG=/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander; grep -n "json\|messages\|stdin" $PKG/src/cli-parser.mjs | head -20; echo ===; grep -rn "chat\|completions\|messages" $PKG/src/tools/qwen.mjs | head -15
+
+91: replayUserMessages: parsed['replay-user-messages'] || false,
+154: --replay-user-messages Re-emit user messages on stdout (streaming mode)
+===
+46: * @param {boolean} [options.includePartialMessages] - Include partial messages in stream-json
+94: // Include partial messages for real-time UI updates
+96: args.push('--include-partial-messages');
+138: * @param {boolean} [options.includePartialMessages] - Include partial messages
+183: * Parse JSON messages from Qwen Code output
+187: * @returns {Object[]} Array of parsed JSON messages
+191: const messages = [];
+202: messages.push(parsed);
+208: return messages;
+219: const messages = parseOutput({ output });
+221: for (const msg of messages) {
+252: const messages = parseOutput({ output });
+254: for (const msg of messages) {
+282: supportsIncludePartialMessages: true, // Supports --include-partial-messages
+
+✓
+│
+│
+│ The installed CLI is a wrapper around a prompt-based CLI agent, not a bridge for stdin JSON chat. I'll verify the overall behavior of `dispatchAgentRound` with instrumented poster, run the module's repository tests, and check whether the `qwen` CLI tool is even available in the first place.
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && node -e " import('./src/lib/natural-language-agent-commander.js').then(m => { const commander = m.resolveAgentCommander(); let httpCalls = 0; const post = (baseUrl, target, messages) => { httpCalls++; return {ok:true, status:200, body:'{}', error:null, via:'direct-http'}; }; const receipt = m.dispatchAgentRound(commander, post, 'http://127.0.0.1:9932/v1', 'qwen', [{role:'user',content:'ping'}], {}); console.log('commander:', JSON.stringify(commander)); console.log('final receipt via:', receipt.via || 'agent-commander', '| direct-http fallback calls:', httpCalls); console.log('agent-commander error:', (receipt.error||'').split('\n')[0]); });"
+
+commander: {"available":true,"bin":"/home/konard/.nvm/versions/node/v20.15.1/bin/start-agent","source":"cli","hint":"npm install -g @link-assistant/agent-commander (provides the start-agent CLI)"}
+final receipt via: direct-http | direct-http fallback calls: 1
+agent-commander error:
+
+✓
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo/js && bun test ./test/natural-language-agent-commander.js 2>&1 | tail -8; which qwen claude codex opencode 2>&1
+
+bun test v1.4.5 (a7733435c)
+11 pass
+0 fail
+39 expect() calls
+Ran 11 tests across 1 file. [38.00ms]
+/home/konard/.opencode/bin/opencode
+
+✗ (exit 1)
+│
+$ cd /home/konard/Archive/tmp/opencode/start-repo && git status --short; echo "clean check done"; npm ls -g agent-commander --depth=0 2>&1 | tail -2
+
+clean check done
+└── agent-commander@0.11.0
+
+✓
+│
+$ node -p "require('/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/package.json').version"; npm view agent-commander versions --json 2>/dev/null | tail -8
+
+0.11.0
+"0.14.0",
+"0.15.0",
+"0.15.1",
+"0.16.0",
+"0.17.0",
+"0.18.0",
+"0.18.1"
+]
+
+✓
+│
+│
+│ npm resolved to 0.11.0 even though the latest is 0.18.1. Let me install the latest and re-verify the interface.
+│
+$ npm install -g agent-commander@0.18.1 2>&1 | tail -2; node -p "require('/home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/package.json').version"; start-agent --help 2>&1 | head -25
+
+16 packages are looking for funding
+run `npm fund` for details
+0.18.1
+file:///home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/node_modules/execa/lib/arguments/encoding-option.js:20
+const ENCODINGS = TEXT_ENCODINGS.union(BINARY_ENCODINGS);
+^
+TypeError: TEXT_ENCODINGS.union is not a function
+at file:///home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/node_modules/execa/lib/arguments/encoding-option.js:20:34
+at ModuleJob.run (node:internal/modules/esm/module_job:222:25)
+at async ModuleLoader.import (node:internal/modules/esm/loader:316:24)
+at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)
+Node.js v20.15.1
+
+✓
+│
+│
+│ 0.18.1 crashes on this Node (its execa dependency needs a newer Node). Let me check if it runs under bun, then decide which version to keep.
+│
+$ head -1 /home/konard/.nvm/versions/node/v20.15.1/lib/node_modules/agent-commander/bin/start-agent.mjs; bun "$(which start-agent)" --help 2>&1 | head -12; echo "bun EXIT: $?"; bun --version
+
+#!/usr/bin/env node
+Usage: start-agent [options]
+Options:
+--tool <name> CLI tool to use (e.g., 'claude') [required]
+--working-directory <path> Working directory for the agent [required]
+--prompt <text> Prompt for the agent
+--prompt-file <path> Read prompt input from a file
+--system-prompt <text> System prompt for the agent
+--append-system-prompt <text> Append to the default system prompt
+--model <model> Model to use (e.g., 'sonnet', 'opus', 'haiku')
+--fallback-model <model> Fallback model when default is overloaded
+bun EXIT: 0
+1.4.5
+
+✓
+│
+│
+│ All verification is complete. Final report:
+│ ## Install result
+│ **`npm install -g @link-assistant/agent-commander` fails — exact error:**
+│ ```
+│ npm error code E404
+│ npm error 404 Not Found - GET https://registry.npmjs.org/@link-assistant%2fagent-commander - Not found
+│ npm error 404 '@link-assistant/agent-commander@*' is not in this registry.
+│ ```
+│ The scoped package does not exist in the registry. However, `npm search` shows the same project (`github.com/link-assistant/agent-commander`, same maintainer konard) is published **unscoped** as `agent-commander` (latest 0.18.1), which provides the `start-agent` CLI the repo expects. I installed that instead: `npm install -g agent-commander@0.18.1` → success (npm initially resolved 0.11.0; I pinned 0.18.1).
+│ Additional environment finding: **0.18.1 crashes under this machine's node v20.15.1** (`TypeError: TEXT_ENCODINGS.union is not a function` in its bundled execa — needs a newer Node). It runs under the installed bun 1.4.5. The `start-agent` shebang is `#!/usr/bin/env node`, so a direct spawn under node fails at startup here.
+│ ## Does dispatch now go through agent-commander?
+│ **Resolution: yes. Actual dispatch: no — rounds still fall back to direct HTTP.**
+│ - `resolveAgentCommander()` now returns `{available: true, bin: "/home/konard/.nvm/versions/node/v20.15.1/bin/start-agent", source: "cli"}` — the `s` command no longer reports agent-commander as missing.
+│ - But a real dispatch test of `dispatchViaAgentCommander` fails:
+│   ```
+│   receipt: {ok: false, status: 1, error: "Error: Invalid options\n  - --tool is required\n  - --working-directory is required"}
+│   ```
+│   And `dispatchAgentRound` with an instrumented poster confirmed it: the round was served by the **direct-HTTP fallback** (1 fallback call).
+│ - Root cause is a protocol mismatch in the repo, not in availability: `js/src/lib/natural-language-agent-commander.js` assumes `start-agent` accepts a stdin JSON chat payload with `--model <target> --json` and returns a chat-completions receipt. The published CLI is a wrapper around prompt-based agent CLIs (claude/qwen-code/opencode) requiring `--tool` and `--working-directory`, with no stdin-JSON chat-completions mode. So agent-commander is present but every round falls back to direct HTTP.
+│ - The opencode-limit part works: `readOpenCodeModelLimits()` reads `~/.config/opencode/opencode.json` and finds qwen `{context: 172032, input: 147456, output: 49152}`; `modelTokenCeiling('qwen')` = 122880 (min of input and context−output), so `effectiveContextBudget` clamps qwen requests to 122880 chars; formal-ai stays uncapped. The repo's own tests for the module pass (11 pass, 0 fail).
+│ ## Repository change
+│ **None made; working tree is clean and nothing committed.** The install itself required no repo change — resolution works via the `start-agent` on PATH. What is needed to make dispatch genuinely go through agent-commander (not fabricated, not done) is a repo change to `dispatchViaAgentCommander`: adapt it to the published CLI's real interface (`--tool`/`--working-directory`/`--prompt`, NDJSON output parsing, and the node-vs-bun runtime issue), plus optionally add `agent-commander` to `js/package.json` optionalDependencies. That is a substantive protocol adapter, not a minimal config tweak, so I did not guess at a rewrite — I'm reporting the gap instead of fabricating success. If you want, I can implement that adapter (e.g., flattening the message list into a prompt and parsing the CLI's final result) as the next step.
+│
+✓
+│ agent     qwen
+│ verdict   succeeded — settled after 18 round(s)

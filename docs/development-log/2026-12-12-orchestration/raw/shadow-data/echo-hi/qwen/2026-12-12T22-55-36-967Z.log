@@ -1,0 +1,14 @@
+=== Start Command Shadow Log ===
+Timestamp: 2026-12-12 22:55:36.967
+Task: echo-hi
+Target: qwen
+Request: echo hi
+Endpoint: http://127.0.0.1:9932/v1
+==================================================
+
+Status: 200
+
+{"id": "chatcmpl-7a85b36d4e9c404f85fee785", "object": "chat.completion", "created": 1797116137, "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs", "choices": [{"index": 0, "message": {"role": "assistant", "content": "hi\n\n(If you meant to run that in a terminal, it'll print `hi` — but I'm not a shell, so nothing actually executes on your machine.)", "reasoning_content": "The user typed \"echo hi\" — this looks like a shell command. They may want me to output \"hi\", or they may be testing something. Perhaps they're in a context where they think I'm a terminal. Let me respond helpfully — probably just output \"hi\" as echo would, but also I could note I'm not a shell. Best: keep it simple and friendly.\n\nI think a good response: \"hi\" — since echo hi outputs hi. But maybe they're actually trying to run a command in a terminal and accidentally sent it to me. I should briefly clarify. Keep it short."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 24, "completion_tokens": 163, "total_tokens": 187, "prompt_tokens_details": {"cached_tokens": 20}, "completion_tokens_details": {"reasoning_tokens": 127}}, "timings": {"cache_n": 20, "prompt_n": 4, "prompt_ms": 28.8, "prompt_per_token_ms": 7.2, "prompt_per_second": 138.9, "predicted_n": 163, "predicted_ms": 1288.2, "predicted_per_token_ms": 7.903, "predicted_per_second": 126.5, "draft_n": 110, "draft_n_accepted": 81}}
+
+==================================================
+Finished: 2026-12-12 22:55:39.206

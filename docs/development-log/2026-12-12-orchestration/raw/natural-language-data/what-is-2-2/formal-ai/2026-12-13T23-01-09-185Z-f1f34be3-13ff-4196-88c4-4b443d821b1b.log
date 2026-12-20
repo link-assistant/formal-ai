@@ -1,0 +1,391 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-13 23:01:09.184
+Task: what-is-2-2
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: What is 2 + 2?
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] What is 2 + 2?
+  Response status: 200
+  Round thinking: This was a calculation, so I worked it out step by step and checked the result.
+Read the request: "What is 2 + 2?".
+Detect the request language: English.
+Formalize the request as an arithmetic task.
+Compute 2 + 2 = 4.
+  ↳ Evaluate with the link calculator.
+  ↳ Reduce the expression (2 + 2).
+  ↳ Apply 6 reduction step(s).
+Route to the calculation handler.
+Verify the result against the rules.
+Compose the answer: "2 + 2 = 4".
+This was a calculation, so I worked it out step by step and checked the result.
+Read the request: "What is 2 + 2?".
+Detect the request language: English.
+Formalize the request as an arithmetic task.
+Compute 2 + 2 = 4.
+  ↳ Evaluate with the link calculator.
+  ↳ Reduce the expression (2 + 2).
+  ↳ Apply 6 reduction step(s).
+Route to the calculation handler.
+Verify the result against the rules.
+Compose the answer: "2 + 2 = 4".
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_b888e028816d6739",
+  "object": "chat.completion",
+  "created": 1797202870,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "2 + 2 = 4",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "thinking_steps": [
+  {
+  "id": "thinking_step_6de6c412b8eec16b",
+  "order": 0,
+  "step": "impulse",
+  "detail": "What is 2 + 2?",
+  "summary": "Read the request: \"What is 2 + 2?\".",
+  "level": "high",
+  "source_event": "impulse"
+  },
+  {
+  "id": "thinking_step_98d6c31b7eee9797",
+  "order": 1,
+  "step": "detect_language",
+  "detail": "en",
+  "summary": "Detect the request language: English.",
+  "level": "high",
+  "source_event": "language"
+  },
+  {
+  "id": "thinking_step_607dae06d32b99b9",
+  "order": 2,
+  "step": "formalize",
+  "detail": "arithmetic",
+  "summary": "Formalize the request as an arithmetic task.",
+  "level": "high",
+  "source_event": "intent_formalization:route"
+  },
+  {
+  "id": "thinking_step_42b3515d5c29cbf2",
+  "order": 3,
+  "step": "compute",
+  "detail": "2 + 2 = 4",
+  "summary": "Compute 2 + 2 = 4.",
+  "level": "high",
+  "source_event": "calculation"
+  },
+  {
+  "id": "thinking_step_a852e25ee0231f35",
+  "order": 4,
+  "step": "compute_engine",
+  "detail": "link-calculator",
+  "summary": "Evaluate with the link calculator.",
+  "level": "detailed",
+  "source_event": "calculation:engine",
+  "source_origin": "calculation:arithmetic:engine",
+  "parent_id": "thinking_step_42b3515d5c29cbf2"
+  },
+  {
+  "id": "thinking_step_1c4660a93c99db11",
+  "order": 5,
+  "step": "compute_expression",
+  "detail": "(2 + 2)",
+  "summary": "Reduce the expression (2 + 2).",
+  "level": "detailed",
+  "source_event": "calculation:lino",
+  "source_origin": "calculation:arithmetic:lino",
+  "parent_id": "thinking_step_42b3515d5c29cbf2"
+  },
+  {
+  "id": "thinking_step_285fee20b1b3bd4a",
+  "order": 6,
+  "step": "compute_steps",
+  "detail": "6",
+  "summary": "Apply 6 reduction step(s).",
+  "level": "detailed",
+  "source_event": "calculation:steps",
+  "source_origin": "calculation:arithmetic:steps",
+  "parent_id": "thinking_step_42b3515d5c29cbf2"
+  },
+  {
+  "id": "thinking_step_d864a35f66b0d864",
+  "order": 7,
+  "step": "dispatch_handler",
+  "detail": "calculation",
+  "summary": "Route to the calculation handler.",
+  "level": "high",
+  "source_event": "intent"
+  },
+  {
+  "id": "thinking_step_e8f877244b091572",
+  "order": 8,
+  "step": "rule_verification",
+  "detail": "",
+  "summary": "Verify the result against the rules.",
+  "level": "detailed",
+  "source_event": "validation",
+  "source_origin": "validation:answer"
+  },
+  {
+  "id": "thinking_step_526ba4577552410b",
+  "order": 9,
+  "step": "deformalize",
+  "detail": "2 + 2 = 4",
+  "summary": "Compose the answer: \"2 + 2 = 4\".",
+  "level": "high",
+  "source_event": "response"
+  }
+  ],
+  "reasoning_content": "This was a calculation, so I worked it out step by step and checked the result.\nRead the request: \"What is 2 + 2?\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nCompute 2 + 2 = 4.\n  ↳ Evaluate with the link calculator.\n  ↳ Reduce the expression (2 + 2).\n  ↳ Apply 6 reduction step(s).\nRoute to the calculation handler.\nVerify the result against the rules.\nCompose the answer: \"2 + 2 = 4\".",
+  "reasoning": "This was a calculation, so I worked it out step by step and checked the result.\nRead the request: \"What is 2 + 2?\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nCompute 2 + 2 = 4.\n  ↳ Evaluate with the link calculator.\n  ↳ Reduce the expression (2 + 2).\n  ↳ Apply 6 reduction step(s).\nRoute to the calculation handler.\nVerify the result against the rules.\nCompose the answer: \"2 + 2 = 4\"."
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 14,
+  "completion_tokens": 9,
+  "total_tokens": 23
+  },
+  "output_projection": {
+  "content": "2 + 2 = 4",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "2 + 2 = 4"
+  }
+  ],
+  "source": "2 + 2 = 4"
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"2 + 2 = 4\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "explicit-references",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "plain-language-rules"
+  ],
+  "violations": []
+  },
+  "text": "2 + 2 = 4"
+  }
+  }
+
+=== Final speech ===
+  2 + 2 = 4
+
+=== Thinking ===
+  This was a calculation, so I worked it out step by step and checked the result.
+  Read the request: "What is 2 + 2?".
+  Detect the request language: English.
+  Formalize the request as an arithmetic task.
+  Compute 2 + 2 = 4.
+    ↳ Evaluate with the link calculator.
+    ↳ Reduce the expression (2 + 2).
+    ↳ Apply 6 reduction step(s).
+  Route to the calculation handler.
+  Verify the result against the rules.
+  Compose the answer: "2 + 2 = 4".
+  This was a calculation, so I worked it out step by step and checked the result.
+  Read the request: "What is 2 + 2?".
+  Detect the request language: English.
+  Formalize the request as an arithmetic task.
+  Compute 2 + 2 = 4.
+    ↳ Evaluate with the link calculator.
+    ↳ Reduce the expression (2 + 2).
+    ↳ Apply 6 reduction step(s).
+  Route to the calculation handler.
+  Verify the result against the rules.
+  Compose the answer: "2 + 2 = 4".
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_b888e028816d6739",
+    "object": "chat.completion",
+    "created": 1797202870,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "2 + 2 = 4",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          },
+          "thinking_steps": [
+            {
+              "id": "thinking_step_6de6c412b8eec16b",
+              "order": 0,
+              "step": "impulse",
+              "detail": "What is 2 + 2?",
+              "summary": "Read the request: \"What is 2 + 2?\".",
+              "level": "high",
+              "source_event": "impulse"
+            },
+            {
+              "id": "thinking_step_98d6c31b7eee9797",
+              "order": 1,
+              "step": "detect_language",
+              "detail": "en",
+              "summary": "Detect the request language: English.",
+              "level": "high",
+              "source_event": "language"
+            },
+            {
+              "id": "thinking_step_607dae06d32b99b9",
+              "order": 2,
+              "step": "formalize",
+              "detail": "arithmetic",
+              "summary": "Formalize the request as an arithmetic task.",
+              "level": "high",
+              "source_event": "intent_formalization:route"
+            },
+            {
+              "id": "thinking_step_42b3515d5c29cbf2",
+              "order": 3,
+              "step": "compute",
+              "detail": "2 + 2 = 4",
+              "summary": "Compute 2 + 2 = 4.",
+              "level": "high",
+              "source_event": "calculation"
+            },
+            {
+              "id": "thinking_step_a852e25ee0231f35",
+              "order": 4,
+              "step": "compute_engine",
+              "detail": "link-calculator",
+              "summary": "Evaluate with the link calculator.",
+              "level": "detailed",
+              "source_event": "calculation:engine",
+              "source_origin": "calculation:arithmetic:engine",
+              "parent_id": "thinking_step_42b3515d5c29cbf2"
+            },
+            {
+              "id": "thinking_step_1c4660a93c99db11",
+              "order": 5,
+              "step": "compute_expression",
+              "detail": "(2 + 2)",
+              "summary": "Reduce the expression (2 + 2).",
+              "level": "detailed",
+              "source_event": "calculation:lino",
+              "source_origin": "calculation:arithmetic:lino",
+              "parent_id": "thinking_step_42b3515d5c29cbf2"
+            },
+            {
+              "id": "thinking_step_285fee20b1b3bd4a",
+              "order": 6,
+              "step": "compute_steps",
+              "detail": "6",
+              "summary": "Apply 6 reduction step(s).",
+              "level": "detailed",
+              "source_event": "calculation:steps",
+              "source_origin": "calculation:arithmetic:steps",
+              "parent_id": "thinking_step_42b3515d5c29cbf2"
+            },
+            {
+              "id": "thinking_step_d864a35f66b0d864",
+              "order": 7,
+              "step": "dispatch_handler",
+              "detail": "calculation",
+              "summary": "Route to the calculation handler.",
+              "level": "high",
+              "source_event": "intent"
+            },
+            {
+              "id": "thinking_step_e8f877244b091572",
+              "order": 8,
+              "step": "rule_verification",
+              "detail": "",
+              "summary": "Verify the result against the rules.",
+              "level": "detailed",
+              "source_event": "validation",
+              "source_origin": "validation:answer"
+            },
+            {
+              "id": "thinking_step_526ba4577552410b",
+              "order": 9,
+              "step": "deformalize",
+              "detail": "2 + 2 = 4",
+              "summary": "Compose the answer: \"2 + 2 = 4\".",
+              "level": "high",
+              "source_event": "response"
+            }
+          ],
+          "reasoning_content": "This was a calculation, so I worked it out step by step and checked the result.\nRead the request: \"What is 2 + 2?\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nCompute 2 + 2 = 4.\n  ↳ Evaluate with the link calculator.\n  ↳ Reduce the expression (2 + 2).\n  ↳ Apply 6 reduction step(s).\nRoute to the calculation handler.\nVerify the result against the rules.\nCompose the answer: \"2 + 2 = 4\".",
+          "reasoning": "This was a calculation, so I worked it out step by step and checked the result.\nRead the request: \"What is 2 + 2?\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nCompute 2 + 2 = 4.\n  ↳ Evaluate with the link calculator.\n  ↳ Reduce the expression (2 + 2).\n  ↳ Apply 6 reduction step(s).\nRoute to the calculation handler.\nVerify the result against the rules.\nCompose the answer: \"2 + 2 = 4\"."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 14,
+      "completion_tokens": 9,
+      "total_tokens": 23
+    },
+    "output_projection": {
+      "content": "2 + 2 = 4",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "2 + 2 = 4"
+          }
+        ],
+        "source": "2 + 2 = 4"
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"2 + 2 = 4\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "explicit-references",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "plain-language-rules"
+        ],
+        "violations": []
+      },
+      "text": "2 + 2 = 4"
+    }
+  }
+
+==================================================
+Finished: 2026-12-13 23:01:12.332

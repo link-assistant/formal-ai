@@ -1,10 +1,14 @@
-// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=946280544e09d7ceb25423a8cb0850d5089435387420af6238ebaeed2900ead0 bytes=12773
+// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=97ce40370b521b71c68a3e6ee24dad80a151d7d8fafe20c799f2d05a1e6a5002 bytes=12964
 // formal-ai:projection translated blocks verbatim; carried items keep their marker and refused construct (scripts/translate-js-rust.mjs)
 // formal-ai:workarounds import-pruning items=0 carried=9
 
 // meta-language:prelude begin
 #![allow(unused, unreachable_patterns, non_snake_case, non_camel_case_types, invalid_nan_comparisons)]
 // meta-language:prelude end
+
+// meta-language:carried JavaScript import_statement (unsupported)
+// formal-ai:refusal import from '…'
+// formal-ai:blockers import from outside the module directory
 
 // meta-language:carried JavaScript import_statement (unsupported)
 // formal-ai:refusal import from '…'
@@ -108,4 +112,4 @@
 
 // meta-language:carried JavaScript export_statement (unsupported)
 // formal-ai:refusal JSDoc type {…}
-// formal-ai:blockers JSDoc type {…} | Promise.allSettled | arrow callback of .every() | arrow callback of .map() | arrow callback of .sort() | async function | call of a sibling function | call of an imported function | destructuring | field access | imported value | let without a value | method call .add() | method call .entries() | method call .every() | method call .has() | method call .join() | method call .map() | method call .push() | method call .realpathSync() | method call .sort() | method call .writeFileSync() | new DispatchError | new Set | null | object without a $ tag | throw of a non-error value | try statement
+// formal-ai:blockers JSDoc type {…} | arrow callback of .every() | arrow callback of .map() | arrow callback of .sort() | arrow function | async function | call of a sibling function | call of an imported function | destructuring | field access | imported value | let without a value | method call .add() | method call .entries() | method call .every() | method call .has() | method call .join() | method call .map() | method call .push() | method call .realpathSync() | method call .sort() | method call .writeFileSync() | new DispatchError | new Set | null | object without a $ tag | throw of a non-error value | try statement

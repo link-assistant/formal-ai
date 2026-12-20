@@ -1,0 +1,5 @@
+# In /home/konard/Archive/tmp/opencode/start-repo add a hard round cap to the agent loop in js/src/lib/natural-language-mode.js. The config file js/src/lib/natural-language-config.js line 37 notes there is no round cap. Add a maxRounds config value with default 40, stop the loop when the cap is reached, and note the cap in the run record. Add one test proving the loop stops at the cap. Run bun test on js/test/natural-language-mode.js, run bun run check, then commit with message Cap agent rounds. Do not attempt any push.
+
+```text
+In /home/konard/Archive/tmp/opencode/start-repo add a hard round cap to the agent loop in js/src/lib/natural-language-mode.js. The config file js/src/lib/natural-language-config.js line 37 notes there is no round cap. Add a maxRounds config value with default 40, stop the loop when the cap is reached, and note the cap in the run record. Add one test proving the loop stops at the cap. Run bun test on js/test/natural-language-mode.js, run bun run check, then commit with message Cap agent rounds. Do not attempt any push.
+```

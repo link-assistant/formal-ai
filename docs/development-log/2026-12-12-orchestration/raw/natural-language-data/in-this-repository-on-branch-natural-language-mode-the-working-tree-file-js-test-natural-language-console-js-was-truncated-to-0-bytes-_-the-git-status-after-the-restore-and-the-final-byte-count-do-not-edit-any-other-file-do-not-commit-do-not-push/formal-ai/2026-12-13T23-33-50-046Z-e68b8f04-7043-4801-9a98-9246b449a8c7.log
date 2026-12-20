@@ -1,0 +1,321 @@
+=== Start Command Natural Language Log ===
+Timestamp: 2026-12-13 23:33:50.046
+Task: in-this-repository-on-branch-natural-language-mode-the-working-tree-file-js-test-natural-language-console-js-was-truncated-to-0-bytes-_-the-git-status-after-the-restore-and-the-final-byte-count-do-not-edit-any-other-file-do-not-commit-do-not-push
+Target: formal-ai
+Endpoint: http://127.0.0.1:8080/api/openai/v1
+
+=== Prompts ===
+  Request: In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. First run git status --short and report it. Then restore the file by running git restore js/test/natural-language-console.js. If git restore is unavailable, run git checkout HEAD -- js/test/natural-language-console.js instead. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes. Report the git status before the restore, the git status after the restore, and the final byte count. Do not edit any other file, do not commit, do not push.
+==================================================
+
+  Status: 200
+
+=== Agentic execution transcript ===
+
+--- Round 1 ---
+  Request messages:
+  [user] In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. First run git status --short and report it. Then restore the file by running git restore js/test/natural-language-console.js. If git restore is unavailable, run git checkout HEAD -- js/test/natural-language-console.js instead. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes. Report the git status before the restore, the git status after the restore, and the final byte count. Do not edit any other file, do not commit, do not push.
+  Response status: 200
+  Round thinking: I read this as a calculation error request and replied.
+Read the request: "In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. First run git status --short and report it. Then restore the file by running git restore js/test/natural-language-console.js. If git restore is unavailable, run git checkout HEAD -- js/test/natural-language-console.js instead. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 278…".
+Detect the request language: English.
+Formalize the request as an arithmetic task.
+Compute In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes.
+Route to the calculation error handler.
+Verify the result against the rules.
+Compose the answer: "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.".
+I read this as a calculation error request and replied.
+Read the request: "In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. First run git status --short and report it. Then restore the file by running git restore js/test/natural-language-console.js. If git restore is unavailable, run git checkout HEAD -- js/test/natural-language-console.js instead. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 278…".
+Detect the request language: English.
+Formalize the request as an arithmetic task.
+Compute In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes.
+Route to the calculation error handler.
+Verify the result against the rules.
+Compose the answer: "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.".
+
+Executed tool calls: 0
+
+=== Raw response bodies (appendix) ===
+  Round 1 response body:
+  {
+  "id": "chatcmpl_5de13bf6ec7d2748",
+  "object": "chat.completion",
+  "created": 1797204833,
+  "model": "formal-ai",
+  "choices": [
+  {
+  "index": 0,
+  "message": {
+  "role": "assistant",
+  "content": "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.",
+  "formal_ai": {
+  "status": "answered",
+  "provenance": [
+  "local_rules"
+  ]
+  },
+  "thinking_steps": [
+  {
+  "id": "thinking_step_0a093e8ed10683ac",
+  "order": 0,
+  "step": "impulse",
+  "detail": "In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. First run git status --short and report it. Then restore the file by running git restore js/test/natural-language-console.js. If git restore is unavailable, run git checkout HEAD -- js/test/natural-language-console.js instead. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes. Report the git status before the restore, the git status after the restore, and the final byte count. Do not edit any other file, do not commit, do not push.",
+  "summary": "Read the request: \"In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. First run git status --short and report it. Then restore the file by running git restore js/test/natural-language-console.js. If git restore is unavailable, run git checkout HEAD -- js/test/natural-language-console.js instead. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 278…\".",
+  "level": "high",
+  "source_event": "impulse"
+  },
+  {
+  "id": "thinking_step_98d6c31b7eee9797",
+  "order": 1,
+  "step": "detect_language",
+  "detail": "en",
+  "summary": "Detect the request language: English.",
+  "level": "high",
+  "source_event": "language"
+  },
+  {
+  "id": "thinking_step_607dae06d32b99b9",
+  "order": 2,
+  "step": "formalize",
+  "detail": "arithmetic",
+  "summary": "Formalize the request as an arithmetic task.",
+  "level": "high",
+  "source_event": "intent_formalization:route"
+  },
+  {
+  "id": "thinking_step_694f908936823059",
+  "order": 3,
+  "step": "compute",
+  "detail": "In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes",
+  "summary": "Compute In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes.",
+  "level": "high",
+  "source_event": "calculation"
+  },
+  {
+  "id": "thinking_step_9469d82fbc8b3496",
+  "order": 4,
+  "step": "dispatch_handler",
+  "detail": "calculation_error",
+  "summary": "Route to the calculation error handler.",
+  "level": "high",
+  "source_event": "intent"
+  },
+  {
+  "id": "thinking_step_6410c0f826dcaa6b",
+  "order": 5,
+  "step": "rule_verification",
+  "detail": "",
+  "summary": "Verify the result against the rules.",
+  "level": "detailed",
+  "source_event": "validation",
+  "source_origin": "validation:answer"
+  },
+  {
+  "id": "thinking_step_4998d00c8321ee2f",
+  "order": 6,
+  "step": "deformalize",
+  "detail": "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.",
+  "summary": "Compose the answer: \"I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.\".",
+  "level": "high",
+  "source_event": "response"
+  }
+  ],
+  "reasoning_content": "I read this as a calculation error request and replied.\nRead the request: \"In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. First run git status --short and report it. Then restore the file by running git restore js/test/natural-language-console.js. If git restore is unavailable, run git checkout HEAD -- js/test/natural-language-console.js instead. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 278…\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nCompute In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.\".",
+  "reasoning": "I read this as a calculation error request and replied.\nRead the request: \"In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. First run git status --short and report it. Then restore the file by running git restore js/test/natural-language-console.js. If git restore is unavailable, run git checkout HEAD -- js/test/natural-language-console.js instead. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 278…\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nCompute In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.\"."
+  },
+  "finish_reason": "stop"
+  }
+  ],
+  "usage": {
+  "prompt_tokens": 766,
+  "completion_tokens": 417,
+  "total_tokens": 1183
+  },
+  "output_projection": {
+  "content": "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.",
+  "document": {
+  "language": "en",
+  "parts": [
+  {
+  "kind": "opaque",
+  "text": "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable."
+  }
+  ],
+  "source": "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable."
+  },
+  "links_notation": "output-meaning\n  language \"en\"\n  opaque \"I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.\"\n",
+  "notice": "",
+  "report": {
+  "compliant": false,
+  "lexical_density": "standard",
+  "output_standard": "cnl-default",
+  "unchecked": [
+  "active-voice",
+  "unambiguous-vocabulary",
+  "ace-grammar",
+  "ste-dictionary",
+  "plain-language-rules",
+  "minimal-english-semantics"
+  ],
+  "violations": [
+  "sentence-length",
+  "explicit-references"
+  ]
+  },
+  "text": "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable."
+  }
+  }
+
+=== Final speech ===
+  I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.
+
+=== Thinking ===
+  I read this as a calculation error request and replied.
+  Read the request: "In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. First run git status --short and report it. Then restore the file by running git restore js/test/natural-language-console.js. If git restore is unavailable, run git checkout HEAD -- js/test/natural-language-console.js instead. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 278…".
+  Detect the request language: English.
+  Formalize the request as an arithmetic task.
+  Compute In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes.
+  Route to the calculation error handler.
+  Verify the result against the rules.
+  Compose the answer: "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.".
+  I read this as a calculation error request and replied.
+  Read the request: "In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. First run git status --short and report it. Then restore the file by running git restore js/test/natural-language-console.js. If git restore is unavailable, run git checkout HEAD -- js/test/natural-language-console.js instead. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 278…".
+  Detect the request language: English.
+  Formalize the request as an arithmetic task.
+  Compute In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes.
+  Route to the calculation error handler.
+  Verify the result against the rules.
+  Compose the answer: "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.".
+
+=== Raw receipt body (appendix) ===
+  {
+    "id": "chatcmpl_5de13bf6ec7d2748",
+    "object": "chat.completion",
+    "created": 1797204833,
+    "model": "formal-ai",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.",
+          "formal_ai": {
+            "status": "answered",
+            "provenance": [
+              "local_rules"
+            ]
+          },
+          "thinking_steps": [
+            {
+              "id": "thinking_step_0a093e8ed10683ac",
+              "order": 0,
+              "step": "impulse",
+              "detail": "In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. First run git status --short and report it. Then restore the file by running git restore js/test/natural-language-console.js. If git restore is unavailable, run git checkout HEAD -- js/test/natural-language-console.js instead. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes. Report the git status before the restore, the git status after the restore, and the final byte count. Do not edit any other file, do not commit, do not push.",
+              "summary": "Read the request: \"In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. First run git status --short and report it. Then restore the file by running git restore js/test/natural-language-console.js. If git restore is unavailable, run git checkout HEAD -- js/test/natural-language-console.js instead. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 278…\".",
+              "level": "high",
+              "source_event": "impulse"
+            },
+            {
+              "id": "thinking_step_98d6c31b7eee9797",
+              "order": 1,
+              "step": "detect_language",
+              "detail": "en",
+              "summary": "Detect the request language: English.",
+              "level": "high",
+              "source_event": "language"
+            },
+            {
+              "id": "thinking_step_607dae06d32b99b9",
+              "order": 2,
+              "step": "formalize",
+              "detail": "arithmetic",
+              "summary": "Formalize the request as an arithmetic task.",
+              "level": "high",
+              "source_event": "intent_formalization:route"
+            },
+            {
+              "id": "thinking_step_694f908936823059",
+              "order": 3,
+              "step": "compute",
+              "detail": "In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes",
+              "summary": "Compute In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes.",
+              "level": "high",
+              "source_event": "calculation"
+            },
+            {
+              "id": "thinking_step_9469d82fbc8b3496",
+              "order": 4,
+              "step": "dispatch_handler",
+              "detail": "calculation_error",
+              "summary": "Route to the calculation error handler.",
+              "level": "high",
+              "source_event": "intent"
+            },
+            {
+              "id": "thinking_step_6410c0f826dcaa6b",
+              "order": 5,
+              "step": "rule_verification",
+              "detail": "",
+              "summary": "Verify the result against the rules.",
+              "level": "detailed",
+              "source_event": "validation",
+              "source_origin": "validation:answer"
+            },
+            {
+              "id": "thinking_step_4998d00c8321ee2f",
+              "order": 6,
+              "step": "deformalize",
+              "detail": "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.",
+              "summary": "Compose the answer: \"I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.\".",
+              "level": "high",
+              "source_event": "response"
+            }
+          ],
+          "reasoning_content": "I read this as a calculation error request and replied.\nRead the request: \"In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. First run git status --short and report it. Then restore the file by running git restore js/test/natural-language-console.js. If git restore is unavailable, run git checkout HEAD -- js/test/natural-language-console.js instead. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 278…\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nCompute In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.\".",
+          "reasoning": "I read this as a calculation error request and replied.\nRead the request: \"In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. First run git status --short and report it. Then restore the file by running git restore js/test/natural-language-console.js. If git restore is unavailable, run git checkout HEAD -- js/test/natural-language-console.js instead. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 278…\".\nDetect the request language: English.\nFormalize the request as an arithmetic task.\nCompute In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes.\nRoute to the calculation error handler.\nVerify the result against the rules.\nCompose the answer: \"I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.\"."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 766,
+      "completion_tokens": 417,
+      "total_tokens": 1183
+    },
+    "output_projection": {
+      "content": "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.",
+      "document": {
+        "language": "en",
+        "parts": [
+          {
+            "kind": "opaque",
+            "text": "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable."
+          }
+        ],
+        "source": "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable."
+      },
+      "links_notation": "output-meaning\n  language \"en\"\n  opaque \"I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable.\"\n",
+      "notice": "",
+      "report": {
+        "compliant": false,
+        "lexical_density": "standard",
+        "output_standard": "cnl-default",
+        "unchecked": [
+          "active-voice",
+          "unambiguous-vocabulary",
+          "ace-grammar",
+          "ste-dictionary",
+          "plain-language-rules",
+          "minimal-english-semantics"
+        ],
+        "violations": [
+          "sentence-length",
+          "explicit-references"
+        ]
+      },
+      "text": "I could not evaluate `In this repository on branch natural-language-mode, the working tree file js/test/natural-language-console.js was truncated to 0 bytes while its full content is intact in git HEAD. After restoring, run git status --short again to confirm the working tree is clean, and run wc -c js/test/natural-language-console.js to confirm the file is back to its full size of about 27865 bytes`: unparseable."
+    }
+  }
+
+==================================================
+Finished: 2026-12-13 23:33:59.054

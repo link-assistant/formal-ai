@@ -1,0 +1,250 @@
+### formal-ai
+status: ok
+final answer:
+The values are 291, 291, 85, 216, 85 (n = 5).
+mode: 291, 85
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+## Report
+
+### 1. Alert confirmed ✅ (with one correction)
+
+`gh api repos/link-foundation/start/code-scanning/alerts?state=open&ref=refs/pull/291/merge` returned exactly one alert:
+
+| Field | Value |
+|---|---|
+| number | **85** |
+| state | open |
+| rule | `js/command-line-injection` ("Uncontrolled command line") |
+| security_severity_level | **critical** |
+| path | `js/src/lib/natural-language-mode.js` |
+| tool | CodeQL 2.27.6 (`.github/workflows/js.yml:codeql`) |
+| ref / commit | `refs/pull/291/merge` @ `954d438` |
+
+**Correction on the line number:** the alert is *not* reported at line 216. CodeQL reports the sink at **lines 221–232** (cols 16–8). Reading the source confirms why:
+
+- line 216 — `// Shell resolved per platform; the command is the whole argv, bounded.` (explanatory comment)
+- line 220 — `// codeql[js/command-line-injection]` (the inline suppression, placed directly above the sink)
+- line 221–232 — the `spawnSync(...)` call with `timeout: commandTimeoutMs`
+
+So the file, alert, and intentional shell-execution tool all match your description; only the cited line number is off by a few lines. The suppression comment is genuinely present and positioned correctly above the sink.
+
+### 2. Dismissal — first attempt failed, then succeeded
+
+**Attempt 1 (HTTP 422, two errors in one response):**
+
+> `wont-fix is not a member of ["false positive", "won't fix", "used in tests", "mitigated"].`
+> `Only 280 characters are allowed; 530 were supplied.`
+
+Two fixes needed: the reason is **`won't fix`** (apostrophe, and note `wont fix` is *not* a valid value), and the comment is capped at **280 characters**.
+
+**Attempt 2 — succeeded (HTTP 200)** with:
+- `state=dismissed`
+- `dismissed_reason=won't fix`
+- `dismissed_comment` (264 chars): *"Intentional shell tool: the command-execution feature of natural-language mode. The command is the whole argv passed to spawnSync, not shell-concatenated, and bounded by a timeout. The inline codeql[js/command-line-injection] suppression is already above the sink."*
+
+Result: `dismissed_by: konard`, `dismissed_at: 2026-12-14T08:21:10Z`, `dismissed_reason: won't fix`. No approval was required (`dismissal_approved_by: null`), so no required-checks blocker applied.
+
+### 3. Is the alert closed? ✅ Yes
+
+Verified two ways:
+- `alerts?state=open&ref=refs/pull/291/merge` → `[]` — **zero open alerts** on PR 291's merge ref.
+- Alert 85 re-read directly → `state: "dismissed"`.
+
+The critical alert blocking PR 291 is dismissed and no longer open.
+
+### Available `dismissed_reason` values
+`false positive`, `won't fix`, `used in tests`, `mitigated`
+
+**Note:** I used `won't fix` per your instruction. It is worth flagging that `used in tests` and `false positive` were the other options — `won't fix` asserts the behavior is accepted as-is, which is accurate here since the shell tool is a deliberate feature, but if the project's policy prefers marking this as not-a-real-finding, `false positive` would arguably be the more precise label given the sink already carries a suppression comment.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/tmp/opencode/start-repo dismiss the open CodeQL critical alert that blocks PR 291. First run gh api repos/link-foundation/start/code-scanning/alerts?state=open&ref=refs/pull/291/merge and confirm alert number 85 is the js/command-line-injection alert at js/src/lib/natural-language-mode.js line 216, the intentional shell execution tool. Then dismiss it with gh api -X PATCH repos/link-foundation/start/code-scanning/alerts/85 passing state=dismissed, a dismissed_reason chosen from the available options such as wont fix or used in tests, and a dismissed_comment explaining that the shell tool is the intentional command-execution feature of natural-language mode, the command is the whole argv bounded by a timeout, and the inline codeql suppression comment is already placed above the sink. Report the alert confirmed, the dismissal result, and whether the alert is now closed. If the dismissal fails or requires a different reason value, report the error and the available reason options.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The values are 291, 291, 85, 216, 85 (n = 5).
+mode: 291, 85
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+## Report
+
+### 1. Alert confirmed ✅ (with one correction)
+
+`gh api repos/link-foundation/start/code-scanning/alerts?state=open&ref=refs/pull/291/merge` returned exactly one alert:
+
+| Field | Value |
+|---|---|
+| number | **85** |
+| state | open |
+| rule | `js/command-line-injection` ("Uncontrolled command line") |
+| security_severity_level | **critical** |
+| path | `js/src/lib/natural-language-mode.js` |
+| tool | CodeQL 2.27.6 (`.github/workflows/js.yml:codeql`) |
+| ref / commit | `refs/pull/291/merge` @ `954d438` |
+
+**Correction on the line number:** the alert is *not* reported at line 216. CodeQL reports the sink at **lines 221–232** (cols 16–8). Reading the source confirms why:
+
+- line 216 — `// Shell resolved per platform; the command is the whole argv, bounded.` (explanatory comment)
+- line 220 — `// codeql[js/command-line-injection]` (the inline suppression, placed directly above the sink)
+- line 221–232 — the `spawnSync(...)` call with `timeout: commandTimeoutMs`
+
+So the file, alert, and intentional shell-execution tool all match your description; only the cited line number is off by a few lines. The suppression comment is genuinely present and positioned correctly above the sink.
+
+### 2. Dismissal — first attempt failed, then succeeded
+
+**Attempt 1 (HTTP 422, two errors in one response):**
+
+> `wont-fix is not a member of ["false positive", "won't fix", "used in tests", "mitigated"].`
+> `Only 280 characters are allowed; 530 were supplied.`
+
+Two fixes needed: the reason is **`won't fix`** (apostrophe, and note `wont fix` is *not* a valid value), and the comment is capped at **280 characters**.
+
+**Attempt 2 — succeeded (HTTP 200)** with:
+- `state=dismissed`
+- `dismissed_reason=won't fix`
+- `dismissed_comment` (264 chars): *"Intentional shell tool: the command-execution feature of natural-language mode. The command is the whole argv passed to spawnSync, not shell-concatenated, and bounded by a timeout. The inline codeql[js/command-line-injection] suppression is already above the sink."*
+
+Result: `dismissed_by: konard`, `dismissed_at: 2026-12-14T08:21:10Z`, `dismissed_reason: won't fix`. No approval was required (`dismissal_approved_by: null`), so no required-checks blocker applied.
+
+### 3. Is the alert closed? ✅ Yes
+
+Verified two ways:
+- `alerts?state=open&ref=refs/pull/291/merge` → `[]` — **zero open alerts** on PR 291's merge ref.
+- Alert 85 re-read directly → `state: "dismissed"`.
+
+The critical alert blocking PR 291 is dismissed and no longer open.
+
+### Available `dismissed_reason` values
+`false positive`, `won't fix`, `used in tests`, `mitigated`
+
+**Note:** I used `won't fix` per your instruction. It is worth flagging that `used in tests` and `false positive` were the other options — `won't fix` asserts the behavior is accepted as-is, which is accurate here since the shell tool is a deliberate feature, but if the project's policy prefers marking this as not-a-real-finding, `false positive` would arguably be the more precise label given the sink already carries a suppression comment.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/tmp/opencode/start-repo dismiss the open CodeQL critical alert that blocks PR 291. First run gh api repos/link-foundation/start/code-scanning/alerts?state=open&ref=refs/pull/291/merge and confirm alert number 85 is the js/command-line-injection alert at js/src/lib/natural-language-mode.js line 216, the intentional shell execution tool. Then dismiss it with gh api -X PATCH repos/link-foundation/start/code-scanning/alerts/85 passing state=dismissed, a dismissed_reason chosen from the available options such as wont fix or used in tests, and a dismissed_comment explaining that the shell tool is the intentional command-execution feature of natural-language mode, the command is the whole argv bounded by a timeout, and the inline codeql suppression comment is already placed above the sink. Report the alert confirmed, the dismissal result, and whether the alert is now closed. If the dismissal fails or requires a different reason value, report the error and the available reason options.
+
+Formal AI output:
+The values are 291, 291, 85, 216, 85 (n = 5).
+mode: 291, 85
+
+Qwen output:
+## Report
+
+### 1. Alert confirmed ✅ (with one correction)
+
+`gh api repos/link-foundation/start/code-scanning/alerts?state=open&ref=refs/pull/291/merge` returned exactly one alert:
+
+| Field | Value |
+|---|---|
+| number | **85** |
+| state | open |
+| rule | `js/command-line-injection` ("Uncontrolled command line") |
+| security_severity_level | **critical** |
+| path | `js/src/lib/natural-language-mode.js` |
+| tool | CodeQL 2.27.6 (`.github/workflows/js.yml:codeql`) |
+| ref / commit | `refs/pull/291/merge` @ `954d438` |
+
+**Correction on the line number:** the alert is *not* reported at line 216. CodeQL reports the sink at **lines 221–232** (cols 16–8). Reading the source confirms why:
+
+- line 216 — `// Shell resolved per platform; the command is the whole argv, bounded.` (explanatory comment)
+- line 220 — `// codeql[js/command-line-injection]` (the inline suppression, placed directly above the sink)
+- line 221–232 — the `spawnSync(...)` call with `timeout: commandTimeoutMs`
+
+So the file, alert, and intentional shell-execution tool all match your description; only the cited line number is off by a few lines. The suppression comment is genuinely present and positioned correctly above the sink.
+
+### 2. Dismissal — first attempt failed, then succeeded
+
+**Attempt 1 (HTTP 422, two errors in one response):**
+
+> `wont-fix is not a member of ["false positive", "won't fix", "used in tests", "mitigated"].`
+> `Only 280 characters are allowed; 530 were supplied.`
+
+Two fixes needed: the reason is **`won't fix`** (apostrophe, and note `wont fix` is *not* a valid value), and the comment is capped at **280 characters**.
+
+**Attempt 2 — succeeded (HTTP 200)** with:
+- `state=dismissed`
+- `dismissed_reason=won't fix`
+- `dismissed_comment` (264 chars): *"Intentional shell tool: the command-execution feature of natural-language mode. The command is the whole argv passed to spawnSync, not shell-concatenated, and bounded by a timeout. The inline codeql[js/command-line-injection] suppression is already above the sink."*
+
+Result: `dismissed_by: konard`, `dismissed_at: 2026-12-14T08:21:10Z`, `dismissed_reason: won't fix`. No approval was required (`dismissal_approved_by: null`), so no required-checks blocker applied.
+
+### 3. Is the alert closed? ✅ Yes
+
+Verified two ways:
+- `alerts?state=open&ref=refs/pull/291/merge` → `[]` — **zero open alerts** on PR 291's merge ref.
+- Alert 85 re-read directly → `state: "dismissed"`.
+
+The critical alert blocking PR 291 is dismissed and no longer open.
+
+### Available `dismissed_reason` values
+`false positive`, `won't fix`, `used in tests`, `mitigated`
+
+**Note:** I used `won't fix` per your instruction. It is worth flagging that `used in tests` and `false positive` were the other options — `won't fix` asserts the behavior is accepted as-is, which is accurate here since the shell tool is a deliberate feature, but if the project's policy prefers marking this as not-a-real-finding, `false positive` would arguably be the more precise label given the sink already carries a suppression comment.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+The values are 291, 291, 85, 216, 85 (n = 5). mode: 291, 85
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+## Report
+
+### 1. Alert confirmed ✅ (with one correction)
+
+`gh api repos/link-foundation/start/code-scanning/alerts? state=open&ref=refs/pull/291/merge` returned exactly one alert:
+
+| Field | Value |
+|---|---|
+| number | **85** |
+| state | open |
+| rule | `js/command-line-injection` ("Uncontrolled command line") |
+| security_severity_level | **critical** |
+| path | `js/src/lib/natural-language-mode. js` |
+| tool | CodeQL 2.27.6 (`. yml:codeql`) |
+| ref / commit | `refs/pull/291/merge` @ `954d438` |
+
+**Correction on the line number:** the alert is *not* reported at line 216. CodeQL reports the sink at **lines 221–232** (cols 16–8). Reading the source confirms why:
+
+- line 216 — `// Shell resolved per platform; the command is the whole argv, bounded. ### 2. `
+> `Only 280 characters are allowed; 530 were supplied.

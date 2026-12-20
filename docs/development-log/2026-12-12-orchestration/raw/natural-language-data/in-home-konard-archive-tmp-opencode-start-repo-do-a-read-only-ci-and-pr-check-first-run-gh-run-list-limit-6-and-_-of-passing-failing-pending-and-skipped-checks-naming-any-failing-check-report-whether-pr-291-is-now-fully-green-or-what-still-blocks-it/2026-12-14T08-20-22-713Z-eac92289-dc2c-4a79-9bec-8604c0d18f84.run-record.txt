@@ -1,0 +1,195 @@
+### formal-ai
+status: ok
+final answer:
+I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+All checks are done. Here is the full read-only report:
+
+## JavaScript CI/CD run for commit fb3b004
+
+- **Run id:** 49242820816 (workflow "JavaScript CI/CD", branch `natural-language-mode`, head SHA `fb3b00405fef90bbf2f93a97973e96dab92e8a22`)
+- **Status:** `in_progress`, **conclusion:** none yet (running ~2m22s at check time)
+
+Job state so far — **no job has failed**:
+- ✅ **Behavioral Parity and Translation** — success
+- ✅ **Lint and Format Check** — success
+- ✅ **CodeQL** — both workflow CodeQL jobs passed: `Security / CodeQL (javascript-typescript)` and `Security / CodeQL (actions)` — success
+- ⏭️ **Rust CI/CD (main)** — skipped (no failure)
+- ✅ Also green: Detect Changes, JavaScript Syntax Pre-Check, Check for Manual Version Changes, Check for Changesets, Security/Dependency Review, Security/Secrets Scan, Security/JavaScript Dependency Audit, Dependency Freshness, Security/Pipeline Status
+- ⏭️ Skipped: Create Changeset PR
+- 🔄 **Still in progress:** Test (Bun on ubuntu-26.04), Test (Bun on windows-2025), Test (Bun on macos-26), Code Coverage (JavaScript)
+
+## PR 291
+
+- **Mergeable state:** `MERGEABLE` (no conflicts)
+- **Checks (22 total on head fb3b004):**
+  - **Passing: 15**
+  - **Failing: 1** — `CodeQL` (github-advanced-security)
+  - **Pending: 4** — Test (Bun ubuntu-26.04 / windows-2025 / macos-26), Code Coverage (JavaScript)
+  - **Skipped: 2** — Rust CI/CD (main), Create Changeset PR
+
+The failing `CodeQL` check is **not a vulnerability finding**. Its summary title is *"2 configurations not found"*: Code scanning cannot determine alerts introduced by the PR because two CodeQL configs present on `refs/heads/main` don't exist in the PR — `.github/workflows/security.yml: codeql/language:rust` and `.github/workflows/js.yml: rust-codeql`. This looks like a config drift between main and the branch (likely related to the workflow changes in this PR).
+
+## Verdict
+
+**PR 291 is not yet fully green.** What still blocks it:
+1. **4 pending jobs** in run 49242820816 (three Bun test matrices + JS Code Coverage) — these are the real signal; the heavy jobs (Behavioral Parity and Translation, Lint and Format, workflow CodeQL) have already passed, so they're likely to go green.
+2. **1 failing check** — the advanced-security `CodeQL` config-mismatch failure, which needs its configuration reconciled with main (or the branch configs restored/renamed) to clear.
+3. Auto-merge is **disabled** on the PR, so even once green it won't merge automatically.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+task prompt:
+In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+All checks are done. Here is the full read-only report:
+
+## JavaScript CI/CD run for commit fb3b004
+
+- **Run id:** 49242820816 (workflow "JavaScript CI/CD", branch `natural-language-mode`, head SHA `fb3b00405fef90bbf2f93a97973e96dab92e8a22`)
+- **Status:** `in_progress`, **conclusion:** none yet (running ~2m22s at check time)
+
+Job state so far — **no job has failed**:
+- ✅ **Behavioral Parity and Translation** — success
+- ✅ **Lint and Format Check** — success
+- ✅ **CodeQL** — both workflow CodeQL jobs passed: `Security / CodeQL (javascript-typescript)` and `Security / CodeQL (actions)` — success
+- ⏭️ **Rust CI/CD (main)** — skipped (no failure)
+- ✅ Also green: Detect Changes, JavaScript Syntax Pre-Check, Check for Manual Version Changes, Check for Changesets, Security/Dependency Review, Security/Secrets Scan, Security/JavaScript Dependency Audit, Dependency Freshness, Security/Pipeline Status
+- ⏭️ Skipped: Create Changeset PR
+- 🔄 **Still in progress:** Test (Bun on ubuntu-26.04), Test (Bun on windows-2025), Test (Bun on macos-26), Code Coverage (JavaScript)
+
+## PR 291
+
+- **Mergeable state:** `MERGEABLE` (no conflicts)
+- **Checks (22 total on head fb3b004):**
+  - **Passing: 15**
+  - **Failing: 1** — `CodeQL` (github-advanced-security)
+  - **Pending: 4** — Test (Bun ubuntu-26.04 / windows-2025 / macos-26), Code Coverage (JavaScript)
+  - **Skipped: 2** — Rust CI/CD (main), Create Changeset PR
+
+The failing `CodeQL` check is **not a vulnerability finding**. Its summary title is *"2 configurations not found"*: Code scanning cannot determine alerts introduced by the PR because two CodeQL configs present on `refs/heads/main` don't exist in the PR — `.github/workflows/security.yml: codeql/language:rust` and `.github/workflows/js.yml: rust-codeql`. This looks like a config drift between main and the branch (likely related to the workflow changes in this PR).
+
+## Verdict
+
+**PR 291 is not yet fully green.** What still blocks it:
+1. **4 pending jobs** in run 49242820816 (three Bun test matrices + JS Code Coverage) — these are the real signal; the heavy jobs (Behavioral Parity and Translation, Lint and Format, workflow CodeQL) have already passed, so they're likely to go green.
+2. **1 failing check** — the advanced-security `CodeQL` config-mismatch failure, which needs its configuration reconciled with main (or the branch configs restored/renamed) to clear.
+3. Auto-merge is **disabled** on the PR, so even once green it won't merge automatically.
+executed tool calls:
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [ok]
+- run_shell_command [failed]
+- run_shell_command [ok]
+- run_shell_command [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: In /home/konard/Archive/tmp/opencode/start-repo do a read-only CI and PR check. First run gh run list --limit 6 and find the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Report its run id, status, and conclusion. If it is still in progress, report which jobs have passed or failed so far, especially Behavioral Parity and Translation, the Rust CI/CD jobs, Lint and Format Check, and CodeQL. If it completed, report the final conclusion and any failed jobs with first error lines. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it.
+
+Formal AI output:
+I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable.
+
+Qwen output:
+All checks are done. Here is the full read-only report:
+
+## JavaScript CI/CD run for commit fb3b004
+
+- **Run id:** 49242820816 (workflow "JavaScript CI/CD", branch `natural-language-mode`, head SHA `fb3b00405fef90bbf2f93a97973e96dab92e8a22`)
+- **Status:** `in_progress`, **conclusion:** none yet (running ~2m22s at check time)
+
+Job state so far — **no job has failed**:
+- ✅ **Behavioral Parity and Translation** — success
+- ✅ **Lint and Format Check** — success
+- ✅ **CodeQL** — both workflow CodeQL jobs passed: `Security / CodeQL (javascript-typescript)` and `Security / CodeQL (actions)` — success
+- ⏭️ **Rust CI/CD (main)** — skipped (no failure)
+- ✅ Also green: Detect Changes, JavaScript Syntax Pre-Check, Check for Manual Version Changes, Check for Changesets, Security/Dependency Review, Security/Secrets Scan, Security/JavaScript Dependency Audit, Dependency Freshness, Security/Pipeline Status
+- ⏭️ Skipped: Create Changeset PR
+- 🔄 **Still in progress:** Test (Bun on ubuntu-26.04), Test (Bun on windows-2025), Test (Bun on macos-26), Code Coverage (JavaScript)
+
+## PR 291
+
+- **Mergeable state:** `MERGEABLE` (no conflicts)
+- **Checks (22 total on head fb3b004):**
+  - **Passing: 15**
+  - **Failing: 1** — `CodeQL` (github-advanced-security)
+  - **Pending: 4** — Test (Bun ubuntu-26.04 / windows-2025 / macos-26), Code Coverage (JavaScript)
+  - **Skipped: 2** — Rust CI/CD (main), Create Changeset PR
+
+The failing `CodeQL` check is **not a vulnerability finding**. Its summary title is *"2 configurations not found"*: Code scanning cannot determine alerts introduced by the PR because two CodeQL configs present on `refs/heads/main` don't exist in the PR — `.github/workflows/security.yml: codeql/language:rust` and `.github/workflows/js.yml: rust-codeql`. This looks like a config drift between main and the branch (likely related to the workflow changes in this PR).
+
+## Verdict
+
+**PR 291 is not yet fully green.** What still blocks it:
+1. **4 pending jobs** in run 49242820816 (three Bun test matrices + JS Code Coverage) — these are the real signal; the heavy jobs (Behavioral Parity and Translation, Lint and Format, workflow CodeQL) have already passed, so they're likely to go green.
+2. **1 failing check** — the advanced-security `CodeQL` config-mismatch failure, which needs its configuration reconciled with main (or the branch configs restored/renamed) to clear.
+3. Auto-merge is **disabled** on the PR, so even once green it won't merge automatically.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+I could not evaluate `the JavaScript CI/CD run for commit fb3b004 on branch natural-language-mode. Second run gh pr view 291 and report the mergeable state and the count of passing, failing, pending and skipped checks, naming any failing check. Report whether PR 291 is now fully green or what still blocks it`: unparseable. executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+All checks are done. Here is the full read-only report:
+
+## JavaScript CI/CD run for commit fb3b004
+
+- **Run id:** 49242820816 (workflow "JavaScript CI/CD", branch `natural-language-mode`, head SHA `fb3b00405fef90bbf2f93a97973e96dab92e8a22`)
+- **Status:** `in_progress`, **conclusion:** none yet (running ~2m22s at check time)
+
+Job state so far — **no job has failed**:
+- ✅ **Behavioral Parity and Translation** — success
+- ✅ **Lint and Format Check** — success
+- ✅ **CodeQL** — both workflow CodeQL jobs passed: `Security / CodeQL (javascript-typescript)` and `Security / CodeQL (actions)` — success
+- ⏭️ **Rust CI/CD (main)** — skipped (no failure)
+- ✅ Also green: Detect Changes, JavaScript Syntax Pre-Check, Check for Manual Version Changes, Check for Changesets, Security/Dependency Review, Security/Secrets Scan, Security/JavaScript Dependency Audit, Dependency Freshness, Security/Pipeline Status
+- ⏭️ Skipped: Create Changeset PR
+- 🔄 **Still in progress:** Test (Bun on ubuntu-26.04), Test (Bun on windows-2025), Test (Bun on macos-26), Code Coverage (JavaScript)
+
+## PR 291
+
+- **Mergeable state:** `MERGEABLE` (no conflicts)
+- **Checks (22 total on head fb3b004):**
+  - **Passing: 15**
+  - **Failing: 1** — `CodeQL` (github-advanced-security)
+  - **Pending: 4** — Test (Bun ubuntu-26.04 / windows-2025 / macos-26), Code Coverage (JavaScript)
+  - **Skipped: 2** — Rust CI/CD (main), Create Changeset PR
+
+The failing `CodeQL` check is **not a vulnerability finding**. Its summary title is *"2 configurations not found"*: Code scanning cannot determine alerts introduced by the PR because two CodeQL configs present on `refs/heads/main` don't exist in the PR — `.

@@ -1,0 +1,141 @@
+### formal-ai
+status: ok
+final answer:
+This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:
+
+1. Scope the document and its criteria: which items to include and which attributes distinguish them.
+2. Collect the list of items from verifiable sources and record links to those sources.
+3. Classify each item against the stated criteria.
+4. Assemble the document structure: title, sections, and a table or list.
+5. Export the finished structure to the requested format.
+
+Confirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule.
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+The task is fully complete:
+
+1. **Created** `/tmp/opencode/demo-note.txt` — exactly one line, 20 bytes written ("hello from formal-ai" + trailing newline).
+2. **Read the file back** — content returned successfully.
+
+**Reported content of `/tmp/opencode/demo-note.txt`:**
+
+```
+hello from formal-ai
+```
+
+Verification passed: the executing agent can perform file creation (and read-back) as expected.
+executed tool calls:
+- write_file [ok]
+- read_file [ok]
+
+task prompt:
+Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.
+
+summarization prompt sent to formal-ai:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:
+
+1. Scope the document and its criteria: which items to include and which attributes distinguish them.
+2. Collect the list of items from verifiable sources and record links to those sources.
+3. Classify each item against the stated criteria.
+4. Assemble the document structure: title, sections, and a table or list.
+5. Export the finished structure to the requested format.
+
+Confirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule.
+executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+The task is fully complete:
+
+1. **Created** `/tmp/opencode/demo-note.txt` — exactly one line, 20 bytes written ("hello from formal-ai" + trailing newline).
+2. **Read the file back** — content returned successfully.
+
+**Reported content of `/tmp/opencode/demo-note.txt`:**
+
+```
+hello from formal-ai
+```
+
+Verification passed: the executing agent can perform file creation (and read-back) as expected.
+executed tool calls:
+- write_file [ok]
+- read_file [ok]
+
+summarization prompt sent to qwen:
+Summarize the run record of this task. When the task expected a full reading of content, the summary reproduces that content completely. Summarize away the executed commands and tool noise. Keep the result short.
+
+Task: Create the file /tmp/opencode/demo-note.txt containing exactly one line with the text hello from formal-ai, then read the file back and report its content. This is a verification task to confirm the executing agent can perform file creation now that the global formal-ai command is installed.
+
+Formal AI output:
+This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:
+
+1. Scope the document and its criteria: which items to include and which attributes distinguish them.
+2. Collect the list of items from verifiable sources and record links to those sources.
+3. Classify each item against the stated criteria.
+4. Assemble the document structure: title, sections, and a table or list.
+5. Export the finished structure to the requested format.
+
+Confirm the plan or refine the criteria and sources and I will continue with concrete steps. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule.
+
+Qwen output:
+The task is fully complete:
+
+1. **Created** `/tmp/opencode/demo-note.txt` — exactly one line, 20 bytes written ("hello from formal-ai" + trailing newline).
+2. **Read the file back** — content returned successfully.
+
+**Reported content of `/tmp/opencode/demo-note.txt`:**
+
+```
+hello from formal-ai
+```
+
+Verification passed: the executing agent can perform file creation (and read-back) as expected.
+
+Formal AI summary:
+Run record:
+
+### formal-ai
+status: ok
+final answer:
+This is a document-generation request. I am a deterministic symbolic solver: I cannot research arbitrary live data on the web and I do not render binary files directly, so I decompose the task into the formal plan the universal algorithm produces (decompose → tests → drafts → composition). The document workflow uses link-foundation/meta-language for txt, Markdown, HTML, PDF, and DOCX representation/conversion, with concept profiles for headings, paragraphs, lists, strong/bold text, emphasis, and hyperlinks:
+
+1. Scope the document and its criteria: which items to include and which attributes distinguish them. If you need facts that are not in the local Links Notation memory, name a source and I will add it as a links rule. executed tool calls:
+(none)
+
+### qwen
+status: ok
+final answer:
+The task is fully complete:
+
+1. **Created** `/tmp/opencode/demo-note.
+
+Learned standing requirement (plan): Do not plan and do not inspect the directory again.
+
+qwen summarization response:
+**Run record**
+
+- **formal-ai** — status: ok. No tool calls executed. Rather than creating the file, it returned a document-generation plan (scope criteria, collect items with source links, classify, assemble structure, export), asking for confirmation of the plan or criteria. It did not produce the file content.
+- **qwen** — status: ok. Created `/tmp/opencode/demo-note.txt` with exactly one line (20 bytes including trailing newline), then read it back.
+
+**Reported content of `/tmp/opencode/demo-note.txt`:**
+
+```
+hello from formal-ai
+```
+
+Verification passed: file creation and read-back both work as expected.
+
+Standing requirement learned: do not plan and do not inspect the directory again.

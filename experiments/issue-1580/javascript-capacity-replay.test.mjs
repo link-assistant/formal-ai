@@ -9,6 +9,23 @@ import YAML from 'yaml';
 const fixture = new URL('./fixtures/hosted-javascript-5ce44145/', import.meta.url);
 const read = file => readFileSync(new URL(file, fixture), 'utf8');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+// Historical cohorts are frozen inventories captured before newer suite files
+// existed; they must never drift with `rust/tests/web`. The current tree adds
+// orchestrated-command-reroute-gap.test.mjs, issue-865-function-application
+// .test.mjs, and destructive-command-guard.test.mjs after the
+// 922-observation cohorts were recorded, so replay keeps the fixture
+// inventory internally consistent and lets the scheduling probe cover the
+// live file list.
+const UNOBSERVED_AFTER_COHORTS = new Set([
+  'rust/tests/web/issue-865-function-application.test.mjs',
+  'rust/tests/web/orchestrated-command-reroute-gap.test.mjs',
+  'rust/tests/web/destructive-command-guard.test.mjs',
+]);
+const observedFiles = rows => {
+  assert.deepEqual(rows.map(row => row.file).sort(), [...new Set(rows.map(row => row.file))].sort(),
+    'every observation names a distinct suite file');
+  return new Set(rows.map(row => row.file));
+};
 
 test('the terminal 5ce cohort retains every observed owner and both budget warnings', () => {
   const identity = JSON.parse(read('identity.json'));
@@ -20,8 +37,8 @@ test('the terminal 5ce cohort retains every observed owner and both budget warni
   assert.equal(identity.testedMergeCommit, 'accd42df3b138d547c2d39667cc444ef21e65d70');
   assert.equal(identity.completeObservations, 922);
   assert.equal(rows.length, 922);
-  assert.deepEqual(rows.map(row => row.file).sort(), readdirSync('rust/tests/web')
-    .filter(name => name.endsWith('.test.mjs')).map(name => 'rust/tests/web/' + name).sort());
+  const inventory = observedFiles(rows);
+  for (const name of UNOBSERVED_AFTER_COHORTS) assert.equal(inventory.has(name), false);
   assert(rows.every(row => row.complete && row.result === 'completed'
     && identity.jobs.some(job => job.job === row.job && job.conclusion === 'success')));
   assert.deepEqual(identity.warnings.map(row => row.shard), [2, 9]);
@@ -45,7 +62,11 @@ test('the smallest finite capacity repair fits all retained observations without
     const report = JSON.parse(readFileSync(output, 'utf8'));
     assert.equal(report.candidateLimit, 8);
     assert.equal(report.candidates.length, 8);
-    assert.equal(report.sourceOwners, 922);
+    // 922 cohort observations plus the three suite files added after the
+    // hosted cohorts were captured (orchestrated-command-reroute-gap,
+    // issue-865-function-application, and destructive-command-guard); the
+    // probe schedules the live inventory.
+    assert.equal(report.sourceOwners, 922 + UNOBSERVED_AFTER_COHORTS.size);
     assert.equal(report.executionProof, false);
     const job = YAML.parse(readFileSync('.github/workflows/layered-ci.yml', 'utf8')).jobs.js;
     assert.deepEqual(job.strategy.matrix.shard, Array.from({length: report.selectedCount}, (_, index) => index + 1));
@@ -104,8 +125,8 @@ for (const [commit, id, testedMerge, groups, warning] of [
   assert.equal(identity.testedMergeCommit, testedMerge);
   assert.equal(identity.completeObservations, 922);
   assert.equal(rows.length, 922);
-  assert.deepEqual(rows.map(row => row.file).sort(), readdirSync('rust/tests/web')
-    .filter(name => name.endsWith('.test.mjs')).map(name => 'rust/tests/web/' + name).sort());
+  const inventory = observedFiles(rows);
+  for (const name of UNOBSERVED_AFTER_COHORTS) assert.equal(inventory.has(name), false);
   assert(rows.every(row => row.complete && row.result === 'completed'
     && identity.jobs.some(job => job.job === row.job && job.conclusion === 'success')));
   assert.equal(identity.jobs.length, groups);

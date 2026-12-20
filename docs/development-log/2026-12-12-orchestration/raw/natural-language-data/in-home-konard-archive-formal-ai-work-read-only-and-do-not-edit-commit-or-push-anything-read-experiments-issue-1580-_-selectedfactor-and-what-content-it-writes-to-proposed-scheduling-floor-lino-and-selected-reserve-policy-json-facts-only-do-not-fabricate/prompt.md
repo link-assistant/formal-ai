@@ -1,0 +1,5 @@
+# In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.
+
+```text
+In /home/konard/Archive/formal-ai work read only and do not edit commit or push anything. Read experiments/issue-1580/probe-hosted-javascript-reserve.mjs in full and report with line numbers: whether the probe reads the golden durations file data/meta/javascript-test-durations.lino to choose the allowance factor or computes the maximum fitting factor independently of golden; what sets report.selectedFactor; and what content it writes to proposed-scheduling-floor.lino and selected-reserve-policy.json. Facts only, do not fabricate.
+```
