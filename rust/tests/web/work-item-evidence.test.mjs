@@ -757,6 +757,21 @@ test('an incomplete workflow cannot hide a build helper or the actual locked pac
   assert.deepEqual(upstream.report.candidateEdits, []);
 });
 
+test('a multiline audit finding in a CI log cannot authorize a mismatched installer edit', () => {
+  const task = 'Inspect logs/audit.log and Dockerfile.\n\nIn scripts/install.sh replace `--locked` with `--force`.';
+  const files = {
+    'logs/audit.log': 'audit 12:00:00 \x1b[31mCrate: \x1b[0m widget\naudit 12:00:01 Version: 1.2.3\naudit 12:00:02 ^[[31mWarning: ^[[0m yanked',
+    Dockerfile: 'COPY scripts/install.sh /tmp/setup.sh',
+    'scripts/install.sh': 'cargo install --path . --locked',
+    'Cargo.lock': '[[package]]\nname = "widget"\nversion = "1.2.4"'
+  };
+  const { report } = replayBindings(task, files, ['read', 'edit']);
+  assert.deepEqual(report.checks, [{ kind: 'locked-package', installer: 'scripts/install.sh',
+    path: 'Cargo.lock', name: 'widget', version: '1.2.3', status: 'failed' }]);
+  assert.deepEqual(report.candidateEdits, []);
+  assert.equal(files['scripts/install.sh'], 'cargo install --path . --locked');
+});
+
 test('the issue route continues past missing evidence and performs the bound local edit', async () => {
   const issue = 'https://github.com/example/project/issues/90';
   const messages = [{ role: 'user', content: 'Implement ' + issue }];

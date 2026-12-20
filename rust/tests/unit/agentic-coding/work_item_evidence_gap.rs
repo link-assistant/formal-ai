@@ -485,3 +485,28 @@ fn workflow_calls_are_followed_to_the_installers_own_lock() {
     assert_eq!(record["effects"], json!([]));
     assert_eq!(record["verified"], false);
 }
+
+#[test]
+fn multiline_audit_finding_blocks_a_mismatched_installer_edit() {
+    let task = "Inspect logs/audit.log and Dockerfile.\n\nIn scripts/install.sh replace `--locked` with `--force`.";
+    let files = [
+        (
+            "logs/audit.log",
+            "audit 12:00:00 \x1b[31mCrate: \x1b[0m widget\naudit 12:00:01 Version: 1.2.3\naudit 12:00:02 ^[[31mWarning: ^[[0m yanked",
+        ),
+        ("Dockerfile", "COPY scripts/install.sh /tmp/setup.sh"),
+        ("scripts/install.sh", "cargo install --path . --locked"),
+        (
+            "Cargo.lock",
+            "[[package]]\nname = \"widget\"\nversion = \"1.2.4\"",
+        ),
+    ];
+    let AgenticPlan::Final(answer) = replay_bindings(task, &files, &["read", "edit"]) else {
+        panic!("a lock mismatch cannot support an installer change");
+    };
+    let record =
+        crate::agentic_coding::work_item_report::reported_work_item_record(&answer).unwrap();
+    assert_eq!(record["checks"][0]["status"], "failed");
+    assert_eq!(record["checks"][0]["version"], "1.2.3");
+    assert_eq!(record["candidateEdits"], json!([]));
+}

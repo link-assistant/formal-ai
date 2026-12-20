@@ -32,8 +32,20 @@ pub(super) fn existing(text: &str) -> bool {
     pattern!(r"(?i)\bexisting\b").is_match(text)
 }
 
-pub(super) fn yanked(text: &str) -> bool {
-    pattern!(r"(?i)\byanked\b").is_match(text)
+// Group cargo audit fields before discarding unrelated log lines.
+pub(super) fn cargo_warnings(text: &str) -> Vec<String> {
+    let yanked = pattern!(r"(?i)\byanked\b");
+    if !yanked.is_match(text) {
+        return Vec::new();
+    }
+    let plain = pattern!(r"(?:\x1b|\^\[)\[[0-9;]*m").replace_all(text, "");
+    pattern!(r"(?m)^.*?\bCrate:[ \t]+([\w-]+)[ \t]*\r?\n.*?\bVersion:[ \t]+([\w.-]+)[ \t]*\r?\n.*?\bWarning:[ \t]+yanked\b")
+        .replace_all(&plain, "${1}@${2} yanked")
+        .lines()
+        .filter(|line| yanked.is_match(line))
+        .take(16)
+        .map(str::to_owned)
+        .collect()
 }
 
 fn local(path: &str) -> bool {
@@ -235,11 +247,7 @@ pub(super) fn follow_inputs(
 
 fn lock_checks(task: &str, evidence: &Evidence) -> Vec<Value> {
     let mut checks = Vec::new();
-    for line in task
-        .lines()
-        .filter(|line| yanked(line))
-        .chain(evidence.warnings.iter().map(String::as_str))
-    {
+    for line in cargo_warnings(task).iter().chain(&evidence.warnings) {
         let Some(warning) =
             pattern!(r"\b([\w-]+)(?:@|[: ]+v?)(\d+\.\d+\.\d+(?:-[\w.-]+)?)\b").captures(line)
         else {

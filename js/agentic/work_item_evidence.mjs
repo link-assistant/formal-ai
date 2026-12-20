@@ -1,7 +1,7 @@
 import { observedManifestFacts } from './source_manifest_facts.mjs';
 // Bounded repository observations before an unsupported work-item execution gap.
 // Native twin: rust/src/agentic_coding/work_item_evidence.rs.
-import { scriptInput, buildBindings, lockChecks, interfacePlans, independentEdit, workflowAudit } from './work_item_bindings.mjs';
+import { scriptInput, buildBindings, cargoWarnings, lockChecks, interfacePlans, independentEdit, workflowAudit } from './work_item_bindings.mjs';
 import { Progress } from './progress.mjs';
 import { Capability } from './capability.mjs';
 import { toolFor } from './capability_router.mjs';
@@ -155,7 +155,7 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     observations = [],
     unresolved = [],
     terms = [],
-    sources = new Map(), locks = [], warnings = [];
+    sources = new Map(), locks = [], warnings = cargoWarnings(task);
   const attachments = collectWorkItemAttachments(task, workItem, leads.attachments, progress, tools);
   if (attachments.step !== null) return attachments.step;
   observations.push(...attachments.observations);
@@ -164,7 +164,7 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
   const finish = (reason, refused = null) => {
     const targets = references.filter(row => !row.external).map(row => row.target);
     const candidates = interfacePlans(requirements, sources, targets);
-    const checks = lockChecks([task, ...warnings].join('\n'), locks, sources);
+    const checks = lockChecks(warnings, locks, sources);
     const edit = refused || unbound || !['EvidenceCollected', 'UnresolvedReferences', 'IncompleteSourceObservation'].includes(reason)
       ? null : independentEdit(requirements, sources, messages, tools, task, checks);
     if (edit?.step) return edit.step;
@@ -244,7 +244,7 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     observations.push(observation);
     if (complete) {
       sources.set(path, observed.source);
-      if (path.endsWith('.log')) warnings.push(...observed.source.split('\n').filter(line => /\byanked\b/iu.test(line)).slice(0, 16));
+      if (path.endsWith('.log')) warnings.push(...cargoWarnings(observed.source));
     }
     if (complete && (path.endsWith('.toml') || path.endsWith('.json'))) {
       try {
@@ -359,7 +359,7 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     const text = String(attempt.detail);
     const complete = new TextEncoder().encode(text).length <= 262144;
     incomplete ||= !complete;
-    if (complete) warnings.push(...text.split('\n').filter(line => /\byanked\b/iu.test(line)).slice(0, 16));
+    if (complete) warnings.push(...cargoWarnings(text));
     const source = workflowSource(run, apiRecord ?? workflowRunRecord(run, pageAttempt), audit);
     if (source !== null && !workflowSources.has(source.path)) workflowSources.set(source.path, url);
     observations.push({

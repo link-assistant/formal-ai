@@ -206,13 +206,7 @@ impl Evidence {
         self.observations.push(observation);
         if let Some(source) = source {
             if path.ends_with(".log") {
-                self.warnings.extend(
-                    source
-                        .lines()
-                        .filter(|line| bindings::yanked(line))
-                        .take(16)
-                        .map(str::to_owned),
-                );
+                self.warnings.extend(bindings::cargo_warnings(source));
             }
             self.sources.push(source.to_owned());
             self.paths.push(path.to_owned());
@@ -450,12 +444,7 @@ fn next_step(
         let complete = text.len() <= 262_144;
         incomplete |= !complete;
         if complete {
-            evidence.warnings.extend(
-                text.lines()
-                    .filter(|line| bindings::yanked(line))
-                    .take(16)
-                    .map(str::to_owned),
-            );
+            evidence.warnings.extend(bindings::cargo_warnings(text));
         }
         let mut observation = json!({
             "url":url, "kind":kind, "authority":"evidence-only",

@@ -64,11 +64,19 @@ export function buildBindings(path, source) {
   return { edges, locks, truncated };
 }
 
+// Cargo audit reports the crate, version and finding on consecutive lines.
+// Preserve that grouping even with ANSI colours and CI timestamps.
+export function cargoWarnings(text) {
+  if (!/\byanked\b/iu.test(text)) return [];
+  return text.replace(/(?:\x1b|\^\[)\[[0-9;]*m/gu, '')
+    .replace(/^.*?\bCrate:[ \t]+([\w-]+)[ \t]*\r?\n.*?\bVersion:[ \t]+([\w.-]+)[ \t]*\r?\n.*?\bWarning:[ \t]+yanked\b/gmu, '$1@$2 yanked')
+    .split('\n').filter(line => /\byanked\b/iu.test(line)).slice(0, 16);
+}
+
 /** A warning is evidence to check, never proof the installed lock has that version. */
-export function lockChecks(task, locks, sources) {
+export function lockChecks(warnings, locks, sources) {
   const checks = [];
-  for (const line of task.split('\n')) {
-    if (!/\byanked\b/iu.test(line)) continue;
+  for (const line of warnings) {
     const warning = /\b([\w-]+)(?:@|[: ]+v?)(\d+\.\d+\.\d+(?:-[\w.-]+)?)\b/u.exec(line);
     if (!warning) continue;
     const [, name, version] = warning;
