@@ -244,7 +244,7 @@ fn has_blob_link(task: &str) -> bool {
 }
 
 /// The file references of `task`, in order of first mention.
-pub(super) fn work_item_references(task: &str, work_item: &str) -> Vec<WorkItemReference> {
+fn work_item_references(task: &str, work_item: &str) -> Vec<WorkItemReference> {
     evidence_references(task, work_item, &mut Vec::new())
 }
 
@@ -496,6 +496,25 @@ fn find_command(name: &str) -> String {
         "100",
     ]
     .join(" ")
+}
+
+/// Only the exact fallback search for a local reference can recover from a
+/// shell failure. Implementation and verification failures remain fatal.
+pub(super) fn is_evidence_lookup(attempt: &ToolAttempt, task: &str, work_item: &str) -> bool {
+    match attempt.capability {
+        Capability::Read | Capability::Glob => true,
+        Capability::Run => {
+            let Some(command) = attempt.arguments.as_deref().and_then(command_argument) else {
+                return false;
+            };
+            work_item_references(task, work_item)
+                .iter()
+                .any(|reference| {
+                    !reference.external && command == find_command(base_name(&reference.target))
+                })
+        }
+        _ => false,
+    }
 }
 
 /// The search actions for `reference`: the glob tool first, then a bounded `find` through the shell.
