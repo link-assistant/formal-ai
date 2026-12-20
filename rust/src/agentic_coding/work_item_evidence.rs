@@ -10,6 +10,9 @@
 //! A work item that names no file is still read for evidence (issue #1483):
 //! attachments may have caller observations, linked documents are fetched as evidence and
 //! code identifiers in backticks are searched and their best file read.
+#[path = "work_item_bindings.rs"]
+mod bindings;
+
 use super::final_result::{FinalDisposition, FinalResult};
 use super::planner::{AgenticPlan, Capability, PlannedToolCall, plan_one, tool_for};
 use super::progress::{Progress, ToolAttempt};
@@ -17,12 +20,12 @@ use super::source_manifest_facts::observed_manifest_facts;
 use super::work_item_attachments::{bind_requirements, collect_work_item_attachments};
 use super::work_item_leads::{
     MAXIMUM_DOCUMENTS, MAXIMUM_RELATED_PAGES, WorkItemLeads, document_action, document_attempt_for,
-    symbol_actions, symbol_attempt_for, symbol_matches, work_item_leads, work_item_symbols,
+    evidence_symbols, symbol_actions, symbol_attempt_for, symbol_matches, work_item_leads,
 };
 use super::work_item_references::{
-    MAXIMUM_CANDIDATE_READS, ReadOutcome, WorkItemReference, attempt_for, product_name,
-    ranked_candidates, read_attempt_for, read_outcome, same_path, search_actions, search_matches,
-    work_item_references, work_item_repository, workspace_roots,
+    MAXIMUM_CANDIDATE_READS, ReadOutcome, WorkItemReference, attempt_for, evidence_references,
+    product_name, ranked_candidates, read_attempt_for, read_outcome, same_path, search_actions,
+    search_matches, work_item_repository, workspace_roots,
 };
 use super::work_item_report::{refusal, work_item_record_final};
 use crate::protocol::{ChatMessage, client_working_directory};
@@ -90,23 +93,19 @@ impl RepositoryWorkflowRun<'_> {
     }
 
     /// Keep the failing run's revision distinct from the current checkout's source digest.
-    fn source_path<'a>(&self, record: &'a Value) -> Option<&'a str> {
-        static PATH: OnceLock<Regex> = OnceLock::new();
+    fn source_path<'a>(&self, record: &'a Value, audit: bool) -> Option<&'a str> {
         let path = record["path"].as_str()?;
-        if record["status"] != "completed"
-            || !matches!(
-                record["conclusion"].as_str()?,
-                "failure" | "timed_out" | "startup_failure"
-            )
+        let status = record["status"].as_str()?;
+        let failed = status == "completed"
+            && matches!(
+                record["conclusion"].as_str(),
+                Some("failure" | "timed_out" | "startup_failure")
+            );
+        if !(failed || audit && matches!(status, "completed" | "queued" | "in_progress"))
             || !record["head_repository"]["full_name"]
                 .as_str()?
                 .eq_ignore_ascii_case(self.repository)
-            || !PATH
-                .get_or_init(|| {
-                    Regex::new(r"\A\.github/workflows/[A-Za-z0-9][A-Za-z0-9_.-]*\.ya?ml\z")
-                        .expect("StaticWorkflowPathPattern")
-                })
-                .is_match(path)
+            || !bindings::workflow_path(path)
         {
             return None;
         }
@@ -142,6 +141,9 @@ struct Evidence {
     terms: Vec<String>,
     /// Complete sources read, kept to name an absent requested interface.
     sources: Vec<String>,
+    paths: Vec<String>,
+    locks: Vec<(String, Option<String>)>,
+    warnings: Vec<String>,
 }
 
 impl Evidence {
@@ -203,7 +205,11 @@ impl Evidence {
         }
         self.observations.push(observation);
         if let Some(source) = source {
+            if path.ends_with(".log") {
+                self.warnings.extend(bindings::cargo_warnings(source));
+            }
             self.sources.push(source.to_owned());
+            self.paths.push(path.to_owned());
         }
         if failed {
             ReadOutcome::Failed
@@ -383,6 +389,7 @@ fn next_step(
                 .map(|(index, url)| (index < MAXIMUM_RELATED_PAGES, url, "related")),
         );
     let mut pending_fetches = Vec::new();
+    let audit = bindings::workflow_audit(task);
     let mut workflow_sources = Vec::<(String, &str)>::new();
     for (within_budget, url, kind) in pages {
         if !within_budget {
@@ -436,6 +443,9 @@ fn next_step(
         let text = attempt.detail.as_str();
         let complete = text.len() <= 262_144;
         incomplete |= !complete;
+        if complete {
+            evidence.warnings.extend(bindings::cargo_warnings(text));
+        }
         let mut observation = json!({
             "url":url, "kind":kind, "authority":"evidence-only",
             "complete":complete,
@@ -447,7 +457,7 @@ fn next_step(
         }
         if let Some(run) = &run
             && let Some(record) = api_record.or_else(|| run.record(page_attempt))
-            && let Some(path) = run.source_path(&record)
+            && let Some(path) = run.source_path(&record, audit)
         {
             observation["workflowSource"] = json!({"path":path,"runHeadSha":record["head_sha"]});
             if !workflow_sources.iter().any(|(seen, _)| seen == path) {
@@ -458,6 +468,32 @@ fn next_step(
     }
     if !pending_fetches.is_empty() {
         return Step::Plan(AgenticPlan::ToolCalls(pending_fetches));
+    }
+    const PATTERN: &str = ".github/workflows/*.{yml,yaml}";
+    if audit && let Some(tool) = tool_for(tools, Capability::Glob) {
+        use super::work_item_references::{SearchAction, relative_match};
+        let action = SearchAction {
+            tool,
+            capability: Capability::Glob,
+            arguments: json!({"pattern":PATTERN}).to_string(),
+        };
+        let Some(attempt) = attempt_for(progress, &action) else {
+            return Step::Plan(plan_one(tool, action.arguments));
+        };
+        if attempt.succeeded {
+            for line in attempt.detail.lines().take(256) {
+                let path = relative_match(line, roots);
+                if bindings::workflow_path(path)
+                    && !workflow_sources.iter().any(|(seen, _)| seen == path)
+                {
+                    workflow_sources.push((path.to_owned(), PATTERN));
+                }
+            }
+        } else {
+            evidence.unresolved.push(
+                json!({"reference":PATTERN,"kind":"workflow-source","reason":"SearchFailed"}),
+            );
+        }
     }
     let mut pending_source_reads = Vec::new();
     for (index, (path, url)) in workflow_sources.iter().enumerate() {
@@ -491,7 +527,16 @@ fn next_step(
             }
             continue;
         };
-        let outcome = evidence.observe(url, path, attempt, "linked-workflow-run");
+        let outcome = evidence.observe(
+            url,
+            path,
+            attempt,
+            if *url == PATTERN {
+                "workflow-search"
+            } else {
+                "linked-workflow-run"
+            },
+        );
         if outcome == ReadOutcome::Failed {
             evidence
                 .unresolved
@@ -503,7 +548,18 @@ fn next_step(
     if !pending_source_reads.is_empty() {
         return Step::Plan(AgenticPlan::ToolCalls(pending_source_reads));
     }
-    if !references.is_empty() {
+    if let Some(step) = bindings::follow_inputs(
+        task,
+        messages,
+        read,
+        progress,
+        roots,
+        evidence,
+        &mut incomplete,
+    ) {
+        return step;
+    }
+    if !references.is_empty() || audit && !workflow_sources.is_empty() {
         return if !evidence.unresolved.is_empty() {
             Step::Finish("UnresolvedReferences")
         } else if incomplete {
@@ -648,6 +704,20 @@ pub(super) fn evidence_gap(
         .into_iter()
         .filter(|name| !sources.iter().any(|source| source.contains(name.as_str())))
         .collect::<Vec<_>>();
+    let prerequisites = absent
+        .iter()
+        .filter(|name| {
+            requirements.iter().any(|row| {
+                row["text"]
+                    .as_str()
+                    .is_some_and(|text| bindings::existing(text) && text.contains(name.as_str()))
+            })
+        })
+        .map(|name| format!("resolve-interface:{name}"))
+        .collect::<Vec<_>>();
+    if !prerequisites.is_empty() {
+        return Some(("MissingInterfacePrerequisite", prerequisites));
+    }
     if !absent.is_empty() {
         let work = absent
             .iter()
@@ -760,22 +830,25 @@ pub(super) fn plan_work_item_evidence(
     unbound: Option<&str>,
     result: &mut Option<FinalResult>,
 ) -> Option<AgenticPlan> {
-    let named = !work_item_evidence_paths(task).is_empty();
-    let references = if named {
-        work_item_references(task, work_item)
-    } else {
-        Vec::new()
-    };
+    let mut optional = Vec::new();
+    let mut references = evidence_references(task, work_item, &mut optional);
+    if references.iter().all(|row| row.external)
+        && super::work_item_references::work_item_evidence_paths(task, true).is_empty()
+    {
+        references.clear();
+    }
+    let named = !references.is_empty() || !optional.is_empty();
     let leads = work_item_leads(task, work_item);
     let repository = work_item_repository(work_item);
     // Identifiers are searched only when the work item names no file: a named file is the narrower evidence.
     let symbols = if references.is_empty() {
-        work_item_symbols(task)
+        evidence_symbols(task, &optional)
     } else {
         Vec::new()
     };
     // A work item with neither a file nor a lead is left to the general planner.
     if !named
+        && !bindings::workflow_audit(task)
         && leads.attachments.is_empty()
         && leads.documents.is_empty()
         && leads.related.is_empty()
@@ -812,9 +885,39 @@ pub(super) fn plan_work_item_evidence(
         Step::Finish(reason) => (reason, None),
         Step::Refuse(path) => ("ReadPolicyRefused", Some(refusal(&requirements, &path))),
     };
-    let gap = (reason == "EvidenceCollected")
-        .then(|| evidence_gap(&requirements, &evidence.observations, &evidence.sources))
-        .flatten();
+    let allow_edit = refused.is_none()
+        && unbound.is_none()
+        && matches!(
+            reason,
+            "EvidenceCollected" | "UnresolvedReferences" | "IncompleteSourceObservation"
+        );
+    let plans = match bindings::plan_bindings(
+        task,
+        messages,
+        tools,
+        &requirements,
+        &evidence,
+        &references,
+        allow_edit,
+    ) {
+        Ok(plans) => plans,
+        Err(step) => return Some(step),
+    };
+    let gap = plans.gap.or_else(|| {
+        (reason == "EvidenceCollected")
+            .then(|| evidence_gap(&requirements, &evidence.observations, &evidence.sources))
+            .flatten()
+    });
+    let mut remaining = evidence_remaining_work(&evidence.unresolved, gap.as_ref(), unbound);
+    for check in &plans.checks {
+        if check["status"] != "passed"
+            && let Some(path) = check["path"]
+                .as_str()
+                .or_else(|| check["installer"].as_str())
+        {
+            remaining.push(format!("verify-lock:{path}"));
+        }
+    }
     let mut payload = json!({
         "schema":"repository-work-item-evidence/v1", "reason":reason,"workItem":work_item,
         "taskIdentity":crate::source_fetch::sha256_hex(task.as_bytes()),
@@ -822,14 +925,14 @@ pub(super) fn plan_work_item_evidence(
         "decomposition":[
             {"step":"collect_repository_evidence", "status":if reason == "EvidenceCollected" {"observed"} else {"incomplete"}},
             {"step":"bind_requirements_to_source", "status":"unverified"},
-            {"step":"implement_requested_change", "status":"not_executed"},
+            {"step":"implement_requested_change", "status":if plans.effects.is_empty() {"not_executed"} else {"partial"}},
             {"step":"verify_artifact_and_requirements", "status":"not_executed"}
         ],
-        "remainingWork":evidence_remaining_work(&evidence.unresolved, gap.as_ref(), unbound),
+        "remainingWork":remaining,
         "observations":evidence.observations, "unresolved":evidence.unresolved, "terms":evidence.terms,
-        "coverage":"explicit references; exact path, then file-name search; at most eight files, two linked documents, and 64 related pages; at most eight linked workflow sources; at most four caller-materialized attachments; at most three identifiers when no file is named",
-        "candidateEdits":[], "checks":[], "effects":[],
-        "authored":false, "verified":false
+        "coverage":"explicit references; exact path, then file-name search; at most eight files, two linked documents, and 64 related pages; at most eight workflow sources and 32 build inputs; at most four caller-materialized attachments; at most three identifiers when no file is named",
+        "optionalEvidence":optional,"candidateEdits":plans.candidates, "checks":plans.checks, "effects":plans.effects,
+        "authored":!plans.effects.is_empty(), "verified":false,"complete":false
     });
     add_missing_attachment_outcome(&mut payload);
     if let Some((kind, _)) = &gap {

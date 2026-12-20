@@ -23,14 +23,40 @@ import { jsonText } from './plan.mjs';
  * With `dotSlash`, a leading `./` is dropped instead of rejecting the token.
  */
 export function workItemEvidencePaths(task, dotSlash = false) {
+  return sourcePaths(task, dotSlash, []);
+}
+
+function optionalKind(path, before, after) {
+  if (/(?:^|\/)node_modules\//u.test(path)
+    || /\b(?:dependency|third[ -]party|inside package|vendor)(?:\s+(?:stack|frame|path|code|file|at|from|in package|of|package)){0,4}[:`'" (]*$/iu.test(before)
+    || /^lib\//u.test(path) && /\b\d+\.\d+\.\d+\b.{0,140}$/u.test(before)) return 'dependency';
+  if (!path.includes('/') && (/\b(?:artifact|attachment|external|evidence bundle)s?(?:\s+(?:names?|files?|such as|including|called|named)){0,2}[:`'" (]*$/iu.test(before)
+    || /^[`'": ]*(?:\d+ bytes, sha256\b|(?:is )?(?:(?:unavailable|missing) )?(?:external )?(?:artifact|attachment)\b)/iu.test(after))) return 'artifact';
+  return null;
+}
+
+function sourcePaths(task, evidence, optional) {
   if (new TextEncoder().encode(task).length > 32768) return [];
   const paths = [];
+  let cursor = 0;
   for (const word of splitWhitespace(task).flatMap(part => part.split(/[`'"()[\],;]+/u))) {
+    if (!word) continue;
+    const start = task.indexOf(word, cursor);
+    cursor = start + word.length;
     let path = word.replace(/^[`'"(\[]+|[`'"),.;:\]]+$/gu, '');
-    if (dotSlash && path.startsWith('./')) path = path.slice(2);
-    if (!/^[A-Za-z0-9_-][A-Za-z0-9_./-]*\.(?:md|toml|json|rs|mjs|js|ts|yml|yaml|lino)$/u.test(path) || path.split('/').some(part => !part || part === '.' || part === '..') || paths.includes(path)) continue;
+    if (evidence) {
+      path = path.replace(/^\.\//u, '').replace(/:\d+(?:[-:]\d+)?(?:,\d+-\d+)*$/u, '');
+    }
+    const source = /^[A-Za-z0-9_-][A-Za-z0-9_./-]*\.(?:md|toml|json|rs|mjs|js|ts|yml|yaml|lino)$/u.test(path);
+    const build = evidence && /^(?:\.github\/workflows\/[\w.-]+\.ya?ml|(?:[\w.-]+\/)*(?:Dockerfile(?:\.[\w.-]+)?|Cargo\.lock|[\w.-]+\.(?:sh|bash|py|cjs|mts|log|txt)))$/u.test(path);
+    if ((!source && !build) || !validRelative(path) || paths.includes(path)) continue;
+    const kind = optionalKind(path, task.slice(0, start).split('\n').at(-1), task.slice(cursor));
+    if (kind) {
+      if (optional.length < 16 && !optional.some(row => row.reference === path)) optional.push({ reference: path, kind });
+      continue;
+    }
     paths.push(path);
-    if (paths.length === 8) break;
+    if (paths.length === MAXIMUM_REFERENCES) break;
   }
   return paths;
 }
@@ -76,8 +102,8 @@ function contextWords(task, offset, length) {
  * The file references of `task`, in order of first mention.
  * @returns {Array<{name: string, target: string, path: string|null, repository: string|null, external: boolean, context: string[]}>}
  */
-export function workItemReferences(task, workItem = null) {
-  const tokens = workItemEvidencePaths(task, true);
+export function workItemReferences(task, workItem = null, optional = []) {
+  const tokens = sourcePaths(task, true, optional);
   // A blob link names a file even when the text writes no path (issue #1483).
   if (!tokens.length && !/https:\/\/github\.com\/[^\s]+\/blob\//u.test(task)) return [];
   const home = workItemRepository(workItem);
@@ -106,7 +132,7 @@ export function workItemReferences(task, workItem = null) {
     const target = link ? link.path : name;
     const repository = link ? link.repository : null;
     const known = references.find(reference => reference.repository === repository
-      && (reference.target === target || reference.name === baseName(target) && (!target.includes('/') || !reference.target.includes('/'))));
+      && (reference.target === target || baseName(reference.target) === baseName(target) && (!target.includes('/') || !reference.target.includes('/'))));
     if (known) {
       if (target.includes('/') && !known.target.includes('/')) {
         known.target = target;
@@ -142,7 +168,7 @@ export function samePath(attempted, path, roots) {
 }
 
 /** A path from a search result, made relative to a workspace root when it lies under one. */
-function relativeMatch(line, roots) {
+export function relativeMatch(line, roots) {
   let path = line.trim();
   if (path.startsWith('./')) path = path.slice(2);
   for (const root of roots) {

@@ -142,7 +142,9 @@ export function workItemReport(record, task) {
   const schema = typeof record.schema === 'string' ? record.schema : 'work-item-record';
   paragraphs.push(filled('work-item-report-trace', language, [['schema', schema]]));
   // OpenCode's default output limit must leave the evidence status and obligation visible.
-  if (record.terminalState === 'blocked_missing_evidence' || record.observations?.some(row => row?.kind === 'attachment')) {
+  if (record.terminalState === 'blocked_missing_evidence' || record.optionalEvidence?.length
+    || record.schema === 'repository-work-item-evidence/v1' && record.candidateEdits?.length
+    || record.observations?.some(row => row?.kind === 'attachment' || row?.resolvedBy === 'build-input')) {
     const [headline, ...details] = paragraphs.map(paragraph => paragraph.replace(/\s*\n\s*/gu, ' '));
     const state = record.terminalState && !headline.includes(record.terminalState) ? ' `' + record.terminalState + '`' : '';
     return headline + state + '\n' + details.join(' ');

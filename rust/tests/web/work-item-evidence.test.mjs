@@ -668,3 +668,215 @@ test('the linked document of issue 1438 that cannot be fetched is the named gap'
   assert.deepEqual(record.unresolved.map(row => [row.kind, row.reason]), [['document', 'FetchFailed']]);
   assert.match(answer, /`ExternalEvidenceUnavailable`/u);
 });
+
+// #1716: replay one receipt per call, including failure and independent readback.
+function replayBindings(task, files, tools = ['read'], incomplete = []) {
+  const messages = [{ role: 'user', content: task }];
+  const reads = [];
+  for (let turn = 0; turn < 32; turn++) {
+    const plan = planWorkItemEvidence(task, messages, tools);
+    if (plan.kind === 'final') return { reads, report: recorded(plan) };
+    for (const call of plan.calls) {
+      const args = JSON.parse(call.arguments);
+      const path = args.filePath;
+      if (call.tool === 'edit') {
+        assert.equal(args.oldString, files[path]);
+        files[path] = args.newString;
+        observe(messages, call.tool, args, 'Edited successfully');
+        continue;
+      }
+      assert.equal(call.tool, 'read');
+      reads.push(path);
+      if (!Object.hasOwn(files, path)) observe(messages, 'read', args, 'Error: File not found', { is_error: true });
+      else observe(messages, 'read', args, files[path], {
+        source_read: { path, success: true, complete: !incomplete.includes(path), format: 'raw', source: files[path] }
+      });
+    }
+  }
+  assert.fail('observation queue did not settle');
+}
+
+test('external evidence and a missing source leave the independent edit executable and the task open', () => {
+  const task = [
+    'Artifact names such as event.json were sought as repository files.',
+    'Unavailable external artifact `event.json`.',
+    '- `inspect.json`: 123 bytes, sha256 abc',
+    'Dependency stack frame: lib/core/network/polling.js:10:4',
+    'Inspect src/missing.mjs.',
+    'In src/launcher.mjs replace `retry()` with `retryLater()`.',
+    'Audit src/extra.mjs:45-48.'
+  ].join('\n\n');
+  const files = { 'src/launcher.mjs': 'retry();\n', 'src/extra.mjs': 'start();\n' };
+  const { reads, report } = replayBindings(task, files, ['read', 'edit']);
+  assert.deepEqual(reads, ['src/missing.mjs', 'src/launcher.mjs', 'src/extra.mjs', 'src/launcher.mjs']);
+  assert.equal(files['src/launcher.mjs'], 'retryLater();\n');
+  assert.deepEqual(report.optionalEvidence.map(row => row.kind), ['artifact', 'artifact', 'dependency']);
+  assert.deepEqual(report.unresolved.map(row => row.target), ['src/missing.mjs']);
+  assert.equal(report.authored, true);
+  assert.equal(report.verified, false);
+  assert.equal(report.complete, false);
+});
+
+test('a requested shared interface binds both callers and its test even if the test is missing', () => {
+  const task = 'Create a shared buildNotice(event) for the formatters in src/chat.mjs and src/report.mjs and test both in tests/notice.test.mjs.';
+  const files = { 'src/chat.mjs': 'export function chat(event) {}', 'src/report.mjs': 'export function report(event) {}' };
+  const { report } = replayBindings(task, files);
+  const [candidate] = report.candidateEdits;
+  assert.equal(candidate.kind, 'create-interface');
+  assert.equal(candidate.name, 'buildNotice');
+  assert.deepEqual(candidate.callers, Object.keys(files));
+  assert.deepEqual(candidate.tests, ['tests/notice.test.mjs']);
+  assert.equal(report.verified, false);
+  assert.equal(report.authored, false);
+  assert.deepEqual(replayBindings(task.replace('Create a shared', 'Use existing'), files).report.candidateEdits, []);
+});
+
+test('an incomplete workflow cannot hide a build helper or the actual locked package', () => {
+  const task = 'Inspect .github/workflows/clean.yml and .github/workflows/build.yml. Cargo warning: package `widget@1.2.3` is yanked.';
+  const files = {
+    '.github/workflows/clean.yml': 'run: bash ignored.sh',
+    '.github/workflows/build.yml': 'steps:\n  - run: bash scripts/build.sh\n',
+    'scripts/build.sh': 'docker build -f images/Dockerfile .\n',
+    'images/Dockerfile': 'COPY scripts/install.sh /tmp/setup.sh\nRUN sh /tmp/setup.sh\n',
+    'scripts/install.sh': 'cargo install --path tools/app --locked\n',
+    'tools/app/Cargo.lock': '[[package]]\nname = "widget"\nversion = "1.2.3"\n'
+  };
+  const replay = () => replayBindings(task, files, ['read'], ['.github/workflows/clean.yml']);
+  const { reads, report } = replay();
+  assert.deepEqual(reads, Object.keys(files));
+  assert.equal(report.reason, 'IncompleteSourceObservation');
+  assert.equal(report.checks[0].status, 'passed');
+  assert.equal(report.checks[0].path, 'tools/app/Cargo.lock');
+  assert.equal(report.verified, false);
+  files['tools/app/Cargo.lock'] = '[[package]]\nname = "widget"\nversion = "1.2.4"\n[[package]]\nname = "other"\nversion = "1.2.3"';
+  assert.equal(replay().report.checks[0].status, 'failed');
+  files['scripts/install.sh'] = 'cargo install some-tool --locked';
+  const upstream = replay();
+  assert.equal(upstream.report.checks[0].status, 'pending');
+  assert.ok(!upstream.reads.includes('Cargo.lock'));
+  assert.deepEqual(upstream.report.candidateEdits, []);
+});
+
+test('a multiline audit finding in a CI log cannot authorize a mismatched installer edit', () => {
+  const task = 'Inspect logs/audit.log and Dockerfile.\n\nIn scripts/install.sh replace `--locked` with `--force`.';
+  const files = {
+    'logs/audit.log': 'audit 12:00:00 \x1b[31mCrate: \x1b[0m widget\naudit 12:00:01 Version: 1.2.3\naudit 12:00:02 ^[[31mWarning: ^[[0m yanked',
+    Dockerfile: 'COPY scripts/install.sh /tmp/setup.sh',
+    'scripts/install.sh': 'cargo install --path . --locked',
+    'Cargo.lock': '[[package]]\nname = "widget"\nversion = "1.2.4"'
+  };
+  const { report } = replayBindings(task, files, ['read', 'edit']);
+  assert.deepEqual(report.checks, [{ kind: 'locked-package', installer: 'scripts/install.sh',
+    path: 'Cargo.lock', name: 'widget', version: '1.2.3', status: 'failed' }]);
+  assert.deepEqual(report.candidateEdits, []);
+  assert.equal(files['scripts/install.sh'], 'cargo install --path . --locked');
+});
+
+test('the issue route continues past missing evidence and performs the bound local edit', async () => {
+  const issue = 'https://github.com/example/project/issues/90';
+  const messages = [{ role: 'user', content: 'Implement ' + issue }];
+  const tools = ['fetch_url', 'read', 'edit', 'write'];
+  const task = 'Fix the launcher\n\nExternal artifact event.json is unavailable.\n\nDependency frame: lib/client.js:21\n\nInspect src/missing.mjs and src/absent.mjs.\n\nIn src/local.mjs replace `start()` with `resume()`.';
+  let source = 'start();\n';
+  const calls = [];
+  for (let turn = 0; turn < 10; turn++) {
+    const plan = await planChatStepResolved(messages, tools);
+    if (plan.kind === 'final') {
+      assert.deepEqual(calls, ['fetch_url', 'src/missing.mjs', 'src/absent.mjs', 'src/local.mjs', 'edit', 'src/local.mjs'], plan.answer);
+      assert.equal(source, 'resume();\n');
+      assert.equal(recorded(plan).verified, false);
+      return;
+    }
+    for (const call of plan.calls) {
+      const args = JSON.parse(call.arguments);
+      const path = args.filePath;
+      calls.push(call.tool === 'read' ? path : call.tool);
+      if (call.tool === 'fetch_url') observe(messages, call.tool, args, task);
+      else if (call.tool === 'edit') {
+        assert.equal(args.oldString, source);
+        source = args.newString;
+        observe(messages, call.tool, args, 'Edited successfully');
+      } else if (path === 'src/local.mjs') observe(messages, 'read', args, source, {
+        source_read: { path, success: true, complete: true, format: 'raw', source }
+      });
+      else observe(messages, 'read', args, 'Error: File not found', { is_error: true });
+    }
+  }
+  assert.fail('issue route did not terminate');
+});
+
+test('workflow audit retains matching successful and running records and discovers other local workflows', () => {
+  const repository = { full_name: 'example/project' };
+  const prefix = 'https://github.com/example/project/actions/runs/';
+  const task = 'Inspect all workflows. ' + [1, 2, 3].map(id => prefix + id).join(' ');
+  const messages = [{ role: 'user', content: task }];
+  const next = () => planWorkItemEvidence(task, messages, ['webfetch', 'glob', 'read'], 'https://github.com/example/project/issues/12');
+  const files = ['clean.yml', 'image.yaml', 'test.yml', 'extra.yml'].map(name => '.github/workflows/' + name);
+  const runs = next().calls;
+  assert.equal(runs.length, 3);
+  for (const [index, call] of runs.entries()) {
+    const id = index + 1;
+    observe(messages, call.tool, JSON.parse(call.arguments), JSON.stringify({
+      id, html_url: prefix + id, path: files[index], repository, head_repository: repository, head_sha: 'a'.repeat(40),
+      status: index === 2 ? 'in_progress' : 'completed', conclusion: ['failure', 'success', null][index]
+    }));
+  }
+  const [search] = next().calls;
+  assert.equal(search.tool, 'glob');
+  observe(messages, 'glob', JSON.parse(search.arguments), [files[0], files[3], '../bad.yml', '.github/workflows/../outside.yml'].join('\n'));
+  const reads = next().calls;
+  assert.deepEqual(reads.map(call => JSON.parse(call.arguments).path), files);
+  for (const [index, call] of reads.entries()) {
+    const source = index === 1 ? 'uses: ./.github/workflows/nested.yml' : 'name: test';
+    observe(messages, 'read', JSON.parse(call.arguments), source, {
+      source_read: { path: files[index], success: true, complete: index !== 0, format: 'raw', source }
+    });
+  }
+  assert.equal(JSON.parse(next().calls[0].arguments).path, '.github/workflows/nested.yml');
+});
+
+test('missing prerequisites, citations and ambiguous replacements grant no write', () => {
+  const files = { 'src/local.mjs': 'start(); start();' };
+  const use = replayBindings('Use existing buildNotice(event) in src/local.mjs.', files);
+  assert.equal(use.report.gap, 'MissingInterfacePrerequisite');
+  assert.deepEqual(use.report.candidateEdits, []);
+  const task = 'Update dependency in src/local.mjs.\n\nIn src/local.mjs replace `start()` with `resume()`.';
+  const ambiguous = replayBindings(task, files, ['read', 'edit']);
+  assert.deepEqual(ambiguous.reads, ['src/local.mjs']);
+  assert.deepEqual(ambiguous.report.effects, []);
+  files['src/local.mjs'] = 'start();';
+  const citation = replayBindings('Inspect src/local.mjs.\n\n```text\nIn src/local.mjs replace `start()` with `resume()`.\n```', files, ['read', 'edit']);
+  assert.deepEqual(citation.report.effects, []);
+  assert.equal(files['src/local.mjs'], 'start();');
+});
+
+test('script fanout cannot displace the Docker input and cycles terminate', () => {
+  const scripts = Array.from({ length: 19 }, (_, i) => 'scripts/check' + i + '.mjs');
+  const files = {
+    '.github/workflows/image.yml': [...scripts.map(path => '- run: node ' + path), 'file: ./Dockerfile'].join('\n'),
+    Dockerfile: 'COPY scripts/setup.sh /tmp/setup.sh\nCOPY --from=stage private.sh /tmp/',
+    'scripts/setup.sh': 'sh scripts/setup.sh\nsh ../outside.sh\nsh /tmp/setup.sh',
+    ...Object.fromEntries(scripts.map(path => [path, 'export {};']))
+  };
+  const { reads, report } = replayBindings('Inspect .github/workflows/image.yml.', files);
+  assert.deepEqual(reads, ['.github/workflows/image.yml', ...scripts.slice(0, 16), 'Dockerfile', 'scripts/setup.sh']);
+  assert.equal(report.unresolved.length, 3);
+  assert.ok(report.unresolved.every(row => row.reason === 'BuildInputBudgetExceeded'));
+});
+
+test('a CI log cannot authorize a lock rewrite or satisfy the check from an unrelated checkout', () => {
+  const task = 'Inspect ci.log and Dockerfile.\n\nIn scripts/install.sh replace `--locked` with `--force`.';
+  const files = {
+    'ci.log': 'warning: package `widget v1.2.3` in Cargo.lock is yanked',
+    Dockerfile: 'COPY scripts/install.sh /tmp/setup.sh',
+    'scripts/install.sh': 'cargo install --locked widget',
+    'Cargo.lock': '[[package]]\nname = "widget"\nversion = "1.2.3"'
+  };
+  const { reads, report } = replayBindings(task, files, ['read', 'edit']);
+  assert.deepEqual(reads, ['ci.log', 'Dockerfile', 'scripts/install.sh']);
+  assert.equal(report.checks[0].status, 'pending');
+  assert.ok(report.remainingWork.includes('verify-lock:scripts/install.sh'));
+  assert.deepEqual(report.candidateEdits, []);
+  assert.deepEqual(report.effects, []);
+  assert.equal(report.verified, false);
+});

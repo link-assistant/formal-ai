@@ -1,6 +1,7 @@
 import { observedManifestFacts } from './source_manifest_facts.mjs';
 // Bounded repository observations before an unsupported work-item execution gap.
 // Native twin: rust/src/agentic_coding/work_item_evidence.rs.
+import { scriptInput, buildBindings, cargoWarnings, lockChecks, interfacePlans, independentEdit, workflowAudit } from './work_item_bindings.mjs';
 import { Progress } from './progress.mjs';
 import { Capability } from './capability.mjs';
 import { toolFor } from './capability_router.mjs';
@@ -14,7 +15,7 @@ import { refusal, workItemRecordFinal } from './work_item_report.mjs';
 import { clientWorkingDirectory } from './content.mjs';
 import { currentDirectory } from './host.mjs';
 import {
-  attemptFor, productName, rankedCandidates, readAttemptFor, readOutcome, samePath, searchActions, searchMatches,
+  attemptFor, relativeMatch, productName, rankedCandidates, readAttemptFor, readOutcome, samePath, searchActions, searchMatches,
   workItemEvidencePaths, workItemReferences, workItemRepository, workspaceRoots, MAXIMUM_CANDIDATE_READS
 } from './work_item_references.mjs';
 import {
@@ -50,8 +51,9 @@ function workflowRunRecord(run, attempt) {
 }
 
 /** Keep the failing run's revision distinct from the current checkout's source digest. */
-function workflowSource(run, record) {
-  if (record?.status !== 'completed' || !['failure', 'timed_out', 'startup_failure'].includes(record.conclusion)
+function workflowSource(run, record, audit) {
+  if (!record || !(record.status === 'completed' && ['failure', 'timed_out', 'startup_failure'].includes(record.conclusion)
+      || audit && ['completed', 'in_progress', 'queued'].includes(record.status))
     || typeof record.head_repository?.full_name !== 'string' || record.head_repository.full_name.toLowerCase() !== run.repository
     || typeof record.path !== 'string' || WORKFLOW_PATH.exec(record.path)?.[0] !== record.path) return null;
   return { path: record.path, runHeadSha: record.head_sha };
@@ -97,6 +99,8 @@ export function evidenceGap(requirements, observations, sources) {
   const read = observations.filter(row => row.complete === true && typeof row.path === 'string');
   if (!read.length) return null;
   const absent = requestedInterfaces(requirements).filter(name => !sources.some(source => source.includes(name)));
+  const existing = absent.filter(name => requirements.some(row => /\bexisting\b/iu.test(row.text) && row.text.includes(name)));
+  if (existing.length) return { gap: 'MissingInterfacePrerequisite', work: existing.map(name => 'resolve-interface:' + name) };
   if (absent.length) return { gap: 'RequestedInterfaceAbsent', work: absent.map(name => 'create-interface:' + name) };
   const named = read.filter(row => requirements.some(requirement => String(requirement?.text ?? '').includes(row.path.split('/').at(-1))));
   const targets = [];
@@ -135,26 +139,46 @@ export function missingAttachmentOutcome(requirements) {
  * the work item names it (issue #1562); the record and its report name it.
  */
 export function planWorkItemEvidence(task, messages, tools, workItem = null, unbound = null) {
-  const named = workItemEvidencePaths(task).length > 0;
-  const references = named ? workItemReferences(task, workItem) : [];
+  const optionalEvidence = [];
+  const references = workItemReferences(task, workItem, optionalEvidence);
+  // A foreign blob URL alone is a page lead, not a local file reference.
+  if (references.every(row => row.external) && !workItemEvidencePaths(task, true).length) references.length = 0;
+  const named = references.length || optionalEvidence.length;
+  const audit = workflowAudit(task);
   const leads = workItemLeads(task, workItem);
   // Identifiers are searched only when the work item names no file: a named file is the narrower evidence.
-  const symbols = references.length ? [] : workItemSymbols(task);
+  const symbols = references.length ? [] : workItemSymbols(task, optionalEvidence);
   // A work item with neither a file nor a lead is left to the general planner.
-  if (!named && !leads.attachments.length && !leads.documents.length && !leads.related.length && !symbols.length) return null;
+  if (!named && !audit && !leads.attachments.length && !leads.documents.length && !leads.related.length && !symbols.length) return null;
   const progress = Progress.scan(messages),
     roots = workspaceRoots(clientWorkingDirectory(messages), hostRoot()),
     observations = [],
     unresolved = [],
     terms = [],
-    sources = [];
+    sources = new Map(), locks = [], warnings = cargoWarnings(task);
   const attachments = collectWorkItemAttachments(task, workItem, leads.attachments, progress, tools);
   if (attachments.step !== null) return attachments.step;
   observations.push(...attachments.observations);
   unresolved.push(...attachments.unresolved);
   const requirements = evidenceRequirements(task, leads.attachments, attachments.unresolved);
   const finish = (reason, refused = null) => {
-    const gap = reason === 'EvidenceCollected' ? evidenceGap(requirements, observations, sources) : null;
+    const targets = references.filter(row => !row.external).map(row => row.target);
+    const candidates = interfacePlans(requirements, sources, targets);
+    const checks = lockChecks(warnings, locks, sources);
+    const edit = refused || unbound || !['EvidenceCollected', 'UnresolvedReferences', 'IncompleteSourceObservation'].includes(reason)
+      ? null : independentEdit(requirements, sources, messages, tools, task, checks);
+    if (edit?.step) return edit.step;
+    if (edit) candidates.push(edit.effect ? edit.view : { ...edit.view, reason: edit.failure ?? edit.gap });
+    const gap = candidates.length ? {
+      gap: edit ? (edit.effect ? 'IndependentCheckRequired' : 'IndependentEditUnverified') : 'InterfaceCreationPlanned',
+      work: candidates.flatMap(candidate => candidate.kind === 'replace' ? ['verify-edit:' + candidate.path] : [
+        'create-interface:' + candidate.name, ...candidate.callers.map(path => 'bind-caller:' + path), ...candidate.tests.map(path => 'test-interface:' + path)
+      ])
+    } : reason === 'EvidenceCollected' ? evidenceGap(requirements, observations, [...sources.values()]) : null;
+    const remaining = evidenceRemainingWork(unresolved, gap, unbound);
+    for (const check of checks) {
+      if (check.status !== 'passed') remaining.push('verify-lock:' + (check.path ?? check.installer));
+    }
     return workItemRecordFinal({
     schema: 'repository-work-item-evidence/v1',
     reason,
@@ -173,7 +197,7 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
       status: 'unverified'
     }, {
       step: 'implement_requested_change',
-      status: 'not_executed'
+      status: edit?.effect ? 'partial' : 'not_executed'
     }, {
       step: 'verify_artifact_and_requirements',
       status: 'not_executed'
@@ -183,12 +207,14 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     terms,
     ...(leads.related.length ? { related: leads.related } : {}),
     coverage: 'explicit references; exact path, then file-name search; at most eight files, two linked documents, and 64 related pages; '
-      + 'at most eight linked workflow sources; at most four caller-materialized attachments; at most three identifiers when no file is named',
-    candidateEdits: [],
-    checks: [],
-    effects: [],
-    remainingWork: evidenceRemainingWork(unresolved, gap, unbound),
-    authored: false,
+      + 'at most eight workflow sources and 32 build inputs; at most four caller-materialized attachments; at most three identifiers when no file is named',
+    optionalEvidence,
+    candidateEdits: candidates,
+    checks,
+    effects: edit?.effect ? [edit.effect] : [],
+    remainingWork: remaining,
+    authored: Boolean(edit?.effect),
+    complete: false,
     verified: false
   }, task, FinalDisposition.Gap, 'repository_work_item_evidence_gap');
   };
@@ -216,7 +242,10 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     if (resolvedBy !== 'exact') observation.resolvedBy = resolvedBy;
     if (failed) observation.readFailed = true;
     observations.push(observation);
-    if (complete) sources.push(observed.source);
+    if (complete) {
+      sources.set(path, observed.source);
+      if (path.endsWith('.log')) warnings.push(...cargoWarnings(observed.source));
+    }
     if (complete && (path.endsWith('.toml') || path.endsWith('.json'))) {
       try {
         observation.manifestFacts = observedManifestFacts(path, observed.source);
@@ -330,7 +359,8 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     const text = String(attempt.detail);
     const complete = new TextEncoder().encode(text).length <= 262144;
     incomplete ||= !complete;
-    const source = workflowSource(run, apiRecord ?? workflowRunRecord(run, pageAttempt));
+    if (complete) warnings.push(...cargoWarnings(text));
+    const source = workflowSource(run, apiRecord ?? workflowRunRecord(run, pageAttempt), audit);
     if (source !== null && !workflowSources.has(source.path)) workflowSources.set(source.path, url);
     observations.push({
       url,
@@ -344,6 +374,20 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
     });
   }
   if (pendingFetches.length) return toolCalls(pendingFetches);
+  // The run table can omit workflows and individual API receipts may be unavailable.
+  const glob = audit && toolFor(tools, Capability.Glob);
+  const pattern = '.github/workflows/*.{yml,yaml}';
+  if (glob) {
+    const action = { tool: glob, capability: Capability.Glob, arguments: jsonText({ pattern }) };
+    const attempt = attemptFor(progress, action);
+    if (!attempt) return planOne(glob, action.arguments);
+    if (attempt.succeeded) {
+      for (const line of String(attempt.detail).split('\n').slice(0, 256)) {
+        const path = relativeMatch(line, roots);
+        if (WORKFLOW_PATH.test(path) && !workflowSources.has(path)) workflowSources.set(path, pattern);
+      }
+    } else unresolved.push({ reference: pattern, kind: 'workflow-source', reason: 'SearchFailed' });
+  }
   const pendingSourceReads = [];
   for (const [index, [path, url]] of [...workflowSources].entries()) {
     if (observations.some(row => row.path === path)) continue;
@@ -360,12 +404,43 @@ export function planWorkItemEvidence(task, messages, tools, workItem = null, unb
       if (pendingSourceReads.length === MAXIMUM_PAGE_FETCHES_PER_TURN) break;
       continue;
     }
-    const outcome = observe({ name: url }, path, attempt, 'linked-workflow-run');
+    const outcome = observe({ name: url }, path, attempt, url === pattern ? 'workflow-search' : 'linked-workflow-run');
     if (outcome === 'failed') unresolvedSource('CandidatesUnreadable');
     else incomplete ||= outcome === 'incomplete';
   }
   if (pendingSourceReads.length) return toolCalls(pendingSourceReads);
-  if (references.length) {
+  // The map iterates newly observed sources too. Reserve a separate finite
+  // budget for transitive inputs so they cannot displace explicit reads.
+  const seen = new Set(observations.map(row => row.path));
+  let scripts = 16, inputs = 16;
+  const pendingInputs = [];
+  for (const [owner, source] of sources) {
+    const bindings = buildBindings(owner, source);
+    if (bindings.truncated) unresolved.push({ reference: owner, kind: 'build-input', reason: 'BuildInputBudgetExceeded' });
+    for (const path of bindings.locks) locks.push({ installer: owner, path });
+    for (const path of bindings.edges) {
+      if (seen.has(path)) continue;
+      seen.add(path);
+      const missing = reason => unresolved.push({ reference: owner, target: path, kind: 'build-input', reason });
+      if ((scriptInput(owner, path) ? scripts-- : inputs--) <= 0 || !read) {
+        missing(read ? 'BuildInputBudgetExceeded' : 'MissingReadTool');
+        continue;
+      }
+      const attempt = readAttemptFor(progress, path, roots);
+      if (!attempt) {
+        const step = planRead(path);
+        if (step.kind !== 'tool_calls') return step;
+        pendingInputs.push(...step.calls);
+        if (pendingInputs.length === MAXIMUM_PAGE_FETCHES_PER_TURN) return toolCalls(pendingInputs);
+        continue;
+      }
+      const outcome = observe({ name: owner }, path, attempt, 'build-input');
+      if (outcome === 'failed') missing('CandidatesUnreadable');
+      else incomplete ||= outcome === 'incomplete';
+    }
+  }
+  if (pendingInputs.length) return toolCalls(pendingInputs);
+  if (references.length || audit && workflowSources.size) {
     if (unresolved.length) return finish('UnresolvedReferences');
     return finish(incomplete ? 'IncompleteSourceObservation' : 'EvidenceCollected');
   }

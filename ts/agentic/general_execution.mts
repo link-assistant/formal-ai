@@ -156,6 +156,7 @@ import { workItemPageText } from './work_item_page.mjs';
 import { reportedWorkItemFinal, workItemRecordFinal, workItemRecordOf } from './work_item_report.mjs';
 import { observedFinalResult } from './final_result.mjs';
 import { collectWorkItemAttachments, attachmentTranscription } from './work_item_attachments.mjs';
+import { workItemReferences, searchActions, attemptFor } from './work_item_references.mjs';
 import { workItemLeads } from './work_item_leads.mjs';
 import { planObservedDocumentation } from './observed_documentation.mjs';
 import { sha256Hex } from './crate/source_fetch.mjs';
@@ -233,9 +234,16 @@ function changeStep(messages, toolNames, plan, resolvedFromWorkItem) {
     const owned = answer === null ? null : planOwnedRecipeRecovery(messages, toolNames, answer, objective);
     if (owned !== null) return owned;
   }
+  // Only a failed lookup generated for this issue can stand in for a failed
+  // glob. A failed implementation or verification command stays fatal.
+  const failedLookup = objective => workItemReferences(objective, plan.target).some(reference =>
+    !reference.external && searchActions(reference, toolNames).some(action => attemptFor(progress, action) === latestFailure));
   const workItemUnreadable = plan.mode === GeneralPlanMode.RepositoryWorkItem
     && latestFailure !== null
-    && (latestFailure.capability === Capability.Fetch || isWorkItemRead(latestFailure));
+    && (latestFailure.capability === Capability.Fetch || isWorkItemRead(latestFailure)
+      // The evidence queue consumes failed observations and advances to the next binding.
+      || [Capability.Read, Capability.Glob].includes(latestFailure.capability) && repositoryWorkItemObjective(plan, progress) !== null
+      || latestFailure.capability === Capability.Run && failedLookup(repositoryWorkItemObjective(plan, progress) ?? ''));
   const targetMissing = latestFailure !== null && isGuardRead(plan,
     latestFailure.arguments === null || latestFailure.arguments === undefined ? null : toolArgumentPath(latestFailure.arguments),
     latestFailure.capability);

@@ -338,11 +338,18 @@ pub fn work_item_report(record: &Value, task: &str) -> String {
     ));
     // OpenCode's default output limit must leave the evidence status and obligation visible.
     if record["terminalState"] == "blocked_missing_evidence"
+        || record["optionalEvidence"]
+            .as_array()
+            .is_some_and(|rows| !rows.is_empty())
+        || record["schema"] == "repository-work-item-evidence/v1"
+            && record["candidateEdits"]
+                .as_array()
+                .is_some_and(|rows| !rows.is_empty())
         || record["observations"]
             .as_array()
             .into_iter()
             .flatten()
-            .any(|row| row["kind"] == "attachment")
+            .any(|row| row["kind"] == "attachment" || row["resolvedBy"] == "build-input")
     {
         let mut lines = paragraphs.iter().map(|paragraph| {
             paragraph

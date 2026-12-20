@@ -23,6 +23,7 @@ use super::progress::Progress;
 use super::tool_result;
 use super::work_item_evidence::plan_work_item_evidence;
 use super::work_item_leads::work_item_leads;
+use super::work_item_references::is_evidence_lookup;
 use crate::protocol::ChatMessage;
 
 const EXPECTED_PLACEHOLDER: &str = concat!("{", "expected", "}");
@@ -121,15 +122,14 @@ fn change_step(
             return owned;
         }
     }
-    // Reading the work item is an attempt to find out whether anything *can* be
-    // executed, not a step the request named. A read that comes back missing or
-    // empty therefore answers that question — the capability is unavailable —
-    // and the run continues to record the reference. Reporting the fetch as the
-    // run's failure would replace the honest terminal state of issue #904 with
-    // a transport message about a URL the user never asked to see.
+    // Let the work-item planner record unavailable evidence and continue other
+    // lookups. A transport failure alone cannot describe the outcome (#904).
     let work_item_unreadable = plan.mode == GeneralPlanMode::RepositoryWorkItem
         && progress.latest_failure().is_some_and(|failure| {
-            failure.capability == Capability::Fetch || failure.is_work_item_read()
+            failure.capability == Capability::Fetch
+                || failure.is_work_item_read()
+                || repository_work_item_objective(plan, &progress)
+                    .is_some_and(|objective| is_evidence_lookup(failure, &objective, &plan.target))
         });
     let target_missing = progress.latest_failure().is_some_and(|failure| {
         super::literal_write_guard::is_guard_read(
