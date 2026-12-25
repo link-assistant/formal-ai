@@ -139,9 +139,23 @@ fn fetch_records<T: SourceTransport>(
     url: &str,
     record_id: Option<u64>,
 ) -> Result<(SourceCapture, Vec<Record>), FetchError> {
-    let capture = client
-        .fetch(url)
-        .inspect_err(|error| trace_records(record_id, None, Err(error)))?;
+    let fetch = || {
+        client
+            .fetch(url)
+            .inspect_err(|error| trace_records(record_id, None, Err(error)))
+    };
+    // A single lost response can hide the only usable cross-reference.
+    // Retry an idempotent read once, never a refusal, parse or cache failure.
+    let capture = match fetch() {
+        Err(
+            FetchError::Transport(_)
+            | FetchError::HttpStatus {
+                status: 408 | 500 | 502..=504,
+                ..
+            },
+        ) => fetch()?,
+        other => other?,
+    };
     let records = parse_records(&capture);
     trace_records(record_id, Some(&capture), records.as_ref().map(Vec::len));
     Ok((capture, records?))
