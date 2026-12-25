@@ -1,6 +1,9 @@
 //! Replay the existing shell documentation and download retry contracts without
 //! compiling the monolithic unit target.
 
+// The source cache tests include the production transport, which calls crate::source_fetch.
+use ::formal_ai::source_fetch;
+
 #[path = "docs_requirements/agent_cli_shell.rs"]
 mod agent_cli_shell;
 #[path = "ci-cd/network_download_retry.rs"]
