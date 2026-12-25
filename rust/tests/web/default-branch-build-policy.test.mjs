@@ -97,7 +97,7 @@ test('the focused PR native check limits execution to lint and isolated regressi
   const called = workflow('native-type-check.yml');
   assert.deepEqual(Object.keys(called.on), ['workflow_call'], 'only release.yml selects it');
   assert.equal(called.env.RUSTFLAGS, '-Dwarnings', 'the same warnings-as-errors flags as main');
-  // superseded_read_only_work_releases_its_runners (step_budgets_within_job_clocks.rs) reads the
+  // superseded_read_only_work_releases_its_runners (workflow_fixtures.rs) reads the
   // called file's own top-level concurrency, before `jobs:`, not a job-level block.
   const head = read('.github/workflows/native-type-check.yml').split('\njobs:\n')[0];
   assert.deepEqual(YAML.parse(head).concurrency,{group:"${{ github.workflow }}-${{ github.ref }}-native-type-check${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}",'cancel-in-progress':"${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == 1 }}"});
@@ -796,6 +796,18 @@ test('the unchanged shell and download contracts execute in the focused native l
     assert.equal(admission([path])['native-type-check'], true, path);
   for (const path of ['docs/unrelated.md', 'experiments/unrelated.mjs'])
     assert.equal(admission([path])['native-type-check'], false, path);
+});
+
+test('the PR lane replays publication concurrency, sequence reads and source cache budgets', () => {
+  for (const [target, module, path] of [
+    ['coding_contracts', 'oeis', 'coding_discovery/oeis.rs'],
+    ['operational_contracts', 'source_cache_budget', 'source_cache_budget.rs'],
+    ['workflow_contracts', 'workflow_fixtures', 'ci-cd/workflow_fixtures.rs'],
+  ]) {
+    assert.ok(read(`rust/tests/unit/${target}.rs`).includes(`mod ${module};`));
+    assert.equal(admission(['rust/tests/unit/' + path])['native-type-check'], true, path);
+  }
+  assert.ok(read('rust/tests/unit/ci-cd/workflow_fixtures.rs').includes('fn superseded_read_only_work_releases_its_runners()'));
 });
 
 test('main-only Rust regressions replay in the focused native lane, and the full lane is hermetic', () => {
