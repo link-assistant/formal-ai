@@ -26,3 +26,11 @@ Apply the [Hive guide](https://github.com/link-assistant/hive-mind/blob/main/doc
 ## Validation boundaries
 
 Focused JavaScript tests, runner pins, workflow lint, generated release parity, Rust formatting and local JS gates run without building Rust. Native lint and type checking run in CI. The released binary replay measures the prior runtime with controlled cache directories. The changed Rust tests still require a native runner. Separate production runs are needed to verify real uploads, remote services, registry refresh and effects. The main branch protection and stale-PR state remain external to this PR.
+
+## PR replay
+
+On the initial implementation [Layered CI run](https://github.com/link-assistant/formal-ai/actions/runs/51863372228), the combined log lines 4194, 4215 and 4249 identified a stale manifest capture, a 1,409-line desktop workflow and the complete-object mismatch. Shards 2 and 8 repeated the same fixture failures. The reader and native specification sources were unchanged. Comparing the complete decoded witnesses found exactly sixteen changed leaves. Cases 70–72 changed desktop/package.json plus its SHA-256, and 219–223 changed vscode/package.json plus its SHA-256. No other inventory or source manifest value changed. Both specification checks passed after the explicit refresh. Using the workflow's compact step syntax brought the file to 1,398 lines, retaining the retry and the 1,400-line warning threshold. The desktop-manifest-headroom and packaging-console-retention suites passed.
+
+The 20 separate online case replays of v0.359.10 all passed with no cache-budget warnings, versus 114 with one shared directory. Each replay used a fresh temporary source directory with the original seed, slice 1 and offsets 0 through 19. Include the native OEIS and cache cases and the original workflow concurrency test in the focused PR contract groups so the modified implementation is exercised directly.
+
+The [native contract builder](https://github.com/link-assistant/formal-ai/actions/runs/51863372469/job/160343775168) line 1342 again recorded 71 failed cache writes out of 110 while the overlapping source binding job also used the same cache namespace. The build finished in 530 of 900 seconds. Neither job captured a backend response, so the data cannot distinguish contention from a service limit.
