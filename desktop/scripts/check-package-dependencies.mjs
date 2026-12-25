@@ -65,3 +65,9 @@ test("the Windows installer removes tracked directories through native Node clea
   assert.match(output, /exit-[^/\\]+$/);
   await assert.rejects(stat(output), { code: "ENOENT" });
 });
+
+test("the packaged HTML parser exposes the complete selector adapter", () => {
+  const $ = require("cheerio").load("<main><p>one</p><p>two</p></main>");
+  assert.equal($("main > p:first-child").text(), "one");
+  assert.equal($("p").last().is("p:last-child"), true);
+});

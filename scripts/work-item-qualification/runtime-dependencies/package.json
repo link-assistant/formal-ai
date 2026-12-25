@@ -1,6 +1,9 @@
 {
   "name": "formal-ai-work-item-runtime-dependencies",
   "private": true,
+  "overrides": {
+    "semver": "7.8.6"
+  },
   "dependencies": {
     "command-stream": "3.0.1",
     "getenv": "2.0.0",

@@ -244,3 +244,14 @@ test('the native workflow target runs dependency reviews for changes to either w
   assert.equal(nativeCompileInput(file),true,file);
  }
 });
+
+test('npm policy precedence is distinct from an unreviewed install script', async t=>{
+ const f=fixture(t);
+ const banner='npm warn install-scripts .npmrc allow-scripts setting is being ignored because package.json declares its own allowScripts field\n';
+ const {result}=await run(f,{FAKE_DIAGNOSTIC:banner});
+ assert.equal(result.status,0);
+ assert.match(result.stdout.toString(),/Package install policy/u);
+ const blocked=await run(f,{FAKE_DIAGNOSTIC:banner+'npm warn install-scripts   example-native@1.0.0 (install: node-gyp rebuild)\n'});
+ assert.equal(blocked.result.status,1);
+ assert.match(blocked.result.stderr.toString(),/Unreviewed npm install scripts/u);
+});

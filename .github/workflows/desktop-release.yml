@@ -615,7 +615,21 @@ jobs:
           MAC_SIGNING_CERTIFICATE_SECRET: ${{ secrets.MAC_CSC_LINK }}
           MAC_SIGNING_PASSWORD_SECRET: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
         run: node scripts/prepare-hive-draft-evidence.mjs "$RUNNER_TEMP/formal-ai-packaging-logs" "$RUNNER_TEMP/formal-ai-packaging-artifact"
-      - {name: Upload complete packaging console, if: "${{ always() }}", uses: actions/upload-artifact@v7, with: {name: "packaging-console-${{ matrix.label }}", path: "${{ runner.temp }}/formal-ai-packaging-artifact/", if-no-files-found: ignore, retention-days: 30}}
+      - name: Upload complete packaging console
+        id: packaging_console
+        if: ${{ always() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with: &packaging-console
+          name: packaging-console-${{ matrix.label }}
+          path: ${{ runner.temp }}/formal-ai-packaging-artifact/
+          if-no-files-found: ignore
+          retention-days: 30
+          overwrite: true
+      - name: Retry packaging console upload after a failed transfer
+        if: ${{ !cancelled() && steps.packaging_console.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with: *packaging-console
       - name: Normalize desktop artifact names
         working-directory: desktop
         run: node scripts/normalize-artifacts.mjs

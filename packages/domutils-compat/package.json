@@ -1,0 +1,13 @@
+{
+  "name": "@formal-ai/domutils-compat",
+  "version": "4.1.2",
+  "private": true,
+  "description": "Keep the DOM type guards used by cheerio-select 2 and css-select 5",
+  "type": "module",
+  "main": "index.mjs",
+  "files": ["index.mjs"],
+  "dependencies": {
+    "domhandler": "^6.0.1",
+    "domutils-modern": "npm:domutils@4.1.2"
+  }
+}
