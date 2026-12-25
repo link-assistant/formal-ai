@@ -96,7 +96,7 @@ jobs:
           import fs from 'node:fs';
           import assert from 'node:assert/strict';
           import {execFileSync} from 'node:child_process';
-          import {resolveDraftImages} from './.hive-mind/scripts/formal-ai-draft-image.lib.mjs';
+          import {resolveDraftImages} from './.hive-mind/src/lib/docker/formal-ai-draft-image.mjs';
           const sha=process.env.HIVE_MIND_SOURCE_SHA;
           assert.match(sha,/^[a-f0-9]{40}$/u);
           assert.equal(execFileSync('git',['-C','.hive-mind','rev-parse','HEAD'],{encoding:'utf8',timeout:15000}).trim(),sha);
