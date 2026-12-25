@@ -1,0 +1,138 @@
+{
+  "formal_ai": {
+    "whole_tree": 134302,
+    "ci_tree": 18703
+  },
+  "templates": [
+    {
+      "repository": "link-foundation/js-ai-driven-development-pipeline-template",
+      "branch": "HEAD",
+      "commit": "72a3856ce59b7c71ffcc7a791da47fc5e707deaa",
+      "whole_tree": 580,
+      "ci_tree": 142,
+      "comparison": {
+        "identical": 0,
+        "different": 15,
+        "template-only": 127,
+        "formal-ai-only": 18688
+      }
+    },
+    {
+      "repository": "link-foundation/rust-ai-driven-development-pipeline-template",
+      "branch": "HEAD",
+      "commit": "73cf342af3746784fd4605865765c9b97d1e9574",
+      "whole_tree": 385,
+      "ci_tree": 100,
+      "comparison": {
+        "identical": 0,
+        "different": 46,
+        "template-only": 54,
+        "formal-ai-only": 18657
+      }
+    },
+    {
+      "repository": "link-foundation/python-ai-driven-development-pipeline-template",
+      "branch": "HEAD",
+      "commit": "d22a817e26884b15314a2244057d44caa358c09f",
+      "whole_tree": 355,
+      "ci_tree": 126,
+      "comparison": {
+        "identical": 1,
+        "different": 16,
+        "template-only": 109,
+        "formal-ai-only": 18686
+      }
+    },
+    {
+      "repository": "link-foundation/php-ai-driven-development-pipeline-template",
+      "branch": "HEAD",
+      "commit": "13d0284c110d151ca8565ebd31b0c8e6865f1268",
+      "whole_tree": 617,
+      "ci_tree": 160,
+      "comparison": {
+        "identical": 0,
+        "different": 11,
+        "template-only": 149,
+        "formal-ai-only": 18692
+      }
+    },
+    {
+      "repository": "link-foundation/csharp-ai-driven-development-pipeline-template",
+      "branch": "HEAD",
+      "commit": "33dced997cebcdd6b660a4e080ef42f6f9a073af",
+      "whole_tree": 376,
+      "ci_tree": 118,
+      "comparison": {
+        "identical": 0,
+        "different": 15,
+        "template-only": 103,
+        "formal-ai-only": 18688
+      }
+    },
+    {
+      "repository": "link-foundation/cpp-ai-driven-development-pipeline-template",
+      "branch": "HEAD",
+      "commit": "d91bf24b5d48e170730a8eb50aecae08567978e7",
+      "whole_tree": 556,
+      "ci_tree": 96,
+      "comparison": {
+        "identical": 0,
+        "different": 13,
+        "template-only": 83,
+        "formal-ai-only": 18690
+      }
+    },
+    {
+      "repository": "link-foundation/java-ai-driven-development-pipeline-template",
+      "branch": "HEAD",
+      "commit": "5d3964a869291580006eeb0da6adf42e99e7149b",
+      "whole_tree": 215,
+      "ci_tree": 37,
+      "comparison": {
+        "identical": 0,
+        "different": 6,
+        "template-only": 31,
+        "formal-ai-only": 18697
+      }
+    },
+    {
+      "repository": "link-foundation/go-ai-driven-development-pipeline-template",
+      "branch": "HEAD",
+      "commit": "2f3d80425b8dd850b84f365db2bf5c8fd629742d",
+      "whole_tree": 43,
+      "ci_tree": 33,
+      "comparison": {
+        "identical": 0,
+        "different": 5,
+        "template-only": 28,
+        "formal-ai-only": 18698
+      }
+    },
+    {
+      "repository": "link-foundation/kotlin-ai-driven-development-pipeline-template",
+      "branch": "HEAD",
+      "commit": "b1c82850642a804bbd2fdfdc3237cf558feea01a",
+      "whole_tree": 50,
+      "ci_tree": 15,
+      "comparison": {
+        "identical": 0,
+        "different": 2,
+        "template-only": 13,
+        "formal-ai-only": 18701
+      }
+    },
+    {
+      "repository": "link-foundation/swift-ai-driven-development-pipeline-template",
+      "branch": "HEAD",
+      "commit": "c8b67edf2deb291ac410bddd47ab6e078e669a80",
+      "whole_tree": 39,
+      "ci_tree": 24,
+      "comparison": {
+        "identical": 0,
+        "different": 1,
+        "template-only": 23,
+        "formal-ai-only": 18702
+      }
+    }
+  ]
+}
