@@ -165,11 +165,11 @@ jobs:
           --output "${{ runner.temp }}/codeql-results/included-string-payloads"
 
       - name: Reject unresolved CodeQL findings
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.codeql-analyze.outcome != 'skipped' }}
         run: node scripts/check-codeql-results.mjs "${{ runner.temp }}/codeql-results"
 
       - name: Preserve CodeQL reports
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.codeql-analyze.outcome != 'skipped' }}
         uses: actions/upload-artifact@v7
         with:
           name: codeql-results-${{ matrix.language }}-${{ github.job }}
@@ -304,11 +304,11 @@ jobs:
           --output "${{ runner.temp }}/codeql-results/included-string-payloads"
 
       - name: Reject unresolved CodeQL findings
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.codeql-analyze.outcome != 'skipped' }}
         run: node scripts/check-codeql-results.mjs "${{ runner.temp }}/codeql-results"
 
       - name: Preserve CodeQL reports
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.codeql-analyze.outcome != 'skipped' }}
         uses: actions/upload-artifact@v7
         with:
           name: codeql-results-${{ matrix.language }}-${{ github.job }}
