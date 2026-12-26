@@ -1,6 +1,12 @@
-# Changelog archive: 0.355.0 to 0.356.1
+# Changelog archive: 0.355.0 to 0.356.2
 
 Releases in this range, newest first. Newer releases are in [CHANGELOG.md](../../CHANGELOG.md).
+
+## [0.356.2] - 2026-11-21
+
+### Added
+
+- Serve deterministic, multilingual concept-link vectors through the OpenAI embeddings API and advertise their fixed dimensions in the model listing.
 
 ## [0.356.1] - 2026-11-21
 

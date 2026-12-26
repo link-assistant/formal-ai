@@ -430,3 +430,9 @@ self_hosting_ledger
     until "13506a4b9ff738e036dcdea2011efbbd3cfaf74b"
     changed_lines "1971"
     commits "10"
+  release
+    tag "v0.359.11"
+    since "v0.359.10"
+    until "fb7dc41c20d338d2258ec90fb0fc7b2b6d80d8ac"
+    changed_lines "679"
+    commits "12"
