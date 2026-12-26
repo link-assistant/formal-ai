@@ -41,6 +41,10 @@ test('checked publication dispatch targets the version tag and names the exact s
   assert.equal(request.ref, tag);
   assert.deepEqual({ ...request.inputs }, { mode: 'checks', release_mode: 'checks', 'published-source-sha': sha });
   const job = workflow.jobs['dispatch-published-source-checks'];
+  assert.deepEqual(job.concurrency, {
+    group: 'published-source-checks-${{ needs.auto-release.outputs.pages_sha || needs.manual-release.outputs.pages_sha || github.run_id }}',
+    'cancel-in-progress': false,
+  });
   assert.deepEqual(job.permissions, { actions: 'write', contents: 'read' });
   assert.deepEqual(job.needs, ['auto-release', 'manual-release']);
   assert.match(job.if, /github\.ref == 'refs\/heads\/main'/u);

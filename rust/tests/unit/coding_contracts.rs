@@ -4,6 +4,7 @@ mod coding_discovery {
     mod composition;
     mod composition_search;
     mod fragment_catalog;
+    mod oeis;
     mod structural_composition;
 }
 

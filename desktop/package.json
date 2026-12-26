@@ -26,6 +26,7 @@
     "command-stream": "1.5.0",
     "electron-updater": "^6.8.9",
     "playwright": "^1.64.0",
+    "domutils": "file:../packages/domutils-compat",
     "minimatch": "file:../packages/minimatch-compat",
     "node-domexception": "file:../packages/node-domexception-compat"
   },
@@ -46,6 +47,10 @@
   "lodash.isequal//": "The updater passes two arguments. The equivalent lodash.isequalwith call needs no customizer. See https://github.com/electron-userland/electron-builder/issues/10016.",
   "rimraf//": "Use Node's recursive removal for temp's tracked paths until electron-winstaller removes temp. See https://github.com/electron/windows-installer/pull/599.",
   "overrides": {
+    "semver@~7.7.3": "7.8.6",
+    "css-what": "8.1.0",
+    "domutils": "$domutils",
+    "parse5": "8.1.1",
     "@link-assistant/web-capture": {
       "@kreuzberg/html-to-markdown-node": "3.5.5",
       "browser-commander": "0.20.0",
@@ -70,6 +75,7 @@
     "glob": "$glob",
     "picomatch": "$picomatch",
     "cross-spawn": "7.1.1",
+    "node-gyp": "13.2.0",
     "tar": "$tar"
   },
   "build": {

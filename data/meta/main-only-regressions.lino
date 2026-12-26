@@ -710,3 +710,41 @@ main-run 47819096492
       workflow .github/workflows/agent-cli-e2e.yml
       check rust/tests/web/agent-cli-ladder-failure-evidence.test.mjs
       marker "Agent CLI report replays share the resumed session identity with Formal AI"
+main-run 50571895768
+  workflow-policy
+    regression published-source-dispatch-concurrency
+      introduced-by "Dispatch of exact published source checks lacked a job concurrency group"
+      failed "The native read-only job coverage check found an ungrouped release job"
+      workflow .github/workflows/release.yml
+      check rust/tests/web/default-branch-build-policy.test.mjs
+      marker "default-branch-build-policy/published-source-checks.test.mjs"
+main-run 50581592220
+  workflow-policy
+    regression packaging-console-transfer
+      introduced-by "A single console upload controlled every subsequent artifact verification"
+      failed "The Intel macOS console upload timed out after packaging"
+      workflow .github/workflows/desktop-release.yml
+      check rust/tests/web/packaging-console-retention.test.mjs
+      marker "Retry packaging console upload after a failed transfer"
+  javascript-twin
+    regression desktop-header-response
+      introduced-by "The header installer still used the legacy streaming interface with Tar 8"
+      failed "Both Windows jobs exited after the HTTP 200 header response without invoking completion"
+      check rust/tests/web/desktop-package-boundary.test.mjs
+      marker "desktop resolves a header installer that consumes the complete tar response"
+main-run 51784205843
+  workflow-policy
+    regression standalone-serde-resolution
+      introduced-by "The lockless Rust script pinned an exact patch subsequently yanked from crates.io"
+      failed "Registry refresh and CodeQL project generation failed in Cargo metadata"
+      workflow .github/workflows/dependencies-latest.yml
+      check rust/tests/web/issue-1169-dependencies-latest-workflow.test.mjs
+      marker "standalone registry refresh and CodeQL resolve the same compatible Serde family as the crate"
+main-run 51808402742
+  workflow-policy
+    regression hive-shared-image-path
+      introduced-by "Hive moved public automation helpers into src/lib"
+      failed "The image selection step failed before exact-source compilation"
+      workflow .github/workflows/hive-mind-draft.yml
+      check rust/tests/web/hive-draft-attempt-identity.test.mjs
+      marker "live consumers load the selected Hive image and automation modules"

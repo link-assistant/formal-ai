@@ -238,7 +238,7 @@ jobs:
             if [[ "$1" == 'mbpp' && "${MBPP_TRACE:-false}" == 'true' ]]; then
               benchmark=(env FORMAL_AI_TRACE_REQUESTS=1 FORMAL_AI_LOG_LEVEL=trace "${benchmark[@]}")
             fi
-            FORMAL_AI_SOURCE_CACHE_DIR="$source_cache" "${benchmark[@]}" \
+            FORMAL_AI_SOURCE_CACHE_DIR="$source_cache" FORMAL_AI_BENCHMARK_SCRATCH="$source_cache" "${benchmark[@]}" \
               --suite "$1" \
               --slice "$2" \
               --online \
@@ -505,7 +505,9 @@ jobs:
             if [[ "${SUITE}" == 'mbpp' && "${MBPP_TRACE:-false}" == 'true' ]]; then
               benchmark=(env FORMAL_AI_TRACE_REQUESTS=1 FORMAL_AI_LOG_LEVEL=trace "${benchmark[@]}")
             fi
-            "${benchmark[@]}" \
+            scratch=$(mktemp -d "${RUNNER_TEMP}/external-benchmark-shard.XXXXXX")
+            trap 'rm -rf -- "$scratch"' EXIT
+            FORMAL_AI_SOURCE_CACHE_DIR="$scratch" FORMAL_AI_BENCHMARK_SCRATCH="$scratch" "${benchmark[@]}" \
               --suite "${SUITE}" \
               --offset "${OFFSET}" \
               --slice "${WINDOW}" \

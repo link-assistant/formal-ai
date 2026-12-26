@@ -155,6 +155,7 @@
     "@link-assistant/web-capture": "^1.12.0",
     "@link-assistant/web-search": "^0.11.1",
     "playwright": "^1.64.0",
+    "domutils": "file:../packages/domutils-compat",
     "minimatch": "file:../packages/minimatch-compat",
     "node-domexception": "file:../packages/node-domexception-compat"
   },
@@ -164,6 +165,9 @@
   "cheerio//": "Remove the encoding-sniffer override after Cheerio publishes https://github.com/cheeriojs/cheerio/pull/5157.",
   "node-domexception//": "Use the native constructor until the supported web-capture dependency graph drops this import. See https://github.com/node-fetch/fetch-blob/issues/175.",
   "overrides": {
+    "css-what": "8.1.0",
+    "domutils": "$domutils",
+    "parse5": "8.1.1",
     "@link-assistant/web-capture": {
       "@kreuzberg/html-to-markdown-node": "3.5.5",
       "browser-commander": "0.20.0",

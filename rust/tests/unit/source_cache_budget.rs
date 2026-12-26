@@ -321,3 +321,22 @@ fn actual_child_output_overflow_is_refused_and_child_is_observably_reaped() {
     );
     assert!(message.contains("cleanup_complete=true"), "{message}");
 }
+
+#[test]
+fn temporary_source_cache_is_exclusive_and_restores_the_original_directory() {
+    use formal_ai::runtime_cache::{source_cache_directory, with_temporary_source_cache};
+    let root = CacheDirectory::new();
+    let original = source_cache_directory();
+    let scratch = root.0.join("case-0");
+    with_temporary_source_cache(&scratch, || {
+        assert_eq!(PathBuf::from(source_cache_directory()), scratch);
+        fs::write(scratch.join("capture"), "temporary").unwrap();
+        assert!(with_temporary_source_cache(&scratch, || ()).is_err());
+        assert!(scratch.join("capture").exists());
+    })
+    .unwrap();
+    assert!(!scratch.exists());
+    assert_eq!(source_cache_directory(), original);
+    assert!(with_temporary_source_cache(&root.0, || ()).is_err());
+    assert!(root.0.is_dir());
+}

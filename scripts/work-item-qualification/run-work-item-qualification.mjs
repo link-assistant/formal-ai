@@ -89,8 +89,8 @@ try{
   const {image,imageId,imagePath,binarySha256,actualVersion,clientVersion}=await acquireWorkItemRuntime({
     command,hive,hiveSource:selection.hiveSource,publishedRuntime:selection.publishedRuntime,tool});
   const hiveVersion=JSON.parse(fs.readFileSync(hive+'/package.json')).version;
-  const {buildDockerArgv,buildRunContextEnv,buildGitIdentityEnv}=await import(pathToFileURL(hive+'/scripts/formal-ai-draft.lib.mjs'));
-  const {buildE2eSolveArgv}=await import(pathToFileURL(hive+'/scripts/e2e-hello-world.lib.mjs'));
+  const {buildDockerArgv,buildRunContextEnv,buildGitIdentityEnv}=await import(pathToFileURL(hive+'/src/lib/github/automation/formal-ai-draft.mjs'));
+  const {buildE2eSolveArgv}=await import(pathToFileURL(hive+'/src/lib/github/automation/e2e-hello-world.mjs'));
   resources.phase='creating-task';save();
   const tree=await api('repos/'+repository+'/git/trees',{method:'POST',body:{tree:files}});
   const commit=await api('repos/'+repository+'/git/commits',{method:'POST',body:{message:'Owned frozen work-item fixture',tree:tree.sha,parents:[]}});

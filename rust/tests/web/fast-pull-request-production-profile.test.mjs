@@ -46,6 +46,16 @@ test('heavy original job bodies remain intact and default PR dispatches cannot a
         run: 'bash scripts/check-sccache-write-health.sh',
       });
     }
+    if (row.file === 'security.yml' && row.id === 'codeql') {
+      // Only a skipped analyzer has no reports. Keep the original digest
+      // authoritative for report contents, uploads and all other steps.
+      payload.steps = structuredClone(job.steps);
+      for (const name of ['Reject unresolved CodeQL findings', 'Preserve CodeQL reports']) {
+        const step = payload.steps.find(step => step.name === name);
+        assert.equal(step.if, "${{ !cancelled() && steps.codeql-analyze.outcome != 'skipped' }}");
+        step.if = '${{ !cancelled() }}';
+      }
+    }
     if (row.file === 'links.yml' && row.id === 'link-checker') {
       // Whitelist only the reproduced terminal-observation repair. The original
       // digest still protects every other step field and all other job bodies.

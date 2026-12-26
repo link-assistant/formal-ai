@@ -1121,6 +1121,9 @@ jobs:
       push: true
       tag: ${{ needs.auto-release.outputs.container-tag || needs.manual-release.outputs.container-tag }}
   dispatch-published-source-checks:
+    concurrency:
+      group: published-source-checks-${{ needs.auto-release.outputs.pages_sha || needs.manual-release.outputs.pages_sha || github.run_id }}
+      cancel-in-progress: false
     name: Dispatch checks on the published release source
     needs: [auto-release, manual-release]
     if: |

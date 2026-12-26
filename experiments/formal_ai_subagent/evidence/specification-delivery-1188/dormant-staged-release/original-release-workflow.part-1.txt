@@ -784,3 +784,4 @@ jobs:
         run: |
           rust-script scripts/version-and-commit.rs \
             --bump-type "${{ steps.bump_type.outputs.bump_type }}" \
+            --resume-prepared \

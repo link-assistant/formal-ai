@@ -131,10 +131,10 @@ test('the CodeQL job checks and preserves the exact reports produced by analysis
   const archive = job.steps.find(step => step.name === 'Preserve CodeQL reports');
   assert.ok(analysis?.with?.output, 'analysis must write an explicit report directory');
   assert.ok(gate, 'successful upload alone does not establish absence of findings');
-  assert.equal(gate.if, '${{ !cancelled() }}');
+  assert.equal(gate.if, "${{ !cancelled() && steps.codeql-analyze.outcome != 'skipped' }}");
   assert.equal(gate.run, `node scripts/check-codeql-results.mjs "${analysis.with.output}"`);
   assert.ok(job.steps.indexOf(gate) > job.steps.indexOf(analysis));
-  assert.equal(archive.if, '${{ !cancelled() }}');
+  assert.equal(archive.if, "${{ !cancelled() && steps.codeql-analyze.outcome != 'skipped' }}");
   assert.equal(archive.with.path, analysis.with.output + '/');
   assert.equal(archive.with['if-no-files-found'], 'error');
   assert.ok(job.steps.indexOf(archive) > job.steps.indexOf(gate));
@@ -496,7 +496,7 @@ test('optional Rust macro observation reuses the read-only producer without repl
   assert.ok(steps.indexOf(probe) > steps.indexOf(analysis));
   const gate = steps.find(step => step.name === 'Reject unresolved CodeQL findings');
   assert.ok(steps.indexOf(gate) > steps.indexOf(probe));
-  assert.equal(gate.if, '${{ !cancelled() }}', 'failed diagnostics must still check original SARIF');
+  assert.equal(gate.if, "${{ !cancelled() && steps.codeql-analyze.outcome != 'skipped' }}", 'failed diagnostics must still check original SARIF');
   assert.ok(probe.run.includes('codeql-results/macro-contexts'));
   // YAML emitters may copy an anchored sequence; its complete content is authoritative.
   assert.deepEqual(workflow.jobs['codeql-readonly'].steps, steps);

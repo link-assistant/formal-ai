@@ -16,6 +16,32 @@ fn invalid(reason: &str) -> io::Error {
     io::Error::other(reason)
 }
 
+thread_local! {
+    static TEMPORARY_CACHE: std::cell::RefCell<Option<PathBuf>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Isolate one synchronous solver call without mutating process environment or
+/// clearing an existing source cache. Only remove the directory we created.
+pub fn with_temporary_source_cache<R>(
+    directory: &Path,
+    solve: impl FnOnce() -> R,
+) -> io::Result<R> {
+    struct Restore(Option<PathBuf>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            if let Some(owned) = TEMPORARY_CACHE.replace(self.0.take())
+                && let Err(error) = std::fs::remove_dir_all(owned)
+            {
+                crate::diagnostic!("warn"; "temporary source cache cleanup failed: {error}");
+            }
+        }
+    }
+
+    std::fs::create_dir(directory)?;
+    let _restore = Restore(TEMPORARY_CACHE.replace(Some(directory.to_owned())));
+    Ok(solve())
+}
+
 /// Source-capture directory shared by every live retrieval path (issue #1654).
 ///
 /// `FORMAL_AI_SOURCE_CACHE_DIR` wins; otherwise captures live under the same
@@ -25,6 +51,9 @@ fn invalid(reason: &str) -> io::Error {
 /// legacy relative `data` directory remain.
 #[must_use]
 pub fn source_cache_directory() -> String {
+    if let Some(path) = TEMPORARY_CACHE.with_borrow(Clone::clone) {
+        return path.to_string_lossy().into_owned();
+    }
     if let Some(explicit) =
         std::env::var_os("FORMAL_AI_SOURCE_CACHE_DIR").filter(|value| !value.is_empty())
     {

@@ -101,6 +101,7 @@ test('both upstream runners can retain an opt-in MBPP trace when the benchmark f
   mkdirSync(dirname(executable), {recursive: true});
   writeFileSync(executable, `#!/usr/bin/env bash
 test "$1 $2 $3" = 'benchmark run --suite' || exit 99
+test -d "$FORMAL_AI_BENCHMARK_SCRATCH" && test "$FORMAL_AI_BENCHMARK_SCRATCH" = "$FORMAL_AI_SOURCE_CACHE_DIR" || exit 98
 echo "suite=$4"
 printf 'solver trace=%s level=%s\\n' "$FORMAL_AI_TRACE_REQUESTS" "$FORMAL_AI_LOG_LEVEL" >&2
 exit "$BENCHMARK_STATUS"

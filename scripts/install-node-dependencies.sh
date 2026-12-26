@@ -179,6 +179,10 @@ while IFS= read -r line; do
     "")
       continue
       ;;
+    "npm warn install-scripts .npmrc allow-scripts setting is being ignored because package.json declares its own allowScripts field")
+      # npm 11 reports the source of the policy even without pending approvals.
+      echo "::notice title=Package install policy::${line#npm warn install-scripts }"
+      ;;
     *"npm warn allow-scripts"* | *"npm warn install-scripts"*)
       entry="${line#*npm warn }"
       entry="${entry#allow-scripts}"

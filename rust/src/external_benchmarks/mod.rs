@@ -190,6 +190,11 @@ pub fn run_suite_window(
 
     let workspace = cache_root.join("run").join(manifest.id);
     let solver = benchmark_solver_with(online);
+    // Only hosted measurements opt in. Each case then starts with the same
+    // source budget, independent of how many pages earlier cases retrieved.
+    let scratch = std::env::var_os("FORMAL_AI_BENCHMARK_SCRATCH")
+        .filter(|root| !root.is_empty() && online)
+        .map(PathBuf::from);
     let total_cases = cases.len();
     let responses = cases
         .iter()
@@ -202,6 +207,12 @@ pub fn run_suite_window(
             let started = std::time::Instant::now();
             let response = if case.repository.is_some() {
                 solve_repository_case(case, &workspace)
+            } else if let Some(root) = &scratch {
+                let directory = root.join(format!("case-{index}"));
+                crate::runtime_cache::with_temporary_source_cache(&directory, || {
+                    solver.solve(&case.prompt)
+                })
+                .map_err(|error| error.to_string())?
             } else {
                 solver.solve(&case.prompt)
             };
@@ -211,9 +222,9 @@ pub fn run_suite_window(
                 case.id,
                 started.elapsed().as_millis()
             );
-            response
+            Ok(response)
         })
-        .collect::<Vec<_>>();
+        .collect::<Result<Vec<_>, String>>()?;
     let answers = responses
         .iter()
         .map(|response| response.answer.clone())
