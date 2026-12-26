@@ -3097,3 +3097,371 @@ remote:
 [2026-12-26T00:23:29.394Z] [INFO]    Solve resume mode:   "/home/box/.nvm/versions/node/v26.15.1/bin/node" "/home/box/.bun/install/global/node_modules/@link-assistant/hive-mind/src/cli/solve.mjs" "https://github.com/link-assistant/formal-ai/issues/1720" --resume "01a2af69-3c8f-70a0-a1fd-8cf383cbc45f" --tool "codex" --model "gpt-6.3-astra" --fallback-model "gpt-6.2-sol" --working-directory "/tmp/gh-issue-solver-1798239091067"
 [2026-12-26T00:23:29.395Z] [INFO] 
 [2026-12-26T00:23:29.397Z] [INFO] 🔍 Development log finalize: issue #1720, PR #1721, branch issue-1720-c8027a8fceeb, session 01a2af69-3c8f-70a0-a1fd-8cf383cbc45f, log slice from byte 0
+[2026-12-26T00:23:31.555Z] [INFO]   🔒 Sanitized 1 secrets:
+[2026-12-26T00:23:31.556Z] [INFO]       • Known tokens: 0
+[2026-12-26T00:23:31.557Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T00:23:31.557Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 0 detections
+[2026-12-26T00:23:31.558Z] [INFO]       • Hex tokens: 1
+[2026-12-26T00:23:35.191Z] [INFO]   🔒 Sanitized 2 secrets:
+[2026-12-26T00:23:35.192Z] [INFO]       • Known tokens: 0
+[2026-12-26T00:23:35.193Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T00:23:35.194Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 0 detections
+[2026-12-26T00:23:35.194Z] [INFO]       • Hex tokens: 2
+[2026-12-26T00:23:43.942Z] [INFO]   🔒 Sanitized 15 secrets:
+[2026-12-26T00:23:43.943Z] [INFO]       • Known tokens: 0
+[2026-12-26T00:23:43.944Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T00:23:43.944Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 14 detections
+[2026-12-26T00:23:43.945Z] [INFO]       • Hex tokens: 1
+[2026-12-26T00:23:52.929Z] [INFO]   🔒 Sanitized 26 secrets:
+[2026-12-26T00:23:52.930Z] [INFO]       • Known tokens: 0
+[2026-12-26T00:23:52.931Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T00:23:52.931Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 25 detections
+[2026-12-26T00:23:52.932Z] [INFO]       • Hex tokens: 1
+[2026-12-26T00:24:00.084Z] [INFO]   🔒 Sanitized 18 secrets:
+[2026-12-26T00:24:00.086Z] [INFO]       • Known tokens: 0
+[2026-12-26T00:24:00.086Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T00:24:00.087Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 15 detections
+[2026-12-26T00:24:00.088Z] [INFO]       • Hex tokens: 3
+[2026-12-26T00:24:04.378Z] [INFO]   🔒 Sanitized 6 secrets:
+[2026-12-26T00:24:04.379Z] [INFO]       • Known tokens: 0
+[2026-12-26T00:24:04.380Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T00:24:04.381Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 6 detections
+[2026-12-26T00:24:04.382Z] [INFO]       • Hex tokens: 0
+[2026-12-26T00:24:09.853Z] [INFO]   🔒 Sanitized 44 secrets:
+[2026-12-26T00:24:09.853Z] [INFO]       • Known tokens: 0
+[2026-12-26T00:24:09.854Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T00:24:09.855Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 44 detections
+[2026-12-26T00:24:09.855Z] [INFO]       • Hex tokens: 0
+[2026-12-26T00:24:18.575Z] [INFO]   🔒 Sanitized 55 secrets:
+[2026-12-26T00:24:18.576Z] [INFO]       • Known tokens: 0
+[2026-12-26T00:24:18.576Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T00:24:18.577Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 55 detections
+[2026-12-26T00:24:18.578Z] [INFO]       • Hex tokens: 0
+[2026-12-26T00:24:20.736Z] [INFO]   🔒 Sanitized 4 secrets:
+[2026-12-26T00:24:20.737Z] [INFO]       • Known tokens: 0
+[2026-12-26T00:24:20.738Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T00:24:20.738Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 4 detections
+[2026-12-26T00:24:20.739Z] [INFO]       • Hex tokens: 0
+[2026-12-26T00:24:46.163Z] [INFO] 🧾 Development log artifacts written to dev/log/issues/1720/pulls/1721/sessions/01a2af69-3c8f-70a0-a1fd-8cf383cbc45f (log bytes 0-2137479)
+[2026-12-26T00:24:46.164Z] [INFO] 🧾 Development log artifacts written to ./dev/log/issues/1720/pulls/1721
+[2026-12-26T00:24:46.808Z] [STDOUT] [issue-1720-c8027a8fceeb 45506b276] Add development log for issue #1720 PR #1721
+ 3 files changed, 5294 insertions(+)
+ create mode 100644 dev/log/issues/1720/pulls/1721/sessions/01a2af69-3c8f-70a0-a1fd-8cf383cbc45f/codex-01a2af69-3c8f-70a0-a1fd-8cf383cbc45f.jsonl
+ create mode 100644 dev/log/issues/1720/pulls/1721/sessions/01a2af69-3c8f-70a0-a1fd-8cf383cbc45f/metadata.json
+ create mode 100644 dev/log/issues/1720/pulls/1721/sessions/01a2af69-3c8f-70a0-a1fd-8cf383cbc45f/solve.log
+[2026-12-26T00:24:46.811Z] [INFO] ✅ Development log committed
+[2026-12-26T00:24:49.930Z] [STDOUT] remote: 
+remote: GitHub found 15 vulnerabilities on link-assistant/formal-ai's default branch (4 high, 10 moderate, 1 low). To find out more, visit:        
+remote:      https://github.com/link-assistant/formal-ai/security/dependabot        
+remote: 
+[2026-12-26T00:24:49.948Z] [STDOUT] To https://github.com/link-assistant/formal-ai.git
+   232373f67..45506b276  issue-1720-c8027a8fceeb -> issue-1720-c8027a8fceeb
+[2026-12-26T00:24:49.957Z] [INFO] ✅ Development log pushed
+[2026-12-26T00:24:49.963Z] [INFO] 🔍 Checking if AI created any comments during session (--auto-attach-solution-summary)...
+[2026-12-26T00:24:50.497Z] [INFO] 🔎 Checking comments by 'konard' after session start 2026-12-25T22:53:38.881Z (PR #1721, issue #1720)
+[2026-12-26T00:24:50.974Z] [INFO]    📨 PR conversation comments after session start by 'konard' (excluding tool-generated): 0
+[2026-12-26T00:24:51.423Z] [INFO]    📝 PR review (inline) comments after session start by 'konard': 0
+[2026-12-26T00:24:52.010Z] [INFO]    📝 PR reviews after session start by 'konard': 0
+[2026-12-26T00:24:52.515Z] [INFO]    📨 Issue comments after session start by 'konard' (excluding tool-generated): 0
+[2026-12-26T00:24:52.518Z] [INFO] 📝 No AI comments detected, attaching working session summary...
+[2026-12-26T00:24:54.519Z] [WARNING] ⚠️  Pull request #1721 diff is 8.3 MB - measuring it is slow and memory-hungry; check whether logs or build output were committed to the branch
+[2026-12-26T00:24:55.480Z] [INFO] ✅ Working session summary attached to pr #1721 (id=8080075072)
+[2026-12-26T00:24:55.486Z] [INFO] 
+[2026-12-26T00:24:55.486Z] [INFO] 🔍 Searching for created pull requests or comments...
+[2026-12-26T00:24:56.055Z] [INFO] 
+[2026-12-26T00:24:56.055Z] [INFO] 🔍 Checking for pull requests from branch issue-1720-c8027a8fceeb...
+[2026-12-26T00:24:56.600Z] [INFO]   ✅ Found pull request #1721: "fix(ci): restore Hive and Cargo checks, desktop packaging and benchmark isolation"
+[2026-12-26T00:25:00.088Z] [WARNING] ⚠️  Pull request #1721 diff is 8.3 MB - measuring it is slow and memory-hungry; check whether logs or build output were committed to the branch
+[2026-12-26T00:25:00.577Z] [INFO]    🔍 PR #1721 draft state: isDraft=false, state=OPEN
+[2026-12-26T00:25:00.579Z] [INFO] ✅ PR status: Already in ready for review
+[2026-12-26T00:25:00.581Z] [INFO] 
+[2026-12-26T00:25:00.581Z] [INFO] 📎 Uploading solution draft log to Pull Request...
+[2026-12-26T00:25:00.584Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"uploading-log","since":"2026-12-26T00:25:00.583Z","at":"2026-12-26T00:25:00.583Z"}
+[2026-12-26T00:25:00.586Z] [STDERR] [use-m] use('fs') joined an in-flight load (alias fs-v-latest)
+[2026-12-26T00:25:00.600Z] [INFO] 📈 Resource usage (log upload start, 2MB log):
+[2026-12-26T00:25:00.600Z] [INFO]    CPU load: 0.82 0.49 0.45 (12 CPUs)
+[2026-12-26T00:25:00.600Z] [INFO]    Memory: 5.3 GB available / 7.7 GB total (2.4 GB used)
+[2026-12-26T00:25:00.600Z] [INFO]    Process RSS: 268 MB, V8 heap: 76 MB used of 1.0 GB limit (7.3%)
+[2026-12-26T00:25:00.600Z] [INFO]    Disk (/): 367.5 GB available / 452.1 GB total (13.6% used)
+[2026-12-26T00:25:00.600Z] [INFO]    Container memory (cgroup v2): 1.8 GB used of 1.9 GB limit, peak 1.9 GB; processes killed by the OOM killer so far: 0
+[2026-12-26T00:25:00.600Z] [INFO] 📈 [RESOURCES] phase=log_upload_start ts=2026-12-26T00%3A25%3A00.595Z load1=0.82 load5=0.49 load15=0.45 cpuCount=12 memTotalBytes=8319238144 memAvailableBytes=5695053824 memUsedBytes=2624184320 processRssBytes=281210880 processHeapUsedBytes=79801728 processHeapTotalBytes=83685376 processExternalBytes=32499745 processHeapLimitBytes=1090256896 processHeapUsedPercent=7.319534349452994 diskPath=%2F diskTotalBytes=485473984512 diskAvailableBytes=394594660352 diskUsedBytes=66143367168 diskUsedPercent=13.624492615085753 mem=5.3%20GB%20available%20%2F%207.7%20GB%20total heap=76%20MB%20used%20of%201.0%20GB%20limit%20(7.3%25) disk=367.5%20GB%20available%20%2F%20452.1%20GB%20total cgroupVersion=2 cgroupMemLimitBytes=2079809536 cgroupMemCurrentBytes=1885736960 cgroupMemPeakBytes=2083270656 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-26T00:25:00.604Z] [INFO]   🤖 Using result JSON modelUsage (1 models): gpt-6.3-astra
+[2026-12-26T00:25:01.080Z] [INFO]   🤖 Model info fetched for comment
+[2026-12-26T00:25:01.086Z] [INFO]   ⏭️  Log is 2MB — skipping inline comment construction, the log goes straight to gh-upload-log
+[2026-12-26T00:25:01.086Z] [INFO]   📁 Log file too large for inline comment (2MB), using gh-upload-log
+[2026-12-26T00:25:01.087Z] [INFO]   📎 Uploading log using gh-upload-log...
+[2026-12-26T00:25:01.815Z] [INFO]   🔍 Repository visibility: public, log upload will be public
+[2026-12-26T00:25:03.842Z] [INFO]   🔒 Sanitized 1 secrets:
+[2026-12-26T00:25:03.842Z] [INFO]       • Known tokens: 0
+[2026-12-26T00:25:03.843Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T00:25:03.844Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 0 detections
+[2026-12-26T00:25:03.844Z] [INFO]       • Hex tokens: 1
+[2026-12-26T00:25:06.971Z] [INFO]   🔒 Sanitized 2 secrets:
+[2026-12-26T00:25:06.973Z] [INFO]       • Known tokens: 0
+[2026-12-26T00:25:06.973Z] [INFO]       • Secretlint: 0 detections
+[2026-12-26T00:25:06.974Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 0 detections
+[2026-12-26T00:25:06.975Z] [INFO]       • Hex tokens: 2
+[2026-12-26T00:25:08.627Z] [INFO]   🧼 Streamed sanitize: 2146275 bytes in 3 block(s)
+[2026-12-26T00:25:08.628Z] [INFO]   📤 Running: gh-upload-log /tmp/hive-mind-log-upload-wY9xOQ/sanitized.log --public --description "Solution draft log for https://github.com/link-assistant/formal-ai/pull/1721" --verbose
+[2026-12-26T00:25:08.628Z] [STDERR] [use-m] use('child_process') loading (alias child_process-v-latest)
+[2026-12-26T00:25:08.629Z] [STDERR] [use-m] use('child_process') loaded in 1ms
+[2026-12-26T00:25:16.976Z] [INFO]   🔍 Fetching gist metadata for raw URL resolution (gistId=3fd063fb042beb380aa266c7129bbb16)
+[2026-12-26T00:25:17.736Z] [INFO]   📥 Gist metadata fetch completed (code=0)
+[2026-12-26T00:25:17.747Z] [INFO]   🧩 Gist metadata resolved owner=konard, commitSha=51aba9899692fc61ee78fd2c57365e7c70f1f42b, fileName=tmp-hive-mind-log-upload-wY9xOQ-sanitized.log.txt
+[2026-12-26T00:25:17.751Z] [INFO]   ✅ Upload successful: https://gist.github.com/konard/3fd063fb042beb380aa266c7129bbb16
+[2026-12-26T00:25:17.752Z] [INFO]   📊 Type: gist, Chunks: 1
+[2026-12-26T00:25:17.753Z] [INFO]   🔗 Raw URL: https://gist.githubusercontent.com/konard/3fd063fb042beb380aa266c7129bbb16/raw/51aba9899692fc61ee78fd2c57365e7c70f1f42b/tmp-hive-mind-log-upload-wY9xOQ-sanitized.log.txt
+[2026-12-26T00:25:17.795Z] [STDERR] [use-m] use('fs') joined an in-flight load (alias fs-v-latest)
+[2026-12-26T00:25:18.689Z] [INFO]   ✅ Solution draft log uploaded to Pull Request as public Gist (comment id=8080082653)
+[2026-12-26T00:25:18.692Z] [INFO]   🔗 Log URL: https://gist.githubusercontent.com/konard/3fd063fb042beb380aa266c7129bbb16/raw/51aba9899692fc61ee78fd2c57365e7c70f1f42b/tmp-hive-mind-log-upload-wY9xOQ-sanitized.log.txt
+[2026-12-26T00:25:18.694Z] [INFO]   📊 Log size: 2094KB
+[2026-12-26T00:25:18.704Z] [INFO] 📈 Resource usage (log upload end):
+[2026-12-26T00:25:18.704Z] [INFO]    CPU load: 0.73 0.49 0.45 (12 CPUs)
+[2026-12-26T00:25:18.704Z] [INFO]    Memory: 5.2 GB available / 7.7 GB total (2.5 GB used)
+[2026-12-26T00:25:18.704Z] [INFO]    Process RSS: 254 MB, V8 heap: 89 MB used of 1.0 GB limit (8.6%)
+[2026-12-26T00:25:18.704Z] [INFO]    Disk (/): 367.5 GB available / 452.1 GB total (13.6% used)
+[2026-12-26T00:25:18.704Z] [INFO]    Container memory (cgroup v2): 1.5 GB used of 1.9 GB limit, peak 1.9 GB; processes killed by the OOM killer so far: 0
+[2026-12-26T00:25:18.704Z] [INFO] 📈 [RESOURCES] phase=log_upload_end ts=2026-12-26T00%3A25%3A18.696Z load1=0.73 load5=0.49 load15=0.45 cpuCount=12 memTotalBytes=8319238144 memAvailableBytes=5583794176 memUsedBytes=2735443968 processRssBytes=266747904 processHeapUsedBytes=93714816 processHeapTotalBytes=98627584 processExternalBytes=6162676 processHeapLimitBytes=1090256896 processHeapUsedPercent=8.595663677416447 diskPath=%2F diskTotalBytes=485473984512 diskAvailableBytes=394587275264 diskUsedBytes=66150752256 diskUsedPercent=13.62601382698085 mem=5.2%20GB%20available%20%2F%207.7%20GB%20total heap=89%20MB%20used%20of%201.0%20GB%20limit%20(8.6%25) disk=367.5%20GB%20available%20%2F%20452.1%20GB%20total cgroupVersion=2 cgroupMemLimitBytes=2079809536 cgroupMemCurrentBytes=1663295488 cgroupMemPeakBytes=2083270656 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-26T00:25:18.708Z] [INFO] 
+[2026-12-26T00:25:18.708Z] [INFO] 🎉 SUCCESS: A solution draft has been prepared as a pull request
+[2026-12-26T00:25:18.709Z] [INFO] 📍 URL: https://github.com/link-assistant/formal-ai/pull/1721
+[2026-12-26T00:25:18.710Z] [INFO] 📎 Solution draft log has been attached to the Pull Request
+[2026-12-26T00:25:18.711Z] [INFO] 
+[2026-12-26T00:25:18.711Z] [INFO] ✨ Please review the pull request for the proposed solution draft.
+[2026-12-26T00:25:18.712Z] [INFO] 
+[2026-12-26T00:25:18.712Z] [INFO] 🔄 Auto-merge mode enabled - will merge the pull request once CI passes and it is mergeable
+[2026-12-26T00:25:18.717Z] [INFO]    Completion restarts skipped: the requirements report is experimental and off by default (--requirements-report enables it)
+[2026-12-26T00:25:18.718Z] [INFO] 
+[2026-12-26T00:25:18.719Z] [INFO] 🔍 Auto-restart debug:
+[2026-12-26T00:25:18.719Z] [INFO]    argv.watch (user flag): false
+[2026-12-26T00:25:18.720Z] [INFO]    shouldRestart (auto-detected): false
+[2026-12-26T00:25:18.721Z] [INFO]    temporaryWatch (will be enabled): false
+[2026-12-26T00:25:18.721Z] [INFO]    prNumber: 1721
+[2026-12-26T00:25:18.722Z] [INFO]    prBranch: null
+[2026-12-26T00:25:18.727Z] [INFO]    branchName: issue-1720-c8027a8fceeb
+[2026-12-26T00:25:18.728Z] [INFO]    isContinueMode: false
+[2026-12-26T00:25:18.730Z] [INFO] 
+[2026-12-26T00:25:18.731Z] [INFO] 📊 startWatchMode called with:
+[2026-12-26T00:25:18.731Z] [INFO]    argv.watch: false
+[2026-12-26T00:25:18.732Z] [INFO]    params.prNumber: 1721
+[2026-12-26T00:25:18.732Z] [INFO]    Watch mode not enabled - exiting startWatchMode
+[2026-12-26T00:25:18.740Z] [STDOUT] Initial commit with task details
+
+Adding .gitkeep for PR creation (default mode).
+This file will be removed when the task is complete.
+
+Issue: https://github.com/link-assistant/formal-ai/issues/1720
+
+[2026-12-26T00:25:18.740Z] [INFO] 🔄 Cleanup:                  Reverting .gitkeep commit
+[2026-12-26T00:25:18.741Z] [INFO]    Using saved commit hash: f13acd5...
+[2026-12-26T00:25:19.421Z] [STDOUT] From https://github.com/link-assistant/formal-ai
+ * branch                issue-1720-c8027a8fceeb -> FETCH_HEAD
+[2026-12-26T00:25:19.455Z] [STDOUT] Already up to date.
+[2026-12-26T00:25:19.458Z] [INFO]    Synced local branch before cleanup
+[2026-12-26T00:25:19.463Z] [INFO]    .gitkeep changed after the initial auto-commit; leaving PR changes untouched
+[2026-12-26T00:25:19.978Z] [INFO]    🔍 PR #1721 draft state: isDraft=false, state=OPEN
+[2026-12-26T00:25:19.980Z] [INFO]   ✅ PR status:              Already in ready for review
+[2026-12-26T00:25:19.982Z] [INFO] Auto-merge preflight monitoring active=false
+[2026-12-26T00:25:20.912Z] [VERBOSE] [VERBOSE] /merge: Merge permissions for link-assistant/formal-ai: push=true, admin=true, maintain=true
+[2026-12-26T00:25:20.914Z] [VERBOSE] [VERBOSE] /merge: Can merge: true
+[2026-12-26T00:25:20.916Z] [INFO] Auto-merge monitoring active=true
+[2026-12-26T00:25:20.924Z] [INFO] 
+[2026-12-26T00:25:20.925Z] [INFO] 🔄 AUTO-RESTART-UNTIL-MERGEABLE MODE ACTIVE 
+[2026-12-26T00:25:20.926Z] [INFO]    Monitoring PR:          #1721
+[2026-12-26T00:25:20.927Z] [INFO]    Mode:                   Auto-merge (will merge when ready)
+[2026-12-26T00:25:20.928Z] [INFO]    Checking interval:      120 seconds (minimum: 120s)
+[2026-12-26T00:25:20.928Z] [INFO]    Initial cooldown:       120 seconds
+[2026-12-26T00:25:20.930Z] [INFO]    Max restart iterations: 5
+[2026-12-26T00:25:20.930Z] [INFO]    Max limit resumes:      5
+[2026-12-26T00:25:20.931Z] [INFO]    Watch timeout:          24 hour(s)
+[2026-12-26T00:25:20.932Z] [INFO]    Wait for all repo actions: No (PR-scoped CI only)
+[2026-12-26T00:25:20.932Z] [INFO]    Stop conditions:        PR merged, PR closed, or becomes mergeable
+[2026-12-26T00:25:20.933Z] [INFO]    Restart triggers:       New comments and reviews, unresolved review threads, review bot findings, issue title/description edits, CI failures, merge conflicts
+[2026-12-26T00:25:20.943Z] [INFO]    Review bots:            chatgpt-codex-connector[bot], coderabbitai[bot], copilot-pull-request-reviewer[bot], gemini-code-assist[bot], sourcery-ai[bot], qodo-merge-pro[bot], cursor[bot], greptile-apps[bot] (wait up to 15 minute(s) for their review of the head commit)
+[2026-12-26T00:25:20.944Z] [INFO] 
+[2026-12-26T00:25:20.944Z] [INFO] Press Ctrl+C to stop watching manually
+[2026-12-26T00:25:20.945Z] [INFO] 
+[2026-12-26T00:25:20.946Z] [INFO] ⏳ Initial cooldown:         Waiting 120s before first check...
+[2026-12-26T00:25:20.947Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":0,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-26T00:25:20.915Z","deadline":"2026-12-27T00:25:20.915Z","at":"2026-12-26T00:25:20.946Z"}
+[2026-12-26T00:27:20.969Z] [INFO] ✅ Cooldown complete:        Starting monitoring loop
+[2026-12-26T00:27:20.973Z] [INFO] 
+[2026-12-26T00:27:20.978Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":1,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-26T00:25:20.915Z","deadline":"2026-12-27T00:25:20.915Z","at":"2026-12-26T00:27:20.977Z"}
+[2026-12-26T00:27:23.856Z] [INFO] 🔍 Check #1:                 2026-12-26T00:27:20.977Z
+[2026-12-26T00:27:26.671Z] [VERBOSE] [VERBOSE] /merge: PR #1721 detailed CI status: success
+[2026-12-26T00:27:26.701Z] [VERBOSE] [VERBOSE] /merge:   Total: 145, Passed: 145, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 0, Queued: 0
+[2026-12-26T00:27:27.681Z] [VERBOSE] [VERBOSE] /merge: Found 28 workflow run(s) for https://github.com/link-assistant/formal-ai/commit/45506b276d0147b5f12ec40398af673160cbb78d
+[2026-12-26T00:27:27.683Z] [VERBOSE] [VERBOSE] /merge:   - Publish browser engine [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508146
+[2026-12-26T00:27:27.685Z] [VERBOSE] [VERBOSE] /merge:   - Broken Link Checker [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507917
+[2026-12-26T00:27:27.687Z] [VERBOSE] [VERBOSE] /merge:   - Guarded staged release authority refusal [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507877
+[2026-12-26T00:27:27.689Z] [VERBOSE] [VERBOSE] /merge:   - Layered CI [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507841
+[2026-12-26T00:27:27.690Z] [VERBOSE] [VERBOSE] /merge:   - Publish VS Code extension [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507836
+[2026-12-26T00:27:27.690Z] [VERBOSE] [VERBOSE] /merge:   - Publish source networks [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507854
+[2026-12-26T00:27:27.691Z] [VERBOSE] [VERBOSE] /merge:   - Documentation policy [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507765
+[2026-12-26T00:27:27.693Z] [VERBOSE] [VERBOSE] /merge:   - Issue 1028 Agent CLI binary-tree ladder [completed/skipped]: https://github.com/link-assistant/formal-ai/actions/runs/51870508090
+[2026-12-26T00:27:27.695Z] [VERBOSE] [VERBOSE] /merge:   - Finalize original Hive generated tasks [completed/skipped]: https://github.com/link-assistant/formal-ai/actions/runs/51870507825
+[2026-12-26T00:27:27.696Z] [VERBOSE] [VERBOSE] /merge:   - Verify full readable source content [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507850
+[2026-12-26T00:27:27.696Z] [VERBOSE] [VERBOSE] /merge:   - Regenerate native session projections [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507798
+[2026-12-26T00:27:27.697Z] [VERBOSE] [VERBOSE] /merge:   - Question necessity ratchet [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508069
+[2026-12-26T00:27:27.697Z] [VERBOSE] [VERBOSE] /merge:   - Self-hosting evidence [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507848
+[2026-12-26T00:27:27.698Z] [VERBOSE] [VERBOSE] /merge:   - Stock Rust Install [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507805
+[2026-12-26T00:27:27.698Z] [VERBOSE] [VERBOSE] /merge:   - Proactive failure report Agent CLI E2E [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507797
+[2026-12-26T00:27:27.700Z] [VERBOSE] [VERBOSE] /merge:   - Desktop Release [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508061
+[2026-12-26T00:27:27.700Z] [VERBOSE] [VERBOSE] /merge:   - Self-development status [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508068
+[2026-12-26T00:27:27.700Z] [VERBOSE] [VERBOSE] /merge:   - Benchmark Corpus Gate [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508074
+[2026-12-26T00:27:27.701Z] [VERBOSE] [VERBOSE] /merge:   - container-images [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507861
+[2026-12-26T00:27:27.701Z] [VERBOSE] [VERBOSE] /merge:   - External Benchmarks [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507890
+[2026-12-26T00:27:27.702Z] [VERBOSE] [VERBOSE] /merge:   - Coverage [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508097
+[2026-12-26T00:27:27.702Z] [VERBOSE] [VERBOSE] /merge:   - Agentic CLI Matrix [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508123
+[2026-12-26T00:27:27.703Z] [VERBOSE] [VERBOSE] /merge:   - Observe read-only GitHub authorization profiles [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507872
+[2026-12-26T00:27:27.704Z] [VERBOSE] [VERBOSE] /merge:   - CI/CD Pipeline [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508262
+[2026-12-26T00:27:27.704Z] [VERBOSE] [VERBOSE] /merge:   - Security [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507822
+[2026-12-26T00:27:27.704Z] [VERBOSE] [VERBOSE] /merge:   - Workflows [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508034
+[2026-12-26T00:27:27.705Z] [VERBOSE] [VERBOSE] /merge:   - Source scanner qualification and debt inventory [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507879
+[2026-12-26T00:27:27.705Z] [VERBOSE] [VERBOSE] /merge:   - Work-item useful-edit hosted qualification [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507767
+[2026-12-26T00:27:28.350Z] [VERBOSE] [VERBOSE] /merge: PR #1721 mergeable: true, state: CLEAN, isDraft: false
+[2026-12-26T00:27:28.353Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":1,"blocker":"none","blockerLabel":"nothing (no merge blockers)","detail":null,"since":"2026-12-26T00:25:20.915Z","deadline":"2026-12-27T00:25:20.915Z","at":"2026-12-26T00:27:28.352Z"}
+[2026-12-26T00:27:35.498Z] [WARNING] ⚠️  Pull request #1721 diff is 8.3 MB - measuring it is slow and memory-hungry; check whether logs or build output were committed to the branch
+[2026-12-26T00:27:35.504Z] [WARNING]   🧹 Placeholder in diff:    reverting the solver placeholder file before it can be merged
+[2026-12-26T00:27:35.506Z] [INFO]    No initial commit hash from session, attempting to detect from branch...
+[2026-12-26T00:27:35.507Z] [INFO]    Attempting to detect CLAUDE.md or .gitkeep commit from branch structure...
+[2026-12-26T00:27:35.527Z] [STDOUT] CLAUDE.md
+[2026-12-26T00:27:35.543Z] [STDOUT] .gitkeep
+[2026-12-26T00:27:35.549Z] [INFO]    Using default branch: main
+[2026-12-26T00:27:35.553Z] [INFO]    Merge base: f59a319
+[2026-12-26T00:27:35.557Z] [STDOUT] f13acd5a60b0238714ee432f6c1a2040b1a1261e|Initial commit with task details
+5847edad5c3c476e2f8eec32095d89bb87334416|fix(ci): unblock Cargo metadata, guard CodeQL reports and serialize publication dispatch
+956c051aa35778f473cc7e7e419cee967e78119b|fix(hive): follow the current image, automation and diagnostic entry points
+78262242cdd89f871d507ef1d476c593b43a47da|fix(packaging): consume complete header downloads, refresh audited locks and retry console transfers
+0459bff7100057311ea12a2830776095a055b0a5|refactor(agent): separate workflow citation verification from work item evidence
+a65dbeaf370a64d1bbe3e0f17cb150e830a2b8dd|fix(benchmarks): isolate hosted case caches and retry transient sequence reads once
+768371ee82583b95e00938e19bf872058896e179|test(ci): record main-only regression checks and the cross-template investigation
+3138758c2aa3f9fdf3c841f0a166e96ac950b5d1|fix(ci): refresh eight governed manifest fixtures and retain desktop workflow headroom
+[2026-12-26T00:27:35.558Z] [STDOUT] 7b732a788a4340e734e8af60a877829f64885e58|test(ci): run sequence, cache and workflow concurrency regressions in the PR contracts
+e690d475741034d787538564e981b344aa79d3d0|docs(ci): record the hosted failures, reviewed fixture delta and isolated replay
+232373f67e444da9c02fccaaf516cc1b12545445|fix(test): bind source transport diagnostics in the operational contract crate
+45506b276d0147b5f12ec40398af673160cbb78d|Add development log for issue #1720 PR #1721
+[2026-12-26T00:27:35.558Z] [INFO]    Found 12 commit(s) on PR branch
+[2026-12-26T00:27:35.558Z] [INFO]    First commit on branch: f13acd5 - "Initial commit with task details"
+[2026-12-26T00:27:35.572Z] [STDOUT] .gitkeep
+[2026-12-26T00:27:35.573Z] [INFO]    Files changed in first commit: .gitkeep
+[2026-12-26T00:27:35.574Z] [INFO]    ✅ Detected .gitkeep commit: f13acd5
+[2026-12-26T00:27:35.575Z] [INFO]    ✅ Commit only contains .gitkeep (safe to revert)
+[2026-12-26T00:27:35.575Z] [INFO]    ✅ Branch has 11 additional commit(s) (work was done)
+[2026-12-26T00:27:35.576Z] [INFO]    Detected initial commit: f13acd5
+[2026-12-26T00:27:35.580Z] [STDOUT] Initial commit with task details
+
+Adding .gitkeep for PR creation (default mode).
+This file will be removed when the task is complete.
+
+Issue: https://github.com/link-assistant/formal-ai/issues/1720
+
+[2026-12-26T00:27:35.580Z] [INFO] 🔄 Cleanup:                  Reverting .gitkeep commit
+[2026-12-26T00:27:35.581Z] [INFO]    Using saved commit hash: f13acd5...
+[2026-12-26T00:27:36.364Z] [STDOUT] From https://github.com/link-assistant/formal-ai
+ * branch                issue-1720-c8027a8fceeb -> FETCH_HEAD
+[2026-12-26T00:27:36.390Z] [STDOUT] Already up to date.
+[2026-12-26T00:27:36.393Z] [INFO]    Synced local branch before cleanup
+[2026-12-26T00:27:36.398Z] [INFO]    .gitkeep changed after the initial auto-commit; leaving PR changes untouched
+[2026-12-26T00:27:41.410Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":2,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-26T00:25:20.915Z","deadline":"2026-12-27T00:25:20.915Z","at":"2026-12-26T00:27:41.403Z"}
+[2026-12-26T00:27:44.282Z] [INFO] 🔍 Check #2:                 2026-12-26T00:27:41.402Z
+[2026-12-26T00:27:47.000Z] [VERBOSE] [VERBOSE] /merge: PR #1721 detailed CI status: success
+[2026-12-26T00:27:47.022Z] [VERBOSE] [VERBOSE] /merge:   Total: 145, Passed: 145, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 0, Queued: 0
+[2026-12-26T00:27:48.220Z] [VERBOSE] [VERBOSE] /merge: Found 28 workflow run(s) for https://github.com/link-assistant/formal-ai/commit/45506b276d0147b5f12ec40398af673160cbb78d
+[2026-12-26T00:27:48.222Z] [VERBOSE] [VERBOSE] /merge:   - Publish browser engine [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508146
+[2026-12-26T00:27:48.223Z] [VERBOSE] [VERBOSE] /merge:   - Broken Link Checker [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507917
+[2026-12-26T00:27:48.224Z] [VERBOSE] [VERBOSE] /merge:   - Guarded staged release authority refusal [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507877
+[2026-12-26T00:27:48.226Z] [VERBOSE] [VERBOSE] /merge:   - Layered CI [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507841
+[2026-12-26T00:27:48.227Z] [VERBOSE] [VERBOSE] /merge:   - Publish VS Code extension [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507836
+[2026-12-26T00:27:48.228Z] [VERBOSE] [VERBOSE] /merge:   - Publish source networks [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507854
+[2026-12-26T00:27:48.229Z] [VERBOSE] [VERBOSE] /merge:   - Documentation policy [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507765
+[2026-12-26T00:27:48.230Z] [VERBOSE] [VERBOSE] /merge:   - Issue 1028 Agent CLI binary-tree ladder [completed/skipped]: https://github.com/link-assistant/formal-ai/actions/runs/51870508090
+[2026-12-26T00:27:48.231Z] [VERBOSE] [VERBOSE] /merge:   - Finalize original Hive generated tasks [completed/skipped]: https://github.com/link-assistant/formal-ai/actions/runs/51870507825
+[2026-12-26T00:27:48.232Z] [VERBOSE] [VERBOSE] /merge:   - Verify full readable source content [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507850
+[2026-12-26T00:27:48.232Z] [VERBOSE] [VERBOSE] /merge:   - Regenerate native session projections [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507798
+[2026-12-26T00:27:48.233Z] [VERBOSE] [VERBOSE] /merge:   - Question necessity ratchet [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508069
+[2026-12-26T00:27:48.233Z] [VERBOSE] [VERBOSE] /merge:   - Self-hosting evidence [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507848
+[2026-12-26T00:27:48.234Z] [VERBOSE] [VERBOSE] /merge:   - Stock Rust Install [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507805
+[2026-12-26T00:27:48.234Z] [VERBOSE] [VERBOSE] /merge:   - Proactive failure report Agent CLI E2E [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507797
+[2026-12-26T00:27:48.235Z] [VERBOSE] [VERBOSE] /merge:   - Desktop Release [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508061
+[2026-12-26T00:27:48.236Z] [VERBOSE] [VERBOSE] /merge:   - Self-development status [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508068
+[2026-12-26T00:27:48.236Z] [VERBOSE] [VERBOSE] /merge:   - Benchmark Corpus Gate [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508074
+[2026-12-26T00:27:48.237Z] [VERBOSE] [VERBOSE] /merge:   - container-images [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507861
+[2026-12-26T00:27:48.237Z] [VERBOSE] [VERBOSE] /merge:   - External Benchmarks [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507890
+[2026-12-26T00:27:48.238Z] [VERBOSE] [VERBOSE] /merge:   - Coverage [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508097
+[2026-12-26T00:27:48.239Z] [VERBOSE] [VERBOSE] /merge:   - Agentic CLI Matrix [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508123
+[2026-12-26T00:27:48.239Z] [VERBOSE] [VERBOSE] /merge:   - Observe read-only GitHub authorization profiles [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507872
+[2026-12-26T00:27:48.240Z] [VERBOSE] [VERBOSE] /merge:   - CI/CD Pipeline [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508262
+[2026-12-26T00:27:48.240Z] [VERBOSE] [VERBOSE] /merge:   - Security [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507822
+[2026-12-26T00:27:48.241Z] [VERBOSE] [VERBOSE] /merge:   - Workflows [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508034
+[2026-12-26T00:27:48.241Z] [VERBOSE] [VERBOSE] /merge:   - Source scanner qualification and debt inventory [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507879
+[2026-12-26T00:27:48.241Z] [VERBOSE] [VERBOSE] /merge:   - Work-item useful-edit hosted qualification [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507767
+[2026-12-26T00:27:49.012Z] [VERBOSE] [VERBOSE] /merge: PR #1721 mergeable: true, state: CLEAN, isDraft: false
+[2026-12-26T00:27:49.014Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":2,"blocker":"none","blockerLabel":"nothing (no merge blockers)","detail":null,"since":"2026-12-26T00:25:20.915Z","deadline":"2026-12-27T00:25:20.915Z","at":"2026-12-26T00:27:49.013Z"}
+[2026-12-26T00:27:56.035Z] [WARNING] ⚠️  Pull request #1721 diff is 8.3 MB - measuring it is slow and memory-hungry; check whether logs or build output were committed to the branch
+[2026-12-26T00:27:56.040Z] [INFO]   🔍 Multi-mechanism CI consensus check: Waiting 10s then verifying...
+[2026-12-26T00:28:08.853Z] [VERBOSE] [VERBOSE] /merge: PR #1721 detailed CI status: success
+[2026-12-26T00:28:08.878Z] [VERBOSE] [VERBOSE] /merge:   Total: 145, Passed: 145, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 0, Queued: 0
+[2026-12-26T00:28:09.705Z] [VERBOSE] [VERBOSE] /merge: Found 28 workflow run(s) for https://github.com/link-assistant/formal-ai/commit/45506b276d0147b5f12ec40398af673160cbb78d
+[2026-12-26T00:28:09.707Z] [VERBOSE] [VERBOSE] /merge:   - Publish browser engine [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508146
+[2026-12-26T00:28:09.710Z] [VERBOSE] [VERBOSE] /merge:   - Broken Link Checker [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507917
+[2026-12-26T00:28:09.711Z] [VERBOSE] [VERBOSE] /merge:   - Guarded staged release authority refusal [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507877
+[2026-12-26T00:28:09.712Z] [VERBOSE] [VERBOSE] /merge:   - Layered CI [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507841
+[2026-12-26T00:28:09.713Z] [VERBOSE] [VERBOSE] /merge:   - Publish VS Code extension [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507836
+[2026-12-26T00:28:09.714Z] [VERBOSE] [VERBOSE] /merge:   - Publish source networks [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507854
+[2026-12-26T00:28:09.715Z] [VERBOSE] [VERBOSE] /merge:   - Documentation policy [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507765
+[2026-12-26T00:28:09.717Z] [VERBOSE] [VERBOSE] /merge:   - Issue 1028 Agent CLI binary-tree ladder [completed/skipped]: https://github.com/link-assistant/formal-ai/actions/runs/51870508090
+[2026-12-26T00:28:09.717Z] [VERBOSE] [VERBOSE] /merge:   - Finalize original Hive generated tasks [completed/skipped]: https://github.com/link-assistant/formal-ai/actions/runs/51870507825
+[2026-12-26T00:28:09.718Z] [VERBOSE] [VERBOSE] /merge:   - Verify full readable source content [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507850
+[2026-12-26T00:28:09.718Z] [VERBOSE] [VERBOSE] /merge:   - Regenerate native session projections [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507798
+[2026-12-26T00:28:09.718Z] [VERBOSE] [VERBOSE] /merge:   - Question necessity ratchet [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508069
+[2026-12-26T00:28:09.719Z] [VERBOSE] [VERBOSE] /merge:   - Self-hosting evidence [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507848
+[2026-12-26T00:28:09.720Z] [VERBOSE] [VERBOSE] /merge:   - Stock Rust Install [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507805
+[2026-12-26T00:28:09.721Z] [VERBOSE] [VERBOSE] /merge:   - Proactive failure report Agent CLI E2E [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507797
+[2026-12-26T00:28:09.721Z] [VERBOSE] [VERBOSE] /merge:   - Desktop Release [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508061
+[2026-12-26T00:28:09.722Z] [VERBOSE] [VERBOSE] /merge:   - Self-development status [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508068
+[2026-12-26T00:28:09.722Z] [VERBOSE] [VERBOSE] /merge:   - Benchmark Corpus Gate [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508074
+[2026-12-26T00:28:09.723Z] [VERBOSE] [VERBOSE] /merge:   - container-images [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507861
+[2026-12-26T00:28:09.723Z] [VERBOSE] [VERBOSE] /merge:   - External Benchmarks [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507890
+[2026-12-26T00:28:09.724Z] [VERBOSE] [VERBOSE] /merge:   - Coverage [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508097
+[2026-12-26T00:28:09.725Z] [VERBOSE] [VERBOSE] /merge:   - Agentic CLI Matrix [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508123
+[2026-12-26T00:28:09.725Z] [VERBOSE] [VERBOSE] /merge:   - Observe read-only GitHub authorization profiles [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507872
+[2026-12-26T00:28:09.726Z] [VERBOSE] [VERBOSE] /merge:   - CI/CD Pipeline [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508262
+[2026-12-26T00:28:09.726Z] [VERBOSE] [VERBOSE] /merge:   - Security [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507822
+[2026-12-26T00:28:09.726Z] [VERBOSE] [VERBOSE] /merge:   - Workflows [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870508034
+[2026-12-26T00:28:09.727Z] [VERBOSE] [VERBOSE] /merge:   - Source scanner qualification and debt inventory [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507879
+[2026-12-26T00:28:09.728Z] [VERBOSE] [VERBOSE] /merge:   - Work-item useful-edit hosted qualification [completed/success]: https://github.com/link-assistant/formal-ai/actions/runs/51870507767
+[2026-12-26T00:28:09.730Z] [VERBOSE] [VERBOSE] consensus: CheckRuns=true(success), WorkflowRuns=true(28), AllCommits=skip, RepoActions=skip → AGREE
+[2026-12-26T00:28:09.731Z] [INFO]   ✅ All CI mechanisms agree: CheckRuns=success, WorkflowRuns=complete(28), RepoActions=skipped
+[2026-12-26T00:28:09.732Z] [INFO] ✅ PR IS MERGEABLE!          
+[2026-12-26T00:28:10.908Z] [INFO] 🔗 Ensuring PR #1721 links issue #1720 before merging...
+[2026-12-26T00:28:15.277Z] [INFO] Issue links verified for 1 issue(s) on PR #1721
+[2026-12-26T00:28:15.281Z] [INFO] Requirements report check skipped: it is experimental and off by default (--requirements-report or HIVE_MIND_REQUIREMENTS_REPORT=true enables it)
+[2026-12-26T00:28:15.283Z] [INFO] 🔀 Auto-merging PR...        
+[2026-12-26T00:28:18.110Z] [STDOUT] Issue links verified for 1 issue(s) on PR #1721
+[2026-12-26T00:28:18.112Z] [STDOUT] Requirements report check skipped: it is experimental and off by default (--requirements-report or HIVE_MIND_REQUIREMENTS_REPORT=true enables it)
+[2026-12-26T00:28:23.170Z] [STDOUT] 🔒 Closed by GitHub: link-assistant/formal-ai#1720
+[2026-12-26T00:28:23.171Z] [VERBOSE] [VERBOSE] /merge: Successfully merged PR #1721
+[2026-12-26T00:28:23.175Z] [INFO] 🎉 PR MERGED SUCCESSFULLY!   
+[2026-12-26T00:28:23.176Z] [INFO]    Pull request:           #1721 has been auto-merged
+[2026-12-26T00:28:23.179Z] [INFO]    Linked issues:          🔒 Closed by GitHub: link-assistant/formal-ai#1720
+[2026-12-26T00:28:24.087Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"finished","decision":"success","reason":"auto-merged","check":2,"since":"2026-12-26T00:25:20.915Z","at":"2026-12-26T00:28:24.085Z"}
+[2026-12-26T00:28:24.091Z] [INFO] 
+[2026-12-26T00:28:24.091Z] [INFO] 📁 Keeping directory (auto-cleanup is off by default for public repositories): /tmp/gh-issue-solver-1798239091067
+[2026-12-26T00:28:24.878Z] [INFO] 
+[2026-12-26T00:28:24.878Z] [INFO] 📁 Complete log file: /home/box/solve-2026-12-25T22-51-07-349Z.log
+[2026-12-26T00:28:24.880Z] [INFO] 
+[2026-12-26T00:28:24.880Z] [INFO] 🔍 Active Node.js handles at exit (2 handles, 1 requests):
+[2026-12-26T00:28:24.881Z] [INFO]    Handle: Socket (fd=2)
+[2026-12-26T00:28:24.882Z] [INFO]    Handle: Socket (fd=1)
+[2026-12-26T00:28:24.883Z] [INFO]    Request: FSReqPromise
+[2026-12-26T00:28:24.886Z] [INFO] 📈 Resource usage (solve exit 0):
+[2026-12-26T00:28:24.886Z] [INFO]    CPU load: 0.21 0.34 0.40 (12 CPUs)
+[2026-12-26T00:28:24.886Z] [INFO]    Memory: 5.3 GB available / 7.7 GB total (2.5 GB used)
+[2026-12-26T00:28:24.886Z] [INFO]    Process RSS: 253 MB, V8 heap: 89 MB used of 1.0 GB limit (8.5%)
+[2026-12-26T00:28:24.886Z] [INFO]    Disk (/): 367.5 GB available / 452.1 GB total (13.6% used)
+[2026-12-26T00:28:24.886Z] [INFO]    Container memory (cgroup v2): 1.5 GB used of 1.9 GB limit, peak 1.9 GB; processes killed by the OOM killer so far: 0
+[2026-12-26T00:28:24.886Z] [INFO] 📈 [RESOURCES] phase=solve_exit ts=2026-12-26T00%3A28%3A24.883Z load1=0.21 load5=0.34 load15=0.4 cpuCount=12 memTotalBytes=8319238144 memAvailableBytes=5688377344 memUsedBytes=2630860800 processRssBytes=264773632 processHeapUsedBytes=92946952 processHeapTotalBytes=96808960 processExternalBytes=6356972 processHeapLimitBytes=1090256896 processHeapUsedPercent=8.52523403805189 diskPath=%2F diskTotalBytes=485473984512 diskAvailableBytes=394585407488 diskUsedBytes=66152620032 diskUsedPercent=13.626398559440178 mem=5.3%20GB%20available%20%2F%207.7%20GB%20total heap=89%20MB%20used%20of%201.0%20GB%20limit%20(8.5%25) disk=367.5%20GB%20available%20%2F%20452.1%20GB%20total cgroupVersion=2 cgroupMemLimitBytes=2079809536 cgroupMemCurrentBytes=1661341696 cgroupMemPeakBytes=2083270656 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-26T00:28:24.888Z] [INFO] 
+[2026-12-26T00:28:24.889Z] [INFO] ✅ Process completed
+[2026-12-26T00:28:24.889Z] [INFO] 📁 Full log file: /home/box/solve-2026-12-25T22-51-07-349Z.log
+[2026-12-26T00:28:24.890Z] [INFO] 🔍 Development log finalize: issue #1720, PR #1721, branch issue-1720-c8027a8fceeb, session 01a2af69-3c8f-70a0-a1fd-8cf383cbc45f, log slice from byte 0
