@@ -8,7 +8,7 @@ if(view.mode==='deployed')for(const mode of ['auto','manual']) {
  const caller=view.physicalCaller.jobs[mode==='auto'?'auto-release':'manual-release'];
  assert.equal(caller.uses,'./.github/workflows/release-staged.yml');assert.equal(caller.with.mode,mode);
  assert.equal(caller.concurrency.group,'formal-ai-repository-writes');assert.equal(caller.concurrency.queue,'max');
- assert.deepEqual(caller.permissions,{contents:'write',packages:'write',actions:'read'});
+ assert.deepEqual(caller.permissions,{contents:'write',packages:'write',actions:'read','id-token':'write'});
  const stages=['prepare-source','compile-release','verify-package','publish-crate','registry-availability','published-crate-smoke','publish-verify-images','create-release'];
  for(const stage of stages){
   const job=view.physicalStages.jobs[mode+'_'+stage];

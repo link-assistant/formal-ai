@@ -16,6 +16,10 @@ const KEPT: &str = "| id | value |\n| --- | --- |\n| R1 | keep |\n";
 /// Run `prompt` over one file `t.md` holding `source`; the tools act on it the
 /// way the Agent CLI's do. Returns the file afterwards and the final answer.
 fn drive(prompt: &str, source: &str) -> (String, Option<String>) {
+    drive_with_client(prompt, source, false)
+}
+
+fn drive_with_client(prompt: &str, source: &str, numbered: bool) -> (String, Option<String>) {
     let mut file = source.to_owned();
     let mut messages = vec![ChatMessage::user(prompt)];
     for index in 0..6 {
@@ -24,16 +28,30 @@ fn drive(prompt: &str, source: &str) -> (String, Option<String>) {
             Some(AgenticPlan::Final(answer)) => return (file, Some(answer)),
             _ => break,
         };
-        let call = calls[0].clone();
+        let mut call = calls[0].clone();
+        if numbered && call.tool == "read" {
+            let path = std::env::current_dir()
+                .expect("workspace root")
+                .join("t.md");
+            call.arguments = serde_json::json!({"filePath":path}).to_string();
+        }
         let arguments: serde_json::Value =
             serde_json::from_str(&call.arguments).expect("tool arguments are JSON");
         let result = match call.tool.as_str() {
+            "read" if numbered => {
+                complete_owned_source_read_frame(file.strip_suffix('\n').unwrap_or(&file))
+            }
             "read" => complete_owned_source_read_frame(&file),
             "edit" => {
                 let old = arguments["oldString"].as_str().unwrap_or_default();
                 let new = arguments["newString"].as_str().unwrap_or_default();
                 file = file.replacen(old, new, 1);
                 String::new()
+            }
+            "bash" if numbered => {
+                let target = if index == 1 { "./t.md" } else { "t.md" };
+                assert_eq!(arguments["command"], format!("sha256sum -- {target}"));
+                format!("{}  {target}\n", sha256_hex(file.as_bytes()))
             }
             "bash" => format!("{}  t.md\n", sha256_hex(file.as_bytes())),
             _ => String::new(),
@@ -47,6 +65,26 @@ fn drive(prompt: &str, source: &str) -> (String, Option<String>) {
         messages.push(ChatMessage::tool_result(id, call.tool.clone(), result));
     }
     (file, None)
+}
+
+#[cfg(unix)]
+#[test]
+fn a_numbered_client_read_binds_the_exact_terminal_newline_before_editing() {
+    for ending in ["", "\n", "\n\n"] {
+        let source = format!("{}{ending}", TABLE.trim_end());
+        let (file, answer) = drive_with_client(
+            "Delete the line containing '| R56kfQp |' from t.md.",
+            &source,
+            true,
+        );
+        assert_eq!(file, format!("{}{ending}", KEPT.trim_end()));
+        assert!(
+            answer
+                .as_deref()
+                .is_some_and(|text| text.contains("observed the result")),
+            "{answer:?}"
+        );
+    }
 }
 
 #[test]

@@ -61,6 +61,15 @@ fn explicit_shell_forms_pass_the_complete_command_through() {
     for (prompt, expected) in [
         ("execute date", "date"),
         ("run bash: echo hi", "echo hi"),
+        (
+            "Run bash -n preflight-credentials.sh.",
+            "bash -n preflight-credentials.sh",
+        ),
+        ("Запусти bash --version.", "bash --version"),
+        (
+            "run powershell -NoProfile -Command Get-Location",
+            "powershell -NoProfile -Command Get-Location",
+        ),
         ("run the command wc -l foo.txt", "wc -l foo.txt"),
         ("execute ln -s a b", "ln -s a b"),
         ("execute sort foo.txt", "sort foo.txt"),

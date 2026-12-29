@@ -87,7 +87,7 @@ for(const [name,change]of [
 });
 test('production workflow uses default-branch code, bounded writer authority and no artifacts',()=>{
   const source=readFileSync('.github/workflows/recover-unacquired-runners.yml','utf8'),w=YAML.parse(source);
-  assert.deepEqual(w.on.workflow_run,{workflows:['CI/CD Pipeline'],types:['completed']});
+  assert.deepEqual(w.on.workflow_run,{workflows:['CI/CD Pipeline','Desktop Release'],types:['completed']});
   assert.deepEqual(w.permissions,{contents:'read'});
   const job=w.jobs.recover;
   assert.equal(job['runs-on'],'ubuntu-24.04');assert.equal(job['timeout-minutes'],10);
@@ -128,6 +128,8 @@ test('actual command checks paginated GitHub observations before the one bounded
     writeFileSync(tool,fake);chmodSync(tool,0o755);
     for(const [name,state,status,writes]of [
       ['recognized',{run,jobs:[missing,gate,passed],message},0,1],
+      ['desktop',{run:{...run,name:'Desktop Release',path:'.github/workflows/desktop-release.yml',event:'workflow_run'},
+        jobs:[{...missing,name:'Produce native aarch64-apple-darwin'},passed],message},0,1],
       ['unknown annotations',{run,jobs:[missing,gate],message,failAnnotations:true},1,0],
       ['attempt limit',{run:{...run,run_attempt:3},jobs:[missing],message},1,0]
     ]) {

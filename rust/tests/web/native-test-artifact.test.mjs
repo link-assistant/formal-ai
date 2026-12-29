@@ -164,12 +164,13 @@ test('shared native and renderer downloads replace the deprecated extractor with
  assert.equal(adapter.outputs['download-path'].value,'${{ steps.extract.outputs.download-path }}');
 });
 
-test('hosted artifact round trip uses the real raw adapter on all supported desktop hosts',()=>{
+test('hosted artifact round trip uses the real raw adapter on Linux, Intel macOS and Windows',()=>{
  const workflow=YAML.parse(readFileSync(new URL('../../../.github/workflows/workflows.yml',import.meta.url),'utf8'));
  for(const event of ['push','pull_request'])for(const path of ['scripts/extract-artifacts.py','experiments/issue-1580/artifact-transport-roundtrip.py'])assert(workflow.on[event].paths.includes(path));
  const job=workflow.jobs['artifact-roundtrip'];
  assert(job);assert.equal(job['timeout-minutes'],10);
- assert.deepEqual(job.strategy.matrix.os,['ubuntu-24.04','macos-15','windows-2025']);
+ assert.equal(job['runs-on'],'${{ matrix.os }}');
+ assert.deepEqual(job.strategy.matrix.os,['ubuntu-24.04','macos-15-intel','windows-2025']);
  const steps=job.steps,prepare=steps.findIndex(step=>step.run?.includes(' prepare ')),verify=steps.findIndex(step=>step.run?.includes(' verify '));
  const upload=steps.findIndex(step=>step.uses==='actions/upload-artifact@v7');
  const download=steps.findIndex(step=>step.uses==='./.github/actions/download-artifact');

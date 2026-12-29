@@ -10,15 +10,35 @@ preparation and a successful compiler invocation are intermediate steps.
 On a release-eligible push to main or a selected manual release from main,
 the staged publisher depends on three checks. Build Package validates locked
 crate packaging and size, Secrets Scan checks the change, and Release
-Preflight checks credentials. The staged publisher then validates its prepared
-source, builds and smoke-tests its own binary, and checks source freshness and
-artifact receipts before publishing.
+Preflight checks the image registry credentials. The staged publisher then
+validates its prepared source, builds and smoke-tests its own binary, and
+checks source freshness and artifact receipts before publishing.
 
 The wider lint, unit, parity and end-to-end matrix still drives Pipeline Status.
 Inspect a red aggregate and the staged publisher separately. The main-only
 publication path can proceed while diagnostics run or after they fail.
 Pull requests keep their focused checks and do not publish. Use a changelog
 fragment to request the release bump.
+
+## crates.io trusted publishing
+
+A crates.io owner adds a GitHub trusted publisher in the `formal-ai` crate
+settings with repository owner `link-assistant`, repository `formal-ai`, and
+workflow filename `release.yml`. Leave the environment blank. Both the
+automatic and manual releases use the same caller workflow identity when
+`release-staged.yml` exchanges its OIDC token.
+
+The publish job requests its short-lived token after validating the release
+artifacts. A failed or empty exchange uses the optional `CARGO_TOKEN` secret
+and logs a fallback warning. If neither token is available, the job stops
+before invoking Cargo.
+
+To verify the migration, inspect the first production run for a successful
+crates.io authentication step, the publish log line
+`Publishing to crates.io with trusted publishing`, and successful registry
+availability and published-crate smoke jobs for that version. After that proof,
+remove the fallback secret mapping and retire any unused Cargo publishing
+secrets.
 
 ## Before merging
 

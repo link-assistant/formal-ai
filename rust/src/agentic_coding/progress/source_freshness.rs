@@ -105,6 +105,43 @@ pub(super) fn read_only_attempt(progress: &Progress, attempt: &ToolAttempt) -> b
 }
 
 impl Progress {
+    /// Use a distinct path spelling so a pre-edit receipt cannot satisfy post-edit verification.
+    pub(in crate::agentic_coding) fn preimage_command(path: &str) -> String {
+        ["sha256sum -- ", "./", path].concat()
+    }
+
+    /// Preserve the preceding Read only for an exact digest of this same safe
+    /// target. Clients may add a display description but no extra shell operands.
+    pub(in crate::agentic_coding) fn preimage_probe(
+        &self,
+        attempt: &ToolAttempt,
+        path: &str,
+    ) -> bool {
+        if !attempt.succeeded
+            || attempt.capability != Capability::Run
+            || !crate::agentic_coding::write_request::safe_relative_path(path)
+        {
+            return false;
+        }
+        let command = Self::preimage_command(path);
+        let (Some(frame), Some(tool), Some(raw), Some(arguments)) = (
+            self.described_command_attempt(&command),
+            attempt.tool.as_deref(),
+            attempt.raw_receipt.as_deref(),
+            attempt.arguments.as_deref(),
+        ) else {
+            return false;
+        };
+        frame.succeeded
+            && frame.matches_receipt(tool, raw)
+            && frame
+                .arguments_value()
+                .get("command")
+                .and_then(serde_json::Value::as_str)
+                == Some(command.as_str())
+            && serde_json::from_str(arguments).is_ok_and(|value| frame.arguments_match(&value))
+    }
+
     /// A recognized exact readback cannot invalidate another file's observation.
     pub(in crate::agentic_coding) fn latest_post_write_read_attempt_for(
         &self,
@@ -187,7 +224,7 @@ impl Progress {
                     .is_some_and(|arguments| self.matches_workspace_source_path(arguments, path))
         })?;
         for attempt in self.attempts[..index].iter().rev() {
-            if !read_only_attempt(self, attempt) {
+            if !read_only_attempt(self, attempt) && !self.preimage_probe(attempt, path) {
                 return None;
             }
             if attempt.capability == Capability::Read
@@ -311,7 +348,7 @@ pub(in crate::agentic_coding) fn fresh_source_read_attempt_for<'a>(
     path: &str,
 ) -> Option<&'a ToolAttempt> {
     for attempt in progress.attempts.iter().rev() {
-        if !read_only_attempt(progress, attempt) {
+        if !read_only_attempt(progress, attempt) && !progress.preimage_probe(attempt, path) {
             return None;
         }
         if attempt.capability == Capability::Read

@@ -106,43 +106,23 @@ fn prefixed_shell_command(prompt: &str, vocab: &TerminalCommandVocabulary) -> Op
         .iter()
         .filter(|prefix| prefix_boundary(&lower, prefix))
         .max_by_key(|prefix| prefix.chars().count())?;
-    let remainder = command_span(prompt.get(prefix.len()..)?.trim_start())?;
-    let remainder = without_prose_clause(remainder, vocab);
-    let remainder = trim_command_sentence_end(strip_balanced_outer_quotes(remainder));
+    let suffix = prompt.get(prefix.len()..)?.trim_start();
+    let span = command_span(suffix)?;
+    let span = without_prose_clause(span, vocab);
+    let remainder = trim_command_sentence_end(strip_balanced_outer_quotes(span));
+    // An option belongs to the named shell in `run bash -n script`.
+    // The colon in `run bash: echo hi` introduces the tool payload instead.
+    if suffix.starts_with('-')
+        && let Some(interpreter) = prefix
+            .split_whitespace()
+            .find(|word| vocab.bare_shell_tokens.iter().any(|token| token == *word))
+    {
+        return Some(format!("{interpreter} {remainder}"));
+    }
     if let Some(named) = command_named_in_prose(remainder, vocab) {
         return Some(named);
     }
     (!remainder.is_empty() && !reads_as_prose(remainder, vocab)).then(|| remainder.to_owned())
-}
-
-/// The command before a seeded clause joiner (`and`, `then`) followed by two
-/// or more prose words, so `Run node --test x.mjs and tell me whether it
-/// passes` runs only the command (issue #1668). Quotes or shell operators
-/// leave the command to the shell, which owns that syntax.
-fn without_prose_clause<'a>(remainder: &'a str, vocab: &TerminalCommandVocabulary) -> &'a str {
-    if remainder.contains(|character| SHELL_QUOTING_AND_METACHARACTERS.contains(&character)) {
-        return remainder;
-    }
-    let words: Vec<(usize, &str)> = remainder
-        .split_whitespace()
-        .map(|word| (word.as_ptr() as usize - remainder.as_ptr() as usize, word))
-        .collect();
-    words
-        .iter()
-        .enumerate()
-        .skip(1)
-        .find(|(index, (_, word))| {
-            vocab
-                .clause_joiners
-                .iter()
-                .any(|joiner| joiner == &word.to_lowercase())
-                && words[index + 1..]
-                    .iter()
-                    .filter(|(_, later)| is_prose_word(later))
-                    .count()
-                    >= 2
-        })
-        .map_or(remainder, |(_, (start, _))| remainder[..*start].trim_end())
 }
 
 /// The sentence's full stop and the quotes it wrapped around the command,
@@ -176,7 +156,7 @@ const SHELL_QUOTING_AND_METACHARACTERS: &[char] = &[
 
 #[path = "shell_command/prose_classification.rs"]
 mod prose_classification;
-use prose_classification::command_named_in_prose;
+use prose_classification::{command_named_in_prose, without_prose_clause};
 
 /// Whether `word` is a seed-declared noun that names a command. Punctuation is
 /// trimmed and case folded across scripts, so *«команду»* and *"Command."* both

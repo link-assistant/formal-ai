@@ -348,3 +348,32 @@ registry_entry npm/opencode-ai
 registry_entry npm/@link-foundation/ui-links
   latest "0.1.2"
   source_url "https://registry.npmjs.org/@link-foundation/ui-links"
+registry_entry github_action/rust-lang/crates-io-auth-action
+  latest "v1.0.6"
+  source_url "https://api.github.com/repos/rust-lang/crates-io-auth-action/releases/latest"
+  release-commit "3268eb413133e2960fa4ae0e963ca76380c54cd9"
+  tag-source-url "https://api.github.com/repos/rust-lang/crates-io-auth-action/git/ref/tags/v1.0.6"
+registry_entry npm/domhandler
+  latest "6.0.1"
+  source_url "https://registry.npmjs.org/domhandler"
+registry_entry npm/domutils
+  latest "4.1.2"
+  source_url "https://registry.npmjs.org/domutils"
+registry_entry npm/getenv
+  latest "2.0.0"
+  source_url "https://registry.npmjs.org/getenv"
+registry_entry npm/links-notation
+  latest "0.36.0"
+  source_url "https://registry.npmjs.org/links-notation"
+registry_entry npm/lino-arguments
+  latest "0.4.1"
+  source_url "https://registry.npmjs.org/lino-arguments"
+registry_entry npm/use-m
+  latest "8.18.2"
+  source_url "https://registry.npmjs.org/use-m"
+registry_entry npm/yargs
+  latest "18.2.1"
+  source_url "https://registry.npmjs.org/yargs"
+registry_entry npm/zx
+  latest "8.8.5"
+  source_url "https://registry.npmjs.org/zx"

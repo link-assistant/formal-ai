@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {wallClockBudget,currentWorkflowMinutes} from '../../../scripts/lib/ci-wall-clock.mjs';
+import {dependencyManifests} from '../../../scripts/dependency-manifest-inventory.mjs';
 import {npmRegistryIdentity} from '../../../scripts/lib/npm-registry-identity.mjs';
 const read=path=>readFileSync(path,'utf8');
 test('the captured conservative PR bound uses the existing ceiling without a maintained count', () => {
@@ -28,4 +29,23 @@ test('npm alias and local dependency identities match shared native fixtures', (
   assert.equal(identity.name,'minimatch');
   const snapshot=read('data/meta/dependency-registry-snapshot.lino');
   assert(snapshot.includes('registry_entry npm/'+identity.name+'\n  latest "'+identity.requirement+'"'));
+});
+
+test('offline registry evidence covers tracked npm dependencies (main runs 51870886792 and 52481126519)', () => {
+  const snapshot = read('data/meta/dependency-registry-snapshot.lino');
+  const names = new Set([...snapshot.matchAll(/^registry_entry npm\/(\S+)\n  latest "[^"]+"\n  source_url "https:\/\/registry\.npmjs\.org\/([^"]+)"$/gmu)]
+    .filter(([, name, path]) => [name, name + '/latest'].includes(decodeURIComponent(path)))
+    .map(([, name]) => name));
+  const missing = [];
+  for (const path of dependencyManifests(process.cwd()).npm) {
+    const manifest = JSON.parse(read(path));
+    for (const section of ['dependencies', 'devDependencies', 'optionalDependencies']) {
+      for (const [name, declared] of Object.entries(manifest[section] ?? {})) {
+        if (name.endsWith('//') || typeof declared !== 'string') continue;
+        const identity = npmRegistryIdentity(name, declared);
+        if (identity && !names.has(identity.name)) missing.push(path + ' -> ' + identity.name);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
 });

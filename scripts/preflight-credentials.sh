@@ -30,6 +30,8 @@
 #
 # INPUT (environment)
 #   PREFLIGHT_MODE            "release" | "report" (--mode wins). Default report.
+#   PREFLIGHT_CRATES_IO_OIDC  set to 1 when the publish job handles crates.io
+#                             authentication with its own OIDC identity.
 #   CARGO_REGISTRY_TOKEN
 #   CARGO_TOKEN               crates.io token; the first one set is used.
 #   CRATE_NAME                crate whose public record is looked up. Default: formal-ai.
@@ -315,7 +317,11 @@ check_dockerhub() {
     'Verify DOCKERHUB_USERNAME matches the account or organization that issued DOCKERHUB_TOKEN and replace expired or revoked tokens with one that can push.'
 }
 
-check_crates_io
+if [ "${PREFLIGHT_CRATES_IO_OIDC:-}" = "1" ]; then
+  echo "crates.io authentication is checked in the crate publish job"
+else
+  check_crates_io
+fi
 check_ghcr
 check_dockerhub
 

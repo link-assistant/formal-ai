@@ -121,8 +121,9 @@ export function compileContract({
     assert.equal(original.steps.length, declaration.steps.length);
     assert.equal(replacement.uses, './.github/workflows/release-staged.yml');
     assert.deepEqual(replacement.concurrency, original.concurrency);
+    assert.deepEqual(replacement.permissions, {contents: 'write', packages: 'write', actions: 'read', 'id-token': 'write'});
     groups.add(original.concurrency.group);
-    const secrets = ['CARGO_REGISTRY_TOKEN', 'CARGO_TOKEN', 'DOCKERHUB_USERNAME', 'DOCKERHUB_TOKEN'];
+    const secrets = ['CARGO_TOKEN', 'DOCKERHUB_USERNAME', 'DOCKERHUB_TOKEN'];
     assert.deepEqual(replacement.secrets, Object.fromEntries(secrets.map(name => [name, '$' + '{{ secrets.' + name + ' }}'])));
     assert.deepEqual(callee.on.workflow_call.secrets, Object.fromEntries(secrets.map(name => [name, { required: false }])));
     const mode = declaration.caller.replace('-release', '');

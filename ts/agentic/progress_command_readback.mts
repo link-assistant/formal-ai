@@ -1,5 +1,7 @@
 // Exact commanded readback custody. The caller constructs the owned read-only command.
 import {Capability} from './capability.mjs';
+import {parseJson} from './crate/rust_str.mjs';
+import {safeRelativePath} from './write_request.mjs';
 import {commandArgument} from './tool_result.mjs';
 import {argumentValuesEqual, canonicalCreation} from './qualified_tool_observation.mjs';
 import {isWorkspaceCreationTool} from './capability_router.mjs';
@@ -98,13 +100,30 @@ export function postMutationReadStateFor(progress, path, capability, argumentsVa
   return {current:false,attempt:null};
 }
 
+// Distinguish pre-edit receipts from post-edit verification for the same target.
+export function preimageCommand(path) {
+  return 'sha256sum -- ./' + path;
+}
+
+// Only the exact current target probe can preserve the preceding source read.
+// The client may add a display description, never a cwd override or extra operands.
+export function preimageProbe(progress, attempt, path, qualify) {
+  if (!attempt?.succeeded || attempt.capability !== Capability.Run || !safeRelativePath(path)) return false;
+  const command = preimageCommand(path);
+  const frame = qualify(progress, command, true);
+  return frame?.binding === 'exact' && frame.succeeded && frame.receiptPresent && frame.declaredTool === attempt.tool
+    && frame.detail === attempt.raw_receipt && frame.argumentsValue.command === command
+    && argumentValuesEqual(frame.argumentsValue, parseJson(attempt.arguments));
+}
+
 /** The actual complete preimage before the latest target mutation, without intervening effects. */
 export function sourceReadBeforeLatestMutationFor(progress, path, capability, qualifyCommand, pathFromArguments) {
   const index = progress.attempts.findLastIndex(attempt => attempt.capability === capability
     && attempt.arguments !== null && progress.matchesWorkspaceSourcePath(attempt.arguments, path));
   for (let prior = index - 1; prior >= 0; prior--) {
     const attempt = progress.attempts[prior];
-    if (!readOnlyAttempt(progress, attempt, qualifyCommand, pathFromArguments)) return null;
+    if (!readOnlyAttempt(progress, attempt, qualifyCommand, pathFromArguments)
+        && !preimageProbe(progress, attempt, path, qualifyCommand)) return null;
     if (attempt.capability === Capability.Read && attempt.arguments !== null
       && progress.matchesWorkspaceSourcePath(attempt.arguments, path)) {
       const observed = attempt.source_read;
@@ -118,7 +137,8 @@ export function sourceReadBeforeLatestMutationFor(progress, path, capability, qu
 export function freshSourceReadAttemptFor(progress, path, qualifyCommand, pathFromArguments) {
   for (let index = progress.attempts.length - 1; index >= 0; index--) {
     const attempt = progress.attempts[index];
-    if (!readOnlyAttempt(progress, attempt, qualifyCommand, pathFromArguments)) return null;
+    if (!readOnlyAttempt(progress, attempt, qualifyCommand, pathFromArguments)
+        && !preimageProbe(progress, attempt, path, qualifyCommand)) return null;
     if (attempt.capability === Capability.Read && attempt.arguments !== null
       && progress.matchesWorkspaceSourcePath(attempt.arguments, path)) return attempt;
   }

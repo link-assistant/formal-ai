@@ -748,3 +748,45 @@ main-run 51808402742
       workflow .github/workflows/hive-mind-draft.yml
       check rust/tests/web/hive-draft-attempt-identity.test.mjs
       marker "live consumers load the selected Hive image and automation modules"
+main-run 51870886792
+  javascript-twin
+    regression missing-npm-registry-entries
+      introduced-by "PR #1721 added registry dependencies to the DOM adapter and offline Hive runtime"
+      failed "check-dependencies-latest exited 3 with eight missing npm answers, repeated on main run 52481126519"
+      check rust/tests/web/ci-budget-and-registry-identities.test.mjs
+      marker "offline registry evidence covers tracked npm dependencies"
+main-run 51870886480
+  javascript-twin
+    regression source-network-checkout-stall
+      introduced-by "A full source checkout without a transfer limit shared the serialization job clock"
+      failed "Shard 8 spent the entire 15-minute job fetching the checkout"
+      check rust/tests/web/fast-pull-request-production-profile.test.mjs
+      marker "main run 51870886480 bounds source network checkout"
+main-run 52481126146
+  javascript-twin
+    regression title-only-interactive-start
+      introduced-by "The interactive client can request a session title before dispatching the file read"
+      failed "OpenCode answered only the title request and never sent a task before the harness quit"
+      check rust/tests/web/agent-cli-ladder-failure-evidence.test.mjs
+      marker "main run 52481126146 reopens a title-only TUI once"
+main-run 51870886456
+  javascript-twin
+    regression macos-artifact-runner-capacity
+      introduced-by "The cross-platform artifact test depended on macOS ARM64 capacity"
+      failed "No hosted runner acquired the artifact job on main or in PR run 52495642524"
+      check rust/tests/web/native-test-artifact.test.mjs
+      marker "hosted artifact round trip uses the real raw adapter on Linux, Intel macOS and Windows"
+main-run 51883837205
+  javascript-twin
+    regression windows-portable-archive-budget
+      introduced-by "The portable target compressed the Windows x64 application again after the installer completed"
+      failed "The Windows x64 job expired while building the second archive"
+      check rust/tests/web/packaging-console-retention.test.mjs
+      marker "run 51883837205 avoids a second LZMA archive"
+main-run 52500168230
+  javascript-twin
+    regression desktop-macos-runner-acquisition
+      introduced-by "The acquisition observer covered the main pipeline but excluded its Desktop Release successor"
+      failed "No macOS ARM64 runner acquired the native executable producer"
+      check rust/tests/web/desktop-release-source-attribution.test.mjs
+      marker "Desktop run 52500168230 recovers an unassigned Mac"

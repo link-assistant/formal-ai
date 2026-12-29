@@ -67,6 +67,7 @@ fn sandbox() -> PathBuf {
 /// `the_preflight_env_list_covers_every_variable_the_script_reads` keeps this
 /// list honest against the script.
 const PREFLIGHT_INPUTS: &[&str] = &[
+    "PREFLIGHT_CRATES_IO_OIDC",
     "CARGO_REGISTRY_TOKEN",
     "CARGO_TOKEN",
     "CRATES_IO_API",
@@ -412,7 +413,7 @@ fn the_release_jobs_need_the_preflight() {
         preflight.contains("packages: write"),
         "the GHCR probe opens a blob upload session, which pull permission cannot do"
     );
-    let step = workflow_step_block(preflight, "Probe every release credential");
+    let step = workflow_step_block(preflight, "Probe release image credentials");
     assert!(
         step.contains("&& 'release' || 'report' }}"),
         "the mode must be an expression, so a pull request reports and a release blocks"
@@ -420,6 +421,10 @@ fn the_release_jobs_need_the_preflight() {
     assert!(
         step.contains("PREFLIGHT_VERBOSE: ${{ env.FORMAL_AI_CI_VERBOSE == 'true' && '1' || '0' }}"),
         "the tracing stays opt-in and default-off"
+    );
+    assert!(
+        step.contains("PREFLIGHT_CRATES_IO_OIDC: '1'"),
+        "the crate publisher handles OIDC authentication"
     );
 
     for job_name in ["auto-release", "manual-release"] {
@@ -439,10 +444,9 @@ fn the_release_jobs_need_the_preflight() {
     }
 }
 
-/// Every credential the release actually uses has to be one the preflight
-/// probes, or the preflight is a green tick over an untested subset.
+/// Every image credential the release uses is probed by the release preflight.
 #[test]
-fn the_preflight_probes_every_credential_the_release_publishes_with() {
+fn the_preflight_probes_every_image_credential_the_release_publishes_with() {
     let workflow = release_workflow();
     let probe = fs::read_to_string(script()).expect("the preflight script is readable");
     // These are the *names* of the credentials, never their values -- the
@@ -453,7 +457,6 @@ fn the_preflight_probes_every_credential_the_release_publishes_with() {
     // the assertion text tells it otherwise. The name that is accurate is also
     // the name that does not raise a false alarm.
     for (credential_name, probed_as) in [
-        ("CARGO_TOKEN", "CARGO_TOKEN"),
         ("DOCKERHUB_TOKEN", "DOCKERHUB_TOKEN"),
         ("DOCKERHUB_USERNAME", "DOCKERHUB_USERNAME"),
     ] {

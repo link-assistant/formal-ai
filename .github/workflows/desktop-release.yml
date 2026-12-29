@@ -578,7 +578,7 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
           FORMAL_AI_MACOS_PACKAGE_DEADLINE_EPOCH: ${{ env.FORMAL_AI_JOB_DEADLINE_EPOCH }}
-        run: bash scripts/package-macos-with-retry.sh ${{ matrix.ebflag }} --publish never
+        run: bash scripts/package-macos-with-retry.sh ${{ matrix.ebflag }} --publish never ${{ matrix.label == 'windows-x64' && '-c.portable.useZip=true' || '' }}
       - name: Package desktop app (macOS signed)
         id: package_macos_signed
         if: matrix.ebflag == '--mac' && steps.mac_secrets.outputs.has_secrets == 'true'

@@ -557,6 +557,33 @@ matrix_run_interactive() {
   return 0
 }
 
+# Main run 52481126146 reached the title generator but never sent the
+# interactive task. Only restart after this exact startup sequence. Keep
+# the proxy running so both launches count toward the same round limit.
+matrix_only_title_request() {
+  jq -es '
+    all(.[]; .status == 200) and
+    ([.[] | select(.path != "/health" and .path != "/v1/models")] |
+      length == 1 and (.[0] |
+        .path == "/api/openai/v1/chat/completions" and
+        .request_tools == [] and .response_tool_calls == [] and
+        (.request_body | fromjson | .messages[0] |
+          .role == "system" and (.content | startswith("You are a title generator.")))))
+  ' "$PROXY_LOG" > /dev/null 2>&1
+}
+
+matrix_run_interactive_read() {
+  matrix_run_interactive "$@"
+  if [ "$MATRIX_CLIENT_STATUS" = 130 ] && ! matrix_log_matches "$MATRIX_CLIENT_LOG" "$ALPHA_MARKER" && matrix_only_title_request; then
+    matrix_assert_launched "$1"
+    matrix_assert_client_sandbox_worked "$1"
+    matrix_note "$1: only a session title was requested, reopening the TUI once"
+    mv "$MATRIX_CLIENT_LOG" "$ARTIFACTS/$1/title-only.log" || matrix_fail "cannot preserve first TUI log"
+    mv "$ARTIFACTS/$1/client-status" "$ARTIFACTS/$1/title-only-status" || matrix_fail "cannot preserve first TUI status"
+    matrix_run_interactive "$@"
+  fi
+}
+
 # Type into the TUI on a human timescale, given `<seconds>:<keys>` steps.
 #
 # Writing every key at once and closing stdin does not work: the client reads
