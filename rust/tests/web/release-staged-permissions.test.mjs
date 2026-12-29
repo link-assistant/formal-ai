@@ -39,6 +39,12 @@ for (const mode of ['auto', 'manual']) {
     const auth = steps[publishIndex - 1];
     assert.equal(auth.id, 'crates-io-auth');
     assert.match(auth.uses, /^rust-lang\/crates-io-auth-action@[0-9a-f]{40}$/u);
+    const [action, commit] = auth.uses.split('@');
+    const snapshot = fs.readFileSync(new URL('../../../data/meta/dependency-registry-snapshot.lino', import.meta.url), 'utf8');
+    const release = snapshot.split('registry_entry ').find(entry => entry.startsWith('github_action/' + action + '\n'));
+    assert.ok(release?.includes('release-commit "' + commit + '"'), 'offline gate must verify the pinned action');
+    const tag = release.match(/latest "([^"]+)"/u)[1];
+    assert.ok(release.includes('tag-source-url "https://api.github.com/repos/' + action + '/git/ref/tags/' + tag + '"'));
     assert.equal(auth.if, publish.if);
     assert.equal(auth['continue-on-error'], true);
     assert.equal(publish['continue-on-error'], undefined);
