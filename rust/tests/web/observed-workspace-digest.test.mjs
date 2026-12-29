@@ -42,3 +42,59 @@ test('grounded workspace edit verifies receipt payload, preserving actual failed
   assert.equal(answer.includes('Verification failed'),!successReceipts.includes(receipt));
  }
 });
+
+test('numbered client reads bind the exact final newline before a computed edit', () => {
+ const target='settings.yml', prompt="Delete the line containing 'obsolete' from settings.yml.";
+ for(const mode of ['lf','none','blank','wrong','failed','stale','cwd','changed','write']){
+  const ending=mode==='none'?'':mode==='blank'?'\n\n':'\n';
+  let bytes='name: test\nobsolete: true\nkeep: yes'+ending;
+  const messages=[{role:'user',content:prompt}], calls=[];
+  if(mode==='stale')messages.push(
+   {role:'assistant',content:'',tool_calls:[{id:'prior',type:'function',function:{name:'bash',
+    arguments:JSON.stringify({command:'sha256sum -- ./'+target})}}]},
+   {role:'tool',tool_call_id:'prior',name:'bash',content:digest(bytes)+'  ./'+target+'\n'});
+  let answer;
+  const mutation=mode==='write'?'write':'edit';
+  for(let step=0;step<6;step++){
+   const next=plan(prompt,messages,['read',mutation,'bash']);
+   if(next?.kind==='final'){answer=next.answer;break;}
+   assert.equal(next?.kind,'tool_calls',mode);
+   const call=next.calls[0], args=JSON.parse(call.arguments);
+   calls.push(call.tool);
+   let output='',is_error=false;
+   if(call.tool==='read'){
+    const lines=bytes.replace(/\n$/u,'').split('\n');
+    output='<file>\n'+lines.map((line,i)=>String(i+1).padStart(5,'0')+'| '+line).join('\n')
+      +'\n\n(End of file - total '+lines.length+' lines)\n</file>';
+    call.arguments=JSON.stringify({filePath:process.cwd()+'/'+target});
+   }else if(call.tool==='edit'){
+    bytes=bytes.replace(args.oldString,()=>args.newString);
+    if(mode==='changed')bytes=bytes.trimEnd();
+   }else if(call.tool==='write'){
+    bytes=args.content;
+   }else{
+    const before=!calls.includes(mutation);
+    const path=before?'./'+target:target;
+    assert.equal(args.command,'sha256sum -- '+path);
+    call.arguments=JSON.stringify({...args,description:'Inspect bytes'});
+    is_error=before&&mode==='failed';
+    output=digest(before&&mode==='wrong'?'unexpected':bytes)+'  '+path+'\n';
+    if(before&&mode==='cwd')call.arguments=JSON.stringify({...args,cwd:'elsewhere'});
+   }
+   const id='call_'+step;
+   messages.push({role:'assistant',content:'',tool_calls:[{id,type:'function',function:{name:call.tool,arguments:call.arguments}}]},
+    {role:'tool',tool_call_id:id,name:call.tool,content:output,is_error});
+  }
+  if(['wrong','failed','stale','cwd'].includes(mode)){
+   assert.deepEqual(calls,mode==='stale'?['read']:['read','bash'],mode);
+   assert.match(answer,/SourcePreimageUnavailable/u);
+  }else{
+   assert.deepEqual(calls,['read','bash',mutation,'bash'],mode);
+   if(mode==='changed')assert.match(answer,/Verification failed/u);
+   else{
+    assert.equal(bytes,'name: test\nkeep: yes'+ending);
+    assert.match(answer,/Deleted 1 line/u);
+   }
+  }
+ }
+});

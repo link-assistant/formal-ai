@@ -16,7 +16,8 @@ import { classifyTool, toolFor } from './capability_router.mjs';
 import { resultForCommand as commandResult, sourceFromAgentReadResult, sourceFromReadResult } from './code_artifact.mjs';
 import { renderRustTemplate, renderSeededChange, renderSeededOutcome, verifiedSourceDescription } from './code_task.mjs';
 import { plainText } from './content.mjs';
-import { Progress } from './progress.mjs';
+import { preimageCommand, preimageProbe } from './progress_command_readback.mjs';
+import { Progress, qualifiedCommandAttempt, sourceReadPath } from './progress.mjs';
 import { contentsSource, withContents } from './contents_source.mjs';
 import { insertedInSection, sectionScope } from './markdown_section.mjs';
 import { lineRangeMove, planLineRangeMoveStep } from './line_range_move.mjs';
@@ -1036,6 +1037,27 @@ function compactEndEdit(source, updated, atEnd) {
   return null;
 }
 
+// Agent CLI projects the target to its absolute path. Its numbered display
+// elides a terminal LF. Only a separate digest before mutation can recover it.
+function numberedPreimage(progress, target, observation, toolNames) {
+  const run = toolFor(toolNames, Capability.Run);
+  if (!observation || !run || !safeRelativePath(target)) return null;
+  const index = progress.attempts.findIndex(attempt => attempt.source_read === observation);
+  const read = progress.attempts[index];
+  const path = progress.projectedSourcePath(target);
+  if (!read || path === null || sourceReadPath(read.arguments) !== path
+      || sourceFromAgentReadResult(read.detail) !== observation.source) return null;
+  const command = preimageCommand(target);
+  const probe = progress.attempts[index + 1];
+  if (!probe && !qualifiedCommandAttempt(progress, command, true)) return {plan:planOne(run, jsonText({command}))};
+  if (preimageProbe(progress, probe, target, qualifiedCommandAttempt)) {
+    const source = observation.source;
+    if (observedDigestMatches(probe.raw_receipt, sha256Hex(source))) return {source};
+    if (observedDigestMatches(probe.raw_receipt, sha256Hex(source + '\n'))) return {source:source + '\n'};
+  }
+  return {plan:planEditPreimageGap(target)};
+}
+
 /**
  * A change whose new bytes are computed from the file: read it, compute, send
  * the smallest unique edit (or the whole file), check the digest, and state
@@ -1052,7 +1074,11 @@ export function planComputedChangeStep(task, currentTurn, toolNames, change) {
   const preimage = progress.sourceReadBeforeLatestMutationFor(target, Capability.Edit);
   if (preimage === null && progress.attemptedMutationFor(target, Capability.Edit)) return planEditPreimageGap(target);
   const fresh = preimage === null ? progress.freshSourceReadFor(target) : null;
-  const completeSource = preimage?.source ?? fresh?.source ?? null;
+  const observation = preimage ?? fresh ?? progress.sourceReadBeforeLatestMutationFor(target, Capability.Write);
+  if (!observation && progress.hasRun(preimageCommand(target))) return planEditPreimageGap(target);
+  const bound = numberedPreimage(progress, target, observation, toolNames);
+  if (bound?.plan) return bound.plan;
+  const completeSource = bound?.source ?? preimage?.source ?? fresh?.source ?? null;
   const missing = completeSource === null && readMissing;
   const source = completeSource ?? (missing ? '' : sourceFromReadResult(read));
   const scoped = scopedDecline(task, target, source);

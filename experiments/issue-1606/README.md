@@ -29,3 +29,31 @@ Give Agent CLI 0.27.0 the prompt `Delete the line containing 'secrets.CARGO_REGI
 Formal AI read the workflow, removed just the legacy token line and verified the resulting SHA-256. An independent byte comparison against the original with that one line removed also passed. This verifies the literal removal independently of the rest of the migration.
 
 The initial 0.27.2 Read response stopped at line 829 under the client's 50 KB cap. A 96 KiB cap returned the entire file. With the shared workspace and larger context window, 0.27.2 made the same edit, but its Read output omitted the trailing newline and Formal AI rejected the resulting digest. The shared-workspace trial for the complete migration left the expected files unchanged. It wrote an unrelated `crates.io` file inside the fixture. Autonomous authorship of the preflight opt-in and complete migration remains unverified.
+
+## Numbered reads and independent verification
+
+With the release inputs from `f14c4468c`, Agent CLI 0.28.0 and 0.30.0 both reproduced the terminal newline failure. The JavaScript server and client shared an isolated workspace with the same context settings and 96 KiB Read cap as above. The server now asks for a separate checksum before computing an edit from the client's numbered display. It accepts a missing final LF only when the original file's checksum proves that interpretation. The final check still requires the exact expected bytes.
+
+Run `bash experiments/agent_cli_e2e/run_issue_1606.sh` from the checkout with the desired client on PATH. It checks a small workflow, the actual tool sequence, each receipt, the final verification message and the file bytes. The focused `rust/tests/web/observed-workspace-digest.test.mjs` also replays stale, failed, redirected and mismatching checksums, whole-file writes and post-edit newline corruption.
+
+These trials used the full caller workflow in a fresh directory per prompt.
+
+| Prompt | Client | Outcome |
+| --- | --- | --- |
+| Remove the line containing 'secrets.CARGO_REGISTRY_TOKEN \|\| secrets.CARGO_TOKEN' from .github/workflows/release.yml. | 0.28.0 and 0.30.0 | Only the specified line was removed. The server verified the result. |
+| Delete lines 62 to 63 from .github/workflows/release.yml. | 0.30.0 | Both global credentials were removed. Job credentials remained intact. |
+| In scripts/preflight-credentials.sh defer the Cargo credential check to the publisher when the caller opts in to trusted publishing. Keep the default standalone checks and all image credential checks. Verify the script syntax. | 0.30.0 | The client issued a grep with no matches and left the script unchanged. |
+| Migrate the automatic and manual Rust crate publish jobs in this checkout to GitHub OIDC trusted publishing by default. Keep CARGO_TOKEN as optional fallback on authentication failure. Preserve publication guards and standalone credential checks, update the canonical release inputs, regenerate the workflows and verify them. | 0.30.0 | The client returned grep results and changed no files. |
+
+The following SHA-256 outputs from the two removal trials matched independent checks using `git show f14c4468c:.github/workflows/release.yml` and the corresponding one-line or two-line deletion.
+
+```text
+08ee6e5cec217d45d149f8e8605b65c45253edee014ff65c5b29683d4ffcc05b  ./.github/workflows/release.yml
+ef316d294f8e47d9f61c865b438d459e390619d8d92b8406ee6d429f23652cad  .github/workflows/release.yml
+Deleted 1 line(s) containing `secrets.CARGO_REGISTRY_TOKEN || secrets.CARGO_TOKEN` from `.github/workflows/release.yml` and observed the result.
+08ee6e5cec217d45d149f8e8605b65c45253edee014ff65c5b29683d4ffcc05b  ./.github/workflows/release.yml
+19755c06990407cf2f73b98cc17f3d0288fa571a515d14447348cfecbdf8643f  .github/workflows/release.yml
+Deleted line(s) 62-63 of `.github/workflows/release.yml` and observed the result.
+```
+
+The edits had supplied targets. They establish that the client can carry out and verify these operations. The migration and the planner repair were externally authored and receive zero autonomous authorship credit.
