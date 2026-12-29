@@ -4,7 +4,8 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import test from 'node:test';
+import test, {describe} from 'node:test';
+import {recover} from '../../../scripts/rerun-unacquired-jobs.mjs';
 import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(new URL('../../../scripts/desktop-release-resolve.sh', import.meta.url));
@@ -402,3 +403,66 @@ for (const productionEvent of ['pull_request', 'workflow_call']) {
     assert.equal(result.outputs.should_build, 'false');
   });
 }
+
+describe('Desktop Release runner acquisition', () => {
+  const source = file => YAML.parse(readFileSync(new URL('../../../.github/workflows/' + file + '.yml', import.meta.url), 'utf8'));
+  const desktop = source('desktop-release');
+  const options = {repository:'owner/repo', runId:9, attempt:1, defaultBranch:'main'};
+  const repository = {full_name:options.repository};
+  const run = {name:desktop.name, path:'.github/workflows/desktop-release.yml', event:'workflow_run',
+    head_branch:'main', head_repository:repository, repository, status:'completed', conclusion:'failure',
+    head_sha:'a'.repeat(40), id:9, workflow_id:42, run_attempt:1};
+  const missing = {name:'Produce native aarch64-apple-darwin', status:'completed', conclusion:'cancelled',
+    steps:[], runner_name:'', check_run_url:'https://api.github.com/repos/owner/repo/check-runs/101'};
+  const failure = (name, step) => ({name, status:'completed', conclusion:'failure',
+    steps:[{name:step, conclusion:'failure'}], runner_name:'hosted'});
+  const download = 'Download the same-run target executable';
+  const gate = failure(desktop.jobs.finalize.name, 'Fail if any target produced no artifacts');
+
+  function replay(jobs, change = {}, expectedWrites = 0) {
+    const writes = [];
+    const api = {
+      read(endpoint) {
+        if (endpoint.includes('/jobs?')) return [{jobs:jobs.map((job,i) => ({...job, id:i+1, run_id:9}))}];
+        if (endpoint.includes('/annotations?')) return [[{message:'The job was not acquired by Runner of type hosted even after multiple attempts'}]];
+        if (endpoint.includes('/workflows/')) {
+          assert.ok(endpoint.endsWith('branch=main&event=workflow_run&per_page=1'));
+          return {workflow_runs:[run]};
+        }
+        return {...run,...change};
+      },
+      rerun(value) { writes.push(value); }
+    };
+    try {
+      return recover({...options, attempt:change.run_attempt ?? 1}, api).action;
+    } finally {
+      assert.equal(writes.length, expectedWrites);
+    }
+  }
+
+  test('Desktop run 52500168230 recovers an unassigned Mac and only its missing outputs', () => {
+    const observer = source('recover-unacquired-runners');
+    assert.ok(observer.on.workflow_run.workflows.includes(desktop.name));
+    for (const field of ['name','path','event']) {
+      assert.ok(observer.jobs.recover.if.includes("github.event.workflow_run." + field + " == '" + run[field] + "'"));
+    }
+    assert.ok(desktop.jobs.finalize.steps.some(step => step.name === gate.steps[0].name));
+    for (const job of [desktop.jobs.build, desktop.jobs.cli]) assert.ok(job.steps.some(step => step.name === download));
+    const jobs = [missing, failure('Build macos-arm64',download), failure('Build CLI cli-macos-arm64',download), gate];
+    assert.equal(replay(jobs,{},1),'rerun');
+    assert.equal(replay(jobs,{run_attempt:3}),'give-up');
+    assert.equal(replay([{...missing,name:'Build macos-arm64'},gate],{},1),'rerun');
+  });
+
+  test('Desktop recovery preserves substantive failures and rejects other sources', () => {
+    for (const other of [failure('Build macos-arm64','Sign executable'),failure('Build windows-x64',download),
+      failure(gate.name,'Upload checksums'), {...missing,name:'Build windows-x64',runner_name:'windows'}]) {
+      assert.equal(replay([missing,other,gate]),'blocked');
+    }
+    assert.equal(replay([{...missing,name:'Build CLI cli-macos-arm64'},failure('Build macos-arm64',download)]),'blocked');
+    for (const change of [{event:'pull_request'},{event:'push'},{path:'other.yml'},{name:'CI/CD Pipeline'},
+      {head_branch:'release'},{head_repository:{full_name:'fork/repo'}}]) {
+      assert.throws(() => replay([missing],change), /same-repository|default branch|desktop workflow|pipeline push/);
+    }
+  });
+});

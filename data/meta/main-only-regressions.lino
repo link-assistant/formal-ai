@@ -783,3 +783,10 @@ main-run 51883837205
       failed "The Windows x64 job expired while building the second archive"
       check rust/tests/web/packaging-console-retention.test.mjs
       marker "run 51883837205 avoids a second LZMA archive"
+main-run 52500168230
+  javascript-twin
+    regression desktop-macos-runner-acquisition
+      introduced-by "The acquisition observer covered the main pipeline but excluded its Desktop Release successor"
+      failed "No macOS ARM64 runner acquired the native executable producer"
+      check rust/tests/web/desktop-release-source-attribution.test.mjs
+      marker "Desktop run 52500168230 recovers an unassigned Mac"

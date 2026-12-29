@@ -9,7 +9,6 @@ const repositoryPattern=/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/u;
 const integer=value=>Number.isSafeInteger(value)&&value>0;
 const unsuccessful=new Set(['failure','cancelled','timed_out']);
 const acquisition='was not acquired by Runner';
-const gates=new Set(['Pipeline Status']);
 export const MAX_ATTEMPTS=3;
 function validateRepository(repository) {
   assert(repositoryPattern.test(repository)&&repository.split('/').every(part=>!['.','..'].includes(part)),
@@ -51,10 +50,33 @@ export function classifyJobs(jobs,annotations) {
     return {job,kind:messages.some(message=>message.includes(acquisition))?'not-acquired':'not-started'};
   });
 }
-export function decide(classified,attempt) {
+// A lost producer leaves the two matching consumers with no executable.
+// Never replay a signing, packaging, publication or unrelated download failure.
+const macProducer='Produce native aarch64-apple-darwin';
+const macConsumers=new Set(['Build macos-arm64','Build CLI cli-macos-arm64']);
+function missingDesktopOutput(job,classified) {
+  if(job.conclusion!=='failure')return false;
+  const failed=job.steps.filter(step=>!['success','skipped'].includes(step.conclusion));
+  if(failed.length!==1||failed[0].conclusion!=='failure')return false;
+  if(job.name==='Publish SHA256SUMS.txt + provenance') {
+    return failed[0].name==='Fail if any target produced no artifacts';
+  }
+  return macConsumers.has(job.name)
+    &&failed[0].name==='Download the same-run target executable'
+    &&classified.some(row=>row.kind==='not-acquired'&&row.job.name===macProducer);
+}
+export function decide(classified,attempt,desktop=false) {
   assert(integer(attempt),'positive attempt required');
   if(!classified.some(row=>row.kind==='not-acquired'))return 'nothing';
-  if(classified.some(row=>['failed','not-started'].includes(row.kind)&&!gates.has(row.job.name)))return 'blocked';
+  for(const {job,kind} of classified) {
+    if(kind==='successful-or-skipped')continue;
+    if(kind==='not-acquired') {
+      if(desktop&&job.name!==macProducer&&!macConsumers.has(job.name))return 'blocked';
+      continue;
+    }
+    const derivative=desktop ? missingDesktopOutput(job,classified) : job.name==='Pipeline Status';
+    if(!derivative)return 'blocked';
+  }
   return attempt<MAX_ATTEMPTS?'rerun':'give-up';
 }
 function validateRun(run,{repository,runId,attempt,defaultBranch}) {
@@ -62,10 +84,15 @@ function validateRun(run,{repository,runId,attempt,defaultBranch}) {
   assert(run.status==='completed'&&run.conclusion==='failure','completed failed run required');
   assert(run.head_repository?.full_name===repository&&run.repository?.full_name===repository,
     'same-repository run required');
-  assert(run.head_branch===defaultBranch&&['push','workflow_dispatch'].includes(run.event),
-    'default-branch push or dispatch required');
+  assert(run.head_branch===defaultBranch,'default branch required');
   assert(integer(run.workflow_id)&&/^[a-f0-9]{40}$/u.test(run.head_sha),'immutable workflow source required');
-  assert(run.name==='CI/CD Pipeline','only the observed pipeline may be recovered');
+  if(run.name==='Desktop Release') {
+    assert(run.event==='workflow_run'&&run.path==='.github/workflows/desktop-release.yml',
+      'only the downstream desktop workflow may be recovered');
+  } else {
+    assert(run.name==='CI/CD Pipeline'&&['push','workflow_dispatch'].includes(run.event),
+      'only a pipeline push or dispatch may be recovered');
+  }
 }
 export function recover(options,api) {
   const {repository,runId,attempt,defaultBranch}=options;
@@ -79,7 +106,7 @@ export function recover(options,api) {
   for(const job of jobs)assert(job.run_id===runId,'job belongs to the exact run');
   const classified=classifyJobs(jobs,job=>pages(api.read(checkEndpoint(repository,job),true))
     .map(annotation=>{assert(typeof annotation.message==='string','annotation message required');return annotation.message;}));
-  const action=decide(classified,attempt);
+  const action=decide(classified,attempt,run.name==='Desktop Release');
   if(action!=='rerun')return {action,jobs:classified.length};
   const latestEndpoint='repos/'+repository+'/actions/workflows/'+run.workflow_id+'/runs?branch='+
     encodeURIComponent(defaultBranch)+'&event='+encodeURIComponent(run.event)+'&per_page=1';
@@ -87,7 +114,7 @@ export function recover(options,api) {
   assert(Array.isArray(latest)&&latest.length===1,'newest workflow observation required');
   if(latest[0].id!==runId||latest[0].head_sha!==run.head_sha)return {action:'superseded',jobs:classified.length};
   const current=api.read(endpoint);validateRun(current,options);
-  assert(current.head_sha===run.head_sha&&current.workflow_id===run.workflow_id,
+  assert(current.head_sha===run.head_sha&&current.workflow_id===run.workflow_id&&current.event===run.event,
     'source identity changed during recovery');
   if(!options.dryRun)api.rerun({repository,runId});
   return {action:options.dryRun?'dry-run':'rerun',jobs:classified.length,attempt,maxAttempts:MAX_ATTEMPTS};
