@@ -316,3 +316,40 @@ test('issue #1639: every harness launch that traces requests also enables the tr
  const authoring=fs.readFileSync(path.join(root,'rust/src/authoring_loop.rs'),'utf8');
  if(/"FORMAL_AI_TRACE_REQUESTS",\s*"1"/u.test(authoring))assert.match(authoring,/"FORMAL_AI_LOG_LEVEL",\s*"trace"/u);
 });
+
+test('main run 52481126146 reopens a title-only TUI once without replaying a dispatched task', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'matrix-title-'));
+  const title = {
+    path: '/api/openai/v1/chat/completions', status: 200, request_tools: [], response_tool_calls: [],
+    request_body: JSON.stringify({messages: [{role: 'system', content: 'You are a title generator. You output ONLY a thread title.'}]}),
+  };
+  const run = rows => {
+    fs.writeFileSync(path.join(dir, 'proxy.jsonl'), rows.map(row => JSON.stringify(row)).join('\n'));
+    const result = spawnSync('bash', ['-c', `
+      source experiments/agentic_cli_matrix/lib.sh
+      PROXY_LOG="$ARTIFACTS/proxy.jsonl"
+      matrix_run_interactive() {
+        echo launch
+        MATRIX_CLIENT_LOG="$ARTIFACTS/$1/client.log"
+        MATRIX_CLIENT_STATUS=130
+        echo quit > "$MATRIX_CLIENT_LOG"
+        echo 130 > "$ARTIFACTS/$1/client-status"
+      }
+      matrix_run_interactive_read interactive fixture
+    `], {cwd: root, env: {...process.env, ARTIFACTS: dir}, encoding: 'utf8'});
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.match(/^launch$/gm)?.length;
+  };
+  try {
+    fs.mkdirSync(path.join(dir, 'interactive'));
+    assert.equal(run([{path: '/health', status: 200}, {path: '/v1/models', status: 200}, title]), 2);
+    assert.equal(fs.readFileSync(path.join(dir, 'interactive/title-only.log'), 'utf8'), 'quit\n');
+    for (const rows of [
+      [], [title, title], [title, {...title, request_tools: ['read']}],
+      [{...title, response_tool_calls: ['read']}], [{...title, status: 500}],
+      [{...title, request_body: 'invalid'}], [{...title, request_body: '{"messages":[{"role":"user","content":"read alpha.txt"}]}'}],
+    ]) assert.equal(run(rows), 1);
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
+  }
+});

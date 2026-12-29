@@ -46,6 +46,16 @@ test('heavy original job bodies remain intact and default PR dispatches cannot a
         run: 'bash scripts/check-sccache-write-health.sh',
       });
     }
+    if (row.file === 'layered-ci.yml' && row.id === 'source-networks') {
+      // The checkout retry is verified separately below. Preserve the original
+      // checkout inputs and all subsequent steps in the retained digest.
+      const [first, retry, ...rest] = job.steps;
+      const checkout = {...first};
+      for (const key of ['id', 'continue-on-error', 'timeout-minutes', 'env']) delete checkout[key];
+      assert.deepEqual(retry, {...checkout, if: "steps.network-checkout.outcome == 'failure'",
+        'timeout-minutes': first['timeout-minutes'], env: first.env});
+      payload.steps = [checkout, ...rest];
+    }
     if (row.file === 'security.yml' && row.id === 'codeql') {
       // Only a skipped analyzer has no reports. Keep the original digest
       // authoritative for report contents, uploads and all other steps.
@@ -631,4 +641,20 @@ test('measured full JavaScript plans retain every suite within twelve unchanged 
   // Warning-budget assertions replay each retained hosted cohort above. The
   // planning weights retain maxima across different heads and workloads; their
   // sum is not an observed four-core workload from any one run.
+});
+
+test('main run 51870886480 bounds source network checkout and retries the same revision once', () => {
+  const [first, retry] = workflow('layered-ci.yml').jobs['source-networks'].steps;
+  assert.equal(first.id, 'network-checkout');
+  assert.equal(first['continue-on-error'], true);
+  assert.equal(retry.if, "steps.network-checkout.outcome == 'failure'");
+  assert.equal(retry['continue-on-error'], undefined);
+  assert.deepEqual(retry.with, first.with);
+  for (const step of [first, retry]) {
+    assert.equal(step.uses, 'actions/checkout@v7');
+    assert.equal(step.with['persist-credentials'], false);
+    assert.equal(step.with.ref, '${{ github.event.pull_request.head.sha || github.sha }}');
+    assert.equal(step['timeout-minutes'], 2);
+    assert.deepEqual(step.env, {GIT_HTTP_LOW_SPEED_LIMIT: '1024', GIT_HTTP_LOW_SPEED_TIME: '20'});
+  }
 });

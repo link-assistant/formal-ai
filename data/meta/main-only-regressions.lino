@@ -755,3 +755,17 @@ main-run 51870886792
       failed "check-dependencies-latest exited 3 with eight missing npm answers, repeated on main run 52481126519"
       check rust/tests/web/ci-budget-and-registry-identities.test.mjs
       marker "offline registry evidence covers tracked npm dependencies"
+main-run 51870886480
+  javascript-twin
+    regression source-network-checkout-stall
+      introduced-by "A full source checkout without a transfer limit shared the serialization job clock"
+      failed "Shard 8 spent the entire 15-minute job fetching the checkout"
+      check rust/tests/web/fast-pull-request-production-profile.test.mjs
+      marker "main run 51870886480 bounds source network checkout"
+main-run 52481126146
+  javascript-twin
+    regression title-only-interactive-start
+      introduced-by "The interactive client can request a session title before dispatching the file read"
+      failed "OpenCode answered only the title request and never sent a task before the harness quit"
+      check rust/tests/web/agent-cli-ladder-failure-evidence.test.mjs
+      marker "main run 52481126146 reopens a title-only TUI once"

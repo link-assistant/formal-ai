@@ -197,7 +197,7 @@ case_interactive() {
     fi
     debug_log_directory=$(matrix_expand_verification_template "$debug_log_directory")
   fi
-  matrix_run_interactive interactive "$CLIENT" \
+  matrix_run_interactive_read interactive "$CLIENT" \
     '10:\r' '4:\r' '4:\r' '4:\r' "${preamble[@]}" \
     '4:show me the exact text stored in alpha.txt' '3:\r' \
     "await:$ALPHA_MARKER" '2:\x03' '2:\x03'
