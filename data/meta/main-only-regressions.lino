@@ -769,3 +769,10 @@ main-run 52481126146
       failed "OpenCode answered only the title request and never sent a task before the harness quit"
       check rust/tests/web/agent-cli-ladder-failure-evidence.test.mjs
       marker "main run 52481126146 reopens a title-only TUI once"
+main-run 51870886456
+  javascript-twin
+    regression macos-artifact-runner-capacity
+      introduced-by "The cross-platform artifact test depended on macOS ARM64 capacity"
+      failed "No hosted runner acquired the artifact job on main or in PR run 52495642524"
+      check rust/tests/web/native-test-artifact.test.mjs
+      marker "hosted artifact round trip uses the real raw adapter on Linux, Intel macOS and Windows"

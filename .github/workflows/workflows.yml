@@ -285,7 +285,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
+        # ARM capacity prevented two runs from acquiring a runner. This
+        # byte-for-byte transfer check exercises the OS, independent of CPU.
+        os: [ubuntu-24.04, macos-15-intel, windows-2025]
     concurrency:
       group: check-${{ github.workflow }}-${{ github.ref }}-artifact-${{ matrix.os }}${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == 1 }}
