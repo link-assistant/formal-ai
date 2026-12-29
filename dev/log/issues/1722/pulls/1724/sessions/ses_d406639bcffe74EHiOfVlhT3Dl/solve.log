@@ -3903,3 +3903,36 @@ remote:
 [2026-12-29T02:22:45.416Z] [INFO]   📁 Log file too large for inline comment (500KB), using gh-upload-log
 [2026-12-29T02:22:45.418Z] [INFO]   📎 Uploading log using gh-upload-log...
 [2026-12-29T02:22:45.967Z] [INFO]   🔍 Repository visibility: public, log upload will be public
+[2026-12-29T02:22:47.253Z] [INFO]   🧼 Streamed sanitize: 514497 bytes in 1 block(s)
+[2026-12-29T02:22:47.255Z] [INFO]   ℹ️  The GitHub token is an installation token, which cannot create gists or read the authenticated user; publishing the log on the pull request branch instead of running gh-upload-log
+[2026-12-29T02:22:47.603Z] [INFO]   🧾 Preserving the complete sanitized log on the pull request branch
+[2026-12-29T02:22:47.604Z] [INFO] 🔍 Development log finalize: issue #1722, PR #1724, branch issue-1722-c9e4b1691171, session ses_d406639bcffe74EHiOfVlhT3Dl, log slice from byte 0
+[2026-12-29T02:22:49.861Z] [INFO] 🧾 Development log artifacts written to dev/log/issues/1722/pulls/1724/sessions/ses_d406639bcffe74EHiOfVlhT3Dl (log bytes 0-514497)
+[2026-12-29T02:22:49.862Z] [INFO] 🧾 Development log artifacts written to ./dev/log/issues/1722/pulls/1724
+[2026-12-29T02:22:50.604Z] [STDOUT] [issue-1722-c9e4b1691171 0f6232df5] Add development log for issue #1722 PR #1724
+ 2 files changed, 54 insertions(+), 6 deletions(-)
+[2026-12-29T02:22:50.606Z] [INFO] ✅ Development log committed
+[2026-12-29T02:22:52.714Z] [STDOUT] To https://github.com/link-assistant/formal-ai.git
+   b4b4733fb..0f6232df5  issue-1722-c9e4b1691171 -> issue-1722-c9e4b1691171
+[2026-12-29T02:22:52.718Z] [INFO] ✅ Development log pushed
+[2026-12-29T02:22:52.732Z] [STDERR] [use-m] use('fs') joined an in-flight load (alias fs-v-latest)
+[2026-12-29T02:22:53.484Z] [INFO]   ✅ Solution draft log uploaded to Pull Request as public Repository (comment id=8171625267)
+[2026-12-29T02:22:53.485Z] [INFO]   🔗 Log URL: https://github.com/link-assistant/formal-ai/blob/0f6232df5adc34a5089ac92022e1e6e3ab89a76f/dev/log/issues/1722/pulls/1724/sessions/ses_d406639bcffe74EHiOfVlhT3Dl/solve.log
+[2026-12-29T02:22:53.486Z] [INFO]   📊 Log size: 500KB
+[2026-12-29T02:22:53.499Z] [INFO] 📈 Resource usage (log upload end):
+[2026-12-29T02:22:53.499Z] [INFO]    CPU load: 2.31 2.33 1.73 (4 CPUs)
+[2026-12-29T02:22:53.499Z] [INFO]    Memory: 14.0 GB available / 15.6 GB total (1.6 GB used)
+[2026-12-29T02:22:53.499Z] [INFO]    Process RSS: 491 MB, V8 heap: 242 MB used of 4.1 GB limit (5.8%)
+[2026-12-29T02:22:53.499Z] [INFO]    Disk (/): 44.1 GB available / 144.3 GB total (69.4% used)
+[2026-12-29T02:22:53.499Z] [INFO]    Agent snapshot stores (/home/box/.local/share/link-assistant-agent): 1 store(s), 22 MB
+[2026-12-29T02:22:53.499Z] [INFO]    Container memory (cgroup v2): 5.6 GB used of no limit of its own, peak 5.7 GB; processes killed by the OOM killer so far: 0
+[2026-12-29T02:22:53.499Z] [INFO] 📈 [RESOURCES] phase=log_upload_end ts=2026-12-29T02%3A22%3A53.486Z load1=2.31 load5=2.33 load15=1.73 cpuCount=4 memTotalBytes=16760320000 memAvailableBytes=15077326848 memUsedBytes=1682993152 processRssBytes=514813952 processHeapUsedBytes=254106672 processHeapTotalBytes=341315584 processExternalBytes=34210251 processHeapLimitBytes=4395630592 processHeapUsedPercent=5.780892335731565 diskPath=%2F diskTotalBytes=154894188544 diskAvailableBytes=47326531584 diskUsedBytes=107550879744 diskUsedPercent=69.43506451402376 mem=14.0%20GB%20available%20%2F%2015.6%20GB%20total heap=242%20MB%20used%20of%204.1%20GB%20limit%20(5.8%25) disk=44.1%20GB%20available%20%2F%20144.3%20GB%20total agentStatePath=%2Fhome%2Fbox%2F.local%2Fshare%2Flink-assistant-agent agentStoreCount=1 agentStoreBytes=22763890 cgroupVersion=2 cgroupMemLimitBytes=null cgroupMemCurrentBytes=6017818624 cgroupMemPeakBytes=6136807424 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-29T02:22:53.502Z] [INFO] 📍 URL: https://github.com/link-assistant/formal-ai/pull/1724
+[2026-12-29T02:22:53.503Z] [INFO] 📎 Solution draft log has been attached to the Pull Request
+[2026-12-29T02:22:53.885Z] [WARNING] 
+[2026-12-29T02:22:53.885Z] [WARNING] ⚠️  Finished without changes: Formal AI produced no change (terminal state: planned_not_executed)
+[2026-12-29T02:22:54.503Z] [INFO]   ℹ️  PR #1724 stays a draft: this run finished without changes
+[2026-12-29T02:22:54.504Z] [INFO] 
+[2026-12-29T02:22:54.506Z] [WARNING] ⚠️  Finished without changes
+[2026-12-29T02:22:54.507Z] [INFO] 📁 Full log file: /home/box/logs/solve-2026-12-29T02-19-35-290Z.log
+[2026-12-29T02:22:54.520Z] [INFO] 🔍 Development log finalize: issue #1722, PR #1724, branch issue-1722-c9e4b1691171, session ses_d406639bcffe74EHiOfVlhT3Dl, log slice from byte 0
