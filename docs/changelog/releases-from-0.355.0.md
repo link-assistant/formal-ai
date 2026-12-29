@@ -1,6 +1,13 @@
-# Changelog archive: 0.355.0 to 0.356.2
+# Changelog archive: 0.355.0 to 0.356.3
 
 Releases in this range, newest first. Newer releases are in [CHANGELOG.md](../../CHANGELOG.md).
+
+## [0.356.3] - 2026-11-22
+
+### Added
+
+- Answer bilingual label classification, record questions, field extraction, and language identification from supplied text with supporting quotations.
+- Correct supported English and Russian grammar forms with Wiktionary evidence and publish bilingual task-parity measurements for the 0.356.0 release.
 
 ## [0.356.2] - 2026-11-21
 

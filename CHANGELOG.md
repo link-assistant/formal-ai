@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Older releases are archived under `docs/changelog/` so that no file
 exceeds the repository's 1500-line cap (newest first):
 
-- [0.355.0 to 0.356.2](docs/changelog/releases-from-0.355.0.md)
+- [0.355.0 to 0.356.3](docs/changelog/releases-from-0.355.0.md)
 - [0.353.0 to 0.354.1](docs/changelog/releases-from-0.353.0.md)
 - [0.352.0 to 0.352.1](docs/changelog/releases-from-0.352.0.md)
 - [0.346.0 to 0.351.0](docs/changelog/releases-from-0.346.0.md)
@@ -20,6 +20,11 @@ exceeds the repository's 1500-line cap (newest first):
 - [0.1.0 to 0.104.0](docs/changelog/releases-from-0.1.0.md)
 
 <!-- changelog-insert-here -->
+
+## [0.359.12] - 2026-12-29
+
+### Fixed
+- Disable Codex daemon auto-start in temporary homes so saved sessions can be resumed without leaving a background server running after each invocation (#1722).
 
 ## [0.359.11] - 2026-12-26
 
@@ -1211,10 +1216,3 @@ Extract worker notation and code-refactoring sections into named modules to remo
 ### Fixed
 
 - Preserve Formal AI report-session metadata through Gemini CLI shell redaction and verify both conversation exports before publishing a release, including reports with a trimmed issue preview.
-
-## [0.356.3] - 2026-11-22
-
-### Added
-
-- Answer bilingual label classification, record questions, field extraction, and language identification from supplied text with supporting quotations.
-- Correct supported English and Russian grammar forms with Wiktionary evidence and publish bilingual task-parity measurements for the 0.356.0 release.
