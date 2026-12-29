@@ -1,5 +1,38 @@
 use super::*;
 
+/// The command before a seeded clause joiner (`and`, `then`) followed by two
+/// or more prose words, so `Run node --test x.mjs and tell me whether it
+/// passes` runs only the command (issue #1668). Quotes or shell operators
+/// leave the command to the shell, which owns that syntax.
+pub(super) fn without_prose_clause<'a>(
+    remainder: &'a str,
+    vocab: &TerminalCommandVocabulary,
+) -> &'a str {
+    if remainder.contains(|character| SHELL_QUOTING_AND_METACHARACTERS.contains(&character)) {
+        return remainder;
+    }
+    let words: Vec<(usize, &str)> = remainder
+        .split_whitespace()
+        .map(|word| (word.as_ptr() as usize - remainder.as_ptr() as usize, word))
+        .collect();
+    words
+        .iter()
+        .enumerate()
+        .skip(1)
+        .find(|(index, (_, word))| {
+            vocab
+                .clause_joiners
+                .iter()
+                .any(|joiner| joiner == &word.to_lowercase())
+                && words[index + 1..]
+                    .iter()
+                    .filter(|(_, later)| is_prose_word(later))
+                    .count()
+                    >= 2
+        })
+        .map_or(remainder, |(_, (start, _))| remainder[..*start].trim_end())
+}
+
 /// Recover the command from a remainder that *names* it instead of being it.
 ///
 /// Issue #866 and #867 reported *"Execute ls command"* running `/bin/ls
