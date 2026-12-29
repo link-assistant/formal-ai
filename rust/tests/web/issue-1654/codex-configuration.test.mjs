@@ -30,6 +30,14 @@ for (const setter of ['temp_home_toml_set', 'toml_set']) {
   });
 }
 
+test('only ephemeral Codex homes disable daemon auto-start (#1722)', () => {
+  const block = codexBlock(fs.readFileSync(SEED, 'utf8'));
+  const settings = block.filter((line) => line.includes('features.daemon_auto_start='));
+  assert.deepEqual(settings.map((line) => line.trim()), [
+    'temp_home_toml_set "features.daemon_auto_start=boolean:false"',
+  ]);
+});
+
 test('the embedded seed matches the data seed', () => {
   assert.equal(fs.readFileSync(EMBEDDED, 'utf8'), fs.readFileSync(SEED, 'utf8'));
 });
