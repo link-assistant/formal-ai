@@ -776,3 +776,10 @@ main-run 51870886456
       failed "No hosted runner acquired the artifact job on main or in PR run 52495642524"
       check rust/tests/web/native-test-artifact.test.mjs
       marker "hosted artifact round trip uses the real raw adapter on Linux, Intel macOS and Windows"
+main-run 51883837205
+  javascript-twin
+    regression windows-portable-archive-budget
+      introduced-by "The portable target compressed the Windows x64 application again after the installer completed"
+      failed "The Windows x64 job expired while building the second archive"
+      check rust/tests/web/packaging-console-retention.test.mjs
+      marker "run 51883837205 avoids a second LZMA archive"

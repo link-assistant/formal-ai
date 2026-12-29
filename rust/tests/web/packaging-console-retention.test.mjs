@@ -10,7 +10,7 @@ import {prepareDraftEvidence} from '../../../scripts/prepare-hive-draft-evidence
 
 const wrapper = new URL('../../../desktop/scripts/package-macos-with-retry.sh', import.meta.url).pathname;
 const workflow = readFileSync(new URL('../../../.github/workflows/desktop-release.yml', import.meta.url), 'utf8');
-function fixture(t, {mode = 'success', brokenCapture = false} = {}) {
+function fixture(t, {mode = 'success', brokenCapture = false, args = ['--mac', '--publish', 'never']} = {}) {
   const root = mkdtempSync(join(tmpdir(), 'formal-ai-packaging-console-'));
   t.after(() => rmSync(root, {recursive: true, force: true}));
   const bin = join(root, 'bin'), runner = join(root, 'runner temporary');
@@ -31,7 +31,7 @@ case "$MODE" in
 esac
 `);
   if (brokenCapture) executable('tee', 'cat >/dev/null\nexit 7\n');
-  const output = spawnSync('bash', [wrapper, '--mac', '--publish', 'never'], {
+  const output = spawnSync('bash', [wrapper, ...args], {
     cwd: root, timeout: 8000, maxBuffer: 1024 * 1024, encoding: 'utf8',
     env: {...process.env, PATH: bin + ':' + process.env.PATH, RUNNER_TEMP: runner,
       MODE: mode, FORMAL_AI_MACOS_PACKAGE_RETRY_DELAY_SECONDS: '0',
@@ -195,4 +195,20 @@ test('packaging artifact staging preserves complete sanitized logs and hashes wh
   for (const name of ['MAC_SIGNING_CERTIFICATE_SECRET','MAC_SIGNING_PASSWORD_SECRET'])
     assert.ok(Object.hasOwn(staging.env, name));
   assert.ok(!steps[upload].with.path.includes('/formal-ai-packaging-logs/'));
+});
+
+test('run 51883837205 avoids a second LZMA archive for the Windows x64 portable executable', t => {
+  const job = YAML.parse(workflow).jobs.build;
+  const step = job.steps.find(item => item.id === 'package_desktop');
+  const option = "${{ matrix.label == 'windows-x64' && '-c.portable.useZip=true' || '' }}";
+  assert.ok(step.run.endsWith(option));
+  for (const row of job.strategy.matrix.include.filter(item => item.ebflag === '--win')) {
+    const command = step.run.replace('${{ matrix.ebflag }}', row.ebflag)
+      .replace(option, row.label === 'windows-x64' ? '-c.portable.useZip=true' : '');
+    const args = command.trim().split(' ').slice(2);
+    const f = fixture(t, {args});
+    assert.equal(f.output.status, 0);
+    assert.equal(f.log(1).split('\n')[0], '--no-install electron-builder --win --publish never'
+      + (row.target === 'x86_64-pc-windows-msvc' ? ' -c.portable.useZip=true' : ''));
+  }
 });
