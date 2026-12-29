@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Older releases are archived under `docs/changelog/` so that no file
 exceeds the repository's 1500-line cap (newest first):
 
-- [0.355.0 to 0.356.3](docs/changelog/releases-from-0.355.0.md)
+- [0.355.0 to 0.356.5](docs/changelog/releases-from-0.355.0.md)
 - [0.353.0 to 0.354.1](docs/changelog/releases-from-0.353.0.md)
 - [0.352.0 to 0.352.1](docs/changelog/releases-from-0.352.0.md)
 - [0.346.0 to 0.351.0](docs/changelog/releases-from-0.346.0.md)
@@ -20,6 +20,19 @@ exceeds the repository's 1500-line cap (newest first):
 - [0.1.0 to 0.104.0](docs/changelog/releases-from-0.1.0.md)
 
 <!-- changelog-insert-here -->
+
+## [0.359.13] - 2026-12-29
+
+### Security
+
+- Publish the Formal AI crate with crates.io OIDC trusted publishing by default
+  in both release modes. Use the optional `CARGO_TOKEN` only if the exchange
+  cannot provide a token.
+
+### Fixed
+
+- Keep the interpreter in explicit terminal commands such as
+  `Run bash -n preflight-credentials.sh`.
 
 ## [0.359.12] - 2026-12-29
 
@@ -1199,20 +1212,3 @@ Extract worker notation and code-refactoring sections into named modules to remo
 - Derive budget, itinerary, portfolio, and source-metric programs from their inputs. Compose advice, travel plans, and rhymed verse from supplied cited observations.
 - Resolve summary subjects through the shared knowledge registries. Keep demonstration dialogues and benchmark cases in explicit replays.
 - Derive the system self-explanation from its cited source modules so revisions to the source are reflected in the answer.
-
-## [0.356.5] - 2026-11-22
-
-### Fixed
-
-- Start the full Docker image with a private memory directory writable by its `box` runtime user. Docker Compose and Desktop mount shared memory at that path.
-- Assign Docker release tags only after the full and slim images pass their runtime checks.
-
-### Security
-
-- Update the Rust `url` library to 2.5.9 for RUSTSEC-2026-0592.
-
-## [0.356.4] - 2026-11-22
-
-### Fixed
-
-- Preserve Formal AI report-session metadata through Gemini CLI shell redaction and verify both conversation exports before publishing a release, including reports with a trimmed issue preview.

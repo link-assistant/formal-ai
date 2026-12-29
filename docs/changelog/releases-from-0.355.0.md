@@ -1,6 +1,23 @@
-# Changelog archive: 0.355.0 to 0.356.3
+# Changelog archive: 0.355.0 to 0.356.5
 
 Releases in this range, newest first. Newer releases are in [CHANGELOG.md](../../CHANGELOG.md).
+
+## [0.356.5] - 2026-11-22
+
+### Fixed
+
+- Start the full Docker image with a private memory directory writable by its `box` runtime user. Docker Compose and Desktop mount shared memory at that path.
+- Assign Docker release tags only after the full and slim images pass their runtime checks.
+
+### Security
+
+- Update the Rust `url` library to 2.5.9 for RUSTSEC-2026-0592.
+
+## [0.356.4] - 2026-11-22
+
+### Fixed
+
+- Preserve Formal AI report-session metadata through Gemini CLI shell redaction and verify both conversation exports before publishing a release, including reports with a trimmed issue preview.
 
 ## [0.356.3] - 2026-11-22
 

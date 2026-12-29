@@ -1123,6 +1123,7 @@ changelog.d/20261129_200000_issue_1654_report_reproduction.md	0.358.0
 changelog.d/20261129_210000_issue_1654_exchange_diagnostics.md	0.358.0
 changelog.d/20261129_220000_issue_1654_codex_warning.md	0.358.0
 changelog.d/20261129_230000_issue_1654_hosted_search.md	0.358.0
+changelog.d/20261130_050000_crates_io_trusted_publishing.md	0.359.13
 changelog.d/20261130_063000_restore_ci_evidence.md	0.358.1
 changelog.d/20261130_170000_issue_1668_client_detail_limit.md	0.358.2
 changelog.d/20261130_171500_issue_1668_readable_links.md	0.358.2
