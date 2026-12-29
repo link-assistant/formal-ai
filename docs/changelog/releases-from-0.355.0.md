@@ -1,6 +1,27 @@
-# Changelog archive: 0.355.0 to 0.356.0
+# Changelog archive: 0.355.0 to 0.356.3
 
 Releases in this range, newest first. Newer releases are in [CHANGELOG.md](../../CHANGELOG.md).
+
+## [0.356.3] - 2026-11-22
+
+### Added
+
+- Answer bilingual label classification, record questions, field extraction, and language identification from supplied text with supporting quotations.
+- Correct supported English and Russian grammar forms with Wiktionary evidence and publish bilingual task-parity measurements for the 0.356.0 release.
+
+## [0.356.2] - 2026-11-21
+
+### Added
+
+- Serve deterministic, multilingual concept-link vectors through the OpenAI embeddings API and advertise their fixed dimensions in the model listing.
+
+## [0.356.1] - 2026-11-21
+
+### Fixed
+
+- Restore greetings, conversation titles, and GitHub report confirmations in external CLI clients.
+- Retain wrapper diagnostics in the background and associate report exports with the active client session.
+- Require greeting and report smoke tests against the selected binary before an automatic or manual release.
 
 ## [0.356.0] - 2026-11-21
 

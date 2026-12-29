@@ -223,27 +223,41 @@ fn local_context_learning_uses_the_dialog_log_without_a_server() {
     )
     .expect("dialog fixture");
     let memory = directory.join("memory.lino");
+    let learn = |format: &[&str]| {
+        let output = Command::new(env!("CARGO_BIN_EXE_formal-ai"))
+            .args([
+                "--silent",
+                "context",
+                "learn",
+                "--session",
+                dialog_id,
+                "--log-dir",
+            ])
+            .arg(&directory)
+            .args(format)
+            .env("FORMAL_AI_MEMORY_PATH", &memory)
+            .output()
+            .expect("run local context learning");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        output.stdout
+    };
 
-    let output = Command::new(env!("CARGO_BIN_EXE_formal-ai"))
-        .args([
-            "--silent",
-            "context",
-            "learn",
-            "--session",
-            dialog_id,
-            "--log-dir",
-        ])
-        .arg(&directory)
-        .env("FORMAL_AI_MEMORY_PATH", &memory)
-        .output()
-        .expect("run local context learning");
-
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
+    // Issue #1666: by default the command answers in one sentence in the
+    // conversation's language, with no JSON and no diagnostic record.
+    let sentence = String::from_utf8(learn(&[])).expect("UTF-8 sentence");
+    assert_eq!(
+        sentence.trim_end(),
+        formal_ai::seed::localized_response("context-learn-queued", "en").expect("queued sentence")
     );
-    let result: Value = serde_json::from_slice(&output.stdout).expect("learning JSON");
+    assert!(!sentence.contains("formal-ai-log-v1"), "{sentence}");
+
+    let result: Value =
+        serde_json::from_slice(&learn(&["--format", "json"])).expect("learning JSON");
+    assert_eq!(result["queued_for_dreaming"], true);
     assert_eq!(result["dialog_id"], dialog_id);
     assert_eq!(result["learned"], true);
     assert!(memory.is_file(), "reported context was not stored");

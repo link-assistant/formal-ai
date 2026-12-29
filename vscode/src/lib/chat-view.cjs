@@ -46,7 +46,7 @@ function resourceRootCandidates(vscode, context) {
   const join = (...parts) => vscode.Uri.joinPath(base, ...parts);
   return [
     { web: join("dist-web"), seed: join("dist-web", "seed") },
-    { web: join("..", "..", "js"), seed: join("..", "..", "data", "seed") },
+    { web: join("..", "js"), seed: join("..", "data", "seed") },
   ];
 }
 
@@ -59,12 +59,12 @@ async function pathExists(vscode, uri) {
   }
 }
 
-// Pick the first candidate whose `index.html` exists. Defaults to the dev layout
+// Pick the first candidate whose chat page exists. Defaults to the dev layout
 // so a misconfigured probe still points somewhere meaningful.
 async function resolveResourceRoots(vscode, context) {
   const candidates = resourceRootCandidates(vscode, context);
   for (const candidate of candidates) {
-    if (await pathExists(vscode, vscode.Uri.joinPath(candidate.web, "index.html"))) {
+    if (await pathExists(vscode, vscode.Uri.joinPath(candidate.web, "app", "index.html"))) {
       return candidate;
     }
   }
@@ -72,7 +72,7 @@ async function resolveResourceRoots(vscode, context) {
 }
 
 async function readIndexHtml(vscode, webRoot) {
-  const bytes = await vscode.workspace.fs.readFile(vscode.Uri.joinPath(webRoot, "index.html"));
+  const bytes = await vscode.workspace.fs.readFile(vscode.Uri.joinPath(webRoot, "app", "index.html"));
   return new TextDecoder("utf-8").decode(bytes);
 }
 

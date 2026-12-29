@@ -16,6 +16,13 @@ api_backend = "chat_completions"
 context_window = 196608
 max_completion_tokens = 8192
 
+[models]
+session_summary = "formal-ai"
+image_description = "formal-ai"
+
+[features]
+remote_fetch = false
+
 [marketplace]
 default_skills_installs_purged = true
 EOF
@@ -23,7 +30,10 @@ EOF
 "$BIN" serve --agent-mode --host 127.0.0.1 --port "$PORT" > "$ARTIFACTS/server.log" 2>&1 < /dev/null &
 server=$!
 trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true' EXIT
-curl -fsS --retry 10 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$PORT/health" >/dev/null
+if ! curl -fs --retry 10 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$PORT/health" >/dev/null; then
+  echo "Grok report fixture could not reach the Formal AI server on port $PORT" >&2
+  exit 1
+fi
 
 session=100a1cc7-2483-46c2-803c-2ee707ab6c49
 args=(--model formal-ai --no-memory --no-plan --no-subagents --disable-web-search --output-format streaming-json)

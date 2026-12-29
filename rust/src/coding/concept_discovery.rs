@@ -1,5 +1,9 @@
 //! Requirement-to-part discovery for normalized coding-task specifications.
 
+mod evidence_candidate;
+
+pub use evidence_candidate::concept_candidate;
+
 use std::collections::BTreeSet;
 
 use crate::coding::function_catalog::python_docs::{StdlibIndex, StdlibPart};
@@ -422,7 +426,8 @@ pub fn structural_meanings() -> Vec<StructuralMeaning> {
 
 #[must_use]
 pub fn structures_for(normalized: &str) -> Vec<StructuralMeaning> {
-    let mut matched = crate::seed::lexicon()
+    let lexicon = crate::seed::lexicon();
+    let mut matched = lexicon
         .meanings_with_role(crate::seed::ROLE_CODING_STRUCTURE)
         .filter(|meaning| {
             meaning.evidenced_in(normalized)
@@ -446,6 +451,20 @@ pub fn structures_for(normalized: &str) -> Vec<StructuralMeaning> {
     if matched.contains("quantifier_any") {
         matched.remove("quantifier_all");
     }
+    // A reduction cue inside the name of an operation does not independently
+    // request that reduction. A separate occurrence still supplies evidence.
+    if let Some(rotation) = lexicon.meaning("rotation_period")
+        && matched.contains(rotation.slug.as_str())
+    {
+        let remaining = without_structure_surfaces(normalized, rotation);
+        matched.retain(|slug| {
+            lexicon.meaning(slug).is_none_or(|meaning| {
+                !is_reduction(meaning)
+                    || !meaning.evidenced_in(normalized)
+                    || meaning.evidenced_in(&remaining)
+            })
+        });
+    }
     // "The sum and product of every integer" names the domain a reduction
     // ranges over, not a filter the program must enforce — the ordinary
     // partitive periphrasis for aggregation (the Python documentation
@@ -455,11 +474,9 @@ pub fn structures_for(normalized: &str) -> Vec<StructuralMeaning> {
     // quantifier reading is already accounted for. The aggregate family is
     // read from the seed's own `defined-by reduction` edges rather than
     // restated here.
-    let reduction_present = matched.iter().any(|slug| {
-        crate::seed::lexicon()
-            .meaning(slug)
-            .is_some_and(|meaning| meaning.defined_by.iter().any(|kind| kind == "reduction"))
-    });
+    let reduction_present = matched
+        .iter()
+        .any(|slug| lexicon.meaning(slug).is_some_and(is_reduction));
     if matched.contains("quantifier_all") && reduction_present {
         matched.remove("quantifier_all");
     }
@@ -469,10 +486,62 @@ pub fn structures_for(normalized: &str) -> Vec<StructuralMeaning> {
         matched.remove("reduce_count");
         matched.remove("membership");
     }
+    // Returning the truth value of a condition does not require another
+    // branch around the predicate. Keep branches with any other result pair.
+    if let Some(branch) = lexicon.meaning("conditional_expression")
+        && matched.contains(branch.slug.as_str())
+        && let Some(condition) = lexicon
+            .meaning("boolean-negative-fallback")
+            .and_then(|cue| {
+                cue.words().find_map(|surface| {
+                    let suffix = crate::engine::normalize_prompt(surface);
+                    if crate::coding::contains_cjk(&suffix) {
+                        normalized.strip_suffix(&suffix).map(str::trim_end)
+                    } else {
+                        normalized.strip_suffix(&format!(" {suffix}"))
+                    }
+                })
+            })
+        && lexicon
+            .meaning("boolean-positive-return")
+            .is_some_and(|cue| {
+                cue.words().any(|surface| {
+                    crate::seed::surface_present(
+                        condition,
+                        &crate::engine::normalize_prompt(surface),
+                    )
+                })
+            })
+        && !branch.evidenced_in(condition)
+        && !branch.words().any(|surface| {
+            normalized_surface_present(condition, &crate::engine::normalize_prompt(surface))
+        })
+    {
+        matched.remove(branch.slug.as_str());
+    }
     structural_meanings()
         .into_iter()
         .filter(|structure| matched.contains(structure.id.as_str()))
         .collect()
+}
+
+fn is_reduction(meaning: &crate::seed::Meaning) -> bool {
+    meaning.defined_by.iter().any(|kind| kind == "reduction")
+}
+
+fn without_structure_surfaces(normalized: &str, structure: &crate::seed::Meaning) -> String {
+    let mut remaining = format!(" {normalized} ");
+    for surface in structure.words().map(crate::engine::normalize_prompt) {
+        if crate::coding::contains_cjk(&surface) {
+            remaining = remaining.replace(&surface, " ");
+        } else if !surface.is_empty() {
+            let surface = format!(" {surface} ");
+            while remaining.contains(&surface) {
+                remaining = remaining.replace(&surface, " ");
+            }
+        }
+    }
+    remaining.trim().to_owned()
 }
 
 fn normalized_surface_present(normalized: &str, surface: &str) -> bool {
@@ -769,70 +838,4 @@ pub fn unresolved_surfaces(normalized: &str, structures: &[StructuralMeaning]) -
         .into_iter()
         .filter(|surface| !accounted.contains(surface))
         .collect()
-}
-
-/// A retrieved sense, as a candidate the composer can read.
-///
-/// The candidate's kind is `concept_sense`, which ranks *after* `source_program`, so a
-/// retrieved definition never outranks a retrieved implementation (issue #1138,
-/// plan 01 L9).
-///
-/// `code` is `None` by construction. The Rosetta Code precedent
-/// (`docs/meta-algorithm.md:897-901`) is binding: retrieved text under a
-/// share-alike or non-commercial licence is shown and attributed, never
-/// inserted into a generated program. A `concept_sense` exists to let the
-/// composer reach *seeded structure* through a definition, not to supply
-/// program text.
-///
-/// **Recorded deviation from plan 01 L9.** The plan adds `source_id`,
-/// `sha256`, `fetched_at` and `license` fields to [`ConceptEvidence`].
-/// `tests/unit/coding_discovery/concepts.rs` constructs the record with a
-/// four-field struct literal and no `..Default::default()`, so adding a field
-/// breaks a test written in wave T to pin this shape. The provenance is
-/// therefore *derived* rather than duplicated: the licence comes from the
-/// sources registry entry whose id the evidence URL names, which has the
-/// further virtue that a licence can only ever be stated once, in the registry.
-#[must_use]
-pub fn concept_candidate(evidence: &ConceptEvidence) -> CandidatePart {
-    let (source_id, license) = registry_licence(&evidence.source_url);
-    CandidatePart {
-        id: format!("concept_sense:{}", evidence.phrase),
-        kind: CONCEPT_SENSE_KIND.to_owned(),
-        label: evidence.definition.clone(),
-        language: None,
-        // A gloss is evidence, never a program.
-        code: None,
-        callable_name: None,
-        callable_contract: None,
-        source_tests: Vec::new(),
-        license,
-        source_url: evidence.source_url.clone(),
-        // The digest of the quoted gloss, which is what this candidate carries.
-        // The digest of the whole page lives on `ConceptSense` and in the sense
-        // ledger; claiming it here would attribute a page to a sentence.
-        sha256: crate::source_fetch::sha256_hex(evidence.definition.as_bytes()),
-        fetched_at: String::new(),
-        score: f64::from(u8::from(!source_id.is_empty())),
-    }
-}
-
-/// The registry source an evidence URL belongs to, and the licence it declares.
-///
-/// Matched by registry id inside the URL's host rather than by a host list in
-/// Rust, so a source that changes its API host keeps its licence and a source
-/// nobody declared is reported as having no stated licence rather than being
-/// given one.
-fn registry_licence(source_url: &str) -> (String, String) {
-    let host = source_url
-        .split_once("://")
-        .map_or(source_url, |(_, rest)| {
-            rest.split('/').next().unwrap_or(rest)
-        });
-    crate::seed::source_registry()
-        .into_iter()
-        .find(|record| record.host() == host || host.contains(&record.id))
-        .map_or_else(
-            || (String::new(), String::from("license_unstated")),
-            |record| (record.id, record.license_name),
-        )
 }

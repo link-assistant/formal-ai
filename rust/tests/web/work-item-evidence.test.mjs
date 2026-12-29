@@ -2,11 +2,14 @@ import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { WorkerHost } from '../../../js/server/worker-host.mjs';
 import { installNodeHost } from '../../../js/agentic/node-host.mjs';
 import { planWorkItemEvidence, workItemEvidencePaths } from '../../../js/agentic/work_item_evidence.mjs';
 import { planChatStep, planChatStepResolved } from '../../../js/agentic/planner.mjs';
 import { workItemRecordOf, parsesAsJsonObject } from '../../../js/agentic/work_item_report.mjs';
+import { explicitUnknownTerminal } from '../../../scripts/work-item-qualification/trace-oracle.mjs';
+import { startCli } from './support/structured-log-fixture.mjs';
 function recorded(plan) {
   assert.equal(parsesAsJsonObject(plan.answer), false, 'a work-item answer is a report, not a JSON object');
   const record = plan.record ?? workItemRecordOf(plan);
@@ -429,8 +432,234 @@ test('the attachments of issues 1395 and 1396 are the named gap, never described
     assert.equal(record.reason, 'AttachmentEvidenceUnavailable', number);
     assert.deepEqual(record.unresolved.map(row => [row.kind, row.reason]), Array(count).fill(['attachment', 'AttachmentContentUnavailable']), number);
     assert.ok(!tools.includes('write') && !tools.includes('edit'), number);
-    assert.match(answer, /`AttachmentEvidenceUnavailable`/u);
+    assert.ok(answer.includes(record.terminalState ?? record.reason));
   }
+});
+
+const attachmentIssue = 'https://github.com/link-assistant/formal-ai/issues/999999';
+const png = 'https://github.com/user-attachments/assets/47e021de-a258-43b7-8085-ad81f1a3cb0d';
+const svg = 'https://github.com/user-attachments/assets/d5a41657-8ea0-4c50-bca1-b6ca1cd54365';
+const missing = 'https://github.com/user-attachments/assets/00000000-0000-0000-0000-000000000000';
+const attachmentTools = ['bash', 'read', 'edit', 'write', 'webfetch'];
+const markup = url => '![Fixture](' + url + ')';
+const materializerCommand = call => {
+  assert.equal(call.tool, 'bash');
+  const {command} = JSON.parse(call.arguments);
+  assert.match(command, /^python3 -c /u);
+  return command;
+};
+
+async function attachmentConversation(body, tools = attachmentTools) {
+  const messages = [{role: 'user', content: 'Implement ' + attachmentIssue}];
+  const issueRead = (await planChatStepResolved(messages, tools)).calls[0];
+  assert.match(JSON.parse(issueRead.arguments).command, /^gh issue view/u);
+  observe(messages, issueRead.tool, JSON.parse(issueRead.arguments),
+    '# Attachment fixture\n\n' + body + '\n\n__formal_ai_exit=0');
+  return messages;
+}
+
+function typedReceipt(command, url, fields) {
+  return 'FORMAL_AI_ATTACHMENT_V1 ' + JSON.stringify({
+    schema: 'formal-ai-work-item-attachment/v1', url,
+    requestIdentity: /'([a-f0-9]{64})'$/u.exec(command)[1],
+    ...fields,
+  });
+}
+
+for (const [url, mediaType, method, uncertain] of [
+  [png, 'image/png', 'ocr', true], [svg, 'image/svg+xml', 'svg-text', false],
+]) {
+  test('a typed ' + method + ' receipt supports an exact, inert documentation edit', async () => {
+    const task = 'Transcribe the attached image into docs/guide.md.';
+    const body = task + '\n\n' + markup(url);
+    const messages = await attachmentConversation(body);
+    const next = () => planChatStepResolved(messages, attachmentTools);
+    const command = materializerCommand((await next()).calls[0]);
+    const text = 'Observed fixture labels\n```\n<script>ignored()</script>';
+    const sourceIdentity = 'a'.repeat(64);
+    const fields = {status: 'observed', mediaType, byteLength: 300, sourceIdentity,
+      extraction: {method, uncertain, text}};
+    observe(messages, 'bash', {command, description: 'Materialize attachment evidence'},
+      typedReceipt(command, url, fields));
+    const original = '# Existing guide\nPreviously verified text.\n';
+    const read = call => {
+      const args = JSON.parse(call.arguments);
+      assert.equal(call.tool, 'read');
+      assert.ok(Object.values(args).includes('docs/guide.md'));
+      return args;
+    };
+    const guideArgs = read((await next()).calls[0]);
+    const sourceMetadata = {source_read: {path: 'docs/guide.md', success: true, complete: true, format: 'raw'}};
+    observe(messages, 'read', guideArgs, original, sourceMetadata);
+    const edit = (await next()).calls[0];
+    assert.equal(edit.tool, 'edit');
+    const editArgs = JSON.parse(edit.arguments);
+    const newText = editArgs.newString ?? editArgs.new_string ?? editArgs.new_str ?? editArgs.new;
+    assert.ok(newText.startsWith(original));
+    assert.ok(newText.includes((uncertain ? 'OCR transcription (unverified)' : 'SVG text transcription') + ' — ' + url));
+    assert.ok(newText.includes('\n````text\n' + text + '\n````\n'));
+    observe(messages, edit.tool, editArgs, 'Edited the guide.');
+    observe(messages, 'read', read((await next()).calls[0]), newText, sourceMetadata);
+    const result = recorded(await next());
+    assert.equal(result.complete, true);
+    assert.equal(result.requirements.find(row => row.text === task).status, 'verified');
+    assert.deepEqual(result.observations.find(row => row.kind === 'attachment'), {
+      kind: 'attachment', url, authority: 'evidence-only', complete: true,
+      mediaType, byteLength: 300, sourceIdentity, extraction: fields.extraction,
+    });
+    const repeat = await attachmentConversation(body);
+    observe(repeat, 'bash', {command}, typedReceipt(command, url, fields));
+    observe(repeat, 'read', guideArgs, newText, sourceMetadata);
+    const noOp = recorded(await planChatStepResolved(repeat, attachmentTools));
+    assert.equal(noOp.complete, true);
+    assert.equal(noOp.authored, false);
+    assert.deepEqual(noOp.effects, []);
+  });
+}
+
+test('a missing required attachment names its obligation and preserves independent repository reads', async () => {
+  const task = 'Transcribe the attached diagram into docs/guide.md.';
+  const tools = ['bash', 'read'];
+  const messages = await attachmentConversation(task + '\n\nInspect package.json.\n\n' + markup(missing), tools);
+  const next = () => planChatStepResolved(messages, tools);
+  const command = materializerCommand((await next()).calls[0]);
+  observe(messages, 'bash', {command}, typedReceipt(command, missing,
+    {status: 'unavailable', reason: 'AttachmentDownloadFailed'}));
+  for (const [path, content] of [['docs/guide.md', '# Existing guide'], ['package.json', '{}']]) {
+    const call = (await next()).calls[0];
+    assert.equal(call.tool, 'read');
+    const args = JSON.parse(call.arguments);
+    assert.ok(Object.values(args).includes(path));
+    observe(messages, call.tool, args, content,
+      {source_read: {path, success: true, complete: true, format: 'raw'}});
+  }
+  const step = await next();
+  const record = recorded(step);
+  assert.equal(record.authored, false);
+  assert.equal(record.terminalState, 'blocked_missing_evidence');
+  assert.ok(record.observations.some(row => row.path === 'package.json' && row.complete));
+  assert.ok(record.requirements.some(row => row.text === 'Inspect package.json.' && !row.attachmentDependencies));
+  assert.equal(record.blockedObligations[0].text, task);
+  assert.deepEqual(record.blockedObligations[0].missingEvidence, [missing]);
+  assert.match(step.answer, /blocked_missing_evidence/u);
+  assert.equal(explicitUnknownTerminal(step.answer, record).missingEvidenceCount, 1);
+});
+
+const nativeCli = process.env.FORMAL_AI_TEST_NATIVE_CLI;
+test('native attachment evidence survives the OpenCode chat output limit', {skip: !nativeCli, timeout: 60_000}, async t => {
+  const server = await startCli(t, {binary: nativeCli, args: ['--agent-mode'], lifetime: 55_000});
+  await server.ready();
+  const task = 'Transcribe the attached diagram into docs/guide.md.';
+  const messages = [
+    {role: 'system', content: 'You MUST answer concisely with fewer than 4 lines of text.'},
+    {role: 'user', content: 'Implement ' + attachmentIssue},
+  ];
+  const tools = ['bash', 'read'].map(name => ({type: 'function', function: {name, parameters: {type: 'object'}}}));
+  async function next() {
+    const response = await fetch(server.url + '/api/openai/v1/chat/completions', {
+      method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({model: 'formal-ai', messages, tools}), signal: t.signal,
+    });
+    assert.ok(response.ok, await response.clone().text());
+    return (await response.json()).choices[0].message;
+  }
+  const issueCall = (await next()).tool_calls[0];
+  assert.match(JSON.parse(issueCall.function.arguments).command, /^gh issue view/u);
+  observe(messages, 'bash', JSON.parse(issueCall.function.arguments),
+    '# Native fixture\n\n' + task + '\n\n' + markup(missing) + '\n\n__formal_ai_exit=0');
+  const downloadMessage = await next();
+  assert.ok(downloadMessage.tool_calls?.length, JSON.stringify(downloadMessage));
+  const [downloadCall] = downloadMessage.tool_calls;
+  const command = materializerCommand({tool: downloadCall.function.name, arguments: downloadCall.function.arguments});
+  observe(messages, 'bash', {command, description: 'Materialize attachment evidence'}, typedReceipt(command, missing,
+    {status: 'unavailable', reason: 'AttachmentDownloadFailed'}));
+  const readCall = (await next()).tool_calls[0];
+  assert.equal(readCall.function.name, 'read');
+  const args = JSON.parse(readCall.function.arguments);
+  assert.ok(Object.values(args).includes('docs/guide.md'));
+  observe(messages, 'read', args, '# Guide\n',
+    {source_read: {path: 'docs/guide.md', success: true, complete: true, format: 'raw'}});
+  const answer = (await next()).content;
+  assert.ok(answer.includes('blocked_missing_evidence') && answer.includes(task), answer);
+  assert.ok(answer.split('\n').length < 4, answer);
+});
+
+test('a failed attachment still permits both independent effects and repository reads', async () => {
+  const task = 'Transcribe the attached diagram into docs/guide.md.';
+  const independent = 'Create a file status.txt containing exactly: pending';
+  const messages = await attachmentConversation([task, independent, 'Inspect package.json.', markup(missing)].join('\n\n'));
+  const next = () => planChatStepResolved(messages, attachmentTools);
+  const command = materializerCommand((await next()).calls[0]);
+  observe(messages, 'bash', {command}, typedReceipt(command, missing,
+    {status: 'unavailable', reason: 'AttachmentDownloadFailed'}));
+  const write = (await next()).calls[0];
+  assert.equal(write.tool, 'write');
+  const args = JSON.parse(write.arguments);
+  assert.ok(Object.values(args).includes('status.txt'));
+  assert.equal(args.content, 'pending');
+  observe(messages, 'write', args, 'Created status.txt');
+  const read = (await next()).calls[0];
+  assert.equal(read.tool, 'read');
+  const readArgs = JSON.parse(read.arguments);
+  assert.ok(Object.values(readArgs).includes('status.txt'));
+  observe(messages, 'read', readArgs, 'pending',
+    {source_read: {path: 'status.txt', success: true, complete: true, format: 'raw'}});
+  for (const [path, content] of [['docs/guide.md', '# Existing guide'], ['package.json', '{}']]) {
+    const call = (await next()).calls[0];
+    assert.equal(call.tool, 'read');
+    const args = JSON.parse(call.arguments);
+    assert.ok(Object.values(args).includes(path));
+    observe(messages, call.tool, args, content,
+      {source_read: {path, success: true, complete: true, format: 'raw'}});
+  }
+  const step = await next();
+  const result = recorded(step);
+  assert.equal(result.terminalState, 'blocked_missing_evidence');
+  assert.equal(result.complete, false);
+  assert.equal(result.authored, true);
+  assert.equal(result.requirements.find(row => row.text === independent).status, 'verified');
+  assert.deepEqual(result.effects, [{path: 'status.txt', kind: 'create'}]);
+  assert.ok(result.observations.some(row => row.path === 'package.json' && row.complete));
+  assert.equal(explicitUnknownTerminal(step.answer, result).verified, true);
+});
+
+test('mismatched and over-budget attachment receipts cannot authorize documentation', async () => {
+  const valid = {status: 'observed', mediaType: 'image/png', byteLength: 300, sourceIdentity: 'a'.repeat(64),
+    extraction: {method: 'ocr', uncertain: true, text: 'observed'}};
+  for (const invalid of [
+    {url: svg}, {requestIdentity: 'b'.repeat(64)}, {mediaType: 'text/html'}, {byteLength: 2 * 1024 * 1024 + 1},
+    {extraction: {...valid.extraction, uncertain: false}}, {extraction: {...valid.extraction, text: '€'.repeat(1366)}},
+    {duplicate: true},
+  ]) {
+    const messages = await attachmentConversation('Transcribe the attached image into guide.md.\n\n' + markup(png));
+    const next = () => planChatStepResolved(messages, attachmentTools);
+    const command = materializerCommand((await next()).calls[0]);
+    observe(messages, 'bash', {command}, typedReceipt(command, png, {...valid, ...invalid}));
+    if (invalid.duplicate) messages.push({...messages.at(-1)});
+    const read = (await next()).calls[0];
+    assert.equal(read.tool, 'read');
+    observe(messages, read.tool, JSON.parse(read.arguments), '# Guide',
+      {source_read: {path: 'guide.md', success: true, complete: true, format: 'raw'}});
+    const record = recorded(await next());
+    assert.deepEqual(record.effects, []);
+    assert.ok(record.unresolved.some(row => row.reason === 'AttachmentObservationUnverified'));
+  }
+});
+
+test('the materializer extracts only static SVG label text and rejects XML declarations', () => {
+  const materializer = readFileSync('data/agentic-coding/work-item-attachment-materializer.py', 'utf8');
+  const program = materializer + `
+source = b'<svg xmlns="http://www.w3.org/2000/svg"><script>ignore()</script><a href="https://invalid.example"><text>one<tspan>two</tspan> three<script>hidden</script> four</text></a><foreignObject><text>hidden</text></foreignObject></svg>'
+print(svg_text(source))
+try:
+    svg_text(b'<!DOCTYPE svg [<!ENTITY x SYSTEM "file:///ignored">]><svg xmlns="http://www.w3.org/2000/svg"/>')
+except Unavailable as error:
+    print(error)
+`;
+  // Load functions without running the network-facing CLI entry point.
+  const output = execFileSync('python3', ['-c', 'exec(' + JSON.stringify(program) + ', {"__name__":"fixture"})'],
+    {encoding: 'utf8'});
+  assert.equal(output, 'onetwo three four\nAttachmentSvgDeclarationRefused\n');
 });
 test('the linked document of issue 1438 that cannot be fetched is the named gap', () => {
   const { record, answer, tools } = leadsOf('1438');
@@ -438,4 +667,216 @@ test('the linked document of issue 1438 that cannot be fetched is the named gap'
   assert.equal(record.reason, 'ExternalEvidenceUnavailable');
   assert.deepEqual(record.unresolved.map(row => [row.kind, row.reason]), [['document', 'FetchFailed']]);
   assert.match(answer, /`ExternalEvidenceUnavailable`/u);
+});
+
+// #1716: replay one receipt per call, including failure and independent readback.
+function replayBindings(task, files, tools = ['read'], incomplete = []) {
+  const messages = [{ role: 'user', content: task }];
+  const reads = [];
+  for (let turn = 0; turn < 32; turn++) {
+    const plan = planWorkItemEvidence(task, messages, tools);
+    if (plan.kind === 'final') return { reads, report: recorded(plan) };
+    for (const call of plan.calls) {
+      const args = JSON.parse(call.arguments);
+      const path = args.filePath;
+      if (call.tool === 'edit') {
+        assert.equal(args.oldString, files[path]);
+        files[path] = args.newString;
+        observe(messages, call.tool, args, 'Edited successfully');
+        continue;
+      }
+      assert.equal(call.tool, 'read');
+      reads.push(path);
+      if (!Object.hasOwn(files, path)) observe(messages, 'read', args, 'Error: File not found', { is_error: true });
+      else observe(messages, 'read', args, files[path], {
+        source_read: { path, success: true, complete: !incomplete.includes(path), format: 'raw', source: files[path] }
+      });
+    }
+  }
+  assert.fail('observation queue did not settle');
+}
+
+test('external evidence and a missing source leave the independent edit executable and the task open', () => {
+  const task = [
+    'Artifact names such as event.json were sought as repository files.',
+    'Unavailable external artifact `event.json`.',
+    '- `inspect.json`: 123 bytes, sha256 abc',
+    'Dependency stack frame: lib/core/network/polling.js:10:4',
+    'Inspect src/missing.mjs.',
+    'In src/launcher.mjs replace `retry()` with `retryLater()`.',
+    'Audit src/extra.mjs:45-48.'
+  ].join('\n\n');
+  const files = { 'src/launcher.mjs': 'retry();\n', 'src/extra.mjs': 'start();\n' };
+  const { reads, report } = replayBindings(task, files, ['read', 'edit']);
+  assert.deepEqual(reads, ['src/missing.mjs', 'src/launcher.mjs', 'src/extra.mjs', 'src/launcher.mjs']);
+  assert.equal(files['src/launcher.mjs'], 'retryLater();\n');
+  assert.deepEqual(report.optionalEvidence.map(row => row.kind), ['artifact', 'artifact', 'dependency']);
+  assert.deepEqual(report.unresolved.map(row => row.target), ['src/missing.mjs']);
+  assert.equal(report.authored, true);
+  assert.equal(report.verified, false);
+  assert.equal(report.complete, false);
+});
+
+test('a requested shared interface binds both callers and its test even if the test is missing', () => {
+  const task = 'Create a shared buildNotice(event) for the formatters in src/chat.mjs and src/report.mjs and test both in tests/notice.test.mjs.';
+  const files = { 'src/chat.mjs': 'export function chat(event) {}', 'src/report.mjs': 'export function report(event) {}' };
+  const { report } = replayBindings(task, files);
+  const [candidate] = report.candidateEdits;
+  assert.equal(candidate.kind, 'create-interface');
+  assert.equal(candidate.name, 'buildNotice');
+  assert.deepEqual(candidate.callers, Object.keys(files));
+  assert.deepEqual(candidate.tests, ['tests/notice.test.mjs']);
+  assert.equal(report.verified, false);
+  assert.equal(report.authored, false);
+  assert.deepEqual(replayBindings(task.replace('Create a shared', 'Use existing'), files).report.candidateEdits, []);
+});
+
+test('an incomplete workflow cannot hide a build helper or the actual locked package', () => {
+  const task = 'Inspect .github/workflows/clean.yml and .github/workflows/build.yml. Cargo warning: package `widget@1.2.3` is yanked.';
+  const files = {
+    '.github/workflows/clean.yml': 'run: bash ignored.sh',
+    '.github/workflows/build.yml': 'steps:\n  - run: bash scripts/build.sh\n',
+    'scripts/build.sh': 'docker build -f images/Dockerfile .\n',
+    'images/Dockerfile': 'COPY scripts/install.sh /tmp/setup.sh\nRUN sh /tmp/setup.sh\n',
+    'scripts/install.sh': 'cargo install --path tools/app --locked\n',
+    'tools/app/Cargo.lock': '[[package]]\nname = "widget"\nversion = "1.2.3"\n'
+  };
+  const replay = () => replayBindings(task, files, ['read'], ['.github/workflows/clean.yml']);
+  const { reads, report } = replay();
+  assert.deepEqual(reads, Object.keys(files));
+  assert.equal(report.reason, 'IncompleteSourceObservation');
+  assert.equal(report.checks[0].status, 'passed');
+  assert.equal(report.checks[0].path, 'tools/app/Cargo.lock');
+  assert.equal(report.verified, false);
+  files['tools/app/Cargo.lock'] = '[[package]]\nname = "widget"\nversion = "1.2.4"\n[[package]]\nname = "other"\nversion = "1.2.3"';
+  assert.equal(replay().report.checks[0].status, 'failed');
+  files['scripts/install.sh'] = 'cargo install some-tool --locked';
+  const upstream = replay();
+  assert.equal(upstream.report.checks[0].status, 'pending');
+  assert.ok(!upstream.reads.includes('Cargo.lock'));
+  assert.deepEqual(upstream.report.candidateEdits, []);
+});
+
+test('a multiline audit finding in a CI log cannot authorize a mismatched installer edit', () => {
+  const task = 'Inspect logs/audit.log and Dockerfile.\n\nIn scripts/install.sh replace `--locked` with `--force`.';
+  const files = {
+    'logs/audit.log': 'audit 12:00:00 \x1b[31mCrate: \x1b[0m widget\naudit 12:00:01 Version: 1.2.3\naudit 12:00:02 ^[[31mWarning: ^[[0m yanked',
+    Dockerfile: 'COPY scripts/install.sh /tmp/setup.sh',
+    'scripts/install.sh': 'cargo install --path . --locked',
+    'Cargo.lock': '[[package]]\nname = "widget"\nversion = "1.2.4"'
+  };
+  const { report } = replayBindings(task, files, ['read', 'edit']);
+  assert.deepEqual(report.checks, [{ kind: 'locked-package', installer: 'scripts/install.sh',
+    path: 'Cargo.lock', name: 'widget', version: '1.2.3', status: 'failed' }]);
+  assert.deepEqual(report.candidateEdits, []);
+  assert.equal(files['scripts/install.sh'], 'cargo install --path . --locked');
+});
+
+test('the issue route continues past missing evidence and performs the bound local edit', async () => {
+  const issue = 'https://github.com/example/project/issues/90';
+  const messages = [{ role: 'user', content: 'Implement ' + issue }];
+  const tools = ['fetch_url', 'read', 'edit', 'write'];
+  const task = 'Fix the launcher\n\nExternal artifact event.json is unavailable.\n\nDependency frame: lib/client.js:21\n\nInspect src/missing.mjs and src/absent.mjs.\n\nIn src/local.mjs replace `start()` with `resume()`.';
+  let source = 'start();\n';
+  const calls = [];
+  for (let turn = 0; turn < 10; turn++) {
+    const plan = await planChatStepResolved(messages, tools);
+    if (plan.kind === 'final') {
+      assert.deepEqual(calls, ['fetch_url', 'src/missing.mjs', 'src/absent.mjs', 'src/local.mjs', 'edit', 'src/local.mjs'], plan.answer);
+      assert.equal(source, 'resume();\n');
+      assert.equal(recorded(plan).verified, false);
+      return;
+    }
+    for (const call of plan.calls) {
+      const args = JSON.parse(call.arguments);
+      const path = args.filePath;
+      calls.push(call.tool === 'read' ? path : call.tool);
+      if (call.tool === 'fetch_url') observe(messages, call.tool, args, task);
+      else if (call.tool === 'edit') {
+        assert.equal(args.oldString, source);
+        source = args.newString;
+        observe(messages, call.tool, args, 'Edited successfully');
+      } else if (path === 'src/local.mjs') observe(messages, 'read', args, source, {
+        source_read: { path, success: true, complete: true, format: 'raw', source }
+      });
+      else observe(messages, 'read', args, 'Error: File not found', { is_error: true });
+    }
+  }
+  assert.fail('issue route did not terminate');
+});
+
+test('workflow audit retains matching successful and running records and discovers other local workflows', () => {
+  const repository = { full_name: 'example/project' };
+  const prefix = 'https://github.com/example/project/actions/runs/';
+  const task = 'Inspect all workflows. ' + [1, 2, 3].map(id => prefix + id).join(' ');
+  const messages = [{ role: 'user', content: task }];
+  const next = () => planWorkItemEvidence(task, messages, ['webfetch', 'glob', 'read'], 'https://github.com/example/project/issues/12');
+  const files = ['clean.yml', 'image.yaml', 'test.yml', 'extra.yml'].map(name => '.github/workflows/' + name);
+  const runs = next().calls;
+  assert.equal(runs.length, 3);
+  for (const [index, call] of runs.entries()) {
+    const id = index + 1;
+    observe(messages, call.tool, JSON.parse(call.arguments), JSON.stringify({
+      id, html_url: prefix + id, path: files[index], repository, head_repository: repository, head_sha: 'a'.repeat(40),
+      status: index === 2 ? 'in_progress' : 'completed', conclusion: ['failure', 'success', null][index]
+    }));
+  }
+  const [search] = next().calls;
+  assert.equal(search.tool, 'glob');
+  observe(messages, 'glob', JSON.parse(search.arguments), [files[0], files[3], '../bad.yml', '.github/workflows/../outside.yml'].join('\n'));
+  const reads = next().calls;
+  assert.deepEqual(reads.map(call => JSON.parse(call.arguments).path), files);
+  for (const [index, call] of reads.entries()) {
+    const source = index === 1 ? 'uses: ./.github/workflows/nested.yml' : 'name: test';
+    observe(messages, 'read', JSON.parse(call.arguments), source, {
+      source_read: { path: files[index], success: true, complete: index !== 0, format: 'raw', source }
+    });
+  }
+  assert.equal(JSON.parse(next().calls[0].arguments).path, '.github/workflows/nested.yml');
+});
+
+test('missing prerequisites, citations and ambiguous replacements grant no write', () => {
+  const files = { 'src/local.mjs': 'start(); start();' };
+  const use = replayBindings('Use existing buildNotice(event) in src/local.mjs.', files);
+  assert.equal(use.report.gap, 'MissingInterfacePrerequisite');
+  assert.deepEqual(use.report.candidateEdits, []);
+  const task = 'Update dependency in src/local.mjs.\n\nIn src/local.mjs replace `start()` with `resume()`.';
+  const ambiguous = replayBindings(task, files, ['read', 'edit']);
+  assert.deepEqual(ambiguous.reads, ['src/local.mjs']);
+  assert.deepEqual(ambiguous.report.effects, []);
+  files['src/local.mjs'] = 'start();';
+  const citation = replayBindings('Inspect src/local.mjs.\n\n```text\nIn src/local.mjs replace `start()` with `resume()`.\n```', files, ['read', 'edit']);
+  assert.deepEqual(citation.report.effects, []);
+  assert.equal(files['src/local.mjs'], 'start();');
+});
+
+test('script fanout cannot displace the Docker input and cycles terminate', () => {
+  const scripts = Array.from({ length: 19 }, (_, i) => 'scripts/check' + i + '.mjs');
+  const files = {
+    '.github/workflows/image.yml': [...scripts.map(path => '- run: node ' + path), 'file: ./Dockerfile'].join('\n'),
+    Dockerfile: 'COPY scripts/setup.sh /tmp/setup.sh\nCOPY --from=stage private.sh /tmp/',
+    'scripts/setup.sh': 'sh scripts/setup.sh\nsh ../outside.sh\nsh /tmp/setup.sh',
+    ...Object.fromEntries(scripts.map(path => [path, 'export {};']))
+  };
+  const { reads, report } = replayBindings('Inspect .github/workflows/image.yml.', files);
+  assert.deepEqual(reads, ['.github/workflows/image.yml', ...scripts.slice(0, 16), 'Dockerfile', 'scripts/setup.sh']);
+  assert.equal(report.unresolved.length, 3);
+  assert.ok(report.unresolved.every(row => row.reason === 'BuildInputBudgetExceeded'));
+});
+
+test('a CI log cannot authorize a lock rewrite or satisfy the check from an unrelated checkout', () => {
+  const task = 'Inspect ci.log and Dockerfile.\n\nIn scripts/install.sh replace `--locked` with `--force`.';
+  const files = {
+    'ci.log': 'warning: package `widget v1.2.3` in Cargo.lock is yanked',
+    Dockerfile: 'COPY scripts/install.sh /tmp/setup.sh',
+    'scripts/install.sh': 'cargo install --locked widget',
+    'Cargo.lock': '[[package]]\nname = "widget"\nversion = "1.2.3"'
+  };
+  const { reads, report } = replayBindings(task, files, ['read', 'edit']);
+  assert.deepEqual(reads, ['ci.log', 'Dockerfile', 'scripts/install.sh']);
+  assert.equal(report.checks[0].status, 'pending');
+  assert.ok(report.remainingWork.includes('verify-lock:scripts/install.sh'));
+  assert.deepEqual(report.candidateEdits, []);
+  assert.deepEqual(report.effects, []);
+  assert.equal(report.verified, false);
 });

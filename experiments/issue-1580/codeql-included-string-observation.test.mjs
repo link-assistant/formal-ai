@@ -26,7 +26,7 @@ test('included string observation retains unavailable expansions and leaves secu
   assert.match(cacheOptions, /\|\| '\{\}'/u);
   const gate = steps.find(step => step.name === 'Reject unresolved CodeQL findings');
   assert.ok(steps.indexOf(gate) > steps.indexOf(probe));
-  assert.equal(gate.if, '${{ !cancelled() }}');
+  assert.equal(gate.if, "${{ !cancelled() && steps.codeql-analyze.outcome != 'skipped' }}");
   // YAML emitters may copy an anchored sequence; its complete content is authoritative.
   assert.deepEqual(workflow.jobs['codeql-readonly'].steps, steps);
 });

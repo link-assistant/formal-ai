@@ -355,7 +355,7 @@ function parseFlags(argv, names) {
 
 /**
  * The `formal-ai memory upgrade-status|migrate` CLI (rust/src/cli_memory.rs):
- * pretty JSON on stdout, and on refusal the Rust `main`'s `Error: "<reason>"`
+ * pretty JSON on stdout, and on refusal the Rust `main`'s `Error: <reason>`
  * on stderr with exit code 1. Unknown flags exit 2, like clap.
  * @param {Array<string>} argv the words after `memory`
  * @returns {Promise<{code: number, stdout: string, stderr: string}>}
@@ -369,7 +369,7 @@ export async function runMemoryCli(argv, env = process.env) {
   const parsed = parseFlags(rest, flags);
   if (parsed.unsupported) return { code: 2, stdout: '', stderr: `${serverMessage('memory_cli_unsupported', { argument: parsed.unsupported })}\n` };
   const file = parsed.values['--path'] ?? sharedMemoryPath(env);
-  const refused = (key) => `Error: ${JSON.stringify(serverMessage(key))}\n`;
+  const refused = (key) => `Error: ${serverMessage(key)}\n`;
   if (action === 'upgrade-status') {
     const status = preflightMemoryUpgrade(file);
     return { code: status.compatible ? 0 : 1, stdout: `${prettyJson(status)}\n`, stderr: status.compatible ? '' : refused('memory_upgrade_preflight_refused') };

@@ -116,7 +116,8 @@ test('primary server parity keeps its full source and every case within separate
  assert.equal(job.if,"${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'))) && (!cancelled() && needs.build-artifacts.result == 'success') }}");
  assert.deepEqual(job.concurrency,{"group":"${{ github.workflow }}-${{ github.ref }}-server-parity${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}","cancel-in-progress":"${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == 1 }}"});
  const cli=readFileSync(new URL('../../../scripts/check-server-parity.mjs',import.meta.url),'utf8');
- assert.match(cli,/for\s*\(\s*const request of corpus[.]requests\s*\)/u);
+ assert.match(cli,/const selected = options[.]only\s*\? corpus[.]requests[.]filter\([^;]+\)\s*: corpus[.]requests;/u);
+ assert.match(cli,/for\s*\(\s*const request of selected\s*\)/u);
  assert.match(cli,/loadRatchet/u);assert.match(cli,/coverageProblems\(\s*corpus\s*\)/u);
  assert.equal(job.steps.at(-1).run,'node scripts/check-server-parity.mjs --rust-binary rust/target/release/formal-ai --list');
 });
@@ -185,12 +186,14 @@ test('hosted artifact round trip uses the real raw adapter on all supported desk
 test('all workflow artifact consumers use the raw adapter with its complete local source',()=>{
  const root=new URL('../../../',import.meta.url),directory=new URL('.github/workflows/',root);
  let consumers=0;
+ const workItemTransfers=[];
  for(const file of readdirSync(directory).filter(name=>/\.ya?ml$/u.test(name))){
   const workflow=YAML.parse(readFileSync(new URL(file,directory),'utf8'));
   for(const [id,job] of Object.entries(workflow.jobs??{}))for(const [index,step] of (job.steps??[]).entries()){
    assert(!step.uses?.startsWith('actions/download-artifact@'),file+' '+id+' still uses the deprecated extractor');
    if(!step.uses?.endsWith('/.github/actions/download-artifact') && step.uses!=='./.github/actions/download-artifact')continue;
    consumers+=1;
+   if(file==='work-item-qualification.yml')workItemTransfers.push(step.with?.name);
    assert.equal(step.env?.NODE_OPTIONS,undefined,file+' '+id+' must not suppress diagnostics');
    assert.equal(step.with?.['digest-mismatch'],undefined,'strict digests are enforced by the shared adapter');
    const prefix=step.uses.slice(2,-'.github/actions/download-artifact'.length).replace(/\/$/u,'');
@@ -205,7 +208,9 @@ test('all workflow artifact consumers use the raw adapter with its complete loca
    }
   }
  }
- assert(consumers>=101,'retain the production transfers, hosted qualification, native contracts and benchmark ledger');
+ // The work-item binary now comes from the release-attested image.
+ assert.deepEqual(workItemTransfers,['work-item-admission'],'retain the work-item admission receipt transfer');
+ assert(consumers>=100,'retain the production transfers, hosted qualification, native contracts and benchmark ledger');
 });
 test('artifact setup preserves the caller Python environment and uses the selected interpreter explicitly',()=>{
  const adapter=YAML.parse(readFileSync(new URL('../../../.github/actions/download-artifact/action.yml',import.meta.url),'utf8'));
@@ -227,7 +232,7 @@ test('raw artifact retries recover lookup failures without extracting partial or
 test('artifact retry annotations preserve terminal errors and reject partial ID selection', {timeout:30000},()=>{
  const env={...process.env};delete env.NODE_TEST_CONTEXT;delete env.NODE_OPTIONS;
  const result=spawnSync(process.execPath,['--test','--test-reporter=tap','--test-concurrency=1',fileURLToPath(new URL('../../../experiments/issue-1580/artifact-download-annotations.test.mjs',import.meta.url))],{encoding:'utf8',maxBuffer:256*1024,env});
- assert.equal(result.status,0,result.stdout+result.stderr);assert.match(result.stdout,/# tests 8/u);
+ assert.equal(result.status,0,result.stdout+result.stderr);assert.match(result.stdout,/# tests 10/u);
 });
 
 test('release-note contracts exercise the production parser in the focused native target',()=>{

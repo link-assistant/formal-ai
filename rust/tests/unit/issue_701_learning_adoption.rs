@@ -9,7 +9,10 @@ use formal_ai::learning_cycle::{GOOGLE_TRENDS_FRONTIER, LEARNED_REQUEST_OPENERS_
 use formal_ai::promotion::{parse_promotion_proposals, render_promotion_proposals};
 use formal_ai::{google_trends_learning_cycle, parse_frontier_record};
 use lino_objects_codec::format::parse_indented;
+use std::fs::OpenOptions;
+use std::io::Write as _;
 use std::sync::OnceLock;
+use std::time::Instant;
 
 const GOOGLE_TRENDS_FRONTIER_RECORD: &str = include_str!(
     "../../../docs/case-studies/issue-701/replay/learning-frontier-google-trends.lino"
@@ -23,17 +26,43 @@ const SUPPORTED_LANGUAGES: [&str; 4] = ["en", "ru", "hi", "zh"];
 // the routing pass within the native harness while keeping each assertion separate.
 static ADOPTION_LEDGER: OnceLock<formal_ai::AdoptionLedger> = OnceLock::new();
 
+fn trace_replay_phase<T>(phase: &str, run: impl FnOnce() -> T) -> T {
+    let Some(mut log) = std::env::var_os("LADDER_TEST_PROGRESS_FILE")
+        .filter(|path| !path.is_empty())
+        .and_then(|path| OpenOptions::new().create(true).append(true).open(path).ok())
+    else {
+        return run();
+    };
+    // Write directly to the artifact so a killed test leaves its last phase.
+    let _ = writeln!(log, "{phase}\tstarted");
+    let started = Instant::now();
+    let result = run();
+    let _ = writeln!(
+        log,
+        "{phase}\tfinished_ms={}",
+        started.elapsed().as_millis()
+    );
+    result
+}
+
+fn adoption_ledger(
+    build: impl FnOnce(&formal_ai::GoogleTrendsCatalog) -> formal_ai::AdoptionLedger,
+) -> &'static formal_ai::AdoptionLedger {
+    ADOPTION_LEDGER.get_or_init(|| {
+        let feed = trace_replay_phase("read captured trends feed", captured_feed);
+        trace_replay_phase("route adoption ledger prompts", || build(&feed))
+    })
+}
+
 #[test]
 fn committed_adoption_ledger_matches_a_fresh_run() {
     use formal_ai::google_trends_adoption_ledger;
 
     let committed =
         include_str!("../../../docs/case-studies/issue-701/replay/learning-adoption-ledger.lino");
-    let legacy_pairs = ADOPTION_LEDGER
-        .get_or_init(|| {
-            google_trends_adoption_ledger(GOOGLE_TRENDS_FRONTIER_RECORD, &captured_feed())
-        })
-        .links_notation();
+    let legacy_pairs =
+        adoption_ledger(|feed| google_trends_adoption_ledger(GOOGLE_TRENDS_FRONTIER_RECORD, feed))
+            .links_notation();
     assert!(
         committed.starts_with(&format!("{legacy_pairs}\n")),
         "the 60 existing issue-701 pairs must stay byte-identical; generalized effects append after them",
@@ -50,9 +79,8 @@ fn the_adoption_ledger_records_a_real_capability_delta_in_every_language() {
     // Issue #701 requirement 2 and its acceptance criterion: at least 20
     // before/after pairs, spanning at least 3 topics and all 4 languages, each
     // one unknown before and answered after.
-    let ledger = ADOPTION_LEDGER.get_or_init(|| {
-        google_trends_adoption_ledger(GOOGLE_TRENDS_FRONTIER_RECORD, &captured_feed())
-    });
+    let ledger =
+        adoption_ledger(|feed| google_trends_adoption_ledger(GOOGLE_TRENDS_FRONTIER_RECORD, feed));
     let adopted = ledger.adopted();
     assert!(
         adopted.len() >= 20,
@@ -92,9 +120,8 @@ fn the_trends_corpus_unknown_rate_is_ratcheted_to_zero() {
     // Issue #701 requirement 3: drive the #498/#499 frontier through the loop
     // until the trends prompts answer (target 80/80). The ratchet may fall,
     // never rise — a regression that reintroduces an unknown fails here.
-    let ledger = ADOPTION_LEDGER.get_or_init(|| {
-        google_trends_adoption_ledger(GOOGLE_TRENDS_FRONTIER_RECORD, &captured_feed())
-    });
+    let ledger =
+        adoption_ledger(|feed| google_trends_adoption_ledger(GOOGLE_TRENDS_FRONTIER_RECORD, feed));
     assert_eq!(
         ledger.corpus_prompts, 80,
         "10 topics x 4 languages x 2 variations"
@@ -188,7 +215,9 @@ fn every_failure_to_adopt_is_preserved_as_a_durable_record() {
     // Issue #701 requirement 6 / R425: nothing is silently dropped. Whatever the
     // cycle does not adopt appears as a blocked class with a named reason, and
     // whatever the ledger does not adopt stays as an unadopted pair.
-    let run = google_trends_learning_cycle(GOOGLE_TRENDS_FRONTIER_RECORD);
+    let run = trace_replay_phase("validate trends learning candidates", || {
+        google_trends_learning_cycle(GOOGLE_TRENDS_FRONTIER_RECORD)
+    });
     let record = run.links_notation();
     let rejected_after_validation = run
         .blocked
@@ -208,9 +237,8 @@ fn every_failure_to_adopt_is_preserved_as_a_durable_record() {
         assert!(record.contains(&blocked.reason));
     }
 
-    let ledger = ADOPTION_LEDGER.get_or_init(|| {
-        google_trends_adoption_ledger(GOOGLE_TRENDS_FRONTIER_RECORD, &captured_feed())
-    });
+    let ledger =
+        adoption_ledger(|feed| google_trends_adoption_ledger(GOOGLE_TRENDS_FRONTIER_RECORD, feed));
     assert_eq!(
         ledger.adopted().len() + ledger.unadopted().len(),
         ledger.pairs.len(),

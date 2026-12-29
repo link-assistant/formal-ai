@@ -60,6 +60,8 @@ pub enum Grading {
     BoxedAnswer,
     /// Compare the produced text with the gold edited text.
     ExactText,
+    /// Match the complete response to one of BIG-bench's accepted targets.
+    ExactTarget,
     /// Match the solver's structured `proof_outcome` trace event.
     ProofStatus,
     /// Apply the candidate patch and run the upstream SWE-bench tests.
@@ -77,6 +79,7 @@ impl Grading {
             Self::NumericAnswer => "numeric_answer",
             Self::BoxedAnswer => "boxed_answer",
             Self::ExactText => "exact_text",
+            Self::ExactTarget => "exact_str_match",
             Self::ProofStatus => "proof_status",
             Self::SweBenchTests => "swebench_tests",
             Self::NotApplicable => "not_applicable",
@@ -231,7 +234,7 @@ pub const SUITES: &[SuiteManifest] = &[
             url: "https://raw.githubusercontent.com/google/BIG-bench/092b196c1f8f14a54bbc62f24759d43bde46dd3b/bigbench/benchmark_tasks/object_counting/task.json",
             cache_file: "object-counting-task.json",
         },
-        grading: Grading::NumericAnswer,
+        grading: Grading::ExactTarget,
         availability: Availability::Runnable,
     },
     SuiteManifest {

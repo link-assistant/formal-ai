@@ -4,8 +4,10 @@ import {mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
-import YAML from 'yaml';
+import {createRequire} from 'node:module';
 import {checkSource, checkRepository} from '../../scripts/check-workflow-concurrency.mjs';
+
+const YAML = createRequire(new URL('../../scripts/documentation-policy-dependencies/package.json', import.meta.url))('yaml');
 
 const source = (queue, cancellation = false, scope = 'workflow') => YAML.stringify({
   name: 'Queue validity control', on: 'push',

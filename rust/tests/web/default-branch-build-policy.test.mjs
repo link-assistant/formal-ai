@@ -2,6 +2,7 @@ import '../../../experiments/issue-1580/native-rerun-concurrency.test.mjs';
 import '../../../experiments/issue-1580/large-change-admission.test.mjs';
 import './default-branch-build-policy/push-range-admission.test.mjs';
 import './default-branch-build-policy/package-version.test.mjs';
+import './default-branch-build-policy/published-source-checks.test.mjs';
 import '../../../experiments/issue-1580/stage-source-capture.test.mjs';
 // Replays the recorded release/PR topology without compiling or publishing products.
 import test from 'node:test';
@@ -19,6 +20,7 @@ import '../../../experiments/issue-1580/native-checkout-retry.test.mjs';
 import '../../../experiments/issue-1580/workflow-checkout-retry.test.mjs';
 import '../../../experiments/issue-1580/template-cpp-policy-result.test.mjs';
 import {nativeLibraryCommandLines, phpFollowupCommand, assertNativeSourceReplays} from './default-branch-build-policy/source-replays.mjs';
+import {evaluate} from './default-branch-build-policy/workflow-expression.mjs';
 import {admission, changedPaths, checkVersions, readBaseManifest} from '../../../scripts/ci-pull-request-admission.mjs';
 const read = path => readFileSync(path, 'utf8');
 const workflow = name => YAML.parse(read('.github/workflows/' + name));
@@ -58,54 +60,6 @@ test('Pages rustdoc from main run 45020746043 treats the grammar filename as lit
   assert.equal(bareFilename?.[0], undefined);
 });
 
-function evaluate(expression, event, ref, variables = {}, {results = {}, outputs: changed = {}, releaseMode = 'checks', isCancelled = false} = {}) {
-  if(typeof expression!=='string')return expression;
-  const source = String(expression).trim().replace(/^\$\{\{\s*|\s*\}\}$/gu, '')
-    .replace(/\.([a-zA-Z_][a-zA-Z0-9_-]*)/gu, (_, key) => '[' + JSON.stringify(key) + ']');
-  const outputs = new Proxy(changed, {get: (target, key) => target[key] ?? 'true'});
-  const needs = new Proxy(results, {get: (target, key) => ({result:target[key] ?? 'success', outputs})});
-  return new Script(source).runInNewContext({github:{event_name:event,ref,event:{inputs:{release_mode:releaseMode},workflow_run:{head_branch:'main'}}},
-    vars:{FORMAL_AI_FULL_PR_CI:'run',FORMAL_AI_FULL_INTEGRATION:'run',...variables}, needs,
-    inputs:{},cancelled:()=>isCancelled,always:()=>true,fromJSON:JSON.parse}, {timeout:100});
-}
-for (const [label, needs, expectedStatus] of [
-  ['successful and skipped dependencies', {lint: {result: 'success'}, test: {result: 'skipped'}}, 0],
-  ['a failed dependency', {lint: {result: 'failure'}}, 1],
-  ['a cancelled dependency', {'native-type-check': {result: 'cancelled'}}, 1],
-  ['an empty dependency map', {}, 1],
-  ['a missing dependency result', {lint: {}}, 1],
-  ['a null dependency record', {lint: null}, 1],
-  ['an unknown dependency result', {lint: {result: 'timed_out'}}, 1],
-  ['a malformed dependency result', {lint: {result: []}}, 1],
-  ['a dependency array', [{result: 'success'}], 1],
-  ['a non-object dependency map', true, 1],
-  ['a null dependency map', null, 1],
-  ['a mixed valid and unknown dependency map', {lint: {result: 'success'}, test: {result: 'unknown'}}, 1],
-]) {
-  test('pipeline status reports ' + label + ' on every branch', {timeout: 15000}, () => {
-    for (const isMain of ['true', 'false']) {
-      const result = spawnSync('bash', ['scripts/check-pipeline-status.sh'], {encoding: 'utf8', timeout: 5000,
-        env: {...process.env, NEEDS_JSON: JSON.stringify(needs), IS_MAIN: isMain}});
-      assert.equal(result.signal, null, result.stderr);
-      assert.equal(result.status, expectedStatus, `IS_MAIN=${isMain}: ${result.stdout}${result.stderr}`);
-      if (expectedStatus) assert.doesNotMatch(result.stdout, /All required jobs succeeded/u);
-    }
-  });
-}
-for (const [label, raw] of [
-  ['invalid JSON', '{'],
-  ['multiple JSON documents', '{"lint":{"result":"success"}}\n{"test":{"result":"success"}}'],
-]) {
-  test('pipeline status refuses ' + label, {timeout: 15000}, () => {
-    for (const isMain of ['true', 'false']) {
-      const result = spawnSync('bash', ['scripts/check-pipeline-status.sh'], {encoding: 'utf8', timeout: 5000,
-        env: {...process.env, NEEDS_JSON: raw, IS_MAIN: isMain}});
-      assert.equal(result.signal, null, result.stderr);
-      assert.notEqual(result.status, 0, result.stdout + result.stderr);
-      assert.doesNotMatch(result.stdout, /All required jobs succeeded/u);
-    }
-  });
-}
 test('all former heavy PR overrides remain closed, including bot branch dispatch', () => {
   const manifest = JSON.parse(read('data/benchmarks/fast-pull-request-retained-jobs.json'));
   for (const row of manifest.jobs) {
@@ -143,7 +97,7 @@ test('the focused PR native check limits execution to lint and isolated regressi
   const called = workflow('native-type-check.yml');
   assert.deepEqual(Object.keys(called.on), ['workflow_call'], 'only release.yml selects it');
   assert.equal(called.env.RUSTFLAGS, '-Dwarnings', 'the same warnings-as-errors flags as main');
-  // superseded_read_only_work_releases_its_runners (step_budgets_within_job_clocks.rs) reads the
+  // superseded_read_only_work_releases_its_runners (workflow_fixtures.rs) reads the
   // called file's own top-level concurrency, before `jobs:`, not a job-level block.
   const head = read('.github/workflows/native-type-check.yml').split('\njobs:\n')[0];
   assert.deepEqual(YAML.parse(head).concurrency,{group:"${{ github.workflow }}-${{ github.ref }}-native-type-check${{ (github.event_name != 'pull_request' || github.event.action != 'synchronize' || github.run_attempt > 1) && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}",'cancel-in-progress':"${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.run_attempt == 1 }}"});
@@ -160,8 +114,23 @@ test('the focused PR native check limits execution to lint and isolated regressi
     'python3 experiments/issue-1580/release-registry/cli_regressions.py\n']);
   assert(!registry.steps.some(step => /upload-artifact|cache\/save|attest/u.test(step.uses ?? '')));
   const codexReplay = 'bash experiments/issue_859_codex_e2e/run.sh';
+  const serverParity = check.steps.find(step => step.name === 'Replay local agent plans across both server runtimes');
+  const cases = serverParity.run.match(/^cases=\(\n([\s\S]+?)\n\)\n/u);
+  assert(cases, 'focused parity must name its cases explicitly');
+  const selectedIds = cases[1].trim().split(/\s+/u);
+  assert.equal(selectedIds.length, 22);
+  assert.equal(new Set(selectedIds).size, selectedIds.length);
+  for (const path of ['scripts/check-server-parity.mjs', 'rust/tests/fixtures/server-parity/requests.lino',
+    'data/meta/server-parity-ratchet.lino', 'js/server/main.mjs']) {
+    assert.equal(admission([path])['native-type-check'], true, path);
+  }
+  assert.match(serverParity.run.slice(cases[0].length),
+    /^node scripts\/check-server-parity[.]mjs --rust-binary rust\/target\/debug\/formal-ai --list \\\n  --only "\$\(IFS=,; echo "\$\{cases\[\*\]\}"\)"\n$/u);
   const gatewayReplay = 'bun install --frozen-lockfile --ignore-scripts\n' +
     "node --test --test-concurrency=1 --test-name-pattern='HTTP credentials' rust/tests/web/dynamic-meta.test.mjs\n";
+  const attachmentReplay = check.steps.find(step => step.name === 'Replay a blocked attachment against the native CLI');
+  assert.equal(attachmentReplay.env.FORMAL_AI_TEST_NATIVE_CLI, '${{ github.workspace }}/rust/target/debug/formal-ai');
+  assert.equal(admission(['rust/tests/web/work-item-evidence.test.mjs'])['native-type-check'], true);
   const runs = check.steps.map(step => step.run).filter(Boolean);
   assert.deepEqual(runs.filter(run => !run.startsWith('echo ')), [
     'if [ "$INITIAL_OUTCOME" != success ] && [ "$RETRY_OUTCOME" != success ]; then\n' +
@@ -176,6 +145,8 @@ test('the focused PR native check limits execution to lint and isolated regressi
     'export PATH="$GITHUB_WORKSPACE/rust/target/debug:$PATH"\nbash scripts/verify-docker-slim-runtime.sh\n',
     'node --test --test-concurrency=1 rust/tests/web/issue-1590-forced-functions.test.mjs',
     'node --test --test-concurrency=1 rust/tests/web/issue-1586-structured-output.test.mjs',
+    "node --test --test-concurrency=1 --test-name-pattern='native attachment evidence' rust/tests/web/work-item-evidence.test.mjs",
+    serverParity.run,
     'node --test --test-concurrency=1 rust/tests/web/issue-1591-embeddings.test.mjs',
     'node --test --test-concurrency=1 rust/tests/web/issue-1593-prompt-data.test.mjs',
     'node --test --test-concurrency=1 rust/tests/web/issue-1396-native.test.mjs',
@@ -222,6 +193,7 @@ test('the focused PR native check limits execution to lint and isolated regressi
       '/experiments/dynamic-meta/**', '/experiments/js_dogfood/**',
       '/experiments/issue_859_codex_e2e/**',
       '/experiments/issue_1609_client_reports/**',
+      '/experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs',
       '/experiments/issue-1580/stage-source-capture.mjs',
       '/experiments/issue-1558/rust-module-harness/Cargo.toml',
       '/experiments/issue-1580/release-registry/**', '/experiments/agent_cli_e2e/mock-meaning-mcp.mjs',
@@ -777,7 +749,7 @@ test('localized native replay selects both its test source and consumed fixture'
 test('independent native replays continue after a regression fails and preserve failure status', () => {
   const job = workflow('native-type-check.yml').jobs.clippy;
   const later = job.steps.filter(step => ['actions/setup-node@v7', './.github/actions/setup-bun-verified'].includes(step.uses) || step.name?.startsWith('Replay '));
-  assert.equal(later.length, 11);
+  assert.equal(later.length, 13);
   const selected = (step, {earlierFailure = true, compile = true, lint = 'success', bun = 'success', cancelled = false} = {}) => {
     const expression = step.if.slice(3, -2).trim()
       .replaceAll('inputs.compile-inputs-changed', "inputs['compile-inputs-changed']")
@@ -826,6 +798,18 @@ test('the unchanged shell and download contracts execute in the focused native l
     assert.equal(admission([path])['native-type-check'], false, path);
 });
 
+test('the PR lane replays publication concurrency, sequence reads and source cache budgets', () => {
+  for (const [target, module, path] of [
+    ['coding_contracts', 'oeis', 'coding_discovery/oeis.rs'],
+    ['operational_contracts', 'source_cache_budget', 'source_cache_budget.rs'],
+    ['workflow_contracts', 'workflow_fixtures', 'ci-cd/workflow_fixtures.rs'],
+  ]) {
+    assert.ok(read(`rust/tests/unit/${target}.rs`).includes(`mod ${module};`));
+    assert.equal(admission(['rust/tests/unit/' + path])['native-type-check'], true, path);
+  }
+  assert.ok(read('rust/tests/unit/ci-cd/workflow_fixtures.rs').includes('fn superseded_read_only_work_releases_its_runners()'));
+});
+
 test('main-only Rust regressions replay in the focused native lane, and the full lane is hermetic', () => {
   // Issue #1639: main-only Rust regressions now replay in the focused native lane.
   // Both failed only in the full shards of main run 45636781871.
@@ -861,19 +845,20 @@ test('main-only Rust regressions replay in the focused native lane, and the full
   for (const target of runner.match(/targets=\(([^)]*)\)/gu)) assert.doesNotMatch(target, /issue_707/u);
 });
 
-test('native sparse checkout retains nested shell inputs without experiment payloads', {timeout:15000}, () => {
+test('native sparse checkout retains shell and report inputs without experiment payloads', {timeout:15000}, () => {
   const checkout = Object.values(workflow('native-type-check.yml').jobs)[0].steps.find(step => step.uses === 'actions/checkout@v7');
   const directory = mkdtempSync(join(tmpdir(), 'formal-ai-native-shell-inputs-'));
-  const paths = ['README.md', 'scripts/install.sh', 'experiments/agentic_cli_matrix/install_client.sh',
+  const included = ['README.md', 'scripts/install.sh', 'experiments/agentic_cli_matrix/install_client.sh',
     'experiments/issue-1571/osv-cargo-lock.sh', 'experiments/new/nested/download.sh', 'experiments/direct.sh',
     'experiments/dynamic-meta/package.json', 'experiments/js_dogfood/drive.mjs',
-    'experiments/new/nested/payload.json', 'experiments/unrelated.mjs', 'dev/log/payload.json'];
+    'experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs'];
+  const excluded = ['experiments/new/nested/payload.json', 'experiments/unrelated.mjs', 'dev/log/payload.json'];
   const git = (args, input) => {
     const result = spawnSync('git', args, {cwd:directory, input, encoding:'utf8', timeout:5000, maxBuffer:65536});
     assert.equal(result.status, 0, result.stderr || String(result.error));
   };
   try {
-    for (const path of paths) {
+    for (const path of [...included, ...excluded]) {
       mkdirSync(dirname(join(directory, path)), {recursive:true});
       writeFileSync(join(directory, path), 'finite checkout fixture\n');
     }
@@ -883,8 +868,8 @@ test('native sparse checkout retains nested shell inputs without experiment payl
       'commit', '-qm', 'Finite source inputs']);
     assert.equal(checkout.with['sparse-checkout-cone-mode'], false);
     git(['sparse-checkout', 'set', '--no-cone', '--stdin'], checkout.with['sparse-checkout']);
-    for (const path of paths.slice(0, 8)) assert(existsSync(join(directory, path)), path);
-    for (const path of paths.slice(8)) assert(!existsSync(join(directory, path)), path);
+    for (const path of included) assert(existsSync(join(directory, path)), path);
+    for (const path of excluded) assert(!existsSync(join(directory, path)), path);
   } finally { rmSync(directory, {recursive:true, force:true}); }
 });
 
@@ -1306,7 +1291,7 @@ test('typed composition regressions execute with their complete source closure',
   assert.equal(admission(['rust/tests/unit/coding_discovery/unrelated.rs'])['native-type-check'], false);
   assert.match(read('rust/Cargo.toml'), /name = "coding_contracts"\npath = "tests\/unit\/coding_contracts[.]rs"/u);
   const source = read(paths[0]);
-  assert.match(source, /mod coding_discovery \{\s+mod composition;\s+mod composition_search;\s+\}/u);
+  assert.match(source, /mod coding_discovery \{[^}]*\bmod composition;[^}]*\bmod composition_search;[^}]*\}/u);
   assert(read(paths[1]).includes('mod rejected_ir;'));
   const step = Object.values(workflow('native-type-check.yml').jobs)[0].steps
     .find(step => step.name === 'Verify isolated native behavior regressions');
@@ -1323,6 +1308,19 @@ test('CodeQL native contracts admit their source and archived fixture changes', 
   assert.equal(admission(['docs/unrelated-codeql-note.md'])['native-type-check'], false);
   assert.match(read('rust/tests/unit/workflow_contracts.rs'),
     /#\[path = "ci-cd\/step_budgets_within_job_clocks\/codeql[.]rs"\]\s+mod codeql;/u);
+});
+
+test('npm packaging contracts replay main run 47735922491 before merge', () => {
+  const source = 'rust/tests/unit/ci-cd/npm_packaging_policy.rs';
+  assert.equal(admission([source])['native-type-check'], true);
+  assert(read('rust/tests/unit/workflow_contracts.rs').includes('#[path = "ci-cd/npm_packaging_policy.rs"]\nmod npm_packaging_policy;'));
+  assert(read('rust/tests/unit/ci-cd/mod.rs').includes('mod npm_packaging_policy;'));
+  for (const name of ['reviewed_dependency_warnings_are_narrowly_classified', 'every_installed_node_project_records_its_install_scripts_by_name']) {
+    assert(read(source).includes('fn ' + name + '()'));
+  }
+  const step = Object.values(workflow('native-type-check.yml').jobs)[0].steps
+    .find(step => step.name === 'Verify isolated native behavior regressions');
+  assert.match(nativeRegressionSource(step), /--test workflow_contracts(?:\s|$)/u);
 });
 
 test('published search component regressions and their runtime fixtures select the focused native lane', () => {

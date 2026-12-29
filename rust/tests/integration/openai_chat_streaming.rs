@@ -80,14 +80,11 @@ fn cli_serve_streams_chat_completion_chunks_over_loopback_http() {
         .collect::<String>();
     assert_eq!(streamed_text, "Hi, how may I help you?");
 
-    assert!(
-        choice_frames.iter().any(|frame| {
-            frame["choices"][0]["delta"]
-                .as_object()
-                .is_some_and(serde_json::Map::is_empty)
-                && frame["choices"][0]["finish_reason"] == "stop"
-        }),
-        "stream should include a final empty delta with finish_reason=stop: {choice_frames:#?}"
+    let terminal = &choice_frames.last().expect("terminal choice frame")["choices"][0];
+    assert_eq!(terminal["finish_reason"], "stop");
+    assert_eq!(
+        terminal["delta"],
+        serde_json::json!({"formal_ai": {"status": "answered", "provenance": ["local_rules"]}})
     );
 
     assert!(

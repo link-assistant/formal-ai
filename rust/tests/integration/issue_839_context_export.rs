@@ -279,6 +279,11 @@ fn both_merges_harness_and_server_records_into_one_document() {
     let context: Value = serde_json::from_slice(&output.stdout).expect("merged context JSON");
 
     assert_eq!(context["metadata"]["source"], "formal-ai-merged-context");
+    assert_eq!(
+        context["metadata"]["transcript_sources"],
+        json!(["harness", "server"]),
+        "a harness the server does not cover tells its own turns (#1666)"
+    );
     assert!(
         context["metadata"]["harness_message_count"]
             .as_u64()

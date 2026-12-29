@@ -3,9 +3,11 @@
 // Keep its narrow unknown-key exception and all other schema/shell checks.
 // Expressions are observations requiring runtime evaluation, not invalid literals.
 import {readFileSync, readdirSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import YAML from 'yaml';
+
+const YAML = createRequire(new URL('./documentation-policy-dependencies/package.json', import.meta.url))('yaml');
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const expression = value => typeof value === 'string' && /\$\{\{\s*\S[\s\S]*?\}\}/u.test(value);

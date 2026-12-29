@@ -92,9 +92,10 @@ test('Claude Code WebSearch: a Russian query is searched as written', { timeout:
 
 test('Responses hosted web_search: the search is a completed web_search_call before its results', { timeout: 30_000 }, async (t) => {
   const { url, requested } = await hostedSearchServer(t);
-  const reply = await post(url, '/v1/responses', {
+  const request = {
     model: 'formal-ai', input: 'Search the web for open source license', stream: false, tools: [{ type: 'web_search' }],
-  });
+  };
+  const reply = await post(url, '/v1/responses', request);
   const kinds = reply.output.map(item => item.type);
   assert.deepEqual(kinds.filter(kind => kind !== 'reasoning'), ['web_search_call', 'message'], JSON.stringify(reply.output));
   const [call] = reply.output;
@@ -104,4 +105,13 @@ test('Responses hosted web_search: the search is a completed web_search_call bef
   assert.ok(text.includes(ARTICLE), text);
   assert.doesNotMatch(text, /Let me search/u, 'the answer is the results, not a promise to search');
   assert.deepEqual(searchedQueries(requested), ['open source license']);
+
+  const format = { type: 'json_schema', name: 'license', schema: {
+    type: 'object', properties: { license: { type: 'string' } }, required: ['license'],
+  } };
+  const structured = await post(url, '/v1/responses', { ...request, text: { format } });
+  assert.deepEqual(structured.output[0], call);
+  assert.equal(structured.output.find(item => item.type === 'message').content[0].type, 'refusal');
+  assert.deepEqual(structured.text.format, format);
+  assert.deepEqual(structured.formal_ai, { status: 'refused', provenance: ['structured_derivation'] });
 });

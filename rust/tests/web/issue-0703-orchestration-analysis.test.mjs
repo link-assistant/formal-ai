@@ -194,5 +194,5 @@ test('R703-10: the synthesize CLI refuses an unsupported response language with 
   const result = runCli(['synthesize', file, '--response-language', 'xx']);
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');
-  assert.equal(result.stderr, 'Error: UnsupportedLanguage("xx")\n');
+  assert.equal(result.stderr, 'Error: unsupported_response_language:xx\n');
 });

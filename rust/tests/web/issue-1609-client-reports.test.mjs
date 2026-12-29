@@ -14,6 +14,10 @@ import { aiderReportTurns } from '../../../experiments/issue_1609_client_reports
 import './issue-1654/report-flow.test.mjs';
 import './issue-1654/classifier-dialog-record.test.mjs';
 import './issue-1654/codex-configuration.test.mjs';
+import './issue-1668/client-detail-limit.test.mjs';
+import './issue-1668/how-to-routing.test.mjs';
+import './issue-1668/readable-links.test.mjs';
+import './issue-1668/report-intent.test.mjs';
 
 const CLAUDE_SYSTEM = [
   'Do not open downloaded files or write in a different directory before confirming the user trusts them.',
@@ -188,6 +192,128 @@ function writeFixture(file, ...records) {
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, records.map(record => JSON.stringify(record)).join('\n') + '\n');
 }
+
+test('OpenCode report evidence survives the release client deadline', () => {
+  const root = new URL('../../../', import.meta.url);
+  const verifier = readFileSync(new URL('experiments/agent_cli_e2e/run_issue_819_report_tui.sh', root), 'utf8');
+  const capture = readFileSync(new URL('experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs', root), 'utf8');
+  const release = readFileSync(new URL('experiments/issue_1609_client_reports/verify-release.sh', root), 'utf8');
+  assert.match(verifier, /trap cleanup EXIT/);
+  assert.match(verifier, /trap 'exit 143' TERM/);
+  assert.match(verifier, /cleanup\(\) \{\n  preserve_artifacts/);
+  assert.match(verifier, /XDG_DATA_HOME="\$WORKDIR\/xdg-data"/);
+  assert.match(verifier, /FORMAL_AI_OPENCODE_TEST_DEBUG:-0/);
+  assert.match(verifier, /COMMAND_EXITS="\$WORKDIR\/report-command-exits\.tsv"/);
+  assert.match(verifier, /for source in[^\n]*"\$COMMAND_EXITS"/);
+  assert.match(capture, /const debug = process\.env\.FORMAL_AI_OPENCODE_TEST_DEBUG === '1'/);
+  assert.match(capture, /debug \? \['--log-level', standalone \? 'debug' : 'DEBUG'\] : \[\]/);
+  assert.match(capture, /if \(debug\) logProcessTree\(\)/);
+  assert.match(capture, /'pid=,ppid=,stat=,time=,comm='/);
+  assert.match(release, /ISSUE819_OPENCODE_STANDALONE=1/);
+  const [, captureMillis, wrapperSeconds] = release.match(/ISSUE819_TUI_TIMEOUT_MILLISECONDS=(\d+) \\\n\s+"\$budget" (\d+) "opencode issue report"/u);
+  assert.ok(Number(captureMillis) < Number(wrapperSeconds) * 1000);
+});
+
+test('OpenCode 2 reports preserve the selected SQLite session and its ordered content', t => {
+  const root = new URL('../../../', import.meta.url);
+  const script = new URL('scripts/opencode-conversation-to-lino.py', root);
+  const embedded = new URL('rust/embedded/scripts/opencode-conversation-to-lino.py', root);
+  assert.deepEqual(readFileSync(embedded), readFileSync(script));
+  const db = path.join(temporaryHome(t), 'opencode.db');
+  execFileSync('python3', ['-c', `
+import sqlite3, sys
+with sqlite3.connect(sys.argv[1]) as db:
+    db.executescript('''
+        CREATE TABLE session_v2(id TEXT PRIMARY KEY, time_created INTEGER);
+        CREATE TABLE session_message(id TEXT PRIMARY KEY, session_id TEXT, type TEXT,
+            seq INTEGER, time_created INTEGER, time_updated INTEGER, data TEXT);
+        CREATE TABLE session_part(message_id TEXT, session_id TEXT, ordinal INTEGER,
+            type TEXT, call_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT);
+        INSERT INTO session_v2 VALUES ('ses_old', 1), ('ses_current', 2);
+        INSERT INTO session_message VALUES
+            ('assistant', 'ses_current', 'assistant', 2, 1, 4, '{}'),
+            ('user', 'ses_current', 'user', 1, 2, 2, '{"text":"Report"}'),
+            ('other', 'ses_old', 'user', 1, 1, 1, '{"text":"Unrelated"}');
+        INSERT INTO session_part VALUES
+            ('assistant', 'ses_current', 1, 'text', NULL, 1, 4, '{"type":"text","text":"Filed"}'),
+            ('assistant', 'ses_current', 0, 'tool', 'call_1', 2, 3, '{"type":"tool","name":"bash"}');
+    ''')
+`, db]);
+  const original = readFileSync(db);
+  const extracted = execFileSync('python3', [fileURLToPath(script), 'latest', '--db', db], { encoding: 'utf8' });
+  const context = JSON.parse(extracted);
+  assert.equal(context.session.id, 'ses_current');
+  assert.deepEqual(context.messages.map(message => message.role), ['user', 'assistant']);
+  assert.equal(context.messages[0].content, 'Report');
+  const { parts } = context.messages[1];
+  assert.deepEqual(parts.map(part => part.type), ['tool', 'text']);
+  assert.equal(parts[0].call_id, 'call_1');
+  assert.equal(parts[1].data.text, 'Filed');
+  if (NATIVE) {
+    const native = execFileSync(NATIVE, ['context', 'export', '--session', 'latest', '--source',
+      'opencode', '--db', db, '--format', 'json'], { encoding: 'utf8' });
+    assert.deepEqual(JSON.parse(native), context);
+  }
+  assert.deepEqual(readFileSync(db), original);
+
+  execFileSync('python3', ['-c', `
+import sqlite3, sys
+with sqlite3.connect(sys.argv[1]) as db:
+    db.executescript('''
+        CREATE TABLE session(id TEXT PRIMARY KEY, time_created INTEGER);
+        CREATE TABLE message(id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER,
+            time_updated INTEGER, data TEXT);
+        CREATE TABLE part(id TEXT PRIMARY KEY, message_id TEXT, time_created INTEGER, data TEXT);
+        INSERT INTO session VALUES ('ses_legacy', 1), ('ses_current', 2);
+        INSERT INTO message VALUES ('legacy', 'ses_legacy', 1, 1, '{"role":"user"}');
+        INSERT INTO part VALUES ('legacy_text', 'legacy', 1, '{"type":"text","text":"Still migrating"}');
+    ''')
+`, db]);
+  const mixed = readFileSync(db);
+  const migrated = execFileSync('python3', [fileURLToPath(script), 'latest', '--db', db], { encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(migrated), context);
+  const legacy = execFileSync('python3', [fileURLToPath(script), 'ses_legacy', '--db', db], { encoding: 'utf8' });
+  assert.equal(JSON.parse(legacy).messages[0].parts[0].data.text, 'Still migrating');
+  assert.deepEqual(readFileSync(db), mixed);
+
+  execFileSync('python3', ['-c', `
+import sqlite3, sys
+with sqlite3.connect(sys.argv[1]) as db:
+    db.execute("UPDATE session SET time_created = 3 WHERE id = 'ses_legacy'")
+`, db]);
+  const updated = readFileSync(db);
+  const latest = execFileSync('python3', [fileURLToPath(script), 'latest', '--db', db, '--resolve-only'], { encoding: 'utf8' });
+  assert.equal(latest.trim(), 'ses_legacy');
+  if (NATIVE) {
+    const native = execFileSync(NATIVE, ['context', 'export', '--session', 'latest', '--source',
+      'opencode', '--db', db, '--format', 'json'], { encoding: 'utf8' });
+    assert.equal(JSON.parse(native).session.id, 'ses_legacy');
+    assert.equal(JSON.parse(native).messages[0].parts[0].data.text, 'Still migrating');
+  }
+  assert.deepEqual(readFileSync(db), updated);
+});
+
+test('released clients finish the report after the foreground receipt', () => {
+  const root = new URL('../../../', import.meta.url);
+  const capture = readFileSync(new URL('experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs', root), 'utf8');
+  const qwen = readFileSync(new URL('experiments/issue_1609_client_reports/qwen-report.sh', root), 'utf8');
+  assert.match(capture, /const receipt = 'Filed the issue on GitHub:'/);
+  assert.match(capture, /active\.getLine\(active\.viewportY \+ row\)/);
+  assert.match(capture, /finally \{\n\s+terminalReplies\.dispose\(\);\n\s+capture = await terminal\.close\(\{ timeoutMilliseconds: 2_000 \}\)/);
+  assert.match(qwen, /"enableManagedAutoMemory": false/);
+  assert.match(qwen, /"enableManagedAutoDream": false/);
+});
+
+test('release report authentication replays main run 47064598212 without publishing', t => {
+  const directory = temporaryHome(t);
+  const issueBody = path.join(directory, 'issue.md');
+  const env = { ...process.env, FORMAL_AI_TEST_ISSUE_BODY: issueBody };
+  const auth = spawnSync('bash', [RELEASE_GH, 'auth', 'token', '--hostname', 'github.com'], { encoding: 'utf8', env });
+  assert.equal(auth.status, 0, auth.stderr || 'the report CLI requires a signed-in GitHub CLI');
+  assert.ok(auth.stdout.trim());
+  assert.ok(!existsSync(issueBody));
+  assert.ok(!existsSync(path.join(directory, 'issue-gists')));
+});
 
 test('release report replay from main run 44968089085 checks the attachment beyond a trimmed preview', t => {
   const directory = temporaryHome(t);

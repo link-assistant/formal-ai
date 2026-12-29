@@ -278,34 +278,40 @@ fn compound_github_work_item_routes_to_agentic_planning_before_project_lookup() 
     })
     .expect("Agent CLI work-item replay");
     assert!(!outcome.hit_turn_cap);
-    // The driver advertises a shell, but its sandbox refuses gh. The hosted
-    // fallback owns the unchanged issue body. Statements inside a fetched issue
-    // are requirements, not read refusals (#1560), so the file the issue names
-    // is read next; the JS planner plans the same three steps (issue #1571).
+    // The sandbox refuses gh. A fetched issue cannot refuse reads on behalf
+    // of the user (#1560). Each missing file gets its own lookup (#1716).
+    let expected_reads = [
+        "data/benchmarks/industry-suite.lino",
+        "docs/benchmarks.md",
+        "data/benchmarks/external-results.lino",
+        "data/benchmarks/LICENSES.md",
+    ];
+    let mut expected_tools = vec!["run_command", "web_fetch"];
+    for _ in expected_reads {
+        expected_tools.extend(["read_file", "run_command"]);
+    }
     assert_eq!(
         outcome
             .steps
             .iter()
             .map(|step| step.tool.as_str())
             .collect::<Vec<_>>(),
-        ["run_command", "web_fetch", "read_file"]
+        expected_tools
     );
     let fetched: serde_json::Value =
         serde_json::from_str(&outcome.steps[1].arguments).expect("fetch arguments");
     assert_eq!(fetched["url"], issue_url);
     assert_eq!(outcome.steps[1].result, body);
-    // A fetched issue body never refuses a read on the user's behalf (#1560):
-    // the read is planned, and its observed failure is the answer instead of a
-    // read-policy refusal or an invented success.
-    let read: serde_json::Value =
-        serde_json::from_str(&outcome.steps[2].arguments).expect("read arguments");
-    assert_eq!(read["path"], "data/benchmarks/industry-suite.lino");
+    for (pair, path) in outcome.steps[2..].chunks_exact(2).zip(expected_reads) {
+        let read: serde_json::Value =
+            serde_json::from_str(&pair[0].arguments).expect("read arguments");
+        assert_eq!(read["path"], path);
+        assert!(pair[0].result.contains("No such file or directory"));
+        assert!(pair[1].arguments.contains("find . -type f"));
+        assert!(outcome.final_answer.contains(path));
+    }
     assert!(!parses_as_json_object(&outcome.final_answer));
-    assert!(
-        outcome.final_answer.contains("No such file or directory"),
-        "{}",
-        outcome.final_answer
-    );
+    assert!(outcome.final_answer.contains("UnresolvedReferences"));
     assert!(!outcome.final_answer.contains("ReadPolicyRefused"));
     assert!(
         outcome

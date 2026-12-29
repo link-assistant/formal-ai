@@ -8,7 +8,7 @@ import { contextCapacity, memoryHealthStatus } from './memory.mjs';
 import { serverMessage } from './messages.mjs';
 import { errorResponse, jsonResponse, linksNotationResponse, rawResponse, JSON_TYPE } from './response.mjs';
 import { canonicalModelId, mergedBundle, packageVersion } from './seed.mjs';
-import { configuredDialogLogDirectory } from './conversations.mjs';
+import { configuredDialogLogDirectory, sessionDialogLogDirectory } from './conversations.mjs';
 
 /** `server::ADVERTISED_MAX_OUTPUT_TOKENS`. */
 export const ADVERTISED_MAX_OUTPUT_TOKENS = 8192;
@@ -30,6 +30,8 @@ export function handleHealth(ctx = {}) {
     logs: {
       ...(ctx.logger?.healthStatus?.() ?? {status: 'not_configured'}),
       dialog_capture: !ctx.ephemeral && ctx.logger?.level !== 'silent' && Boolean(configuredDialogLogDirectory(ctx.env)),
+      // Agentic CLI sessions are captured even without an explicit directory (#1668).
+      session_capture: !ctx.ephemeral && ctx.logger?.level !== 'silent' && sessionDialogLogDirectory(ctx.env) !== null,
       derivation_capture: !ctx.ephemeral,
     },
     model: canonicalModelId(),

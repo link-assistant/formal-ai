@@ -122,7 +122,7 @@ fn try_how_to_procedure_with_clients<T: SourceTransport, P: SourceTransport>(
         log,
         "procedural_how_to",
         "response:procedural_how_to_guide",
-        &guide.answer_markdown(language),
+        &guide.answer_markdown(prompt, language),
         0.82,
     ))
 }

@@ -97,7 +97,8 @@ export function benchmarkTable(rows) {
   let output = '| Suite | Date | Slice | Passed | Total | Solver |\n| --- | --- | ---: | ---: | ---: | --- |\n';
   for (const row of rows) {
     const value = (key) => row.get(key) ?? '';
-    output += `| \`${value('suite')}\` | ${value('date')} | ${value('slice')} | ${value('passed')} | ${value('total')} | ${value('solver_version')} |\n`;
+    const gradingNote = row.has('invalid_grading_reason') ? ' (invalid grader)' : '';
+    output += `| \`${value('suite')}\` | ${value('date')} | ${value('slice')} | ${value('passed')}${gradingNote} | ${value('total')} | ${value('solver_version')} |\n`;
   }
   return output;
 }

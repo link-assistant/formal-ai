@@ -1,7 +1,7 @@
 // Run the actual Desktop Release resolver against source-bound GitHub replies.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -82,6 +82,7 @@ if (args[0] === 'api') {
   writeFileSync(executable, mock);
   chmodSync(executable, 0o755);
   const outputFile = join(root, 'outputs');
+  const summaryFile = join(root, 'summary');
   writeFileSync(outputFile, '');
   const result = spawnSync('bash', [script], {
     encoding: 'utf8',
@@ -94,18 +95,26 @@ if (args[0] === 'api') {
          WORKFLOW_RUN_HEAD_REPOSITORY: 'owner/repository',
          WORKFLOW_RUN_CONCLUSION: 'success',
 
-      GITHUB_OUTPUT: outputFile, ...extra },
+      GITHUB_OUTPUT: outputFile, GITHUB_STEP_SUMMARY: summaryFile, ...extra },
   });
-  return { ...result, outputs: Object.fromEntries(readFileSync(outputFile, 'utf8').trim().split('\n')
-    .filter(Boolean).map((line) => line.split('='))) };
+  return { ...result, summary: existsSync(summaryFile) ? readFileSync(summaryFile, 'utf8') : '',
+    outputs: Object.fromEntries(readFileSync(outputFile, 'utf8').trim().split('\n')
+      .filter(Boolean).map((line) => line.split('='))) };
 }
 
 test('an unrelated latest release cannot stand in for the completed run', (context) => {
   const result = resolve(context, { latest: 'v9.9.9', releases: [release('v9.9.9')],
     commits: { 'v9.9.9': foreign } });
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.outputs.tag, '');
-  assert.equal(result.outputs.should_build, 'false');
+  assert.deepEqual(result.outputs, {tag: '', should_build: 'false'});
+  assert.match(result.summary, /^Desktop build and publication skipped.*no eligible published release\./u);
+});
+
+test('a failed completed producer without any release reports the skipped Desktop build', (context) => {
+  const result = resolve(context, {}, { WORKFLOW_RUN_CONCLUSION: 'failure' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.outputs, {tag: '', should_build: 'false'});
+  assert.match(result.summary, /^Desktop build and publication skipped.*no eligible published release\./u);
 });
 
 test('a delayed run selects its matching older published child', (context) => {
@@ -115,6 +124,7 @@ test('a delayed run selects its matching older published child', (context) => {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.outputs.tag, 'v1.2.3');
   assert.equal(result.outputs.should_build, 'true');
+  assert.equal(result.summary, '');
 });
 
 test('the issue479 child-release path still heals missing assets', (context) => {
@@ -188,6 +198,7 @@ test('only a release with the complete package and manifest set skips an automat
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.outputs.tag, 'v1.2.3');
   assert.equal(result.outputs.should_build, 'false');
+  assert.match(result.summary, /already has complete, verified desktop assets/u);
 });
 
 test('a VSIX from another version cannot complete the matching release', (context) => {

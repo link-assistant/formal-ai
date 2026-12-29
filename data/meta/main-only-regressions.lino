@@ -424,3 +424,327 @@ main-run 46255434776
       workflow .github/workflows/hive-original-delivery-finalize.yml
       check rust/tests/web/owned-hive-finalization.test.mjs
       marker "checkout materializes cleanup inputs and excludes unrelated promisor blobs"
+main-run 46354352645
+  javascript-twin
+    regression wasm-executable-mode
+      introduced-by "The selected WASM compiler outputs the same module with executable permissions"
+      failed "The WASM gate reported byte drift for a chmod-only change"
+      check rust/tests/web/issue-1569-wasm-worker-inputs.test.mjs
+      marker "the main gate ignores worker permissions and diagnoses changed bytes"
+    regression scheduled-external-benchmark-groups
+      introduced-by "The two main-only External Benchmarks jobs had no per-run concurrency policy"
+      failed "Native workflow fixtures refused the absent concurrency groups"
+      check rust/tests/web/external-benchmark-admission.test.mjs
+      marker "main ratchet and suite measurement keep every run and retry independent"
+    regression work-item-related-job-evidence
+      introduced-by "Work-item reports began checking related Actions jobs"
+      failed "The issue fixture omitted the linked job response and left a requirement unresolved"
+      check rust/tests/web/work-item-report-outcome.test.mjs
+      marker "issue 1486: a link into .github/workflows/ is read at its linked path and nothing is left unresolved"
+    regression released-codex-command-approval
+      introduced-by "Confirmed report publication requests approval and codex exec disallows approval"
+      failed "The stock release verifier could not file the issue or retain the timeout evidence"
+      check rust/tests/web/main-only-regression-ledger.test.mjs
+      marker "released Codex publication exercises a confirmed command and keeps the timeout evidence"
+  focused-native
+    regression composition-and-client-contracts
+      introduced-by "Example shape inference and client contracts changed without the full modules in pull-request checks"
+      failed "Native full shards rejected grid and prefix composition, catalog boundaries, client questions, hosted search and the Rust output recipe"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/main-only-regression-ledger.test.mjs
+      marker "main run 46354352645 replays affected native contracts before merge"
+main-run 41768761745
+  javascript-twin
+    regression work-item-cold-runtime-transfer
+      introduced-by "Each work-item qualification job selected the complete Hive Mind image to run an already selected Hive checkout"
+      failed "The multi-gigabyte image exceeded the cold Docker pull deadline across the qualification matrix"
+      check rust/tests/web/work-item-hosted-effects.test.mjs
+      marker "work-item qualification selects the admitted slim platform digest within the compressed transfer budget"
+    regression work-item-runtime-before-effects
+      introduced-by "The original matrix created repository fixtures before qualifying the runtime"
+      failed "Cold image pull failure left synthetic task resources for cleanup"
+      check rust/tests/web/work-item-hosted-effects.test.mjs
+      marker "work-item qualification authenticates the runtime before any hosted write"
+main-run 46452184026
+  javascript-twin
+    regression benchmark-mbpp-cross-suite-source-cache
+      introduced-by "External suites reused the same unlocked source cache within a benchmark leg"
+      failed "MBPP case 5 could not launch Python and the suite recorded 19 of 20 passes"
+      check rust/tests/web/external-benchmark-admission.test.mjs
+      marker "a failed upstream suite leaves the next suite a fresh bounded source cache"
+main-run 46458657095
+  javascript-twin
+    regression main-required-check-rules
+      introduced-by "The active main rules omitted the three configured fast, native and aggregate PR contexts"
+      failed "Job Headroom detected that the required contexts were absent from live branch rules"
+      check rust/tests/web/stale-pull-request-report.test.mjs
+      marker "main fails with the exact command until the ruleset requires the three checks"
+main-run 46730431834
+  javascript-twin
+    regression telegram-container-name-security-scan
+      introduced-by "PR #1686, merged as 895152a0a"
+      failed "CodeQL reported four test run IDs as hard-coded cryptographic nonces because the Docker naming parameter was called nonce"
+      check rust/tests/web/security-codeql-results.test.mjs
+      marker "the Telegram Docker run ID avoids the cryptographic nonce heuristic"
+main-run 47064598212
+  javascript-twin
+    regression release-client-report-fixture-authentication
+      introduced-by "PR #1680, merged as 24464fc31"
+      failed "Release clients could not publish an issue because their GitHub CLI fixture rejected the auth token probe"
+      check rust/tests/web/issue-1609-client-reports.test.mjs
+      marker "release report authentication replays main run 47064598212 without publishing"
+main-run 47291058760
+  javascript-twin
+    regression dind-smoke-fixture-disk-exhaustion
+      introduced-by "Main run at eadebe01b downloaded the full Python box for a Bash marker"
+      failed "Docker verification could not register an image layer because the runner ran out of disk"
+      check rust/tests/web/container-node-runtime.test.mjs
+      marker "DinD marker uses a pinned Alpine Bash image with the isolation controls enabled"
+    regression opencode-report-deadline-evidence
+      introduced-by "Observed during OpenCode report verification on eadebe01b"
+      failed "The PTY transcript omitted the issue URL, and the release verifier had no partial report artifacts on timeout"
+      check rust/tests/web/issue-1609-client-reports.test.mjs
+      marker "OpenCode report evidence survives the release client deadline"
+  focused-native
+    regression writing-cue-routing-and-cli-stderr
+      introduced-by "PR #1668 added generic writing cues to source composition, and the orchestration CLI adopted structured errors"
+      failed "Native shards and capture cases lost code synthesis, software planning, translated follow-ups and reporting, or asserted obsolete CLI diagnostics"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/main-only-regression-ledger.test.mjs
+      marker "main run 47291058760 replays routing and CLI contracts before merge"
+main-run 47291058148
+  workflow-policy
+    regression live-matrix-deadline-evidence
+      introduced-by "Observed on main eadebe01b in the OpenCode leg"
+      failed "The job reached its runner deadline and cancelled before uploading any OpenCode transcript"
+      workflow .github/workflows/agentic-cli-matrix.yml
+      check rust/tests/web/recorded-session-checkout.test.mjs
+      marker "live client legs keep time to upload partial evidence after a deadline"
+main-run 47291058247
+  workflow-policy
+    regression vsix-missing-tool-router-policy
+      introduced-by "Commit 71dd597eb added the desktop router's confinement dependency without updating the VSIX resource list"
+      failed "The published VSIX failed to activate in the desktop host because confinement.cjs was absent"
+      check rust/tests/web/desktop-package-boundary.test.mjs
+      marker "the packaged tool router loads with its confinement policy"
+main-run 47509387771
+  javascript-twin
+    regression focused-parity-false-green
+      introduced-by "The parity checker bypassed the content ratchet for selected requests"
+      failed "Local agent requests developed new parity differences that a focused replay could report as success"
+      check rust/tests/web/server-parity-failure-diagnostics.test.mjs
+      marker "a focused parity selection rejects new content divergences and invalid IDs"
+  workflow-policy
+    regression unrelated-source-operation-artifact
+      introduced-by "The source operation and parity steps shared one success chain"
+      failed "A parity failure skipped the source-operation producer while its required artifact upload still ran"
+      workflow .github/workflows/layered-ci.yml
+      check rust/tests/web/main-only-regression-ledger.test.mjs
+      marker "server parity cannot suppress unrelated source-operation evidence"
+main-run 47509387838
+  workflow-policy
+    regression fixture-backed-ladder-network-deadline
+      introduced-by "The fixture-backed Task Ladder left the server free to query external providers"
+      failed "Two tasks timed out and the job deadline cancelled the run before evidence upload"
+      workflow .github/workflows/task-ladder.yml
+      check rust/tests/web/main-only-regression-ledger.test.mjs
+      marker "fixture-backed task ladders avoid live retrieval and retain timeout evidence"
+main-run 47509387903
+  focused-native
+    regression structured-agentic-response-contracts
+      introduced-by "PR #1621 changed formal_ai response metadata, refusals and stream completion frames"
+      failed "Server parity rejected metadata order and speculative network provenance, and native tests asserted superseded response shapes"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/main-only-regression-ledger.test.mjs
+      marker "main run 47509387903 replays the native response contracts before merge"
+  javascript-twin
+    regression dind-domain-cgroup
+      introduced-by "The privileged verification container did not establish the delegation required by an inner resource-limited container"
+      failed "runc rejected the nested cgroup v2 domain"
+      check rust/tests/web/container-node-runtime.test.mjs
+      marker "DinD smoke delegates domain controllers before starting the nested daemon"
+    regression released-client-completion-evidence
+      introduced-by "The OpenCode PTY shutdown and Qwen background tasks ran after the foreground report progressed"
+      failed "The release verifier timed out on OpenCode after its issue and context receipts and on Qwen after a greeting"
+      check rust/tests/web/issue-1609-client-reports.test.mjs
+      marker "released clients finish the report after the foreground receipt"
+main-run 47565829180
+  javascript-twin
+    regression desktop-glob-alias-registry-answer
+      introduced-by "PR #1694 introduced the Glob facade and its npm alias"
+      failed "The offline dependency gate had no canonical npm/glob answer and exited 3"
+      check rust/tests/web/patched-matcher-compatibility.test.mjs
+      marker "the offline dependency snapshot resolves the Glob alias to the canonical package"
+    regression dind-drop-capability-marker-write
+      introduced-by "The nested limit smoke reached the bind-mount write after controller delegation was repaired"
+      failed "The nested process had no write access to the marker path"
+      check rust/tests/web/container-node-runtime.test.mjs
+      marker "DinD bind mount gives the nested user write access to the marker only"
+    regression opencode-report-process-evidence
+      introduced-by "The released OpenCode report reached mock publication and then ceased to advance"
+      failed "The release verifier had no client process state before closing a PTY that omitted the assistant receipt"
+      check rust/tests/web/issue-1609-client-reports.test.mjs
+      marker "OpenCode report evidence survives the release client deadline"
+  workflow-policy
+    regression task-ladder-budget-wrapper-contract
+      introduced-by "The job added a budget wrapper between pipefail and the ladder pipeline"
+      failed "The native test required adjacent lines even though the ratchet status reached the workflow"
+      workflow .github/workflows/task-ladder.yml
+      check rust/tests/web/main-only-regression-ledger.test.mjs
+      marker "the task ladder preserves the ratchet exit status through the budget wrapper and tee"
+    regression dind-native-entrypoint-contract
+      introduced-by "PR #1694 installed a wrapper to delegate nested cgroup controllers"
+      failed "The native Dockerfile assertion still expected the base entrypoint directly"
+      workflow .github/workflows/container-images.yml
+      check rust/tests/web/container-node-runtime.test.mjs
+      marker "DinD smoke delegates domain controllers before starting the nested daemon"
+main-run 47648179790
+  javascript-twin
+    regression ladder-native-test-timeout-evidence
+      introduced-by "The scheduled verifier had the harness summary and case results but no in-progress native replay phases"
+      failed "The deadline interrupted the four adoption-ledger tests before the first case result gave any timing evidence"
+      check rust/tests/web/ladder-registered-tests.test.mjs
+      marker "the verifier retains opt-in test progress even when the exact test batch times out"
+    regression ladder-captured-adoption-live-lookups
+      introduced-by "Captured prompts used the default live-enabled production solver to measure route and topic recovery"
+      failed "The first adoption-ledger case exhausted the deadline after Cargo built and started the test harness"
+      check rust/tests/web/ladder-registered-tests.test.mjs
+      marker "the learning adoption ledger routes captured prompts offline with the native capture opt-in"
+  focused-native
+    regression ladder-captured-adoption-ledger
+      introduced-by "The scheduled ladder exercised a native adoption assertion outside the focused pre-merge lane"
+      failed "The verifier ended before it could compare the recorded routes and topics to the replay"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/ladder-registered-tests.test.mjs
+      marker "captured learning-adoption routes replay in the focused native reasoning contracts"
+main-run 47677623342
+  javascript-twin
+    regression release-image-runtime-cgroup-delegation
+      introduced-by "The full-image build smoke delegated cgroup controllers while release publication used a separate runtime launch"
+      failed "An immutable GHCR candidate was pushed but its nested runtime verifier could not enter an invalid cgroup v2 domain"
+      check rust/tests/web/prepared-release-factory.test.mjs
+      marker "preserves immutable full observations and mirrors without compilation"
+main-run 47677622963
+  javascript-twin
+    regression vsix-webview-chat-entry-and-seed-paths
+      introduced-by "The VS Code Webview kept loading the site root after the chat moved under app"
+      failed "The packaged Webview opened the landing page and its runtime rebased seed requests to a duplicate seed directory"
+      check rust/tests/web/release-extension-transfer.test.mjs
+      marker "import '../../../vscode/scripts/chat-view.test.mjs'"
+main-run 47694816025
+  javascript-twin
+    regression public-download-verification-coverage
+      introduced-by "The public download workflow could succeed solely by detecting an inactive Desktop producer"
+      failed "The green run had no public byte, macOS package or browser package check results"
+      check rust/tests/web/inactive-desktop-publication.test.mjs
+      marker "No public assets were verified"
+main-run 47735922385
+  javascript-twin
+    regression aider-pipx-home-ownership
+      introduced-by "Aider inherited the hosted runner pipx installation and its writable directory defaults"
+      failed "The pinned install tried to write under /opt/pipx and exited before the Aider leg"
+      check rust/tests/web/recorded-session-checkout.test.mjs
+      marker "Aider installs and records its pinned executable with a runner-owned pipx already on PATH"
+main-run 47735922491
+  javascript-twin
+    regression vscode-lifecycle-review-follows-lock
+      introduced-by "The updated VS Code packaging dependency removed keytar and its diagnostic URL"
+      failed "Native CI still required the removed allowlist entry and diagnostic reference"
+      check rust/tests/web/installed-node-headers.test.mjs
+      marker "desktop and VS Code install-script reviews follow the locks and include SQLite"
+  focused-native
+    regression vscode-lifecycle-native-review
+      introduced-by "Only main's full CI target ran the native lifecycle and diagnostic reviews"
+      failed "Packaging dependency changes passed the pull request without exercising the native reviews"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/installed-node-headers.test.mjs
+      marker "the native workflow target runs dependency reviews for changes to either workspace"
+    regression npm-obsolete-vsce-warning-reference
+      introduced-by "PR #1699 removed deprecated dependencies from the VS Code package"
+      failed "The native Desktop policy test still expected the retired VSCE deprecation review"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/default-branch-build-policy.test.mjs
+      marker "npm packaging contracts replay main run 47735922491 before merge"
+    regression npm-obsolete-keytar-install-script
+      introduced-by "PR #1699 removed keytar and its install-script approval"
+      failed "The native package policy test still required keytar to be approved"
+      workflow .github/workflows/native-type-check.yml
+      check rust/tests/web/default-branch-build-policy.test.mjs
+      marker "npm packaging contracts replay main run 47735922491 before merge"
+main-run 47750109783
+  javascript-twin
+    regression windows-sandbox-compile-warning
+      introduced-by "Sandbox directory creation shared a mutable binding with the Unix-only permission call"
+      failed "Windows x64 and Arm64 disabled the Unix call and rejected unused_mut under -D warnings"
+      check rust/tests/web/security-codeql-results.test.mjs
+      marker "only the Unix sandbox directory builder requires mutation"
+    regression desktop-stable-offline-import
+      introduced-by "Desktop consumers repeated the stable release lookup after authenticating the same-run bundle"
+      failed "The Intel macOS job exhausted GitHub API retries before compilation"
+      check rust/tests/web/native-release-artifact.test.mjs
+      marker "a stable offline consumer replays the producer authorization when GitHub is unavailable"
+  workflow-policy
+    regression desktop-linux-node-header-download
+      introduced-by "Desktop host dependency installs only selected local headers on macOS"
+      failed "Linux x64 and Arm64 entered node-gyp's header download and exited before better-sqlite3 could build"
+      workflow .github/workflows/desktop-release.yml
+      check rust/tests/web/installed-node-headers.test.mjs
+      marker "desktop release uses host headers for Linux and macOS dependency installs"
+    regression desktop-consumer-authorization
+      introduced-by "The workflow provided a source bundle without a separately bound authorization from its producer"
+      failed "The artifact could be valid while the consumer still failed to obtain stable release metadata"
+      workflow .github/workflows/desktop-release.yml
+      check rust/tests/web/native-release-source-transport.test.mjs
+      marker "every desktop source consumer uses the same producer authorization"
+main-run 47819096492
+  javascript-twin
+    regression planner-attachment-route-budget
+      introduced-by "PR #1704 added an independent settled planner route for read-only attachment intake"
+      failed "The main capability-routing gate measured 51 route arms while the ledger recorded 50"
+      check rust/tests/web/main-only-planner-twins.test.mjs
+      marker "the request and settled planner routes match the recorded capability budget"
+  workflow-policy
+    regression agent-cli-report-session-identity
+      introduced-by "The unwrapped Agent CLI reporting replay used a custom provider with Agent 0.27.0"
+      failed "The harness requested its native session but the server captured the turns under a content-derived dialog ID"
+      workflow .github/workflows/agent-cli-e2e.yml
+      check rust/tests/web/agent-cli-ladder-failure-evidence.test.mjs
+      marker "Agent CLI report replays share the resumed session identity with Formal AI"
+main-run 50571895768
+  workflow-policy
+    regression published-source-dispatch-concurrency
+      introduced-by "Dispatch of exact published source checks lacked a job concurrency group"
+      failed "The native read-only job coverage check found an ungrouped release job"
+      workflow .github/workflows/release.yml
+      check rust/tests/web/default-branch-build-policy.test.mjs
+      marker "default-branch-build-policy/published-source-checks.test.mjs"
+main-run 50581592220
+  workflow-policy
+    regression packaging-console-transfer
+      introduced-by "A single console upload controlled every subsequent artifact verification"
+      failed "The Intel macOS console upload timed out after packaging"
+      workflow .github/workflows/desktop-release.yml
+      check rust/tests/web/packaging-console-retention.test.mjs
+      marker "Retry packaging console upload after a failed transfer"
+  javascript-twin
+    regression desktop-header-response
+      introduced-by "The header installer still used the legacy streaming interface with Tar 8"
+      failed "Both Windows jobs exited after the HTTP 200 header response without invoking completion"
+      check rust/tests/web/desktop-package-boundary.test.mjs
+      marker "desktop resolves a header installer that consumes the complete tar response"
+main-run 51784205843
+  workflow-policy
+    regression standalone-serde-resolution
+      introduced-by "The lockless Rust script pinned an exact patch subsequently yanked from crates.io"
+      failed "Registry refresh and CodeQL project generation failed in Cargo metadata"
+      workflow .github/workflows/dependencies-latest.yml
+      check rust/tests/web/issue-1169-dependencies-latest-workflow.test.mjs
+      marker "standalone registry refresh and CodeQL resolve the same compatible Serde family as the crate"
+main-run 51808402742
+  workflow-policy
+    regression hive-shared-image-path
+      introduced-by "Hive moved public automation helpers into src/lib"
+      failed "The image selection step failed before exact-source compilation"
+      workflow .github/workflows/hive-mind-draft.yml
+      check rust/tests/web/hive-draft-attempt-identity.test.mjs
+      marker "live consumers load the selected Hive image and automation modules"

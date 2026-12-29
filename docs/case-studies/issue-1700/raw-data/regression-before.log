@@ -1,0 +1,126 @@
+✖ issue #1700: Cargo reports success while a tracked CLI cannot start (36.865041ms)
+✖ issue #1700: doctor distinguishes a working binary from PATH selection without downloading (19.011595ms)
+✖ issue #1700: the PowerShell Cargo fallback rejects an unusable CLI (572.250404ms)
+✖ issue #1700: the registry smoke test exercises both Cargo-installed commands through PATH (26.400759ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1001.623069
+
+✖ failing tests:
+
+test at rust/tests/web/issue-1181-cli-release-assets.test.mjs:456:1
+✖ issue #1700: Cargo reports success while a tracked CLI cannot start (36.865041ms)
+  AssertionError [ERR_ASSERTION]: formal-ai: resolving latest release of link-assistant/formal-ai
+  formal-ai: no prebuilt CLI archive (formal-ai-cli-aarch64-apple-darwin.tar.gz) in this release
+  formal-ai: falling back to 'cargo install formal-ai'
+  formal-ai: installing the formal-ai CLI with 'cargo install formal-ai'
+  Ignored package: already installed
+  formal-ai: CLI installed. Try: formal-ai --help
+  formal-ai: done.
+
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file://<checkout>/rust/tests/web/issue-1181-cli-release-assets.test.mjs:471:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rust/tests/web/issue-1181-cli-release-assets.test.mjs:486:1
+✖ issue #1700: doctor distinguishes a working binary from PATH selection without downloading (19.011595ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /formal-ai is not executable through PATH/. Input:
+
+  'formal-ai universal installer\n' +
+    '\n' +
+    'Usage: install.sh [desktop|vscode|cli|telegram|all]\n' +
+    '\n' +
+    'Targets:\n' +
+    '  desktop   Download the desktop app release asset for this OS/arch.\n' +
+    '  vscode    Download the .vsix and install it with `code --install-extension`.\n' +
+    '  cli       Install the `formal-ai` CLI from the prebuilt release archive\n' +
+    '            (falls back to `cargo install formal-ai`).\n' +
+    '  telegram  Install the CLI that powers the Telegram bot (alias for `cli`).\n' +
+    '  all       Install everything this machine can support (best effort).\n' +
+    '\n' +
+    'Environment:\n' +
+    '  FORMAL_AI_INSTALL_TARGET    target when none is passed on the command line\n' +
+    '  FORMAL_AI_INSTALL_VERSION   pin a release tag (default: latest)\n' +
+    '  FORMAL_AI_INSTALL_DIR       directory for downloaded desktop assets\n' +
+    '  FORMAL_AI_INSTALL_BIN       directory for the prebuilt CLI binary\n' +
+    '  FORMAL_AI_SKIP_VERIFY=1     skip the SHA-256 checksum verification\n' +
+    'formal-ai: error: unknown target: doctor\n'
+
+      at TestContext.<anonymous> (file://<checkout>/rust/tests/web/issue-1181-cli-release-assets.test.mjs:497:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'formal-ai universal installer\n\nUsage: install.sh [desktop|vscode|cli|telegram|all]\n\nTargets:\n  desktop   Download the desktop app release asset for this OS/arch.\n  vscode    Download the .vsix and install it with `code --install-extension`.\n  cli       Install the `formal-ai` CLI from the prebuilt release archive\n            (falls back to `cargo install formal-ai`).\n  telegram  Install the CLI that powers the Telegram bot (alias for `cli`).\n  all       Install everything this machine can support (best effort).\n\nEnvironment:\n  FORMAL_AI_INSTALL_TARGET    target when none is passed on the command line\n  FORMAL_AI_INSTALL_VERSION   pin a release tag (default: latest)\n  FORMAL_AI_INSTALL_DIR       directory for downloaded desktop assets\n  FORMAL_AI_INSTALL_BIN       directory for the prebuilt CLI binary\n  FORMAL_AI_SKIP_VERIFY=1     skip the SHA-256 checksum verification\nformal-ai: error: unknown target: doctor\n',
+    expected: /formal-ai is not executable through PATH/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at rust/tests/web/issue-1181-cli-release-assets.test.mjs:510:1
+✖ issue #1700: the PowerShell Cargo fallback rejects an unusable CLI (572.250404ms)
+  AssertionError [ERR_ASSERTION]: formal-ai: no prebuilt CLI archive for this architecture
+  formal-ai: falling back to 'cargo install formal-ai'
+  formal-ai: installing the formal-ai CLI with 'cargo install formal-ai'
+  Ignored package: already installed
+  formal-ai: CLI installed. Try: formal-ai --help
+  formal-ai: done.
+
+      at TestContext.<anonymous> (file://<checkout>/rust/tests/web/issue-1181-cli-release-assets.test.mjs:540:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at rust/tests/web/issue-1181-cli-release-assets.test.mjs:557:1
+✖ issue #1700: the registry smoke test exercises both Cargo-installed commands through PATH (26.400759ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + ''
+  - 'formal-ai --version\nwith-formal-ai --version\n'
+
+      at TestContext.<anonymous> (file://<checkout>/rust/tests/web/issue-1181-cli-release-assets.test.mjs:577:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'formal-ai --version\nwith-formal-ai --version\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

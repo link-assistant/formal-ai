@@ -1,4 +1,7 @@
-//! Source-bound work-item receipt payloads and owned trailing status.
+//! Source-bound work-item read receipts and transcript summaries.
+
+use super::super::planner::Capability;
+use super::{Progress, argument_url};
 
 /// The exit status a read command printed about itself, when it printed one.
 fn exit_sentinel(raw: &str, command: &str) -> Option<i32> {
@@ -80,7 +83,7 @@ pub(super) fn work_item_read_url(command: &str) -> Option<String> {
 }
 
 /// The work-item URL of a `gh issue|pr view <url> …` command, when it is one.
-pub(super) fn issue_view_command_url(command: &str) -> Option<String> {
+fn issue_view_command_url(command: &str) -> Option<String> {
     let mut words = command.split_whitespace();
     if words.next()? != "gh" {
         return None;
@@ -94,7 +97,7 @@ pub(super) fn issue_view_command_url(command: &str) -> Option<String> {
 }
 
 /// The work-item URL a `repos/{owner}/{repo}/{kind}/{number}` API path reads.
-pub(super) fn rest_read_url(command: &str) -> Option<String> {
+fn rest_read_url(command: &str) -> Option<String> {
     let start = command.find("repos/")? + "repos/".len();
     let mut segments = command[start..].split('/');
     let owner = segments.next().filter(|owner| !owner.is_empty())?;
@@ -119,4 +122,118 @@ pub(super) fn rest_read_url(command: &str) -> Option<String> {
     // plan targets, so the REST reads were never matched to their work item.
     let kind = if kind == "pulls" { "pull" } else { "issues" };
     Some(format!("https://github.com/{owner}/{repo}/{kind}/{number}"))
+}
+
+impl Progress {
+    /// Whether this turn already tried to read `url` with `gh issue|pr view`.
+    pub(in crate::agentic_coding) fn attempted_work_item_read_of(&self, url: &str) -> bool {
+        self.attempted_work_item_reads
+            .iter()
+            .any(|attempted| attempted == url)
+    }
+
+    /// Why the work item at `url` could not be read, when no read of it succeeded (issue #1155).
+    pub(in crate::agentic_coding) fn failed_work_item_read_of(&self, url: &str) -> Option<&str> {
+        if self.fetched_pages.iter().any(|(fetched, _)| fetched == url) {
+            return None;
+        }
+        self.failed_work_item_reads
+            .iter()
+            .rev()
+            .find(|(failed, _)| failed == url)
+            .map(|(_, reason)| reason.as_str())
+    }
+
+    /// Every read attempted for `url` this turn, as report lines — the command (or fetch) tried, what it answered, and why it was not page evidence.
+    pub(in crate::agentic_coding) fn work_item_read_attempts(&self, url: &str) -> Vec<String> {
+        // Failed reads retain source order; consume Fetch reasons as well so
+        // each following shell read keeps its own observed failure.
+        let mut reasons = self
+            .failed_work_item_reads
+            .iter()
+            .filter(|(failed, _)| failed == url);
+        let mut lines = Vec::new();
+        for attempt in &self.attempts {
+            match attempt.capability {
+                Capability::Run => {
+                    let Some(command) = attempt
+                        .arguments
+                        .as_deref()
+                        .and_then(super::super::tool_result::command_argument)
+                    else {
+                        continue;
+                    };
+                    let targets_url = work_item_read_url(&command).is_some_and(|read| read == url);
+                    if targets_url {
+                        let outcome = attempt.detail.lines().next().unwrap_or("").trim();
+                        let reason = reasons.next().map(|(_, reason)| reason.as_str());
+                        lines.push(reason.map_or_else(
+                            || {
+                                super::super::work_item_steps::fill(
+                                    "read_attempt_run_line",
+                                    &[
+                                        (concat!("{", "command}"), command.as_str()),
+                                        (concat!("{", "outcome}"), outcome),
+                                    ],
+                                )
+                            },
+                            |reason| {
+                                super::super::work_item_steps::fill(
+                                    "read_attempt_run_reason_line",
+                                    &[
+                                        (concat!("{", "command}"), command.as_str()),
+                                        (concat!("{", "reason}"), reason),
+                                        (concat!("{", "outcome}"), outcome),
+                                    ],
+                                )
+                            },
+                        ));
+                    }
+                }
+                Capability::Fetch => {
+                    // A fetch echoed without its `url` counts for the one page
+                    // this turn planned, the same reading
+                    // [`Progress::attempted_fetch_of`] makes — but only when
+                    // it is the only fetch, so an unrelated fetch never gets
+                    // reported as a read of this work item.
+                    let fetches = self
+                        .attempts
+                        .iter()
+                        .filter(|attempt| attempt.capability == Capability::Fetch)
+                        .count();
+                    let for_this_url = attempt
+                        .arguments
+                        .as_deref()
+                        .and_then(argument_url)
+                        .is_some_and(|fetched| fetched == url)
+                        || attempt
+                            .arguments
+                            .as_deref()
+                            .is_none_or(|arguments| argument_url(arguments).is_none())
+                            && fetches == 1;
+                    if for_this_url {
+                        let outcome = attempt.detail.lines().next().unwrap_or("").trim();
+                        lines.push(super::super::work_item_steps::fill(
+                            "read_attempt_fetch_line",
+                            &[
+                                (concat!("{", "url}"), url),
+                                (concat!("{", "outcome}"), outcome),
+                            ],
+                        ));
+                        if !attempt.succeeded
+                            && attempt
+                                .arguments
+                                .as_deref()
+                                .and_then(argument_url)
+                                .is_some_and(|fetched| fetched == url)
+                        {
+                            let _ = reasons.next();
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        lines
+    }
 }

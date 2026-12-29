@@ -14,6 +14,7 @@
 #   LADDER_CARGO_TEST=0        skip the registered native tests
 #   LADDER_CARGO_TARGET_DIR    shared target directory (run.sh sets one per run)
 #   LADDER_VERIFY_LOG_DIR     write receipt and Cargo logs here as they appear
+#   FORMAL_AI_CI_VERBOSE=true give the test harness a separate phase log path
 #   LADDER_LEAVES              leaves.tsv (requirement-shaped nodes)
 #   LADDER_LEAF_SPAN=start-end leaf numbers under a requirement-shaped node
 #   LADDER_CHILD_DIFFS         two diff files a depth-4 composite must merge
@@ -136,7 +137,7 @@ cargo_check() {
 # Run the exact registered cases for their declared Cargo target.
 # Each selected case needs an observed passing result from the harness.
 cargo_test() {
-  local target="$1" filter="$2" log log_name
+  local target="$1" filter="$2" log log_name progress_log=""
   shift
   local -a target_args
   case "$target" in
@@ -153,11 +154,15 @@ cargo_test() {
   [[ -f "$workspace/rust/Cargo.toml" ]] || { record "tests:$filter" unavailable; return 0; }
   log_name=$(node "$ROOT/scripts/lib/ladder-test-log-name.mjs" "$target" "$@") || { record "tests:$filter" invalid_test_log_identity; return 1; }
   log="$verification_dir/$log_name"
+  if [[ "${FORMAL_AI_CI_VERBOSE:-false}" == true ]]; then
+    # Keep phase messages out of the exact result lines parsed below.
+    progress_log="${log%.log}.progress.log"
+  fi
   for filter in "$@"; do
     record "test_log:$target:$filter" "$log_name"
   done
   local started=$SECONDS missing=0
-  if (cd "$workspace/rust" && CARGO_TARGET_DIR="$(target_dir)" \
+  if (cd "$workspace/rust" && CARGO_TARGET_DIR="$(target_dir)" LADDER_TEST_PROGRESS_FILE="$progress_log" \
       cargo test "${target_args[@]}" -- --exact --format pretty --color never --test-threads=1 "$@" >"$log" 2>&1); then
     echo "verify $node: cargo test ${target_args[*]} $* took $((SECONDS - started))s" >&2
     for filter in "$@"; do

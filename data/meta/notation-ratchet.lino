@@ -46,16 +46,33 @@
 # requires `kind "Generic interpreter"` on every registered interpreter. Two
 # components that main had labelled with free-form kinds now carry it, so the
 # field repeats by contract, not by copy.
+#
+# On 2026-11-30 data/seed underscore-names was raised from 9171 to 9177 for
+# issue #1668 (PR #1672). The six names are identifiers that Rust and the
+# JavaScript twins read by name: the roles procedural_interrogative,
+# agent_action_report_document and agent_action_report_compose_verb (constants
+# in rust/src/seed/roles/, mirrored in data/seed/roles.lino), and the intents
+# thinking_step_request_constraint_applied, _unmet and _superseded. Every
+# member of those role and intent families is spelled with `_`. The meanings
+# and the 15 response records of the same change are written with `-`.
+#
+# On 2026-12-01 issue #1677 added the Telegram bot replies in three shards:
+# multilingual-responses-telegram-bot, -notices and -settings. Each intent's
+# five languages (en, ru, hi, zh, es) sit side by side, as in the other
+# response shards, so no `language` field is shared by most siblings and
+# data/seed repeated-fields stays at 160. Intents, record names and meanings
+# use `-` and full English words, so underscore-names and abbreviated-names
+# do not move.
 notation-ratchet
   scope data/meta
-    underscore-names 1937
+    underscore-names 1936
     abbreviated-names 192
     duplicated-blocks 9
     repeated-fields 73
-    characters 2032944
+    characters 2069091
   scope data/seed
-    underscore-names 9172
+    underscore-names 9177
     abbreviated-names 237
-    duplicated-blocks 26
+    duplicated-blocks 25
     repeated-fields 160
-    characters 3588802
+    characters 3835558

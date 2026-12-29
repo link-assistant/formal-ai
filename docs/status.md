@@ -35,12 +35,12 @@ This document is a deterministic projection of committed ledgers.
 | `humaneval` | 2026-10-07 | 164 | 21 | 164 | 0.352.1 |
 | `math` | 2026-09-07 | 20 | 0 | 20 | 0.347.0 |
 | `mbpp` | 2026-10-07 | 500 | 68 | 500 | 0.352.1 |
-| `object_counting` | 2026-09-07 | 20 | 0 | 20 | 0.347.0 |
+| `object_counting` | 2026-09-07 | 20 | 0 (invalid grader) | 20 | 0.347.0 |
 | `swebench_lite` | 2026-09-07 | 1 | 0 | 1 | 0.347.0 |
 
 ## Latest self-hosting release
 
-- `tag`: `v0.358.0`
+- `tag`: `v0.359.12`
 - `percentage_basis_points`: `0`
 - `trailing_percentage_basis_points`: `0`
 - `target_percentage_basis_points`: `389`
@@ -49,12 +49,12 @@ This document is a deterministic projection of committed ledgers.
 
 | Input | Lines |
 | --- | ---: |
-| `data/benchmarks/external-results.lino` | 969 |
-| `data/meta/self-hosting-ledger.lino` | 348 |
+| `data/benchmarks/external-results.lino` | 976 |
+| `data/meta/self-hosting-ledger.lino` | 444 |
 | `data/meta/debt-ratchet.lino` | 65 |
 | `data/meta/core-boundary-ledger.lino` | 604 |
 | `data/meta/handler-migration-ledger.lino` | 502 |
 | `data/meta/ladder-ratchet.lino` | 21 |
 | `data/meta/requirement-status-ledger.lino` | 175 |
 | `data/seed/languages.lino` | 113 |
-| `data/meta/worker-line-budget/*.lino` | 190 files |
+| `data/meta/worker-line-budget/*.lino` | 191 files |

@@ -49,6 +49,7 @@
 #   GITHUB_OUTPUT          file to append `tag=`/`should_build=` (optional; the
 #                          script also always prints the resolved values so local
 #                          runs and tests can read them from stdout)
+#   GITHUB_STEP_SUMMARY    file to record a skipped build and its reason (optional)
 set -euo pipefail
 
 EVENT="${EVENT:-}"
@@ -67,6 +68,14 @@ log() { echo "[desktop-release-resolve] $*"; }
 
 emit_outputs() {
   log "result: tag='${tag}' should_build='${should_build}' resolution='${resolution}'"
+  if [ "$should_build" = "false" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    case "$resolution" in
+      *+already-has-all-assets)
+        printf '%s\n' 'Desktop build skipped. The published release already has complete, verified desktop assets.' ;;
+      *)
+        printf '%s\n' 'Desktop build and publication skipped. This run selected no eligible published release.' ;;
+    esac >> "$GITHUB_STEP_SUMMARY"
+  fi
   # Issue #812: a healing build checks out the *tag*, so it packages that tag's
   # code -- not `main`. Run 29752745259 failed macOS signing on v0.300.0, which
   # predates the four packaging fixes already merged, and the red run read as
@@ -92,6 +101,7 @@ release_for_workflow_head() {
   local resolver
   resolver="$(cd "$(dirname "$0")" && pwd)/resolve-package-release.mjs"
   EVENT=workflow_run REPOSITORY="$REPO" RUN_HEAD="$WORKFLOW_RUN_HEAD_SHA" \
+    GITHUB_OUTPUT='' GITHUB_STEP_SUMMARY='' \
     RUN_ID="${WORKFLOW_RUN_ID:-}" RUN_ATTEMPT="${WORKFLOW_RUN_ATTEMPT:-}" \
     RUN_WORKFLOW_ID="${WORKFLOW_RUN_WORKFLOW_ID:-}" \
     RUN_BRANCH="${WORKFLOW_RUN_BRANCH:-}" RUN_REPOSITORY="${WORKFLOW_RUN_HEAD_REPOSITORY:-}" \

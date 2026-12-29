@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "identity": {
+    "source-commit": "a6cae4855ae6d39570938a31695d013a8d718d54",
+    "source-tree": "0653382e3087cb115bf8f945d5b4c9be57fed072",
+    "cargo-lock-sha256": "b4afc16406cd82db8f1e67e90c3ed19063d5f4d7eb1f330c462b619a74b6afdd",
+    "platform": "linux",
+    "architecture": "x64",
+    "rust-flags": "-Dwarnings",
+    "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+    "profile": "release",
+    "features": "all",
+    "target": "x86_64-unknown-linux-gnu",
+    "encoded-rust-flags": "",
+    "cargo-profile-overrides": {},
+    "native-inputs-sha256": "e65179f70a0accccc2a6a6135eaf4c888f94f093d211d28a2bbe57ff4d385e7f",
+    "native-input-files": 1386,
+    "test-inputs-sha256": "5c69ed5d895a9a115dfb245bdb4c9f443983f480264c8b500ade904ad425897b",
+    "test-input-files": 134192
+  },
+  "files": {
+    "unit": "84291a5cc437e7f3b98716a735ea72cce74f4e4e1016577eede083f2da1fb9a1",
+    "integration": "5e6923d0d08d2ad4429c278aacc8b57a3c6af61814fe0effb43e51046e95b177",
+    "source": "66b8fafb623d71770c61ba3ee8c39545c1b58753c589381edae389a8875a2b0c",
+    "binary": "03149b9f52b559904abf9920b89266db3fd0ff65077f00b4940607716f6521dd"
+  }
+}

@@ -19,8 +19,8 @@ import { estimateTokens, stableId } from './ids.mjs';
 import { resolveModelId } from './seed.mjs';
 import { appliedAmendmentSteps } from './standing-requirements.mjs';
 import { renderThinkingSteps, thinkingStep } from './thinking.mjs';
-import { clientWorkingDirectory } from '../agentic/content.mjs';
-import { toolActionNarration } from '../agentic/narration.mjs';
+import { clientWorkingDirectory, latestUserTurn } from '../agentic/content.mjs';
+import { turnActionNarration } from '../agentic/narration.mjs';
 import { ensureNodeHost } from './node-host-install.mjs';
 import { agenticMessage } from '../agentic/messages.mjs';
 import { planSymbolicCommandReroute } from '../agentic/command_reroute.mjs';
@@ -35,6 +35,7 @@ import { projectAppendContracts } from '../agentic/append_contract.mjs';
 import { ungroundedIdentityArguments } from '../agentic/crate/tool_scope.mjs';
 import { currentRequestScope, eventsInScope } from './standing-scope.mjs';
 import { composeFinalAnswer } from './request-context.mjs';
+import { answerMetadata } from './answer-metadata.mjs';
 
 /** Install the planner host over `ctx.worker` once (shared with js/server/solve.mjs). */
 async function ensureHost(ctx) {
@@ -318,6 +319,12 @@ function messageTokens(messages) {
   }, 0);
 }
 
+/** Mirrors `fn tools_this_turn` in rust/src/protocol.rs: the tools the assistant already called since the latest user request. */
+function toolsThisTurn(messages) {
+  const start = latestUserTurn(messages)?.index ?? 0;
+  return messages.slice(start).flatMap((message) => (message.tool_calls ?? []).map((call) => call.function?.name ?? ''));
+}
+
 /**
  * `chat_completion_from_plan`.
  * @param {object} ctx
@@ -335,7 +342,7 @@ export function chatCompletionFromPlan(ctx, request, prompt, plan, created) {
   let finishReason;
   let completionTokens;
   if (plan.kind === 'tool_calls') {
-    const narration = toolActionNarration(prompt, plan.calls);
+    const narration = turnActionNarration(prompt, plan.calls, toolsThisTurn(request.messages));
     const toolCalls = plan.calls.map((call, index) => ({
       id: stableId('call', `${prompt}|${request.messages.length}|${index}|${call.tool}|${call.arguments}`),
       type: 'function',
@@ -466,8 +473,8 @@ export function responseFromPlan(ctx, request, chatRequest, prompt, plan, create
   let evidenceLinks = [];
   let outputTokens;
   if (plan.kind === 'tool_calls') {
-    const narration = toolActionNarration(prompt, plan.calls);
-    output = [outputMessage(narration)];
+    const narration = turnActionNarration(prompt, plan.calls, toolsThisTurn(chatRequest.messages));
+    output = narration === '' ? [] : [outputMessage(narration)];
     outputTokens = estimateTokens(narration);
     plan.calls.forEach((call, index) => {
       const [item, tokens] = responseCallItem(chatRequest, prompt, workspace, call, index);
@@ -489,6 +496,7 @@ export function responseFromPlan(ctx, request, chatRequest, prompt, plan, create
     object: 'response',
     created_at: created,
     status: 'completed',
+    formal_ai: answerMetadata(),
     model: resolveModelId(request.model),
     output,
     usage: {

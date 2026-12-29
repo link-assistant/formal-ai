@@ -21,7 +21,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import YAML from "yaml";
 import {checksDispatchContract} from "../../../scripts/lib/checks-dispatch-contract.mjs";
+import {assertReleaseDispatchAuthority} from "./default-branch-build-policy/release-dispatch-authority.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const read = (relative) => readFileSync(path.join(REPO_ROOT, relative), "utf8");
@@ -39,104 +41,12 @@ function triggerBlock(body) {
   return block.join("\n");
 }
 
-// The jobs of a workflow as [name, body].
-function workflowJobs(body) {
-  const jobs = [];
-  let inside = false;
-  for (const line of body.split("\n")) {
-    if (line && !line.startsWith(" ") && !line.startsWith("#")) {
-      inside = line.trimEnd() === "jobs:";
-      continue;
-    }
-    if (!inside) continue;
-    if (/^ {2}[^ #][^:]*:\s*$/.test(line)) jobs.push([line.trim().replace(/:$/, ""), ""]);
-    else if (jobs.length) jobs[jobs.length - 1][1] += `${line}\n`;
-  }
-  return jobs;
-}
-
-// A job's own `if:` condition joined onto one line; empty when it has none.
-function jobCondition(job) {
-  const lines = job.split("\n");
-  const start = lines.findIndex((line) => line.startsWith("    if:"));
-  if (start < 0) return "";
-  let condition = lines[start].slice("    if:".length).trim();
-  for (const line of lines.slice(start + 1)) {
-    if (line && !line.startsWith("      ")) break;
-    condition += ` ${line.trim()}`;
-  }
-  return condition;
-}
-
-const guarded = (text) => text.split("||")
-  .filter((alternative) => alternative.includes("workflow_dispatch"))
-  .every((alternative) =>
-    (alternative.includes("release_mode == 'instant'") || alternative.includes("release_mode == 'changelog-pr'"))
-    && alternative.includes("github.ref == 'refs/heads/main'"));
-
-// Prove a derived publication job can succeed only through a guarded dependency.
-function declaredNeeds(job) {
-  const match = /^    needs:\s*(\[[\s\S]*?\]|[^\n]*)/m.exec(job);
-  if (!match) return [];
-  const value = match[1].trim();
-  if (value.startsWith('[')) return value.slice(1, -1).split(',').map(part => part.trim()).filter(Boolean);
-  if (value) return [value];
-  const following = job.slice(match.index + match[0].length);
-  return Array.from(following.matchAll(/^      - ([\w-]+)\s*$/gm), match => match[1]);
-}
-function guardedDependency(name, jobs, visiting = new Set()) {
-  if (visiting.has(name) || !jobs.has(name)) return false;
-  const job = jobs.get(name), condition = jobCondition(job);
-  if (condition.includes('workflow_dispatch')) return guarded(condition);
-  if (/github\.event_name == '(push|pull_request)'/.test(condition)) return true;
-  const dependencies = declaredNeeds(job);
-  const active = new Set([...visiting, name]);
-  return condition !== '' && condition.split('||').every(alternative => {
-    const predicates = alternative.replace(/!cancelled\(\)/g, '');
-    if (predicates.includes('!(') || /!\s*needs\./.test(predicates)) return false;
-    const successful = Array.from(predicates.matchAll(/needs\.([\w-]+)\.result == 'success'/g), match => match[1]);
-    return successful.some(dependency => dependencies.includes(dependency)
-      && guardedDependency(dependency, jobs, active));
-  });
-}
-
-test("R1187-3: release.yml dispatch defaults to checks", () => {
-  const triggers = triggerBlock(read(".github/workflows/release.yml"));
-  const releaseMode = triggers.slice(triggers.indexOf("release_mode:"), triggers.indexOf("bump_type:"));
-  assert.match(releaseMode, /default: checks/);
-  assert.match(releaseMode, /- checks/);
-  assert.match(triggers, /options: \[checks\]/, "the checks-mode input the dispatcher passes");
-});
-
-test("R1187-3 / R1187-7: every writing job needs an explicit mode and main on a dispatch", () => {
-  const writers = [];
-  const jobs = new Map(workflowJobs(read(".github/workflows/release.yml")));
-  for (const [name, job] of jobs) {
-    const writes = job.split("\n").some((line) => !line.trim().startsWith("#") && /: write\s*$/.test(line));
-    if (!writes) continue;
-    writers.push(name);
-    const condition = jobCondition(job);
-    if (!condition) {
-      assert.ok(job.includes("workflow_dispatch") && guarded(job), `${name} writes without an if: and an unguarded dispatch`);
-    } else if (condition.includes("workflow_dispatch")) {
-      assert.ok(guarded(condition), `${name} runs on a dispatch without an explicit mode and main: ${condition}`);
-    } else {
-      assert.ok(guardedDependency(name, jobs), `${name} has no guarded dispatch authority: ${condition}`);
-    }
-  }
-  for (const expected of ["release-preflight", "auto-release", "manual-release", "changelog-pr", "deploy-pages"]) {
-    assert.ok(writers.includes(expected), `the job parser found ${expected}: ${writers}`);
-  }
+test("R1187-3 / R1187-7: release dispatch defaults to checks and production effects require main and explicit mode", () => {
+  assertReleaseDispatchAuthority(read(".github/workflows/release.yml"));
   const manifest = read("docs/integration-manifest.md");
   assert.ok(!manifest.split("\n- ").filter((row) => row.startsWith("`pending:`"))
     .some((row) => row.includes("`.github/workflows/release.yml` — #1187 R3")),
   "the R3 guard is applied, so no pending R3 row remains");
-});
-
-test("R1187-7: the rule rejects an unguarded dispatch", () => {
-  assert.equal(guarded("github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'"), false);
-  assert.equal(guarded("github.event_name == 'workflow_dispatch' && github.event.inputs.release_mode == 'instant'"), false);
-  assert.equal(guarded("github.event_name == 'workflow_dispatch' && github.event.inputs.release_mode == 'instant' && github.ref == 'refs/heads/main'"), true);
 });
 
 // The `run: |` script of the composite-action step with the given id.
@@ -258,22 +168,20 @@ esac
   }
 });
 
-test('derived publication requires a declared successful guarded ancestor on every alternative', () => {
-  const manual = "    if: github.event_name == 'workflow_dispatch' && github.event.inputs.release_mode == 'instant' && github.ref == 'refs/heads/main'\n";
-  const automatic = "    if: github.event_name == 'push' && github.ref == 'refs/heads/main'\n";
-  const jobs = new Map([['manual', manual], ['automatic', automatic],
-    ['publish', "    needs: [manual, automatic]\n    if: !cancelled() && ((needs.manual.result == 'success') || (needs.automatic.result == 'success'))\n"]]);
-  assert.equal(guardedDependency('publish', jobs), true);
-  for (const condition of ["needs.manual.result == 'success' || true", "needs.manual.result == 'failure'",
-    "!(needs.manual.result == 'success')", "needs.unknown.result == 'success'"]) {
-    jobs.set('publish', '    needs: [manual]\n    if: ' + condition + '\n');
-    assert.equal(guardedDependency('publish', jobs), false, condition);
+test('R1187-7: unsafe release guards and missing publication authority fail the policy', () => {
+  const source = read('.github/workflows/release.yml');
+  for (const [mutate, rejection] of [
+    [jobs => { jobs['manual-release'].if = "github.ref == 'refs/heads/main'"; }, /can write.*checks/u],
+    [jobs => { jobs['changelog-pr'].if = "github.event.inputs.release_mode == 'changelog-pr'"; }, /can write.*feature/u],
+    [jobs => { jobs['release-preflight'].steps[1].env.PREFLIGHT_MODE = 'release'; }, /release.*report/su],
+    [jobs => { jobs['dispatch-published-source-checks'].if += " || needs.manual-release.result == 'failure'"; }, /needs a successful release/u],
+    [jobs => { jobs['self-authored-after-publication'].needs = []; }, /self-authored-after-publication/u],
+    [jobs => { jobs['self-authored-after-publication'].needs = ['self-authored-after-publication']; }, /cyclic release dependencies/u],
+  ]) {
+    const workflow = YAML.parse(source);
+    mutate(workflow.jobs);
+    assert.throws(() => assertReleaseDispatchAuthority(YAML.stringify(workflow)), rejection);
   }
-  jobs.set('manual', "    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'\n");
-  jobs.set('publish', "    needs: [manual]\n    if: needs.manual.result == 'success'\n");
-  assert.equal(guardedDependency('publish', jobs), false);
-  jobs.set('manual', "    needs: [publish]\n    if: needs.publish.result == 'success'\n");
-  assert.equal(guardedDependency('publish', jobs), false);
 });
 
 const dispatchFixture = (options = '[checks, regenerate-translations]', extra = '') => [

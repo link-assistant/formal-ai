@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -227,8 +227,14 @@ test("the learn route counts the proposals of a recorded dialog", () => {
     assert.equal(learned.awaiting_human_review, true);
     assert.equal(learned.promoted, false);
     assert.deepEqual(Object.keys(learned), [
-      "awaiting_human_review", "dialog_id", "events_recorded", "learned", "learning_trace_found", "promoted", "rule_proposals",
+      "awaiting_human_review", "dialog_id", "events_recorded", "language", "learned", "learning_trace_found", "promoted",
+      "queued_for_dreaming", "rule_proposals",
     ]);
+    // Issue #1668: the report is queued for the dreaming thread, not learned
+    // and printed inline.
+    assert.equal(learned.queued_for_dreaming, true);
+    assert.equal(learned.language, "ru");
+    assert.ok(existsSync(path.join(home, "memory.dreaming-queue", "issue-822-learning.lino")));
   } finally {
     rmSync(home, { recursive: true, force: true });
   }

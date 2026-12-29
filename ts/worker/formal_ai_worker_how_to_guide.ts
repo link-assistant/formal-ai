@@ -679,15 +679,15 @@ function howToGuideChrome(intent, language, values) {
 
 /** Render the conversational or diagnostic guide using the same seeded wording as Rust. */
 function howToGuideMarkdown(guide, language, diagnostics = true) {
-  const say = (intent, values) => howToGuideChrome(intent, language, values || {});
-  const heading = say("how_to_guide_heading", { task: guide.task });
+  const say = (intent, values) => howToGuideChrome(intent, language, values || {}), heading = say("how_to_guide_heading", { task: guide.task });
   const primary = diagnostics ? null : howToSourceRegistry().filter(record => record.howToRole === "primary")
     .map(record => guide.steps.filter(step => step.sourceId === record.id))
     .find(steps => steps.length >= HOW_TO_MIN_ACCEPTED_STEPS);
   const steps = primary || guide.steps;
-  const citations = new Set(steps.map(step => say("how_to_guide_citation", {
+  const { readableUrls } = crateModule("crate/readable_url.mjs"); // Issue #1668: readable links, like Rust `append_citations`.
+  const citations = new Set(steps.map(step => readableUrls(say("how_to_guide_citation", {
     source: step.sourceId, url: sourceWalkArticleUrl(howToSourceRegistry().find((record) => record.id === step.sourceId), step.sourceUrl), license: step.licenseName, license_url: step.licenseUrl,
-  })));
+  }))));
   const sources = [say("how_to_guide_sources_heading")];
   if (!diagnostics) return [heading, steps.map((step, index) => `${index + 1}. ${step.text}`).join("\n"),
     [...sources, ...citations].join("\n")].join("\n\n");
@@ -714,8 +714,23 @@ function howToGuideMarkdown(guide, language, diagnostics = true) {
   return sections.join("\n\n");
 }
 
+/** The task as the user spelled it ("OBS", not "obs"; #1668). Mirrors Rust `task_in_prompt_casing`. */
+function taskInPromptCasing(prompt, task) {
+  const source = String(prompt || "");
+  const wanted = String(task || "").split(/\s+/u).filter(Boolean);
+  const words = [...source.matchAll(/[\p{L}\p{N}\p{M}]+/gu)];
+  for (let first = 0; wanted.length > 0 && first + wanted.length <= words.length; first += 1) {
+    if (wanted.every((word, offset) => words[first + offset][0].toLowerCase() === word)) return words.slice(first, first + wanted.length) // other marks fold to a space (#918)
+      .map((word, offset, matched) => (offset === 0 ? "" : (gap => /^[\s\-'’./]*$/u.test(gap) ? gap : " ")(source.slice(matched[offset - 1].index + matched[offset - 1][0].length, word.index))) + word[0]).join("");
+  }
+  return task;
+}
+
+/** A verified guide's link, as Rust's `solver_handler_how_synthesis` sets it, so planners keep it (#1668). */
+const HOW_TO_GUIDE_RESPONSE_LINK = "response:procedural_how_to_guide";
+
 /** Prepare guide evidence even when there are too few steps to answer. */
-async function researchProceduralHowTo(task, preferences, sourceLanguage, responseLanguage) {
+async function researchProceduralHowTo(task, preferences, sourceLanguage, responseLanguage, prompt = "") {
   const guide = await synthesizeHowToGuide(task.task, preferences, undefined, undefined, sourceLanguage);
   const solverEvents = howToGuideEvents(guide);
   const evidence = ["procedural_how_to:stage:multi_source_synthesis", ...solverEvents.map(({ kind, payload }) => `${kind} ${payload}`)];
@@ -725,8 +740,8 @@ async function researchProceduralHowTo(task, preferences, sourceLanguage, respon
     if (!evidence.includes(source)) evidence.push(source);
   }
   return { evidence, answer: {
-    intent: "procedural_how_to", content: howToGuideMarkdown(guide, responseLanguage, false),
-    confidence: 0.9, evidence, solverEvents, diagnostics: "",
+    intent: "procedural_how_to", content: howToGuideMarkdown({ ...guide, task: taskInPromptCasing(prompt, guide.task) }, responseLanguage, false),
+    responseLink: HOW_TO_GUIDE_RESPONSE_LINK, confidence: 0.9, evidence, solverEvents, diagnostics: "",
     query: proceduralFallbackQuery(task.task, sourceLanguage), guide, formalizedObject: `HOWTO:${task.task}`,
   }, guide };
 }

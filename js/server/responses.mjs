@@ -20,6 +20,7 @@ import { formalizeRequest, contextualAnswer, composeRequestAnswer } from './requ
 import { ensureNodeHost } from './node-host-install.mjs';
 import { outputObligation, projectStructuredOutput, structuredAnswerFromSource, structuredOutputRequested, structuredThinkingStep } from './structured-output.mjs';
 import { clientFunctionOutput, forcedFunction } from './client-functions.mjs';
+import { answerMetadata, symbolicAnswerMetadata, withNetworkObservation } from './answer-metadata.mjs';
 import { isHostedToolDefinition } from '../agentic/protocol_policy.mjs';
 
 /** `response_reasoning_item`: the rendered trace as a `reasoning` output item. */
@@ -64,11 +65,12 @@ export function responseFromSymbolic(request, chatRequest, prompt, symbolic) {
   const inputTokens = messageInputTokens(chatRequest.messages);
   const outputTokens = estimateTokens(symbolic.answer);
   const steps = symbolic.thinking_steps;
+  const formal_ai = symbolicAnswerMetadata(symbolic);
   const message = {
     id: stableId('msg', symbolic.answer),
     type: 'message',
     role: 'assistant',
-    content: structured && symbolic.intent === 'tool_call_refused'
+    content: (structured && formal_ai.status === 'refused') || (!structured && formal_ai.status === 'unanswered')
       ? [{ type: 'refusal', refusal: symbolic.answer }]
       : [{ type: 'output_text', text: symbolic.answer }],
   };
@@ -81,6 +83,7 @@ export function responseFromSymbolic(request, chatRequest, prompt, symbolic) {
     object: 'response',
     created_at: responseTimestamp(),
     status: 'completed',
+    formal_ai,
     model: resolveModelId(request.model),
     output,
     usage: {
@@ -99,10 +102,23 @@ export function responseFromSymbolic(request, chatRequest, prompt, symbolic) {
 
 /** `create_response_with_solver_and_memory`. */
 export async function createResponse(ctx, request) {
+  return withNetworkObservation(() => projectResponse(ctx, request), response => {
+    response.formal_ai.provenance.push('network_retrieval');
+  });
+}
+
+async function projectResponse(ctx, request) {
   const response = await createUnstructuredResponse(ctx, request);
+  response.formal_ai ??= answerMetadata();
   const obligation = outputObligation(request.text?.format, false);
   if (!obligation) return response;
   response.text = { format: obligation.format };
+  // A completed gateway search precedes the answer. A tool plan begins with narration.
+  const plannedSearch = response.output[0]?.type === 'message';
+  if (response.output.some(item => ['function_call', 'custom_tool_call'].includes(item.type)
+      || (plannedSearch && item.type === 'web_search_call'))) {
+    return response;
+  }
   const message = response.output.find(item => item.type === 'message');
   if (!message) return response;
   const source = chatPromptAndHistory(toChatCompletionRequest(request).messages).prompt;
@@ -111,6 +127,7 @@ export async function createResponse(ctx, request) {
     message.content.find(part => part.type === 'refusal')?.refusal);
   message.content = result.refusal ? [{ type: 'refusal', refusal: result.refusal }]
     : [{ type: 'output_text', text: result.content }];
+  response.formal_ai = result.formal_ai;
   message.id = stableId('msg', result.refusal ?? result.content);
   const steps = [...(message.thinking_steps ?? [])];
   steps.push(structuredThinkingStep(steps, result));
@@ -141,7 +158,8 @@ async function createUnstructuredResponse(ctx, request) {
     const inputTokens = messageInputTokens(chatRequest.messages);
     return {
       id: stableId('resp', prompt), object: 'response', created_at: responseTimestamp(),
-      status: 'completed', model: resolveModelId(request.model), output: [item], evidence_links: [],
+      status: 'completed', formal_ai: answerMetadata(forced.refusal ? 'refused' : 'answered'),
+      model: resolveModelId(request.model), output: [item], evidence_links: [],
       usage: { input_tokens: inputTokens, output_tokens: outputTokens, total_tokens: inputTokens + outputTokens },
     };
   }
@@ -162,11 +180,18 @@ async function createUnstructuredResponse(ctx, request) {
   return responseFromSymbolic(request, chatRequest, prompt, symbolic);
 }
 
-/** The text of every assistant message item (`output_messages`), joined. */
+/** The assistant text recorded for learning from the exchange. */
 function responseAnswerText(response) {
+  const unanswered = response.formal_ai.status === 'unanswered';
   return response.output
     .filter((item) => item.type === 'message')
-    .flatMap((item) => item.content.filter((content) => content.type === 'output_text').map((content) => content.text))
+    .flatMap((item) => item.content)
+    .map((content) => {
+      if (content.type === 'output_text') return content.text;
+      if (unanswered && content.type === 'refusal') return content.refusal;
+      return null;
+    })
+    .filter((text) => text !== null)
     .join('\n');
 }
 

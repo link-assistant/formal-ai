@@ -47,11 +47,16 @@ const gitHead=hive=>execFileSync('git',['-C',hive,'rev-parse','HEAD'],{encoding:
 export function prepareDraftDiagnostics({hive,logDirectory,upstreamCommit=process.env.HIVE_MIND_SOURCE_SHA,readHead=gitHead}) {
  assert.match(upstreamCommit??'',/^[a-f0-9]{40}$/u,'resolved Hive source identity required');
  assert.equal(readHead(hive),upstreamCommit,'Hive checkout differs from the resolved attempt source');
- const file=path.join(hive,'scripts/formal-ai-draft.mjs'),source=fs.readFileSync(file,'utf8');
+ const entry='scripts/formal-ai-draft.mjs';
+ const command='src/lib/github/automation/commands/formal-ai-draft.mjs';
+ const launcher=fs.readFileSync(path.join(hive,entry),'utf8');
+ // Follow only Hive's known forwarding entry point. Historical checkouts own the invocation directly.
+ const relative=launcher.replace(/^#![^\n]*\n/u,'').trim()==="import '../"+command+"';" ? command : entry;
+ const file=path.join(hive,relative),source=relative===entry ? launcher : fs.readFileSync(file,'utf8');
  const adapted=adaptDraftDiagnostics(source);
  fs.mkdirSync(logDirectory,{recursive:true});
  const report={schema:'hive-draft-diagnostic-adapter/v1',upstreamCommit,
-  path:'scripts/formal-ai-draft.mjs',originalSha256:createHash('sha256').update(source).digest('hex'),
+  path:relative,originalSha256:createHash('sha256').update(source).digest('hex'),
   adaptedSha256:createHash('sha256').update(adapted).digest('hex'),
   containerStorage:'/home/box/logs',sharedSolveCommandChanged:false,taskChanged:false,
   authorshipCredit:0,fullPayloads:'dialog and native files; diagnostic metadata can contain previews'};

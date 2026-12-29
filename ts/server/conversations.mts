@@ -5,7 +5,7 @@
 // `conversation_context_to_lino`, `learn_from_conversation`),
 // rust/src/dialog_log.rs (`configured_directory`, the `<id>.jsonl` trace),
 // rust/src/dialog_conversation.rs (`<id>.conversation.jsonl` records,
-// `append_with_overlap`, `turns_in_exchange`), rust/src/json_lino.rs
+// `append_with_overlap`, `transcript_from_chunks`, `turns_in_exchange`), rust/src/json_lino.rs
 // (`json_to_lino`) and rust/src/self_improvement.rs
 // (`learn_from_reported_conversation`, ported in ./self-improvement.mjs).
 
@@ -20,6 +20,9 @@ import { SyncStore, parseBoolEnv, rustLines, sharedMemoryPath } from './memory-s
 import { errorResponse, jsonResponse, linksNotationResponse, messageError } from './response.mjs';
 import { agentInfo } from './seed.mjs';
 import { learnFromReportedConversation } from './self-improvement.mjs';
+import { enqueueReportedConversation } from './reported-learning.mjs';
+import { detect, fallbackLanguage } from '../agentic/crate/language.mjs';
+import { ensureDataHost } from './learning-cycle.mjs';
 
 const DIALOG_LOG_DIRECTORY_ENV = 'FORMAL_AI_DIALOG_LOG_DIR';
 const CONVERSATION_LOG_SUFFIX = '.conversation.jsonl';
@@ -43,6 +46,16 @@ function config(key) {
 export function configuredDialogLogDirectory(env = process.env) {
   if (parseBoolEnv(env.FORMAL_AI_SILENT) || parseBoolEnv(env.FORMAL_AI_EPHEMERAL)) return null;
   return env[DIALOG_LOG_DIRECTORY_ENV] || null;
+}
+
+/**
+ * Agentic CLI sessions are captured by default into the retained directory
+ * (issue #1668); a silent or ephemeral server captures nothing. Mirrors the
+ * session branch of rust/src/dialog_log.rs `capture_directory`.
+ */
+export function sessionDialogLogDirectory(env = process.env) {
+  if (parseBoolEnv(env.FORMAL_AI_SILENT) || parseBoolEnv(env.FORMAL_AI_EPHEMERAL)) return null;
+  return retainedDialogLogDirectory(env);
 }
 
 /** Locate existing captures without enabling new diagnostic writes. */
@@ -147,18 +160,73 @@ function jsonEqual(left, right) {
     && keys.every((key) => Object.prototype.hasOwnProperty.call(right, key) && jsonEqual(left[key], right[key]));
 }
 
+/** `CONFIGURATION_ROLES`. */
+export const CONFIGURATION_ROLES = Object.freeze(['system', 'developer']);
+/** `ECHOED_FIELDS`. */
+const ECHOED_FIELDS = Object.freeze(['reasoning_content', 'reasoning', 'reasoning_details', 'thinking']);
+
+/** `plain_content`. */
+function plainContent(content) {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return null;
+  const texts = content.map((part) => (part && typeof part === 'object' && typeof part.text === 'string' ? part.text : null));
+  return texts.every((text) => text !== null) ? texts.join('') : null;
+}
+
+/** `turn_signature`. */
+function turnSignature(message) {
+  if (!isObjectValue(message)) return message;
+  const signature = { ...message };
+  for (const field of ECHOED_FIELDS) delete signature[field];
+  const text = Object.prototype.hasOwnProperty.call(signature, 'content') ? plainContent(signature.content) : null;
+  if (text !== null) signature.content = text;
+  return signature;
+}
+
+/** `same_turn`. */
+export function sameTurn(left, right) {
+  return jsonEqual(left, right) || jsonEqual(turnSignature(left), turnSignature(right));
+}
+
 /** `append_with_overlap`. */
-function appendWithOverlap(transcript, incoming) {
+export function appendWithOverlap(transcript, incoming) {
   const limit = Math.min(transcript.length, incoming.length);
   let overlap = 0;
   for (let size = limit; size >= 1; size -= 1) {
     const tail = transcript.slice(transcript.length - size);
-    if (tail.every((item, index) => jsonEqual(item, incoming[index]))) {
+    if (tail.every((item, index) => sameTurn(item, incoming[index]))) {
       overlap = size;
       break;
     }
   }
   transcript.push(...incoming.slice(overlap));
+}
+
+/** `thread_key`. */
+export function threadKey(messages) {
+  const first = messages[0];
+  const role = isObjectValue(first) && typeof first.role === 'string' ? first.role.toLowerCase() : null;
+  if (role === null || !CONFIGURATION_ROLES.includes(role)) return null;
+  const text = plainContent(first.content === undefined ? null : first.content);
+  if (text === null) return null;
+  return text.split('\n').map((line) => line.trim()).find((line) => line !== '') || '';
+}
+
+/** `transcript_from_chunks`. */
+export function transcriptFromChunks(chunks) {
+  const threads = [];
+  let current = 0;
+  for (const chunk of chunks) {
+    const key = threadKey(chunk);
+    let index = key === null && threads.length > 0 ? current : threads.findIndex((thread) => thread.key === key);
+    if (index < 0) {
+      threads.push({ key, transcript: [] });
+      index = threads.length - 1;
+    }
+    appendWithOverlap(threads[index].transcript, chunk);
+    current = index;
+  }
+  return threads.flatMap((thread) => thread.transcript);
 }
 
 function parseJson(text) {
@@ -261,15 +329,10 @@ function loadConversationContextFrom(directory, dialogId) {
   if (exchanges.length === 0 && records.length === 0) {
     throw new ConversationError('not_found', serverMessage('conversation_no_exchanges'));
   }
-  const messages = [];
-  let messagesSource;
-  if (records.length === 0) {
-    for (const record of exchanges) appendWithOverlap(messages, turnsInExchange(record.request_body, record.response_body));
-    messagesSource = 'http-proxy-trace';
-  } else {
-    for (const record of records) appendWithOverlap(messages, record.messages.slice());
-    messagesSource = 'conversation-record';
-  }
+  const messages = records.length === 0
+    ? transcriptFromChunks(exchanges.map((record) => turnsInExchange(record.request_body, record.response_body)))
+    : transcriptFromChunks(records.map((record) => record.messages.slice()));
+  const messagesSource = records.length === 0 ? 'http-proxy-trace' : 'conversation-record';
   const first = exchanges.length > 0 ? exchanges[0] : records[0];
   const last = exchanges.length > 0 ? exchanges[exchanges.length - 1] : records[records.length - 1];
   return sortedKeys({
@@ -418,6 +481,10 @@ export function learnFromConversation(dialogId, env = process.env) {
   } catch (error) {
     throw new ConversationError('other', error.message);
   }
+  // Issue #1668: an ephemeral instance keeps nothing, so it queues nothing
+  // either; otherwise the dreaming thread learns from the report when idle.
+  const queued = parseBoolEnv(env.FORMAL_AI_EPHEMERAL) !== true;
+  if (queued) enqueueReportedConversation(sharedMemoryPath(env), dialogId, context);
   return sortedKeys({
     dialog_id: dialogId,
     learned: true,
@@ -426,7 +493,50 @@ export function learnFromConversation(dialogId, env = process.env) {
     rule_proposals: staged ? staged.learning.proposals.length : 0,
     awaiting_human_review: staged ? staged.awaiting_human_review : false,
     promoted: false,
+    queued_for_dreaming: queued,
+    language: conversationLanguage(context),
   });
+}
+
+/** `conversation_language`: the language slug of the latest user message that carries text. */
+export function conversationLanguage(context) {
+  ensureDataHost();
+  const messages = context && Array.isArray(context.messages) ? context.messages : [];
+  let text = null;
+  for (const message of [...messages].reverse()) {
+    if (!message || message.role !== 'user') continue;
+    text = messageText(message.content);
+    if (text !== null) break;
+  }
+  const language = text === null ? fallbackLanguage() : detect(text);
+  return language === 'unknown' ? fallbackLanguage() : language;
+}
+
+function messageText(content) {
+  let text;
+  if (typeof content === 'string') text = content;
+  else if (Array.isArray(content)) {
+    text = content.filter((part) => part && typeof part.text === 'string').map((part) => part.text).join(' ');
+  } else return null;
+  text = stripSystemReminders(text);
+  return text.trim() === '' ? null : text;
+}
+
+/**
+ * `strip_system_reminders`: agentic clients splice `<system-reminder>` blocks
+ * into user turns; they are harness text, not what the user wrote (#1667).
+ */
+export function stripSystemReminders(text) {
+  const open = '<system-reminder>';
+  const close = '</system-reminder>';
+  let out = '';
+  let rest = String(text);
+  for (let start = rest.indexOf(open); start !== -1; start = rest.indexOf(open)) {
+    out += rest.slice(0, start);
+    const end = rest.indexOf(close, start);
+    rest = end === -1 ? '' : rest.slice(end + close.length);
+  }
+  return (out + rest).trim();
 }
 
 function errorFor(error, otherResponse) {

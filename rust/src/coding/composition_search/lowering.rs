@@ -1,6 +1,10 @@
 //! Lowering a searched expression into a `ProgramIr` candidate, plus the strict type-fit helpers the enumeration gates on.
 
 use super::{CodingTaskSpec, Expression, IrNode, IrType, ProgramIr, parse_type_slug};
+use crate::coding::python_signature::split_top_level_commas;
+
+const EMPTY_LIST_ELEMENT: IrType = IrType::Unknown(9_000);
+const UNRESOLVED_LIST_ELEMENT: IrType = IrType::Unknown(9_001);
 
 pub(super) fn program_from_expression(
     spec: &CodingTaskSpec,
@@ -104,32 +108,11 @@ pub(super) fn example_parameter_type(spec: &CodingTaskSpec, index: usize) -> Opt
     if classes.is_empty() {
         return None;
     }
-    let same_class = |left: &IrType, right: &IrType| match (left, right) {
-        (IrType::Sequence(_), IrType::Sequence(_)) => true,
-        _ => left == right,
-    };
     let mut discovered: Option<IrType> = None;
     for value in &classes {
         let trimmed = value.trim();
-        let element_class = |inner: &str| {
-            let elements = inner
-                .split(',')
-                .map(str::trim)
-                .filter(|element| !element.is_empty())
-                .collect::<Vec<_>>();
-            if !elements.is_empty()
-                && elements
-                    .iter()
-                    .all(|element| element.parse::<f64>().is_ok())
-            {
-                IrType::Float
-            } else {
-                IrType::Unknown(9_001)
-            }
-        };
-        let class = if trimmed.starts_with('[') {
-            let inner = trimmed.trim_start_matches('[').trim_end_matches(']').trim();
-            IrType::Sequence(Box::new(element_class(inner)))
+        let class = if let Some(inner) = list_contents(trimmed) {
+            IrType::Sequence(Box::new(example_list_element_type(inner, 8)))
         } else if trimmed.starts_with('(') && trimmed.ends_with(')') {
             continue;
         } else if trimmed.starts_with('\'') || trimmed.starts_with('"') {
@@ -139,13 +122,57 @@ pub(super) fn example_parameter_type(spec: &CodingTaskSpec, index: usize) -> Opt
         } else {
             IrType::Text
         };
-        match &discovered {
-            None => discovered = Some(class),
-            Some(seen) if same_class(seen, &class) => {}
+        discovered = match discovered {
+            None => Some(class),
+            Some(IrType::Sequence(previous)) => {
+                let IrType::Sequence(current) = class else {
+                    return None;
+                };
+                Some(IrType::Sequence(Box::new(merge_example_elements(
+                    *previous, *current,
+                ))))
+            }
+            Some(previous) if previous == class => Some(class),
             Some(_) => return None,
-        }
+        };
     }
     discovered
+}
+
+fn list_contents(value: &str) -> Option<&str> {
+    value.strip_prefix('[')?.strip_suffix(']')
+}
+
+fn example_list_element_type(inner: &str, depth: usize) -> IrType {
+    if depth == 0 {
+        return UNRESOLVED_LIST_ELEMENT;
+    }
+    split_top_level_commas(inner)
+        .into_iter()
+        .map(str::trim)
+        .filter(|element| !element.is_empty())
+        .map(|element| {
+            if let Some(contents) = list_contents(element) {
+                IrType::Sequence(Box::new(example_list_element_type(contents, depth - 1)))
+            } else if element.parse::<f64>().is_ok() {
+                IrType::Float
+            } else {
+                UNRESOLVED_LIST_ELEMENT
+            }
+        })
+        .reduce(merge_example_elements)
+        .unwrap_or(EMPTY_LIST_ELEMENT)
+}
+
+fn merge_example_elements(left: IrType, right: IrType) -> IrType {
+    match (left, right) {
+        (EMPTY_LIST_ELEMENT, other) | (other, EMPTY_LIST_ELEMENT) => other,
+        (IrType::Sequence(left), IrType::Sequence(right)) => {
+            IrType::Sequence(Box::new(merge_example_elements(*left, *right)))
+        }
+        (IrType::Float, IrType::Float) => IrType::Float,
+        _ => UNRESOLVED_LIST_ELEMENT,
+    }
 }
 
 pub(super) fn types_may_unify(left: &IrType, right: &IrType) -> bool {

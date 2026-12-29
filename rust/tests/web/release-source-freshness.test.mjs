@@ -109,7 +109,7 @@ test('version child admits bounded ledger parts and rejects sibling source and n
 
 
 test('physical version-child validation preserves LF and CRLF Cargo bytes and exact witness scope',()=>{
- for(const ending of ['\n','\r\n'])for(const mutation of [null,'whitespace','dependency','assertion','stale-witness']){
+ for(const ending of ['\n','\r\n'])for(const mutation of [null,'whitespace','dependency','assertion','stale-witness','missing-witness']){
   const f=fixture();try{
    const originalCargo=readFileSync(join(f.cwd,'rust/Cargo.toml'),'utf8').replaceAll('\n',ending);
    const digest=text=>createHash('sha256').update(text).digest('hex');
@@ -125,7 +125,9 @@ test('physical version-child validation preserves LF and CRLF Cargo bytes and ex
    const after=structuredClone(before);for(const item of after.inventory.cases)item.program.fixtures[0].sha256=digest(nextCargo);
    if(mutation==='assertion')after.inventory.cases[0].checks[0].same=false;
    if(mutation==='stale-witness')after.inventory.cases[0].program.fixtures[0].sha256=digest(originalCargo);
-   writeFileSync(join(f.cwd,'rust/Cargo.toml'),nextCargo);writeFileSync(witness,serialize(after));f.run(f.cwd,['add','rust/Cargo.toml',WITNESS]);
+   writeFileSync(join(f.cwd,'rust/Cargo.toml'),nextCargo);
+   if(mutation!=='missing-witness')writeFileSync(witness,serialize(after));
+   f.run(f.cwd,['add','rust/Cargo.toml',WITNESS]);
    if(mutation!==null){assert.throws(()=>f.check('before-commit'),/Cargo manifest|version refresh/);continue;}
    const record=f.check('before-commit');assert.match(record.expectedTree,/^[a-f0-9]{40}$/u);
    assert.equal(f.gitRun(['show',f.environment.GITHUB_SHA+':rust/Cargo.toml']),originalCargo);
@@ -133,4 +135,32 @@ test('physical version-child validation preserves LF and CRLF Cargo bytes and ex
    f.run(f.cwd,['commit','-m','exact version-only child']);const child=f.run(f.cwd,['rev-parse','HEAD']);assert.equal(f.check('before-push').child,child);assert.equal(f.check('push-retry').child,child);assert.equal(f.run(f.cwd,['rev-parse','HEAD^']),f.environment.GITHUB_SHA);
   }finally{f.close();}
  }
+});
+
+test('the staged workspace lock must record the same package version as the staged manifest', () => {
+  for (const version of ['1.2.3', '1.2.4', '1.0.0']) {
+    const f = fixture();
+    try {
+      const lockPath = 'rust/Cargo.lock';
+      const lock = version => `version = 4\n\n[[package]]\nname = "formal-ai"\nversion = "${version}"\n`;
+      writeFileSync(join(f.cwd, lockPath), lock('1.0.0'));
+      f.run(f.cwd, ['add', lockPath]);
+      f.run(f.cwd, ['commit', '-m', 'record the workspace lock']);
+      f.run(f.cwd, ['push', 'origin', 'HEAD:main']);
+      f.environment.GITHUB_SHA = f.run(f.cwd, ['rev-parse', 'HEAD']);
+      f.event.after = f.environment.GITHUB_SHA;
+      f.check('before-sync');
+
+      writeFileSync(join(f.cwd, 'rust/Cargo.toml'), '[package]\nname = "formal-ai"\nversion = "1.2.3"\n');
+      writeFileSync(join(f.cwd, lockPath), lock(version));
+      f.run(f.cwd, ['add', 'rust/Cargo.toml', lockPath]);
+      if (version === '1.2.3') {
+        assert.match(f.check('before-commit').expectedTree, /^[a-f0-9]{40}$/u);
+      } else {
+        assert.throws(() => f.check('before-commit'), /Cargo lock.*package version/u);
+      }
+    } finally {
+      f.close();
+    }
+  }
 });

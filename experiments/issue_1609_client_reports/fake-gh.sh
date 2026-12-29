@@ -2,6 +2,10 @@
 set -euo pipefail
 
 case "$1 $2" in
+  'auth token')
+    [[ $# -eq 4 && "$3" == --hostname && "$4" == github.com ]]
+    printf '%s\n' 'formal-ai-report-fixture-token'
+    ;;
   'gist create')
     test "$3" = --filename
     test "$4" = "$(basename -- "${@: -1}")"

@@ -364,6 +364,12 @@ h1 {
 }
 
 /* Copy-paste command block: a monospace command with a Copy button. */
+.info-sections,
+.info-section,
+.command-block {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .command-block {
   display: grid;
   gap: 8px;

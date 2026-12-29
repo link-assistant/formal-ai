@@ -11,7 +11,7 @@ import { callbackValue as canonicalUnaryValue } from '../callback_values.mjs';
 import { callbackNonempty as canonicalUnaryNonempty } from '../callback_values.mjs';
 import { cached, readText } from '../host.mjs';
 import { normalizePrompt } from './web_engine_core.mjs';
-import { mentionsRole, mentionsRoleRaw, wordsForRole } from './seed_meanings.mjs';
+import { beforeSlot, containsCjk, mentionsRole, mentionsRoleRaw, roleWordForms, wordsForRole, wordsForRoleInLanguages } from './seed_meanings.mjs';
 import { agenticToolCapabilities } from './seed_agentic_tool_capabilities.mjs';
 import { extractConceptQuery } from './concepts_lookup.mjs';
 import { detectResponseLanguage } from './translation_language_markers.mjs';
@@ -59,6 +59,7 @@ export const Locus = Object.freeze({
 const LOCI = ['workspace', 'web', 'dialogue', 'self', 'unresolved'];
 
 const ROLE = {
+  writeToPath: 'capability-act-write-to-path',
   assistantMechanismInquiry: 'assistant_mechanism_inquiry',
   calendarDayReference: 'calendar_day_reference',
   calendarHourReference: 'calendar_hour_reference',
@@ -71,6 +72,9 @@ const ROLE = {
   freshnessLive: 'capability_freshness_live',
   languageReference: 'capability_language_reference',
   priorTurnReference: 'capability_prior_turn_reference',
+  proceduralInterrogative: 'procedural_interrogative',
+  proceduralRequest: 'procedural_request',
+  proceduralRequestElidedLead: 'procedural_request_elided_lead',
   quantityInterrogative: 'capability_quantity_interrogative',
   selfSurfaceNoun: 'capability_self_surface_noun',
   taskListNoun: 'capability_task_list_noun',
@@ -170,8 +174,13 @@ function isResponseLanguageObligation(prompt, normalized) {
 export function acts(prompt) {
   const normalized = normalizePrompt(prompt);
   if (!normalized) return ['unresolved'];
+  const writeStrength = evidenceStrength(ROLE.writeToPath, normalized);
+  const writeToPath = writeStrength > 0 && hasWriteDestination(prompt, normalized) ? writeStrength : 0;
   const scored = ACTS_IN_PRECEDENCE
-    .map((candidate, order) => [evidenceStrength(actRole(candidate), normalized), order, candidate])
+    .map((candidate, order) => {
+      const strength = evidenceStrength(actRole(candidate), normalized);
+      return [candidate === 'compose' ? Math.max(strength, writeToPath) : strength, order, candidate];
+    })
     .filter(([strength]) => strength > 0);
   scored.sort((left, right) => right[0] - left[0] || left[1] - right[1]);
   const ordered = scored.map(([, , candidate]) => candidate);
@@ -384,6 +393,33 @@ export function pathTokenCount(prompt, normalized) {
   return splitWhitespace(prompt).filter((token) => isPath(token, normalized)).length;
 }
 
+/** Mirrors `fn has_write_destination`. */
+function hasWriteDestination(prompt, normalized) {
+  const tokens = splitWhitespace(prompt);
+  const cues = ['file_write_action_cue', 'file_write_target_cue', 'file_write_destination_cue']
+    .flatMap((role) => wordsForRole(role));
+  const postpositions = wordsForRoleInLanguages('file_write_destination_cue', ['hi']);
+  const inputPrefixes = [
+    ...wordsForRoleInLanguages('file-write-input-path-cue', ['en', 'ru', 'zh', 'es']),
+    ...wordsForRoleInLanguages('file_contents_source_cue', ['en', 'ru', 'es']),
+  ];
+  const inputSuffixes = wordsForRoleInLanguages('file-write-input-path-cue', ['hi']);
+  const prefixWidth = Math.max(0, ...inputPrefixes.map((cue) => splitWhitespace(cue).length));
+  const suffixWidth = Math.max(0, ...inputSuffixes.map((cue) => splitWhitespace(cue).length));
+  return tokens.some((token, index) => {
+    if (!isPath(token.replace(/^[`:!?。！？]+|[`:!?。！？]+$/gu, ''), normalized)) return false;
+    const previous = normalizePrompt(tokens[index - 1] ?? '');
+    const next = normalizePrompt(tokens[index + 1] ?? '');
+    const destination = cues.some((cue) => previous === cue || (containsCjk(cue) && previous.endsWith(cue)))
+      || postpositions.includes(next);
+    if (!destination) return false;
+    const before = normalizePrompt(tokens.slice(Math.max(0, index - prefixWidth), index).join(' '));
+    const after = normalizePrompt(tokens.slice(index + 1, index + 1 + suffixWidth).join(' '));
+    return !inputPrefixes.some((cue) => before === cue || before.endsWith(` ${cue}`) || (containsCjk(cue) && before.endsWith(cue)))
+      && !inputSuffixes.some((cue) => after === cue || after.startsWith(`${cue} `));
+  });
+}
+
 /** Mirrors `fn looks_like_qualified_member`. */
 export function looksLikeQualifiedMember(stem, member) {
   const identifier = (text) => Array.from(text).every((character) => isAlphanumeric(character) || character === '_');
@@ -430,10 +466,24 @@ export function hasExplicitContent(prompt, normalized) {
   return hasQuotedSpan(prompt) || evidences(ROLE.contentIntroducer, normalized);
 }
 
-/** Mirrors `fn has_container_scope`. */
+/**
+ * Mirrors `fn has_container_scope`: a bare container noun or the machine-wide
+ * scope inside a how-to question names a kind of thing or where the procedure
+ * runs, not a container to list (issue #1668).
+ */
 export function hasContainerScope(normalized) {
-  return [ROLE.scopeDesktop, ROLE.scopeHome, ROLE.scopeCurrent, ROLE.containerScope]
-    .some((role) => evidences(role, normalized));
+  return [ROLE.scopeDesktop, ROLE.scopeCurrent].some((role) => evidences(role, normalized))
+    || ([ROLE.scopeHome, ROLE.containerScope].some((role) => evidences(role, normalized)) && !asksForAProcedure(normalized));
+}
+
+/** Mirrors `fn asks_for_a_procedure`. */
+export function asksForAProcedure(normalized) {
+  const lead = [ROLE.proceduralRequest, ROLE.proceduralRequestElidedLead]
+    .flatMap((role) => roleWordForms(role))
+    .map(beforeSlot)
+    .some((before) => before.trim() !== '' && normalized.startsWith(before))
+    || evidences(ROLE.proceduralInterrogative, normalized);
+  return lead && !evidences(ROLE.quantityInterrogative, normalized);
 }
 
 /** Mirrors `fn has_workspace_scope`. */

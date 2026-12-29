@@ -582,8 +582,15 @@ fn grounded_rewrite(task: &str) -> Option<GroundedRewrite> {
     // among themselves (PR #1188 G63).
     let is_quoted =
         |value: &String| quoted.contains(value) || crate::normal_markov::quotes_whole(task, value);
+    // Two unquoted code identifiers (`Replace every occurrence of CODE_FENCE
+    // with MARKDOWN_FENCE in f.rs`) are as literal as quoted ones: prose never
+    // spells a word with an underscore, a digit or an inner capital (issue
+    // #1668).
+    let identifiers = spelled_as_code(&old_clause) && spelled_as_code(&new_clause);
     let operands = if is_quoted(&old_clause) && is_quoted(&new_clause) {
         Some((old_clause, new_clause))
+    } else if identifiers {
+        Some((old_clause.trim().to_owned(), new_clause.trim().to_owned()))
     } else if renaming {
         Some((
             identifier_tokens(&old_clause).next_back()?.to_owned(),
@@ -610,7 +617,7 @@ fn grounded_rewrite(task: &str) -> Option<GroundedRewrite> {
     // A word replaced by a longer word that contains it (`smal` → `small`, a
     // typo fix) is only safe word by word for the same reason.
     let words = is_identifier_word(&old) && is_identifier_word(&new);
-    let scope = if words && (renaming || new.contains(&old)) {
+    let scope = if words && (renaming || identifiers || new.contains(&old)) {
         RewriteScope::Word
     } else {
         RewriteScope::Substring
@@ -735,6 +742,17 @@ fn shell_safe_identifier(identifier: &str) -> bool {
 pub(super) fn identifier_tokens(text: &str) -> impl DoubleEndedIterator<Item = &str> {
     text.split(|character: char| !character.is_ascii_alphanumeric() && character != '_')
         .filter(|token| valid_identifier(token))
+}
+
+/// Whether `clause` is one identifier spelled the way only code spells words:
+/// with an underscore, a digit or a capital after its first letter
+/// (`CODE_FENCE`, `url_fits`, `parseJson`), never a prose word such as `Hello`.
+fn spelled_as_code(clause: &str) -> bool {
+    let clause = clause.trim();
+    valid_identifier(clause)
+        && clause.chars().skip(1).any(|character| {
+            character == '_' || character.is_ascii_digit() || character.is_ascii_uppercase()
+        })
 }
 
 fn valid_identifier(identifier: &str) -> bool {

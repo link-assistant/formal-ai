@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Older releases are archived under `docs/changelog/` so that no file
 exceeds the repository's 1500-line cap (newest first):
 
-- [0.355.0 to 0.356.0](docs/changelog/releases-from-0.355.0.md)
+- [0.355.0 to 0.356.3](docs/changelog/releases-from-0.355.0.md)
 - [0.353.0 to 0.354.1](docs/changelog/releases-from-0.353.0.md)
 - [0.352.0 to 0.352.1](docs/changelog/releases-from-0.352.0.md)
 - [0.346.0 to 0.351.0](docs/changelog/releases-from-0.346.0.md)
@@ -20,6 +20,189 @@ exceeds the repository's 1500-line cap (newest first):
 - [0.1.0 to 0.104.0](docs/changelog/releases-from-0.1.0.md)
 
 <!-- changelog-insert-here -->
+
+## [0.359.12] - 2026-12-29
+
+### Fixed
+- Disable Codex daemon auto-start in temporary homes so saved sessions can be resumed without leaving a background server running after each invocation (#1722).
+
+## [0.359.11] - 2026-12-26
+
+### Fixed
+- Restore Hive draft selection, standalone Rust dependency resolution and release dispatch checks. Update audited dependencies and retry failed packaging log uploads.
+- Isolate temporary benchmark source caches by case and retry a transient OEIS request once without changing the grading floor.
+
+## [0.359.10] - 2026-12-20
+
+### Fixed
+- Continue independent work after missing artifacts, dependency frames or incomplete reads. Follow workflow inputs to installer locks and plan requested interfaces with callers and tests while keeping unfinished tasks unverified (#1716).
+
+## [0.359.9] - 2026-12-11
+
+### Fixed
+
+- Isolate Aider's pipx storage, reuse installed Node headers for native npm
+  dependencies, and derive lifecycle reviews from the current lockfiles.
+- Make Desktop release consumers verify the producer's stable-tag authorization
+  offline, retain the live publication check, and fix Windows sandbox builds.
+- Keep the learning-adoption replay offline while checking the same routing and
+  topic decisions.
+- Qualify isolated work-item tasks with the release-attested slim runtime and
+  verify the Hive checkout and client startup before creating task fixtures.
+- Require the patched serde_json release in maintained CI scripts and retain
+  Cargo audit's failure status for confirmed findings.
+- Explain how to restore Docker Hub access when release preflight rejects the
+  configured credential.
+- Retry incomplete Bun installs throughout CI and verify the installed
+  executable before workflows depend on it.
+- Verify that generated release commits update the tracked specification
+  witness and keep the Cargo lockfile's package version synchronized.
+- Keep attachment intake within the settled tool-result route and verify the
+  planner route budget in the fast pull-request checks.
+- Retain opt-in compiler cache backend messages after main lint failures.
+- Check the exact published release source through a separate CI dispatch.
+- Match direct Agent CLI report sessions to their persisted server logs in CI.
+- Report an explicit refusal for untracked source owners without a spurious Git error.
+- Cancel nested client process groups at the agentic matrix deadline and retain
+  transcripts within the job budget.
+- Include source retrieval outcomes and failed answer metadata in opt-in
+  benchmark traces.
+- Retry interrupted JavaScript sparse checkouts within the existing budget.
+- Validate release dispatch permissions and conditions with one shared policy.
+
+### Fixed
+
+- Work-item sessions can use caller-materialized public GitHub PNG and SVG attachments as evidence. Missing required attachments identify the affected obligations and leave independent repository work available.
+
+### Security
+
+- Update `serde_json` to 1.0.157 in all Cargo lockfiles to address RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+
+## [0.359.8] - 2026-12-07
+
+### Fixed
+
+- Verify staged, mirrored, and multi-architecture full Docker images with a private cgroup namespace and delegated resource controllers before publication.
+
+### Fixed
+
+- Open the interactive chat in the VS Code Webview and load its classic worker scripts, seeds and WASM through the extension's resource proxy.
+- Bundle the VS Code worker sources for a single fetch and exclude app sources already compiled into the Webview bundles.
+
+## [0.359.7] - 2026-12-06
+
+Verify that Formal AI can start after Cargo installation on Unix and Windows,
+and add a read-only installer diagnosis for executable permissions and PATH.
+
+## [0.359.6] - 2026-12-06
+
+### Fixed
+- Restore CI checks for the desktop Glob dependency, native workflow contracts, and the nested Docker marker. Qualify releases with OpenCode 2 and preserve context export for both OpenCode SQLite schemas.
+
+## [0.359.5] - 2026-12-05
+
+### Fixed
+- Keep JavaScript and Rust agentic response metadata in parity and avoid external retrieval during speculative local planning.
+- Stabilize fixture-backed qualification and retain diagnostics when release client, Task Ladder, and nested Docker checks fail.
+- Update vulnerable transitive dependencies in desktop packaging and released-client verification.
+
+## [0.359.4] - 2026-12-05
+
+### Fixed
+
+- OpenAI Chat Completions and Responses report answer status and live retrieval provenance. Structured replies identify placeholder fields and the rules used to derive supported values. ([#1618](https://github.com/link-assistant/formal-ai/issues/1618))
+
+## [0.359.3] - 2026-12-04
+
+### Fixed
+
+- Keep generic writing requests on specialized routes unless they name a file destination. Preserve explicit file reads, writes, and composition.
+- Bound OpenCode acceptance probes and retain partial transcripts when a client stalls. Use a small pinned image for Docker smoke checks.
+- Qualify the work-item runtime before hosted writes and give each scheduled benchmark suite a separate live-source cache.
+- Grade BIG-bench object counting against every accepted upstream answer. Add optional hosted MBPP synthesis diagnostics.
+- Include the desktop tool router's confinement module and policy so the installed VS Code extension can activate.
+
+### Security
+
+- Update the browser sanitizer DOMPurify to 3.5.1.
+
+## [0.359.2] - 2026-12-04
+
+### Fixed
+
+- Process Telegram webhook captions addressed to the bot with the same mention handling as message text.
+- Enforce the Telegram sandbox's mount, network, and resource policies when using the Start runner.
+
+## [0.359.1] - 2026-12-03
+
+### Fixed
+
+- Scope Telegram agreement decisions to each user and conversation, request fresh consent when the policy changes, and show consent buttons in guest replies.
+- Keep Telegram uploads, downloads and generated artifacts inside the conversation playground and enforce supported types and size limits.
+- Apply shorter scoped retention limits and remove a conversation's execution containers when its playground expires.
+
+## [0.359.0] - 2026-12-01
+
+### Added
+- The Telegram bot is a Docker-first coding assistant (issue #1677). Every conversation gets a persistent playground folder. That folder is the only mount of an ephemeral `docker run --rm` container per command, which runs with an allowlisted image, no network, dropped capabilities and memory, CPU, pids and time limits. Execution is on by default. A refusal names the backend and reports no output.
+- After an idle timeout (60 minutes by default, configurable per chat) the playground's containers are removed and the folder is kept. `/reset` empties the folder, `/forget` deletes it, and folders idle for 7 days are cleaned up.
+- In groups the bot replies only to a mention, a reply to its own message, its own commands, or optional per-chat trigger patterns. Private chats are denied by default; the owner, admins and users added with `/allow` get answers.
+- The owner comes from `FORMAL_AI_TELEGRAM_OWNER_ID` or is the first private-chat user; the owner manages admins with `/admin add|remove`.
+- Users must accept the terms and privacy notice with Accept/Decline buttons first. Consent is versioned, so changing the version asks again, and declining refuses processing.
+- The bot supports Guest Mode (`guest_message` answered with `answerGuestQuery` and a private-chat handoff) and an optional inline mode.
+- Inbound files are saved to the playground with `getFile` and ground the answer. "…and give me the file" sends the produced file with `sendDocument`, or the output as `result.txt`. Files above 50 MB are refused honestly.
+- Questions go to a daily log. The log records only users who accepted the terms, uses a pseudonymous chat id, redacts personal data and expires after 30 days. `--silent` or `question_log.enabled false` turns it off.
+- Settings live in scoped `.lino` files: a global file, `FORMAL_AI_TELEGRAM_*` environment variables, and per-chat files. Unsafe keys are pinned globally, and per-chat values can only tighten limits. `/set`, `/settings` and `/set global` (owner/admins only) edit them. See `docs/configuration/telegram.md`.
+
+### Changed
+- The chat-title heuristic that answered unaddressed group messages is removed, also from the webhook path.
+- An empty `FORMAL_AI_TELEGRAM_ALLOWED_UPDATES` now polls the bot defaults, which add `callback_query`, `guest_message` and `inline_query`.
+
+## [0.358.3] - 2026-12-01
+
+### Fixed
+- `Create a JavaScript file sum.mjs that exports a function sum(a, b) returning a + b.` now writes the declared function to `sum.mjs` and checks it with `node --check`, instead of ending with "Coding research remains unresolved". A program saved under any seeded suffix of the requested language (`.mjs` for JavaScript) now counts as that language's program file in the task acceptance check (issue #1668).
+
+## [0.358.2] - 2026-12-01
+
+### Fixed
+- Client brevity prompts such as OpenCode's "fewer than 4 lines ... unless user asks for detail" no longer replace how-to, what-is and search answers with "Cannot satisfy output constraint". Detail cues are now recognised in all five languages (issue #1668).
+- Reasoning traces narrate client-instruction checks in the user's language instead of printing raw `request constraint: system[0]:output:...` records (issue #1668).
+
+### Fixed
+
+- Agentic answers and reasoning traces print cited links in readable form (`https://ru.wikihow.com/хорошо-покакать` instead of percent-escapes) and cite Creative Commons licence deeds without the trailing slash (`https://creativecommons.org/licenses/by-nc-sa/3.0`). Code spans, fenced blocks, and preserved bodies stay byte-exact (issue #1668).
+
+### Fixed
+
+- "Составь отчёт об ошибке", the bare "Отчёт об ошибке" and "Отправь отчёт об ошибке" (and their English, Hindi, Chinese and Spanish equivalents) now all open the Formal AI bug-report flow, while questions such as "What is a bug report?" or "Read the error report in log.txt" no longer trigger it: the report-document noun phrase is a data-owned role, cut out before the verb/subject rule (issue #1668).
+
+### Fixed
+
+- How-to questions that mention a computer ("Как пользоваться OBS для записи видео с экрана компьютера?", "How do I install OBS on my computer?") now reach the wikiHow/web procedure lane instead of a `list_dir` gap. A verified JS guide keeps its `procedural_how_to_guide` link and the task's own casing ("OBS"). Hindi and Chinese "how" in the middle of a sentence count as a procedure question (issue #1668).
+- "Write … to notes.txt" routes to `write_file` in English, Russian and Hindi, as it already did in Spanish. "Write the contents of notes.txt" still reads the file. "Escriba …" and "Quiero escribir …" are now detected as Spanish (issue #1668).
+- Capability-gap and response-language demonstrations are answered in the prompt's language (issue #1668).
+- Claude Code's session-title request (`{"title": …}`) gets a capitalized title in the requested JSON shape instead of an unsatisfiable-constraint refusal (issue #1668).
+- Answers that carry an output projection now print readable links too (issue #1668).
+
+### Fixed
+- `formal-ai context learn` and `POST /v1/conversations/{id}/learn` queue the reported conversation for dreaming. The idle dreaming thread turns it into a reviewable `reported_conversation` record. The CLI prints one localized sentence instead of a raw `formal-ai-log-v1` record and broken JSON; `--format json` keeps the record for scripts (issues #1666, #1668).
+- A report's dialog reproduction tells each turn once. Replayed reasoning, OpenCode's title request and differently shaped harness and server records no longer triple it (issue #1666).
+- Codex answers print headings as bold lines, because Codex shows the `##` markers literally. Plain-text answers flatten headings with the same fence-aware rule (issue #1668).
+- With `gh` signed out, `formal-ai report create-issue` offers GitHub's prefilled issue form, and the agentic reply says so in the dialog language. CLI errors print as plain text, not as quoted and escaped `Debug` output (issue #1668).
+- The report flow says its intro once per user turn instead of before every Codex question round. The question header is localized, and Spanish report prompts are recognised (issue #1668).
+- The JS Formal AI sub-agent answers value, show-function, list-functions, count and "which files mention" questions about source files. It runs a test command without the trailing prose, replaces every occurrence of an identifier, reads "above/below" a line, and no longer writes a described function as literal text (issue #1668).
+
+### Changed
+- Requests that declare an agentic CLI session are captured into per-session dialog logs by default; `/health` reports `logs.session_capture`. OpenCode's matching `x-session-affinity` and `X-Session-Id` headers count as a session declaration (issue #1668).
+
+## [0.358.1] - 2026-11-30
+
+### Fixed
+
+- Compare checked-in and rebuilt WASM by bytes so changes to executable permissions leave the gate green.
+- Replay scoped client and typed composition regressions before merging. Exercise Codex report approval and retain failed release-client evidence.
+- Derive string rotation periods and Boolean predicates from the requested operations, with coverage for overlapping cues.
 
 ## [0.358.0] - 2026-11-30
 
@@ -1033,24 +1216,3 @@ Extract worker notation and code-refactoring sections into named modules to remo
 ### Fixed
 
 - Preserve Formal AI report-session metadata through Gemini CLI shell redaction and verify both conversation exports before publishing a release, including reports with a trimmed issue preview.
-
-## [0.356.3] - 2026-11-22
-
-### Added
-
-- Answer bilingual label classification, record questions, field extraction, and language identification from supplied text with supporting quotations.
-- Correct supported English and Russian grammar forms with Wiktionary evidence and publish bilingual task-parity measurements for the 0.356.0 release.
-
-## [0.356.2] - 2026-11-21
-
-### Added
-
-- Serve deterministic, multilingual concept-link vectors through the OpenAI embeddings API and advertise their fixed dimensions in the model listing.
-
-## [0.356.1] - 2026-11-21
-
-### Fixed
-
-- Restore greetings, conversation titles, and GitHub report confirmations in external CLI clients.
-- Retain wrapper diagnostics in the background and associate report exports with the active client session.
-- Require greeting and report smoke tests against the selected binary before an automatic or manual release.

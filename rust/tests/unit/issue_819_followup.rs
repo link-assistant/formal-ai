@@ -104,14 +104,28 @@ fn local_find_without_matches_is_explained_in_every_supported_language() {
 }
 
 #[test]
-fn report_destination_question_allows_multiple_selections() {
+fn opencode_report_destination_question_allows_multiple_selections() {
+    let call = one_call(
+        &[ChatMessage::user("Report this problem")],
+        &["question", "bash"],
+    );
+    assert_eq!(call.tool, "question");
+    let args = arguments(&call);
+    assert_eq!(args["questions"][0]["multiple"], true, "{args}");
+}
+
+#[test]
+fn codex_report_destination_question_offers_three_single_choice_presets() {
     let call = one_call(
         &[ChatMessage::user("Report this problem")],
         &["request_user_input", "bash"],
     );
     assert_eq!(call.tool, "request_user_input");
     let args = arguments(&call);
-    assert_eq!(args["questions"][0]["multiple"], true, "{args}");
+    let question = &args["questions"][0];
+    assert_eq!(question["multiple"], false, "{args}");
+    assert_eq!(question["multiSelect"], false, "{args}");
+    assert_eq!(question["options"].as_array().unwrap().len(), 3, "{args}");
 }
 
 /// Claude Code's AskUserQuestion reads `multiSelect`, not OpenCode's

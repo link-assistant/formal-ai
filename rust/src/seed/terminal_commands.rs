@@ -37,6 +37,9 @@ pub struct TerminalCommandVocabulary {
     pub command_nouns: Vec<String>,
     /// Natural-language words that do not identify an executable.
     pub prose_words: Vec<String>,
+    /// Conjunctions that, followed by a prose clause, end an unquoted command
+    /// (issue #1668).
+    pub clause_joiners: Vec<String>,
     /// Unambiguous command tokens accepted without a run/execute prefix.
     pub bare_shell_tokens: Vec<String>,
     /// Leading shell command tokens (e.g. `ls`, `git`).
@@ -73,6 +76,7 @@ pub fn terminal_command_vocabulary() -> TerminalCommandVocabulary {
                 vocab.passthrough_prefixes = collect_language_values(group, "prefix");
             }
             "prose-words" => vocab.prose_words = collect_language_values(group, "word"),
+            "clause-joiners" => vocab.clause_joiners = collect_language_values(group, "word"),
             "command_nouns" => vocab.command_nouns = collect_language_values(group, "noun"),
             "bare_shell_tokens" => vocab.bare_shell_tokens = collect_values(group, "token"),
             "shell_tokens" => vocab.shell_tokens = collect_values(group, "token"),

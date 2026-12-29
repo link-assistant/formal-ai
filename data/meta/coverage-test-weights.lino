@@ -439,6 +439,14 @@ coverage-test-weights
   test "agentic_coding::coding_research_production::canonical_native_production_route_handles_cold_held_out_typescript_and_reuses_without_writes"
     # Unfinished at whole-shard expiry; preserve the missing completion as failure.
     seconds 776.792
+
+  # Issue #1698: the replacement cases initially use native schedule estimates
+  # until an instrumented run measures them. The original observation above
+  # remains available for replaying the historical shard.
+  test "agentic_coding::coding_research_production::canonical_native_production_route_handles_cold_held_out_typescript"
+    seconds 565
+  test "agentic_coding::coding_research_production::canonical_native_production_route_reuses_held_out_typescript_without_writes"
+    seconds 490
   test "agentic_coding::issue_1069_ladder_change_tasks::issue_1069_every_ladder_leaf_reaches_a_real_change"
     seconds 472.964
   test "issue_1095_continuation_cue::changed_or_intervening_objectives_do_not_reuse_the_prior_source"

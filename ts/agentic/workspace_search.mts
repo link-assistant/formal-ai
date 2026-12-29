@@ -306,10 +306,15 @@ function hitsOf(payload, capability, root) {
   for (const line of payload.split('\n')) {
     if (capability === Capability.Grep) {
       const quoted = line.trimStart();
+      const row = quoted === line ? shellHit(line) : null;
       if (quoted !== line) {
         const space = quoted.indexOf(' ');
         const numbered = space < 0 ? null : numberedText(quoted.slice(space + 1));
         if (numbered !== null && file !== null) hits.push([file, ...numbered]);
+      } else if (row !== null) {
+        // Claude Code's Grep and ripgrep print `path:line:text` rows rather
+        // than a file heading (issue #1668).
+        hits.push([relativePath(row[0], root), row[1], row[2]]);
       } else if (line.endsWith(':')) {
         file = relativePath(line.slice(0, -1), root);
       }

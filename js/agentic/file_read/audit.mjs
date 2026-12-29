@@ -11,6 +11,7 @@ import { wordsForRole } from '../crate/seed_meanings.mjs';
 import { agenticMessage } from '../messages.mjs';
 import { extractJsonishValue } from './supplied.mjs';
 import { slicedLines } from '../workspace_line_operation.mjs';
+import { sourceQueryAnswer } from './source_query.mjs';
 
 const ROLE_FILE_ANALYSIS_GAP_MARKER = 'file_analysis_gap_marker';
 
@@ -50,6 +51,8 @@ export function fileReadFinalAnswer(mode, files, request) {
     }
     case 'audit':
       return boundedAuditAnswer(files, request);
+    case 'source':
+      return files.map(([path, content]) => sourceQueryAnswer(mode.query, path, content)).join('\n\n');
     case 'line_slice':
       return files.map(([path, content]) => {
         const sliced = slicedLines(content, mode);

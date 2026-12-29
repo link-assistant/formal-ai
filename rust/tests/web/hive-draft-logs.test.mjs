@@ -17,6 +17,18 @@ function workspace(t){
  const directory=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'formal-ai-draft-logs-')));
  t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));return directory;
 }
+test('Hive diagnostics follow the current command module and leave the launcher intact', t=>{
+ const hive=workspace(t),command='src/lib/github/automation/commands/formal-ai-draft.mjs';
+ const entry=path.join(hive,'scripts/formal-ai-draft.mjs');
+ const launcher="#!/usr/bin/env node\nimport '../"+command+"';\n";
+ fs.mkdirSync(path.dirname(entry));fs.writeFileSync(entry,launcher);
+ fs.mkdirSync(path.dirname(path.join(hive,command)),{recursive:true});
+ fs.writeFileSync(path.join(hive,command),publicRunner);
+ const report=prepareDraftDiagnostics({hive,logDirectory:path.join(hive,'logs'),upstreamCommit:HIVE_DRAFT_PIN,readHead:()=>HIVE_DRAFT_PIN});
+ assert.equal(report.path,command);
+ assert.equal(fs.readFileSync(entry,'utf8'),launcher);
+ assert.equal(fs.readFileSync(path.join(hive,command),'utf8'),adaptDraftDiagnostics(publicRunner));
+});
 const publicRunner=fs.readFileSync(path.join(root,'rust/tests/fixtures/hive-draft-runner.mjs.txt'),'utf8');
 test('source-qualified shared runner retains full payloads on the existing mounted directory without changing solve',t=>{
  const directory=workspace(t),hive=path.join(directory,'hive'),logs=path.join(directory,'logs');

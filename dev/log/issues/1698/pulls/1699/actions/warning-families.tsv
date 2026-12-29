@@ -1,0 +1,36 @@
+occurrences	run	line	message
+21	41768761745	1342	##[error]Process completed with exit code 1.
+7	46458657095	827	##[warning]#1240 has had no update for 42 days (threshold 30): Implement Hello World in Rust
+5	46458657095	828	##[warning]#1242 has had no update for 42 days (threshold 30): [WIP] Implement Hello World in Scala
+3	46458657095	826	##[warning]#1238 has had no update for 42 days (threshold 30): [WIP] Implement Hello World in Kotlin
+3	46458657095	837	##[warning]#1260 has had no update for 42 days (threshold 30): Implement Hello World in Kotlin
+3	47677623342	45490	##[warning]The command is still running after 756s (70% of its 1080s execution budget). Speed up or repartition it before the budget terminates the step.
+1	46452184026	3090	##[error]formal-ai benchmark run --suite mbpp exited non-zero; the remaining suites still ran
+1	46452184026	7414	##[warning]ascent_transitive_closure: passed=5 unchanged over the last three runs at slice 5 (2026-08-24, 2026-08-31, 2026-09-07); a stalled suite is a warning until it moves (issue #1085 D5.2)
+1	46452184026	7415	##[warning]coedit: passed=0 unchanged over the last three runs at slice 20 (2026-08-24, 2026-08-31, 2026-09-07); a stalled suite is a warning until it moves (issue #1085 D5.2)
+1	46452184026	7416	##[warning]egg_math: passed=20 unchanged over the last three runs at slice 20 (2026-08-24, 2026-08-31, 2026-09-07); a stalled suite is a warning until it moves (issue #1085 D5.2)
+1	46452184026	7417	##[warning]gsm8k: passed=2 unchanged over the last three runs at slice 20 (2026-08-24, 2026-08-31, 2026-09-07); a stalled suite is a warning until it moves (issue #1085 D5.2)
+1	46452184026	7418	##[warning]math: passed=0 unchanged over the last three runs at slice 20 (2026-08-24, 2026-08-31, 2026-09-07); a stalled suite is a warning until it moves (issue #1085 D5.2)
+1	46452184026	7419	##[warning]object_counting: passed=0 unchanged over the last three runs at slice 20 (2026-08-24, 2026-08-31, 2026-09-07); a stalled suite is a warning until it moves (issue #1085 D5.2)
+1	46452184026	7420	##[warning]swebench_lite: passed=0 unchanged over the last three runs at slice 1 (2026-08-24, 2026-08-31, 2026-09-07); a stalled suite is a warning until it moves (issue #1085 D5.2)
+1	46458657095	781	##[warning]CI/CD Pipeline / Test (${{ matrix.os }} / ${{ matrix.test-suite }})${{ matrix.shard && format(' shard {0}/{1}', matrix.shard, matrix.shards) || '' }} / Run tests used >=75.4% of its 1080s TEST_BUDGET_SECONDS (worst of 32 runs, run 46380701930, which was cut short).
+1	46458657095	815	##[warning]d985121e8 ("chore: release v0.358.1") has no direct CI/CD Pipeline run, and the latest listed direct run is 1 commit(s) behind it. The tip's recorded author is a bot. A push authenticated with the repository's GITHUB_TOKEN creates no workflow run.
+1	46458657095	825	##[warning]#1236 has had no update for 43 days (threshold 30): JavaScript: expose provenance-preserving categorical evidence assessment for legal reasoni
+1	46458657095	842	##[warning]#1274 has had no update for 42 days (threshold 30): Implement Hello World in Scala
+1	46458657095	845	##[warning]59 more stale pull requests are listed in the step summary
+1	46458657095	941	##[error]The main branch of link-assistant/formal-ai does not require these status checks: "Fast Linux source and requirement checks", "Native type and lint check / Rust compile inputs changed", "Pipeline Status".
+1	47648179790	35319	##[warning]The command is still running after 840s (70% of its 1200s execution budget). Speed up or repartition it before the budget terminates the step.
+1	47648179790	35359	##[error]The command was terminated after 1201s, its full 1200s execution budget. The budget expires before `timeout-minutes` so this reports as a failure instead of a cancelled job (issue #977, issue #1017). Speed up or repartition the work, or raise the budget together with the job timeout.
+1	47648179790	57554	##[error]not every shard succeeded (ladder=failure). A failed, timed-out (cancelled) or skipped shard is a missing measurement, never a pass.
+1	47648179790	57963	##[error]not every shard succeeded (ladder=failure, leaf-evidence=failure, composites=skipped). A failed, timed-out (cancelled) or skipped shard is a missing measurement, never a pass.
+1	47672278912	1973	##[error][DRAFT_IMAGE_UNAVAILABLE] Could not pull konard/hive-mind:2.51.2 after 1 attempt: Error response from daemon: manifest for konard/hive-mind:2.51.2 not found: manifest unknown: manifest unknown
+1	47672278912	1987	##[warning]the shared Hive Mind checkout produced no attempt-identity.json; it predates the attempt identity contract (link-assistant/hive-mind#3909); zero current-source credit
+1	47677622963	2220	npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+1	47677622963	2221	npm warn deprecated prebuild-install@7.1.3: No longer maintained. Please contact the author of the relevant native addon; alternatives are available.
+1	47677622963	2222	npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+1	47677622963	2225	npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+1	47677622963	2226	npm warn install-scripts   better-sqlite3@13.0.3 (install: node-gyp rebuild)
+1	47677622963	2227	npm warn install-scripts
+1	47677622963	2228	npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+1	47677622963	2280	##[warning]This extension consists of 1627 files, out of which 309 are JavaScript files. For performance reasons, you should bundle your extension: https://aka.ms/vscode-bundle-extension. You should also exclude unnecessary files by adding them to your .vscodeignore: https://aka.ms/vscode-vscodeignore.
+1	47677623342	139623	##[error]Pipeline failed. Failing jobs: auto-release

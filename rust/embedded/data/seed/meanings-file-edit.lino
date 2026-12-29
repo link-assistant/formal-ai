@@ -145,7 +145,50 @@ meanings
     lexeme en
       words "everywhere" "all occurrences" "every occurrence" "all instances" "throughout the file" "in all occurrences"
       words "in every occurrence" "in all instances" "in all places"
+      words "every occurrence of" "all occurrences of" "each occurrence of" "every instance of" "all instances of"
     lexeme ru везде "все вхождения" "во всём файле" "во всех вхождениях"
     lexeme hi "हर जगह" "सभी जगह"
     lexeme zh 所有出现处 全部出现处
-    lexeme es "en todas partes" "todas las apariciones" "en todas las apariciones"
+    lexeme es "en todas partes" "todas las apariciones" "en todas las apariciones" "todas las apariciones de"
+  source-declaration-show
+    defined-by relation
+    role source-declaration-show-cue
+    precondition "a request names one source file and one function it declares"
+    effect "the answer is that function's declaration with the comments above it, read from the file, not the whole file (issue #1668)"
+    unit "not applicable"
+    example "show the function url_fits from cli_report_form.rs"
+    lexeme en
+      words "show the function" "show me the function" "print the function" "display the function" "show function"
+      words "show the definition of" "show me the definition of" "show the body of" "print the body of"
+    lexeme ru "покажи функцию" "выведи функцию" "покажи определение" "покажи тело функции"
+    lexeme hi "फ़ंक्शन दिखाओ" "फ़ंक्शन दिखाएँ" "फ़ंक्शन की परिभाषा दिखाओ"
+    lexeme zh 显示函数 打印函数 展示函数 函数的定义
+    lexeme es "muestra la función" "muéstrame la función" "imprime la función" "muestra la definición de"
+  source-declarations-list
+    defined-by relation
+    role source-declarations-list-cue
+    precondition "a request names one source file and asks which functions it declares"
+    effect "the answer lists the names the file declares as functions, in file order (issue #1668)"
+    unit "not applicable"
+    example "list the functions defined in cli_report_form.rs"
+    lexeme en
+      words "list the functions" "list all functions" "list all the functions" "list functions" "which functions"
+      words "what functions" "functions defined in" "functions declared in"
+    lexeme ru "перечисли функции" "перечисли все функции" "какие функции" "список функций"
+    lexeme hi "सभी फ़ंक्शन" "फ़ंक्शनों की सूची" "कौन से फ़ंक्शन" "कौन-से फ़ंक्शन"
+    lexeme zh 列出函数 列出所有函数 哪些函数 函数列表
+    lexeme es "enumera las funciones" "lista las funciones" "qué funciones" "lista de funciones"
+  source-occurrence-count
+    defined-by relation
+    role source-occurrence-count-cue
+    precondition "a request names one source file and one name or quoted text in it"
+    effect "the answer counts the whole-word occurrences of the name, or the occurrences of the quoted text, read from the file (issue #1668)"
+    unit occurrence
+    example "how many times does form_url appear in cli_report_form.rs"
+    lexeme en
+      words "how many times does" "how many times is" "how many times" "count the occurrences of" "count occurrences of"
+      words "number of occurrences of" "how many occurrences of"
+    lexeme ru "сколько раз" "сколько вхождений" "посчитай вхождения"
+    lexeme hi "कितनी बार" "कितने बार"
+    lexeme zh 多少次 几次 出现次数
+    lexeme es "cuántas veces" "cuantas veces" "cuenta las apariciones de" "número de apariciones de"

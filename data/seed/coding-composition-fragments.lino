@@ -94,9 +94,9 @@ meanings
     supports running_prefix
     supports quantifier_any
     idiom "any(total < 0 for total in __import__('itertools').accumulate({items}))"
-    fragment_signature "sequence<integer>"
+    fragment_signature "sequence<unknown:0>"
     fragment_result boolean
-    precondition "a sequence of signed integer changes, applied from a zero starting total"
+    precondition "a finite sequence of signed real-number changes, applied from a zero starting total"
     effect "return whether any cumulative total is negative, even if it later recovers"
     unit boolean
     example "[3, -4, 8] crosses below zero"

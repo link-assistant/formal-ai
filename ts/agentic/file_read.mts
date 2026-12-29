@@ -15,6 +15,7 @@ import { classifyTool } from './capability_router.mjs';
 import { Capability } from './capability.mjs';
 import { Progress } from './progress.mjs';
 import { sourceReadAnswer } from './file_read/source.mjs';
+import { SourceQuery, sourceQueryFor } from './file_read/source_query.mjs';
 import { fileReadWindowStart, toolResultRecords, readResultForPath, grepResultForPath, runRecordForCommand } from './file_read/records.mjs';
 export { toolResultRecords, readResultForPath, grepResultForPath, runRecordForCommand, samePath } from './file_read/records.mjs';
 import { latestUserRequest, plainText, rustLines } from './content.mjs';
@@ -28,7 +29,7 @@ import { explicitPassthroughCommand } from './shell_command.mjs';
 const SHELL_OPERATORS = ['&&', '||', ';', '|', '>'];
 import { commandArgument, harnessReportedFailure, render, stripTransportEnvelope } from './tool_result.mjs';
 import { byteOrder, eqIgnoreAsciiCase, replaceAllLiteral, rsplitOnce, splitWhitespace, toAsciiLowercase,
-  trim, trimMatches } from './crate/rust_str.mjs';
+  trim, trimEndMatches, trimMatches } from './crate/rust_str.mjs';
 import { mentionsRole, wordsForRole } from './crate/seed_meanings.mjs';
 import { fileReadFinalAnswer } from './file_read/audit.mjs';
 import { lineSlice } from './workspace_line_operation.mjs';
@@ -53,13 +54,18 @@ export const FileReadMode = Object.freeze({
   extractValue: (key) => ({ kind: 'extract_value', key }),
   /** A run of lines (`lineSlice` in workspace_line_operation.mjs, PR #1188 G33). */
   lineSlice: (slice) => ({ kind: 'line_slice', ...slice }),
+  /** A question about the source the file holds (`SourceQuery`, issue #1668). */
+  source: (query) => ({ kind: 'source', query }),
 });
+export { SourceQuery };
 
 /** `FileReadMode` equality (`==`): Rust built-in `#[derive(PartialEq)]` on `FileReadMode`. */
 export function sameMode(left, right) {
   return left.kind === right.kind && (left.kind !== 'extract_value' || left.key === right.key)
     && (left.kind !== 'line_slice'
-      || (left.from === right.from && left.to === right.to && left.fromEnd === right.fromEnd));
+      || (left.from === right.from && left.to === right.to && left.fromEnd === right.fromEnd))
+    && (left.kind !== 'source'
+      || (left.query.kind === right.query.kind && left.query.name === right.query.name));
 }
 
 const isAudit = (mode) => mode.kind === 'audit';
@@ -207,6 +213,11 @@ export function fileReadTaskFor(prompt) {
   if (asksToReadFileInFolder(lower)) {
     return listThenReadTask(directoryForListRead(prompt) ?? '.', 'first', modeForPrompt(prompt));
   }
+  // "Show the function url_fits from form.rs", "List the functions defined
+  // in form.rs", "How many times does form_url appear in form.rs?" read the
+  // one named file and answer about its source (issue #1668).
+  const sourceQuery = sourceQueryFor(prompt);
+  if (sourceQuery !== null) return directTask(sourceQuery.path, FileReadMode.source(sourceQuery.query), false);
   const readPaths = readPathsNamedBesideTheirCue(prompt);
   if (readPaths.length > 1) return directManyTask(readPaths, modeForPrompt(prompt));
   if (readPaths.length === 1) return directTask(readPaths[0], modeForPrompt(prompt), false);
@@ -261,7 +272,10 @@ function extractValueKey(prompt) {
   const at = toAsciiLowercase(prompt).indexOf(marker);
   if (at < 0) return null;
   const rest = prompt.slice(at + marker.length);
-  const key = trimMatches(splitWhitespace(rest)[0] ?? '', (character) => !isFilePathChar(character));
+  const key = trimEndMatches(
+    trimMatches(splitWhitespace(rest)[0] ?? '', (character) => !isFilePathChar(character)),
+    (character) => character === '.',
+  );
   return key ? key : null;
 }
 

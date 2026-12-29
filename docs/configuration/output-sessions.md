@@ -58,8 +58,15 @@ JavaScript server, pass `--trace`.
 
 For a complete request/response record grouped by dialog, set
 `FORMAL_AI_DIALOG_LOG_DIR` to a directory before starting the server. This is
-off by default because it records full prompt, source, tool-result, and response
-bodies. Each dialog has its own `.lino` exchange log and, when it carries
+off by default for plain API requests because it records full prompt, source,
+tool-result, and response bodies. A request that declares an agentic CLI
+session (the `X-Formal-AI-Dialog-ID` header, an OpenCode or Grok session
+header, a Claude Code transcript id or a Codex thread) is captured anyway, into
+`dialog-logs` beside the shared memory (`~/.formal-ai/dialog-logs`), so each
+Claude Code, Codex or OpenCode session keeps its full server log for
+`formal-ai context export` and `formal-ai report` (issue #1668). `--silent` and
+`--ephemeral` turn this off too; `GET /health` reports it as
+`logs.session_capture`. Each dialog has its own `.lino` exchange log and, when it carries
 conversation turns, a `.conversation.lino` record. Clients may send
 `X-Formal-AI-Dialog-ID` to select an exact grouping key; without it, the server
 derives a stable key from the first user prompt in the conversation.
@@ -84,7 +91,7 @@ derivation storage. Capture and trace options cannot override this mode.
 The server uses local sources in ephemeral mode and skips live source retrieval.
 `--silent` only disables diagnostics and dialog capture. Check `GET /health`
 for `memory.mode` (`read_only` or `read_write`), the structured log sink's
-`logs.status`, and the two capture flags.
+`logs.status`, and the capture flags.
 
 An ephemeral response can still include in-response evidence. Because the
 server retains no new conversation or derivation, later clients cannot export

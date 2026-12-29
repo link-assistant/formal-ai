@@ -17,6 +17,11 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
+#[path = "language/prose_syntax.rs"]
+mod prose_syntax;
+
+use prose_syntax::{without_code_spans, without_quotations};
+
 /// The detection registry, embedded so the browser worker (`no_std` + `alloc`,
 /// no filesystem) reads exactly the same rules as the native build.
 const LANGUAGE_DETECTION: &str = include_str!("../embedded/data/seed/language-detection.lino");
@@ -543,6 +548,45 @@ fn in_identifier(text: &str, at: usize) -> bool {
     identifier_token(&text[start..end])
 }
 
+/// `text` without its path and identifier tokens, its other words joined by
+/// single spaces (issue #1668). `normalize_prompt` reads `cli_report_form.rs`
+/// and `GITHUB_URL_LIMIT` as the words "report" and "github", so a request that
+/// names them must leave them out before the words are read as an intent.
+/// Mirrored by `proseWords` in `js/agentic/crate/language.mjs`.
+pub fn prose_words(text: &str) -> String {
+    text.split_whitespace()
+        .map(prose_token)
+        .filter(|token| !token.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Characters that end an identifier inside one whitespace token, so
+/// `<tool_use_error>Error` keeps the word "Error" and `{"error":"x_y"}` keeps
+/// "error". Mirrored by `PROSE_MARKUP` in `js/agentic/crate/language.mjs`.
+const PROSE_MARKUP: [char; 14] = [
+    '<', '>', '"', '\'', '`', '{', '}', '(', ')', '[', ']', ',', ';', '=',
+];
+
+/// `token` with each identifier piece between markup characters turned into a
+/// space, trimmed.
+fn prose_token(token: &str) -> String {
+    let mut kept = String::new();
+    let mut piece_start = 0;
+    let keep = |piece: &str, kept: &mut String| {
+        kept.push_str(if identifier_token(piece) { " " } else { piece });
+    };
+    for (index, character) in token.char_indices() {
+        if PROSE_MARKUP.contains(&character) {
+            keep(&token[piece_start..index], &mut kept);
+            kept.push(character);
+            piece_start = index + character.len_utf8();
+        }
+    }
+    keep(&token[piece_start..], &mut kept);
+    String::from(kept.trim())
+}
+
 /// Whether `token` is a path or an identifier: it holds `_`, `/` or `\`, or a
 /// `.` before a letter or a digit (a file extension). Mirrored by
 /// `identifierToken` in `js/agentic/crate/language.mjs`.
@@ -677,61 +721,6 @@ const PROSE_SCRIPT_WEIGHT: usize = 6;
 /// them, so one marker or one accented name cannot outvote a document or a
 /// short sentence (issue #1557). Mirrored by `SHARED_SCRIPT_SHARE`.
 const SHARED_SCRIPT_SHARE: usize = 10;
-
-/// An opening quotation mark and the marks that close it.
-const QUOTATIONS: &[(char, &str)] = &[
-    ('"', "\""),
-    ('\u{201C}', "\u{201D}"),
-    ('\u{00AB}', "\u{00BB}"),
-    ('\u{201E}', "\u{201C}\u{201D}"),
-];
-
-/// Punctuation after which a quotation may open, besides whitespace.
-const QUOTATION_OPENERS_AFTER: &str = "([{|";
-
-/// A line without its closed `code` spans. Mirrored by `withoutCodeSpans`.
-fn without_code_spans(line: &str) -> String {
-    let parts: Vec<&str> = line.split('`').collect();
-    let last = parts.len() - 1;
-    parts
-        .iter()
-        .enumerate()
-        .filter(|(index, _)| index % 2 == 0 || *index == last)
-        .map(|(_, part)| *part)
-        .collect::<Vec<_>>()
-        .join(" ")
-}
-
-/// A line without the quotations that open a token and close on the same
-/// line. A quote mark inside a token (`alt="Image"`) is markup, not a
-/// quotation. Mirrored by `withoutQuotations`.
-fn without_quotations(line: &str) -> String {
-    let characters: Vec<char> = line.chars().collect();
-    let mut kept = String::with_capacity(line.len());
-    let mut index = 0;
-    while index < characters.len() {
-        let character = characters[index];
-        let opens = index
-            .checked_sub(1)
-            .map(|previous| characters[previous])
-            .is_none_or(|previous| {
-                previous.is_whitespace() || QUOTATION_OPENERS_AFTER.contains(previous)
-            });
-        if opens
-            && let Some((_, closers)) = QUOTATIONS.iter().find(|(open, _)| *open == character)
-            && let Some(close) = characters[index + 1..]
-                .iter()
-                .position(|candidate| closers.contains(*candidate))
-        {
-            kept.push(' ');
-            index += close + 2;
-            continue;
-        }
-        kept.push(character);
-        index += 1;
-    }
-    kept
-}
 
 /// The quoted items of the registry's first `key` line — the `prose-syntax`
 /// record's fence and link markers (issue #1557). Mirrored by `registryList`.

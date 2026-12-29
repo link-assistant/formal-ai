@@ -137,6 +137,25 @@ test('pretty JSON statistics retain the same write-error warning', t => {
   assert.match(observed.summary, /60 stored, 20 write errors/u);
 });
 
+test('budgeted steps report new cache writes once', { timeout: 10000 }, t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sccache-step-counts-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const cacheBinary = path.join(directory, 'sccache');
+  const statsFile = path.join(directory, 'stats.json');
+  fs.writeFileSync(cacheBinary, '#!/bin/sh\ncat "$CACHE_STATS_FILE"\n', { mode: 0o700 });
+  fs.writeFileSync(statsFile, '{"cache_writes":0,"cache_write_errors":0}');
+  const runStep = (label, command) => spawnSync('bash', ['scripts/run-with-budget-warning.sh', '10', label, 'sh', '-c', command], {
+    cwd: root, encoding: 'utf8', timeout: 5000,
+    env: { ...process.env, SCCACHE_PATH: cacheBinary, RUSTC_WRAPPER: 'sccache', CACHE_STATS_FILE: statsFile },
+  });
+  const preparation = runStep('Prepare doc dependencies', 'printf \'%s\' \'{"cache_writes":1,"cache_write_errors":43}\' > "$CACHE_STATS_FILE"');
+  assert.equal(preparation.status, 0, preparation.stderr);
+  assert.match(preparation.stderr, /44 cache writes: 43 recorded errors/u);
+  const docTests = runStep('Run doc tests', 'exit 0');
+  assert.equal(docTests.status, 0, docTests.stderr);
+  assert.doesNotMatch(docTests.stderr, /::warning.*Compiler cache/u);
+});
+
 test('healthy, undersampled and unrelated statistics do not create cache warnings', t => {
   for (const stats of [
     { cache_writes: 100, cache_write_errors: 0 },
@@ -181,6 +200,26 @@ test('opt-in diagnostics retain a bounded log tail and preserve warning counts',
   assert.ok(manyLines.stderr.trim().split('\n').length<=83,'at most 80 log lines plus heading and command-suspension markers');
 });
 
+test('opt-in diagnostics retain the startup failure after repeated read-only write errors', t => {
+  const backend='storage write check failed: HTTP 403 https://cache.example.invalid/key?sig=startup-secret\n'+
+    'storage check result: ReadOnly\n'+
+    'Error executing cache write: Cannot write to read-only storage\n'.repeat(1400);
+  const observed=cacheWriteReport(t,'',{log:backend,verbose:true});
+  assert.match(observed.stderr,/storage write check failed: HTTP 403 <cache-url-redacted>/u);
+  assert.match(observed.stderr,/storage check result: ReadOnly/u);
+  assert.match(observed.stderr,/Error executing cache write: Cannot write to read-only storage/u);
+  assert.doesNotMatch(observed.stderr,/startup-secret/u);
+  assert.ok(observed.stderr.trim().split('\n').length<=83);
+});
+
+test('the tail does not expose a signed URL from its first truncated record', t => {
+  const backend='write failed https://cache.example.invalid/key?padding='+'x'.repeat(50000)+
+    '&sig=truncated-record-secret\nlast backend response\n';
+  const observed=cacheWriteReport(t,'',{log:backend,verbose:true});
+  assert.match(observed.stderr,/last backend response/u);
+  assert.doesNotMatch(observed.stderr,/truncated-record-secret/u);
+});
+
 test('missing opt-in backend logs remain a nonfatal diagnostic', t => {
   const observed=cacheWriteReport(t,'',{verbose:true});
   assert.equal(observed.stdout,'');
@@ -207,6 +246,47 @@ test('actual budget wrapper retains backend evidence without replacing command o
   }
 });
 
+function runWithStalledCache(t, env) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sccache-stalled-stats-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const cacheBinary = path.join(directory, 'sccache');
+  const completed = path.join(directory, 'step-completed');
+  fs.writeFileSync(cacheBinary, `#!/bin/sh
+if [ -f "$STEP_COMPLETED" ]; then
+  exec sleep 10
+fi
+printf '%s\n' '{"cache_writes":0,"cache_write_errors":0}'
+`, { mode: 0o700 });
+  const observed = spawnSync('bash', [
+    'scripts/run-with-budget-warning.sh', '10', 'cache fixture',
+    'sh', '-c', 'touch "$STEP_COMPLETED"; exit 23',
+  ], {
+    cwd: root, encoding: 'utf8', timeout: 8300,
+    env: { ...process.env, ...env, SCCACHE_PATH: cacheBinary, RUSTC_WRAPPER: 'sccache', STEP_COMPLETED: completed },
+  });
+  assert.ifError(observed.error);
+  assert.equal(observed.status, 23, observed.stderr);
+  assert.match(observed.stdout, /cache fixture took/u);
+}
+
+test('a stuck compiler cache stats request cannot replace the step result', { timeout: 12000 }, t => {
+  runWithStalledCache(t, {});
+});
+
+test('a stuck compiler cache still has a deadline without GNU timeout', {
+  skip: process.platform === 'win32' && 'the fallback uses POSIX process groups',
+  timeout: 12000,
+}, t => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'sccache-portable-tools-'));
+  t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
+  for (const command of ['awk', 'bash', 'dirname', 'perl', 'ps', 'sh', 'sleep', 'touch']) {
+    const result = spawnSync('bash', ['-c', 'command -v "$1"', 'locate', command], { encoding: 'utf8' });
+    assert.equal(result.status, 0, `the runner must provide ${command}`);
+    fs.symlinkSync(result.stdout.trim(), path.join(bin, command));
+  }
+  runWithStalledCache(t, { PATH: bin });
+});
+
 test('reusable native checks receive the repository diagnostic switch with a quiet default', () => {
   const workflow=YAML.parse(fs.readFileSync(path.join(root,'.github/workflows/native-type-check.yml'),'utf8'));
   assert.equal(workflow.env.FORMAL_AI_CI_VERBOSE, "${{ vars.FORMAL_AI_CI_VERBOSE || 'false' }}");
@@ -230,7 +310,15 @@ test('budgeted compiler cache workflows pass the diagnostic switch to their jobs
   assert.equal(ladder.env?.FORMAL_AI_CI_VERBOSE, "${{ inputs.verbose || vars.FORMAL_AI_CI_VERBOSE || 'false' }}");
 });
 
-test('diagnostic startup selects the write-error message before compiler noise can displace it', t => {
+test('main lint retains the opt-in cache backend response after unsuccessful gates', () => {
+  const workflow = YAML.parse(fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8'));
+  const retain = workflow.jobs.lint.steps.at(-1);
+  assert.equal(workflow.env.FORMAL_AI_CI_VERBOSE, "${{ vars.FORMAL_AI_CI_VERBOSE || 'false' }}");
+  assert.equal(retain.if, "${{ !cancelled() && env.FORMAL_AI_CI_VERBOSE == 'true' }}");
+  assert.equal(retain.run, 'bash scripts/check-sccache-write-health.sh');
+});
+
+test('diagnostic startup selects cache mode and write errors without compiler noise', t => {
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),'sccache-diagnostic-filter-'));
   t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
   const environmentFile=path.join(directory,'environment');
@@ -244,12 +332,13 @@ test('diagnostic startup selects the write-error message before compiler noise c
   }));
   // sccache 0.16.0 uses env_logger's supported level/message-regex syntax.
   // Its server emits this exact prefix before incrementing cache_write_errors.
-  assert.equal(exported.SCCACHE_LOG,'debug/Error executing cache write:');
   assert.equal(exported.SCCACHE_LOG_MILLIS,'1');
   assert.equal(exported.SCCACHE_ERROR_LOG,path.join(directory,'sccache-server.log'));
   const messageFilter=new RegExp(exported.SCCACHE_LOG.split('/')[1]);
   assert(messageFilter.test('Error executing cache write: HTTP 429 reservation refused'));
   assert(messageFilter.test('Error executing cache write: HTTP 409 concurrent key reservation'));
+  assert(messageFilter.test('storage check result: ReadOnly (manually set)'));
+  assert(messageFilter.test('storage check failed for: rate limited'));
   assert(!messageFilter.test('parse_arguments: CannotCache(crate-type, bin): '+ 'argument '.repeat(10000)));
   assert(!messageFilter.test('handle_client: get_stats'));
   assert(action.runs.steps.indexOf(step('Enable opt-in sccache diagnostics'))<

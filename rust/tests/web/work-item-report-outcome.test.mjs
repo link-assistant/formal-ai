@@ -97,7 +97,9 @@ function issueRead(number, page = null) {
   const issue = issues[number];
   return (tool, args) => {
     if (tool === 'bash' && /gh (issue|api) /.test(args.command ?? '')) return issue.title + '\n\n' + issue.body + '\n\n__formal_ai_exit=0\n';
-    if (tool === 'webfetch') return page ?? issue.title + '\n\n' + issue.body;
+    if (tool === 'webfetch' && args.url === `https://github.com/link-assistant/formal-ai/issues/${number}`) {
+      return page ?? issue.title + '\n\n' + issue.body;
+    }
     return undefined;
   };
 }
@@ -127,9 +129,14 @@ for (const number of ['1486', '1489', '1501']) {
 }
 
 test('issue 1486: a link into .github/workflows/ is read at its linked path and nothing is left unresolved', async () => {
-  const { plan, read } = await drive([{ role: 'user', content: prompt(1486) }], tools, issueRead('1486'));
+  const job = 'https://github.com/link-assistant/formal-ai/actions/runs/40475832633/job/122104863176';
+  const page = readFileSync(join(fixtures, 'job-122104863176.txt'), 'utf8');
+  const readIssue = issueRead('1486');
+  const answer = (tool, args) => tool === 'webfetch' && args.url === job ? page : readIssue(tool, args);
+  const { plan, read } = await drive([{ role: 'user', content: prompt(1486) }], tools, answer);
   assert.ok(read.includes('.github/workflows/hive-mind-draft.yml'), JSON.stringify(read));
   const record = reported(plan);
+  assert.ok(record.observations.some(observation => observation.url === job && observation.excerpt === page));
   assert.deepEqual(record.unresolved, [], JSON.stringify(record.unresolved));
   assert.equal(record.reason, 'EvidenceCollected', plan.answer);
 });

@@ -153,7 +153,8 @@ requireIncludes("lib/webview-html.cjs", read("src/lib/webview-html.cjs"), [
   "Content-Security-Policy",
   "'wasm-unsafe-eval'",
   "worker-src",
-  "window.Worker = function",
+  "window.Worker = createWorkerShim(",
+  "new MessageChannel()",
   "importScripts",
   "rebaseUrl",
   "window.FormalAiDesktop",
@@ -184,8 +185,7 @@ requireIncludes("lib/server-process.cjs", read("src/lib/server-process.cjs"), [
 requireIncludes("scripts/prepare-resources.mjs", read("scripts/prepare-resources.mjs"), [
   "dist-web",
   "vendor",
-  "tool-router.cjs",
-  "memory-sync.cjs",
+  "copyDesktopVendorResources(sourceLib, outputVendor)",
   "bundleWebTools",
 ]);
 

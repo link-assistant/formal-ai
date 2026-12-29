@@ -1,11 +1,12 @@
 // Real small Git fixtures and byte-mutated executable receipts; no native compilation.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
 import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync,cpSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
 import {sealSource,importSource,importOfflineSource,nativeInputIdentity,SOURCE_FILE,exportSourceHistory,restoreSourceHistory} from '../../../scripts/native-release-source.mjs';
 import {expectedIdentity,writeExecutableReceipt,verifyExecutableReceipt,verifyArchivedExecutable,NATIVE_TARGETS,RECEIPT_FILE} from '../../../scripts/native-release-artifact.mjs';
 const hash=x=>createHash('sha256').update(x).digest('hex');
@@ -52,6 +53,44 @@ test('tag selection has no synthetic bundle and refuses uncommitted compilation 
  assert.equal(tag.record.bundle,null);assert.equal(tag.record.release_tag,'v1.2.3');
  writeFileSync(join(f.repo,'rust/src/main.rs'),'uncommitted source');
  assert.throws(()=>nativeInputIdentity(f.repo),/uncommitted native compilation input/u);
+});
+
+test('a stable offline consumer replays the producer authorization when GitHub is unavailable',context=>{
+ const f=fixture(context),tag='v1.2.3';
+ git(f.repo,'tag','-a',tag,f.original,'-m','published stable version');
+ git(f.repo,'checkout','--detach',f.original);
+ const packet=join(f.root,'stable');mkdirSync(packet);
+ const sealed=sealSource(f.repo,packet,{head:f.original,tag,run:'42',metadata,compiler:compiler()});
+ const authority={tag,releaseCommit:f.original,defaultCommit:f.base};
+ exportSourceHistory(f.repo,packet,packet,{authority});
+ const preload=join(f.root,'no-github.mjs');
+ writeFileSync(preload,`import cp from 'node:child_process';
+import {syncBuiltinESMExports} from 'node:module';
+const original=cp.execFileSync;
+cp.execFileSync=(command,args,options)=>{
+ if(command==='gh') throw Object.assign(new Error('GitHub API unavailable'),{code:'ETIMEDOUT',signal:'SIGKILL'});
+ return original(command,args,options);
+};
+syncBuiltinESMExports();
+`);
+ const script=fileURLToPath(new URL('../../../scripts/native-release-source.mjs',import.meta.url));
+ for(const [name,overrides,success] of [
+  ['authorized',{},true],
+  ['wrong-default',{defaultCommit:f.selected},false],
+  ['wrong-tag',{tag:'v1.2.4'},false],
+  ['missing',{releaseCommit:''},false],
+ ]){
+  const cwd=join(f.root,name);mkdirSync(cwd);
+  const result=spawnSync(process.execPath,['--import',preload,script,'import-offline',packet],{
+   cwd,encoding:'utf8',timeout:15000,maxBuffer:1048576,
+   env:{...process.env,GITHUB_RUN_ID:'42',NATIVE_REPOSITORY:'fixture/repository',NATIVE_RELEASE_EVENT:'release',
+    NATIVE_SELECTED_HEAD:f.original,NATIVE_SELECTION_SHA256:sealed.sha256,
+    NATIVE_SOURCE_AUTHORITY:JSON.stringify({...authority,...overrides})},
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status===0,success,name+'\n'+result.stderr);
+  if(success)assert.equal(git(cwd,'rev-parse','refs/tags/'+tag+'^{commit}'),f.original);
+ }
 });
 
 test('exact native executable receipt rejects every independent build-contract mismatch',context=>{

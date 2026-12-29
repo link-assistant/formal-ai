@@ -41,16 +41,42 @@ test('every lock uses the audited implementation and preserves legacy API resolu
     const manifest = JSON.parse(readFileSync(folder+'/package.json'));
     const lock = JSON.parse(readFileSync(folder+'/package-lock.json'));
     assert.equal(manifest.overrides.minimatch, '$minimatch');
-    assert.equal(manifest.overrides['glob@>=9'], '^14.0.2');
+    if (folder === 'desktop') {
+      assert.equal(manifest.overrides.glob, '$glob');
+      assert.equal(manifest.devDependencies.glob, 'file:../packages/glob-compat');
+      const wrapper = lock.packages['node_modules/glob'];
+      const implementation = lock.packages['node_modules/glob-modern'];
+      const globManifest = JSON.parse(readFileSync('packages/glob-compat/package.json'));
+      const globLock = JSON.parse(readFileSync('packages/glob-compat/package-lock.json'));
+      assert.equal(wrapper.name, '@formal-ai/glob-compat');
+      assert.equal(implementation.name, 'glob');
+      assert.equal(wrapper.version, implementation.version);
+      assert.equal(wrapper.dependencies['glob-modern'], `npm:glob@${implementation.version}`);
+      assert.equal(globManifest.version, implementation.version);
+      assert.equal(globManifest.dependencies['glob-modern'], wrapper.dependencies['glob-modern']);
+      assert.equal(globLock.packages['node_modules/glob-modern'].integrity, implementation.integrity);
+    } else {
+      assert.equal(manifest.overrides['glob@>=9'], '^14.0.2');
+    }
     assert.equal(lock.packages['node_modules/minimatch'].name, '@formal-ai/minimatch-compat');
     assert.equal(lock.packages['node_modules/minimatch'].version, upstream.version);
     assert.equal(lock.packages['node_modules/minimatch-modern'].version, upstream.version);
     for (const [path, entry] of Object.entries(lock.packages)) {
       if (path.endsWith('/minimatch')) assert.equal(entry.name, '@formal-ai/minimatch-compat');
-      if (path.endsWith('/glob') && Number(entry.version.split('.')[0]) >= 9) {
+      if ((path.endsWith('/glob') || path.endsWith('/glob-modern')) && Number(entry.version.split('.')[0]) >= 9) {
         const [major,minor,patch] = entry.version.split('.').map(Number);
-        assert(major > 14 || (major === 14 && (minor > 0 || patch >= 2)));
+        assert(major > 14 || (major === 14 && (minor > 0 || patch >= 6)));
       }
     }
   }
+});
+
+test('the offline dependency snapshot resolves the Glob alias to the canonical package', () => {
+  const snapshot = readFileSync('data/meta/dependency-registry-snapshot.lino', 'utf8');
+  const glob = JSON.parse(readFileSync('packages/glob-compat/package.json'));
+  const [, canonicalName] = /^npm:([^@]+)@/u.exec(glob.dependencies['glob-modern']);
+  const entry = snapshot.split('\nregistry_entry ').find(record => record.startsWith(`npm/${canonicalName}\n`));
+  assert.ok(entry, `missing registry answer for npm/${canonicalName}`);
+  assert.ok(entry.includes(`source_url "https://registry.npmjs.org/${canonicalName}"`));
+  assert.ok(entry.includes(`latest "${glob.version}"`));
 });

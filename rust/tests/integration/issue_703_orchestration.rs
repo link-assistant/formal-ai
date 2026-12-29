@@ -384,7 +384,8 @@ fn public_cli_runs_an_explicitly_granted_agent_through_bash() {
         .output()
         .unwrap();
     assert!(!denied.status.success());
-    assert!(String::from_utf8_lossy(&denied.stderr).contains("AgentCommandNotAllowlisted(\"sh\")"));
+    assert!(String::from_utf8_lossy(&denied.stderr).contains("agent_command_not_allowlisted:sh"));
+    assert!(denied.stdout.is_empty());
 
     let allowed = Command::new(env!("CARGO_BIN_EXE_formal-ai"))
         .args(base_args)

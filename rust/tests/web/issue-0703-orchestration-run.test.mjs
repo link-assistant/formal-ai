@@ -370,7 +370,7 @@ test('R703-5: the public CLI runs an explicitly granted Bash agent and refuses a
 
   const denied = runCli(base);
   assert.equal(denied.status, 1);
-  assert.equal(denied.stderr, 'Error: AgentCommandNotAllowlisted("sh")\n');
+  assert.equal(denied.stderr, 'Error: agent_command_not_allowlisted:sh\n');
 
   const allowed = runCli([...base, '--allow-agent-command', 'sh', '--session', file]);
   assert.equal(allowed.status, 0, allowed.stderr);
@@ -381,6 +381,14 @@ test('R703-5: the public CLI runs an explicitly granted Bash agent and refuses a
   assert.equal(allowed.stdout, canonicalSessionText(session), 'stdout is the canonical pretty session');
 });
 
+test('R703-5: a --command that is not a JSON string array is refused with serde_json\'s plain message', () => {
+  const workspace = makeTemp('custom-not-strings');
+  const refused = runCli(['run', '--cli', 'private-neural-agent', '--target', 'vendor', '--task', 'answer',
+    '--workspace', workspace, '--command', '[1]', '--allow-agent-command', 'sh']);
+  assert.equal(refused.status, 1);
+  assert.equal(refused.stderr, 'Error: invalid type: expected a sequence of strings at line 1 column 0\n');
+});
+
 test('R703-5: a custom entrypoint without a {task} placeholder is refused before it runs', () => {
   const workspace = makeTemp('custom-no-task');
   const file = path.join(workspace, 'session.json');
@@ -388,7 +396,7 @@ test('R703-5: a custom entrypoint without a {task} placeholder is refused before
   const refused = runCli(['run', '--cli', 'private-neural-agent', '--target', 'vendor', '--task', 'answer through bash',
     '--workspace', workspace, '--command', argv, '--allow-agent-command', 'sh', '--session', file]);
   assert.equal(refused.status, 1);
-  assert.equal(refused.stderr, 'Error: "missing_task_placeholder"\n');
+  assert.equal(refused.stderr, 'Error: missing_task_placeholder\n');
   assert.equal(existsSync(file), false, 'a refused entrypoint records no session');
   assert.equal(existsSync(path.join(workspace, 'ran.txt')), false, 'a refused entrypoint never runs');
 });

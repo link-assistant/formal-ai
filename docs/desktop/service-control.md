@@ -157,7 +157,7 @@ docker exec formal-ai-agent sh -lc \
 | `FORMAL_AI_DOCKER_IMAGE` | `ghcr.io/link-assistant/formal-ai:latest` | all containers | override the image (local build or Docker Hub mirror) |
 | `FORMAL_AI_SERVER_PORT` | `8080` | server | published loopback port for the OpenAI API |
 | `FORMAL_AI_MEMORY_PATH` | `/home/box/.formal-ai/memory.lino` in containers | all containers | shared persistent Links-Notation memory file |
-| `FORMAL_AI_TELEGRAM_ALLOWED_UPDATES` | `message,edited_message` | Telegram bot | Telegram update types to poll |
+| `FORMAL_AI_TELEGRAM_ALLOWED_UPDATES` | empty (bot defaults: messages, `callback_query`, `guest_message`, `inline_query`) | Telegram bot | Telegram update types to poll |
 
 The server binds `0.0.0.0` *inside* the container but is published only to
 `127.0.0.1` on the host, so it is reachable from the local machine only. See

@@ -148,6 +148,29 @@ test('an ANSI colored zero-exit runtime error cannot become an audit success', {
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.equal(result.calls.length, 1);
 });
+test('a completed vulnerability finding stays fatal with its original report', {timeout:10000}, () => {
+  const report = 'ID: RUSTSEC-2099-0001\n\u001b[31merror:\u001b[0m 1 vulnerability found!\n';
+  const result = observe({auditOutput:{[primary]:[{stderr:report, status:1}]}});
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.equal(result.calls.length, 1);
+  assert.ok(result.stdout.includes(report));
+  assert.doesNotMatch(result.stdout + result.stderr, /observation is incomplete/u);
+});
+test('a completed audit with denied warnings keeps the failure and the warning summaries', {timeout:10000}, () => {
+  const report = 'Warning: yanked\nerror: 1 denied warning found!\n';
+  const result = observe({auditOutput:{[primary]:[{stderr:report, status:1}]}});
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.equal(result.calls.length, 1);
+  assert.ok(result.stdout.includes(report));
+  assert.doesNotMatch(result.stdout + result.stderr, /observation is incomplete/u);
+});
+test('a vulnerability finding with a registry error still reports an incomplete observation', {timeout:10000}, () => {
+  const report = `${reset}error: 2 vulnerabilities found!\n`;
+  const result = observe({auditOutput:{[primary]:[{stderr:report, status:1}]}});
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(result.stdout.includes(report));
+  assert.match(result.stderr, /observation is incomplete/u);
+});
 test('independent unmaintained notices keep their existing warning-only policy', {timeout:10000}, () => {
   const result = observe({paths:[primary,'extra/Cargo.lock'], auditOutput:{'extra/Cargo.lock':[
     {stderr:'Warning: unmaintained\nwarning: 1 allowed warning found\n'}]}});

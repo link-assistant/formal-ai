@@ -16,6 +16,8 @@ use crate::dreaming::{DreamingOutcome, apply_dreaming_plan};
 use crate::memory::MemoryStore;
 use crate::storage_policy::{auto_free_space_enabled, plan_for_real_storage};
 
+pub mod reported_learning;
+
 const DEFAULT_IDLE_SECONDS: u64 = 60;
 const DEFAULT_INTERVAL_SECONDS: u64 = 6 * 60 * 60;
 
@@ -71,20 +73,31 @@ pub fn start_core_dreaming() {
             .spawn(move || {
                 lower_current_thread_priority();
                 let mut failures = crate::bounded_retry::FailureBudget::default();
+                // The full pass rests for the interval after it runs; the
+                // reported-conversation queue (issue #1668) is drained on every
+                // idle window in between, so a report is learned from within
+                // minutes rather than hours.
+                let mut next_full_run = now_seconds();
                 loop {
                     std::thread::sleep(Duration::from_secs(DEFAULT_IDLE_SECONDS));
-                    if core_is_idle(Duration::from_secs(DEFAULT_IDLE_SECONDS)) {
-                        match run_core_dreaming_once(&path) {
-                            Ok(_) => failures.succeeded(),
-                            Err(error) => {
-                                crate::diagnostic!("error"; "[dreaming] background run failed: {error}");
-                                if failures.failed() {
-                                    crate::diagnostic!("error"; "[dreaming] retry budget exhausted; background worker stopped");
-                                    return;
-                                }
+                    if !core_is_idle(Duration::from_secs(DEFAULT_IDLE_SECONDS)) {
+                        continue;
+                    }
+                    let result = if now_seconds() >= next_full_run {
+                        next_full_run = now_seconds() + DEFAULT_INTERVAL_SECONDS;
+                        run_core_dreaming_once(&path).map(|_| ())
+                    } else {
+                        drain_reported_conversations(&path).map(|_| ())
+                    };
+                    match result {
+                        Ok(()) => failures.succeeded(),
+                        Err(error) => {
+                            crate::diagnostic!("error"; "[dreaming] background run failed: {error}");
+                            if failures.failed() {
+                                crate::diagnostic!("error"; "[dreaming] retry budget exhausted; background worker stopped");
+                                return;
                             }
                         }
-                        std::thread::sleep(Duration::from_secs(DEFAULT_INTERVAL_SECONDS));
                     }
                 }
             })
@@ -106,6 +119,7 @@ fn lower_current_thread_priority() {
 /// planning and application steps, the run aborts without writing anything and
 /// returns an empty outcome, so dreaming never delays live traffic.
 pub fn run_core_dreaming_once(memory_path: &Path) -> io::Result<DreamingOutcome> {
+    drain_reported_conversations(memory_path)?;
     let mut store = MemoryStore::load_from_file(memory_path)?;
     let mut plan = plan_for_real_storage(&store, memory_path, 0)?;
     if !auto_free_space_enabled(memory_path) {
@@ -138,6 +152,30 @@ pub fn run_core_dreaming_once(memory_path: &Path) -> io::Result<DreamingOutcome>
         store.save_to_file(memory_path)?;
     }
     write_learning_cycle_record(memory_path)?;
+    Ok(outcome)
+}
+
+/// Learn from the conversations users reported since the last pass (issue
+/// #1668), yielding as soon as a foreground request arrives.
+///
+/// # Errors
+///
+/// Returns an error when the queue or its record cannot be read or written.
+pub fn drain_reported_conversations(
+    memory_path: &Path,
+) -> io::Result<reported_learning::DrainOutcome> {
+    let outcome = reported_learning::drain(memory_path, || {
+        ACTIVE_FOREGROUND.load(Ordering::SeqCst) != 0
+    })?;
+    if outcome.processed + outcome.rejected > 0 {
+        crate::diagnostic!(
+            "info";
+            "[dreaming] learned from {} reported conversation(s): {} rule proposal(s), {} rejected",
+            outcome.processed,
+            outcome.rule_proposals,
+            outcome.rejected
+        );
+    }
     Ok(outcome)
 }
 

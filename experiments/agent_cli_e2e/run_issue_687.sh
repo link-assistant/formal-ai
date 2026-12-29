@@ -15,6 +15,7 @@ source "$ROOT/experiments/agent_cli_e2e/server-log-evidence.sh"
 server_log_evidence_setup "$LOG" || exit 1
 AGENT_LOG="/tmp/agent-out-$PORT.log"
 WORKDIR="$(mktemp -d)"
+export XDG_DATA_HOME="$WORKDIR/data"
 FAKE_BIN="$WORKDIR/fake-bin"
 GH_LOG="$WORKDIR/gh-invocations.log"
 
@@ -34,7 +35,8 @@ cat > opencode.json <<EOF
       "name": "Formal AI",
       "options": {
         "baseURL": "http://127.0.0.1:$PORT/v1",
-        "apiKey": "local"
+        "apiKey": "local",
+        "sendSessionId": true
       },
       "models": {
         "formal-ai": {
@@ -114,6 +116,7 @@ run_turn() {
   shift 2
   echo "== $label: $prompt ==" | tee -a "$AGENT_LOG"
   FORMAL_AI_BASE_URL="http://127.0.0.1:$PORT/v1" \
+    FORMAL_AI_REPORT_CLIENT=agent \
     FORMAL_AI_DIALOG_LOG_DIR="$DIALOG_DIR" \
     LINK_ASSISTANT_AGENT_DISABLE_AUTOUPDATE=1 \
     PATH="$FAKE_BIN:$BIN_DIR:$PATH" timeout 180 "$AGENT" \
@@ -168,6 +171,7 @@ grep -q '999999' "$AGENT_LOG" \
 # assertions above (gh targeted formal-ai, election recalled, issue URL
 # surfaced, `searches >= 2`) are the real regression guardrails.
 posts="$(project_server_log)" || { echo "invalid server evidence" >&2; exit 1; }
+agent_report_session "$DIALOG_DIR" || fail "report session was not shared with the server"
 if [ "$posts" -lt 9 ]; then
   echo "== per-turn chat-round breakdown ==" >&2
   printf '%s' "$ROUND_BREAKDOWN" >&2

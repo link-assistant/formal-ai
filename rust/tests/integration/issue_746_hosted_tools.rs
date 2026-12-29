@@ -284,7 +284,11 @@ fn whole_task_routes_web_search_across_all_advertisement_protocols() {
             "tools": [{"type": "web_search_20250305", "name": "web_search", "input_schema": {"type": "object"}}]
         }),
     );
-    assert_eq!(anthropic["stop_reason"], "tool_use");
+    assert_eq!(anthropic["stop_reason"], "end_turn", "{anthropic}");
+    let content = anthropic["content"].as_array().expect("content blocks");
+    assert!(content.iter().all(|block| block["type"] != "tool_use"));
+    assert!(content.iter().any(|block| block["type"] == "text"
+        && block["text"].as_str().is_some_and(|text| !text.is_empty())));
 
     let gemini = post(
         "/api/gemini/v1beta/models/formal-ai:generateContent",

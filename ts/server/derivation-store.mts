@@ -97,17 +97,10 @@ function resolveRoot(cwd) {
   }
 }
 
-/** Rust's `{:?}` of the error string `main` returns. @param {string} text */
-function debugString(text) {
-  const escaped = text.replaceAll('\\', '\\\\').replaceAll('"', '\\"')
-    .replaceAll('\n', '\\n').replaceAll('\r', '\\r').replaceAll('\t', '\\t');
-  return `"${escaped}"`;
-}
-
 /**
  * Mirrors `fn run_explain` for `explain <answer-id> [--format text|links]`:
  * `{ code, stdout, stderr }`, a miss being the seed's
- * `derivation_record_missing` text as `main`'s `Error: "…"` with exit 1.
+ * `derivation_record_missing` text as `main`'s `Error: …` with exit 1.
  * @param {Array<string>} argv the arguments after `explain`
  * @param {{cwd?: string, io?: object}} [options]
  */
@@ -131,8 +124,8 @@ export function runExplain(argv, { cwd = process.cwd(), io = nodeDerivationIo, e
     derivation = legacy === null ? loadRuntimeDerivation(answerId, { env, cwd }) : load(legacy, answerId, io);
     if (derivation === null) {
       const missing = legacy === null ? "derivation_record_missing:" + answerId + "; directory=" + runtimeCachePaths({ env, cwd }).derivationDirectory : missMessage(legacy, answerId);
-      return { code: 1, stdout: "", stderr: "Error: " + debugString(missing) + "\n" };
+      return { code: 1, stdout: "", stderr: "Error: " + missing + "\n" };
     }
-  } catch (error) { return { code: 1, stdout: "", stderr: "Error: " + debugString(error.message) + "\n" }; }
+  } catch (error) { return { code: 1, stdout: "", stderr: "Error: " + error.message + "\n" }; }
   return { code: 0, stdout: format === 'links' ? toLino(derivation) : explainText(derivation), stderr: '' };
 }

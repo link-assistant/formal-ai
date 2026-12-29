@@ -29,6 +29,7 @@ pub fn capability_gap(
         &[("needed", needed), ("missing", missing)],
     );
     let mut body = seeded_runtime_text(
+        prompt,
         "capability_gap",
         &[("needed", needed), ("missing", missing)],
     );
@@ -41,6 +42,7 @@ pub fn capability_gap(
             .join(", ");
         log.append("capability_gap:request_anchors", anchors.join("|"));
         body.push_str(&seeded_runtime_text(
+            prompt,
             "capability_gap_anchors",
             &[("anchors", &rendered)],
         ));
@@ -161,6 +163,7 @@ pub fn response_language_demonstration(
         crate::seed::response_for("greeting", target).unwrap_or_else(|| canonical.to_owned());
     log.append("language_to", target.to_owned());
     let body = seeded_runtime_text(
+        prompt,
         "response_language_demonstration",
         &[
             ("canonical", canonical),
@@ -180,8 +183,14 @@ pub fn response_language_demonstration(
 
 pub fn explain_previous_turn(prompt: &str, log: &mut EventLog) -> SymbolicAnswer {
     let body = crate::solver_helpers::last_assistant_turn(log).map_or_else(
-        || seeded_runtime_text("explain_previous_turn_empty", &[]),
-        |previous| seeded_runtime_text("explain_previous_turn_answer", &[("previous", previous)]),
+        || seeded_runtime_text(prompt, "explain_previous_turn_empty", &[]),
+        |previous| {
+            seeded_runtime_text(
+                prompt,
+                "explain_previous_turn_answer",
+                &[("previous", previous)],
+            )
+        },
     );
     finalize_simple(
         prompt,
@@ -210,6 +219,15 @@ pub fn try_response_language_variant(
     }
 }
 
-fn seeded_runtime_text(intent: &str, values: &[(&str, &str)]) -> String {
-    crate::seed::render_response(intent, "en", values).unwrap_or_else(|| intent.to_owned())
+/// Render a seeded runtime answer in the prompt's language.
+///
+/// Every runtime intent here is seeded in all five languages, yet the text was
+/// always rendered in English, so a Russian how-to question that hit a
+/// capability gap was refused in English (issue #1668). An unseeded language
+/// falls back to English.
+fn seeded_runtime_text(prompt: &str, intent: &str, values: &[(&str, &str)]) -> String {
+    let language = crate::language::detect(prompt).slug();
+    crate::seed::render_response(intent, language, values)
+        .or_else(|| crate::seed::render_response(intent, "en", values))
+        .unwrap_or_else(|| intent.to_owned())
 }

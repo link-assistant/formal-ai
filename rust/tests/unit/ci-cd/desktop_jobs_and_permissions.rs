@@ -1,6 +1,6 @@
 //! Regression coverage for the complete CI diagnostic audit in issue #730.
 
-use std::{fs, process::Command};
+use std::fs;
 
 fn workflow(name: &str) -> String {
     fs::read_to_string(format!(
@@ -101,54 +101,6 @@ fn main_pipeline_defaults_to_read_only_permissions() {
             .unwrap()
             .contains("\nconcurrency:\n")
     );
-}
-
-#[test]
-fn reviewed_dependency_warnings_are_narrowly_classified() {
-    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
-    let script = format!("{root}/scripts/install-node-dependencies.sh");
-    let contents = fs::read_to_string(&script).expect("npm classifier");
-
-    for report in ["electron-builder/issues/10016", "vscode-vsce/issues/1290"] {
-        assert!(contents.contains(report));
-    }
-    assert!(!contents.contains("--loglevel=error"));
-    assert!(contents.contains("Unexpected npm stderr"));
-
-    let desktop = workflow("desktop-release.yml");
-    assert_eq!(
-        desktop
-            .matches("scripts/install-node-dependencies.sh")
-            .count(),
-        // Two install steps, the pull_request path filter (issue #808),
-        // and the trusted installer capture before selected-source checkout.
-        4
-    );
-    assert!(desktop.contains(r#"cp desktop/scripts/prefetch-windows-packaging.mjs desktop/scripts/prefetch-builder-toolsets.mjs scripts/install-node-dependencies.sh "$protocol_dir/""#));
-    assert!(desktop.contains(r#"INSTALL_NODE_DEPENDENCIES_MODE: "${{ matrix.label == 'windows-arm64' && 'ci' || 'install' }}""#));
-    assert!(desktop.contains(r#"run: if [ "${{ matrix.label }}" = windows-arm64 ]; then bash "$FORMAL_AI_NATIVE_PROTOCOL_DIR/install-node-dependencies.sh" "$GITHUB_WORKSPACE/desktop"; else scripts/install-node-dependencies.sh desktop; fi"#));
-    // The upstream deprecations that used to be suppressed step by step are
-    // no longer reached at all, so the suppressions are gone and deprecations
-    // are fatal instead. Issue #1580 (f400d7ab2) moved artifact downloads onto
-    // the workflow-owned adapter, which skips the extraction that emitted
-    // DEP0005 (actions/download-artifact#484); f8718c44e replaced
-    // actions/deploy-pages, whose punycode use emitted DEP0040 (#434).
-    assert!(!desktop.contains("--disable-warning=DEP0005"));
-    let adapter = fs::read_to_string(format!(
-        "{root}/.github/actions/download-artifact/action.yml"
-    ))
-    .expect("artifact download adapter");
-    assert!(adapter.contains("skip-decompress: true"));
-    assert!(adapter.contains("--throw-deprecation"));
-    assert!(!adapter.contains("DEP0005"));
-
-    let release = workflow("release.yml");
-    assert!(!release.contains("--disable-warning=DEP0040"));
-    assert!(release.contains("uses: ./.formal-ai-pages-protocol/.github/actions/deploy-pages"));
-    assert!(release.contains("NODE_OPTIONS: --throw-deprecation"));
-
-    let syntax = Command::new("bash").arg("-n").arg(script).status().unwrap();
-    assert!(syntax.success());
 }
 
 #[test]

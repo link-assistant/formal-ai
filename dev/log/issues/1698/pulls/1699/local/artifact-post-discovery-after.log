@@ -1,0 +1,18 @@
+✔ before repair the recovered first lookup leaves an error annotation (93.693195ms)
+✔ only retryable lookup 1 changes severity, retaining failure and complete diagnostics (169.654164ms)
+✔ only retryable lookup 2 changes severity, retaining failure and complete diagnostics (158.165679ms)
+✔ last, absent and unknown attempt retain the terminal missing-artifact error (123.134604ms)
+✔ a discovered artifact that disappears during download leaves a notice while retry remains (84.63244ms)
+✔ terminal and unrecognized ID lookup failures preserve the error annotation (261.186136ms)
+✔ unrelated names, digest failures and changed or unterminated messages remain errors (237.349496ms)
+✔ empty and workflow-escaped artifact names cannot widen the match (93.397149ms)
+✔ partial ID selection is fatal on every attempt instead of publishing a subset (697.962895ms)
+✔ all three pinned action attempts load the guard with strict digest and distinct retry identity (13.463048ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2022.130366

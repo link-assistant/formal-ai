@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {delimiter, join} from 'node:path';
 import test from 'node:test';
+import {fileURLToPath} from 'node:url';
 import {resolveProductionPackageRelease, productionPackageObserver, resolvePackageRelease}
   from '../../../scripts/resolve-package-release.mjs';
 const repository = 'owner/repository', head = 'a'.repeat(40);
@@ -52,6 +57,39 @@ test('PR and checks dispatch retain no-network check behavior',()=>{
 test('unknown network observation remains an error, never absence or publication',()=>{
   assert.throws(()=>resolveProductionPackageRelease(environment,()=>{throw new Error('Unavailable')}),/Unavailable/);
   assert.throws(()=>productionPackageObserver(environment,()=>{throw new Error('No foreign API')})('repos/foreign/repository/releases?per_page=30'),/Foreign/);
+});
+test('the package resolver CLI records that an inactive producer built and published nothing', {
+  skip: process.platform === 'win32' ? 'POSIX gh executable fixture' : false,
+}, (context) => {
+  const directory = mkdtempSync(join(tmpdir(), 'formal-ai-package-summary-'));
+  context.after(() => rmSync(directory, {recursive: true, force: true}));
+  writeFileSync(join(directory, 'gh'), `#!/usr/bin/env node
+const prefix = 'repos/owner/repository/';
+const args = process.argv.slice(2);
+if (args.length !== 4 || args.slice(0, 3).join(' ') !== 'api --hostname github.com') process.exit(2);
+const responses = {
+  'actions/runs/42': {...${JSON.stringify(baseRun)}, conclusion: process.env.RUN_CONCLUSION},
+  'actions/workflows/release.yml': {id: 7, path: '.github/workflows/release.yml'},
+  'releases?per_page=5&page=1': process.env.RUN_CONCLUSION === 'success' ? [${JSON.stringify(release)}] : [],
+  'commits/v1.2.3': {sha: ${JSON.stringify(head)}, parents: []},
+};
+const endpoint = args[3];
+if (!endpoint.startsWith(prefix) || !Object.hasOwn(responses, endpoint.slice(prefix.length))) process.exit(2);
+process.stdout.write(JSON.stringify(responses[endpoint.slice(prefix.length)]));
+`, {mode: 0o755});
+  const cli = fileURLToPath(new URL('../../../scripts/resolve-package-release.mjs', import.meta.url));
+  const outputs = join(directory, 'outputs');
+  const summary = join(directory, 'summary');
+  const run = (conclusion, summaryPath) => execFileSync(process.execPath, [cli], {encoding: 'utf8',
+    env: {...process.env, ...environment, PATH: directory + delimiter + process.env.PATH,
+      RUN_CONCLUSION: conclusion, GITHUB_OUTPUT: outputs, GITHUB_STEP_SUMMARY: summaryPath}});
+  run('failure', summary);
+  assert.equal(readFileSync(outputs, 'utf8'), 'tag=\npublish=false\nbuild=false\n');
+  assert.match(readFileSync(summary, 'utf8'), /Package build and publication skipped/u);
+
+  const activeSummary = join(directory, 'active-summary');
+  assert.equal(run('success', activeSummary), 'tag=v1.2.3\npublish=true\nbuild=true\n');
+  assert.equal(existsSync(activeSummary), false);
 });
 test('legacy structural fixtures remain nonproduction and retain their original interface',()=>{
   const p=provider({...baseRun,event:'pull_request'},{tag_name:'v1.2.3',draft:false,prerelease:false});

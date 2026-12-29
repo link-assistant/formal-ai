@@ -58,11 +58,11 @@ meanings
     effect "the anchor is replaced by the anchor followed by the new text"
     unit "not applicable"
     example "directly after the line"
-    lexeme en "after the line" "directly after" "right after" after
-    lexeme ru "после строки" "сразу после" после
-    lexeme hi "पंक्ति के बाद" "के बाद"
-    lexeme zh 之后 后面 行后
-    lexeme es "después de la línea" "justo después de" "después de"
+    lexeme en "after the line" "directly after" "right after" after "below the line" "directly below" "right below" below
+    lexeme ru "после строки" "сразу после" после "под строкой" "сразу под" "прямо под"
+    lexeme hi "पंक्ति के बाद" "के बाद" "पंक्ति के नीचे"
+    lexeme zh 之后 后面 行后 下方 下面
+    lexeme es "después de la línea" "justo después de" "después de" "debajo de la línea" "justo debajo de" "debajo de"
   file_edit_position_before
     defined-by concept
     role file_edit_position_before
@@ -70,11 +70,11 @@ meanings
     effect "the anchor is replaced by the new text followed by the anchor"
     unit "not applicable"
     example "before the line"
-    lexeme en "before the line" "directly before" "right before" before
-    lexeme ru "перед строкой" "прямо перед" перед
-    lexeme hi "पंक्ति से पहले" "से पहले"
-    lexeme zh 之前 前面 行前
-    lexeme es "antes de la línea" "justo antes de" "antes de"
+    lexeme en "before the line" "directly before" "right before" before "above the line" "directly above" "right above" above
+    lexeme ru "перед строкой" "прямо перед" перед "над строкой" "сразу над" "прямо над"
+    lexeme hi "पंक्ति से पहले" "से पहले" "पंक्ति के ऊपर"
+    lexeme zh 之前 前面 行前 上方 上面
+    lexeme es "antes de la línea" "justo antes de" "antes de" "encima de la línea" "justo encima de" "encima de"
   file_edit_position_end
     defined-by concept
     role file_edit_position_end

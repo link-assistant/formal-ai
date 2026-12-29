@@ -111,6 +111,15 @@ export function containerPublicationDataInputs(inputByArch) {
  return {entries,binding,complete:false,publicationAuthority:false};
 }
 
+/** Match the delegated, bounded cgroup used by the hosted Docker runtime check. */
+export function fullImageRuntimeArgs(image) {
+ return [
+  'run', '--rm', '--privileged', '--cgroupns=private', '--memory=2g',
+  '-e', 'FORMAL_AI_CI_VERBOSE', '-e', 'FORMAL_AI_DIND_DELEGATE_CGROUP=1',
+  '-e', 'DIND_STORAGE_DRIVER=fuse-overlayfs', image, 'verify-formal-ai-dind',
+ ];
+}
+
 /** Execute each Docker command; failed startup/runtime or unavailable registry refuses a receipt. */
 export function observeContainer(inputs,{image,arch,variant,published,repository},run=execFileSync) {
  const {source,native,nativeSha256}=validateImageInputs(inputs,arch);
@@ -128,7 +137,7 @@ export function observeContainer(inputs,{image,arch,variant,published,repository
  const output=invoke(['run','--rm','--entrypoint','sha256sum',image,'/usr/local/bin/formal-ai']);
  const binary=/^([a-f0-9]{64})[ \t]+\*?\/usr\/local\/bin\/formal-ai\n?$/u.exec(output);assert.ok(binary);
  const runtimeArgs=variant==='slim'?['run','--rm','--entrypoint','verify-formal-ai-slim',image]
-  :['run','--rm','--privileged',image,'verify-formal-ai-dind'];
+  :fullImageRuntimeArgs(image);
  const runtimeOutput=invoke(runtimeArgs);
  let manifest=null,reference=null;
  if(published) {

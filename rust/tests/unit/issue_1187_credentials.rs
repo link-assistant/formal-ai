@@ -248,23 +248,17 @@ fn yaml_string_scalar(scalar: &str) -> Option<String> {
     Some(scalar.to_owned())
 }
 
-fn checks_dispatch_observation(source: &str) -> String {
+fn workflow_contract_passes(source: &str, script: &str) -> bool {
     use std::io::Write;
     use std::process::{Command, Stdio};
     use std::time::{Duration, Instant};
 
     if source.len() > 1_048_576 {
-        return String::new();
+        return false;
     }
-    // This repository/CI policy test shares the production action's finite
-    // contract. The workflow is data on stdin, never interpolated into code.
-    const SCRIPT: &str = r#"
-import {readFileSync} from 'node:fs';
-import {checksDispatchContract} from './scripts/lib/checks-dispatch-contract.mjs';
-process.exitCode = checksDispatchContract(readFileSync(0, 'utf8')) ? 0 : 1;
-"#;
+    // The workflow is data on stdin, never interpolated into code.
     let mut child = match Command::new("node")
-        .args(["--input-type=module", "-e", SCRIPT])
+        .args(["--input-type=module", "-e", script])
         .current_dir(repo_root())
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
@@ -273,17 +267,14 @@ process.exitCode = checksDispatchContract(readFileSync(0, 'utf8')) ? 0 : 1;
     {
         Ok(child) => child,
         Err(error) => {
-            eprintln!(
-                "checks dispatch contract: Node spawn failed ({:?})",
-                error.kind()
-            );
-            return String::new();
+            eprintln!("workflow contract: Node spawn failed ({:?})", error.kind());
+            return false;
         }
     };
     let Some(mut input) = child.stdin.take() else {
         let _ = child.kill();
         let _ = child.wait();
-        return String::new();
+        return false;
     };
     let bytes = source.as_bytes().to_vec();
     let writer = std::thread::spawn(move || input.write_all(&bytes));
@@ -296,12 +287,9 @@ process.exitCode = checksDispatchContract(readFileSync(0, 'utf8')) ? 0 : 1;
             }
             observation => {
                 if let Err(error) = observation {
-                    eprintln!(
-                        "checks dispatch contract: Node status failed ({:?})",
-                        error.kind()
-                    );
+                    eprintln!("workflow contract: Node status failed ({:?})", error.kind());
                 } else {
-                    eprintln!("checks dispatch contract: Node verifier exceeded its 5s deadline");
+                    eprintln!("workflow contract: Node verifier exceeded its 5s deadline");
                 }
                 let _ = child.kill();
                 let _ = child.wait();
@@ -311,9 +299,18 @@ process.exitCode = checksDispatchContract(readFileSync(0, 'utf8')) ? 0 : 1;
     };
     let wrote = writer.join().map(|result| result.is_ok()).unwrap_or(false);
     if !wrote {
-        eprintln!("checks dispatch contract: workflow stdin delivery failed");
+        eprintln!("workflow contract: workflow stdin delivery failed");
     }
-    if succeeded && wrote {
+    succeeded && wrote
+}
+
+fn checks_dispatch_observation(source: &str) -> String {
+    const SCRIPT: &str = r#"
+import {readFileSync} from 'node:fs';
+import {checksDispatchContract} from './scripts/lib/checks-dispatch-contract.mjs';
+process.exitCode = checksDispatchContract(readFileSync(0, 'utf8')) ? 0 : 1;
+"#;
+    if workflow_contract_passes(source, SCRIPT) {
         "workflow_dispatch:\noptions: [checks]\npull-request:".to_owned()
     } else {
         String::new()
@@ -560,123 +557,17 @@ fn the_self_authored_workflow_resolves_its_token_and_dispatches_checks() {
     );
 }
 
-/// The jobs of a workflow as `(name, body)`: every two-space key under
-/// `jobs:` with the lines nested under it.
-fn workflow_jobs(body: &str) -> Vec<(String, String)> {
-    let mut jobs: Vec<(String, String)> = Vec::new();
-    let mut inside = false;
-    for line in body.lines() {
-        if !line.starts_with(' ') && !line.is_empty() && !line.starts_with('#') {
-            inside = line.trim_end() == "jobs:";
-            continue;
-        }
-        if !inside {
-            continue;
-        }
-        let is_header = line.starts_with("  ")
-            && !line.starts_with("   ")
-            && line.trim_end().ends_with(':')
-            && !line.trim_start().starts_with('#');
-        if is_header {
-            jobs.push((line.trim().trim_end_matches(':').to_owned(), String::new()));
-        } else if let Some((_, job)) = jobs.last_mut() {
-            job.push_str(line);
-            job.push('\n');
-        }
-    }
-    jobs
-}
-
-/// A job's own `if:` condition, single-line or block, joined onto one line;
-/// empty when the job has none.
-fn job_condition(job: &str) -> String {
-    let mut lines = job.lines().skip_while(|line| !line.starts_with("    if:"));
-    let Some(first) = lines.next() else {
-        return String::new();
-    };
-    let mut condition = first.trim_start_matches("    if:").trim().to_owned();
-    for line in lines.take_while(|line| line.is_empty() || line.starts_with("      ")) {
-        condition.push(' ');
-        condition.push_str(line.trim());
-    }
-    condition
-}
-
-/// Every `||` alternative of `text` that admits a dispatch names an explicit
-/// release mode and the main ref.
-fn dispatch_alternatives_are_guarded(text: &str) -> bool {
-    text.split("||")
-        .filter(|alternative| alternative.contains("workflow_dispatch"))
-        .all(|alternative| {
-            (alternative.contains("release_mode == 'instant'")
-                || alternative.contains("release_mode == 'changelog-pr'"))
-                && alternative.contains("github.ref == 'refs/heads/main'")
-        })
-}
-
 #[test]
 fn release_dispatch_needs_an_explicit_mode_and_main() {
-    // R3 / R7: a dispatch of release.yml runs the checks unless a release mode
-    // is chosen, and every job that can write (a release, publish, tag or
-    // Pages job) runs on a dispatch only for an explicit release mode on main.
-    let release = read(".github/workflows/release.yml");
-    let triggers = trigger_block(&release).join("\n");
-    let release_mode = &triggers[triggers
-        .find("release_mode:")
-        .expect("release.yml declares a release_mode dispatch input")..];
-    let release_mode = &release_mode[..release_mode
-        .find("bump_type:")
-        .unwrap_or(release_mode.len())];
+    const SCRIPT: &str = r#"
+import {readFileSync} from 'node:fs';
+import {assertReleaseDispatchAuthority} from './rust/tests/web/default-branch-build-policy/release-dispatch-authority.mjs';
+assertReleaseDispatchAuthority(readFileSync(0, 'utf8'));
+"#;
     assert!(
-        release_mode.contains("default: checks") && release_mode.contains("- checks"),
-        "R3: release_mode defaults to checks"
+        workflow_contract_passes(&read(".github/workflows/release.yml"), SCRIPT),
+        "R3/R7: checks dispatches cannot publish a release or start its follow-up writers"
     );
-    assert!(
-        triggers.contains("options: [checks]"),
-        "R3: the checks-mode `mode` input the dispatcher passes"
-    );
-    let mut writers = Vec::new();
-    for (name, job) in workflow_jobs(&release) {
-        let grants_write = job.lines().any(|line| {
-            let line = line.trim();
-            line.ends_with(": write") && !line.starts_with('#')
-        });
-        if !grants_write {
-            continue;
-        }
-        writers.push(name.clone());
-        let condition = job_condition(&job);
-        if condition.is_empty() {
-            // No `if:`: the job runs on every event, so it must decide what a
-            // dispatch may do itself, and only through guarded alternatives.
-            assert!(
-                job.contains("workflow_dispatch") && dispatch_alternatives_are_guarded(&job),
-                "R3: `{name}` writes, has no `if:`, and does not guard what a dispatch does"
-            );
-        } else if condition.contains("workflow_dispatch") {
-            assert!(
-                dispatch_alternatives_are_guarded(&condition),
-                "R3: `{name}` runs on a dispatch without an explicit release mode and the main ref: {condition}"
-            );
-        } else {
-            assert!(
-                condition.contains("github.event_name == 'push'")
-                    || condition.contains("github.event_name == 'pull_request'"),
-                "R3: `{name}` writes and its `if:` does not exclude a dispatch: {condition}"
-            );
-        }
-    }
-    for expected in [
-        "auto-release",
-        "manual-release",
-        "changelog-pr",
-        "deploy-pages",
-    ] {
-        assert!(
-            writers.iter().any(|name| name == expected),
-            "the job parser found the release job `{expected}`: {writers:?}"
-        );
-    }
     let manifest = read("docs/integration-manifest.md");
     assert!(
         !manifest

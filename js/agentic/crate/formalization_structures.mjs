@@ -3,7 +3,7 @@
 import { cached, childValue, childrenNamed, readText } from '../host.mjs';
 import { parseLinoRoot } from '../write_lino.mjs';
 import { normalizePrompt } from './engine.mjs';
-import { evidencedIn, meaning, meaningsWithRole, words } from './seed_meanings.mjs';
+import { containsCjk, evidencedIn, meaning, meaningsWithRole, surfacePresent, words } from './seed_meanings.mjs';
 import { splitWhitespace, trim } from './rust_str.mjs';
 
 export function structuralMeanings() {
@@ -57,6 +57,20 @@ function surfaceMatches(normalized, surface) {
         && editDistanceAtMostOne(token, expected)));
 }
 
+function withoutStructureSurfaces(normalized, structure) {
+  let remaining = ` ${normalized} `;
+  for (const surface of words(structure).map(normalizePrompt).filter(Boolean)) {
+    if (containsCjk(surface)) remaining = remaining.replaceAll(surface, ' ');
+    else {
+      const phrase = ` ${surface} `;
+      while (remaining.includes(phrase)) remaining = remaining.replaceAll(phrase, ' ');
+    }
+  }
+  return trim(remaining);
+}
+
+const isReduction = candidate => candidate?.defined_by.includes('reduction');
+
 /** Same precedence and reduction/quantifier conflict rules as native discovery. */
 export function structuresFor(normalized) {
   const matched = new Set(meaningsWithRole('coding_structure')
@@ -65,7 +79,29 @@ export function structuresFor(normalized) {
     .map(candidate => candidate.slug));
   if (matched.has('pairwise_distinct')) matched.delete('distinct_elements');
   if (matched.has('quantifier_any')) matched.delete('quantifier_all');
-  if ([...matched].some(slug => meaning(slug)?.defined_by.includes('reduction'))) matched.delete('quantifier_all');
+  const rotation = meaning('rotation_period');
+  if (rotation && matched.has(rotation.slug)) {
+    const remaining = withoutStructureSurfaces(normalized, rotation);
+    for (const slug of matched) {
+      const candidate = meaning(slug);
+      if (isReduction(candidate) && evidencedIn(candidate, normalized) && !evidencedIn(candidate, remaining)) matched.delete(slug);
+    }
+  }
+  if ([...matched].some(slug => isReduction(meaning(slug)))) matched.delete('quantifier_all');
   if (matched.has('range_inclusive')) { matched.delete('reduce_count'); matched.delete('membership'); }
+  if (matched.has('conditional_expression')) {
+    const fallback = meaning('boolean-negative-fallback'), positive = meaning('boolean-positive-return');
+    const branch = meaning('conditional_expression');
+    const suffix = fallback && words(fallback).map(normalizePrompt)
+      .map(surface => containsCjk(surface) ? surface : ` ${surface}`)
+      .find(surface => normalized.endsWith(surface));
+    if (suffix && positive && branch) {
+      const condition = trim(normalized.slice(0, -suffix.length));
+      const contains = surface => surfacePresent(condition, normalizePrompt(surface));
+      if (words(positive).some(contains) && !evidencedIn(branch, condition) && !words(branch).some(contains)) {
+        matched.delete('conditional_expression');
+      }
+    }
+  }
   return structuralMeanings().filter(structure => matched.has(structure.id));
 }

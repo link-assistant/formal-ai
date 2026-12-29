@@ -1,0 +1,173 @@
+{
+  "formal-ai": {
+    "paths": 18703,
+    "matches": {
+      "workflow lint": 59,
+      "dependency check": 42,
+      "deadlines": 197,
+      "retry": 353,
+      "concurrency": 162,
+      "yanked pin": 0,
+      "old Hive import": 1,
+      "console upload": 3,
+      "dispatch": 1
+    },
+    "installer_and_tar": []
+  },
+  "js": {
+    "paths": 142,
+    "matches": {
+      "workflow lint": 5,
+      "dependency check": 2,
+      "deadlines": 12,
+      "retry": 48,
+      "concurrency": 10,
+      "yanked pin": 0,
+      "old Hive import": 0,
+      "console upload": 0,
+      "dispatch": 0
+    },
+    "installer_and_tar": [
+      [
+        "examples/universal-app/package-lock.json",
+        "12.4.0",
+        "8.1.0"
+      ]
+    ]
+  },
+  "rust": {
+    "paths": 100,
+    "matches": {
+      "workflow lint": 11,
+      "dependency check": 6,
+      "deadlines": 11,
+      "retry": 28,
+      "concurrency": 10,
+      "yanked pin": 0,
+      "old Hive import": 0,
+      "console upload": 0,
+      "dispatch": 0
+    },
+    "installer_and_tar": []
+  },
+  "python": {
+    "paths": 126,
+    "matches": {
+      "workflow lint": 15,
+      "dependency check": 9,
+      "deadlines": 10,
+      "retry": 40,
+      "concurrency": 10,
+      "yanked pin": 0,
+      "old Hive import": 0,
+      "console upload": 0,
+      "dispatch": 0
+    },
+    "installer_and_tar": []
+  },
+  "php": {
+    "paths": 160,
+    "matches": {
+      "workflow lint": 9,
+      "dependency check": 4,
+      "deadlines": 17,
+      "retry": 17,
+      "concurrency": 17,
+      "yanked pin": 0,
+      "old Hive import": 0,
+      "console upload": 0,
+      "dispatch": 0
+    },
+    "installer_and_tar": []
+  },
+  "csharp": {
+    "paths": 118,
+    "matches": {
+      "workflow lint": 10,
+      "dependency check": 1,
+      "deadlines": 11,
+      "retry": 25,
+      "concurrency": 7,
+      "yanked pin": 0,
+      "old Hive import": 0,
+      "console upload": 0,
+      "dispatch": 0
+    },
+    "installer_and_tar": []
+  },
+  "cpp": {
+    "paths": 96,
+    "matches": {
+      "workflow lint": 13,
+      "dependency check": 9,
+      "deadlines": 11,
+      "retry": 25,
+      "concurrency": 13,
+      "yanked pin": 0,
+      "old Hive import": 0,
+      "console upload": 0,
+      "dispatch": 0
+    },
+    "installer_and_tar": []
+  },
+  "java": {
+    "paths": 37,
+    "matches": {
+      "workflow lint": 7,
+      "dependency check": 6,
+      "deadlines": 4,
+      "retry": 5,
+      "concurrency": 5,
+      "yanked pin": 0,
+      "old Hive import": 0,
+      "console upload": 0,
+      "dispatch": 0
+    },
+    "installer_and_tar": []
+  },
+  "go": {
+    "paths": 33,
+    "matches": {
+      "workflow lint": 4,
+      "dependency check": 5,
+      "deadlines": 5,
+      "retry": 10,
+      "concurrency": 4,
+      "yanked pin": 0,
+      "old Hive import": 0,
+      "console upload": 0,
+      "dispatch": 0
+    },
+    "installer_and_tar": []
+  },
+  "kotlin": {
+    "paths": 15,
+    "matches": {
+      "workflow lint": 2,
+      "dependency check": 4,
+      "deadlines": 3,
+      "retry": 4,
+      "concurrency": 3,
+      "yanked pin": 0,
+      "old Hive import": 0,
+      "console upload": 0,
+      "dispatch": 0
+    },
+    "installer_and_tar": []
+  },
+  "swift": {
+    "paths": 24,
+    "matches": {
+      "workflow lint": 4,
+      "dependency check": 1,
+      "deadlines": 4,
+      "retry": 3,
+      "concurrency": 3,
+      "yanked pin": 0,
+      "old Hive import": 0,
+      "console upload": 0,
+      "dispatch": 0
+    },
+    "installer_and_tar": []
+  }
+}

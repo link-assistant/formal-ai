@@ -118,7 +118,7 @@ jobs:
 
       - name: Set up locked source protocol dependencies
         if: inputs.production-run-id != ''
-        uses: oven-sh/setup-bun@v2
+        uses: ./.github/actions/setup-bun-verified
         with:
           bun-version-file: .bun-version
 

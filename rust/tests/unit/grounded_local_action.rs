@@ -1,6 +1,7 @@
 //! Regression coverage for the grounded-action procedure in issue #840.
 
-use std::process::Command;
+#[path = "grounded_local_action/reference_differential.rs"]
+mod reference_differential;
 
 use formal_ai::agentic_coding::{AgenticPlan, PlannedToolCall, plan_chat_step};
 use formal_ai::protocol::{ChatMessage, ToolCall};
@@ -348,6 +349,67 @@ fn report_intent_is_meanings_driven_for_the_reported_russian_phrase() {
     ] {
         let call = one_call(&[ChatMessage::user(prompt)]);
         assert_eq!(call.tool, "request_user_input", "{prompt}: {call:?}");
+    }
+}
+
+#[test]
+fn report_document_phrases_ask_for_a_bug_report_in_five_languages() {
+    // Issue #1668: composing ("Составь"), naming ("Отчёт об ошибке") and
+    // sending ("Отправь") the report document all file a Formal AI bug report.
+    // Twin of rust/tests/web/issue-1668/report-intent.test.mjs.
+    for prompt in [
+        "Составь отчёт об ошибке",
+        "Отчёт об ошибке",
+        "Отправь отчёт об ошибке",
+        "Составь отчет об ошибке.",
+        "Compose a bug report",
+        "Bug report",
+        "Send a bug report",
+        "Write a bug report",
+        "बग रिपोर्ट बनाओ",
+        "बग रिपोर्ट",
+        "बग रिपोर्ट भेजो",
+        "त्रुटि रिपोर्ट",
+        "写一份错误报告",
+        "错误报告",
+        "发送错误报告",
+        "Redacta un informe de error",
+        "Informe de error",
+        "Envía un informe de error",
+        "Reporte de errores",
+    ] {
+        let call = one_call(&[ChatMessage::user(prompt)]);
+        assert_eq!(call.tool, "request_user_input", "{prompt}: {call:?}");
+    }
+}
+
+#[test]
+fn questions_about_bug_reports_are_not_report_intents() {
+    // Issue #1668: "report" inside "bug report" is a noun, not the verb.
+    for prompt in [
+        "What is a bug report?",
+        "Что такое отчёт об ошибке?",
+        "什么是错误报告？",
+        "¿Qué es un informe de error?",
+        "Read the error report in log.txt",
+        "Напиши функцию, которая разбирает отчёт об ошибке из журнала сборки",
+        // A path or an identifier is no report verb or subject.
+        "What is the value of GITHUB_URL_LIMIT in cli_report_form.rs?",
+        "Show lines 1-5 of report_issue.rs",
+        // A report verb left alone once the path is cut out asks for a file.
+        "Create sample.txt",
+        "Создай sample.txt",
+    ] {
+        let plan = plan_chat_step(
+            &[ChatMessage::user(prompt)],
+            &["request_user_input", "bash"],
+        );
+        let is_report_question = matches!(
+            &plan,
+            Some(AgenticPlan::ToolCalls(calls))
+                if calls.iter().any(|call| call.tool == "request_user_input")
+        );
+        assert!(!is_report_question, "{prompt}: {plan:?}");
     }
 }
 
@@ -768,74 +830,7 @@ fn inflected_comparison_excludes_output_format_from_the_right_operand() {
 
 #[test]
 fn reference_differential_is_machine_checked_and_wired_into_release_ci() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("the repository root sits one level above the crate");
-    let reference_dir = root.join("experiments/issue_840_reference_agents");
-    let baseline_path = reference_dir.join("baseline.json");
-    let checker_path = reference_dir.join("check_differential.py");
-    let results_path = root.join("experiments/issue_840_task_ladder/results.json");
-
-    let baseline: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(&baseline_path).expect("machine-readable reference baseline"),
-    )
-    .expect("valid reference baseline JSON");
-    assert_eq!(
-        baseline["policy"]["quota_exhaustion"], "inconclusive",
-        "provider quota exhaustion must not be scored as a model failure"
-    );
-    assert_eq!(baseline["best_reference"]["agent"], "laguna-s-2.1-free");
-    assert_eq!(baseline["best_reference"]["command_count"], 5);
-
-    let checked = Command::new("python3")
-        .args([&checker_path, &baseline_path, &results_path])
-        .output()
-        .expect("run the issue #840 differential checker");
-    assert!(
-        checked.status.success(),
-        "{}",
-        String::from_utf8_lossy(&checked.stderr)
-    );
-
-    let mut regressed: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(&results_path).unwrap()).unwrap();
-    let local = regressed["results"]
-        .as_array_mut()
-        .unwrap()
-        .iter_mut()
-        .find(|row| row["id"] == "838.L1")
-        .unwrap();
-    local["assistant_output"] = serde_json::Value::String(
-        "The answer is hive-mind-bot.2025-12-26.private-key.pem".to_owned(),
-    );
-    local["pass"] = serde_json::Value::Bool(true);
-    let regression_path = std::env::temp_dir().join(format!(
-        "formal-ai-issue-840-regression-{}.json",
-        std::process::id()
-    ));
-    std::fs::write(
-        &regression_path,
-        serde_json::to_vec_pretty(&regressed).unwrap(),
-    )
-    .unwrap();
-    let rejected = Command::new("python3")
-        .args([&checker_path, &baseline_path, &regression_path])
-        .output()
-        .expect("run the issue #840 differential checker on a regression");
-    let _ = std::fs::remove_file(regression_path);
-    assert!(
-        !rejected.status.success(),
-        "a PEM-decoy regression must fail the differential gate"
-    );
-
-    // Issue #1081 moved the agent-CLI E2E steps into their own reusable
-    // workflow. The question is whether CI runs this harness, not which file
-    // spells the step, so read the spliced pipeline surface.
-    let workflow = crate::ci_gates::pipeline_workflows();
-    assert!(
-        workflow.contains("issue_840_reference_agents/run_differential_gate.sh"),
-        "the differential comparison must execute in release CI"
-    );
+    reference_differential::assert_reference_differential();
 }
 
 #[test]

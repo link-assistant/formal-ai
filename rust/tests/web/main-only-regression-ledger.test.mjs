@@ -6,7 +6,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import YAML from 'yaml';
-import { existsSync, readFileSync } from 'node:fs';
+import { admission } from '../../../scripts/ci-pull-request-admission.mjs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -99,4 +102,111 @@ test('the parser refuses an unknown field or kind and a repeated field', () => {
   assert.throws(() => parseLedger('main-run 1\n  native\n'), /unknown kind/u);
   assert.deepEqual(parseLedger(`# c\n${block('      check x\n      marker "m n"\n')}`),
     [{ id: 'a', 'main-run': '1', kind: 'javascript-twin', check: 'x', marker: 'm n' }]);
+});
+
+test('released Codex publication exercises a confirmed command and keeps the timeout evidence', () => {
+  const fixture = read('experiments/issue_859_codex_e2e/run.sh');
+  const driver = read('experiments/issue_859_codex_e2e/report-publication.mjs');
+  assert.match(fixture, /app-server --listen stdio:\/\//u);
+  assert.match(fixture, /install -m 755 .*fake-gh\.sh" "\$report_bin\/gh"/u);
+  assert.match(fixture, /PATH="\$report_bin:\$PATH" FORMAL_AI_TEST_ISSUE_BODY="\$issue_body"/u);
+  assert.match(driver, /approvalPolicy: 'on-request'/u);
+  assert.match(driver, /item\/commandExecution\/requestApproval/u);
+  assert.match(driver, /assert\.ok\(approved,/u);
+  const action = YAML.parse(read('.github/actions/verify-released-clients/action.yml'));
+  const smoke = action.runs.steps.find(step => step.name === 'Verify greetings and report receipts');
+  const upload = action.runs.steps.find(step => step.uses?.startsWith('actions/upload-artifact@'));
+  const budget = Number(smoke.run.match(/run-with-budget-warning\.sh (\d+)/u)?.[1]);
+  assert.ok(budget > 0);
+  assert.match(upload.if, /always\(\)/u);
+  for (const job of ['auto_verify-package', 'manual_verify-package']) {
+    const call = YAML.parse(read('.github/workflows/release-staged.yml')).jobs[job].steps.find(step =>
+      step.uses === './_protocol/.github/actions/verify-released-clients');
+    assert.ok(call['timeout-minutes'] * 60 - budget >= 105, `${job} needs setup, cleanup and upload time`);
+  }
+});
+
+test('main run 46354352645 replays affected native contracts before merge', () => {
+  for (const [family, files] of [
+    ['integration/interface_contracts', ['issue_412_oracle_languages', 'issue_746_hosted_tools', 'issue_819_report_flow']],
+    ['unit/coding_contracts', ['coding_discovery/fragment_catalog', 'coding_discovery/structural_composition']],
+    ['unit/operational_contracts', ['issue_819_followup', 'agentic-coding/work_item_report_outcome']],
+  ]) {
+    const [directory] = family.split('/');
+    const target = read(`rust/tests/${family}.rs`);
+    for (const file of files) {
+      const path = `rust/tests/${directory}/${file}.rs`;
+      assert.ok(target.includes(`mod ${file.split('/').at(-1)};`), path);
+      assert.equal(admission([path])['native-type-check'], true, path);
+    }
+  }
+  assert.equal(admission(['data/benchmarks/fixtures/work-item-1560/job-122104863176.txt'])['native-type-check'], true);
+});
+
+test('main run 47291058760 replays routing and CLI contracts before merge', () => {
+  for (const [family, modules] of [
+    ['unit/coding_contracts', ['issue_1177_code_task_handlers', 'issue_1175_routing', 'formal_ai', 'software_project']],
+    ['unit/reasoning_contracts', ['issue_1175_routing_probes', 'project_lookups', 'response_language_followup', 'capabilities']],
+    ['unit/operational_contracts', ['issue_714_agentic_mode', 'issue_1668_procedure_scope', 'issue_1175_claim_routing']],
+    ['integration/interface_contracts', ['issue_703_orchestration']],
+  ]) {
+    const path = `rust/tests/${family}.rs`;
+    const target = read(path);
+    for (const module of modules) assert.ok(target.includes(`mod ${module};`), `${path}: ${module}`);
+    assert.equal(admission([path])['native-type-check'], true, path);
+  }
+});
+
+test('main run 47509387903 replays the native response contracts before merge', () => {
+  for (const [family, modules] of [
+    ['unit/operational_contracts', ['issue_701_dreaming_amendment_class']],
+    ['integration/interface_contracts', ['issue_1138_concept_lookup_http', 'issue_671_aider_system_echo', 'openai_chat_streaming']],
+  ]) {
+    const path = `rust/tests/${family}.rs`;
+    for (const module of modules) assert.ok(read(path).includes(`mod ${module};`), `${path}: ${module}`);
+    assert.equal(admission([path])['native-type-check'], true, path);
+  }
+  const matrix = read('experiments/agentic_cli_matrix/run_leg.sh');
+  assert.doesNotMatch(matrix, /\[\s*"\$CLIENT"\s*=?=\s+opencode\b/);
+  assert.match(matrix, /matrix_client_field "\$CLIENT" verification\.interactive_debug_env/);
+});
+
+test('server parity cannot suppress unrelated source-operation evidence', () => {
+  const workflow = YAML.parse(read('.github/workflows/layered-ci.yml'));
+  const job = Object.values(workflow.jobs).find(({steps}) => steps?.some(step => step.id === 'parity-binary'));
+  const source = job.steps.findIndex(step => step.id === 'source-operations');
+  const upload = job.steps.findIndex(step => step.with?.name === 'native-source-operations-evidence');
+  const parity = job.steps.findIndex(step => step.run?.includes('check-server-parity.mjs'));
+  assert.ok(source >= 0 && source < upload && upload < parity);
+  assert.match(job.steps[upload].if, /steps\.source-operations\.outcome == 'failure'/);
+  assert.equal(job.steps[upload].with['if-no-files-found'], 'error');
+  assert.match(job.steps[parity].if, /steps\.parity-binary\.outcome == 'success'/);
+});
+
+test('fixture-backed task ladders avoid live retrieval and retain timeout evidence', () => {
+  const workflow = YAML.parse(read('.github/workflows/task-ladder.yml'));
+  const steps = Object.values(workflow.jobs).find(({steps}) => steps?.some(step => step.run?.includes('run_ladder.sh'))).steps;
+  const ladder = steps.find(step => step.run?.includes('run_ladder.sh'));
+  const upload = steps.find(step => step.with?.path?.includes('ladder-server.log'));
+  assert.match(ladder.run, /run-with-budget-warning\.sh 660/);
+  assert.ok(upload.if.includes(`steps.${ladder.id}.outcome == 'failure'`));
+  const harness = read('experiments/issue_840_task_ladder/run_ladder.sh');
+  assert.match(harness, /if \[ "\$FIXTURES" != none \]; then\n\s+server_environment=\(FORMAL_AI_OFFLINE=1 FORMAL_AI_NETWORK=denied\)/);
+});
+
+test('the task ladder preserves the ratchet exit status through the budget wrapper and tee', (t) => {
+  const workflow = YAML.parse(read('.github/workflows/task-ladder.yml'));
+  const step = Object.values(workflow.jobs).flatMap(job => job.steps ?? []).find(step => step.id === 'ladder');
+  assert.ok(step);
+  const directory = mkdtempSync(join(tmpdir(), 'formal-ai-ladder-exit-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const failingLadder = join(directory, 'ladder.sh');
+  const log = join(directory, 'ladder.log');
+  writeFileSync(failingLadder, "printf 'ratchet failed\\n' >&2\nexit 23\n");
+  const script = step.run
+    .replace('experiments/issue_840_task_ladder/run_ladder.sh', '"$1"')
+    .replace('${{ runner.temp }}/ladder.log', '$2');
+  const result = spawnSync('bash', ['-c', script, 'task-ladder', failingLadder, log], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(result.status, 23, result.stderr);
+  assert.match(readFileSync(log, 'utf8'), /^ratchet failed$/mu);
 });

@@ -35,29 +35,30 @@
 #      nobody else is writing, and report ~0%.
 #
 # Neither the counts nor job finishing order distinguish these hypotheses.
-# The evidence that separates them is the backend's own response, which sccache logs only
-# under debug logging. The shared setup filters the producer by the exact
-# `Error executing cache write:` message so large compiler arguments cannot
-# displace the backend response. That is wired to `FORMAL_AI_CI_VERBOSE`
+# The backend response and startup cache mode can distinguish these causes.
+# The shared setup selects those server messages so large compiler arguments
+# cannot displace the backend response. That is wired to `FORMAL_AI_CI_VERBOSE`
 # repository variable in `.github/actions/setup-sccache/action.yml` and is off by
 # default; set it to `true` and rerun. The EXIT diagnostic below retains a
-# bounded, URL-redacted tail in the hosted job log, including when stats fail.
+# bounded, URL-redacted startup and tail messages, including when stats fail.
 #
 # Until then this script does the one thing that was missing: it makes the
 # counter visible, with a threshold, in the run that produced it.
 #
 # Usage: check-sccache-write-health.sh [<stats-json-file>|-]
 #        With no argument it asks the running sccache server itself.
+#        --snapshot and --show-stats return the raw JSON and text observations.
 #
 # Environment:
 #   SCCACHE_WRITE_ERROR_WARN_PERCENT  warn at or above this share (25)
 #   SCCACHE_WRITE_MIN_ATTEMPTS        stay quiet below this many attempts (20)
 #   SCCACHE_HEALTH_LABEL              prefix for the annotation title ("")
+#   SCCACHE_HEALTH_BASELINE           optional JSON counters before the step
 #   SCCACHE_PATH                      sccache binary to ask (found on PATH)
 #   FORMAL_AI_CI_VERBOSE               true retains opt-in backend diagnostics
 #   SCCACHE_ERROR_LOG                  server log configured before startup
 #
-# Exit status is always 0: this is a visibility audit, and a diagnostic that
+# The audit exits 0: this is a visibility check, and a diagnostic that
 # fails a step replaces the finding with a worse one.
 set -uo pipefail
 
@@ -65,6 +66,41 @@ warn_percent="${SCCACHE_WRITE_ERROR_WARN_PERCENT:-25}"
 min_attempts="${SCCACHE_WRITE_MIN_ATTEMPTS:-20}"
 label="${SCCACHE_HEALTH_LABEL:-}"
 source="${1:-}"
+
+query_stats() {
+  local sccache="${SCCACHE_PATH:-}" stats_timeout
+  [ -n "$sccache" ] || sccache="$(command -v sccache 2> /dev/null || true)"
+  [ -n "$sccache" ] || return 0
+  stats_timeout="$(command -v timeout || command -v gtimeout || true)"
+  if [ -n "$stats_timeout" ]; then
+    "$stats_timeout" --kill-after=1 5 "$sccache" --show-stats "$@"
+  elif command -v perl > /dev/null; then
+    # macOS stock runners have Perl even when GNU coreutils is absent.
+    perl -e '
+      my $child = fork();
+      exit 127 unless defined $child;
+      if ($child == 0) {
+        setpgrp(0, 0);
+        exec @ARGV or exit 127;
+      }
+      $SIG{ALRM} = sub {
+        kill "KILL", -$child, $child;
+        exit 124;
+      };
+      alarm 5;
+      waitpid($child, 0);
+      my $status = $?;
+      alarm 0;
+      my $signal = $status & 127;
+      exit ($signal ? 128 + $signal : $status >> 8);
+    ' "$sccache" --show-stats "$@"
+  fi
+}
+
+case "$source" in
+  --snapshot) query_stats --stats-format=json 2> /dev/null; exit $? ;;
+  --show-stats) query_stats; exit $? ;;
+esac
 
 # The daemon writes this file instead of the job's output. Without retaining it,
 # an opt-in rerun loses the response needed to diagnose cache write failures.
@@ -74,13 +110,25 @@ source="${1:-}"
 # shellcheck disable=SC2329  # invoked by the EXIT trap, including early exits
 emit_backend_diagnostics() {
   [ "${FORMAL_AI_CI_VERBOSE:-false}" = true ] || return 0
-  local backend_log="${SCCACHE_ERROR_LOG:-}" token
+  local backend_log="${SCCACHE_ERROR_LOG:-}" token bytes
   [ -n "$backend_log" ] && [ -f "$backend_log" ] && [ -r "$backend_log" ] || return 0
+  bytes="$(wc -c < "$backend_log")" || return 0
   token="$(od -An -N16 -tx1 /dev/urandom 2> /dev/null | tr -d '[:space:]')" || return 0
   [[ "$token" =~ ^[0-9a-f]{32}$ ]] || return 0
   printf '::stop-commands::%s\n' "$token" >&2
-  echo '[sccache] opt-in backend log tail (at most 64 KiB / 80 lines; URLs redacted):' >&2
-  tail -c 65536 -- "$backend_log" 2> /dev/null | tail -n 80 |
+  echo '[sccache] opt-in backend startup and recent messages (at most 64 KiB / 80 lines; URLs redacted):' >&2
+  {
+    head -c 16384 -- "$backend_log" 2> /dev/null |
+      sed -nE '/cache storage read check:|storage (init failed for:|write check failed:|check (result:|failed for:))|server has setup with/p' |
+      tail -n 16
+    if ((bytes > 49152)); then
+      # The byte limit can cut through a signed URL. Drop the first record so
+      # redaction never sees just the secret part without the URL prefix.
+      tail -c 49152 -- "$backend_log" 2> /dev/null | sed '1d'
+    else
+      head -c 49152 -- "$backend_log" 2> /dev/null
+    fi | tail -n 64
+  } |
     sed -E 's#https?://[^[:space:]]+#<cache-url-redacted>#g; s/^/[sccache] /' >&2 || true
   printf '::%s::\n' "$token" >&2
   return 0
@@ -96,13 +144,10 @@ read_stats() {
     cat
     return 0
   fi
-  local sccache="${SCCACHE_PATH:-}"
-  [ -n "$sccache" ] || sccache="$(command -v sccache 2> /dev/null || true)"
-  [ -n "$sccache" ] || return 0
   # No `| head` anywhere near sccache: an early-closing reader makes it exit on
   # `Broken pipe (os error 32)`. The same trap is documented in
   # .github/actions/setup-sccache/action.yml.
-  "$sccache" --show-stats --stats-format=json 2> /dev/null
+  query_stats --stats-format=json 2> /dev/null
 }
 
 # The counters are integers, so a targeted
@@ -122,6 +167,16 @@ writes="$(field cache_writes "$stats")"
 errors="$(field cache_write_errors "$stats")"
 if [ -z "$writes" ] || [ -z "$errors" ]; then
   exit 0
+fi
+
+if [ -n "${SCCACHE_HEALTH_BASELINE:-}" ]; then
+  previous_writes="$(field cache_writes "$SCCACHE_HEALTH_BASELINE")"
+  previous_errors="$(field cache_write_errors "$SCCACHE_HEALTH_BASELINE")"
+  if [ -n "$previous_writes" ] && [ -n "$previous_errors" ] \
+    && [ "$writes" -ge "$previous_writes" ] && [ "$errors" -ge "$previous_errors" ]; then
+    writes=$((writes - previous_writes))
+    errors=$((errors - previous_errors))
+  fi
 fi
 
 attempts=$((writes + errors))

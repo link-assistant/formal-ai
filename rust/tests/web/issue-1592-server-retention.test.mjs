@@ -20,17 +20,17 @@ const seedMemory = exportLinksNotation([memoryEvent({
   content: `The warehouse supervisor supplied the ${responseMarker}.`,
 })], 1);
 
-async function post(run, route, body) {
+async function post(run, route, body, session = true) {
   return fetch(run.url + route, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-formal-ai-dialog-id': dialogId },
+    headers: { 'content-type': 'application/json', ...(session ? { 'x-formal-ai-dialog-id': dialogId } : {}) },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(6500),
   });
 }
 
-async function chat(run, content) {
-  const response = await post(run, chatRoute, { model: 'formal-ai', messages: [{ role: 'user', content }] });
+async function chat(run, content, session = true) {
+  const response = await post(run, chatRoute, { model: 'formal-ai', messages: [{ role: 'user', content }] }, session);
   assert.equal(response.status, 200);
   return (await response.json()).choices[0].message.content;
 }
@@ -44,13 +44,14 @@ async function health(run) {
 test('default diagnostics record request metadata and leave full dialogs opt-in', { timeout: 15000 }, async t => {
   const run = await startCli(t, { env: { FORMAL_AI_RECORD_CHAT: '1' } });
   await run.ready();
-  assert.ok(await chat(run, `Did I mention ${requestMarker}?`));
+  assert.ok(await chat(run, `Did I mention ${requestMarker}?`, false));
   const status = await health(run);
   assert.equal(status.memory.mode, 'read_write');
   assert.equal(status.logs.status, 'writable');
   assert.equal(status.logs.dialog_capture, false);
   await run.stop();
 
+  // The retained directory sits beside the memory file (rust `retained_directory`).
   assert.equal(fs.existsSync(path.join(run.home, 'dialog-logs')), false);
   const diagnostics = fs.readFileSync(path.join(run.home, '.formal-ai', 'logs', `serve-${run.pid}.lino`), 'utf8');
   assert.equal(run.stderr, '');
@@ -64,6 +65,23 @@ test('default diagnostics record request metadata and leave full dialogs opt-in'
   assert.equal(terminal.metadata.status, 200);
   assert.ok(terminal.metadata.response_bytes > 0);
   assert.ok(Number.isFinite(terminal.metadata.elapsed_ms));
+});
+
+test('an agentic CLI session leaves its full server log by default (issue #1668)', { timeout: 15000 }, async t => {
+  const run = await startCli(t, { env: { FORMAL_AI_RECORD_CHAT: '1' } });
+  await run.ready();
+  assert.ok(await chat(run, `Did I mention ${requestMarker}?`));
+  const status = await health(run);
+  assert.equal(status.logs.dialog_capture, false);
+  assert.equal(status.logs.session_capture, true);
+  await run.stop();
+
+  const directory = path.join(run.home, 'dialog-logs');
+  for (const suffix of ['.lino', '.conversation.lino']) {
+    assert.ok(fs.readFileSync(path.join(directory, dialogId + suffix), 'utf8').includes(requestMarker));
+  }
+  // Only the session is captured: the health probes declare no session.
+  assert.deepEqual(fs.readdirSync(directory).sort(), [dialogId + '.conversation.lino', dialogId + '.lino']);
 });
 
 test('serve help describes the retention defaults and opt-ins', () => {

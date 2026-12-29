@@ -341,10 +341,11 @@ fn spanish_typed_write_variations_keep_the_table_authoritative() {
         let answer = solve_through_capability_table(prompt);
         // Since the anchor-preservation feature the dotted-filename case pinned
         // (issue #1138 HonestGap), the gap message also names the request's
-        // anchors so an agent client can resume with them.
+        // anchors so an agent client can resume with them. The message speaks
+        // the prompt's language (issue #1668), not always English.
         assert_eq!(
             answer.answer,
-            "This request routes to the `write_file` capability, but this chat surface does not expose the required `shell` tool. Use an agent client that advertises it.\nRequest anchors preserved for that client: `notes.txt`."
+            "Esta solicitud se dirige a la capacidad `write_file`, pero esta interfaz de chat no expone la herramienta `shell` necesaria. Usa un cliente de agente que la ofrezca.\nAnclas de la solicitud conservadas para ese cliente: `notes.txt`."
         );
         assert!(
             !is_a_search_instead_of_an_answer(&answer.answer),

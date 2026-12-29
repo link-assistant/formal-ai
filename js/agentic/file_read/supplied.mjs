@@ -9,6 +9,42 @@ import { jsonText } from '../plan.mjs';
 import { fileReadTaskFor, samePath } from '../file_read.mjs';
 import { fileReadFinalAnswer } from './audit.mjs';
 
+const WORD_CHARACTER = /^[\p{Alphabetic}\p{Nd}\p{Nl}\p{No}_]$/u;
+
+/**
+ * Mirrors `fn declared_value` in rust/src/agentic_coding/file_read/supplied.rs:
+ * the value a source or config line declares for `key` (issue #1668), as in
+ * `const KEY: usize = 16;`, `let key = 3`, `KEY = "x"` or `key: value`.
+ * @param {string} line
+ * @param {string} key
+ * @returns {string|null}
+ */
+function declaredValue(line, key) {
+  for (let start = line.indexOf(key); start >= 0 && key !== ''; start = line.indexOf(key, start + key.length)) {
+    const end = start + key.length;
+    const before = Array.from(line.slice(0, start)).at(-1);
+    const next = Array.from(line.slice(end))[0];
+    if ((before !== undefined && WORD_CHARACTER.test(before)) || (next !== undefined && WORD_CHARACTER.test(next))) continue;
+    const after = trimStart(line.slice(end));
+    let value;
+    if (after.startsWith(':')) {
+      const typed = after.slice(1);
+      const equals = typed.indexOf('=');
+      const assigned = equals < 0 ? null : typed.slice(equals + 1);
+      if (assigned !== null && !/^[=>]/.test(assigned)) value = assigned;
+      else if (start === 0) value = typed;
+      else continue;
+    } else {
+      if (!after.startsWith('=')) continue;
+      value = after.slice(1);
+      if (/^[=>]/.test(value)) continue;
+    }
+    const declared = trimEnd(trimEnd(value).replace(/[;,]+$/u, ''));
+    if (declared !== '') return trim(declared);
+  }
+  return null;
+}
+
 /**
  * Mirrors `fn extract_jsonish_value` in rust/src/agentic_coding/file_read/supplied.rs.
  * @param {string} content
@@ -30,6 +66,10 @@ export function extractJsonishValue(content, key) {
     && Object.prototype.hasOwnProperty.call(parsed, key)) {
     const found = parsed[key];
     return typeof found === 'string' ? found : jsonText(found);
+  }
+  for (const line of rustLines(content)) {
+    const value = declaredValue(trim(line), key);
+    if (value !== null) return value;
   }
   const quotedKey = `"${key}"`;
   const start = content.indexOf(quotedKey);

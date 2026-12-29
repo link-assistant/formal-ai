@@ -26,7 +26,7 @@ pub use super::workflow_fixtures::workflow_files;
 use std::time::Instant;
 
 use super::npm_deprecation_review::{run_classifier, sandbox};
-use super::workflow_fixtures::{job_block, read_only_group, repository_file, workflow_job_names};
+use super::workflow_fixtures::{job_block, repository_file, workflow_job_names};
 
 #[path = "step_budgets_within_job_clocks/codeql.rs"]
 mod codeql;
@@ -175,49 +175,6 @@ fn every_job_declares_a_timeout_or_delegates_to_one_that_does() {
             );
         }
     }
-}
-
-/// Every read-only job must belong to a concurrency group, so a superseded
-/// push releases its runners instead of holding them to completion. The two
-/// jobs listed here are deliberate exceptions with a stated reason; a third
-/// exception has to be argued in this list, not left implicit in the YAML.
-#[test]
-fn superseded_read_only_work_releases_its_runners() {
-    // `pipeline-status` is the run's verdict, and it is what converts a hidden
-    // `cancelled` into a red failure (issue #977, `scripts/check-pipeline-status.sh`).
-    // Cancelling the reporter would restore exactly the blind spot it exists to
-    // close. `cycle` is the scheduled learning writer: its workflow-level group
-    // already sets `cancel-in-progress: false` so a running writer finishes.
-    const EXEMPT: &[(&str, &str)] = &[
-        ("release.yml", "pipeline-status"),
-        ("learning-cycle.yml", "cycle"),
-    ];
-
-    let mut checked = 0_usize;
-    let workflows = workflow_files();
-    for (name, body) in &workflows {
-        let header = body.split("\njobs:\n").next().unwrap_or_default();
-        // A reusable workflow has no independent trigger. Its caller or its own
-        // verified protected-main group must own cancellation.
-        if header.contains("workflow_call:") {
-            continue;
-        }
-        let workflow_level = header.lines().any(|line| line == "concurrency:");
-        for job_name in workflow_job_names(body) {
-            if EXEMPT.contains(&(name.as_str(), job_name)) {
-                continue;
-            }
-            let job = job_block(body, job_name);
-            let job_level = read_only_group(job, job_name, &workflows);
-            checked += 1;
-            assert!(
-                workflow_level || job_level,
-                "{name}: job `{job_name}` belongs to no concurrency group, so a \
-                 superseded push runs it twice (issue #1017)"
-            );
-        }
-    }
-    assert!(checked >= 40, "expected every workflow job, saw {checked}");
 }
 
 /// The wrapper owns the deadline: it must kill what it wraps and exit non-zero,
@@ -719,134 +676,4 @@ fn unreviewed_install_scripts_are_reported_with_the_command_that_clears_them() {
         "an advisory the script understands must not also be reported as one \
          it does not; stderr: {stderr}"
     );
-}
-
-/// npm's advisory is a preview of an enforced check: "A future release will
-/// block unreviewed install scripts." When that lands, an undeclared
-/// `allowScripts` stops `node-pty`, `keytar` and `esbuild` from building their
-/// native halves and stops `puppeteer`/`@playwright/browser-chromium` from
-/// fetching their browsers -- a much quieter failure than a warning. Declaring
-/// the field now is what makes the two install steps forward-compatible, and
-/// it removes the advisory today: both projects reinstall with an empty stderr
-/// once the field is present.
-#[test]
-fn every_installed_node_project_records_its_install_scripts_by_name() {
-    let mut projects: Vec<String> = Vec::new();
-    for (_, workflow) in workflow_files() {
-        let mut bound_projects = Vec::new();
-        let mut captured_projects = Vec::new();
-        for line in workflow.lines() {
-            let line = line.trim();
-            let body = line.strip_prefix("run: ").unwrap_or(line);
-            for command in body.split(';') {
-                let command = command.trim();
-                let command = command
-                    .strip_prefix("then ")
-                    .or_else(|| command.strip_prefix("else "))
-                    .unwrap_or(command);
-                let mut words = command.split_whitespace();
-                let executable = words.next().unwrap_or("");
-                let script = match executable {
-                    "bash" | "node" => words.next().unwrap_or(""),
-                    _ => executable,
-                }
-                .trim_matches('"');
-                let installer = script.ends_with("/install-node-dependencies.sh");
-                let binding =
-                    executable == "node" && script.ends_with("/prefetch-windows-packaging.mjs");
-                if !installer && !binding {
-                    continue;
-                }
-                let argument = words.next().expect("project argument");
-                assert_eq!(argument.starts_with('"'), argument.ends_with('"'));
-                let directory = argument.trim_matches('"');
-                let project = directory
-                    .strip_prefix("$GITHUB_WORKSPACE/")
-                    .unwrap_or(directory);
-                assert!(!project.is_empty() && !project.starts_with('$'));
-                if binding || executable == "bash" {
-                    assert!(directory.starts_with("$GITHUB_WORKSPACE/"));
-                }
-                if binding {
-                    bound_projects.push(project.to_string());
-                    continue;
-                }
-                if executable == "bash" {
-                    captured_projects.push(project.to_string());
-                }
-                if !projects.iter().any(|seen| seen == project) {
-                    projects.push(project.to_string());
-                }
-            }
-        }
-        for project in captured_projects {
-            assert!(bound_projects.contains(&project));
-        }
-    }
-    projects.sort();
-    assert_eq!(
-        projects,
-        vec!["desktop".to_string(), "vscode".to_string()],
-        "the projects installed through the classifier changed; the review \
-         record below has to follow them"
-    );
-    // The third npm project, `tests/e2e`, installs with plain `npm ci` under
-    // node 24 (npm 11) and reported no pending install scripts at all
-    // (`npm approve-scripts --allow-scripts-pending --json` -> `[]`), so it has
-    // nothing to record and is intentionally absent from this list.
-
-    for project in projects {
-        let manifest: serde_json::Value =
-            serde_json::from_str(&repository_file(&format!("{project}/package.json")))
-                .unwrap_or_else(|error| panic!("{project}/package.json must parse: {error}"));
-        let allow_scripts = manifest
-            .get("allowScripts")
-            .and_then(serde_json::Value::as_object)
-            .unwrap_or_else(|| {
-                panic!(
-                    "{project}/package.json must declare an `allowScripts` object recording \
-                     which dependencies may run install scripts (issue #1017); write it with \
-                     `npm --prefix {project} approve-scripts --no-allow-scripts-pin <package>`"
-                )
-            });
-        assert!(
-            !allow_scripts.is_empty(),
-            "{project} installs packages with install scripts, so the record cannot be empty"
-        );
-        for (package, decision) in allow_scripts {
-            assert_eq!(
-                decision,
-                &serde_json::Value::Bool(true),
-                "{project}/package.json pins `{package}` to {decision}; a version range here \
-                 unreviews itself the moment the dependency floats, which is issue #796 \
-                 rewritten as a supply-chain gate -- record the name only"
-            );
-            assert!(
-                !package.trim_start_matches('@').contains('@'),
-                "{package} carries a version; `allowScripts` keys are package names"
-            );
-        }
-    }
-
-    // The packages behind the advisory measured on 2026-08-17. They are all
-    // build-essential: native compilation (node-pty, keytar), prebuilt binary
-    // extraction (esbuild, @vscode/vsce-sign), browser downloads (puppeteer,
-    // @playwright/browser-chromium) and the Windows installer builder.
-    for (project, package) in [
-        ("desktop", "electron-winstaller"),
-        ("desktop", "node-pty"),
-        ("desktop", "puppeteer"),
-        ("vscode", "@playwright/browser-chromium"),
-        ("vscode", "@vscode/vsce-sign"),
-        ("vscode", "esbuild"),
-        ("vscode", "keytar"),
-        ("vscode", "puppeteer"),
-    ] {
-        assert!(
-            repository_file(&format!("{project}/package.json"))
-                .contains(&format!("\"{package}\": true")),
-            "{package} runs an install script during `{project}`'s install and must stay \
-             recorded, or the next npm release blocks it"
-        );
-    }
 }

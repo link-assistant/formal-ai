@@ -1,0 +1,6 @@
+2026-12-06T22:51:53.8536379Z Digest: sha256:27519d97f52d2d9738f0397f196c15d82cd77a84f44ad44defd65a8f2f0ebd48
+2026-12-06T22:51:54.2281082Z [dind-entrypoint] Starting dockerd (storage-driver=fuse-overlayfs, data-root=/var/lib/docker)
+2026-12-06T22:51:54.7218125Z [dind-entrypoint] dockerd is ready after 0s
+2026-12-06T22:51:54.7636443Z [dind-entrypoint] image preload/passthrough complete
+2026-12-06T22:51:58.0489521Z formal-ai-dind-ok
+2026-12-06T22:52:01.2099066Z verify-formal-ai-slim: CLI, health, cold source policy, chat, agent routing, greetings and issue forms passed on 18080

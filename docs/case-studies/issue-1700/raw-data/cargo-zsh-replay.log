@@ -1,0 +1,26 @@
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+zsh 5.9 (x86_64-debian-linux-gnu)
+
+$ cargo install formal-ai --version =0.359.6 --root <scratch>/install
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded formal-ai v0.359.6
+     Ignored package `formal-ai v0.359.6` is already installed, use --force to override
+warning: be sure to add `<scratch>/install/bin` to your PATH to be able to run the installed binaries
+
+$ formal-ai with opencode
+zsh:1: permission denied: formal-ai
+
+$ formal-ai with claude
+zsh:1: permission denied: formal-ai
+
+$ formal-ai with codex
+zsh:1: permission denied: formal-ai
+
+$ chmod u+x <scratch>/install/bin/formal-ai
+$ formal-ai with opencode
+fixture started: with opencode
+$ formal-ai with claude
+fixture started: with claude
+$ formal-ai with codex
+fixture started: with codex

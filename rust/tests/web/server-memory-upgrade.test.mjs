@@ -226,7 +226,7 @@ test('a live writer lock causes a machine-readable refusal without modification 
     const refusal = output.json();
     assert.equal(refusal.error.code, 'memory_locked');
     assert.equal(refusal.status.detected_schema_version, 1);
-    assert.equal(output.stderr, 'Error: "persisted-memory migration refused to modify the file"\n');
+    assert.equal(output.stderr, 'Error: persisted-memory migration refused to modify the file\n');
     assert.equal(fs.readFileSync(file, 'utf8'), RELEASED);
   } finally {
     await lock.release();
@@ -241,7 +241,7 @@ test('a future schema is refused nonzero and never modified (R982-4, R982-9)', (
   fs.writeFileSync(file, future);
   const preflight = memoryCommand('upgrade-status', '--path', file, '--format', 'json');
   assert.equal(preflight.status, 1);
-  assert.equal(preflight.stderr, 'Error: "persisted-memory preflight refused an incompatible file"\n');
+  assert.equal(preflight.stderr, 'Error: persisted-memory preflight refused an incompatible file\n');
   const status = preflight.json();
   assert.equal(status.detected_schema_version, 99);
   assert.equal(status.compatible, false);

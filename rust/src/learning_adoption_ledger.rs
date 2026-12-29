@@ -9,8 +9,8 @@
 //!   supplied by the caller, which captured the
 //!   engine's verdict *before* the issue-#701 adoption cycle: `intent: unknown`,
 //!   routed to human triage;
-//! * **after** is produced live by [`FormalAiEngine::answer`] on the very same
-//!   prompt, through the production solver path — no test harness, no shortcut.
+//! * **after** is produced by the production solver on the very same prompt,
+//!   using offline mode because the ledger measures routing and topic recovery.
 //!
 //! The pair is only counted as adopted when the answer both leaves the unknown
 //! path *and* recovers the topic the prompt was generated from
@@ -23,9 +23,10 @@
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
-use crate::engine::{FormalAiEngine, normalize_prompt};
+use crate::engine::{SymbolicAnswer, normalize_prompt};
 use crate::google_trends_catalog::{GoogleTrendsCatalog, prompt_variants_for_topic};
 use crate::learning_cycle::{FrontierItem, parse_frontier_record};
+use crate::solver::UniversalSolver;
 use crate::solver_handlers::web_search_query_for;
 
 /// The intent the unknown path reports.
@@ -214,9 +215,14 @@ impl AdoptionLedger {
 /// Build the adoption ledger for the recorded Google Trends frontier.
 #[must_use]
 pub fn google_trends_adoption_ledger(frontier: &str, feed: &GoogleTrendsCatalog) -> AdoptionLedger {
+    let mut solver = UniversalSolver::default();
+    solver.config.offline = true;
     let recorded = parse_frontier_record(frontier);
-    let pairs = recorded.iter().map(adoption_pair).collect();
-    let (corpus_prompts, corpus_unknown_after) = corpus_unknown_counts(feed);
+    let pairs = recorded
+        .iter()
+        .map(|item| adoption_pair(&solver, item))
+        .collect();
+    let (corpus_prompts, corpus_unknown_after) = corpus_unknown_counts(&solver, feed);
     AdoptionLedger {
         frontier: String::from(crate::learning_cycle::GOOGLE_TRENDS_FRONTIER),
         pairs,
@@ -226,9 +232,24 @@ pub fn google_trends_adoption_ledger(frontier: &str, feed: &GoogleTrendsCatalog)
     }
 }
 
+/// Run the production route with the ledger's offline solver and native capture.
+fn answer_adoption_prompt(solver: &UniversalSolver, prompt: &str) -> SymbolicAnswer {
+    let answer =
+        crate::dreaming_application::solve_with_standing_requirements(solver, prompt, &[], &[]);
+    crate::dialog_log::record_native_response_if_enabled(
+        "FormalAiEngine::answer_with_memory",
+        prompt,
+        &[],
+        &solver.config,
+        || serde_json::json!({"memory-links": crate::memory::export_links_notation(&[])}),
+        &answer,
+    );
+    answer
+}
+
 /// Re-answer one recorded frontier prompt through the production path.
-fn adoption_pair(item: &FrontierItem) -> AdoptionPair {
-    let answer = FormalAiEngine.answer(&item.prompt);
+fn adoption_pair(solver: &UniversalSolver, item: &FrontierItem) -> AdoptionPair {
+    let answer = answer_adoption_prompt(solver, &item.prompt);
     AdoptionPair {
         rank: item.rank,
         topic: item.query.clone(),
@@ -243,13 +264,13 @@ fn adoption_pair(item: &FrontierItem) -> AdoptionPair {
 
 /// The supplied trends corpus size and how many of its prompts are still on the
 /// unknown path.
-fn corpus_unknown_counts(feed: &GoogleTrendsCatalog) -> (usize, usize) {
+fn corpus_unknown_counts(solver: &UniversalSolver, feed: &GoogleTrendsCatalog) -> (usize, usize) {
     let mut total = 0usize;
     let mut unknown = 0usize;
     for topic in &feed.topics {
         for prompt in prompt_variants_for_topic(&topic.query) {
             total += 1;
-            if FormalAiEngine.answer(&prompt.prompt).intent == UNKNOWN_INTENT {
+            if answer_adoption_prompt(solver, &prompt.prompt).intent == UNKNOWN_INTENT {
                 unknown += 1;
             }
         }

@@ -61,7 +61,7 @@ cleanup() {
   wait "$PROXY_PID" "$SERVER_PID" 2>/dev/null || true
   if [ -n "$ARTIFACT_DIR" ]; then
     mkdir -p "$ARTIFACT_DIR"
-    for artifact in formal-ai.log proxy-stderr.log proxy.jsonl codex.log report-issue.log report-issue-ru.log report-issue-scope.log report-issue-receipt.log; do
+    for artifact in formal-ai.log proxy-stderr.log proxy.jsonl codex.log report-issue.log report-issue-ru.log report-issue-scope.log report-issue-receipt.log report-issue-body.md; do
       if [ -f "$RUN_DIR/$artifact" ]; then
         cp "$RUN_DIR/$artifact" "$ARTIFACT_DIR/$artifact"
       fi
@@ -106,6 +106,39 @@ run_codex() {
   fi
 }
 
+run_codex_publication() {
+  local client=("$CODEX_BIN") extra_args=()
+  local report_bin="$RUN_DIR/report-bin"
+  local issue_body="${FORMAL_AI_TEST_ISSUE_BODY:-$RUN_DIR/report-issue-body.md}"
+  if [ -z "$CODEX_BIN" ]; then
+    client=(bunx --package "@openai/codex@$CODEX_VERSION" codex)
+  fi
+  if [ -n "$CODEX_EXTRA_ARGS" ]; then
+    read -r -a extra_args <<< "$CODEX_EXTRA_ARGS"
+  fi
+  [[ "$issue_body" = /* ]] || issue_body="$PWD/$issue_body"
+  mkdir "$report_bin" &&
+    ln -s "$(realpath "$BIN")" "$report_bin/formal-ai" &&
+    install -m 755 "$ROOT/experiments/issue_1609_client_reports/fake-gh.sh" "$report_bin/gh" &&
+    test ! -e "$issue_body" || return
+  PATH="$report_bin:$PATH" FORMAL_AI_TEST_ISSUE_BODY="$issue_body" \
+  CODEX_HOME="$RUN_DIR/codex" FORMAL_AI_API_KEY="sk-local-demo" \
+    FORMAL_AI_REPORT_CLIENT=codex FORMAL_AI_DIALOG_LOG_DIR="$RUN_DIR/dialogs" \
+    python3 "$ROOT/experiments/issue_859_codex_e2e/own-process-group.py" \
+    node "$ROOT/experiments/issue_859_codex_e2e/report-publication.mjs" "$WORKSPACE" "$CODEX_SANDBOX" \
+    "${client[@]}" app-server --listen stdio:// "${extra_args[@]}" \
+    -c 'analytics.enabled=false' \
+    -c 'feedback.enabled=false' \
+    -c 'model_providers.formalai.name="formal-ai local server"' \
+    -c "model_providers.formalai.base_url=\"http://127.0.0.1:$PROXY_PORT/api/openai/v1\"" \
+    -c 'model_providers.formalai.env_key="FORMAL_AI_API_KEY"' \
+    -c 'model_providers.formalai.wire_api="responses"' \
+    -c 'model_provider="formalai"' \
+    -c 'model="formal-ai"' \
+    -c "model_catalog_json=\"$MODEL_CATALOG\"" || return
+  test -s "$issue_body"
+}
+
 verify_report_turn() {
   local prompt="$1" output="$2" expected="$3"
   node "$ROOT/experiments/issue_859_codex_e2e/verify-proxy.mjs" report "$PROXY_LOG" "$prompt"
@@ -138,11 +171,11 @@ if [ "$SCENARIO" = all ] || [ "$SCENARIO" = report ]; then
 fi
 
 if [ "$SCENARIO" = report-publication ]; then
-  run_codex "Report issue" "$REPORT_LOG" record
-  verify_report_turn "Report issue" "$REPORT_LOG" '3. GitHub issue'
-  run_codex "3" "$REPORT_SCOPE_LOG" resume
-  verify_report_turn "3" "$REPORT_SCOPE_LOG" '1. Both logs'
-  run_codex "1" "$REPORT_RECEIPT_LOG" resume
-  grep -Fq 'Filed the issue on GitHub: https://github.com/link-assistant/formal-ai/issues/9999' "$REPORT_RECEIPT_LOG"
+  if ! run_codex_publication >"$REPORT_RECEIPT_LOG" 2>&1; then
+    tail -n 40 "$REPORT_RECEIPT_LOG" >&2
+    exit 1
+  fi
+  node "$ROOT/experiments/issue_859_codex_e2e/verify-proxy.mjs" report "$PROXY_LOG" "Report issue"
+  node "$ROOT/experiments/issue_859_codex_e2e/verify-proxy.mjs" report "$PROXY_LOG" "3"
   echo "Codex completed issue publication through the recording GitHub fixture."
 fi

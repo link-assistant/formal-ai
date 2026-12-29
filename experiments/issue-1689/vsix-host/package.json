@@ -1,0 +1,7 @@
+{
+  "name": "vsix-host-probe",
+  "publisher": "formal-ai-evidence",
+  "version": "0.0.0",
+  "engines": { "vscode": "^1.84.0" },
+  "main": "./probe.cjs"
+}

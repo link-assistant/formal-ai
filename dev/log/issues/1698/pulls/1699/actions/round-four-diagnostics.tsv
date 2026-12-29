@@ -1,0 +1,5 @@
+run	head	console_line	evidence
+47723204367	4d35aca9c4d43e15ca6ba1f02dd3ebeb92b65c59	2244	Artifact 16018119817 was selected; expected SHA-256 c34bea67b54f9b3f6959b579db2b986b924de39a6cdfc89f714a8f78bbaf8cd7.
+47723204367	4d35aca9c4d43e15ca6ba1f02dd3ebeb92b65c59	2245	The same ID was missing during the first actual download; the bounded retry remained active.
+47723204367	4d35aca9c4d43e15ca6ba1f02dd3ebeb92b65c59	2288	The second attempt read the same artifact and matched its SHA-256.
+47723204406	4d35aca9c4d43e15ca6ba1f02dd3ebeb92b65c59	484	Dependency Review warned that OpenSSF rates the proper-lockfile project 2.3 against the default threshold of 3.

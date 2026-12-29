@@ -135,9 +135,19 @@ impl Ledger {
 
     #[must_use]
     pub fn results(&self) -> Vec<ResultEntry> {
+        self.results_matching(|_| true)
+    }
+
+    /// Keep invalidated scores in history and ratchet checks. They supply no
+    /// evidence of progress or stagnation under a corrected grader.
+    pub(crate) fn comparable_results(&self) -> Vec<ResultEntry> {
+        self.results_matching(|record| record.field("invalid_grading_reason").is_none())
+    }
+
+    fn results_matching(&self, include: impl Fn(&LedgerRecord) -> bool) -> Vec<ResultEntry> {
         self.records
             .iter()
-            .filter(|record| record.record_type() == "external_benchmark_result")
+            .filter(|record| record.record_type() == "external_benchmark_result" && include(record))
             .filter_map(|record| {
                 Some(ResultEntry {
                     suite: record.field("suite")?.to_string(),

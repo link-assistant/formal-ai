@@ -6,15 +6,18 @@
     "@google/gemini-cli": "0.71.1",
     "@link-assistant/agent": "0.27.0",
     "@openai/codex": "0.171.0",
-    "@qwen-code/qwen-code": "0.28.4",
-    "opencode-ai": "1.19.6"
+    "@opencode/cli": "2.4.5",
+    "@qwen-code/qwen-code": "0.28.4"
   },
   "overrides": {
+    "semver": "7.8.6",
+    "parse5": "8.1.1",
     "glob": "14.0.6",
-    "minimatch": "11.0.9",
+    "minimatch": "11.0.10",
     "seroval": "1.8.2",
     "seroval-plugins": "1.8.0",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "cross-spawn": "7.1.1"
   },
-  "trustedDependencies": ["@anthropic-ai/claude-code", "opencode-ai"]
+  "trustedDependencies": ["@anthropic-ai/claude-code", "@opencode/cli"]
 }

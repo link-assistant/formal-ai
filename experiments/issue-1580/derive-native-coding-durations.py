@@ -19,31 +19,38 @@ def measured_text():
     for observation in identity['observations']:
         raw = gzip.decompress((EVIDENCE / observation['file']).read_bytes())
         assert hashlib.sha256(raw).hexdigest() == observation['rawSha256']
+        assert len(raw) == observation['bytes']
+        lines = raw.decode().splitlines()
+        assert len(lines) == observation['lines']
+        listed = observation['listed']
         previous = None
-        completed = 0
+        completed = set()
         summary = None
-        for line in raw.decode().splitlines():
+        for line in lines:
             timestamp, _, message = line.lstrip('\ufeff').partition(' ')
             if not timestamp.endswith('Z'):
                 continue
             now = datetime.fromisoformat(timestamp)
-            if re.fullmatch(r'running 62 tests', message):
+            if message == f'running {listed} tests':
                 previous = now
             match = re.fullmatch(r'test ([A-Za-z0-9_:]+) \.{3} ok', message)
             if match:
                 assert previous is not None
+                name = match[1]
+                assert name not in completed
                 seconds = max((now - previous).total_seconds(), 0.001)
-                durations[match[1]] = max(durations.get(match[1], 0), seconds)
-                completed += 1
+                durations[name] = max(durations.get(name, 0), seconds)
+                completed.add(name)
                 previous = now
             if message.startswith('test result:'):
                 summary = message
+        assert len(completed) == observation['completed']
         if observation['conclusion'] == 'success':
-            assert completed == 62 and summary.startswith('test result: ok. 62 passed; 0 failed; 0 ignored;')
+            assert len(completed) == listed
+            assert summary and summary.startswith(f'test result: ok. {listed} passed; 0 failed; 0 ignored;')
         else:
-            assert observation['conclusion'] == 'cancelled' and completed == 58 and summary is None
-    assert len(durations) == 62
-    rows = ['test_durations', '  recorded 2026-11-21', '  unit seconds', '  default-seconds 60',
+            assert observation['conclusion'] == 'cancelled' and summary is None
+    rows = ['test_durations', f"  recorded {identity['recorded']}", '  unit seconds', '  default-seconds 60',
             '  purpose "Largest completed coding observations; no duration assigned to unfinished cases."',
             '  regenerate "python3 experiments/issue-1580/derive-native-coding-durations.py --write"']
     for observation in identity['observations']:

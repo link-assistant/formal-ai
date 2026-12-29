@@ -11,7 +11,7 @@ import { Capability } from './capability.mjs';
 import { findToolDefinition } from './protocol_policy.mjs';
 import { requestFor as localSearchRequestFor } from './local_search.mjs';
 import { normalizePrompt } from './crate/engine.mjs';
-import { detect, fallbackLanguage } from './crate/language.mjs';
+import { detect, fallbackLanguage, proseWords } from './crate/language.mjs';
 import { cached, childValue, childrenNamed, readText } from './host.mjs';
 import { parseRoot } from './crate/seed_parser.mjs';
 import { textOutsideQuotedSegments } from './crate/coding_program_contract.mjs';
@@ -249,7 +249,7 @@ const PROSE_FAILURE_PREFIX_CHARS = 512;
 /** Mirrors `fn looks_like_error`. */
 function looksLikeError(text) {
   const prefix = Array.from(ownWords(text)).slice(0, PROSE_FAILURE_PREFIX_CHARS).join('');
-  return mentionsRole(ROLE_TOOL_RESULT_FAILURE_SIGNAL, normalizePrompt(prefix));
+  return mentionsRole(ROLE_TOOL_RESULT_FAILURE_SIGNAL, normalizePrompt(proseWords(prefix)));
 }
 
 const CITED_LINES_THAT_MAKE_A_QUOTATION = 2;

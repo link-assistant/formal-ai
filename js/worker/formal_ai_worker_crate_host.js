@@ -109,8 +109,8 @@ function cached(key, build) {
  * @param {Array<{role: string, content: string}>} history
  * @returns {Promise<object>}
  */
-function solve(prompt, history = []) {
-  return host().solve(prompt, history);
+function solve(prompt, history = [], preferences = {}) {
+  return host().solve(prompt, history, preferences);
 }
 /** `Path::is_dir`. @param {string} path */
 function isDirectory(path) {

@@ -281,6 +281,11 @@ pub const ROLE_PROCEDURAL_REQUEST: &str = "procedural_request";
 /// such as "how order X" recover as procedures while arbitrary "how `<word>`"
 /// questions keep flowing to their more specific handlers or to unknown.
 pub const ROLE_PROCEDURAL_REQUEST_ELIDED_LEAD: &str = "procedural_request_elided_lead";
+/// Semantic role: the "how" interrogative of a language that asks it in the
+/// middle of the clause ("कंप्यूटर पर OBS कैसे इंस्टॉल करें?",
+/// "在电脑上如何安装OBS？"), where no [`ROLE_PROCEDURAL_REQUEST`] lead opens the
+/// prompt (issue #1668).
+pub const ROLE_PROCEDURAL_INTERROGATIVE: &str = "procedural_interrogative";
 /// Semantic role: a procedural action verb that may follow an elided
 /// [`ROLE_PROCEDURAL_REQUEST_ELIDED_LEAD`] prefix.
 ///
@@ -621,6 +626,8 @@ pub const ROLE_CAPABILITY_ACT_TRANSFORM: &str = "capability_act_transform";
 /// Semantic role: the *compose* act — produce an extended written piece from
 /// retrieved structure. Carried by `act_compose`.
 pub const ROLE_CAPABILITY_ACT_COMPOSE: &str = "capability_act_compose";
+/// A general writing verb that carries composition evidence at a workspace path.
+pub const ROLE_CAPABILITY_ACT_WRITE_TO_PATH: &str = "capability-act-write-to-path";
 /// Semantic role: the *schedule* act — place an event in time. Carried by
 /// `act_schedule`; it subsumes the calendar verbs that used to live in
 /// `data/meta/cue-lexicon.lino` as their own cue sets.

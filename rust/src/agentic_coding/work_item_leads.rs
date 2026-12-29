@@ -5,7 +5,7 @@
 //! screenshot, a linked log, a code identifier in backticks. Each lead is
 //! either collected (a fetched document, a file found by the identifier) or
 //! kept as an explicit unresolved item; nothing a lead points at is invented.
-//! An image is never described: its content is unavailable to this planner.
+//! Attachment URLs are leads until the caller returns a typed observation.
 //! A fetched document is evidence, never authority: its text is recorded, not
 //! followed.
 
@@ -50,7 +50,7 @@ fn image_suffix() -> &'static regex::Regex {
 /// The leads of a work item.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct WorkItemLeads {
-    /// Attached or embedded images, never fetched.
+    /// Attached or embedded images for caller materialization.
     pub attachments: Vec<String>,
     /// Documents a fetch can read.
     pub documents: Vec<String>,
@@ -91,7 +91,7 @@ fn attachment(task: &str, url: &str) -> bool {
         .is_some_and(|open| open > 0 && task.as_bytes()[open - 1] == b'!')
 }
 
-/// The leads of `task`: attachments (never fetched), documents a fetch can
+/// The leads of `task`: attachments for caller materialization, documents a fetch can
 /// read, and pages that can provide related context. Blob links into the work
 /// item's repository are local file references.
 #[must_use]
@@ -130,6 +130,10 @@ pub fn work_item_leads(task: &str, work_item: &str) -> WorkItemLeads {
 /// `Progress::scan`), at most three; each is the last segment of its path.
 #[must_use]
 pub fn work_item_symbols(task: &str) -> Vec<String> {
+    evidence_symbols(task, &[])
+}
+
+pub(super) fn evidence_symbols(task: &str, optional: &[serde_json::Value]) -> Vec<String> {
     let mut symbols: Vec<String> = Vec::new();
     if task.len() > MAXIMUM_TASK_BYTES {
         return symbols;
@@ -158,7 +162,10 @@ pub fn work_item_symbols(task: &str) -> Vec<String> {
             .flat_map(|part| part.split('.'))
             .last()
             .unwrap_or(name);
-        if segment.len() < 3 || symbols.iter().any(|known| known == segment) {
+        if optional.iter().any(|row| row["reference"] == name)
+            || segment.len() < 3
+            || symbols.iter().any(|known| known == segment)
+        {
             continue;
         }
         symbols.push(segment.to_owned());

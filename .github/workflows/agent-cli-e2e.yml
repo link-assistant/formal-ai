@@ -87,7 +87,7 @@ jobs:
         with:
           check: agent-cli-e2e-full-replay-${{ inputs.full-replay }}-${{ matrix.part }}
           paths: >-
-            rust/src data rust/build.rs rust/Cargo.toml rust/Cargo.lock js package.json bun.lock experiments/dynamic-meta experiments/js_dogfood experiments/agent_cli_e2e experiments/issue_859_codex_e2e experiments/issue_921_hive_mind_full_circle scripts rust/tests/e2e rust/tests/web/support/structured-log-fixture.mjs .github/workflows/agent-cli-e2e.yml .github/actions
+            rust/src data rust/build.rs rust/Cargo.toml rust/Cargo.lock js package.json bun.lock experiments/dynamic-meta experiments/js_dogfood experiments/agent_cli_e2e experiments/issue_714_agentic_mode experiments/issue_859_codex_e2e experiments/issue_921_hive_mind_full_circle experiments/issue-1697-attachment-qualification.mjs scripts rust/tests/e2e rust/tests/web/support/structured-log-fixture.mjs .github/workflows/agent-cli-e2e.yml .github/actions
           enabled: ${{ github.ref != 'refs/heads/main' }}
       - name: Setup Rust
         if: ${{ steps.ledger.outputs.already-green != 'true' }}
@@ -100,7 +100,7 @@ jobs:
           prefix: agentcli-e2e-
       - name: Setup Bun
         if: ${{ steps.ledger.outputs.already-green != 'true' }}
-        uses: oven-sh/setup-bun@v2
+        uses: ./.github/actions/setup-bun-verified
         with:
           bun-version-file: .bun-version
           no-cache: true
@@ -117,7 +117,7 @@ jobs:
         if: ${{ steps.ledger.outputs.already-green != 'true' }}
         timeout-minutes: 11
         run: |
-          bun scripts/install-client-registry-recovery.mjs bun add -g --ignore-scripts @link-assistant/agent@0.27.0
+          bun scripts/install-client-registry-recovery.mjs bun add -g --ignore-scripts @link-assistant/agent@0.28.0
           echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
       - name: Install external agent CLIs
         if: ${{ matrix.part == 'scenarios' && steps.ledger.outputs.already-green != 'true' }}
@@ -136,6 +136,15 @@ jobs:
       - uses: actions/setup-node@v7
         if: ${{ matrix.part == 'scenarios' && steps.ledger.outputs.already-green != 'true' }}
         with: { node-version: 22 }
+      - name: Qualify work-item attachment evidence through Agent and OpenCode
+        if: ${{ matrix.part == 'scenarios' && steps.ledger.outputs.already-green != 'true' }}
+        timeout-minutes: 4
+        env:
+          FORMAL_AI_SOURCE_USAGE_RUST_GRAMMAR: 'false'
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends tesseract-ocr tesseract-ocr-rus
+          node experiments/issue-1697-attachment-qualification.mjs
       - name: Replay Codex Default mode reporting (issue 1396)
         if: ${{ matrix.part == 'scenarios' && steps.ledger.outputs.already-green != 'true' }}
         timeout-minutes: 2
@@ -324,6 +333,7 @@ jobs:
         timeout-minutes: 3
         env:
           PORT: 8780
+          ARTIFACT_DIR: /tmp/formal-ai-agent-evidence-report
         run: experiments/issue_714_agentic_mode/run_report_e2e.sh
       - name: "Run agent CLI E2E — research, report, recall, and learn (issue #687)"
         if: ${{ matrix.part == 'scenarios' && (inputs.full-replay) && steps.ledger.outputs.already-green != 'true' }}
@@ -395,8 +405,8 @@ jobs:
       - name: "Run OpenCode TUI E2E — report multiselect and issue body (issue #838)"
         if: ${{ matrix.part == 'scenarios' && steps.ledger.outputs.already-green != 'true' }}
         timeout-minutes: 3
-        env: { PORT: 8804, ARTIFACT_DIR: /tmp/formal-ai-tui-artifacts/report-flow }
-        run: experiments/agent_cli_e2e/run_issue_819_report_tui.sh
+        env: { PORT: 8804, ARTIFACT_DIR: /tmp/formal-ai-tui-artifacts/report-flow, OPENCODE: opencode2, ISSUE819_OPENCODE_STANDALONE: 1 }
+        run: npm exec --yes --package @opencode/cli@2.4.5 -- bash experiments/agent_cli_e2e/run_issue_819_report_tui.sh
       - name: "Run OpenCode TUI E2E — representative task-ladder node (issue #840)"
         if: ${{ matrix.part == 'scenarios' && (inputs.full-replay) && steps.ledger.outputs.already-green != 'true' }}
         timeout-minutes: 3
@@ -526,6 +536,7 @@ jobs:
             /tmp/agent-out-*.log
             /tmp/formal-ai-issue-*-evidence
             /tmp/formal-ai-agent-evidence-*
+            /tmp/formal-ai-1697-qualification-*/
           retention-days: 7
       - name: Upload TUI transcripts and replay artifacts
         if: ${{ matrix.part == 'scenarios' && (always()) && steps.ledger.outputs.already-green != 'true' }}

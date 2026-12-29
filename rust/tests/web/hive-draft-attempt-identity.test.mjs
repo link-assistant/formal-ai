@@ -233,3 +233,10 @@ test('the capture record of the attempt phase is never read as a Hive Mind outco
   assert.equal(deferred.outcome, ATTEMPT_OUTCOMES.deferred, 'a real Hive Mind outcome is still preserved');
   assert.equal(deferred.reason, 'exact image is not published');
 });
+
+test('live consumers load the selected Hive image and automation modules', () => {
+ const workflow=fs.readFileSync(path.join(root,'.github/workflows/hive-mind-draft.yml'),'utf8');
+ assert.ok(workflow.includes('.hive-mind/src/lib/docker/formal-ai-draft-image.mjs'));
+ const runner=fs.readFileSync(path.join(root,'scripts/work-item-qualification/run-work-item-qualification.mjs'),'utf8');
+ for(const name of ['formal-ai-draft','e2e-hello-world'])assert.ok(runner.includes('/src/lib/github/automation/'+name+'.mjs'));
+});

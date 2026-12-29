@@ -46,7 +46,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.github/actions/setup-bun-verified
         with:
           bun-version-file: .bun-version
       - name: Install immutable observer dependencies
@@ -80,7 +80,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.github/actions/setup-bun-verified
         with:
           bun-version-file: .bun-version
       - name: Install immutable observer dependencies

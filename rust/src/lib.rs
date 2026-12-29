@@ -245,6 +245,7 @@ pub mod substitution_compiler;
 pub mod summarization;
 pub mod task_decomposition;
 pub mod telegram;
+pub mod telegram_bot;
 pub mod telegram_runtime;
 pub mod telemetry;
 pub mod thinking;
@@ -604,6 +605,7 @@ pub use telegram::{
     TelegramReplyParameters, TelegramWebhookError, TelegramWebhookReply, handle_telegram_webhook,
     parse_get_updates_response, telegram_html_from_markdown,
 };
+pub use telegram_bot::{TelegramBot, run_telegram_bot};
 pub use telegram_runtime::{
     CurlTelegramTransport, TelegramPollingRuntimeError, TelegramTransport, run_telegram_polling,
     run_telegram_polling_with_transport, run_telegram_webhook_server,

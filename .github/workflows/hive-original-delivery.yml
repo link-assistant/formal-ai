@@ -70,7 +70,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.hive-protocol/.github/actions/setup-bun-verified
         with:
           bun-version-file: .hive-protocol/.bun-version
       - name: Install frozen trusted admission dependencies
@@ -130,7 +130,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.hive-protocol/.github/actions/setup-bun-verified
         with:
           bun-version-file: .hive-protocol/.bun-version
       - name: Install frozen trusted admission dependencies
@@ -195,7 +195,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.hive-protocol/.github/actions/setup-bun-verified
         with:
           bun-version-file: .hive-protocol/.bun-version
       - name: Install frozen trusted admission dependencies
@@ -333,7 +333,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.hive-protocol/.github/actions/setup-bun-verified
         with:
           bun-version-file: .hive-protocol/.bun-version
       - name: Install frozen trusted admission dependencies
@@ -549,7 +549,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.hive-protocol/.github/actions/setup-bun-verified
         with:
           bun-version-file: .hive-protocol/.bun-version
       - name: Install frozen trusted admission dependencies
@@ -678,7 +678,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.hive-protocol/.github/actions/setup-bun-verified
         with:
           bun-version-file: .hive-protocol/.bun-version
       - name: Install frozen trusted admission dependencies
@@ -749,7 +749,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.hive-protocol/.github/actions/setup-bun-verified
         with:
           bun-version-file: .hive-protocol/.bun-version
       - name: Install frozen trusted admission dependencies

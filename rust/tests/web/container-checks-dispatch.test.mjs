@@ -1,21 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import YAML from 'yaml';
 import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 const workflow=readFileSync('.github/workflows/container-images.yml','utf8');
-const prefix="        node --input-type=module - <<'NODE'\n";
-const start=workflow.indexOf(prefix);assert.ok(start>=0);
-const end=workflow.indexOf('        NODE',start+prefix.length);
-const resolver=workflow.slice(start+prefix.length,end).split('\n').map(line=>line.slice(8)).join('\n');
+const resolver=YAML.parse(workflow).jobs.resolve.steps.find(step=>
+ step.name==='Resolve only the matching published stable source or unprivileged validation');
+assert.equal(typeof resolver?.run,'string');
 function execute(environment,{published=false}={}){
  const root=mkdtempSync(join(tmpdir(),'formal-ai-container-checks-'));
  const output=join(root,'outputs'),shim=join(root,'gh');
  writeFileSync(shim,'#!/usr/bin/env node\nif(process.env.FIXTURE_PUBLISHED!=="true")throw Error("checks unexpectedly queried GitHub");console.log(JSON.stringify({tag_name:"v1.2.3",draft:false,prerelease:false}));\n',{mode:0o755});
  try{
-  const result=spawnSync(process.execPath,['--input-type=module','-'],{
-   input:resolver,encoding:'utf8',timeout:15000,
+  const result=spawnSync('bash',['-c',resolver.run],{
+   encoding:'utf8',timeout:15000,
    env:{...process.env,PATH:root+':'+process.env.PATH,GITHUB_OUTPUT:output,
     FIXTURE_PUBLISHED:String(published),EVENT:'workflow_dispatch',CHECKS_MODE:'checks',
     RELEASE_MODE:'checks',PUBLISH:'false',REPOSITORY:'fixture/repository',REFERENCE:'refs/heads/feature',

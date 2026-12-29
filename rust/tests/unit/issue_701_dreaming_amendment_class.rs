@@ -104,7 +104,11 @@ fn chat_answer(prompt: &str, events: &[MemoryEvent]) -> String {
         &UniversalSolver::default(),
         events,
     );
-    completion.choices[0].message.content.plain_text()
+    let message = &completion.choices[0].message;
+    message
+        .refusal
+        .clone()
+        .unwrap_or_else(|| message.content.plain_text())
 }
 
 fn responses_answer(prompt: &str, events: &[MemoryEvent]) -> String {
@@ -115,7 +119,9 @@ fn responses_answer(prompt: &str, events: &[MemoryEvent]) -> String {
     };
     let response =
         create_response_with_solver_and_memory(&request, &UniversalSolver::default(), events);
-    response.output_messages()[0].content[0].text.clone()
+    let messages = response.output_messages();
+    let content = &messages[0].content[0];
+    content.refusal.as_ref().unwrap_or(&content.text).clone()
 }
 
 #[test]

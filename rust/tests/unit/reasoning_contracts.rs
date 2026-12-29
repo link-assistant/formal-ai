@@ -33,6 +33,7 @@ mod live_fact_answer;
 #[path = "issue_498_google_trends.rs"]
 mod google_trends;
 use google_trends as issue_498_google_trends;
+mod issue_701_learning_adoption;
 
 // The concept-lookup cases replay in a network-denied child process.
 #[path = "solver/issue_1138_self_use_concept_lookup.rs"]
@@ -89,3 +90,13 @@ mod issue_1580_question_boundaries;
 // concept lookup; this regression ran only in the main-only full shards.
 #[path = "issue_1588_intent_spans.rs"]
 mod issue_1588_intent_spans;
+
+mod solver {
+    mod issue_1175_routing_probes;
+}
+#[path = "specification/capabilities.rs"]
+mod capabilities;
+#[path = "specification/project_lookups.rs"]
+mod project_lookups;
+#[path = "specification/response_language_followup.rs"]
+mod response_language_followup;

@@ -57,6 +57,12 @@ export function explicitUnknownTerminal(text,workItemRecord=null){
   if(!record||typeof record!=='object')return {disposition:'unknown',verified:null,unresolvedEvidence:false};
   const state=record.state&&typeof record.state==='object'?record.state:record;
   const verified=state.verified??state.taskVerified??record.verified??record.taskVerified??null;
+  if(record.schema==='repository-work-item-evidence/v1'&&state.terminalState==='blocked_missing_evidence'){
+    const obligations=(Array.isArray(state.blockedObligations)?state.blockedObligations:[])
+      .filter(row=>Number.isSafeInteger(row?.requirement)&&typeof row.text==='string'&&row.missingEvidence?.length);
+    return {schema:record.schema,disposition:'gap',verified,unresolvedEvidence:obligations.length>0,
+      terminal:state.terminalState,missingEvidenceCount:obligations.length,blockedObligations:obligations};
+  }
   if(record.schema==='repository-work-item-evidence/v1'&&record.verified===false&&record.authored===false
     &&['EvidenceCollected','MissingReadTool','ReadPolicyRefused','IncompleteSourceObservation','UnresolvedReferences',
       'NoRepositoryReference','AttachmentEvidenceUnavailable','ExternalEvidenceUnavailable','RelatedEvidenceUnread'].includes(record.reason)){

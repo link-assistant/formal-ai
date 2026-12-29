@@ -1,0 +1,29 @@
+✔ same build identity and bytes execute the exact registered testcase (13.025132ms)
+✔ an explicit integration target executes only its own verified member (8.862786ms)
+✔ unknown or tampered explicit targets refuse before executing bytes (9.488487ms)
+✔ critical latency checks precede artifact distribution within the bounded shared producer (94.355752ms)
+✔ the selected unit transfer preserves the full original receipt while omitting unused executables (11.583128ms)
+✔ selected transfer refuses an empty selection, unknown target or malformed unused checksum (7.834724ms)
+✔ foreign source tree and build variants refuse before executing artifact bytes (8.231319ms)
+✔ tampered unit or runtime binary bytes are rejected before execution (3.184086ms)
+✔ missing testcase and noncanonical receipt cannot silently run a different test (5.907223ms)
+✔ self-coding transfer carries only its executed member and the original source-bound receipt (43.898932ms)
+✔ primary server parity keeps its full source and every case within separate acquisition headroom (29.551036ms)
+✔ artifact adapter streams real archives and refuses unsafe or corrupt members (246.470603ms)
+✔ issue #1639: a lone pattern match extracts under its artifact name, as two matches do (2.79251ms)
+✔ shared native and renderer downloads replace the deprecated extractor without suppressing warnings (4.526952ms)
+✔ hosted artifact round trip uses the real raw adapter on all supported desktop hosts (5.658921ms)
+✔ all workflow artifact consumers use the raw adapter with its complete local source (172.681095ms)
+✔ artifact setup preserves the caller Python environment and uses the selected interpreter explicitly (5.352231ms)
+✔ raw artifact retries recover lookup failures without extracting partial or corrupt archives (3342.568353ms)
+✔ artifact retry annotations preserve terminal errors and reject partial ID selection (2528.076339ms)
+✔ release-note contracts exercise the production parser in the focused native target (1.129454ms)
+✔ artifact observation options preserve Windows separators and POSIX spaces (386.248314ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7100.478838

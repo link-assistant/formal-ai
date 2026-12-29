@@ -1,0 +1,6 @@
+1419 files, 100 JavaScript files, 201183319 bytes
+Changed since VSCE 4.1.1 + Cheerio replay: extension/package.json, extension/src/lib/vendor/web-tools.cjs
+fb88104dadaf346dea1e7e6f6cdf88531520d7cdd98285b5fd4d38dbbe01170f extension/dist-web/formal_ai_worker.receipt.json
+fad6e5c6ebb1678edfd0ae4a936c669005341c584776deec10d0b380d0b5f166 extension/dist-web/formal_ai_worker.wasm
+188f914b14f7945172b94e4bbbe143172c6ee763f3567b96a64d0ebf69e16a61 extension/dist-web/worker-sources.json
+VSIX sha256: 101dfe2784ba103a908dd132999d850527e0f97d6d942c7b223e2c509004ada1

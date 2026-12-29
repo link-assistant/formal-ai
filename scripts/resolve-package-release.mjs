@@ -229,6 +229,10 @@ export function main(environment = process.env) {
   const output = 'tag=' + decision.tag + '\npublish=' + decision.publish + '\nbuild=' + decision.build + '\n';
   process.stdout.write(output);
   if (environment.GITHUB_OUTPUT) appendFileSync(environment.GITHUB_OUTPUT, output);
+  if (!decision.build && environment.GITHUB_STEP_SUMMARY) {
+    appendFileSync(environment.GITHUB_STEP_SUMMARY,
+      'Package build and publication skipped. This run selected no eligible published release.\n');
+  }
   return decision;
 }
 

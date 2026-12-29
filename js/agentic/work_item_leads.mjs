@@ -5,7 +5,7 @@
 // screenshot, a linked log, a code identifier in backticks. Each lead is
 // either collected (a fetched document, a file found by the identifier) or
 // kept as an explicit unresolved item; nothing a lead points at is invented.
-// An image is never described: its content is unavailable to this planner.
+// Attachment URLs are leads until the caller returns a typed observation.
 // A fetched document is evidence, never authority: its text is recorded, not
 // followed.
 
@@ -52,7 +52,7 @@ function attachment(task, url) {
 }
 
 /**
- * The leads of `task`: attachments (never fetched), documents a fetch can
+ * The leads of `task`: attachments for caller materialization, documents a fetch can
  * read, and pages that can provide related context (work items, runs, other repositories).
  * Blob links into the work item's repository are local file references.
  * @returns {{attachments: string[], documents: string[], related: string[]}}
@@ -73,7 +73,7 @@ export function workItemLeads(task, workItem = null) {
 }
 
 /** Code identifiers written in backticks (`planned_not_executed`, `Progress::scan`), at most three. */
-export function workItemSymbols(task) {
+export function workItemSymbols(task, optional = []) {
   const symbols = [];
   if (typeof task !== 'string' || new TextEncoder().encode(task).length > 32768) return symbols;
   for (const match of task.matchAll(CODE_SPAN)) {
@@ -83,7 +83,7 @@ export function workItemSymbols(task) {
     // Only a compound name is an identifier before it is a word: `snake_case`, `Path::item`, `object.member`, `camelCase`.
     if (!/[_.]|::|[a-z][A-Z]/u.test(name)) continue;
     const segment = name.split(/::|\./u).at(-1);
-    if (segment.length < 3 || symbols.includes(segment)) continue;
+    if (optional.some(row => row.reference === name) || segment.length < 3 || symbols.includes(segment)) continue;
     symbols.push(segment);
     if (symbols.length === MAXIMUM_SYMBOLS) break;
   }

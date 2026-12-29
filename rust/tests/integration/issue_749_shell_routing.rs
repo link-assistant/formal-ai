@@ -131,6 +131,22 @@ fn opencode_chat_prompt_quotes_preserve_every_argument() {
     );
 }
 
+/// Issue #1668 sub-agent task run-test: the prose clause after a joiner is no
+/// argument. Twin of `run-test` in rust/tests/web/issue-1668/sub-agent-tasks.test.mjs.
+#[test]
+fn a_joiner_and_a_prose_clause_end_an_unquoted_command() {
+    for (prompt, command) in [
+        (
+            "Run node --test probe.test.mjs and tell me whether it passes.",
+            "node --test probe.test.mjs",
+        ),
+        ("Run cargo test then tell me what it printed", "cargo test"),
+        ("execute echo salt and pepper", "echo salt and pepper"),
+    ] {
+        assert_eq!(chat_shell_arguments(prompt)["command"], command, "{prompt}");
+    }
+}
+
 fn responses_shell_arguments(prompt: &str) -> Value {
     enable_http_agent_mode_for_current_process();
     let body = json!({

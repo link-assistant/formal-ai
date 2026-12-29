@@ -208,7 +208,6 @@ rust/src/engine/knowledge_graph.rs	rule_write_program parameters=language,task l
 rust/src/engine_responses.rs	add a rule in Links Notation, then run the request again.
 rust/src/es_meta.rs	token_class {class}
 rust/src/external_benchmarks/cases.rs	no case parser for suite `{other}`
-rust/src/external_benchmarks/cases.rs	{}: record {index} is missing a `target`
 rust/src/external_benchmarks/cases.rs	{}: record {index} is missing the numeric field `{field}`
 rust/src/external_benchmarks/cases.rs	{}: record {index} is missing the string array `{field}`
 rust/src/external_benchmarks/cases.rs	{}: record {index} is missing the string field `{field}`

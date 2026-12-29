@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 use regex::{Regex, RegexBuilder};
 use serde_json::Value;
 
-use super::{ChatMessage, chat_prompt_and_history};
+use super::{ChatMessage, chat_prompt_and_history, markdown_headings};
 use crate::engine::{SymbolicAnswer, ThinkingStep};
 use crate::solver::{ConversationRole, ConversationTurn, UniversalSolver};
 
@@ -15,6 +15,17 @@ static RULES: LazyLock<Value> = LazyLock::new(|| {
     ))
     .unwrap()
 });
+
+/// Whether `messages` come from a client listed in `literalHeadingClients`.
+fn literal_headings(messages: &[ChatMessage]) -> bool {
+    let clients: Vec<&str> = RULES["literalHeadingClients"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    markdown_headings::prints_literal_headings(messages, &clients)
+}
 
 fn pattern(text: &str) -> Regex {
     RegexBuilder::new(text)
@@ -63,6 +74,12 @@ pub(super) struct RequestContext {
     history: Vec<ConversationTurn>,
     constraints: Vec<Constraint>,
     title_task: bool,
+    /// The JSON field a title prompt wraps the title in (`{"title": …}`).
+    title_key: Option<String>,
+    /// Whether the title prompt asks for a capitalised first letter.
+    title_capitalized: bool,
+    /// Whether the client prints Markdown headings literally (codex, #1668).
+    literal_headings: bool,
 }
 
 impl RequestContext {
@@ -77,6 +94,8 @@ impl RequestContext {
         let (prompt, history) = chat_prompt_and_history(messages);
         let mut constraints = Vec::new();
         let mut title_task = false;
+        let mut title_key = None;
+        let mut title_capitalized = false;
         for (index, message) in messages.iter().enumerate() {
             let role = message.role.to_lowercase();
             if !["system", "developer"].contains(&role.as_str()) {
@@ -85,6 +104,15 @@ impl RequestContext {
             let text = message.content.plain_text();
             if role == "system" && pattern(RULES["titleTask"].as_str().unwrap()).is_match(&text) {
                 title_task = true;
+                // Claude Code names a session as `{"title": …}` (issue #1668):
+                // the shape the title prompt asks for is the title answer's
+                // shape, not a constraint.
+                title_key = pattern(RULES["titleJsonField"].as_str().unwrap())
+                    .captures(&text)
+                    .and_then(|found| found.get(1))
+                    .map(|found| found.as_str().to_owned());
+                title_capitalized =
+                    pattern(RULES["titleCapitalized"].as_str().unwrap()).is_match(&text);
                 continue;
             }
             for text in pattern(RULES["clauseSeparator"].as_str().unwrap()).split(&text) {
@@ -236,6 +264,9 @@ impl RequestContext {
             history,
             constraints,
             title_task,
+            title_key,
+            title_capitalized,
+            literal_headings: literal_headings(messages),
         }
     }
 
@@ -280,7 +311,14 @@ impl RequestContext {
 
     pub(super) fn answer(&self) -> Option<SymbolicAnswer> {
         if self.title_task && !self.prompt.trim().is_empty() {
-            let prompt = self.prompt.trim();
+            // The session a title names, without the `<session>` wrapper and
+            // the naming instructions that follow it (issue #1668).
+            let session = pattern(RULES["titleSession"].as_str().unwrap())
+                .captures(&self.prompt)
+                .and_then(|found| found.get(1))
+                .map(|found| found.as_str().trim())
+                .filter(|session| !session.is_empty());
+            let prompt = session.unwrap_or_else(|| self.prompt.trim());
             let language = crate::language::detect(prompt).slug();
             let title = crate::summarization::generate_chat_title(
                 &[crate::summarization::DialogTurn::user(prompt)],
@@ -296,7 +334,23 @@ impl RequestContext {
                 .chars()
                 .take(limit)
                 .collect();
-            return Some(answer(bounded.trim(), "conversation_title"));
+            let bounded = bounded.trim();
+            let mut characters = bounded.chars();
+            let named = match characters.next() {
+                Some(first) if self.title_capitalized => {
+                    first.to_uppercase().chain(characters).collect()
+                }
+                _ => bounded.to_owned(),
+            };
+            let text = match &self.title_key {
+                Some(key) => Value::Object(serde_json::Map::from_iter([(
+                    key.clone(),
+                    Value::String(named),
+                )]))
+                .to_string(),
+                None => named,
+            };
+            return Some(answer(&text, "conversation_title"));
         }
         if let Some(recall) = capture("recall", &self.prompt) {
             for (index, turn) in self.history.iter().enumerate().rev() {
@@ -372,19 +426,31 @@ impl RequestContext {
     }
 
     pub(super) fn compose(mut self, mut answer: SymbolicAnswer) -> SymbolicAnswer {
+        // Cited links read as `https://ru.wikihow.com/хорошо-покакать`, not as
+        // percent-escapes (issue #1668); code and preserved bodies stay verbatim.
+        if !self.preserve_answer_body() {
+            answer.answer = crate::protocol::readable_url::readable_urls(&answer.answer);
+            // codex prints `## Title` verbatim: fall back to a bold line, or to
+            // the bare title when plain text was asked for (issue #1668).
+            if self.literal_headings {
+                let plain = self.active("format").is_some_and(|item| {
+                    Some(item.value.as_str()) == RULES["plainTextFormat"].as_str()
+                });
+                answer.answer = markdown_headings::flatten_headings(&answer.answer, !plain);
+            }
+        }
         if self.constraints.is_empty() {
             return answer;
         }
         let mut unmet = Vec::new();
         let target = self.language();
-        if answer.intent == "procedural_how_to"
-            && self
-                .active("format")
-                .is_some_and(|item| Some(item.value.as_str()) == RULES["plainTextFormat"].as_str())
+        // Plain text has no Markdown headings, whatever the handler: the one
+        // fence-aware rule codex answers use (issue #1668).
+        if self
+            .active("format")
+            .is_some_and(|item| Some(item.value.as_str()) == RULES["plainTextFormat"].as_str())
         {
-            answer.answer = pattern(r"(?m)^#{2,3} ")
-                .replace_all(&answer.answer, "")
-                .into_owned();
+            answer.answer = markdown_headings::flatten_headings(&answer.answer, false);
         }
         let language_text = answer.answer.clone();
         if self
@@ -398,6 +464,15 @@ impl RequestContext {
             );
             answer.answer = Value::Object(object).to_string();
         }
+        // A how-to or lookup answer *is* the detail that a client's "unless user
+        // asks for detail" clause allows (issue #1668).
+        let detail_answer = pattern(RULES["detailRequest"].as_str().unwrap())
+            .is_match(&self.prompt)
+            || RULES["detailIntents"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|intent| intent.as_str() == Some(answer.intent.as_str()));
         for item in &mut self.constraints {
             if item.status == "superseded" {
                 continue;
@@ -439,9 +514,7 @@ impl RequestContext {
                         };
                         let comparison =
                             compare_decimals(&measured.lines().count().to_string(), fields[2]);
-                        (fields[4] == "detail"
-                            && pattern(RULES["detailRequest"].as_str().unwrap())
-                                .is_match(&self.prompt))
+                        (fields[4] == "detail" && detail_answer)
                             || if fields[1] == "exactly" {
                                 comparison.is_eq()
                             } else if RULES["strictLineModes"]

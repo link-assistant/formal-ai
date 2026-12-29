@@ -6,7 +6,7 @@
     <meta name="formal-ai-version" content="__FORMAL_AI_VERSION__" />
     <meta
       name="description"
-      content="Run the formal-ai Telegram bot. Install the CLI with cargo install formal-ai or the one-line universal installer, set TELEGRAM_BOT_TOKEN, then run formal-ai telegram in long-polling mode (webhook mode is opt-in)."
+      content="Start the formal-ai Telegram bot with the published Docker image and a @BotFather token. Host CLI installation and webhook setup are also available."
     />
     <!-- Self-contained chooser page; same strict same-origin CSP as / and /docs/. -->
     <meta
@@ -23,8 +23,17 @@
         <section class="hero">
           <h1>formal-ai Telegram bot</h1>
           <p class="summary">
-            The symbolic agent as a Telegram bot, driven by the formal-ai CLI.
+            Chat with the symbolic agent from Telegram. Start the bot with Docker and a token from @BotFather.
           </p>
+          <h2>Start with Docker</h2>
+          <p>Request a token with /newbot in @BotFather and replace 123:abc with it.</p>
+          <pre class="command-pre"><code>docker run -d --name formal-ai-telegram --restart unless-stopped --privileged \
+  -e TELEGRAM_BOT_TOKEN=123:abc \
+  -v formal-ai-telegram-state:/home/box/.formal-ai \
+  -v formal-ai-telegram-docker:/var/lib/docker \
+  ghcr.io/link-assistant/formal-ai:latest</code></pre>
+          <p><a href="https://github.com/link-assistant/formal-ai/blob/main/docs/configuration/telegram.md">Telegram setup guide</a></p>
+          <h2>Run on the host</h2>
           <ul>
             <li>
               Install the CLI: <code>cargo install formal-ai</code>
@@ -34,12 +43,12 @@
               <code
                 >curl -fsSL
                 https://raw.githubusercontent.com/link-assistant/formal-ai/main/scripts/install.sh
-                | sh -s -- cli</code
+                | sh -s -- telegram</code
               >
             </li>
             <li>
               Create a bot with @BotFather, then run
-              <code>TELEGRAM_BOT_TOKEN=&lt;token&gt; formal-ai telegram</code>.
+              <code>TELEGRAM_BOT_TOKEN=123:abc formal-ai telegram</code> with your token.
             </li>
             <li><a href="../download/">All downloads</a></li>
           </ul>

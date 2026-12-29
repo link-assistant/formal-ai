@@ -164,6 +164,10 @@ pub struct ClientVerification {
     pub headless_args: Vec<String>,
     /// Environment required only while launching an interactive client.
     pub interactive_env: Vec<TemplateEnv>,
+    /// Environment switch enabling the upstream client's interactive diagnostics.
+    pub interactive_debug_env: String,
+    pub interactive_debug_argument: String,
+    pub interactive_debug_log_directory: String,
     /// Client-specific keystrokes performed before the common TUI task.
     pub interactive_preamble: Vec<String>,
     /// Tools that must be advertised by a constraint probe.
@@ -344,6 +348,15 @@ fn parse_verification(node: &super::parser::LinoNode) -> ClientVerification {
     let mut verification = ClientVerification {
         surface: node.find_child_value("surface").to_string(),
         file_delivery: node.find_child_value("file_delivery").to_string(),
+        interactive_debug_env: node
+            .find_child_value("interactive-debug-environment")
+            .to_string(),
+        interactive_debug_argument: node
+            .find_child_value("interactive-debug-argument")
+            .to_string(),
+        interactive_debug_log_directory: node
+            .find_child_value("interactive-debug-log-directory")
+            .to_string(),
         launch_ready: node.find_child_value("launch_ready").to_string(),
         launch_http_path: node.find_child_value("launch_http_path").to_string(),
         extension_glob: node.find_child_value("extension_glob").to_string(),

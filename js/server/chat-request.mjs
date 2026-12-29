@@ -155,7 +155,8 @@ export function plainText(content) {
 
 let injectedBlocks = null;
 
-function callerContextBlocks() {
+/** The injected caller-context blocks with the clients that send them. */
+export function callerContextBlocks() {
   if (!injectedBlocks) {
     const root = parseLino(readRepoFile('data/seed/caller-context.lino'));
     const group = childrenNamed(root, 'injected_blocks')[0];
@@ -163,6 +164,7 @@ function callerContextBlocks() {
       tag: block.value,
       prefix: childrenNamed(block, 'prefix')[0]?.value,
       unwrap: childrenNamed(block, 'unwrap').length > 0,
+      clients: childrenNamed(block, 'client').map(client => client.value),
     }));
   }
   return injectedBlocks;
@@ -239,7 +241,8 @@ export function chatToolExecutions(messages) {
 /** Serialize a `ChatMessage` in struct field order, skipping empty fields. */
 export function chatMessageJson(message) {
   const out = { role: message.role, content: message.content };
-  if (message.refusal) out.refusal = message.refusal;
+  if (typeof message.refusal === 'string') out.refusal = message.refusal;
+  if (message.formal_ai) out.formal_ai = message.formal_ai;
   if (message.tool_calls?.length) out.tool_calls = message.tool_calls;
   if (message.tool_call_id) out.tool_call_id = message.tool_call_id;
   if (message.name) out.name = message.name;

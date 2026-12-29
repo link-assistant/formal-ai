@@ -65,7 +65,7 @@ test('an unknown or unusable id is the seed miss with exit 1', () => {
   assert.deepEqual(runExplain(['answer_ffffffffffffffff'], { cwd: root, repositoryRoot: root }), {
     code: 1,
     stdout: '',
-    stderr: `Error: "no derivation record for \`answer_ffffffffffffffff\` under ${directory} ${MISS_TAIL}"\n`,
+    stderr: `Error: no derivation record for \`answer_ffffffffffffffff\` under ${directory} ${MISS_TAIL}\n`,
   });
   assert.equal(runExplain(['../secrets'], { cwd: root, repositoryRoot: root }).code, 1);
   assert.equal(runExplain([], { cwd: root, repositoryRoot: root }).code, 2);

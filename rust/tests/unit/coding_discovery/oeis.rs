@@ -201,3 +201,55 @@ fn a_dimension_window_with_no_object_span_is_an_honest_gap_not_a_panic() {
     );
     let _ = std::fs::remove_dir_all(cache);
 }
+
+#[test]
+fn referenced_records_retry_one_transient_failure_but_keep_permanent_failures_visible() {
+    struct Interrupted {
+        attempts: Arc<AtomicUsize>,
+        status: u16,
+        persistent: bool,
+    }
+
+    impl SourceTransport for Interrupted {
+        fn get(&self, url: &str) -> Result<Vec<u8>, FetchError> {
+            if url.contains("A654321")
+                && (self.attempts.fetch_add(1, Ordering::SeqCst) == 0 || self.persistent)
+            {
+                return Err(FetchError::HttpStatus {
+                    url: url.to_owned(),
+                    status: self.status,
+                });
+            }
+            FixtureTransport::default().get(url)
+        }
+    }
+
+    for (status, persistent, expected, recovered) in [
+        (503, false, 2, true),
+        (503, true, 2, false),
+        (404, false, 1, false),
+    ] {
+        let cache = temp_cache(&format!("retry-{status}-{persistent}"));
+        let _ = std::fs::remove_dir_all(&cache);
+        let attempts = Arc::new(AtomicUsize::new(0));
+        let transport = Interrupted {
+            attempts: attempts.clone(),
+            status,
+            persistent,
+        };
+        let client = CachedSourceClient::new(&cache, transport).with_online(true);
+        let discovery = discover_programs(
+            &client,
+            &spec(
+                "count_ways",
+                "n",
+                "Find the number of ways to fill it with 2 x 1 dominoes for the given 3 x n board.",
+                &[("2", "3"), ("8", "153"), ("12", "2131")],
+            ),
+        );
+        assert_eq!(attempts.load(Ordering::SeqCst), expected);
+        assert_eq!(discovery.diagnostics.is_empty(), recovered);
+        assert_eq!(!discovery.programs.is_empty(), recovered);
+        std::fs::remove_dir_all(cache).expect("remove retry cache");
+    }
+}

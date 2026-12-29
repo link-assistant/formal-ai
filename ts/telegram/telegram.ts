@@ -1,9 +1,7 @@
 // formal-ai Telegram bot landing page (issue #554).
 //
-// The Telegram bot is driven by the formal-ai CLI: install the CLI, create a
-// bot token with @BotFather, then run `formal-ai telegram`. Long polling is the
-// default (no public URL needed); a webhook server is opt-in via `--mode=webhook`
-// (or the `formal-ai serve` command, which also exposes `/telegram/webhook`).
+// The published Docker image starts the bot in long-polling mode with a token
+// from @BotFather. Host CLI installation and webhook setup are also available.
 // All rendering/theming/locale machinery is the shared site-chrome.js; this file
 // is just the page config. `window.FormalAiTelegram` is published for the e2e suite.
 
@@ -18,12 +16,17 @@
   var REPO = "https://github.com/link-assistant/formal-ai";
   var RAW_SH = "https://raw.githubusercontent.com/link-assistant/formal-ai/main/scripts/install.sh";
   var RAW_PS1 = "https://raw.githubusercontent.com/link-assistant/formal-ai/main/scripts/install.ps1";
-  var BOTFATHER = "https://t.me/BotFather";
-
   var CARGO_CMD = "cargo install formal-ai";
   var CURL_CMD = "curl -fsSL " + RAW_SH + " | sh -s -- telegram";
   var PS_CMD = "$env:FORMAL_AI_INSTALL_TARGET='telegram'; irm " + RAW_PS1 + " | iex";
-  var RUN_CMD = "TELEGRAM_BOT_TOKEN=<token> formal-ai telegram";
+  var RUN_CMD = "TELEGRAM_BOT_TOKEN=123:abc formal-ai telegram";
+  var DOCKER_CMD = [
+    "docker run -d --name formal-ai-telegram --restart unless-stopped --privileged \\",
+    "  -e TELEGRAM_BOT_TOKEN=123:abc \\",
+    "  -v formal-ai-telegram-state:/home/box/.formal-ai \\",
+    "  -v formal-ai-telegram-docker:/var/lib/docker \\",
+    "  ghcr.io/link-assistant/formal-ai:latest",
+  ].join("\n");
   var WEBHOOK_CMD = "FORMAL_AI_TELEGRAM_MODE=webhook formal-ai telegram";
 
   chrome.createChooser({
@@ -34,6 +37,14 @@
     exposeAs: "FormalAiTelegram",
     sections: [
       {
+        id: "run",
+        titleKey: "runTitle",
+        steps: ["runStep1", "runStep2"],
+        commands: [{ command: DOCKER_CMD, labelKey: "dockerLabel", testid: "telegram-docker" }],
+        links: [{ href: REPO + "/blob/main/docs/configuration/telegram.md", labelKey: "setupGuideLabel", external: true }],
+        noteKey: "runNote",
+      },
+      {
         id: "install",
         titleKey: "installTitle",
         introKey: "installIntro",
@@ -41,17 +52,10 @@
           { command: CARGO_CMD, labelKey: "cargoLabel", testid: "telegram-cargo" },
           { command: CURL_CMD, labelKey: "curlLabel", testid: "telegram-curl" },
           { command: PS_CMD, labelKey: "psLabel", testid: "telegram-ps" },
+          { command: RUN_CMD, labelKey: "runLabel", testid: "telegram-run" },
         ],
         links: [{ href: RAW_SH, labelKey: "rawScriptLabel", external: true, testid: "telegram-raw" }],
         noteKey: "installNote",
-      },
-      {
-        id: "run",
-        titleKey: "runTitle",
-        introKey: "runIntro",
-        steps: ["runStep1", "runStep2", "runStep3"],
-        commands: [{ command: RUN_CMD, labelKey: "runLabel", testid: "telegram-run" }],
-        noteKey: "runNote",
       },
       {
         id: "webhook",
@@ -71,8 +75,8 @@
         heading: "formal-ai Telegram bot",
         eyebrow: "Telegram bot",
         summary:
-          "Chat with the symbolic agent from Telegram. The bot is driven by the formal-ai CLI: install it, create a bot token with @BotFather, then run one command. Long polling needs no public URL.",
-        installTitle: "1. Install the CLI",
+          "Chat with the symbolic agent from Telegram. Start the bot with Docker and a token from @BotFather. Long polling needs no public URL.",
+        installTitle: "Run on the host",
         installIntro:
           "The Telegram bot ships inside the formal-ai command-line tool. Install it with Cargo, or with the universal one-line installer's `telegram` target.",
         cargoLabel: "Any OS with Rust",
@@ -81,15 +85,14 @@
         rawScriptLabel: "View install.sh (raw)",
         installNote:
           "Cargo needs the Rust toolchain (https://rustup.rs). The installer's `telegram` target installs the CLI that powers the bot for you.",
-        runTitle: "2. Create a bot and run it",
-        runIntro:
-          "Get a bot token from Telegram, then start the bot in long-polling mode — no webhook or public URL required.",
+        runTitle: "Start with Docker",
         runStep1: "Open @BotFather in Telegram and send /newbot to create a bot and copy its token.",
-        runStep2: "Export the token as TELEGRAM_BOT_TOKEN (or pass it with --token).",
-        runStep3: "Run the command below; the bot stays running and answers messages via long polling.",
-        runLabel: "Start the bot (long polling)",
+        runStep2: "Replace 123:abc with your token and run this command on a machine with Docker.",
+        dockerLabel: "Start the bot",
+        runLabel: "Start after installing the CLI (macOS / Linux)",
+        setupGuideLabel: "Telegram setup guide",
         runNote:
-          "Long polling is the default mode. Optional env: FORMAL_AI_TELEGRAM_TIMEOUT (30s), FORMAL_AI_TELEGRAM_LIMIT (100).",
+          "The privileged image runs its own Docker daemon. The named volumes preserve bot state and inner Docker data.",
         webhookTitle: "Webhook mode (optional)",
         webhookIntro:
           "Hosting behind a public HTTPS endpoint? Run the bot as a webhook server instead of polling. It listens on 127.0.0.1:8080 by default and exposes POST /telegram/webhook.",
@@ -110,8 +113,8 @@
         heading: "Telegram-бот formal-ai",
         eyebrow: "Telegram-бот",
         summary:
-          "Общайтесь с символьным агентом из Telegram. Бот работает на CLI formal-ai: установите его, создайте токен бота через @BotFather и выполните одну команду. Для long polling публичный URL не нужен.",
-        installTitle: "1. Установите CLI",
+          "Общайтесь с символьным агентом из Telegram. Запустите бота через Docker с токеном от @BotFather. Для long polling публичный URL не нужен.",
+        installTitle: "Запуск на хосте",
         installIntro:
           "Telegram-бот входит в инструмент командной строки formal-ai. Установите его через Cargo или целью `telegram` универсального однострочного установщика.",
         cargoLabel: "Любая ОС с Rust",
@@ -120,15 +123,14 @@
         rawScriptLabel: "Посмотреть install.sh (raw)",
         installNote:
           "Для Cargo нужен набор инструментов Rust (https://rustup.rs). Цель `telegram` установщика установит CLI, на котором работает бот.",
-        runTitle: "2. Создайте бота и запустите его",
-        runIntro:
-          "Получите токен бота в Telegram, затем запустите бот в режиме long polling — без вебхука и публичного URL.",
+        runTitle: "Запуск через Docker",
         runStep1: "Откройте @BotFather в Telegram и отправьте /newbot, чтобы создать бота и скопировать токен.",
-        runStep2: "Экспортируйте токен как TELEGRAM_BOT_TOKEN (или передайте через --token).",
-        runStep3: "Выполните команду ниже; бот продолжит работать и отвечать на сообщения через long polling.",
-        runLabel: "Запустить бота (long polling)",
+        runStep2: "Замените 123:abc своим токеном и выполните команду на машине с Docker.",
+        dockerLabel: "Запустить бота",
+        runLabel: "Запустить после установки CLI (macOS / Linux)",
+        setupGuideLabel: "Руководство по настройке Telegram",
         runNote:
-          "Long polling — режим по умолчанию. Доп. переменные: FORMAL_AI_TELEGRAM_TIMEOUT (30 с), FORMAL_AI_TELEGRAM_LIMIT (100).",
+          "Образ запускается в привилегированном режиме со своим демоном Docker. Именованные тома сохраняют состояние бота и данные внутреннего Docker.",
         webhookTitle: "Режим вебхука (опционально)",
         webhookIntro:
           "Хостинг за публичным HTTPS-эндпоинтом? Запустите бот как webhook-сервер вместо опроса. По умолчанию он слушает 127.0.0.1:8080 и предоставляет POST /telegram/webhook.",
@@ -149,8 +151,8 @@
         heading: "formal-ai Telegram 机器人",
         eyebrow: "Telegram 机器人",
         summary:
-          "在 Telegram 中与符号化代理对话。机器人由 formal-ai 命令行驱动：安装它，用 @BotFather 创建机器人令牌，然后运行一条命令。长轮询无需公网 URL。",
-        installTitle: "1. 安装 CLI",
+          "在 Telegram 中与符号化代理对话。使用 Docker 和 @BotFather 提供的令牌启动机器人。长轮询无需公网 URL。",
+        installTitle: "在宿主机上运行",
         installIntro:
           "Telegram 机器人内置于 formal-ai 命令行工具中。可用 Cargo 安装，或使用通用一行安装器的 `telegram` 目标。",
         cargoLabel: "任何装有 Rust 的系统",
@@ -159,15 +161,14 @@
         rawScriptLabel: "查看 install.sh（原始文件）",
         installNote:
           "Cargo 需要 Rust 工具链（https://rustup.rs）。安装器的 `telegram` 目标会为你安装驱动机器人的 CLI。",
-        runTitle: "2. 创建机器人并运行",
-        runIntro:
-          "从 Telegram 获取机器人令牌，然后以长轮询模式启动机器人 —— 无需 webhook 或公网 URL。",
+        runTitle: "使用 Docker 启动",
         runStep1: "在 Telegram 中打开 @BotFather，发送 /newbot 创建机器人并复制其令牌。",
-        runStep2: "将令牌导出为 TELEGRAM_BOT_TOKEN（或用 --token 传入）。",
-        runStep3: "运行下面的命令；机器人会持续运行并通过长轮询回复消息。",
-        runLabel: "启动机器人（长轮询）",
+        runStep2: "用你的令牌替换 123:abc，并在装有 Docker 的机器上运行以下命令。",
+        dockerLabel: "启动机器人",
+        runLabel: "安装 CLI 后启动（macOS / Linux）",
+        setupGuideLabel: "Telegram 配置指南",
         runNote:
-          "长轮询是默认模式。可选环境变量：FORMAL_AI_TELEGRAM_TIMEOUT（30 秒）、FORMAL_AI_TELEGRAM_LIMIT（100）。",
+          "镜像以特权模式运行独立的 Docker 守护进程。命名卷保存机器人状态和内部 Docker 数据。",
         webhookTitle: "Webhook 模式（可选）",
         webhookIntro:
           "部署在公网 HTTPS 端点后面？用 webhook 服务器代替轮询运行机器人。它默认监听 127.0.0.1:8080，并提供 POST /telegram/webhook。",
@@ -188,8 +189,8 @@
         heading: "formal-ai Telegram बॉट",
         eyebrow: "Telegram बॉट",
         summary:
-          "Telegram से सिंबॉलिक एजेंट के साथ चैट करें। बॉट formal-ai CLI से चलता है: इसे इंस्टॉल करें, @BotFather से बॉट टोकन बनाएँ, फिर एक कमांड चलाएँ। लॉन्ग पोलिंग के लिए सार्वजनिक URL नहीं चाहिए।",
-        installTitle: "1. CLI इंस्टॉल करें",
+          "Telegram से सिंबॉलिक एजेंट के साथ चैट करें। Docker और @BotFather से मिले टोकन से बॉट शुरू करें। लॉन्ग पोलिंग के लिए सार्वजनिक URL नहीं चाहिए।",
+        installTitle: "होस्ट पर चलाएँ",
         installIntro:
           "Telegram बॉट formal-ai कमांड-लाइन टूल में शामिल है। इसे Cargo से, या यूनिवर्सल एक-पंक्ति इंस्टॉलर के `telegram` टारगेट से इंस्टॉल करें।",
         cargoLabel: "Rust वाला कोई भी OS",
@@ -198,15 +199,14 @@
         rawScriptLabel: "install.sh देखें (raw)",
         installNote:
           "Cargo को Rust टूलचेन चाहिए (https://rustup.rs)। इंस्टॉलर का `telegram` टारगेट आपके लिए बॉट चलाने वाला CLI इंस्टॉल करता है।",
-        runTitle: "2. बॉट बनाएँ और चलाएँ",
-        runIntro:
-          "Telegram से बॉट टोकन लें, फिर बॉट को लॉन्ग-पोलिंग मोड में शुरू करें — किसी webhook या सार्वजनिक URL की ज़रूरत नहीं।",
+        runTitle: "Docker से शुरू करें",
         runStep1: "Telegram में @BotFather खोलें और /newbot भेजकर बॉट बनाएँ व उसका टोकन कॉपी करें।",
-        runStep2: "टोकन को TELEGRAM_BOT_TOKEN के रूप में एक्सपोर्ट करें (या --token से पास करें)।",
-        runStep3: "नीचे दी कमांड चलाएँ; बॉट चलता रहेगा और लॉन्ग पोलिंग से संदेशों का उत्तर देगा।",
-        runLabel: "बॉट शुरू करें (लॉन्ग पोलिंग)",
+        runStep2: "123:abc की जगह अपना टोकन डालें और Docker वाली मशीन पर यह कमांड चलाएँ।",
+        dockerLabel: "बॉट शुरू करें",
+        runLabel: "CLI इंस्टॉल करने के बाद शुरू करें (macOS / Linux)",
+        setupGuideLabel: "Telegram सेटअप गाइड",
         runNote:
-          "लॉन्ग पोलिंग डिफ़ॉल्ट मोड है। वैकल्पिक env: FORMAL_AI_TELEGRAM_TIMEOUT (30 सेकंड), FORMAL_AI_TELEGRAM_LIMIT (100)।",
+          "इमेज विशेषाधिकार वाले मोड में अपना Docker डीमन चलाती है। नाम वाले वॉल्यूम बॉट की स्थिति और अंदरूनी Docker डेटा सहेजते हैं।",
         webhookTitle: "Webhook मोड (वैकल्पिक)",
         webhookIntro:
           "सार्वजनिक HTTPS एंडपॉइंट के पीछे होस्ट कर रहे हैं? पोलिंग के बजाय बॉट को webhook सर्वर के रूप में चलाएँ। यह डिफ़ॉल्ट रूप से 127.0.0.1:8080 पर सुनता है और POST /telegram/webhook देता है।",

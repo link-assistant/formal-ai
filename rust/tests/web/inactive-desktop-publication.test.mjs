@@ -90,6 +90,7 @@ else throw Error('unexpected release/artifact/network request');
       RUNNER_TEMP: directory, GITHUB_REPOSITORY: expected.repository,
       PRODUCER_RUN_ID: String(expected.runId), PRODUCER_ATTEMPT: '1',
       RELEASE_VERIFY_MODE: 'resolve', GITHUB_OUTPUT: path.join(directory, 'outputs'),
+      GITHUB_STEP_SUMMARY: path.join(directory, 'summary'),
       RELEASE_DOWNLOAD_DIRECTORY: path.join(directory, 'downloads')};
     for (const key of ['GH_TOKEN', 'GITHUB_TOKEN', 'RELEASE_SELECTION', 'RELEASE_TAG', 'RELEASE_ID', 'RELEASE_SOURCE_SHA', 'RELEASE_SOURCE_TREE']) delete env[key];
     const cli = fileURLToPath(new URL('../../../scripts/verify-public-release-downloads.mjs', import.meta.url));
@@ -98,6 +99,7 @@ else throw Error('unexpected release/artifact/network request');
     const result = run('resolve');
     assert.equal(result.error, undefined); assert.equal(result.status, 0, result.stderr);
     assert.equal(fs.readFileSync(env.GITHUB_OUTPUT, 'utf8'), 'active=false\n');
+    assert.match(fs.readFileSync(env.GITHUB_STEP_SUMMARY, 'utf8'), /Checks skipped.*No public assets were verified/u);
     assert.equal(JSON.parse(result.stdout).publicationAuthority, false);
     assert.equal(fs.existsSync(env.RELEASE_DOWNLOAD_DIRECTORY), false);
     assert.equal(fs.readFileSync(path.join(directory, 'calls.jsonl'), 'utf8').trim().split('\n').length, 2);

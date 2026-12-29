@@ -357,3 +357,33 @@ fn an_article_between_the_target_cues_is_no_part_of_the_new_text() {
     let run = drive("Change 'two' to 'deux' in the file f.txt.", THREE, "f.txt");
     assert_eq!(run.file, "one\ndeux\nthree\n");
 }
+
+/// Issue #1668 (sub-agent task `add-doc-comment`): "above" and "below" place
+/// a line the way "before" and "after" do, in every seeded language. Before,
+/// "add the comment '…' above the line '…'" got the unknown-request answer.
+/// Twin of the `add-doc-comment` case in
+/// `rust/tests/web/issue-1668/sub-agent-tasks.test.mjs`.
+#[test]
+fn above_and_below_place_a_line_like_before_and_after() {
+    const SOURCE: &str = "use std::time::Duration;\n\nfn url_fits(url: &str) -> bool {\n}\n";
+    for (prompt, expected) in [
+        (
+            "In form.rs add the comment '/// Whether a URL fits.' above the line 'fn url_fits(url: &str) -> bool {'.",
+            "use std::time::Duration;\n\n/// Whether a URL fits.\nfn url_fits(url: &str) -> bool {\n}\n",
+        ),
+        (
+            "In form.rs add the line '// y' below the line 'use std::time::Duration;'.",
+            "use std::time::Duration;\n// y\n\nfn url_fits(url: &str) -> bool {\n}\n",
+        ),
+        (
+            "В form.rs добавь строку '// x' над строкой 'fn url_fits(url: &str) -> bool {'.",
+            "use std::time::Duration;\n\n// x\nfn url_fits(url: &str) -> bool {\n}\n",
+        ),
+        (
+            "En form.rs añade la línea '// x' encima de la línea 'fn url_fits(url: &str) -> bool {'.",
+            "use std::time::Duration;\n\n// x\nfn url_fits(url: &str) -> bool {\n}\n",
+        ),
+    ] {
+        assert_eq!(drive(prompt, SOURCE, "form.rs").file, expected, "{prompt}");
+    }
+}

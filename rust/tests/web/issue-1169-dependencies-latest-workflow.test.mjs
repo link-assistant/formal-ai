@@ -14,6 +14,14 @@ import {lockFixture} from '../../../experiments/issue-1580/dependency-lock-fixtu
 const repository = fileURLToPath(new URL('../../../', import.meta.url));
 const workflow = readFileSync(`${repository}.github/workflows/dependencies-latest.yml`, 'utf8');
 
+test('standalone registry refresh and CodeQL resolve the same compatible Serde family as the crate', () => {
+  const script = readFileSync(repository + 'scripts/check-dependencies-latest.rs', 'utf8');
+  const manifest = readFileSync(repository + 'rust/Cargo.toml', 'utf8');
+  const serde = manifest.match(/^serde = .*$/mu)[0];
+  assert.match(serde, /version = "1"/u);
+  assert.ok(script.includes('//! ' + serde));
+});
+
 function position(needle) {
   const at = workflow.indexOf(needle);
   assert.ok(at >= 0, `the workflow carries ${JSON.stringify(needle)}`);

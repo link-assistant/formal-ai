@@ -1,0 +1,15 @@
+
+> formal-ai-vscode@0.345.0 test:package
+> node --test scripts/bundle-web-tools.test.mjs
+
+✔ desktop web tools can be bundled for the VSIX (920.915448ms)
+✔ the locked Cheerio decoder accepts a non-UTF-8 buffer and stream (257.192628ms)
+✔ fetch-blob rejects changed files with the native DOMException (23.678233ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1547.448959

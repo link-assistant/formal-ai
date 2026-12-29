@@ -51,12 +51,15 @@ export function qualifiedToolAttempt(progress, capability, argumentsValue) {
 }
 
 /** Mirrors fn qualified_command_attempt; exact scalar aliases, never guessed cwd operands. */
-export function qualifiedCommandAttempt(progress, command) {
+export function qualifiedCommandAttempt(progress, command, allowDescription = false) {
   const frames = qualifiedProgressFrames.get(progress) ?? [];
   const aliases = ['command', 'cmd', 'script'];
   const frame = [...frames].reverse().find(frame => frame.capability === Capability.Run && frame.argumentsValue !== null && typeof frame.argumentsValue === 'object'
     && !Array.isArray(frame.argumentsValue) && aliases.some(key => Object.hasOwn(frame.argumentsValue, key) && frame.argumentsValue[key] === command));
-  if (!frame || Object.keys(frame.argumentsValue).length !== 1) return null;
+  if (!frame) return null;
+  const keys = Object.keys(frame.argumentsValue);
+  if (!(keys.length === 1 || (allowDescription && keys.length === 2
+    && typeof frame.argumentsValue.description === 'string'))) return null;
   return frame;
 }
 
@@ -521,10 +524,13 @@ function sameAttempt(earlier, later) {
   return sameTool && earlier.arguments === later.arguments;
 }
 
-/** A failed fetch addresses one URL even when another URL gives the same error. */
+/** Different file names and URLs can give identical errors. Count retries per operand. */
 function failureForCall(attempt, call) {
-  return !attempt.succeeded && attempt.tool === call.tool
-    && (attempt.capability !== Capability.Fetch || attempt.arguments === call.arguments || sameRunOperand(attempt, call));
+  if (attempt.succeeded || attempt.tool !== call.tool) return false;
+  if (attempt.arguments === call.arguments) return true;
+  if (attempt.capability === Capability.Read) return sourceReadPath(attempt.arguments) === sourceReadPath(call.arguments);
+  if (attempt.capability === Capability.Glob) return firstStringField(attempt.arguments, ['pattern']) === firstStringField(call.arguments, ['pattern']);
+  return attempt.capability !== Capability.Fetch || sameRunOperand(attempt, call);
 }
 
 /** Mirrors `Progress::same_run_operand`. */

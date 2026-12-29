@@ -1,5 +1,5 @@
 {
-  "schema": "release-original-stage-coverage/v1", "workflowSha256": "b3ca81fd5fb4ceefbfa035ef216cabbee669b8ab97cb4429f9fc5b4bd2b90589",
+  "schema": "release-original-stage-coverage/v1", "workflowSha256": "870a6ce907cfa0bdd4f903d2b44e07578932f97df7cc1f4aef38431f99c7b1c4",
   "callers": [
     {
       "caller": "auto-release", "bodySha256": "4cd8b2e40f8fb7a17ade88c836563221ea5d3080cbd2e49bc0a7f46c6a95a12f", "originalSteps": 28,

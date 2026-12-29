@@ -14,6 +14,8 @@ static REQUEST_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 pub(super) fn log_health_status() -> Value {
     let mut status = crate::dialog_log::structured_log::health_status();
     status["dialog_capture"] = json!(crate::dialog_log::configured_directory().is_some());
+    // Agentic CLI sessions are captured even without an explicit directory (#1668).
+    status["session_capture"] = json!(crate::dialog_log::verbose_enabled());
     status["derivation_capture"] = json!(!ephemeral_enabled());
     status
 }

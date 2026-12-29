@@ -11,6 +11,10 @@ use crate::portable_string_contracts::quote_shell_word as shell_quote;
 use crate::protocol::{ChatMessage, MessageContent, system_prompt_text};
 use crate::{language, seed};
 
+mod receipt;
+
+use receipt::report_finished;
+
 const REPORT_SUBMIT_COMMAND: &str = "formal-ai report create-issue";
 const CONTEXT_EXPORT_COMMAND: &str = "formal-ai context export";
 const CONTEXT_LEARN_COMMAND: &str = "formal-ai context learn";
@@ -34,14 +38,6 @@ const TARGET_PRESETS: &str = "agentic-report-target-presets";
 const TARGET_PRESET_QUESTION: &str = "agentic-report-target-preset-question";
 /// Question tools that accept one answer from at most three options.
 const SINGLE_CHOICE_QUESTION_TOOLS: [&str; 1] = ["request_user_input"];
-/// Client receipt lines that describe the tool call rather than its result.
-const RECEIPT_NOISE_PREFIXES: &str = "report-issue-receipt-noise-prefixes";
-const SANDBOX_DENIAL_MARKERS: &str = "report-issue-sandbox-denial-markers";
-/// Shell diagnostics for a program that is not on `PATH` (bash, dash, zsh).
-const MISSING_COMMAND_MARKERS: &str = "report-issue-missing-command-markers";
-const FAILURE_DETAIL_LINES: usize = 3;
-const FAILURE_DETAIL_CHARS: usize = 240;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ReportTarget {
     HarnessLog,
@@ -285,7 +281,7 @@ fn ask_or_render(
             tool,
             json!({
                 "questions": [{
-                    "header": "Report",
+                    "header": localized("agentic-report-question-header", language),
                     "id": id,
                     "question": question,
                     "options": options,
@@ -428,19 +424,95 @@ fn option_matcher(
     }
 }
 
-/// Whether `task` asks to report/file an issue.
+/// Whether `task` asks to report/file an issue. Paths and identifiers are left
+/// out first: `cli_report_form.rs` and `GITHUB_URL_LIMIT` are no report verb
+/// and subject (issue #1668).
 pub(super) fn is_report_intent(task: &str) -> bool {
-    let normalized = normalize_prompt(task);
     let lexicon = seed::lexicon();
+    let whole = normalize_prompt(task);
+    let task = language::prose_words(task);
+    let (document_intent, residue) = report_document_intent(lexicon, &normalize_prompt(&task));
+    if document_intent {
+        return true;
+    }
+    let normalized = normalize_prompt(&residue);
     let action = lexicon.mentions_role(seed::ROLE_AGENT_ACTION_REPORT_VERB, &normalized);
     let bare_action = lexicon
         .words_for_role(seed::ROLE_AGENT_ACTION_REPORT_VERB)
         .iter()
-        .any(|word| normalize_prompt(word) == normalized);
+        // A bare verb counts only when it is the whole prompt: "Create
+        // sample.txt" leaves "create" once its path is cut out, yet asks for
+        // a file.
+        .any(|word| normalize_prompt(word) == whole);
     bare_action
         || (action
             && lexicon.mentions_role(seed::ROLE_AGENT_ACTION_REPORT_SUBJECT, &normalized)
             && report_action_governs_subject(lexicon, &normalized))
+}
+
+/// Widest gap, in characters, between a verb and the report document it governs.
+const REPORT_DOCUMENT_GAP: usize = 12;
+
+/// Issue #1668: "Составь отчёт об ошибке", "Отчёт об ошибке", "बग रिपोर्ट
+/// बनाओ" name the report document. The document phrase is a noun, so it is
+/// cut out of the prompt (the returned residue) before the verb/subject rule
+/// runs; otherwise "What is a bug report?" would read "report" as the verb.
+/// The document alone, or governed by a compose/send/report verb at most
+/// [`REPORT_DOCUMENT_GAP`] characters before it (or ending the prompt right
+/// after it, for verb-final languages), asks for a Formal AI bug report.
+fn report_document_intent(lexicon: &seed::Lexicon, normalized: &str) -> (bool, String) {
+    let chars: Vec<char> = normalized.chars().collect();
+    let spaced = chars.iter().any(|character| character.is_whitespace());
+    let occurrences = |role: &str| {
+        let mut found = Vec::new();
+        for word in lexicon.words_for_role(role) {
+            let word: Vec<char> = normalize_prompt(&word).chars().collect();
+            if word.is_empty() {
+                continue;
+            }
+            for (start, window) in chars.windows(word.len()).enumerate() {
+                let end = start + word.len();
+                let bounded = !spaced
+                    || ((start == 0 || chars[start - 1].is_whitespace())
+                        && (end == chars.len() || chars[end].is_whitespace()));
+                if bounded && window == word.as_slice() {
+                    found.push((start, end));
+                }
+            }
+        }
+        found
+    };
+    let documents = occurrences(seed::ROLE_AGENT_ACTION_REPORT_DOCUMENT);
+    if documents.is_empty() {
+        return (false, normalized.to_owned());
+    }
+    let inside = |index: usize| {
+        documents
+            .iter()
+            .any(|&(start, end)| (start..end).contains(&index))
+    };
+    let residue: String = chars
+        .iter()
+        .enumerate()
+        .map(|(index, &character)| if inside(index) { ' ' } else { character })
+        .collect();
+    let verbs = [
+        seed::ROLE_AGENT_ACTION_REPORT_VERB,
+        seed::ROLE_AGENT_ACTION_REPORT_COMPOSE_VERB,
+    ]
+    .into_iter()
+    .flat_map(occurrences)
+    .filter(|&(start, end)| !(start..end).any(inside))
+    .collect::<Vec<_>>();
+    let governed = documents.iter().any(|&(document_start, document_end)| {
+        verbs.iter().any(|&(verb_start, verb_end)| {
+            (verb_end <= document_start && document_start - verb_end <= REPORT_DOCUMENT_GAP)
+                || (verb_start >= document_end
+                    && verb_start - document_end <= REPORT_DOCUMENT_GAP
+                    && verb_end == chars.len())
+        })
+    });
+    (governed || residue.trim().is_empty(), residue)
 }
 
 /// Give chat surfaces without exportable sessions the Formal AI issue form.
@@ -685,150 +757,6 @@ fn title_turns(messages: &[ChatMessage], report_index: usize) -> Vec<ReportTurn>
             ..ReportTurn::new(message.role.as_str(), message.content.user_request_text())
         })
         .collect()
-}
-
-/// Narrate what the destinations reported, over every command that ran.
-fn report_finished(targets: &[ReportTarget], run_outputs: &[String], language: &str) -> String {
-    let mut failures = Vec::new();
-    let mut created = None;
-    let mut github_failed = false;
-    let mut sandbox_blocked = false;
-    let mut command_missing = false;
-    let prefix = format!("https://github.com/{}/issues/", formal_ai_repo());
-    for (target, raw) in execution_order(targets).into_iter().zip(run_outputs) {
-        let payload = super::tool_result::observed_payload(raw).unwrap_or_default();
-        let failed = payload.trim().is_empty()
-            || super::tool_result::step_outcome(raw) == super::tool_result::StepOutcome::Failed
-            || super::tool_result::step_outcome(&payload)
-                == super::tool_result::StepOutcome::Failed;
-        if target == ReportTarget::GithubIssue {
-            let issue_link = (!failed)
-                .then(|| {
-                    payload.split_whitespace().find(|token| {
-                        token.strip_prefix(&prefix).is_some_and(|number| {
-                            !number.is_empty()
-                                && !number.starts_with('0')
-                                && number.bytes().all(|byte| byte.is_ascii_digit())
-                        })
-                    })
-                })
-                .flatten();
-            created = issue_link.map(|url| {
-                localized_or_configured(
-                    "agentic-report-created-with-url",
-                    language,
-                    "issue_report_created_with_url",
-                )
-                .replace("{url}", url)
-            });
-            github_failed = created.is_none();
-        }
-        if failed || (target == ReportTarget::GithubIssue && github_failed) {
-            sandbox_blocked |= markers(SANDBOX_DENIAL_MARKERS)
-                .iter()
-                .any(|marker| raw.contains(marker.as_str()));
-            command_missing |= markers(MISSING_COMMAND_MARKERS)
-                .iter()
-                .any(|marker| raw.contains(marker.as_str()));
-            let detail = readable_failure(raw).unwrap_or_else(|| {
-                localized_or_configured(
-                    "agentic-report-no-receipt",
-                    language,
-                    "issue-report-no-receipt",
-                )
-            });
-            failures.push(format!("{}: {detail}", target_label(target, language)));
-        }
-    }
-    if !failures.is_empty() {
-        let heading = if github_failed {
-            localized_or_configured("agentic-report-failed", language, "issue_report_failed")
-        } else {
-            localized_or_configured(
-                "agentic-report-destinations-failed",
-                language,
-                "issue-report-destinations-failed",
-            )
-        };
-        let detail = failures.join("\n");
-        let mut failure = format!("{heading}\n\n```text\n{detail}\n```");
-        if sandbox_blocked {
-            failure.push_str("\n\n");
-            failure.push_str(&localized("agentic-report-sandbox-blocked", language));
-        }
-        if command_missing {
-            failure.push_str("\n\n");
-            failure.push_str(&localized("agentic-report-command-missing", language));
-        }
-        return created.map_or_else(
-            || failure.clone(),
-            |created| format!("{created}\n\n{failure}"),
-        );
-    }
-    if let Some(created) = created {
-        return created;
-    }
-    let trimmed = run_outputs
-        .iter()
-        .map(|output| output.trim())
-        .filter(|output| !output.is_empty())
-        .collect::<Vec<_>>()
-        .join("\n");
-    let exported = localized("agentic_report_exported", language);
-    if trimmed.is_empty() {
-        exported
-    } else {
-        format!("{exported}\n\n```text\n{trimmed}\n```")
-    }
-}
-
-/// The `|`-separated marker list stored under `key` in
-/// data/meta/agentic-messages.lino (the client diagnostics are seed data).
-fn markers(key: &str) -> Vec<String> {
-    crate::seed::agentic_message(key, &[])
-        .split('|')
-        .map(str::to_owned)
-        .collect()
-}
-
-/// The client's own words about why an action failed, without receipt
-/// metadata or structured log records (issue #1654: Codex showed raw
-/// `formal-ai-log-v1` Lino objects to the user). The complete receipt stays in
-/// the harness and server logs.
-fn readable_failure(raw: &str) -> Option<String> {
-    let noise = markers(RECEIPT_NOISE_PREFIXES);
-    let lines = raw
-        .lines()
-        .map(str::trim)
-        .filter(|line| {
-            !line.is_empty()
-                && *line != "Output:"
-                && !noise.iter().any(|prefix| line.starts_with(prefix.as_str()))
-        })
-        .collect::<Vec<_>>();
-    if lines.is_empty() {
-        return None;
-    }
-    Some(
-        lines[lines.len().saturating_sub(FAILURE_DETAIL_LINES)..]
-            .iter()
-            .map(|line| {
-                if line.chars().count() > FAILURE_DETAIL_CHARS {
-                    let mut short = line.chars().take(FAILURE_DETAIL_CHARS).collect::<String>();
-                    short.push('…');
-                    short
-                } else {
-                    (*line).to_owned()
-                }
-            })
-            .collect::<Vec<_>>()
-            .join("\n"),
-    )
-}
-
-/// The reply in the user's language, or the English agent-info field.
-fn localized_or_configured(intent: &str, language: &str, key: &str) -> String {
-    seed::localized_response(intent, language).unwrap_or_else(|| config(key))
 }
 
 fn formal_ai_repo() -> String {

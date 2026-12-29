@@ -24,7 +24,7 @@ import {activeDriveCapture,withDriveCapture} from '../../js/provenance/drive-cap
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { types as nodeTypes } from 'node:util';
 import { queryOwnedInferredCommandPolicy, registeredSourceReferenceReadPlan, consumeRegisteredSourceReference } from '../../js/server/node-source-session-host.mjs';
-import { moduleFunctionRequest } from '../../js/agentic/module_function.mjs';
+import { closedArithmeticDeclaration, moduleFunctionRequest } from '../../js/agentic/module_function.mjs';
 import { planCodingResearchStep } from '../../js/agentic/coding_research.mjs';
 import { sourceOwnedOptionalCommand } from '../../js/agentic/module_function.mjs';
 import { APPEND_MODE, projectAppendContracts } from '../../js/agentic/append_contract.mjs';
@@ -525,8 +525,15 @@ async function driveInternal(planChatStep, dir, prompt, {
         && owned.plan.calls.every(call => call.tool === 'read' && tools.includes(call.tool))
         && !readPolicyBlocksPlan(prompt, owned.plan)) sourceReferencePrerequisite = owned;
   }
+  // A closed arithmetic declaration (`sum(a, b)` returning `a + b` in one
+  // named module) states the whole function, so the maintained planner owns
+  // its source and check. Every step must be that planner's own step, and a
+  // write may only target the declared module (G133).
+  const arithmeticModule = createIntent && createContract === null && semanticRegression === null
+    && !readOnlyOperation && !sourceEditOperation && sourceReferencePrerequisite === null
+    && !researchReadPrerequisite && closedArithmeticDeclaration(prompt) ? moduleFunctionRequest(prompt)?.module ?? null : null;
   if (createIntent && createContract === null && semanticRegression === null && !readOnlyOperation && !sourceEditOperation
-      && sourceReferencePrerequisite === null && !researchReadPrerequisite) {
+      && sourceReferencePrerequisite === null && !researchReadPrerequisite && arithmeticModule === null) {
     const refusal = await maintainedPlanChatStep(messages, tools);
     if (refusal?.kind === 'final') {
       return { transcript, answer: refusal.answer, record: workItemRecordOf(refusal), stop: 'final', toolsAdvertised: tools };
@@ -605,7 +612,7 @@ async function driveInternal(planChatStep, dir, prompt, {
       if (sourceReferencePrerequisite !== null) {
         return { transcript, answer: null, stop: 'source-reference-obligations-unresolved', toolsAdvertised: tools };
       }
-      if (readOnlyOperation || sourceEditOperation) {
+      if (readOnlyOperation || sourceEditOperation || arithmeticModule !== null) {
         const current = await maintainedResolvedStep(messages, tools);
         if (current?.kind !== 'final') return { transcript, answer: null, stop: 'unbound-read-operation', toolsAdvertised: tools };
         return { transcript, answer: current.answer, record: workItemRecordOf(current), stop: 'final', toolsAdvertised: tools };
@@ -649,11 +656,20 @@ async function driveInternal(planChatStep, dir, prompt, {
     if (adapterOperation !== null && calls.some(call => call.tool !== adapterOperation)) {
       return { transcript, answer: null, stop: 'unbound-adapter-operation', toolsAdvertised: tools };
     }
-    if (readOnlyOperation || sourceEditOperation) {
+    if (readOnlyOperation || sourceEditOperation || arithmeticModule !== null) {
       const current = await maintainedResolvedStep(messages, tools);
+      const writesDeclaredModule = call => {
+        const args = argsOf(call);
+        return args !== null && typeof args === 'object' && !Array.isArray(args)
+          && ['filePath', 'file_path', 'path'].some(key => Object.hasOwn(args, key))
+          && ['filePath', 'file_path', 'path'].every(key => !Object.hasOwn(args, key) || args[key] === arithmeticModule);
+      };
+      const arithmeticCall = call => arithmeticModule !== null
+        && (call.tool === 'bash' || (call.tool === 'write' && writesDeclaredModule(call)));
       if (current?.kind !== 'tool_calls' || readPolicyBlocksPlan(prompt, current)
           || calls.length !== current.calls.length || !calls.every((call, index) =>
-            (sourceEditOperation || readReportFrame !== null || call.tool === 'read') && call.tool === current.calls[index].tool
+            (sourceEditOperation || readReportFrame !== null || call.tool === 'read' || arithmeticCall(call))
+              && call.tool === current.calls[index].tool
               && call.arguments === current.calls[index].arguments)) {
         return { transcript, answer: null, stop: 'unbound-read-operation', toolsAdvertised: tools };
       }

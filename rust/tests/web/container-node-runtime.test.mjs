@@ -5,6 +5,7 @@ import {test} from 'node:test';
 import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
+import {runInNewContext} from 'node:vm';
 const source=readFileSync(fileURLToPath(new URL('../../../Dockerfile',import.meta.url)),'utf8');
 const slimSource=readFileSync(fileURLToPath(new URL('../../../Dockerfile.slim',import.meta.url)),'utf8');
 function contract(text,slim=false){
@@ -21,7 +22,7 @@ function contract(text,slim=false){
  assert.doesNotMatch(text,/apt-get install[^\n]*\bnodejs\b/);
  for(const check of ['"$" --version','agent --version','start-agent --help',
   slim?'COPY scripts/verify-docker-slim-runtime.sh':'COPY scripts/verify-docker-runtime.sh',
-  slim?'ENTRYPOINT ["/usr/local/bin/formal-ai"]':'ENTRYPOINT ["/usr/local/bin/dind-entrypoint.sh"]'])assert(text.includes(check));
+  slim?'ENTRYPOINT ["/usr/local/bin/formal-ai"]':'ENTRYPOINT ["/usr/local/bin/formal-ai-dind-entrypoint"]'])assert(text.includes(check));
  for(const tool of ['npm','npx'])assert(text.includes('ln -sf ../lib/node_modules/npm/bin/'+tool+'-cli.js /usr/local/bin/'+tool));
  for(const check of ['npm --version','npx --version'])assert(text.indexOf(check)>text.indexOf('USER box',copy));
 }
@@ -35,6 +36,61 @@ test('both image variants ship and run the greeting and issue form smoke', () =>
  for (const required of ['/mcp', '/telegram/webhook', 'Hello', 'Привет', 'issues\\/new',
   'FORMAL_AI_OFFLINE=1', 'FORMAL_AI_MEMORY_PATH="$smoke_home/memory.lino"',
   'FORMAL_AI_SOURCE_CACHE_DIR="$smoke_home/sources"']) assert(smoke.includes(required));
+});
+test('DinD marker uses a pinned Alpine Bash image with the isolation controls enabled', () => {
+ const smoke = readFileSync(new URL('../../../scripts/verify-docker-runtime.sh', import.meta.url), 'utf8');
+ assert.match(smoke, /--image bash:[\d.]+-alpine[\d.]+@sha256:[a-f0-9]{64}\b/u);
+ for (const flag of ['--isolated docker', '--init', '--network none', '--security-opt no-new-privileges',
+  '--cap-drop ALL', '--memory 512m', '--memory-swap 512m', '--cpus 1', '--pids-limit 256',
+  '--volume "$scratch/workspace:/workspace"', '[[ $(cat "$scratch/workspace/marker") == formal-ai-dind-ok ]]']) {
+  assert.ok(smoke.includes(flag), flag);
+ }
+ assert.match(smoke, /-- bash -l -c "\$inner_check"/);
+});
+test('DinD bind mount gives the nested user write access to the marker only', (t) => {
+ const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'formal-ai-dind-marker-'));
+ t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
+ const smoke = readFileSync(new URL('../../../scripts/verify-docker-runtime.sh', import.meta.url), 'utf8');
+ const setup = smoke.match(/trap 'rm -rf -- "\$scratch"' EXIT\n([^]*?)\ninner_check='/)?.[1];
+ assert.ok(setup, 'the smoke prepares the bind mount before running the nested command');
+ const result = spawnSync('bash', ['-euc', `umask 077; scratch=$1\n${setup}`, 'prepare-workspace', scratch], { encoding: 'utf8' });
+ assert.equal(result.status, 0, result.stderr);
+ const workspace = path.join(scratch, 'workspace');
+ const marker = path.join(workspace, 'marker');
+ assert.equal(fs.statSync(scratch).mode & 0o777, 0o700);
+ assert.equal(fs.statSync(workspace).mode & 0o777, 0o755);
+ assert.equal(fs.statSync(marker).mode & 0o777, 0o666);
+ assert.equal(fs.readFileSync(marker, 'utf8'), '');
+});
+test('DinD checks kernel limits before reporting a successful runtime smoke', (t) => {
+ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'formal-ai-cgroup-'));
+ t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+ const smoke = readFileSync(new URL('../../../scripts/verify-docker-runtime.sh', import.meta.url), 'utf8');
+ const [, check] = smoke.match(/inner_check='(set -eu[\s\S]+?)'"\$inner_check"/u);
+ const limits = { 'memory.max': '536870912', 'memory.swap.max': '0', 'cpu.max': '100000 100000', 'pids.max': '256' };
+ const run = () => spawnSync('bash', ['-c', check.replace('/sys/fs/cgroup', '$1'), 'verify-limits', root], { encoding: 'utf8' });
+ for (const [file, value] of Object.entries(limits)) fs.writeFileSync(path.join(root, file), `${value}\n`);
+ assert.equal(run().status, 0);
+ for (const file of Object.keys(limits)) {
+  fs.writeFileSync(path.join(root, file), 'max 100000\n');
+  const result = run();
+  assert.equal(result.status, 1, file);
+  assert.match(result.stderr, /Nested limits differ from the requested values/);
+  fs.writeFileSync(path.join(root, file), `${limits[file]}\n`);
+ }
+});
+test('DinD smoke delegates domain controllers before starting the nested daemon', () => {
+ const root = new URL('../../../', import.meta.url);
+ const entrypoint = readFileSync(new URL('scripts/formal-ai-dind-entrypoint.sh', root), 'utf8');
+ assert.match(entrypoint, /FORMAL_AI_DIND_DELEGATE_CGROUP:-0/);
+ assert.match(entrypoint, /cgroup\.type.*!= domain/);
+ assert.ok(entrypoint.indexOf('formal-ai-init/cgroup.procs') < entrypoint.indexOf('cgroup.subtree_control'));
+ assert.match(entrypoint, /if ! printf '\+cpu \+memory \+pids\\n' > "\$cgroup\/cgroup\.subtree_control"; then\n\s+echo 'DinD resource limits require the runner to delegate the cpu, memory and pids controllers to the outer container\.'/);
+ assert.match(entrypoint, /^exec \/usr\/local\/bin\/dind-entrypoint\.sh "\$@"$/m);
+ for (const file of ['.github/workflows/release.yml', '.github/workflows/container-images.yml']) {
+  const workflow = readFileSync(new URL(file, root), 'utf8');
+  assert.match(workflow, /docker run --rm --privileged --cgroupns=private --memory=2g \\\n\s+-e FORMAL_AI_CI_VERBOSE \\\n\s+-e FORMAL_AI_DIND_DELEGATE_CGROUP=1 -e DIND_STORAGE_DRIVER=fuse-overlayfs/);
+ }
 });
 test('DinD memory path from main run 45001543202 is writable by the box runtime user', () => {
  const directory = '/home/box/.formal-ai';
@@ -55,6 +111,35 @@ test('DinD memory path from main run 45001543202 is writable by the box runtime 
  assert.deepEqual([...compose.matchAll(/\$\{HOME\}\/\.formal-ai:(.+)/g)].map(match => match[1]),
   Array(3).fill(directory));
  assert.equal(desktop.match(/const CONTAINER_MEMORY_DIRECTORY = "(.+)"/)?.[1], directory);
+});
+test('Telegram quick start uses Docker-initialized state and only needs the bot token', () => {
+ const guide = readFileSync(new URL('../../../docs/configuration/telegram.md', import.meta.url), 'utf8');
+ const quickStart = guide.split('### Quick start\n')[1]?.split('\n### ')[0] ?? '';
+ const command = quickStart.match(/```bash\n(docker run[^]*?)\n```/u)?.[1];
+ assert.ok(command, 'the quick start needs a standalone Docker command for a fresh host');
+ const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
+ assert.ok(readme.includes(command), 'the README and setup guide should use the same command');
+ for (const landingPath of ['../../../js/telegram/telegram.js', '../../../ts/telegram/telegram.ts']) {
+  const landing = readFileSync(new URL(landingPath, import.meta.url), 'utf8');
+  const siteChrome = {
+   createChooser({ sections }) {
+    assert.equal(sections[0].commands[0].command, command, landingPath);
+   },
+  };
+  runInNewContext(landing, { FormalAiSiteChrome: siteChrome });
+ }
+ const landingHtml = readFileSync(new URL('../../../js/telegram/index.html', import.meta.url), 'utf8');
+ assert.equal(landingHtml.match(/<pre class="command-pre"><code>([^]*?)<\/code><\/pre>/u)?.[1], command);
+ const args = command.replace(/\\\n\s*/gu, ' ').split(/\s+/u);
+ assert.deepEqual(args.slice(0, 3), ['docker', 'run', '-d']);
+ assert.deepEqual(args.flatMap((arg, index) => arg === '-e' ? [args[index + 1]] : []), [
+  'TELEGRAM_BOT_TOKEN=123:abc',
+ ]);
+ assert.deepEqual(args.flatMap((arg, index) => arg === '-v' ? [args[index + 1]] : []), [
+  'formal-ai-telegram-state:/home/box/.formal-ai',
+  'formal-ai-telegram-docker:/var/lib/docker',
+ ]);
+ assert.equal(args.at(-1), 'ghcr.io/link-assistant/formal-ai:latest');
 });
 test('Node18 regression is rejected in both images',()=>{
  for(const [text,slim] of [[source,false],[slimSource,true]])assert.throws(()=>contract(text.replace('node:26.12.0-bookworm-slim','node:18.19.1-bookworm-slim'),slim));

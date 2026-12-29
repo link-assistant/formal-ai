@@ -31,6 +31,8 @@ formal-ai --version
 Windows stores native memory below `%APPDATA%\formal-ai\`; macOS and Linux use
 `~/.formal-ai/`. See [Memory](memory.md) before overriding the location.
 
+For an installed CLI that fails to start, see [CLI installation troubleshooting](cli-installation.md).
+
 ## Choose what to configure
 
 - [Agentic CLIs and TUIs](agentic-clis.md): one-shot and permanent setup for

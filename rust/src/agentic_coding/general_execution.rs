@@ -2,6 +2,11 @@
 
 use serde_json::json;
 
+#[path = "general_execution/attachments.rs"]
+mod attachments;
+use attachments::plan_attached_work_item;
+pub(super) use attachments::plan_attachment_work_item_continuation;
+
 #[path = "general_execution/literal_creation.rs"]
 mod literal_creation;
 pub(super) use literal_creation::owned_creation_observation;
@@ -17,6 +22,8 @@ use super::planner::{AgenticPlan, Capability, plan_one, tool_for, write_argument
 use super::progress::Progress;
 use super::tool_result;
 use super::work_item_evidence::plan_work_item_evidence;
+use super::work_item_leads::work_item_leads;
+use super::work_item_references::is_evidence_lookup;
 use crate::protocol::ChatMessage;
 
 const EXPECTED_PLACEHOLDER: &str = concat!("{", "expected", "}");
@@ -31,15 +38,6 @@ pub(super) fn plan_general_change_step(
     result: &mut Option<FinalResult>,
 ) -> AgenticPlan {
     general_change_step(messages, tool_names, plan, false, result)
-}
-
-/// The same state machine entered from a resolved work item.
-pub(super) fn plan_work_item_change_step(
-    messages: &[ChatMessage],
-    tool_names: &[&str],
-    plan: &GeneralChangePlan,
-) -> AgenticPlan {
-    general_change_step(messages, tool_names, plan, true, &mut None)
 }
 
 /// A work-item session's terminal is a localized report, never JSON (issue #1560).
@@ -79,37 +77,21 @@ fn change_step(
     if plan.mode == GeneralPlanMode::RepositoryWorkItem
         && let Some(objective) = repository_work_item_objective(plan, &progress)
     {
-        if let Some(step) = super::repository_documentation::plan_repository_documentation(
-            &objective,
-            messages,
-            tool_names,
-            Some(&plan.target),
-            result,
-        ) {
-            return step;
-        }
-        if let Some(step) = super::source_documentation::plan_source_documentation_step(
-            &objective,
-            messages,
-            tool_names,
-            Some(&plan.target),
-            result,
-        ) {
-            return step;
-        }
-        if let Some(step) = super::work_item_boundary_candidate::plan_work_item_boundary_step(
-            &objective,
-            messages,
-            tool_names,
-            Some(&plan.target),
-            |clause| {
-                super::work_item_evidence::work_item_evidence_paths(clause)
-                    .into_iter()
-                    .map(str::to_owned)
-                    .collect()
-            },
-            result,
-        ) {
+        let urls = work_item_leads(&objective, &plan.target).attachments;
+        let step = if urls.is_empty() {
+            plan_work_item_documentation(&objective, messages, tool_names, &plan.target, result)
+        } else {
+            plan_attached_work_item(
+                &objective,
+                messages,
+                tool_names,
+                &plan.target,
+                &progress,
+                &urls,
+                result,
+            )
+        };
+        if let Some(step) = step {
             return step;
         }
     }
@@ -140,15 +122,14 @@ fn change_step(
             return owned;
         }
     }
-    // Reading the work item is an attempt to find out whether anything *can* be
-    // executed, not a step the request named. A read that comes back missing or
-    // empty therefore answers that question — the capability is unavailable —
-    // and the run continues to record the reference. Reporting the fetch as the
-    // run's failure would replace the honest terminal state of issue #904 with
-    // a transport message about a URL the user never asked to see.
+    // Let the work-item planner record unavailable evidence and continue other
+    // lookups. A transport failure alone cannot describe the outcome (#904).
     let work_item_unreadable = plan.mode == GeneralPlanMode::RepositoryWorkItem
         && progress.latest_failure().is_some_and(|failure| {
-            failure.capability == Capability::Fetch || failure.is_work_item_read()
+            failure.capability == Capability::Fetch
+                || failure.is_work_item_read()
+                || repository_work_item_objective(plan, &progress)
+                    .is_some_and(|objective| is_evidence_lookup(failure, &objective, &plan.target))
         });
     let target_missing = progress.latest_failure().is_some_and(|failure| {
         super::literal_write_guard::is_guard_read(
@@ -290,7 +271,7 @@ fn change_step(
     if plan.mode == GeneralPlanMode::RepositoryWorkItem {
         if let Some(fetched) = repository_work_item_objective(plan, &progress) {
             if let Some(step) =
-                plan_work_item_execution(&fetched, messages, tool_names, &plan.target, result)
+                plan_work_item_execution(&fetched, messages, tool_names, &plan.target, true, result)
             {
                 return step;
             }
@@ -519,12 +500,53 @@ fn plan_event_step(
     }
 }
 
+fn plan_work_item_documentation(
+    task: &str,
+    messages: &[ChatMessage],
+    tools: &[&str],
+    work_item: &str,
+    result: &mut Option<FinalResult>,
+) -> Option<AgenticPlan> {
+    super::repository_documentation::plan_repository_documentation(
+        task,
+        messages,
+        tools,
+        Some(work_item),
+        result,
+    )
+    .or_else(|| {
+        super::source_documentation::plan_source_documentation_step(
+            task,
+            messages,
+            tools,
+            Some(work_item),
+            result,
+        )
+    })
+    .or_else(|| {
+        super::work_item_boundary_candidate::plan_work_item_boundary_step(
+            task,
+            messages,
+            tools,
+            Some(work_item),
+            |clause| {
+                super::work_item_evidence::work_item_evidence_paths(clause)
+                    .into_iter()
+                    .map(str::to_owned)
+                    .collect()
+            },
+            result,
+        )
+    })
+}
+
 /// Plan the next step from what the fetched work item actually asks for.
 fn plan_work_item_execution(
     objective: &str,
     messages: &[ChatMessage],
     tool_names: &[&str],
     work_item: &str,
+    collect_evidence: bool,
     result: &mut Option<FinalResult>,
 ) -> Option<AgenticPlan> {
     // Work-item recipes are compiled from local operations or reviewed cache entries.
@@ -550,19 +572,25 @@ fn plan_work_item_execution(
     let Some(executable) = compose_general_change_plan(objective)
         .filter(|executable| executable.mode != GeneralPlanMode::RepositoryWorkItem)
     else {
-        return plan_work_item_evidence(
-            objective,
-            messages,
-            tool_names,
-            work_item,
-            unbound.as_deref(),
-            result,
-        );
+        return if collect_evidence {
+            plan_work_item_evidence(
+                objective,
+                messages,
+                tool_names,
+                work_item,
+                unbound.as_deref(),
+                result,
+            )
+        } else {
+            None
+        };
     };
-    Some(plan_work_item_change_step(
+    Some(general_change_step(
         messages,
         tool_names,
         &executable,
+        true,
+        result,
     ))
 }
 

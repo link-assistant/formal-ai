@@ -71,6 +71,7 @@ jobs:
             /experiments/js_dogfood/**
             /experiments/issue_859_codex_e2e/**
             /experiments/issue_1609_client_reports/**
+            /experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs
             /experiments/issue-1580/stage-source-capture.mjs
             /experiments/issue-1558/rust-module-harness/Cargo.toml
             /experiments/issue-1580/release-registry/**
@@ -105,6 +106,7 @@ jobs:
             /experiments/js_dogfood/**
             /experiments/issue_859_codex_e2e/**
             /experiments/issue_1609_client_reports/**
+            /experiments/agent_cli_e2e/issue_819_tui/capture-report.mjs
             /experiments/issue-1580/stage-source-capture.mjs
             /experiments/issue-1558/rust-module-harness/Cargo.toml
             /experiments/issue-1580/release-registry/**
@@ -184,6 +186,26 @@ jobs:
         env:
           FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai
         run: node --test --test-concurrency=1 rust/tests/web/issue-1586-structured-output.test.mjs
+      - name: Replay a blocked attachment against the native CLI
+        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+        env:
+          FORMAL_AI_TEST_NATIVE_CLI: ${{ github.workspace }}/rust/target/debug/formal-ai
+        run: node --test --test-concurrency=1 --test-name-pattern='native attachment evidence' rust/tests/web/work-item-evidence.test.mjs
+      - name: Replay local agent plans across both server runtimes
+        if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
+        run: |
+          cases=(
+            agent_responses_cmd_date agent_responses_cmd_echo agent_responses_cmd_sort
+            agent_responses_cmd_bash_c agent_responses_cmd_powershell agent_responses_shell_cmd
+            agent_responses_bash_command agent_responses_formalize
+            agent_responses_formalize_fetch agent_responses_formalize_final
+            agent_shell_copy_file agent_shell_delete_en agent_shell_delete_ru
+            agent_shell_delete_hi agent_shell_delete_zh agent_shell_delete_step_two
+            agent_opencode_read agent_read_alpha agent_read_every_file
+            agent_opencode_search agent_list_then_read agent_compare_fbs_fbo
+          )
+          node scripts/check-server-parity.mjs --rust-binary rust/target/debug/formal-ai --list \
+            --only "$(IFS=,; echo "${cases[*]}")"
       - name: Replay concept-link embeddings against the native CLI
         if: ${{ !cancelled() && inputs.compile-inputs-changed && steps.native-lint.outcome == 'success' }}
         env:
@@ -509,7 +531,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [coding-1, coding-2, reasoning-1, reasoning-2, operational-1, operational-2, operational-3, benchmarks, interfaces, hive-1, hive-2, hive-3, hive-4]
+        group: [coding-1, coding-2, coding-3, reasoning-1, reasoning-2, operational-1, operational-2, operational-3, benchmarks, interfaces, hive-1, hive-2, hive-3, hive-4]
     env:
       CARGO_BUILD_JOBS: '2'
       FORMAL_AI_OFFLINE: '1'

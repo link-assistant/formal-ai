@@ -148,19 +148,32 @@ meanings
       words "search for … in the current directory" "search for … in the workspace" "search for … in this workspace"
       words "find … in the code" "find … in the repository" "find … in this project" "search the files for …"
       words "search the code for …" "lines containing …" "files that mention …" "files containing …"
+      words "which files mention …" "which files contain …" "which files in this folder mention …"
+      words "which files in this folder contain …" "which files in this directory mention …"
+      words "which files in this directory contain …" "files that contain …"
+      words "which files are related to …" "which files relate to …" "files related to …"
     lexeme ru
       words "использования …" "использование …" "вхождения …" "упоминания …" "ссылки на …" "где используется …"
       words "где используются …" "где вызывается …" "кто вызывает …" "грепни …" "найди … в файлах" "поищи … в файлах"
       words "найди … в коде" "найди … в проекте" "найди … в репозитории" "поищи … в проекте" "строки с …"
+      words "какие файлы упоминают …" "какие файлы содержат …" "какие файлы в этой папке упоминают …"
+      words "какие файлы в этой папке содержат …" "в каких файлах упоминается …" "в каких файлах есть …"
+      words "какие файлы связаны с …" "файлы, связанные с …"
     lexeme hi
       words "… के सभी उपयोग" "… के उपयोग" "… का उपयोग कहाँ" "… कहाँ उपयोग" "… कहाँ इस्तेमाल" "… के सभी संदर्भ"
       words "… के संदर्भ" "… की सभी घटनाएँ" "फ़ाइलों में … खोजें" "प्रोजेक्ट में … खोजें" "कोड में … खोजें"
+      words "किन फ़ाइलों में … है" "किन फ़ाइलों में … का उल्लेख है"
+      words "कौन सी फ़ाइलें … से संबंधित हैं"
     lexeme zh
       words "…的所有用法" "…的用法" "…的所有引用" "…的引用" "…的所有出现" "…在哪里被使用" "…在哪里使用" "…在哪里被调用" "…被用在哪里" "在文件中搜索…" "在项目中搜索…" "在代码中搜索…"
+      words "哪些文件提到…" "哪些文件包含…" "这个文件夹中哪些文件提到…"
+      words "哪些文件与…相关" "哪些文件和…有关"
     lexeme es
       words "usos de …" "ocurrencias de …" "apariciones de …" "referencias a …" "dónde se usa …" "dónde se utiliza …"
       words "dónde se llama a …" "quién llama a …" "busca … en los archivos" "busca … en el código"
       words "busca … en el proyecto" "busca … en este proyecto" "busca … en el repositorio"
+      words "qué archivos mencionan …" "qué archivos contienen …" "qué archivos de esta carpeta mencionan …"
+      words "qué archivos están relacionados con …" "archivos relacionados con …"
   workspace_content_search_noise
     # Words that stand in the searched slot of a content-search form without
     # being the pattern ("usages of the function add"): skipped, never grepped.

@@ -1,0 +1,10 @@
+{
+  "name": "@formal-ai/temp-rimraf-compat",
+  "version": "2.6.3-formal-ai.1",
+  "private": true,
+  "description": "Native recursive removal for paths tracked by temp 0.9.4",
+  "main": "./index.cjs",
+  "engines": {
+    "node": ">=18"
+  }
+}

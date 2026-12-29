@@ -460,6 +460,8 @@ export async function main(environment = process.env) {
     assert.ok(!environment.RELEASE_SELECTION && !environment.RELEASE_TAG && !environment.RELEASE_ID,
       'inactive producer cannot replace a pinned release');
     if (environment.GITHUB_OUTPUT) fs.appendFileSync(environment.GITHUB_OUTPUT, 'active=false\n');
+    if (environment.GITHUB_STEP_SUMMARY) fs.appendFileSync(environment.GITHUB_STEP_SUMMARY,
+      'Checks skipped because the authenticated Desktop Release did not publish. No public assets were verified.\n');
     console.log(JSON.stringify(selection));
     return selection;
   }

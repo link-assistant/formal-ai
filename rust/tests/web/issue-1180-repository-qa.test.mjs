@@ -10,18 +10,17 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { before, test } from 'node:test';
 
+import { historyRules } from '../../../js/agentic/crate/history_context.mjs';
+import * as qa from '../../../js/agentic/crate/history_repository_qa.mjs';
 import { censusDocuments, installNodeHost } from '../../../js/agentic/node-host.mjs';
 import { WorkerHost } from '../../../js/server/worker-host.mjs';
 
 const ROOT = new URL('../../../', import.meta.url);
-let qa;
 let rules;
 
 before(async () => {
   await installNodeHost(new WorkerHost());
-  const history = await import('../../../js/agentic/crate/history_context.mjs');
-  qa = await import('../../../js/agentic/crate/history_repository_qa.mjs');
-  rules = history.historyRules();
+  rules = historyRules();
 });
 
 test('the seed names the status rule and the census', () => {

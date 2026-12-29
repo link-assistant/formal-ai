@@ -67,6 +67,8 @@ if [ -n "$LEG_BIN_DIR" ]; then
   PATH="$LEG_BIN_DIR:$PATH"
   export PATH
   matrix_note "driving $(readlink -f "$LEG_BIN_DIR/$(matrix_client_field "$CLIENT" command)")"
+elif [ "${MATRIX_REQUIRE_PINNED_CLIENT:-0}" = 1 ]; then
+  matrix_fail "$CLIENT: no executable pin recorded by install_client.sh in $MATRIX_RESOLVED_DIR"
 fi
 
 HEADLESS=no
@@ -172,19 +174,36 @@ case_interactive() {
   # path every one of these TUIs shares.
   # The wait after the prompt is on the *rendered answer*, not on a stopwatch:
   # see `matrix_keystrokes`.
-  local preamble=() entry key value
+  local preamble=() entry key entries debug_env debug_argument debug_log_directory=''
+  local MATRIX_CLIENT_ARGS="${MATRIX_CLIENT_ARGS:-}"
   mapfile -t preamble \
     < <(matrix_client_values "$CLIENT" verification.interactive_preamble)
+  entries=$(matrix_client_values "$CLIENT" verification.interactive_env) \
+    || matrix_fail 'interactive: cannot load client environment'
   while IFS= read -r entry; do
+    [ -n "$entry" ] || continue
     key="${entry%%=*}"
-    value="${entry#*=}"
-    printf -v "$key" '%s' "$value"
-    export "$key"
-  done < <(matrix_client_values "$CLIENT" verification.interactive_env)
+    local -x "$key=$(matrix_expand_verification_template "${entry#*=}")"
+  done <<< "$entries"
+  debug_env=$(matrix_client_field "$CLIENT" verification.interactive_debug_env) \
+    || matrix_fail 'interactive: cannot load client debug switch'
+  if [ -n "$debug_env" ] && [ "${!debug_env:-0}" = 1 ]; then
+    debug_argument=$(matrix_client_field "$CLIENT" verification.interactive_debug_argument) \
+      || matrix_fail 'interactive: cannot load client debug argument'
+    debug_log_directory=$(matrix_client_field "$CLIENT" verification.interactive_debug_log_directory) \
+      || matrix_fail 'interactive: cannot load client debug log location'
+    if [ -n "$debug_argument" ]; then
+      MATRIX_CLIENT_ARGS="${MATRIX_CLIENT_ARGS}${MATRIX_CLIENT_ARGS:+ }$debug_argument"
+    fi
+    debug_log_directory=$(matrix_expand_verification_template "$debug_log_directory")
+  fi
   matrix_run_interactive interactive "$CLIENT" \
     '10:\r' '4:\r' '4:\r' '4:\r' "${preamble[@]}" \
     '4:show me the exact text stored in alpha.txt' '3:\r' \
     "await:$ALPHA_MARKER" '2:\x03' '2:\x03'
+  if [ -n "$debug_log_directory" ] && [ -d "$debug_log_directory" ]; then
+    cp -R "$debug_log_directory" "$ARTIFACTS/interactive/$CLIENT-logs"
+  fi
   matrix_assert_launched interactive
   # Reaching the server at all from a TUI is the assertion issue #713 needed:
   # the launch-blocking bugs it recorded never produced a single exchange, while
@@ -219,7 +238,7 @@ case_globally() {
 
   # The alias must be accepted; issue #650 defect 4 was `--globally` being
   # rejected as an unknown flag.
-  HOME="$home_dir" timeout 60 "$BIN" with --globally --no-start-server \
+  HOME="$home_dir" matrix_timeout 60 "$BIN" with --globally --no-start-server \
     --base-url "http://127.0.0.1:$BASE_PORT" "$CLIENT" \
     > "$MATRIX_CLIENT_LOG" 2>&1 < /dev/null
   status=$?
@@ -234,7 +253,7 @@ case_globally() {
 
   # Undo must restore the home exactly, backups included — a global setup that
   # leaves residue is how a user's own client config gets quietly rewritten.
-  HOME="$home_dir" timeout 60 "$BIN" with --globally --undo --no-start-server \
+  HOME="$home_dir" matrix_timeout 60 "$BIN" with --globally --undo --no-start-server \
     --base-url "http://127.0.0.1:$BASE_PORT" "$CLIENT" \
     >> "$MATRIX_CLIENT_LOG" 2>&1 < /dev/null
   status=$?
@@ -271,7 +290,7 @@ case_relocated() {
   matrix_start_stack relocated "$port"
   scratch="$WORKDIR/relocate-scratch-$CLIENT"
   mkdir -p "$scratch"
-  HOME="$scratch" timeout 60 "$BIN" with --globally --no-start-server \
+  HOME="$scratch" matrix_timeout 60 "$BIN" with --globally --no-start-server \
     --base-url "$BASE_URL" "$CLIENT" > "$ARTIFACTS/relocated/setup.log" 2>&1 < /dev/null \
     || matrix_fail "relocated: --globally could not write $config_path"
   [ -f "$scratch/$config_path" ] \
@@ -322,8 +341,8 @@ case_relocated() {
     esac
     MATRIX_CLIENT_LOG="$ARTIFACTS/relocated/client-$variable.log"
     : > "$PROXY_LOG"
-    env HOME="$clean" "$key_env=formal-ai" "$variable=$value" \
-      timeout "${CASE_TIMEOUT:-180}" "$command" "${args[@]}" "hi" \
+    matrix_timeout "${CASE_TIMEOUT:-180}" env HOME="$clean" "$key_env=formal-ai" \
+      "$variable=$value" "$command" "${args[@]}" "hi" \
       > "$MATRIX_CLIENT_LOG" 2>&1 < /dev/null
     matrix_assert_proxy_ok "relocated ($variable)"
     [ ! -e "$clean/$config_path" ] \
@@ -398,7 +417,7 @@ case_launch() {
     done < <(matrix_client_values "$CLIENT" verification.launch_required_output)
     http_path="$(matrix_client_field "$CLIENT" verification.launch_http_path)"
     [ -z "$http_path" ] \
-      || [ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port$http_path")" = 200 ] \
+      || [ "$(curl -s --max-time 15 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port$http_path")" = 200 ] \
       || matrix_fail "launch: server surface did not answer 200 at $http_path"
     expected="$(matrix_client_values "$CLIENT" verification.launch_subcommands | sort | tr '\n' ' ')"
     if [ -n "$expected" ]; then
@@ -445,7 +464,8 @@ case_mcp() {
   local rpc="$ARTIFACTS/mcp/rpc.json"
   mkdir -p "$ARTIFACTS/mcp"
   mcp_call() {
-    curl -s -H 'Content-Type: application/json' -d "$1" "$BASE_URL/mcp" > "$rpc"
+    curl -sS --max-time 15 -H 'Content-Type: application/json' -d "$1" "$BASE_URL/mcp" > "$rpc" \
+      || matrix_fail "mcp: the local endpoint did not return a response"
   }
 
   mcp_call '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"matrix","version":"1"}}}'
@@ -498,15 +518,24 @@ case_mcp() {
 }
 
 FAILED=0
+matrix_trace_case() {
+  [ "${FORMAL_AI_CI_VERBOSE:-false}" = true ] || return 0
+  printf '%s\t%s\t%s\n' "$SECONDS" "$1" "$2" >> "$ARTIFACTS/matrix-progress.tsv"
+}
+
 # Each case runs in a subshell so a failed assertion ends that case, not the
 # leg: a red `read-file` must not hide whether `interactive` also broke. The
 # stack is torn down here in the parent, where the pid file is readable.
 run_case() {
-  local name="$1"
+  local name="$1" started=$SECONDS
   shift
   matrix_note "case $name"
+  matrix_trace_case "$name" started
   ("$@") || FAILED=1
+  matrix_trace_case "$name" cleanup
   matrix_stop_stack
+  matrix_trace_case "$name" finished
+  matrix_note "case $name finished after $((SECONDS - started))s"
 }
 
 SHAPE="$(matrix_client_shape "$CLIENT")"

@@ -13,6 +13,29 @@ if [[ "${1:-}" == --vsix || "${1:-}" == --npm ]]; then
     unzip -q "$archive" 'extension/dist-web/*' -d "$extracted"
     web="$extracted/extension/dist-web"
     node "$verifier" verify "$PWD" "$web" "$receipt"
+    if [[ -f "$web/worker-sources.json" ]]; then
+      # The ordinary browser smoke uses URL imports. Restore the exact
+      # Webview bundle bytes as those URLs only in the extracted test tree.
+      node --input-type=module - "$web" <<'JS'
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
+const root = process.argv[2];
+const scripts = JSON.parse(readFileSync(join(root, 'worker-sources.json'), 'utf8'));
+for (const [asset, source] of Object.entries(scripts)) {
+  if (!/^(?:worker\/)?[a-z0-9_.-]+\.js$/i.test(asset) || typeof source !== 'string') {
+    throw new Error(`Invalid Webview worker script: ${asset}`);
+  }
+  const file = join(root, asset);
+  if (existsSync(file)) {
+    if (readFileSync(file, 'utf8') !== source) throw new Error(`Conflicting Webview worker script: ${asset}`);
+  } else {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, source, { flag: 'wx' });
+  }
+}
+JS
+    fi
   else
     tar -xzf "$archive" -C "$extracted" package/assets
     web="$extracted/package/assets"
@@ -47,7 +70,8 @@ cleanup() {
   rm -f -- "$log"
 }
 trap cleanup EXIT
-if ! curl -fsS --retry 5 --retry-connrefused "http://127.0.0.1:$port/app/" >/dev/null; then
+if ! readiness=$(curl -fsS --retry 5 --retry-connrefused "http://127.0.0.1:$port/app/" 2>&1 >/dev/null); then
+  printf '%s\n' "$readiness" >&2
   cat "$log" >&2
   exit 1
 fi

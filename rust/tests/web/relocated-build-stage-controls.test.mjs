@@ -80,7 +80,7 @@ function checkBrowserCoverage(workflow) {
   assert.ok(job.if.includes('!cancelled()'));assert.ok(job.if.includes("github.event_name == 'workflow_dispatch'"));
   for(const output of ['any-code-changed','workflow-changed'])assert.ok(job.if.includes(`needs.detect-changes.outputs.${output} == 'true'`));
  }
- const installer=step(producer,'Setup the pinned web dependency installer');assert.equal(installer.uses,'oven-sh/setup-bun@v2');assert.equal(installer.with['bun-version-file'],'.bun-version');
+ const installer=step(producer,'Setup the pinned web dependency installer');assert.equal(installer.uses,'./.github/actions/setup-bun-verified');assert.equal(installer.with['bun-version-file'],'.bun-version');
  assert.equal(step(producer,'Install actual locked UI test dependencies').run,'bun install --frozen-lockfile --ignore-scripts');
  const measure=step(producer,'Measure the complete assigned browser test inventory');
  assert.equal(measure.run.trim(),'npm run coverage:web -- run ${{ matrix.shard }} coverage/browser-shard-${{ matrix.shard }}');

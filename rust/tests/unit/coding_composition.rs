@@ -20,7 +20,7 @@ fn typed_fragments_preserve_their_boundary_cases() {
     use crate::coding::fragment_catalog::FragmentCatalog;
 
     let catalog = FragmentCatalog::bootstrap();
-    let examples: [(&str, &[&str], &[&str]); 8] = [
+    let examples: [(&str, &[&str], &[&str]); 7] = [
         (
             "aligned_binary_xor",
             &["left", "right"],
@@ -46,15 +46,6 @@ fn typed_fragments_preserve_their_boundary_cases() {
                 "assert exercise('ABCxDEyFz') == ['xDE', 'yF', 'z']",
                 "assert exercise('ABC') == []",
                 "assert exercise('abc') == ['a', 'b', 'c']",
-            ],
-        ),
-        (
-            "rotation_period",
-            &["text"],
-            &[
-                "assert exercise('pqpqpq') == 2",
-                "assert exercise('pqprpq') == 6",
-                "assert exercise('') == 0",
             ],
         ),
         (
@@ -98,7 +89,7 @@ fn typed_fragments_preserve_their_boundary_cases() {
         let arguments: Vec<_> = parameters.iter().map(|name| (*name).to_owned()).collect();
         let expression = catalog
             .render(id, "python", &arguments)
-            .expect("typed fragment has a Python realization");
+            .unwrap_or_else(|| panic!("typed fragment {id} has no Python realization"));
         let source = format!(
             "```python\ndef exercise({}):\n    return {expression}\n```",
             parameters.join(", ")

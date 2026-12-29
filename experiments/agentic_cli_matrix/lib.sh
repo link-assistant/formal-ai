@@ -44,6 +44,9 @@ matrix_require_tools() {
   for tool in jq curl timeout script sed awk; do
     command -v "$tool" > /dev/null 2>&1 || missing+=("$tool")
   done
+  if [ "${MATRIX_CANCEL_ON_PARENT_EXIT:-0}" = 1 ]; then
+    setpriv --pdeathsig TERM true > /dev/null 2>&1 || missing+=("setpriv with --pdeathsig")
+  fi
   [ ${#missing[@]} -eq 0 ] \
     || matrix_fail "the matrix harness needs these missing tools: ${missing[*]}"
   [ -x "$BIN" ] || matrix_fail "no formal-ai binary at $BIN (cargo build --release --bin formal-ai)"
@@ -104,9 +107,8 @@ matrix_record_binary() {
 
 # A directory containing only this client's command, for the front of PATH.
 # Empty output means the client was not installed through `install_client.sh`
-# (a hand-installed CLI, or a runner that installed it some other way), and the
-# caller falls back to PATH rather than failing — the harness pins what it
-# installs, it does not refuse what it did not.
+# (a hand-installed CLI, or a runner that installed it some other way). CI
+# requires the pin, while local development can use a hand-installed CLI.
 matrix_client_bin_dir() {
   local client="$1" record="$MATRIX_RESOLVED_DIR/$1" path command_name dir
   [ -f "$record" ] || return 0
@@ -114,8 +116,8 @@ matrix_client_bin_dir() {
   [ -x "$path" ] || return 0
   command_name="$(matrix_client_field "$client" command)" || return 0
   dir="${MATRIX_BIN_ROOT:-$HOME/.formal-ai-matrix/bin}/$client"
-  mkdir -p "$dir"
-  ln -sf "$path" "$dir/$command_name"
+  mkdir -p "$dir" || return 1
+  ln -sf "$path" "$dir/$command_name" || return 1
   echo "$dir"
 }
 
@@ -315,7 +317,7 @@ matrix_start_stack() {
 # a whole leg silently measuring nothing.
 matrix_await_listener() {
   local role="$1" pid="$2" port="$3" log="$4"
-  curl -fsS --retry 40 --retry-delay 1 --retry-connrefused \
+  curl -fsS --max-time 5 --retry-max-time 40 --retry 40 --retry-delay 1 --retry-connrefused \
     "http://127.0.0.1:$port/health" > /dev/null 2>&1 \
     || matrix_fail "$role never answered on port $port"
   kill -0 "$pid" 2> /dev/null \
@@ -478,6 +480,16 @@ matrix_observe_case() {
 
 MATRIX_CLIENT_LOG=""
 
+# GNU timeout starts a new process group. On Linux CI, let it receive TERM
+# when the leg cancels its parent so it can also stop the group it supervises.
+matrix_timeout() {
+  if [ "${MATRIX_CANCEL_ON_PARENT_EXIT:-0}" = 1 ]; then
+    setpriv --pdeathsig TERM timeout --kill-after=10 "$@"
+  else
+    timeout --kill-after=10 "$@"
+  fi
+}
+
 # One headless turn through `formal-ai with`, always with stdin closed: Codex
 # otherwise blocks on "Reading additional input from stdin...".
 matrix_run_headless() {
@@ -497,11 +509,15 @@ matrix_run_headless() {
   if declare -p MATRIX_TRAILING_ARGS > /dev/null 2>&1; then
     trailing=("${MATRIX_TRAILING_ARGS[@]}")
   fi
-  timeout "${CASE_TIMEOUT:-180}" "$BIN" with \
+  matrix_timeout "${CASE_TIMEOUT:-180}" "$BIN" with \
     --no-start-server --base-url "$BASE_URL" --non-interactive \
     "$client" "${extra[@]}" "$@" "$prompt" "${trailing[@]}" \
     > "$MATRIX_CLIENT_LOG" 2>&1 < /dev/null
   MATRIX_CLIENT_STATUS=$?
+  printf '%s\n' "$MATRIX_CLIENT_STATUS" > "$ARTIFACTS/$case_name/client-status"
+  case "$MATRIX_CLIENT_STATUS" in
+    124|137) matrix_fail "$case_name: $client did not exit within the headless case budget" ;;
+  esac
   return 0
 }
 
@@ -534,9 +550,10 @@ matrix_run_interactive() {
   # output stable enough to assert on.
   local command="stty rows 40 cols 120 2> /dev/null; $BIN with --no-start-server --base-url $BASE_URL --interactive $client ${MATRIX_CLIENT_ARGS:-}"
   matrix_keystrokes "$@" \
-    | timeout "${CASE_TIMEOUT:-180}" script -qfec "$command" /dev/null \
+    | matrix_timeout "${CASE_TIMEOUT:-180}" script -qfec "$command" /dev/null \
       > "$MATRIX_CLIENT_LOG" 2>&1
   MATRIX_CLIENT_STATUS=$?
+  printf '%s\n' "$MATRIX_CLIENT_STATUS" > "$ARTIFACTS/$case_name/client-status"
   return 0
 }
 

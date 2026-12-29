@@ -10,7 +10,7 @@ use std::error::Error;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use formal_ai::{TelegramPollingConfig, run_telegram_polling, run_telegram_webhook_server};
+use formal_ai::{TelegramPollingConfig, run_telegram_bot, run_telegram_webhook_server};
 
 use crate::{TelegramMode, TelegramRunArgs};
 
@@ -29,7 +29,9 @@ pub fn run_telegram(args: TelegramRunArgs) -> Result<(), Box<dyn Error>> {
             config.timeout_seconds = args.timeout;
             config.limit = args.limit.clamp(1, 100);
             config.allowed_updates = parse_allowed_updates(&args.allowed_updates);
-            run_telegram_polling(&config, None, Arc::new(AtomicBool::new(false)))?;
+            // Issue #1677: an empty list makes the bot request its defaults
+            // (messages, callback_query, guest_message, inline_query).
+            run_telegram_bot(&config, &Arc::new(AtomicBool::new(false)))?;
         }
         TelegramMode::Webhook => {
             run_telegram_webhook_server(&format!(

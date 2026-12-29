@@ -632,7 +632,11 @@ fn check_one(check: &Value, specification: &Value, candidate: &Value) -> Verdict
             let Some(language) = slug.and_then(program_language_by_slug) else {
                 return verdict("unresolved", "language_unread");
             };
-            if extension(path) == extension(&language.save_as) {
+            // A program saved under any suffix the seeded extension table assigns to
+            // the requested language (`sum.mjs` for JavaScript) is that language's file.
+            if extension(path) == extension(&language.save_as)
+                || super::module_function::extension_language(path).as_deref() == slug
+            {
                 verdict("discharged", "extension_matches")
             } else {
                 verdict("contradicted", "extension_differs")

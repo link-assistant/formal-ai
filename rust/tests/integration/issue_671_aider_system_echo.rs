@@ -46,10 +46,19 @@ fn answer(request: &str) -> String {
 
     assert_eq!(response.status_code, 200, "{}", response.body);
     let response: Value = serde_json::from_str(&response.body).unwrap();
-    response["choices"][0]["message"]["content"]
-        .as_str()
-        .expect("assistant content")
-        .to_owned()
+    let message = &response["choices"][0]["message"];
+    let text = if let Some(refusal) = message["refusal"].as_str() {
+        assert_eq!(message["formal_ai"]["status"], "unanswered");
+        assert_eq!(message["content"], "");
+        refusal
+    } else {
+        message["content"].as_str().expect("assistant content")
+    };
+    assert!(
+        !text.trim().is_empty(),
+        "the assistant must explain its answer: {message}"
+    );
+    text.to_owned()
 }
 
 /// Run `body` against a private, empty memory. The server learns from what it

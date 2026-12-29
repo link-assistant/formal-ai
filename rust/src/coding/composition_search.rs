@@ -191,7 +191,7 @@ pub fn search_with_structures(
         pool.push(literal(&limit, IrType::Integer));
         frequency_bounds.insert(limit);
     }
-    crate::diagnostic!("trace"; "coding_search: language={} shape={:?} structures={} ranked={:?} parameters={} atoms={}", spec.language, spec.artifact_shape, structure_ids.len(), ranked.iter().map(|fragment| fragment.id.as_str()).collect::<Vec<_>>(), parameters.len(), pool.len());
+    crate::diagnostic!("trace"; "coding_search: language={} shape={:?} structures={} ranked={:?} parameters={:?} atoms={}", spec.language, spec.artifact_shape, structure_ids.len(), ranked.iter().map(|fragment| fragment.id.as_str()).collect::<Vec<_>>(), parameters, pool.len());
     let fold_roots = ranked
         .iter()
         .filter_map(|fragment| {

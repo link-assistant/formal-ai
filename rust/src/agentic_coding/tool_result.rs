@@ -110,12 +110,14 @@ pub(super) fn failure_message(
 /// Status-less adapters sometimes return only a provider's denial or error notice.
 const PROSE_FAILURE_PREFIX_CHARS: usize = 512;
 
+/// Paths and identifiers are left out before the words are read: a listing
+/// that names `cli_error.rs` is no failure notice (issue #1668).
 fn looks_like_error(text: &str) -> bool {
     let framing = own_words(text);
     let diagnostic_prefix: String = framing.chars().take(PROSE_FAILURE_PREFIX_CHARS).collect();
     crate::seed::lexicon().mentions_role(
         ROLE_TOOL_RESULT_FAILURE_SIGNAL,
-        &crate::engine::normalize_prompt(&diagnostic_prefix),
+        &crate::engine::normalize_prompt(&crate::language::prose_words(&diagnostic_prefix)),
     )
 }
 

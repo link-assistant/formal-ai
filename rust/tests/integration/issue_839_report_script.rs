@@ -109,10 +109,14 @@ impl Workspace {
             .unwrap_or_else(|error| panic!("{name} on PATH: {error}"));
     }
 
-    /// A `gh` that records its arguments, keeps the body it was handed and
+    /// A signed-in `gh` that records publication arguments, keeps the body and
     /// prints an issue URL, so the filed document can be read back.
     fn install_gh(&self) {
         let stub = "#!/bin/sh\n\
+                    if [ \"$*\" = 'auth token --hostname github.com' ]; then\n\
+                    \x20 printf '%s\\n' 'formal-ai-report-fixture-token'\n\
+                    \x20 exit 0\n\
+                    fi\n\
                     printf '%s\\n' \"$@\" >> \"$GH_ARGV\"\n\
                     if [ \"$1 $2\" = \"gist create\" ]; then\n\
                     \x20 last=''\n\
@@ -432,7 +436,7 @@ fn a_missing_command_fails_loudly_and_files_nothing() {
 
 /// An empty export fails instead of filing an issue with an empty body (§5).
 #[test]
-fn an_unexportable_session_fails_before_gh_is_reached() {
+fn an_unexportable_session_fails_before_publishing() {
     let session = "ses_never_recorded";
     let workspace = Workspace::new("empty");
     workspace.install_gh();

@@ -31,7 +31,7 @@ contract_targets=(
 # Validate before invoking Cargo so misspelled matrix groups cannot replay all tests.
 group="${1:-all}"
 if [[ "$#" -gt 1 ]]; then
-  echo 'Usage: ci-native-regressions.sh [all|core|coding|coding-1|coding-2|reasoning|reasoning-1|reasoning-2|operational-1|operational-2|operational-3|hive|hive-1|hive-2|hive-3|hive-4|benchmarks|interfaces]' >&2
+  echo 'Usage: ci-native-regressions.sh [all|core|coding|coding-1|coding-2|coding-3|reasoning|reasoning-1|reasoning-2|operational-1|operational-2|operational-3|hive|hive-1|hive-2|hive-3|hive-4|benchmarks|interfaces]' >&2
   exit 2
 fi
 case "$group" in
@@ -47,16 +47,15 @@ case "$group" in
     cargo test --manifest-path rust/Cargo.toml --locked --no-fail-fast "${core_targets[@]}" -- --test-threads=1 --nocapture
     exit "$?"
     ;;
-  hive-1|hive-2|hive-3|hive-4|reasoning-1|reasoning-2|coding-1|coding-2|operational-1|operational-2|operational-3)
+  hive-1|hive-2|hive-3|hive-4|reasoning-1|reasoning-2|coding-1|coding-2|coding-3|operational-1|operational-2|operational-3)
     # Whole-family clocks expired after successful cases in runs 44652802985
-    # (Hive) and 44775337494 (reasoning). Plan the actual compiled listing
-    # using those sequential observations, keeping every original test once.
+    # (Hive) and 44775337494 (reasoning). Coding reached its warning in
+    # 47328722045. Plan the compiled listing with the measured case weights.
     family="${group%-*}"
     target=reasoning_contracts
     if [[ "$family" == coding || "$family" == operational ]]; then
       target="${family}_contracts"
-      shard_count=2
-      if [[ "$family" == operational ]]; then shard_count=3; fi
+      shard_count=3
       listing="$(native_cargo test --manifest-path rust/Cargo.toml --locked --no-fail-fast \
         --test "$target" -- --list --format terse)"
     elif [[ "$family" == hive ]]; then
@@ -121,7 +120,7 @@ case "$group" in
     exit "$?"
     ;;
   *)
-    echo 'Usage: ci-native-regressions.sh [all|core|coding|coding-1|coding-2|reasoning|reasoning-1|reasoning-2|hive|hive-1|hive-2|hive-3|hive-4|benchmarks|interfaces]' >&2
+    echo 'Usage: ci-native-regressions.sh [all|core|coding|coding-1|coding-2|coding-3|reasoning|reasoning-1|reasoning-2|hive|hive-1|hive-2|hive-3|hive-4|benchmarks|interfaces]' >&2
     exit 2
     ;;
 esac

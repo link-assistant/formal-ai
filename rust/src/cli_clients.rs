@@ -100,6 +100,32 @@ fn client_json(integration: &ClientIntegration) -> Value {
             })
         })
         .collect();
+    let verification = json!({
+        "surface": verification.surface,
+        "file_delivery": verification.file_delivery,
+        "headless_args": verification.headless_args,
+        "interactive_env": verification
+            .interactive_env
+            .iter()
+            .map(|entry| format!("{}={}", entry.key, entry.value))
+            .collect::<Vec<_>>(),
+        "interactive_debug_env": verification.interactive_debug_env,
+        "interactive_debug_argument": verification.interactive_debug_argument,
+        "interactive_debug_log_directory": verification.interactive_debug_log_directory,
+        "interactive_preamble": verification.interactive_preamble,
+        "required_request_tools": verification.required_request_tools,
+        "required_response_tools": verification.required_response_tools,
+        "forbidden_output": verification.forbidden_output,
+        "launch_args": verification.launch_args,
+        "launch_ready": verification.launch_ready,
+        "launch_required_output": verification.launch_required_output,
+        "launch_http_path": verification.launch_http_path,
+        "launch_subcommands": verification.launch_subcommands,
+        "extension_glob": verification.extension_glob,
+        "chromium_sandbox_fallback": verification.chromium_sandbox_fallback,
+        "sandbox_user_namespaces": verification.sandbox_user_namespaces,
+        "vendor_auth_error": verification.vendor_auth_error,
+    });
 
     let mut record = json!({
         "id": integration.id,
@@ -136,32 +162,8 @@ fn client_json(integration: &ClientIntegration) -> Value {
         "supports_no_summarize": !invocation.no_summarize_args.is_empty(),
         "session_root": invocation.session_root,
         "global_configs": global_configs,
-        "verification": {
-            "surface": verification.surface,
-            "file_delivery": verification.file_delivery,
-            "headless_args": verification.headless_args,
-            "interactive_env": verification
-                .interactive_env
-                .iter()
-                .map(|entry| format!("{}={}", entry.key, entry.value))
-                .collect::<Vec<_>>(),
-            "interactive_preamble": verification.interactive_preamble,
-            "required_request_tools": verification.required_request_tools,
-            "required_response_tools": verification.required_response_tools,
-            "forbidden_output": verification.forbidden_output,
-            "launch_args": verification.launch_args,
-            "launch_ready": verification.launch_ready,
-            "launch_required_output": verification.launch_required_output,
-            "launch_http_path": verification.launch_http_path,
-            "launch_subcommands": verification.launch_subcommands,
-            "extension_glob": verification.extension_glob,
-            "chromium_sandbox_fallback": verification.chromium_sandbox_fallback,
-            "sandbox_user_namespaces": verification.sandbox_user_namespaces,
-            "vendor_auth_error": verification.vendor_auth_error,
-        },
+        "verification": verification,
     });
-    // Added after construction rather than inline: the literal above already
-    // sits at the json! macro's expansion depth.
     if let Some(object) = record.as_object_mut() {
         object.insert("prompt_args".to_string(), json!(invocation.prompt_args));
         // Issue #1161 R7: a CLI started without `formal-ai with` needs the

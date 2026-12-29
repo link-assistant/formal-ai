@@ -63,20 +63,25 @@ export function checkReleaseFreshness({cwd,environment,event,phase,stateDirector
     for(const path of changed)assert.ok(fixed.has(path)||/^data\/meta\/self-hosting-ledger-parts\/\d{4}\.lino$/u.test(path)||/^changelog\.d\/[^/]+\.md$/u.test(path)||/^docs\/changelog\/[^/]+\.md$/u.test(path),'undeclared version-child source change: '+path);
     const originalManifest=gitRaw(['show',context.head+':rust/Cargo.toml']);
     const nextManifest=gitRaw(['show',':rust/Cargo.toml']);
-    const version=/^(version\s*=\s*")[^"]+(".*)$/mu;
+    const version=/^(version\s*=\s*")([^"\r\n]+)(".*)$/mu;
     const beforeVersion=version.exec(originalManifest),afterVersion=version.exec(nextManifest);
     assert.ok(beforeVersion&&afterVersion,'actual Cargo package version missing');
-    assert.match(afterVersion[0],/^version\s*=\s*"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)"/u);
-    assert.equal(originalManifest.replace(version,'$1<VERSION>$2'),nextManifest.replace(version,'$1<VERSION>$2'),'Cargo manifest may change only the original version projection');
+    assert.match(afterVersion[2],/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/u);
+    assert.notEqual(afterVersion[2],beforeVersion[2],'Cargo package version must change');
+    assert.equal(originalManifest.replace(version,'$1<VERSION>$3'),nextManifest.replace(version,'$1<VERSION>$3'),'Cargo manifest may change only the original version projection');
+    const lockPath='rust/Cargo.lock';
+    const tracked=git(['ls-tree','--name-only','-z',context.head,'--',lockPath,WITNESS]).split('\0');
+    if(tracked.includes(lockPath) || changed.includes(lockPath)) {
+      assert.ok(changed.includes(lockPath),'Cargo lock must record the new package version');
+      const lockVersion=/(\[\[package\]\]\s*\nname\s*=\s*"formal-ai"\s*\nversion\s*=\s*")([^"\r\n]+)(")/u;
+      const originalLock=gitRaw(['show',context.head+':'+lockPath]),nextLock=gitRaw(['show',':'+lockPath]);
+      assert.equal(lockVersion.exec(nextLock)?.[2],afterVersion[2],'Cargo lock must match the new package version');
+      assert.equal(originalLock.replace(lockVersion,'$1<VERSION>$3'),nextLock.replace(lockVersion,'$1<VERSION>$3'),'Cargo lock dependencies may not change in version child');
+    }
+    if(tracked.includes(WITNESS))assert.ok(changed.includes(WITNESS),'version refresh must update the tracked specification witness');
     if(changed.includes(WITNESS)) {
       const bytes=ref=>execFileSync('git',['show',ref+':'+WITNESS],{cwd,timeout:30000,maxBuffer:8*1024*1024});
       validateVersionWitness(bytes(context.head),bytes(''),originalManifest,nextManifest);
-    }
-    if(changed.includes('rust/Cargo.lock')) {
-      const pattern=/(\[\[package\]\]\s*\nname\s*=\s*"formal-ai"\s*\nversion\s*=\s*")[^"]+(")/u;
-      const originalLock=gitRaw(['show',context.head+':rust/Cargo.lock']),nextLock=gitRaw(['show',':rust/Cargo.lock']);
-      assert.ok(pattern.test(originalLock)&&pattern.test(nextLock));
-      assert.equal(originalLock.replace(pattern,'$1<VERSION>$2'),nextLock.replace(pattern,'$1<VERSION>$2'),'Cargo lock dependencies may not change in version child');
     }
     record.expectedTree=git(['write-tree']);commit(record.expectedTree);
     assert.notEqual(record.expectedTree,record.originalTree,'version child must change recorded tree');

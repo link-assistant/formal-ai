@@ -652,7 +652,8 @@ fn telegram_webhook_supports_public_chat_code_replies() {
             "message_id": 8,
             "date": 1,
             "chat": {"id": -100_123, "type": "supergroup", "title": "formal-ai"},
-            "text": "Write me hello world program in Rust"
+            "text": "@formal_ai_bot Write me hello world program in Rust",
+            "entities": [{"type": "mention", "offset": 0, "length": 14}]
         }
     })
     .to_string();

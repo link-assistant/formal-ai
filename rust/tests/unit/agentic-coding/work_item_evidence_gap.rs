@@ -116,6 +116,103 @@ fn a_work_item_linking_only_related_pages_names_each_as_unresolved() {
 }
 
 #[test]
+fn attachment_receipt_and_missing_obligation_share_the_work_item_record() {
+    let issue = "https://github.com/example/project/issues/9";
+    let observed =
+        "https://github.com/user-attachments/assets/d5a41657-8ea0-4c50-bca1-b6ca1cd54365";
+    let missing = "https://github.com/user-attachments/assets/00000000-0000-0000-0000-000000000000";
+    let obligation = format!("Transcribe {missing} into guide.md.");
+    let task = format!("![SVG]({observed})\n\n{obligation}");
+    let tools = ["bash", "read"];
+    let mut messages = vec![ChatMessage::user(&task)];
+    let mut result = None;
+    for (url, status) in [
+        (
+            observed,
+            json!({"status":"observed","byteLength":103,"sourceIdentity":"a".repeat(64),
+                "mediaType":"image/svg+xml","extraction":{"method":"svg-text","uncertain":false,"text":"Label"}}),
+        ),
+        (
+            missing,
+            json!({"status":"unavailable","reason":"AttachmentDownloadFailed"}),
+        ),
+    ] {
+        let Some(AgenticPlan::ToolCalls(calls)) =
+            plan_work_item_evidence(&task, &messages, &tools, issue, None, &mut result)
+        else {
+            panic!("each attachment is materialized by the caller");
+        };
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].tool, "bash");
+        let mut args = serde_json::from_str::<Value>(&calls[0].arguments).unwrap();
+        let request_identity =
+            crate::source_fetch::sha256_hex(format!("{task}\0{issue}\0{url}").as_bytes());
+        assert!(
+            args["command"]
+                .as_str()
+                .unwrap()
+                .ends_with(&format!("'{request_identity}'"))
+        );
+        args["description"] = json!("Materialize attachment evidence");
+        let mut receipt = status;
+        receipt["schema"] = json!("formal-ai-work-item-attachment/v1");
+        receipt["url"] = json!(url);
+        receipt["requestIdentity"] = json!(request_identity);
+        messages.push(ChatMessage::assistant_tool_calls(vec![ToolCall::function(
+            url,
+            "bash",
+            &args.to_string(),
+        )]));
+        messages.push(ChatMessage::tool_result(
+            url,
+            "bash",
+            &format!("FORMAL_AI_ATTACHMENT_V1 {receipt}"),
+        ));
+    }
+    let Some(AgenticPlan::ToolCalls(calls)) =
+        plan_work_item_evidence(&task, &messages, &tools, issue, None, &mut result)
+    else {
+        panic!("the unavailable attachment leaves repository reads eligible");
+    };
+    assert_eq!(calls[0].tool, "read");
+    messages.push(ChatMessage::assistant_tool_calls(vec![ToolCall::function(
+        "guide",
+        "read",
+        &calls[0].arguments,
+    )]));
+    messages.push(ChatMessage::tool_result(
+        "guide",
+        "read",
+        complete_owned_source_read_frame("# Guide\n"),
+    ));
+    let Some(AgenticPlan::Final(answer)) =
+        plan_work_item_evidence(&task, &messages, &tools, issue, None, &mut result)
+    else {
+        panic!("a missing required attachment leaves a final structured gap");
+    };
+    let report =
+        crate::agentic_coding::work_item_report::reported_work_item_record(&answer).unwrap();
+    assert_eq!(report["terminalState"], "blocked_missing_evidence");
+    assert_eq!(report["blockedObligations"][0]["text"], obligation);
+    assert_eq!(
+        report["blockedObligations"][0]["missingEvidence"],
+        json!([missing])
+    );
+    assert!(
+        report["observations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|row| {
+                row["url"] == observed
+                    && row["complete"] == true
+                    && row["extraction"]["text"] == "Label"
+            })
+    );
+    assert!(answer.contains("blocked_missing_evidence"));
+}
+
+#[test]
 fn an_advertised_fetch_collects_related_pages_without_authority_to_write() {
     let issue = "https://github.com/example/project/issues/9";
     let run = "https://github.com/example/project/actions/runs/100";
@@ -292,4 +389,124 @@ fn matching_actions_run_receipt_selects_only_read_evidence_for_the_workflow() {
     assert_eq!(report["effects"], json!([]));
     assert_eq!(report["authored"], json!(false));
     assert_eq!(report["verified"], json!(false));
+}
+
+fn replay_bindings(task: &str, files: &[(&str, &str)], tools: &[&str]) -> AgenticPlan {
+    let mut messages = vec![ChatMessage::user(task)];
+    let next = |messages: &[ChatMessage]| {
+        plan_work_item_evidence(task, messages, tools, "", None, &mut None).unwrap()
+    };
+    for (index, (path, source)) in files.iter().enumerate() {
+        let AgenticPlan::ToolCalls(calls) = next(&messages) else {
+            panic!("expected read of {path}");
+        };
+        assert_eq!(calls.len(), 1);
+        let call = &calls[0];
+        assert_eq!(call.tool, "read");
+        assert_eq!(
+            serde_json::from_str::<Value>(&call.arguments).unwrap()["path"],
+            *path
+        );
+        let id = format!("source-{index}");
+        messages.push(ChatMessage::assistant_tool_calls(vec![ToolCall::function(
+            &id,
+            &call.tool,
+            &call.arguments,
+        )]));
+        messages.push(ChatMessage::tool_result(
+            &id,
+            "read",
+            complete_owned_source_read_frame(source),
+        ));
+    }
+    next(&messages)
+}
+
+#[test]
+fn independent_bindings_survive_external_evidence() {
+    let task = "External artifact event.json is unavailable.\n\nDependency frame: lib/client.js:21\n\nCreate a shared buildNotice(event) for src/chat.mjs and src/report.mjs.";
+    let files = [
+        ("src/chat.mjs", "start();\n"),
+        ("src/report.mjs", "export function report(event) {}\n"),
+    ];
+    let AgenticPlan::Final(answer) = replay_bindings(task, &files, &["read"]) else {
+        panic!("no other reads");
+    };
+    let record =
+        crate::agentic_coding::work_item_report::reported_work_item_record(&answer).unwrap();
+    assert_eq!(record["optionalEvidence"][0]["kind"], "artifact");
+    assert_eq!(record["optionalEvidence"][1]["kind"], "dependency");
+    let candidate = &record["candidateEdits"][0];
+    assert_eq!(candidate["name"], "buildNotice");
+    assert_eq!(
+        candidate["callers"],
+        json!(["src/chat.mjs", "src/report.mjs"])
+    );
+    assert_eq!(candidate["tests"], json!(["src/chat.test.mjs"]));
+    assert_eq!(record["verified"], false);
+    let task = format!("{task}\n\nIn src/chat.mjs replace `start()` with `resume()`.");
+    let AgenticPlan::ToolCalls(calls) = replay_bindings(&task, &files, &["read", "edit"]) else {
+        panic!("independent change should be actionable");
+    };
+    assert_eq!(calls[0].tool, "edit");
+    let args: Value = serde_json::from_str(&calls[0].arguments).unwrap();
+    assert_eq!(args["filePath"], "src/chat.mjs");
+}
+
+#[test]
+fn workflow_calls_are_followed_to_the_installers_own_lock() {
+    let task = "Inspect .github/workflows/image.yml. Warning: package widget@1.2.3 is yanked.";
+    let files = [
+        (
+            ".github/workflows/image.yml",
+            "- run: bash scripts/build.sh",
+        ),
+        ("scripts/build.sh", "docker build ."),
+        (
+            "Dockerfile",
+            "COPY scripts/install.sh /tmp/setup.sh\nRUN sh /tmp/setup.sh",
+        ),
+        (
+            "scripts/install.sh",
+            "cargo install --locked --path tools/app",
+        ),
+        (
+            "tools/app/Cargo.lock",
+            "[[package]]\nname = \"widget\"\nversion = \"1.2.3\"\n",
+        ),
+    ];
+    let AgenticPlan::Final(answer) = replay_bindings(task, &files, &["read"]) else {
+        panic!("a lock match alone authorizes no change");
+    };
+    let record =
+        crate::agentic_coding::work_item_report::reported_work_item_record(&answer).unwrap();
+    assert_eq!(record["checks"][0]["status"], "passed");
+    assert_eq!(record["checks"][0]["path"], "tools/app/Cargo.lock");
+    assert_eq!(record["effects"], json!([]));
+    assert_eq!(record["verified"], false);
+}
+
+#[test]
+fn multiline_audit_finding_blocks_a_mismatched_installer_edit() {
+    let task = "Inspect logs/audit.log and Dockerfile.\n\nIn scripts/install.sh replace `--locked` with `--force`.";
+    let files = [
+        (
+            "logs/audit.log",
+            "audit 12:00:00 \x1b[31mCrate: \x1b[0m widget\naudit 12:00:01 Version: 1.2.3\naudit 12:00:02 ^[[31mWarning: ^[[0m yanked",
+        ),
+        ("Dockerfile", "COPY scripts/install.sh /tmp/setup.sh"),
+        ("scripts/install.sh", "cargo install --path . --locked"),
+        (
+            "Cargo.lock",
+            "[[package]]\nname = \"widget\"\nversion = \"1.2.4\"",
+        ),
+    ];
+    let AgenticPlan::Final(answer) = replay_bindings(task, &files, &["read", "edit"]) else {
+        panic!("a lock mismatch cannot support an installer change");
+    };
+    let record =
+        crate::agentic_coding::work_item_report::reported_work_item_record(&answer).unwrap();
+    assert_eq!(record["checks"][0]["status"], "failed");
+    assert_eq!(record["checks"][0]["version"], "1.2.3");
+    assert_eq!(record["candidateEdits"], json!([]));
 }

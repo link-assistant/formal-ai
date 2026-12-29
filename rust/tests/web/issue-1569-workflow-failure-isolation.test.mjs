@@ -52,9 +52,10 @@ case " ${failing.join(' ')} " in *" $suite "*) exit 1;; esac
     const summary = join(root, 'summary.md');
     const run = spawnSync('bash', ['-e', '-c', step.run], {cwd: root, encoding: 'utf8', timeout: 30000,
       env: {PATH: `${bin}:${process.env.PATH}`, TEST_CALLS: calls, TEST_READER_FAILS: String(readerFails),
-        GITHUB_STEP_SUMMARY: summary, BENCHMARK_SLICE: '20', SWE_BENCH_SLICE: '23', BENCHMARK_SUITE: suite,
+        RUNNER_TEMP: root, GITHUB_STEP_SUMMARY: summary, BENCHMARK_SLICE: '20', SWE_BENCH_SLICE: '23', BENCHMARK_SUITE: suite,
         SUITE: suite, OFFSET: '5', WINDOW: '2'}});
-    return {status: run.status, stdout: run.stdout,
+    assert.equal(run.error, undefined);
+    return {status: run.status, stdout: run.stdout, stderr: run.stderr,
       summary: existsSync(summary) ? readFileSync(summary, 'utf8') : '',
       calls: existsSync(calls) ? readFileSync(calls, 'utf8').trim().split('\n') : []};
   } finally {
@@ -65,14 +66,15 @@ case " ${failing.join(' ')} " in *" $suite "*) exit 1;; esac
 test('a failing benchmark suite no longer stops the suites after it', () => {
   const run = benchmarkStep('all', ['humaneval', 'math']);
   assert.equal(run.status, 1, 'the step still fails');
-  assert.deepEqual(run.summary.trim().split('\n').map(line => line.split(' ')[0]), ALL.map(suite => 'suite=' + suite));
+  assert.deepEqual(run.summary.trim().split('\n').map(line => line.split(' ')[0]), ALL.map(suite => 'suite=' + suite), run.stderr);
   assert.deepEqual(run.stdout.split('\n').filter(line => line.startsWith('::error')).map(line => /title=External benchmark (\S+) failed/u.exec(line)[1]),
     ['humaneval', 'math']);
   assert.match(run.stdout, /^failed suites: humaneval math$/mu);
 });
 
 test('passing and single-suite selections keep their exit status', () => {
-  assert.equal(benchmarkStep('all', []).status, 0);
+  const all = benchmarkStep('all', []);
+  assert.equal(all.status, 0, all.stderr);
   const single = benchmarkStep('swebench_lite', []);
   assert.equal(single.status, 0);
   assert.equal(single.summary.trim(), 'suite=swebench_lite passed=1 failed=0 total=1');

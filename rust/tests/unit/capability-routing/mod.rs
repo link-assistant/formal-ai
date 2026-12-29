@@ -14,5 +14,7 @@ mod issue_1173_route2_probes;
 mod issue_1175_claim_routing;
 #[path = "issue_1175_claim_routing_operands.rs"]
 mod issue_1175_claim_routing_operands;
+#[path = "issue_1668_procedure_scope.rs"]
+mod issue_1668_procedure_scope;
 #[path = "repository_extraction_routing.rs"]
 mod repository_extraction_routing;

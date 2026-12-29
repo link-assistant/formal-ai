@@ -1,0 +1,22 @@
+✔ R1181-1: the cli job builds the five requested targets and uploads to the release (3.152734ms)
+✔ R1181-2: the package and smoke-test steps build the archive layout from the pinned command (296.450691ms)
+✔ R1181-3: finalize consolidates the CLI fragments and reports missing legs as INCOMPLETE (289.901548ms)
+✔ R1181-1: the release resolver builds a release that lacks the CLI archives (2042.432794ms)
+✔ R1181-4: cargo binstall resolves the archive and path the workflow produces (2.075797ms)
+✔ R1181-5: install.sh installs the verified prebuilt archive without cargo (281.394563ms)
+✔ R1181-5: a checksum mismatch aborts and never falls back to cargo (224.040697ms)
+✔ R1181-5: a host with no archive falls back to cargo install (33.633612ms)
+✔ issue #1700: Cargo reports success while a tracked CLI cannot start (84.253658ms)
+✔ issue #1700: doctor distinguishes a working binary from PATH selection without downloading (68.407715ms)
+✔ issue #1700: the PowerShell Cargo fallback rejects an unusable CLI (2688.601037ms)
+✔ issue #1700: the registry smoke test exercises both Cargo-installed commands through PATH (80.934384ms)
+✔ R1181-5: install.sh and install.ps1 map hosts to the matrix targets (1.255674ms)
+✔ R1181-5: install.ps1 parses under PowerShell (386.514983ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7014.281971

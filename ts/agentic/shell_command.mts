@@ -84,7 +84,7 @@ function prefixedShellCommand(raw, vocab) {
   const suffix = trimStart(tail);
   const span = commandSpan(suffix);
   if (span === null) return null;
-  const remainder = trimCommandSentenceEnd(stripBalancedOuterQuotes(span));
+  const remainder = trimCommandSentenceEnd(stripBalancedOuterQuotes(withoutProseClause(span, vocab)));
   // An option belongs to the named shell in `run bash -n script`.
   // The colon in `run bash: echo hi` introduces the tool payload instead.
   if (suffix.startsWith('-')) {
@@ -94,6 +94,21 @@ function prefixedShellCommand(raw, vocab) {
   const named = commandNamedInProse(remainder, vocab);
   if (named !== null) return named;
   return remainder && !readsAsProse(remainder, vocab) ? remainder : null;
+}
+
+/**
+ * Mirrors `fn without_prose_clause` (issue #1668): an unquoted command ends at
+ * a seeded clause joiner followed by at least two prose words, so
+ * `Run node --test probe.test.mjs and tell me whether it passes` runs
+ * `node --test probe.test.mjs`.
+ */
+function withoutProseClause(remainder, vocab) {
+  if (SHELL_QUOTING_AND_METACHARACTERS.some((character) => remainder.includes(character))) return remainder;
+  const words = [...remainder.matchAll(/[^\p{White_Space}]+/gu)];
+  const joiner = words.findIndex((match, index) => index >= 1
+    && vocab.clause_joiners.includes(match[0].toLowerCase())
+    && words.slice(index + 1).filter((later) => isProseWord(later[0])).length >= 2);
+  return joiner < 0 ? remainder : trimEndMatches(remainder.slice(0, words[joiner].index), isWhitespace);
 }
 
 /**

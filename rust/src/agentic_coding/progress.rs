@@ -19,8 +19,8 @@ mod fetch_read_receipt;
 mod work_item_read_receipt;
 use fetch_read_receipt::{legacy_fetch_notice, standalone_http_failure};
 use work_item_read_receipt::{
-    is_work_item_read_command, issue_view_command_url, rest_read_url, without_exit_sentinel,
-    work_item_read_failure_reason, work_item_read_url,
+    is_work_item_read_command, without_exit_sentinel, work_item_read_failure_reason,
+    work_item_read_url,
 };
 
 /// One observed client-owned tool execution in transcript order.
@@ -300,120 +300,6 @@ impl Progress {
             })
     }
 
-    /// Whether this turn already tried to read `url` with `gh issue|pr view`.
-    pub(super) fn attempted_work_item_read_of(&self, url: &str) -> bool {
-        self.attempted_work_item_reads
-            .iter()
-            .any(|attempted| attempted == url)
-    }
-
-    /// Why the work item at `url` could not be read, when no read of it succeeded (issue #1155).
-    pub(super) fn failed_work_item_read_of(&self, url: &str) -> Option<&str> {
-        if self.fetched_pages.iter().any(|(fetched, _)| fetched == url) {
-            return None;
-        }
-        self.failed_work_item_reads
-            .iter()
-            .rev()
-            .find(|(failed, _)| failed == url)
-            .map(|(_, reason)| reason.as_str())
-    }
-
-    /// Every read attempted for `url` this turn, as report lines — the command (or fetch) tried, what it answered, and why it was not page evidence.
-    pub(super) fn work_item_read_attempts(&self, url: &str) -> Vec<String> {
-        // Failed reads retain source order; consume Fetch reasons as well so
-        // each following shell read keeps its own observed failure.
-        let mut reasons = self
-            .failed_work_item_reads
-            .iter()
-            .filter(|(failed, _)| failed == url);
-        let mut lines = Vec::new();
-        for attempt in &self.attempts {
-            match attempt.capability {
-                Capability::Run => {
-                    let Some(command) = attempt
-                        .arguments
-                        .as_deref()
-                        .and_then(super::tool_result::command_argument)
-                    else {
-                        continue;
-                    };
-                    let targets_url = issue_view_command_url(&command)
-                        .or_else(|| rest_read_url(&command))
-                        .is_some_and(|read| read == url);
-                    if targets_url {
-                        let outcome = attempt.detail.lines().next().unwrap_or("").trim();
-                        let reason = reasons.next().map(|(_, reason)| reason.as_str());
-                        lines.push(reason.map_or_else(
-                            || {
-                                super::work_item_steps::fill(
-                                    "read_attempt_run_line",
-                                    &[
-                                        (concat!("{", "command}"), command.as_str()),
-                                        (concat!("{", "outcome}"), outcome),
-                                    ],
-                                )
-                            },
-                            |reason| {
-                                super::work_item_steps::fill(
-                                    "read_attempt_run_reason_line",
-                                    &[
-                                        (concat!("{", "command}"), command.as_str()),
-                                        (concat!("{", "reason}"), reason),
-                                        (concat!("{", "outcome}"), outcome),
-                                    ],
-                                )
-                            },
-                        ));
-                    }
-                }
-                Capability::Fetch => {
-                    // A fetch echoed without its `url` counts for the one page
-                    // this turn planned, the same reading
-                    // [`Progress::attempted_fetch_of`] makes — but only when
-                    // it is the only fetch, so an unrelated fetch never gets
-                    // reported as a read of this work item.
-                    let fetches = self
-                        .attempts
-                        .iter()
-                        .filter(|attempt| attempt.capability == Capability::Fetch)
-                        .count();
-                    let for_this_url = attempt
-                        .arguments
-                        .as_deref()
-                        .and_then(argument_url)
-                        .is_some_and(|fetched| fetched == url)
-                        || attempt
-                            .arguments
-                            .as_deref()
-                            .is_none_or(|arguments| argument_url(arguments).is_none())
-                            && fetches == 1;
-                    if for_this_url {
-                        let outcome = attempt.detail.lines().next().unwrap_or("").trim();
-                        lines.push(super::work_item_steps::fill(
-                            "read_attempt_fetch_line",
-                            &[
-                                (concat!("{", "url}"), url),
-                                (concat!("{", "outcome}"), outcome),
-                            ],
-                        ));
-                        if !attempt.succeeded
-                            && attempt
-                                .arguments
-                                .as_deref()
-                                .and_then(argument_url)
-                                .is_some_and(|fetched| fetched == url)
-                        {
-                            let _ = reasons.next();
-                        }
-                    }
-                }
-                _ => {}
-            }
-        }
-        lines
-    }
-
     /// Latest declaration owns state, including a missing/failed/contradicted receipt.
     pub(super) fn latest_attempt_for(
         &self,
@@ -431,6 +317,19 @@ impl Progress {
         super::qualified_tool_observation::qualified_command_attempt(
             &self.qualified_attempts,
             command,
+            false,
+        )
+    }
+
+    /// Agent and OpenCode add a display description to caller commands.
+    pub(super) fn described_command_attempt(
+        &self,
+        command: &str,
+    ) -> Option<&super::qualified_tool_observation::QualifiedToolAttempt> {
+        super::qualified_tool_observation::qualified_command_attempt(
+            &self.qualified_attempts,
+            command,
+            true,
         )
     }
 
@@ -526,13 +425,23 @@ impl Progress {
             .is_some_and(|url| argument_url(&call.arguments).is_some_and(|planned| planned == url))
     }
 
-    /// A failed fetch addresses one URL even when another URL gives the same error.
+    /// Different file names and URLs can give identical errors. Count retries per operand.
     fn failure_for_call(attempt: &ToolAttempt, call: &super::planner::PlannedToolCall) -> bool {
-        !attempt.succeeded
-            && attempt.tool.as_deref() == Some(call.tool.as_str())
-            && (attempt.capability != Capability::Fetch
-                || attempt.arguments.as_deref() == Some(call.arguments.as_str())
-                || Self::same_run_operand(attempt, call))
+        if attempt.succeeded || attempt.tool.as_deref() != Some(call.tool.as_str()) {
+            return false;
+        }
+        let arguments = attempt.arguments.as_deref();
+        if arguments == Some(call.arguments.as_str()) {
+            return true;
+        }
+        match attempt.capability {
+            Capability::Read => {
+                arguments.and_then(source_read_path) == source_read_path(&call.arguments)
+            }
+            Capability::Glob => arguments.and_then(glob_pattern) == glob_pattern(&call.arguments),
+            Capability::Fetch => Self::same_run_operand(attempt, call),
+            _ => true,
+        }
     }
 
     pub(super) fn latest_failure_for_call(
@@ -816,6 +725,14 @@ pub(super) fn source_read_path(arguments: &str) -> Option<String> {
     let first = fields.first()?.as_str()?;
     (!first.trim().is_empty() && fields.iter().all(|field| field.as_str() == Some(first)))
         .then(|| first.to_owned())
+}
+
+pub(super) fn glob_pattern(arguments: &str) -> Option<String> {
+    serde_json::from_str::<serde_json::Value>(arguments)
+        .ok()?
+        .get("pattern")?
+        .as_str()
+        .map(str::to_owned)
 }
 
 fn argument_path(arguments: &str) -> Option<String> {

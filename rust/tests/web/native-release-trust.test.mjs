@@ -87,11 +87,13 @@ test('actual publication CLI requests exact repository metadata and preserves ta
  const preload=join(f.cwd,'preload.mjs');
  const observed=join(f.cwd,'endpoints.jsonl');
  const output=join(f.cwd,'github-env');
+ const receipt=join(f.cwd,'github-output');
  writeGithubPreload(preload);
  const helper=fileURLToPath(new URL('../../../scripts/native-release-trust.mjs',import.meta.url));
  const result=spawnSync(process.execPath,['--import',preload,helper],{
   cwd:f.cwd,encoding:'utf8',timeout:15000,maxBuffer:1048576,
   env:{...gitEnvironment(),NATIVE_RELEASE_TAG:f.options.tag,NATIVE_REPOSITORY:repository,GITHUB_ENV:output,
+   GITHUB_OUTPUT:receipt,
    FORMAL_AI_TRUST_FIXTURE_ENDPOINTS:JSON.stringify(endpoints),FORMAL_AI_TRUST_FIXTURE_OBSERVED:observed},
  });
  assert.equal(result.status,0,'malformed repository endpoint regression: '+result.stderr);
@@ -100,6 +102,7 @@ test('actual publication CLI requests exact repository metadata and preserves ta
  assert.equal(readFileSync(output,'utf8'),
   'NATIVE_AUTHORIZED_RELEASE_COMMIT='+f.options.releaseCommit+'\nNATIVE_AUTHORIZED_DEFAULT_COMMIT='+f.options.defaultCommit+'\n');
  assert.deepEqual(JSON.parse(result.stdout),{tag:f.options.tag,releaseCommit:f.options.releaseCommit,defaultCommit:f.options.defaultCommit});
+ assert.equal(readFileSync(receipt,'utf8'),'authority='+result.stdout);
 });
 
 test('actual publication CLI refuses mismatched independently published source', async t => {

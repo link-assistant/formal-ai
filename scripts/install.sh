@@ -10,9 +10,10 @@
 #             falls back to `cargo install formal-ai`; issue #1181)
 #   telegram  the Telegram bot (alias for `cli`: the bot ships inside the CLI)
 #   all       desktop + vscode + cli (best effort; skips what the host can't do)
+#   doctor    inspect the installed CLI and command resolution
 #
 # Usage (run directly):
-#   ./scripts/install.sh [target]
+#   ./scripts/install.sh [target|doctor]
 #
 # Usage (curl | bash — the only supported VS Code install method until the
 # extension is on the Marketplace, issue #554 R3):
@@ -20,7 +21,7 @@
 #   wget -qO- https://raw.githubusercontent.com/link-assistant/formal-ai/main/scripts/install.sh | sh -s -- vscode
 #
 # Configuration (environment variables, so the curl|sh form needs no args):
-#   FORMAL_AI_INSTALL_TARGET    desktop | vscode | cli | telegram | all (default: desktop)
+#   FORMAL_AI_INSTALL_TARGET    desktop | vscode | cli | telegram | all | doctor (default: desktop)
 #   FORMAL_AI_INSTALL_VERSION   pin a release tag, e.g. v0.215.0 (default: latest)
 #   FORMAL_AI_INSTALL_DIR       where to place downloaded desktop assets
 #                               (default: $HOME/Downloads, else the current dir)
@@ -55,7 +56,7 @@ usage() {
   cat >&2 <<'EOF'
 formal-ai universal installer
 
-Usage: install.sh [desktop|vscode|cli|telegram|all]
+Usage: install.sh [desktop|vscode|cli|telegram|all|doctor]
 
 Targets:
   desktop   Download the desktop app release asset for this OS/arch.
@@ -64,6 +65,7 @@ Targets:
             (falls back to `cargo install formal-ai`).
   telegram  Install the CLI that powers the Telegram bot (alias for `cli`).
   all       Install everything this machine can support (best effort).
+  doctor    Check the installed CLI and PATH without installing anything.
 
 Environment:
   FORMAL_AI_INSTALL_TARGET    target when none is passed on the command line
@@ -304,6 +306,66 @@ resolve_cli_bin_dir() {
   fi
 }
 
+cli_executable_name() {
+  case "$(detect_os)" in
+    windows) printf '%s\n' "formal-ai.exe" ;;
+    *) printf '%s\n' "formal-ai" ;;
+  esac
+}
+
+cargo_cli_path() {
+  printf '%s/bin/%s\n' "${CARGO_INSTALL_ROOT:-${CARGO_HOME:-${HOME:-.}/.cargo}}" "$(cli_executable_name)"
+}
+
+check_cli_binary() {
+  if [ ! -f "$1" ]; then
+    err "$1 is missing or is not a regular file"
+  elif [ ! -x "$1" ]; then
+    err "$1 lacks execute permission"
+  elif "$1" --version; then
+    return 0
+  else
+    err "$1 could not run with --version (exit code $?)"
+  fi
+  return 1
+}
+
+report_cli_install() {
+  log "CLI installed at $1"
+  if [ "$(command -v formal-ai || true)" = "$1" ]; then
+    log "Try: formal-ai --help"
+  else
+    log "Try: \"$1\" --help"
+    log "To use formal-ai by name, put the directory containing $1 first on PATH, then refresh your shell's command cache."
+  fi
+}
+
+diagnose_cli() {
+  on_path="$(command -v formal-ai || true)"
+  candidate="$(cargo_cli_path)"
+  prebuilt="$(resolve_cli_bin_dir)/$(cli_executable_name)"
+  if [ -n "${FORMAL_AI_INSTALL_BIN:-}" ] ||
+    { [ -z "${CARGO_INSTALL_ROOT:-}" ] && [ ! -e "$candidate" ] && [ ! -L "$candidate" ]; }; then
+    candidate="$prebuilt"
+  fi
+  result=0
+  if [ "$candidate" != "$on_path" ] &&
+    { [ -z "$on_path" ] || [ -e "$candidate" ] || [ -L "$candidate" ] ||
+      [ -n "${FORMAL_AI_INSTALL_BIN:-}${CARGO_INSTALL_ROOT:-}" ]; }; then
+    log "Checking install candidate: $candidate"
+    ls -ld "$candidate" >&2 || true
+    check_cli_binary "$candidate" >&2 || result=1
+  fi
+  if [ -z "$on_path" ]; then
+    err "formal-ai is not executable through PATH"
+    return 1
+  fi
+  log "PATH resolves formal-ai to: $on_path"
+  ls -ld "$on_path" >&2 || true
+  check_cli_binary "$on_path" >&2 || return 1
+  return "$result"
+}
+
 # Download and install the prebuilt CLI archive for this host. Returns
 # non-zero -- without dying -- whenever the prebuilt path is unavailable or
 # unusable, so install_cli can fall back to `cargo install`.
@@ -354,18 +416,12 @@ install_cli_prebuilt() {
   }
   rm -rf "$tmp" 2>/dev/null || true
 
-  if ! "$dest" --version >/dev/null 2>&1; then
+  if ! check_cli_binary "$dest" >/dev/null; then
     log "the downloaded binary did not run on this machine"
     rm -f "$dest"
     return 1
   fi
-  log "CLI installed at $dest"
-  case ":${PATH}:" in
-    *":${bin_dir}:"*) : ;;
-    *) log "note: $bin_dir is not on your PATH; add it with:"
-       log "  export PATH=\"$bin_dir:\$PATH\"" ;;
-  esac
-  log "Try: formal-ai --help"
+  report_cli_install "$dest"
 }
 
 install_cli() {
@@ -384,7 +440,19 @@ install_cli() {
     else
       cargo install formal-ai || die "cargo install failed"
     fi
-    log "CLI installed. Try: formal-ai --help"
+    cargo_cli="$(cargo_cli_path)"
+    # Cargo can also resolve install.root from its config file. Use the
+    # command on PATH when no explicit root or conventional binary is visible.
+    if [ -z "${CARGO_INSTALL_ROOT:-}" ] && [ ! -e "$cargo_cli" ] && [ ! -L "$cargo_cli" ]; then
+      cargo_cli="$(command -v formal-ai || printf '%s' "$cargo_cli")"
+    fi
+    if ! check_cli_binary "$cargo_cli" >/dev/null; then
+      err "Cargo returned success, but the CLI could not be verified."
+      log "If Cargo uses install.root, add that root's bin directory to PATH or run the CLI by its full path."
+      log "To replace a damaged Cargo installation, use cargo install formal-ai --force with the same root and version."
+      return 1
+    fi
+    report_cli_install "$cargo_cli"
   else
     die "no prebuilt CLI archive for this machine and cargo is unavailable. Install Rust from https://rustup.rs then re-run."
   fi
@@ -394,7 +462,7 @@ install_cli() {
 # a bot-specific next-step hint. Kept as its own target so users following the
 # Telegram landing page can run `... | sh -s -- telegram` without an error.
 install_telegram() {
-  install_cli "$@"
+  install_cli "$@" || return 1
   log "Telegram bot ready. Create a token with @BotFather, then run:"
   log "  TELEGRAM_BOT_TOKEN=<token> formal-ai telegram"
 }
@@ -405,6 +473,7 @@ main() {
   target="${1:-${FORMAL_AI_INSTALL_TARGET:-desktop}}"
   case "$target" in
     -h | --help | help) usage; exit 0 ;;
+    doctor) diagnose_cli; exit "$?" ;;
   esac
 
   case "$target" in
@@ -414,6 +483,7 @@ main() {
 
   log "resolving ${FORMAL_AI_INSTALL_VERSION:-latest} release of $REPO"
   json_file="$(mktemp 2>/dev/null || echo "${TMPDIR:-/tmp}/formal-ai-release.$$")"
+  trap 'rm -f "$json_file" 2>/dev/null || true' EXIT
   release_json > "$json_file" || die "could not query the GitHub Releases API"
   [ -s "$json_file" ] || die "empty release response from the GitHub Releases API"
 
@@ -431,7 +501,6 @@ main() {
       ;;
   esac
 
-  rm -f "$json_file" 2>/dev/null || true
   log "done."
 }
 

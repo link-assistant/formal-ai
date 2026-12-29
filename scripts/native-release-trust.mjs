@@ -21,10 +21,18 @@ export function authorizePublishedStableSource(cwd,{tag,repository}) {
  // Each authorization owns one bounded, monotonic metadata deadline.
  const now=()=>Math.floor(performance.now());
  const deadlineMilliseconds=now()+90000;
- const api=path=>readGithubJson('repos/'+repository+(path?'/'+path:''),{
-  hostname:'github.com',timeout:20000,maxBuffer:1024*1024,
-  retryTimeouts:true,deadlineMilliseconds,now
- });
+ const api=path=>{
+  const started=now();
+  try {
+   return readGithubJson('repos/'+repository+(path?'/'+path:''),{
+    hostname:'github.com',timeout:20000,maxBuffer:1024*1024,
+    retryTimeouts:true,deadlineMilliseconds,now
+   });
+  } finally {
+   if(process.env.FORMAL_AI_CI_VERBOSE==='true')
+    console.error(JSON.stringify({operation:'native-release-metadata',path,elapsedMilliseconds:now()-started}));
+  }
+ };
  const release=api('releases/tags/'+encodeURIComponent(tag));
  const branch=api('').default_branch;assert.ok(typeof branch==='string'&&branch.length>0);
  const defaultCommit=api('commits/'+encodeURIComponent(branch)).sha;
@@ -37,6 +45,15 @@ export function authorizePublishedStableSource(cwd,{tag,repository}) {
  // Advertise their verified history explicitly instead of downloading it again.
  execFileSync('git',['fetch','--progress','--no-tags','--negotiation-tip=HEAD',...history,'origin','refs/tags/'+tag+':refs/tags/'+tag,defaultCommit],{cwd,stdio:'inherit',timeout:240000,killSignal:'SIGKILL'});
  return validatePublishedStableSource(cwd,{tag,release,defaultCommit,releaseCommit});
+}
+
+/** Only the workflow's authorization outputs may supply offline publication authority. */
+export function workflowReleaseAuthority(value) {
+ assert.ok(value,'workflow must provide its authorized stable release source');
+ const {tag,releaseCommit,defaultCommit}=JSON.parse(value);
+ assert.match(tag,stableTag,'workflow must provide its authorized stable release tag');
+ commit(releaseCommit);commit(defaultCommit);
+ return {tag,releaseCommit,defaultCommit};
 }
 
 /** Event authority is independent of the downloaded same-run source receipt. */
@@ -68,7 +85,9 @@ export function validateSelectedSourceAuthority(cwd,record,{event,authority=null
 if(import.meta.url===pathToFileURL(process.argv[1]??'').href) {
  const result=authorizePublishedStableSource(process.cwd(),{tag:process.env.NATIVE_RELEASE_TAG,repository:process.env.NATIVE_REPOSITORY});
  assert.ok(process.env.GITHUB_ENV,'workflow environment receipt required');
+ const authorization=JSON.stringify(result);
  writeFileSync(process.env.GITHUB_ENV,
   'NATIVE_AUTHORIZED_RELEASE_COMMIT='+result.releaseCommit+'\nNATIVE_AUTHORIZED_DEFAULT_COMMIT='+result.defaultCommit+'\n',{flag:'a'});
- console.log(JSON.stringify(result));
+ if(process.env.GITHUB_OUTPUT)writeFileSync(process.env.GITHUB_OUTPUT,'authority='+authorization+'\n',{flag:'a'});
+ console.log(authorization);
 }

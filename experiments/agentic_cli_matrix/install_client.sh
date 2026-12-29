@@ -81,7 +81,6 @@ case "$installer" in
     installed="$shim/$command_name"
     ;;
   pipx)
-    python3 -m pip install --user pipx > /dev/null 2>&1 || true
     # aider-chat declares `Requires-Python >=3.10,<3.13`, so on a host whose
     # default python is newer, pip resolves *backwards* to aider 0.16.0 (2024)
     # instead of failing — a leg that installs a two-year-old CLI under the name
@@ -95,9 +94,18 @@ case "$installer" in
     done
     [ -n "$interpreter" ] \
       || matrix_fail "$CLIENT needs python 3.10-3.12; none found (see aider's Requires-Python)"
-    pipx install --python "$interpreter" "$spec" \
-      || matrix_fail "pipx install --python $interpreter $spec failed"
-    installed="${PIPX_BIN_DIR:-$HOME/.local/bin}/$command_name"
+    pipx_command=(pipx)
+    if ! command -v pipx > /dev/null 2>&1; then
+      "$interpreter" -m pip install --user pipx || matrix_fail "could not install pipx with $interpreter"
+      pipx_command=("$interpreter" -m pipx)
+    fi
+    # Hosted images can export a read-only global /opt/pipx. Keep the venv,
+    # shared pip and executable in the same client-owned prefix.
+    prefix="$(matrix_client_prefix "$CLIENT")"
+    PIPX_HOME="$prefix/pipx" PIPX_SHARED_LIBS="$prefix/pipx/shared" PIPX_BIN_DIR="$prefix/bin" \
+      "${pipx_command[@]}" install --python "$interpreter" "$spec" \
+      || matrix_fail "pipx install --python $interpreter $spec failed in $prefix"
+    installed="$prefix/bin/$command_name"
     ;;
   tarball)
     # The VS Code extension leg needs a real editor binary to host it, and the

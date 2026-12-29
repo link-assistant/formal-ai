@@ -94,9 +94,21 @@ for (const [mode, status] of [['success', 7], ['persistent', 37]]) {
 test('workflow uploads packaging consoles even after failure and before smoke tests or post hooks', () => {
   const marker = workflow.indexOf('name: Upload complete packaging console');
   assert.ok(marker > 0 && marker < workflow.indexOf('      - name: Normalize desktop artifact names'));
-  const upload = workflow.slice(marker, workflow.indexOf('\n', marker));
-  for (const required of ['always()', 'actions/upload-artifact@v7', 'packaging-console-${{ matrix.label }}',
-    '${{ runner.temp }}/formal-ai-packaging-artifact/', 'retention-days: 30']) assert.ok(upload.includes(required));
+  const steps = YAML.parse(workflow).jobs.build.steps;
+  const index = steps.findIndex(step => step.name === 'Upload complete packaging console');
+  const upload = steps[index], retry = steps[index + 1];
+  assert.equal(retry.name, "Retry packaging console upload after a failed transfer");
+  assert.equal(upload.if, '${{ always() }}');
+  assert.equal(upload.uses, 'actions/upload-artifact@v7');
+  assert.equal(upload.with.name, 'packaging-console-${{ matrix.label }}');
+  assert.equal(upload.with.path, '${{ runner.temp }}/formal-ai-packaging-artifact/');
+  assert.equal(upload.with['retention-days'], 30);
+  assert.equal(upload['continue-on-error'], true);
+  assert.equal(retry.if, "${{ !cancelled() && steps." + upload.id + ".outcome == 'failure' }}");
+  assert.equal(retry.uses, upload.uses);
+  assert.deepEqual(retry.with, upload.with);
+  assert.equal(retry.with.overwrite, true);
+  assert.equal(retry['continue-on-error'], undefined);
   assert.match(workflow, /os: macos-15,\s+ebflag: "--mac",\s+label: "macos-arm64"/);
   assert.ok(workflow.includes('bash "$FORMAL_AI_NATIVE_PROTOCOL_DIR/desktop-release-manifest.sh"'));
   const manifest = readFileSync(new URL('../../../scripts/desktop-release-manifest.sh', import.meta.url), 'utf8');

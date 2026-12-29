@@ -21,7 +21,7 @@ import { isAutoModeClassifierBody } from './auto-mode-classifier.mjs';
 import { encodeDialogRecord } from './dialog-codec.mjs';
 import { makeRedactor, redactedBody, setDialogDiagnosticTap } from './structured-log.mjs';
 
-import { configuredDialogLogDirectory, turnsInExchange } from './conversations.mjs';
+import { configuredDialogLogDirectory, sessionDialogLogDirectory, turnsInExchange } from './conversations.mjs';
 import { summarizeProxyExchange } from './dialog-log-summary.mjs';
 import { stableId } from './ids.mjs';
 import { sortedKeys, toCompactJson } from './json.mjs';
@@ -58,10 +58,21 @@ export function scopedOpenaiPath(requestPath) {
   return match ? { identifier: match[1], endpoint: `/api/openai/v1/${match[2]}` } : null;
 }
 
+/**
+ * Mirrors `opencode_affinity_session`: OpenCode sends a provider whose id does
+ * not start with `opencode` its session only as `x-session-affinity` and
+ * `X-Session-Id`, always both with the same value. Either name alone is a
+ * generic routing header, so only the matching pair declares a session.
+ */
+function opencodeAffinitySession(headers) {
+  const affinity = sessionHeader(headers, 'x-session-affinity');
+  return affinity !== null && sessionHeader(headers, 'x-session-id') === affinity ? affinity : null;
+}
+
 function requestSessionIdentifier(headers, requestPath, requestBody) {
   const identifier = explicitDialogId(headers) ?? sessionHeader(headers, 'x-opencode-session-id')
     ?? sessionHeader(headers, 'x-opencode-session') ?? sessionHeader(headers, 'x-grok-session-id')
-    ?? scopedOpenaiPath(requestPath)?.identifier ?? null;
+    ?? opencodeAffinitySession(headers) ?? scopedOpenaiPath(requestPath)?.identifier ?? null;
   if (identifier !== null) return identifier;
   const endpoint = requestPath?.split('?')[0];
   let session = null;
@@ -243,9 +254,10 @@ export function writeDialogExchange(directory, method, requestPath, headers, req
 export function recordApiExchangeIfEnabled(request, response, authorized, env = process.env, logger = null) {
   try {
     if (!authorized || logger?.level === 'silent') return;
-    const directory = configuredDialogLogDirectory(env);
-    if (!directory || String(request.path).split('?')[0].includes('/conversations/')) return;
     let requestIdentifier = requestSessionIdentifier(request.headers, request.path, request.body);
+    // Mirrors rust/src/dialog_log.rs `capture_directory`: an agentic CLI session is captured by default (#1668).
+    const directory = configuredDialogLogDirectory(env) ?? (requestIdentifier === null ? null : sessionDialogLogDirectory(env));
+    if (!directory || String(request.path).split('?')[0].includes('/conversations/')) return;
     {
       const redact=makeRedactor(env,{preserveJsonNumbers:true});
       // Scrubbing credentials can change a header name such as the dialog ID header.

@@ -230,7 +230,9 @@ function syntheticTree() {
   put(root, 'rust/tests/web/alpha.test.mjs', '');
   put(root, 'data/seed/languages.lino', 'languages\n  language "en"\n    name "English"\n    status "complete"\n    uncovered_behavior "none"\n');
   put(root, 'data/benchmarks/external-results.lino', 'result\n  record_type external_benchmark_result\n  suite "s"\n  date "2026-10-01"\n  slice "2"\n  passed 1\n  total 2\n'
-    + 'result\n  record_type external_benchmark_result\n  suite "s"\n  date "2026-10-01"\n  slice "10"\n  passed 3\n  total 4\n');
+    + 'result\n  record_type external_benchmark_result\n  suite "s"\n  date "2026-10-01"\n  slice "10"\n  passed 3\n  total 4\n'
+    + 'result\n  record_type external_benchmark_result\n  suite "object_counting"\n  date "2026-10-01"\n  slice "20"\n  passed 0\n  total 20\n'
+    + '  invalid_grading_reason "The evaluator discarded alternate targets."\n');
   put(root, 'data/meta/self-hosting-ledger.lino', 'self_hosting\n  release\n    tag "v1"\n    percentage_basis_points 10\n');
   for (const name of ['debt-ratchet', 'core-boundary-ledger', 'handler-migration-ledger', 'ladder-ratchet']) put(root, `data/meta/${name}.lino`, `${name}\n`);
   put(root, 'data/meta/worker-line-budget/a.lino', 'a\n');
@@ -333,6 +335,9 @@ describe('the twins on a synthetic tree print what the Rust source formats', () 
     assert.equal(run(root, 'render-status', '--check').stdout, 'status surfaces are current\n');
     const status = read('docs/status.md');
     assert.ok(status.includes('| `s` | 2026-10-01 | 10 | 3 | 4 |  |\n'), status);
+    const invalidRow = '| `object_counting` | 2026-10-01 | 20 | 0 (invalid grader) | 20 |  |\n';
+    assert.ok(status.includes(invalidRow), status);
+    assert.ok(read('docs/benchmarks.md').includes(invalidRow));
     assert.ok(status.includes('| `implemented` | 1 |\n| `not-delivered` | 1 |\n| `superseded` | 1 |\n'));
     assert.ok(status.includes('| `data/meta/worker-line-budget/*.lino` | 1 files |\n'));
     assert.ok(read('README.md').endsWith('\n\n<!-- status:begin self-hosting -->\nLatest ledger row: `v1`; release share `10` basis points, trailing share `` basis points, target `` basis points.\n<!-- status:end self-hosting -->\n'));

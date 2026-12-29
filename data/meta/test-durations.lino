@@ -6,12 +6,11 @@ test_durations
   lower-bound-run 45636781871
   lower-bound "Issue #1639: entries renamed by the agentic_coding module move follow their tests, entries naming no listed test are dropped, and every test the main run 45636781871 reported running past 60 seconds weighs at least the time from its start to its result or to the shard budget. Those are lower bounds under 4-thread contention, not single-test timings; regenerate replaces them."
   partition-note "Issue #1656: report_4031, report_4034 and report_4035 replace one combined cited-issue replay. Their initial weights provisionally spread the old aggregate across separate cases."
+  partition-note "Issue #1698: divide the former 1055s TypeScript research weight according to the prebuilt baseline replay (505.722s cold, 438.671s reuse). Each case verifies one phase with the same expected source bytes."
   unit seconds
   floor "Only tests at or above 1 second are recorded, at most 700; the rest weigh default-seconds each."
   default-seconds 0.092
   regenerate "node experiments/formal_ai_subagent/ci-durations.mjs --tests --write"
-  test "agentic_coding::coding_research_production::canonical_native_production_route_handles_cold_held_out_typescript_and_reuses_without_writes"
-    seconds 1055
   test "agentic_coding::issue_558_source_links::serialized_owned_source_shard_4"
     seconds 744
   test "agentic_coding::issue_1562_cited_programs::a_session_whose_only_written_file_is_named_by_no_obligation_commits_nothing"
@@ -20,8 +19,12 @@ test_durations
     seconds 675
   test "issue_1138_family_migration::held_out_family_paraphrases_route_to_the_family_interpreter"
     seconds 602
+  test "agentic_coding::coding_research_production::canonical_native_production_route_handles_cold_held_out_typescript"
+    seconds 565
   test "coding_discovery::composition_search::search_is_deterministic_across_runs"
     seconds 520.4
+  test "agentic_coding::coding_research_production::canonical_native_production_route_reuses_held_out_typescript_without_writes"
+    seconds 490
   test "coding_discovery::multilingual::five_language_paraphrases_share_specs_concepts_and_verified_compositions"
     seconds 489
   test "agentic_coding::issue_558_source_links::serialized_owned_source_shard_0"

@@ -57,9 +57,9 @@ curl -fsSL https://raw.githubusercontent.com/link-assistant/formal-ai/main/scrip
 curl -fsSL https://raw.githubusercontent.com/link-assistant/formal-ai/main/scripts/install.sh | sh -s -- all
 ```
 
-The Telegram bot ships inside the CLI, so the `telegram` target installs the CLI;
-then run `formal-ai telegram` with a `@BotFather` token (see the
-[Telegram page](https://link-assistant.github.io/formal-ai/telegram/)).
+The Telegram bot's default deployment uses the published Docker image and a
+`@BotFather` token. The `telegram` installer target provides the CLI for host deployments.
+See the [Telegram setup guide](docs/configuration/telegram.md).
 
 ```powershell
 # Windows PowerShell (set FORMAL_AI_INSTALL_TARGET to pick a target):
@@ -71,7 +71,7 @@ $env:FORMAL_AI_INSTALL_TARGET='vscode'; irm https://raw.githubusercontent.com/li
 | Desktop app | [`/download/`](https://link-assistant.github.io/formal-ai/download/) | Electron shell with one-click services and a one-click VS Code extension install in Settings. |
 | VS Code extension | [`/vscode/`](https://link-assistant.github.io/formal-ai/vscode/) | Not on the Marketplace yet, so install it manually — the one-liner above, a downloaded `.vsix` ("VS Code Extension only" mode), or one click from the desktop app. |
 | CLI | [`/cli/`](https://link-assistant.github.io/formal-ai/cli/) | `cargo install formal-ai` or the universal installer. |
-| Telegram bot | [`/telegram/`](https://link-assistant.github.io/formal-ai/telegram/) | `telegram` installer target (installs the CLI that powers the bot); needs a `@BotFather` token. |
+| Telegram bot | [`/telegram/`](https://link-assistant.github.io/formal-ai/telegram/) | Published Docker image with a `@BotFather` token. Use the `telegram` installer target for a host deployment. |
 
 ## Universal Problem-Solving Algorithm
 
@@ -299,6 +299,10 @@ deliberately exposing it behind your own authentication boundary.
 
 ### `formal-ai with` / `with-formal-ai`
 
+If Cargo reports Formal AI is already installed and your shell returns
+`permission denied`, check which executable the shell is selecting before
+starting a client. See [CLI installation troubleshooting](docs/configuration/cli-installation.md).
+
 The wrapper command reads client templates from
 `data/seed/client-integrations.lino`, adds the right per-tool environment or
 config, and then runs the external CLI with the remaining arguments unchanged:
@@ -432,10 +436,15 @@ reported path remains available for debugging. If `FORMAL_AI_PROXY_LOG` names an
 existing proxy log, that path is included in the same final block.
 
 By default, server diagnostics record request IDs, routes, byte counts, timing,
-and status. Full dialog capture is off. Set `FORMAL_AI_DIALOG_LOG_DIR` to opt in
-to recording complete exchanges and conversation turns in Links Notation
-(`.lino`), grouped by `X-Formal-AI-Dialog-ID` or the first user prompt. Use
-`--silent` to disable server diagnostics and dialog capture. In ordinary mode,
+and status. A request that declares an agentic CLI session (the
+`X-Formal-AI-Dialog-ID` header, an OpenCode or Grok session header, a Claude
+Code transcript id or a Codex thread) is also captured in full, one file per
+session, under `~/.formal-ai/dialog-logs`, so every Claude Code, Codex or
+OpenCode session can be reported with its complete server log. Other requests
+stay metadata-only. Set `FORMAL_AI_DIALOG_LOG_DIR` to capture every dialog's
+complete exchanges and conversation turns in Links Notation (`.lino`), grouped
+by `X-Formal-AI-Dialog-ID` or the first user prompt. Use `--silent` to disable
+server diagnostics and dialog capture. In ordinary mode,
 memory and derivation recording follow their own settings.
 
 Run `formal-ai serve --ephemeral` or set `FORMAL_AI_EPHEMERAL=1` to answer using
@@ -443,7 +452,8 @@ existing memory read-only. This mode disables chat recording, background memory
 updates, server diagnostics, dialog capture, and derivation persistence, even
 when capture or trace options are set. Server-side agent execution and the
 stepping debugger require ordinary mode. `GET /health` reports `memory.mode`,
-`logs.status`, `logs.dialog_capture`, and `logs.derivation_capture`. See
+`logs.status`, `logs.dialog_capture`, `logs.session_capture`, and
+`logs.derivation_capture`. See
 [`docs/configuration/output-sessions.md`](docs/configuration/output-sessions.md)
 for capture, export, and provenance details.
 
@@ -731,6 +741,12 @@ agent --model formalai/formal-ai --permission-mode plan -p \
   "run ls to list files here"
 ```
 
+To include the matching server conversation in reports from a directly configured
+Agent CLI, use Agent 0.28.0 or later and add `"sendSessionId": true` to this
+local provider's `options`. Export `FORMAL_AI_REPORT_CLIENT=agent` before
+launching Agent so the report reads its native transcript. Enable session ID
+sharing for endpoints you trust with that ID.
+
 Run autonomous coding CLIs only in a repository, VM, or container where their
 file and shell actions are acceptable. formal-ai's local server answers model
 requests; it does not sandbox the client process that is driving tools. In
@@ -768,28 +784,33 @@ curl -s http://127.0.0.1:8080/telegram/webhook \
   -d '{"update_id":1,"message":{"message_id":7,"date":1,"chat":{"id":42,"type":"private"},"text":"Write me hello world program in Rust"}}'
 ```
 
-Docker-in-Docker Telegram bot image:
+Start the prepared Docker-in-Docker Telegram bot with its BotFather token.
 
 ```bash
-TELEGRAM_BOT_TOKEN=123:abc docker compose up
-
-docker run --rm --privileged \
+docker run -d --name formal-ai-telegram --restart unless-stopped --privileged \
   -e TELEGRAM_BOT_TOKEN=123:abc \
-  -e FORMAL_AI_MEMORY_PATH=/home/box/.formal-ai/memory.lino \
-  -v "$HOME/.formal-ai:/home/box/.formal-ai" \
+  -v formal-ai-telegram-state:/home/box/.formal-ai \
   -v formal-ai-telegram-docker:/var/lib/docker \
   ghcr.io/link-assistant/formal-ai:latest
+```
 
+The two named volumes persist the bot state and inner Docker data. See the
+[Telegram setup guide](docs/configuration/telegram.md) for private-chat setup,
+Guest Mode and Compose deployments that share a host memory store.
+
+```bash
 # Local build fallback:
 docker build -t formal-ai .
 docker run --rm --privileged \
   -e TELEGRAM_BOT_TOKEN=123:abc \
+  -v formal-ai-telegram-state:/home/box/.formal-ai \
   -v formal-ai-telegram-docker:/var/lib/docker \
   formal-ai
 
 # Preferred when Sysbox is available:
 docker run --rm --runtime=sysbox-runc \
   -e TELEGRAM_BOT_TOKEN=123:abc \
+  -v formal-ai-telegram-state:/home/box/.formal-ai \
   -v formal-ai-telegram-docker:/var/lib/docker \
   formal-ai
 ```
@@ -1018,6 +1039,9 @@ When I say `Какая у тебя модель личности?`, answer `У �
 
 ## Telegram Bot
 
+Start the prepared Docker-in-Docker image with a `@BotFather` token using the
+[Docker quick start](docs/configuration/telegram.md#quick-start).
+
 The `formal-ai telegram` subcommand defaults to long polling and keeps the webhook server available as an opt-in mode. The CLI is configured through [`lino-arguments`](https://github.com/link-foundation/lino-arguments) (a clap-compatible derive), so every flag also reads from the matching environment variable and from `.lenv`/`.env` files in the working directory.
 
 ### Long polling (default)
@@ -1032,12 +1056,10 @@ cargo run --manifest-path rust/Cargo.toml -- telegram --mode polling \
 
 The polling client shells out to `curl`, calls Telegram's `getUpdates`, advances the offset after each batch, and replies through `sendMessage` with HTML formatting. The same `FormalAiEngine` used by the library, HTTP API, and web demo is reused, so polling answers match the other surfaces.
 
-The Docker image uses this polling command as its default `CMD`, so the
-container starts the bot as soon as `TELEGRAM_BOT_TOKEN` is set. Commands that
-need nested containers should run through the bundled `$` wrapper with
-`--isolated docker`; `start-command` records command output and metadata under
-`/tmp/start-command/logs/`. Issue #195 called this `--isolation docker`; the
-current Link Foundation Start CLI documents the flag as `--isolated docker`.
+The image starts long polling when `TELEGRAM_BOT_TOKEN` is set. The bot runs
+each approved command in a disposable container using the image's inner Docker
+daemon. The [Telegram setup guide](docs/configuration/telegram.md) covers
+consent, workspace storage, and the optional Start backend.
 
 ### Webhook (opt-in)
 
@@ -1256,5 +1278,5 @@ rust-script scripts/decode-github-issue-url.rs --url 'https://github.com/link-as
 See [REQUIREMENTS.md](REQUIREMENTS.md) for the cumulative requirement matrix and [docs/case-studies/issue-1/README.md](docs/case-studies/issue-1/README.md) for the collected research and implementation plan.
 
 <!-- status:begin self-hosting -->
-Latest ledger row: `v0.358.0`; release share `0` basis points, trailing share `0` basis points, target `389` basis points.
+Latest ledger row: `v0.359.12`; release share `0` basis points, trailing share `0` basis points, target `389` basis points.
 <!-- status:end self-hosting -->

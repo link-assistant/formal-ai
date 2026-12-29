@@ -6,6 +6,27 @@ use super::capability_router::classify_tool;
 use super::planner::Capability;
 use super::planner::PlannedToolCall;
 
+/// The narration for `calls` in a turn whose earlier steps already called
+/// the `earlier` tools: a question round after another one in the same turn
+/// says nothing, so a client that takes one question per call (the Codex
+/// single-select fallback) does not hear "Let me ask you a few questions"
+/// before every question (issue #1668). Mirrors `turnActionNarration`.
+#[must_use]
+pub fn turn_action_narration<'tool>(
+    prompt: &str,
+    calls: &[PlannedToolCall],
+    earlier: impl IntoIterator<Item = &'tool str>,
+) -> String {
+    let asks = |tool: &str| classify_tool(tool) == Some(Capability::AskUser);
+    let repeated_round =
+        calls.first().is_some_and(|call| asks(call.tool.as_str())) && earlier.into_iter().any(asks);
+    if repeated_round {
+        String::new()
+    } else {
+        tool_action_narration(prompt, calls)
+    }
+}
+
 /// Render a concise, localized explanation for an imminent agentic action.
 ///
 /// Natural language stays in the seed catalog. The planner selects the concrete

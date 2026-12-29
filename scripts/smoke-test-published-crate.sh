@@ -11,6 +11,14 @@ trap 'rm -rf "$install_root"' EXIT
 cargo install formal-ai \
   --version "=${version}" \
   --locked \
-  --root "$install_root" \
-  --bin formal-ai
+  --root "$install_root"
+export PATH="$install_root/bin:$PATH"
+for cli in formal-ai with-formal-ai; do
+  install_path="$install_root/bin/$cli"
+  if [[ ! -x "$install_path" || "$(command -v "$cli")" != "$install_path" ]]; then
+    printf 'Cargo install did not provide an executable %s on PATH at %s\n' "$cli" "$install_path" >&2
+    exit 1
+  fi
+  "$cli" --version
+done
 "$install_root/bin/formal-ai" --help >/dev/null

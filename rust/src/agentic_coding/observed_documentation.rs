@@ -263,7 +263,7 @@ pub(super) fn plan_observed_documentation(
         .and_then(|values| values.iter().map(Value::as_str).collect::<Option<Vec<_>>>());
     let target = target_value.as_str();
     let valid = sources.as_ref().is_some_and(|sources| {
-        !sources.is_empty()
+        (!sources.is_empty() || contract["attachmentSource"] == true)
             && sources.len() <= 16
             && sources.iter().all(|path| owned_path(path))
             && target.is_some_and(owned_path)

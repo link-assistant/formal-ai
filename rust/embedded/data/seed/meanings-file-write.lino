@@ -105,6 +105,20 @@ meanings
     lexeme hi में
     lexeme zh 到 在
     lexeme es en hacia
+  file-write-input-path
+    defined-by relation
+    role file-write-input-path-cue
+    precondition "a source phrase is adjacent to a path named in a request to write something"
+    effect "the adjacent path is evidence of an input to the requested work"
+    unit "not applicable"
+    example "write a regex that matches file dates.txt"
+    lexeme en
+      words "for file" "for the file" "matches file" "matches the file" "matching file" "matching the file"
+      words "using file" "using the file" "entries in" "lines in" "read from"
+    lexeme ru "для файла" "из файла" "по файлу" "строки в файле"
+    lexeme hi "के लिए" "से पढ़कर" "में मौजूद" "में दर्ज"
+    lexeme zh "匹配文件" "读取文件" "根据文件"
+    lexeme es "para el archivo" "desde el archivo" "usando el archivo" "coincida con el archivo" "líneas en"
   file_leading_line_constraint
     defined-by relation
     role file_leading_line_constraint_lead

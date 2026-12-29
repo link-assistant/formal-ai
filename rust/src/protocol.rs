@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::agentic_coding::command_reroute::plan_symbolic_command_reroute;
-use crate::agentic_coding::narration::tool_action_narration;
+use crate::agentic_coding::narration::turn_action_narration;
 use crate::agentic_coding::planner::{AgenticPlan, plan_chat_step};
 use crate::dreaming_application::{
     applied_amendment_steps, apply_retained_amendments, solve_with_standing_requirements,
@@ -22,6 +22,8 @@ use crate::protocol_responses::{custom_response_tool_input, is_custom_response_t
 pub use crate::protocol_responses::{apply_patch_input, response_arguments_for_tool};
 use crate::solver::UniversalSolver;
 
+mod answer_metadata;
+pub use answer_metadata::{AnswerMetadata, AnswerProvenance, AnswerStatus};
 mod chat_message;
 pub use chat_message::{ChatMessage, FunctionCall, MessageContent, MessageContentPart, ToolCall};
 mod chat_request;
@@ -32,7 +34,9 @@ pub use content::{
     client_working_directory, latest_user_request, observed_directory, system_prompt_text,
 };
 mod cnl;
+pub mod markdown_headings;
 mod output;
+pub mod readable_url;
 mod recording;
 mod request_context;
 mod responses_input;
@@ -452,7 +456,8 @@ fn chat_completion_from_plan(
     );
     let (message, finish_reason, completion_tokens) = match plan {
         AgenticPlan::ToolCalls(calls) => {
-            let narration = tool_action_narration(prompt, &calls);
+            let narration =
+                turn_action_narration(prompt, &calls, tools_this_turn(&request.messages));
             let tool_calls: Vec<_> = calls
                 .into_iter()
                 .enumerate()
@@ -538,12 +543,14 @@ fn chat_completion_from_symbolic(
     let completion_tokens = estimate_tokens(&symbolic_answer.answer);
     let learning_trace =
         crate::self_improvement::learning_trace_from_symbolic_answer(prompt, &symbolic_answer);
+    let formal_ai = AnswerMetadata::from_symbolic(&symbolic_answer);
     let thinking_steps = symbolic_answer.thinking_steps;
     let reasoning = render_thinking_steps(&thinking_steps);
-    let refusal = (structured && symbolic_answer.intent == "tool_call_refused")
+    let refusal = (structured && formal_ai.status == AnswerStatus::Refused)
         .then(|| symbolic_answer.answer.clone());
     let mut message = ChatMessage::assistant(symbolic_answer.answer);
     message.refusal = refusal;
+    message.formal_ai = Some(formal_ai);
     message.thinking_steps = thinking_steps;
     message.reasoning_content.clone_from(&reasoning);
     message.reasoning = reasoning;
@@ -590,8 +597,10 @@ pub fn create_response_with_solver_and_memory(
     solver: &UniversalSolver,
     memory_events: &[MemoryEvent],
 ) -> ResponseObject {
+    let before = crate::source_fetch::network_retrieval_count();
     let mut response = create_unstructured_response(request, solver, memory_events);
     structured_output::project_response(request, &mut response);
+    response.formal_ai.observe_retrieval_since(before);
     response
 }
 
@@ -671,20 +680,26 @@ fn response_from_plan(
     let mut evidence_links = Vec::new();
     let (output, output_tokens) = match plan {
         AgenticPlan::ToolCalls(calls) => {
-            let narration = tool_action_narration(prompt, &calls);
+            let narration = turn_action_narration(
+                prompt,
+                &calls,
+                tools_this_turn(&request.to_chat_completion_request().messages),
+            );
             let mut items = Vec::with_capacity(calls.len().saturating_add(1));
             let mut output_tokens = estimate_tokens(&narration);
-            items.push(ResponseOutputItem::Message(ResponseOutputMessage {
-                id: stable_id("msg", &narration),
-                kind: String::from("message"),
-                role: String::from("assistant"),
-                content: vec![ResponseOutputContent {
-                    kind: String::from("output_text"),
-                    text: narration,
-                    refusal: None,
-                }],
-                thinking_steps: Vec::new(),
-            }));
+            if !narration.is_empty() {
+                items.push(ResponseOutputItem::Message(ResponseOutputMessage {
+                    id: stable_id("msg", &narration),
+                    kind: String::from("message"),
+                    role: String::from("assistant"),
+                    content: vec![ResponseOutputContent {
+                        kind: String::from("output_text"),
+                        text: narration,
+                        refusal: None,
+                    }],
+                    thinking_steps: Vec::new(),
+                }));
+            }
             for (index, call) in calls.into_iter().enumerate() {
                 let tool = call.tool;
                 let planned_arguments = call.arguments;
@@ -790,6 +805,7 @@ fn response_from_plan(
         object: String::from("response"),
         created_at: response_timestamp(),
         status: String::from("completed"),
+        formal_ai: AnswerMetadata::default(),
         model,
         output,
         usage: ResponseUsage {
@@ -802,4 +818,15 @@ fn response_from_plan(
         text: None,
         thinking_steps: Vec::new(),
     }
+}
+
+/// The tools the assistant already called since the latest user request
+/// (mirrors `toolsThisTurn` in `js/server/agentic.mjs`).
+fn tools_this_turn(messages: &[ChatMessage]) -> Vec<&str> {
+    let start = content::latest_user_turn(messages).map_or(0, |(index, _)| index);
+    messages[start..]
+        .iter()
+        .flat_map(|message| message.tool_calls.iter())
+        .map(|call| call.function.name.as_str())
+        .collect()
 }

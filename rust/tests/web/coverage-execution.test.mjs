@@ -29,6 +29,27 @@ test('the recorded cold-research timeout is prioritized alone without losing its
   assert.equal(shards.flat().length, listing.length);
 });
 
+test('the two TypeScript research phases have separate test and scheduling identities', () => {
+  const moduleName = 'agentic_coding::coding_research_production::';
+  const names = [
+    'canonical_native_production_route_handles_cold_held_out_typescript',
+    'canonical_native_production_route_reuses_held_out_typescript_without_writes',
+  ];
+  const source = readFileSync(new URL('../unit/agentic-coding/coding_research_production.rs', import.meta.url), 'utf8');
+  const registered = [...source.matchAll(/#\[test\]\s+fn (\w+)\(/g)].map(([, name]) => name);
+  for (const name of names) assert.ok(registered.includes(name), name);
+  assert.ok(!registered.includes(`${names[0]}_and_reuses_without_writes`));
+
+  const entries = names.map(name => `unit\t${moduleName}${name}`);
+  for (const ledger of ['test-durations.lino', 'coverage-test-weights.lino']) {
+    const weights = parseTestDurations(readFileSync(`data/meta/${ledger}`, 'utf8'));
+    const seconds = durationLookup(weights);
+    for (const name of names) assert.ok(weights.has(`${moduleName}${name}`), `${ledger}: ${name}`);
+    const { shards } = planShards(entries, 2, seconds);
+    for (const entry of entries) assert.ok(shards.some(shard => shard.length === 1 && shard[0] === entry));
+  }
+});
+
 function fakeHarness() {
   const directory = mkdtempSync(join(tmpdir(), 'coverage-queue-contract-'));
   const path = join(directory, 'harness.mjs');

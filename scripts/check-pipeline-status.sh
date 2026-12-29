@@ -27,6 +27,7 @@
 # INPUT
 #   NEEDS_JSON  `toJSON(needs)`: a map of job-id -> {result, outputs}.
 #   IS_MAIN     "true" when this is a push to the default branch.
+#   PUBLISHED_SOURCE_SHA  set by the exact published release dispatch.
 set -euo pipefail
 
 : "${NEEDS_JSON:?NEEDS_JSON is required (pass toJSON(needs))}"
@@ -73,6 +74,13 @@ if [ -n "$cancelled" ]; then
     echo "::error::Pipeline has cancelled jobs: ${cancelled}. Required checks are incomplete; inspect their logs for a timeout or cancellation."
     status=1
   fi
+fi
+
+if [ -n "${PUBLISHED_SOURCE_SHA:-}" ] && ! jq -e \
+  '."fast-pr-lint".result == "success" and ."native-type-check".result == "success"' \
+  <<< "$NEEDS_JSON" > /dev/null; then
+  echo '::error::Published source checks require successful fast and native checks.'
+  status=1
 fi
 
 if [ "$status" -eq 0 ]; then

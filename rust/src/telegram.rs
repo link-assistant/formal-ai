@@ -1,30 +1,36 @@
 mod markdown;
+mod polling_configuration;
+
+pub use polling_configuration::TelegramPollingConfig;
 
 use markdown::html_escape;
-pub use markdown::telegram_html_from_markdown;
+pub use markdown::{
+    EXPANDABLE_QUOTE_LINES, balance_telegram_html_parts, telegram_html_from_markdown,
+    telegram_plain_from_html,
+};
 
 use std::error::Error;
-use std::fmt::{Display, Formatter, Write};
+use std::fmt::{Display, Formatter};
 
 use serde::{Deserialize, Serialize};
 
 use crate::attachment_context::{Attachment, compose_prompt_with_attachments};
 use crate::engine::{ThinkingStep, naturalize_thinking_step_in, thinking_answer_language};
 use crate::solver::{ExecutionSurface, SolverConfig, UniversalSolver};
+use crate::telegram_bot::access::{BotIdentity, ChatKind, GateInput, MessageEntity, addressed};
 
 const TEXT_ONLY_MESSAGE: &str = "I can only process Telegram text messages in this implementation. Send a text prompt or a message caption.";
-const DEFAULT_API_BASE: &str = "https://api.telegram.org";
 /// Telegram rejects `sendMessage` payloads whose text exceeds 4096 characters,
 /// so the supplementary thinking blockquote (issue #488) is only appended when
 /// the whole reply still fits within this budget.
 const TELEGRAM_MAX_MESSAGE_LEN: usize = 4096;
+/// Bytes kept free in each split part for tags closed at its end and reopened
+/// at the start of the next part (issue #1677 fence-aware splitting).
+const TELEGRAM_SPLIT_TAG_RESERVE: usize = 160;
 /// Crate version advertised by the `/version` bot command. Tracks
 /// `Cargo.toml` automatically so every release reports the right number
 /// without manual bumps (issue #72).
 const FORMAL_AI_VERSION: &str = env!("CARGO_PKG_VERSION");
-const DEFAULT_POLL_TIMEOUT_SECONDS: u32 = 30;
-const DEFAULT_POLL_LIMIT: u32 = 100;
-const POLL_CONNECT_TIMEOUT_PADDING_SECONDS: u32 = 10;
 /// Minimum gap between consecutive `editMessageText` calls on the same chat
 /// (issue #488). Telegram throttles bots to roughly one message-affecting
 /// operation per chat per second; this debounce keeps the progressive thinking
@@ -141,7 +147,9 @@ struct TelegramMessage {
     #[serde(default)]
     caption: Option<String>,
     #[serde(default)]
-    entities: Vec<TelegramEntity>,
+    entities: Vec<MessageEntity>,
+    #[serde(default)]
+    caption_entities: Vec<MessageEntity>,
     #[serde(default)]
     reply_to_message: Option<Box<Self>>,
     #[serde(default)]
@@ -242,49 +250,40 @@ struct TelegramChat {
     id: i64,
     #[serde(default, rename = "type")]
     kind: Option<String>,
-    #[serde(default)]
-    title: Option<String>,
-}
-
-#[derive(Debug, Deserialize)]
-struct TelegramEntity {
-    #[serde(rename = "type")]
-    kind: String,
 }
 
 #[derive(Debug, Deserialize)]
 struct TelegramUser {
     #[serde(default)]
+    id: Option<i64>,
+    #[serde(default)]
     is_bot: bool,
 }
 
-fn message_is_in_public_chat(chat: &TelegramChat) -> bool {
-    matches!(
-        chat.kind.as_deref(),
-        Some("group" | "supergroup" | "channel")
-    )
-}
-
-fn message_addresses_bot(message: &TelegramMessage) -> bool {
-    if message
-        .entities
-        .iter()
-        .any(|entity| entity.kind == "mention" || entity.kind == "bot_command")
-    {
-        return true;
-    }
-    if let Some(reply) = &message.reply_to_message
-        && reply.from.as_ref().is_some_and(|user| user.is_bot)
-    {
-        return true;
-    }
-    if let Some(title) = &message.chat.title {
-        let lower = title.to_lowercase();
-        if lower.contains("formal") || lower.contains("formal_ai") || lower.contains("formal-ai") {
-            return true;
-        }
-    }
-    false
+/// Issue #1677: the stateless webhook gates public chats like the polling
+/// bot, minus per-chat triggers. Only a mention, a reply to a bot message or a
+/// bot command addresses the bot; the old chat-title heuristic is gone. When
+/// `FORMAL_AI_TELEGRAM_BOT_USERNAME` is set, mentions and `/cmd@name` must
+/// name this bot.
+fn message_addresses_bot(message: &TelegramMessage, username: Option<&str>) -> bool {
+    let bot = BotIdentity {
+        username: username.map(str::to_owned),
+        ..BotIdentity::default()
+    };
+    let (text, entities) = message.text_and_entities();
+    let input = GateInput {
+        chat: ChatKind::parse(message.chat.kind.as_deref()),
+        text: text.unwrap_or_default(),
+        entities,
+        reply_to: message.reply_to_message.as_ref().map(|reply| {
+            let from = reply.from.as_ref();
+            (
+                from.and_then(|user| user.id),
+                from.is_some_and(|user| user.is_bot),
+            )
+        }),
+    };
+    addressed(&input, &bot, &[]).is_addressed()
 }
 
 pub fn handle_telegram_webhook(
@@ -296,15 +295,53 @@ pub fn handle_telegram_webhook(
         return Ok(None);
     };
 
-    if message_is_in_public_chat(&message.chat) && !message_addresses_bot(&message) {
-        return Ok(None);
-    }
-
-    Ok(Some(reply_for_message(&message)))
+    let username = configured_bot_username();
+    Ok(message_addresses_bot(&message, username.as_deref())
+        .then(|| compose_telegram_reply(&message, username.as_deref()).reply))
 }
 
-fn reply_for_message(message: &TelegramMessage) -> TelegramWebhookReply {
-    compose_telegram_reply(message).reply
+fn configured_bot_username() -> Option<String> {
+    std::env::var("FORMAL_AI_TELEGRAM_BOT_USERNAME")
+        .ok()
+        .map(|name| name.trim().trim_start_matches('@').to_owned())
+        .filter(|name| !name.is_empty())
+}
+
+impl TelegramMessage {
+    fn text_and_entities(&self) -> (Option<&str>, &[MessageEntity]) {
+        match self.text.as_deref() {
+            Some(text) => (Some(text), &self.entities),
+            None => (self.caption.as_deref(), &self.caption_entities),
+        }
+    }
+}
+
+/// Drop a leading `@bot` mention (issue #1677) so the solver sees the question.
+fn strip_mention_entity<'a>(
+    text: &'a str,
+    entities: &[MessageEntity],
+    username: Option<&str>,
+) -> &'a str {
+    let Some(entity) = entities
+        .iter()
+        .find(|entity| entity.kind == "mention" && entity.offset == 0)
+    else {
+        return text;
+    };
+    let mention = crate::telegram_bot::access::entity_text(text, entity);
+    let Some(name) = mention.strip_prefix('@') else {
+        return text;
+    };
+    if name.is_empty()
+        || !name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+        || username.is_some_and(|own| !own.eq_ignore_ascii_case(name))
+    {
+        return text;
+    }
+    text.strip_prefix(mention.as_str())
+        .map_or(text, |rest| rest.trim_start_matches([',', ':']).trim())
 }
 
 /// Final reply text plus the thinking steps that produced it (issue #488).
@@ -321,8 +358,12 @@ struct TelegramReplyBundle {
     continuation_parts: Vec<String>,
 }
 
-fn compose_telegram_reply(message: &TelegramMessage) -> TelegramReplyBundle {
-    let raw_text = message.text.as_deref().or(message.caption.as_deref());
+fn compose_telegram_reply(
+    message: &TelegramMessage,
+    username: Option<&str>,
+) -> TelegramReplyBundle {
+    let (text, entities) = message.text_and_entities();
+    let raw_text = text.map(|text| strip_mention_entity(text, entities, username));
     // Fold any attached document/photo/media into the same `Attached files:`
     // context every other surface builds, so an attachment-only message (or a
     // caption plus a file) reaches the solver as a grounded prompt (issue #535).
@@ -403,7 +444,12 @@ fn label_telegram_reply_parts(text: String) -> (String, Vec<String>) {
     // when the final part count has more digits than the first part number.
     let digits = text.len().ilog10() as usize + 1;
     let label_bytes = "\n\n[part /]".len() + 2 * digits;
-    let mut parts = split_telegram_reply_parts(&text, TELEGRAM_MAX_MESSAGE_LEN - label_bytes);
+    // Issue #1677: parts are re-balanced so a split never leaves a fenced code
+    // block (or any other tag) open; reserve room for the reopened tags.
+    let mut parts = markdown::balance_telegram_html_parts(split_telegram_reply_parts(
+        &text,
+        TELEGRAM_MAX_MESSAGE_LEN - label_bytes - TELEGRAM_SPLIT_TAG_RESERVE,
+    ));
     let total = parts.len();
     let first = parts.remove(0);
     for (index, part) in parts.iter_mut().enumerate() {
@@ -438,6 +484,7 @@ pub(crate) fn split_telegram_reply_parts(text: &str, limit: usize) -> Vec<String
                 while !rest.is_char_boundary(end) {
                     end -= 1;
                 }
+                end = avoid_splitting_markup(rest, end);
                 current.push_str(&rest[..end]);
                 rest = &rest[end..];
             }
@@ -448,6 +495,20 @@ pub(crate) fn split_telegram_reply_parts(text: &str, limit: usize) -> Vec<String
         parts.push(current);
     }
     parts
+}
+
+/// Move a mid-line cut back before an unfinished `<tag …>` or `&entity;`, so
+/// a split never breaks Telegram HTML markup in half.
+fn avoid_splitting_markup(text: &str, end: usize) -> usize {
+    let head = &text[..end];
+    let tag_open = head.rfind('<').filter(|open| !head[*open..].contains('>'));
+    let entity_open = head
+        .rfind('&')
+        .filter(|open| !head[*open..].contains(';') && end - open < 8);
+    match tag_open.into_iter().chain(entity_open).min() {
+        Some(cut) if cut > 0 => cut,
+        _ => end,
+    }
 }
 
 /// Render the solver's concrete thinking steps as a Telegram expandable
@@ -477,6 +538,123 @@ fn telegram_thinking_blockquote(steps: &[ThinkingStep]) -> Option<String> {
     Some(format!("<blockquote expandable>💭 {body}</blockquote>"))
 }
 
+/// One solver answer for the stateful bot (issue #1677).
+#[derive(Debug, Clone)]
+pub struct BotAnswer {
+    /// Detected intent (logged in the question log).
+    pub intent: String,
+    /// Markdown answer text.
+    pub markdown: String,
+    /// Trace id for the `/trace` footer.
+    pub trace: Option<String>,
+    /// Thinking steps for the progressive animation.
+    pub steps: Vec<ThinkingStep>,
+    /// Generated program the bot may run in the conversation sandbox.
+    pub recipe: Option<crate::engine::ExecutionRecipe>,
+}
+
+/// Solve one prompt the way the Telegram surface does, without the
+/// process-global execution backend (the bot runs code in its own sandbox).
+#[must_use]
+pub fn solve_for_bot(prompt: &str, raw_text: Option<&str>) -> BotAnswer {
+    let trimmed = prompt.trim();
+    let plain = |intent: &str, markdown: String| BotAnswer {
+        intent: intent.to_owned(),
+        markdown,
+        trace: None,
+        steps: Vec::new(),
+        recipe: None,
+    };
+    if trimmed.is_empty() {
+        return plain("text_only", String::from(TEXT_ONLY_MESSAGE));
+    }
+    if is_version_command(trimmed) {
+        return plain("version", version_reply_text());
+    }
+    if let Some(report) = raw_text.and_then(crate::agentic_coding::issue_form_for_prompt) {
+        return plain("issue_form", report);
+    }
+    let symbolic = telegram_solver().solve(trimmed);
+    let trace = symbolic
+        .evidence_links
+        .iter()
+        .find_map(|link| link.strip_prefix("trace:").map(str::to_owned));
+    BotAnswer {
+        intent: symbolic.intent,
+        markdown: symbolic.answer,
+        trace,
+        steps: symbolic.thinking_steps,
+        recipe: symbolic.execution_recipe.map(|recipe| *recipe),
+    }
+}
+
+/// Render a Markdown reply into Telegram message parts (issue #1677 §8).
+///
+/// With `html` the Markdown becomes Telegram HTML, the collapsed thinking
+/// blockquote is appended when it fits, and split parts are re-balanced so
+/// no tag (in particular a fenced code block) is left open across messages.
+/// Without `html` the text is sent verbatim and split at line boundaries.
+#[must_use]
+pub fn render_bot_reply(
+    markdown: &str,
+    trace: Option<&str>,
+    steps: &[ThinkingStep],
+    html: bool,
+) -> Vec<String> {
+    let mut text = if html {
+        telegram_html_from_markdown(markdown)
+    } else {
+        markdown.to_owned()
+    };
+    let footer = trace.map(|trace| format!("\n\n/trace {trace}"));
+    if html && let Some(thinking) = telegram_thinking_blockquote(steps) {
+        let footer_length = footer.as_deref().map_or(0, str::len);
+        if text.len() + 2 + thinking.len() + footer_length <= TELEGRAM_MAX_MESSAGE_LEN {
+            text.push_str("\n\n");
+            text.push_str(&thinking);
+        }
+    }
+    if let Some(footer) = footer {
+        text.push_str(&footer);
+    }
+    if html {
+        let (first, mut rest) = label_telegram_reply_parts(text);
+        rest.insert(0, first);
+        return rest;
+    }
+    if text.len() <= TELEGRAM_MAX_MESSAGE_LEN {
+        return vec![text];
+    }
+    split_telegram_reply_parts(&text, TELEGRAM_MAX_MESSAGE_LEN - 32)
+}
+
+/// Progressive thinking snapshots (issue #488), capped at `max_edits`.
+#[must_use]
+pub fn thinking_snapshots(steps: &[ThinkingStep], max_edits: usize) -> Vec<String> {
+    let total = steps.len();
+    let cap = max_edits.min(total);
+    let mut snapshots = Vec::new();
+    let mut last_visible = 0;
+    for index in 0..cap {
+        let visible = ((index + 1) * total).div_ceil(cap).min(total);
+        if visible == last_visible {
+            continue;
+        }
+        last_visible = visible;
+        if let Some(text) = telegram_thinking_blockquote(&steps[..visible])
+            && text.len() <= TELEGRAM_MAX_MESSAGE_LEN
+        {
+            snapshots.push(text);
+        }
+    }
+    snapshots
+}
+
+/// Placeholder shown before the first thinking snapshot.
+pub const THINKING_PLACEHOLDER: &str = TELEGRAM_THINKING_INITIAL_PLACEHOLDER;
+/// Debounce between thinking edits, in milliseconds.
+pub const THINKING_EDIT_DEBOUNCE_MS: u64 = TELEGRAM_THINKING_EDIT_DEBOUNCE_MS;
+
 fn telegram_solver() -> UniversalSolver {
     let mut config = SolverConfig::from_env();
     config.execution_surface = ExecutionSurface::Telegram;
@@ -491,79 +669,6 @@ fn is_version_command(text: &str) -> bool {
 
 fn version_reply_text() -> String {
     format!("formal-ai {FORMAL_AI_VERSION}")
-}
-
-/// Options that control how the long-polling loop talks to Telegram.
-///
-/// `api_base` is the Telegram Bot API root (`<https://api.telegram.org>` by default).
-/// `token` is the bot token without the leading `bot` prefix.
-/// `timeout_seconds` is forwarded to Telegram's `getUpdates` long-polling timeout.
-/// `limit` is forwarded to Telegram's `getUpdates` limit parameter (1-100).
-/// `allowed_updates` is forwarded as JSON to Telegram so the bot can restrict the
-/// update types it receives.
-#[derive(Debug, Clone)]
-pub struct TelegramPollingConfig {
-    pub api_base: String,
-    pub token: String,
-    pub timeout_seconds: u32,
-    pub limit: u32,
-    pub allowed_updates: Vec<String>,
-}
-
-impl TelegramPollingConfig {
-    #[must_use]
-    pub fn new(token: impl Into<String>) -> Self {
-        Self {
-            api_base: String::from(DEFAULT_API_BASE),
-            token: token.into(),
-            timeout_seconds: DEFAULT_POLL_TIMEOUT_SECONDS,
-            limit: DEFAULT_POLL_LIMIT,
-            allowed_updates: Vec::new(),
-        }
-    }
-
-    #[must_use]
-    pub fn get_updates_url(&self, offset: Option<i64>) -> String {
-        let mut url = format!(
-            "{}/bot{}/getUpdates?timeout={}&limit={}",
-            self.api_base.trim_end_matches('/'),
-            self.token,
-            self.timeout_seconds,
-            self.limit
-        );
-        if let Some(offset_value) = offset {
-            let _ = write!(url, "&offset={offset_value}");
-        }
-        if !self.allowed_updates.is_empty() {
-            let encoded = url_encode(&serialize_string_array(&self.allowed_updates));
-            let _ = write!(url, "&allowed_updates={encoded}");
-        }
-        url
-    }
-
-    #[must_use]
-    pub fn send_message_url(&self) -> String {
-        format!(
-            "{}/bot{}/sendMessage",
-            self.api_base.trim_end_matches('/'),
-            self.token
-        )
-    }
-
-    #[must_use]
-    pub fn edit_message_text_url(&self) -> String {
-        format!(
-            "{}/bot{}/editMessageText",
-            self.api_base.trim_end_matches('/'),
-            self.token
-        )
-    }
-
-    #[must_use]
-    pub const fn http_timeout_seconds(&self) -> u32 {
-        self.timeout_seconds
-            .saturating_add(POLL_CONNECT_TIMEOUT_PADDING_SECONDS)
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -700,7 +805,8 @@ pub fn parse_get_updates_response(body: &str) -> Result<ParsedUpdatesBatch, Tele
 }
 
 fn reply_for_polling_message(message: &TelegramMessage) -> TelegramPollingReply {
-    let bundle = compose_telegram_reply(message);
+    let username = configured_bot_username();
+    let bundle = compose_telegram_reply(message, username.as_deref());
     let progressive_edits = build_progressive_thinking_edits(
         &bundle.thinking_steps,
         bundle.reply.text.clone(),
@@ -778,39 +884,4 @@ fn build_progressive_thinking_edits(
         delay_before_ms: TELEGRAM_THINKING_EDIT_DEBOUNCE_MS,
     });
     edits
-}
-
-fn serialize_string_array(values: &[String]) -> String {
-    let mut buffer = String::from("[");
-    for (index, value) in values.iter().enumerate() {
-        if index > 0 {
-            buffer.push(',');
-        }
-        buffer.push('"');
-        for character in value.chars() {
-            match character {
-                '"' | '\\' => {
-                    buffer.push('\\');
-                    buffer.push(character);
-                }
-                _ => buffer.push(character),
-            }
-        }
-        buffer.push('"');
-    }
-    buffer.push(']');
-    buffer
-}
-
-fn url_encode(input: &str) -> String {
-    let mut encoded = String::with_capacity(input.len());
-    for byte in input.bytes() {
-        let character = byte as char;
-        if character.is_ascii_alphanumeric() || matches!(character, '-' | '_' | '.' | '~') {
-            encoded.push(character);
-        } else {
-            let _ = write!(encoded, "%{byte:02X}");
-        }
-    }
-    encoded
 }
