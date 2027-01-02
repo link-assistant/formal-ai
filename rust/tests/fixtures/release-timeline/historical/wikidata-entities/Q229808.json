@@ -23,6 +23,10 @@
         "es": {
           "language": "es",
           "value": "The Amazing Spider-Man"
+        },
+        "ja": {
+          "language": "ja",
+          "value": "アメイジング・スパイダーマン"
         }
       },
       "descriptions": {
