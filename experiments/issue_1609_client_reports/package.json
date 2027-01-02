@@ -12,8 +12,8 @@
   "overrides": {
     "semver": "7.8.6",
     "parse5": "8.1.1",
-    "glob": "14.0.6",
-    "minimatch": "11.0.10",
+    "glob": "15.0.21",
+    "minimatch": "11.0.33",
     "seroval": "1.8.2",
     "seroval-plugins": "1.8.0",
     "sharp": "0.35.5",

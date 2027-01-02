@@ -121,7 +121,7 @@ registry_entry npm/esbuild
   latest "0.28.2"
   source_url "https://registry.npmjs.org/esbuild"
 registry_entry npm/glob
-  latest "15.0.0"
+  latest "15.0.21"
   source_url "https://registry.npmjs.org/glob"
 registry_entry npm/lino-i18n
   latest "0.4.0"
@@ -309,13 +309,13 @@ registry_entry npm/yaml
   latest "2.9.1"
   source_url "https://registry.npmjs.org/yaml/latest"
 registry_entry npm/minimatch
-  latest "11.0.10"
+  latest "11.0.33"
   source_url "https://registry.npmjs.org/minimatch"
-  observed_at "2026-12-02"
+  observed_at "2027-01-02"
 registry_entry npm/tar
-  latest "8.1.0"
+  latest "8.2.5"
   source_url "https://registry.npmjs.org/tar"
-  observed_at "2026-12-02"
+  observed_at "2027-01-02"
 
 # Issue #1637: dependencies absent from the snapshot, observed 2026-11-25; every older answer and the cohort refresh time are unchanged.
 registry_entry crates_io/syn
