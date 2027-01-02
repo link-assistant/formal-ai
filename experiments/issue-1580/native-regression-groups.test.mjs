@@ -577,6 +577,7 @@ process.exit(args.includes('solver_unknown_reasoning::tests::') ? 17 : 0);
       'agentic_coding::work_item_evidence::tests::', 'calculation_word_problem::tests::',
       'coding::composition::tests::', 'entity_resolution::tests::', 'meta_reasoner::answer::tests::',
       'program_skill_gap::tests::', 'protocol_memory::tests::',
+      'memory::bundle::seed_byte_roundtrip_tests::',
       'seed::meanings::parse::tests::', 'solver_dispatch::tests::',
       'solver_handler_how_synthesis::tests::', 'solver_handlers::shell_command_compose::tests::',
       'telegram::reply_parts_tests::'];
@@ -585,6 +586,7 @@ process.exit(args.includes('solver_unknown_reasoning::tests::') ? 17 : 0);
       '--lib', '--', '--test-threads=1', ...libraryFilters,
     ]);
     assert(invocations.at(-2).includes('a_language_without_localized_openers_reports_a_gap_not_english'));
+    assert(invocations.at(-2).includes('japanese_uses_kana_with_kanji_and_keeps_han_only_chinese'));
     assert(invocations.at(-1).includes('issue_461_php_followup::russian_capabilities_follow_up_can_request_php_hello_world'));
   } finally { rmSync(directory, {recursive: true, force: true}); }
 });

@@ -290,7 +290,7 @@ test('native unsupported-language regressions execute the captured-source units 
   assert.deepEqual(step.run.trim().split('\n'), [
     'regression_status=0',
     ...nativeLibraryCommandLines,
-    'cargo test --manifest-path rust/Cargo.toml --locked --test any_language a_language_without_localized_openers_reports_a_gap_not_english -- --exact --test-threads=1 || regression_status=$?',
+    'cargo test --manifest-path rust/Cargo.toml --locked --test any_language -- --exact --test-threads=1 a_language_without_localized_openers_reports_a_gap_not_english japanese_uses_kana_with_kanji_and_keeps_han_only_chinese || regression_status=$?',
     phpFollowupCommand,
     'exit "$regression_status"',
   ]);
@@ -298,7 +298,8 @@ test('native unsupported-language regressions execute the captured-source units 
   assert.match(target, /^path = "tests\/unit\/issue_706_any_language.rs"$/mu);
   const source = 'rust/tests/unit/solver_unknown_reasoning_captured_sources.rs';
   const fixture = relative(process.cwd(), resolve(dirname(source), /include_str!\(\s*"([^"]+)"/u.exec(read(source))[1]));
-  for (const path of [source, 'rust/src/solver_unknown_reasoning.rs', 'rust/tests/unit/issue_706_any_language.rs', fixture]) {
+  for (const path of [source, 'rust/src/solver_unknown_reasoning.rs', 'rust/tests/unit/issue_706_any_language.rs',
+    'rust/tests/fixtures/memory-seed-byte-roundtrips.rs', 'rust/tests/fixtures/memory-multiline.lino', fixture]) {
     assert(readFileSync(path).length > 0, path);
     assert.equal(admission([path])['native-type-check'], true, path);
   }

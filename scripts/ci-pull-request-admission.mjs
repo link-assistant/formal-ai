@@ -238,6 +238,8 @@ const NATIVE_REGRESSION_INPUTS = new Set([
   'rust/tests/unit/capability-routing/issue_1138_self_use_intent_routing.rs',
   'rust/tests/fixtures/issue-1580-calendar-clock.json',
   'rust/tests/unit/issue_706_any_language.rs',
+  'rust/tests/fixtures/memory-seed-byte-roundtrips.rs',
+  'rust/tests/fixtures/memory-multiline.lino',
   'rust/tests/unit/solver_unknown_reasoning_captured_sources.rs',
   'rust/tests/fixtures/issue-1138-b1/expected-senses.json',
   'rust/tests/fixtures/meta-executor-parity.json',
