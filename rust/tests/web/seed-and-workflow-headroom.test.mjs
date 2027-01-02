@@ -31,8 +31,18 @@ test('partitioning preserves every original seed record and every bundle, lexico
    const records=parseLexiconText(parent+bodies.join(''));
    const bySlug=new Map(records.map(record=>[record.slug,record]));
    assert.equal(bySlug.size,records.length,'partitioned meanings keep unique identities');
-   for(const record of parseLexiconText(before))assert.deepEqual(bySlug.get(record.slug),record,
-    'every original meaning field survives later additions: '+record.slug);
+   // The historical partition predates Japanese. Compare every original
+   // field and lexeme in order, allowing only the new language to be added.
+   const additions=[];
+   for(const record of parseLexiconText(before)){
+    const actual=bySlug.get(record.slug);
+    const japanese=actual.lexemes.filter(item=>item.language==='ja');
+    assert(japanese.length<=1&&japanese.every(item=>item.words.length>0),record.slug);
+    if(japanese.length) additions.push(record.slug);
+    assert.deepEqual({...actual,lexemes:actual.lexemes.filter(item=>item.language!=='ja')},record,
+     'every original meaning field survives later additions: '+record.slug);
+   }
+   assert(additions.includes('language_english')&&additions.includes('translate'));
   }
   else {
    // Main commit 908f48238203a16a403d82508eac3386edef3097 retired

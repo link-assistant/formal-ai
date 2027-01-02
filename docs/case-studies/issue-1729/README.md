@@ -158,3 +158,45 @@ operands, template slots and quoted requests. In particular, removing
 Japanese opening quotes while normalizing a translation request could
 mistake the quoted text for a request for internet access guidance. The
 worker and native handler now check the original leading character first.
+
+## Replaying the first CI run
+
+[Layered CI](https://github.com/link-assistant/formal-ai/actions/runs/53280848430)
+also checked data consumers beyond the browser. The scheduling replay compared
+923 suites with 922 recorded owners. Keeping the four new cases in the
+browser seed round-trip suite restored both timing replays. The governed
+specification inventory stored the permissions catalog in three desktop
+cases. Comparing all 1,192 cases showed only those three bodies and their
+hashes changed. Preserve the recorded timing data and regenerate the catalog
+witness through its reviewed reader.
+
+The translation seed grew to 1,477 lines. Using compact lexemes for language
+names and request markers brought it to 1,267. The parsed objects for all 55
+meanings were identical before and after compaction. The historical comparison
+checks every original field and permits the additional Japanese lexemes.
+Keep the new agent responses in the continuation file so the older partition
+remains reproducible byte for byte.
+
+The offline release timeline also checks titles against its cached sources.
+The original historical captures lacked Japanese labels. Supplement only
+the labels from [Wikidata EntityData](https://www.wikidata.org/wiki/Special:EntityData/Q182212.json),
+keep the existing film selection, release dates and query digest, and rebuild
+the LiNo copies with the repository codec. The source revisions for this
+supplement are recorded below. Run
+`python3 -B scripts/ground-release-timelines.py --check` to verify the offline
+replay.
+
+| Entity | Wikidata revision |
+| --- | --- |
+| Q110152284 | [2584042723](https://www.wikidata.org/wiki/Special:PermanentLink/2584042723) |
+| Q113244935 | [2593548686](https://www.wikidata.org/wiki/Special:PermanentLink/2593548686) |
+| Q182212 | [2580914876](https://www.wikidata.org/wiki/Special:PermanentLink/2580914876) |
+| Q190145 | [2588798181](https://www.wikidata.org/wiki/Special:PermanentLink/2588798181) |
+| Q229808 | [2584049180](https://www.wikidata.org/wiki/Special:PermanentLink/2584049180) |
+| Q23010088 | [2583597010](https://www.wikidata.org/wiki/Special:PermanentLink/2583597010) |
+| Q27985819 | [2593565225](https://www.wikidata.org/wiki/Special:PermanentLink/2593565225) |
+| Q29588607 | [2574208757](https://www.wikidata.org/wiki/Special:PermanentLink/2574208757) |
+| Q4254026 | [2582822281](https://www.wikidata.org/wiki/Special:PermanentLink/2582822281) |
+| Q484442 | [2579513510](https://www.wikidata.org/wiki/Special:PermanentLink/2579513510) |
+| Q68934496 | [2593344650](https://www.wikidata.org/wiki/Special:PermanentLink/2593344650) |
+| Q76448600 | [2592437432](https://www.wikidata.org/wiki/Special:PermanentLink/2592437432) |

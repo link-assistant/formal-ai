@@ -3,340 +3,130 @@ meanings
     grounded-in Q33742
     defined-by concept
     role translation_language_genus
-    lexeme en
-      surface
-        text language
-    lexeme ru
-      surface
-        text язык
-    lexeme hi
-      surface
-        text भाषा
-    lexeme zh
-      surface
-        text 语言
-    lexeme es
-      surface
-        text idioma
-      surface
-        text lengua
+    lexeme en language
+    lexeme ru язык
+    lexeme hi भाषा
+    lexeme zh 语言
+    lexeme es idioma lengua
   language_english
     grounded-in Q1860
     defined-by human_language
     role translation_language
     lexeme ja 英語
-    lexeme en
-      surface
-        text english
-    lexeme ru
-      surface
-        text английский
-    lexeme hi
-      surface
-        text अंग्रेज़ी
-      surface
-        text अंग्रेजी
-    lexeme zh
-      surface
-        text 英语
-      surface
-        text 英文
-    lexeme es
-      surface
-        text inglés
+    lexeme en english
+    lexeme ru английский
+    lexeme hi अंग्रेज़ी अंग्रेजी
+    lexeme zh 英语 英文
+    lexeme es inglés
   language_russian
     grounded-in Q7737
     defined-by human_language
     role translation_language
     lexeme ja ロシア語
-    lexeme en
-      surface
-        text russian
-    lexeme ru
-      surface
-        text русский
-    lexeme hi
-      surface
-        text रूसी
-    lexeme zh
-      surface
-        text 俄语
-    lexeme es
-      surface
-        text ruso
+    lexeme en russian
+    lexeme ru русский
+    lexeme hi रूसी
+    lexeme zh 俄语
+    lexeme es ruso
   language_hindi
     grounded-in Q1568
     defined-by human_language
     role translation_language
     lexeme ja ヒンディー語
-    lexeme en
-      surface
-        text hindi
-    lexeme ru
-      surface
-        text хинди
-    lexeme hi
-      surface
-        text हिंदी
-      surface
-        text हिन्दी
-    lexeme zh
-      surface
-        text 印地语
-    lexeme es
-      surface
-        text hindi
-      surface
-        text hindí
+    lexeme en hindi
+    lexeme ru хинди
+    lexeme hi हिंदी हिन्दी
+    lexeme zh 印地语
+    lexeme es hindi hindí
   language_chinese
     grounded-in Q7850
     defined-by human_language
     role translation_language
     lexeme ja 中国語
-    lexeme en
-      surface
-        text chinese
-    lexeme ru
-      surface
-        text китайский
-    lexeme hi
-      surface
-        text चीनी
-    lexeme zh
-      surface
-        text 中文
-      surface
-        text 汉语
-      surface
-        text 漢語
-    lexeme es
-      surface
-        text chino
+    lexeme en chinese
+    lexeme ru китайский
+    lexeme hi चीनी
+    lexeme zh 中文 汉语 漢語
+    lexeme es chino
   language_spanish
     grounded-in Q1321
     defined-by human_language
     role translation_language
     lexeme ja スペイン語
-    lexeme en
-      surface
-        text spanish
-    lexeme ru
-      surface
-        text испанский
-    lexeme hi
-      surface
-        text स्पेनिश
-    lexeme zh
-      surface
-        text 西班牙语
-    lexeme es
-      surface
-        text español
+    lexeme en spanish
+    lexeme ru испанский
+    lexeme hi स्पेनिश
+    lexeme zh 西班牙语
+    lexeme es español
   translate
     grounded-in Q7553
     defined-by action
     role translation_action
     lexeme ja 翻訳して 訳して
-    lexeme en
-      surface
-        text translate
-    lexeme ru
-      surface
-        text перевести
-      surface
-        text переведи
-      surface
-        text опиши
-    lexeme hi
-      surface
-        text अनुवाद
-    lexeme zh
-      surface
-        text 翻译
-      surface
-        text 翻譯
-    lexeme es
-      surface
-        text traducir
-      surface
-        text traduce
-      surface
-        text traduzca
+    lexeme en translate
+    lexeme ru перевести переведи опиши
+    lexeme hi अनुवाद
+    lexeme zh 翻译 翻譯
+    lexeme es traducir traduce traduzca
   translation_direction_source
     defined-by relation
     role translation_source_direction
-    lexeme en
-      surface
-        text from
-    lexeme ru
-      surface
-        text с
-    lexeme hi
-      surface
-        text से
-    lexeme zh
-      surface
-        text 从
+    lexeme en from
+    lexeme ru с
+    lexeme hi से
+    lexeme zh 从
   translation_direction_target
     defined-by relation
     role translation_target_direction
-    lexeme en
-      surface
-        text to
-    lexeme ru
-      surface
-        text на
-    lexeme hi
-      surface
-        text में
-    lexeme zh
-      surface
-        text 成
-      surface
-        text 为
-      surface
-        text 為
-      surface
-        text 到
+    lexeme en to
+    lexeme ru на
+    lexeme hi में
+    lexeme zh 成 为 為 到
   response_language_english
     defined-by language_english
     role response_language_marker
     lexeme ja 英語で
-    lexeme en
-      surface
-        text "in english"
-      surface
-        text "in the english language"
-    lexeme ru
-      surface
-        text "на английском"
-      surface
-        text "на английском языке"
-      surface
-        text "по-английски"
-    lexeme hi
-      surface
-        text "अंग्रेजी में"
-      surface
-        text "अंग्रेज़ी में"
-    lexeme zh
-      surface
-        text 用英文
-      surface
-        text 用英语
-      surface
-        text 用英語
-    lexeme es
-      surface
-        text "en inglés"
+    lexeme en "in english" "in the english language"
+    lexeme ru "на английском" "на английском языке" "по-английски"
+    lexeme hi "अंग्रेजी में" "अंग्रेज़ी में"
+    lexeme zh 用英文 用英语 用英語
+    lexeme es "en inglés"
   response_language_russian
     defined-by language_russian
     role response_language_marker
     lexeme ja ロシア語で
-    lexeme en
-      surface
-        text "in russian"
-      surface
-        text "in the russian language"
-    lexeme ru
-      surface
-        text "на русском"
-      surface
-        text "на русском языке"
-      surface
-        text "по-русски"
-      surface
-        text "по русски"
-    lexeme hi
-      surface
-        text "रूसी में"
-    lexeme zh
-      surface
-        text 用俄语
-      surface
-        text 用俄語
-    lexeme es
-      surface
-        text "en ruso"
+    lexeme en "in russian" "in the russian language"
+    lexeme ru "на русском" "на русском языке" "по-русски" "по русски"
+    lexeme hi "रूसी में"
+    lexeme zh 用俄语 用俄語
+    lexeme es "en ruso"
   response_language_hindi
     defined-by language_hindi
     role response_language_marker
     lexeme ja ヒンディー語で
-    lexeme en
-      surface
-        text "in hindi"
-      surface
-        text "in the hindi language"
-    lexeme ru
-      surface
-        text "на хинди"
-      surface
-        text "на языке хинди"
-    lexeme hi
-      surface
-        text "हिंदी में"
-      surface
-        text "हिन्दी में"
-    lexeme zh
-      surface
-        text 用印地语
-      surface
-        text 用印地文
-    lexeme es
-      surface
-        text "en hindi"
+    lexeme en "in hindi" "in the hindi language"
+    lexeme ru "на хинди" "на языке хинди"
+    lexeme hi "हिंदी में" "हिन्दी में"
+    lexeme zh 用印地语 用印地文
+    lexeme es "en hindi"
   response_language_chinese
     defined-by language_chinese
     role response_language_marker
     lexeme ja 中国語で
-    lexeme en
-      surface
-        text "in chinese"
-      surface
-        text "in the chinese language"
-    lexeme ru
-      surface
-        text "на китайском"
-      surface
-        text "на китайском языке"
-    lexeme hi
-      surface
-        text "चीनी में"
-    lexeme zh
-      surface
-        text 用中文
-      surface
-        text 用汉语
-      surface
-        text 用漢語
-    lexeme es
-      surface
-        text "en chino"
+    lexeme en "in chinese" "in the chinese language"
+    lexeme ru "на китайском" "на китайском языке"
+    lexeme hi "चीनी में"
+    lexeme zh 用中文 用汉语 用漢語
+    lexeme es "en chino"
   response_language_spanish
     defined-by language_spanish
     role response_language_marker
     lexeme ja スペイン語で
-    lexeme en
-      surface
-        text "in spanish"
-      surface
-        text "in the spanish language"
-    lexeme ru
-      surface
-        text "на испанском"
-      surface
-        text "на испанском языке"
-    lexeme hi
-      surface
-        text "स्पेनिश में"
-    lexeme zh
-      surface
-        text 用西班牙语
-      surface
-        text 用西班牙文
-    lexeme es
-      surface
-        text "en español"
+    lexeme en "in spanish" "in the spanish language"
+    lexeme ru "на испанском" "на испанском языке"
+    lexeme hi "स्पेनिश में"
+    lexeme zh 用西班牙语 用西班牙文
+    lexeme es "en español"
   comprehension_failure
     grounded-in Q46744 # wikidata understanding
     defined-by concept
