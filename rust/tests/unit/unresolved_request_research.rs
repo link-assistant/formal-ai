@@ -32,6 +32,10 @@ fn online_solver_researches_unknown_in_every_registered_language() {
         ("hi", "शांत नीले मौसम के लिए स्नोरफ्लैक्स को कैलिब्रेट करो"),
         ("zh", "请 校准 斯诺弗拉克斯 适应 安静 青色 天气"),
         (
+            "ja",
+            "静かな青緑色の天気に合わせてスノーフラックスを調整して",
+        ),
+        (
             "es",
             "Calibra el snorflax para el clima turquesa silencioso",
         ),

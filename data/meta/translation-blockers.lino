@@ -19,11 +19,11 @@ translation_blockers
   blockers_per_item 3 309
   blockers_per_item 4 227
   blockers_per_item 5 215
-  blockers_per_item 6 153
+  blockers_per_item 6 152
   blockers_per_item 7 120
-  blockers_per_item 8 94
+  blockers_per_item 8 93
   blockers_per_item 9 100
-  blockers_per_item 10 70
+  blockers_per_item 10 72
   blockers_per_item 11 50
   blockers_per_item 12 41
   blockers_per_item 13 25
@@ -58,24 +58,24 @@ construct "import of names its module carries" items 364 only 364
 construct "method call .map()" items 329 only 0
 construct "method call .push()" items 317 only 4
 construct "method call .slice()" items 307 only 7
-construct "method call .filter()" items 288 only 0
+construct "method call .filter()" items 289 only 0
 construct "arrow callback of .map()" items 281 only 0
-construct "regular expression" items 275 only 43
+construct "regular expression" items 276 only 43
 construct "JSDoc type {…}" items 260 only 5
 construct "sibling value" items 246 only 17
 construct "nullish coalescing" items 237 only 0
-construct "arrow callback of .filter()" items 226 only 0
+construct "arrow callback of .filter()" items 227 only 0
 construct "method call .join()" items 213 only 0
 construct "import from outside the module directory" items 205 only 205
-construct "method call .some()" items 201 only 0
-construct "arrow callback of .some()" items 193 only 0
+construct "method call .some()" items 202 only 0
+construct "arrow callback of .some()" items 194 only 0
 construct "undefined" items 184 only 0
 construct "arrow callback of .find()" items 176 only 0
 construct "method call .find()" items 170 only 0
 construct "method call .split()" items 169 only 0
 construct "destructuring" items 149 only 0
 construct "assignment of a field or element" items 145 only 0
-construct "method call .test()" items 143 only 0
+construct "method call .test()" items 144 only 0
 construct "global call String()" items 136 only 0
 construct "imported value" items 132 only 2
 construct "Array.from" items 128 only 0
@@ -416,5 +416,5 @@ unlock 20 "global call String()" unlocked 30 cumulative 1279
 unlock 21 "undefined" unlocked 26 cumulative 1305
 unlock 22 "method call .join()" unlocked 24 cumulative 1329
 unlock 23 "Array.from" unlocked 28 cumulative 1357
-unlock 24 "destructuring" unlocked 20 cumulative 1377
-unlock 25 "assignment of a field or element" unlocked 30 cumulative 1407
+unlock 24 "destructuring" unlocked 19 cumulative 1376
+unlock 25 "assignment of a field or element" unlocked 30 cumulative 1406

@@ -211,3 +211,7 @@ multilingual_responses
     intent internet-access-help
     language es
     text "La lectura de fuentes de internet está habilitada por defecto. Si el cliente bloquea una herramienta, aprueba su solicitud de permiso; en Claude Code usa `/permissions` para permitir Read, Glob, Grep, WebFetch y WebSearch. Se conservan las reglas ask/deny existentes. Si Formal AI está explícitamente sin conexión, elimina FORMAL_AI_OFFLINE y FORMAL_AI_NETWORK=denied y reinicia con `FORMAL_AI_LIVE_FETCH=1 formal-ai with claude`. Un mensaje no anula restricciones del operador. La escritura y ejecución de comandos usan los permisos del cliente. Si falla la consulta, comprueba conexión, proxy y disponibilidad de las fuentes; consulta el archivo de registro o activa FORMAL_AI_LOG_STDERR=1 para diagnosticar."
+  response response-internet-access-help-ja
+    intent internet-access-help
+    language ja
+    text "読み取り専用のインターネット検索は既定で有効です。クライアントがツールをブロックする場合は、権限の要求を確認して許可してください。Claude Code では `/permissions` で Read、Glob、Grep、WebFetch、WebSearch を許可します。既存の確認・拒否ルールは引き続き適用されます。管理者が Formal AI サーバーを明示的にオフラインに設定している場合は、管理者が FORMAL_AI_OFFLINE と FORMAL_AI_NETWORK=denied の設定を解除し、`FORMAL_AI_LIVE_FETCH=1 formal-ai with claude` で再起動します。チャットから管理者の制限を変更することはできません。書き込みとコマンドの実行にはクライアントの権限設定が適用されます。検索に失敗する場合は、接続、プロキシ設定、プロバイダーの稼働状況を確認してください。診断にはログファイルを確認するか、FORMAL_AI_LOG_STDERR=1 を有効にしてください。"

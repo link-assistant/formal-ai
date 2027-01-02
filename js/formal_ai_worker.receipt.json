@@ -1,15 +1,15 @@
 {
   "schema": "selected-source-wasm/v1",
-  "sourceCommit": "505669b365110792f00cafe8ed0c2b5602a6a760",
-  "sourceTree": "43d8f0f516bf4691ceebf58ca1c80863c7e1c8cc",
-  "packageVersion": "0.359.2",
+  "sourceCommit": "ba30efc5644449e31972873f4cbf962fca867ce1",
+  "sourceTree": "4634dd8f6eafa635259caaf67858174c65ffe522",
+  "packageVersion": "0.359.13",
   "identity": {
     "repository": "link-assistant/formal-ai",
-    "run": "47313338703",
+    "run": "53280843526",
     "attempt": "1",
     "job": "regenerate-worker-receipt",
     "event": "workflow_dispatch",
-    "workflowCommit": "505669b365110792f00cafe8ed0c2b5602a6a760"
+    "workflowCommit": "ba30efc5644449e31972873f4cbf962fca867ce1"
   },
   "target": "wasm32-unknown-unknown",
   "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
@@ -317,9 +317,9 @@
   "inputs": [
     {
       "path": "data/meta/wasm-worker-inputs.lino",
-      "gitBlob": "a998c17097682856e2364df90a265cf873f190f3",
-      "bytes": 3792,
-      "sha256": "1e0a1749d9198dcb7c9182ff8ed1d7d8738d2c17f09daa038ad2d0fcc79871f3"
+      "gitBlob": "a0cc84e3b3aa790b8ccabe5c1a1c0f27b247f911",
+      "bytes": 3906,
+      "sha256": "649b77445264dc46b04b5110b36fee4a1c4fefb35127b35dd66a3814b36e6825"
     },
     {
       "path": "js/wasm-worker/build.sh",
@@ -359,21 +359,21 @@
     },
     {
       "path": "rust/Cargo.toml",
-      "gitBlob": "78a2da9d4f1c796cd85169b58d87118f93ff7aaf",
-      "bytes": 9193,
-      "sha256": "3264535c5483060f414f52a3449615af78e06ebe80c600a82679fe3f474d65a9"
+      "gitBlob": "93c7bbfc847d392fe9de13b91b8b758d083b947d",
+      "bytes": 9200,
+      "sha256": "5498e279d3e4359f79bd2066db1e56f145ef5edab1f2edca923523daf133c43d"
     },
     {
       "path": "rust/embedded/data/seed/language-detection.lino",
-      "gitBlob": "808ae7b85d2d306099b7c5b55580724b126fe1c2",
-      "bytes": 2635,
-      "sha256": "1f81d9759d8211df592da80e1ef7ffec292235dd013e72181ed1ea04357f8854"
+      "gitBlob": "04de6628e0e720f96fab11a7847f19bee2c1c24f",
+      "bytes": 3066,
+      "sha256": "936b6f3a96d29ceb57d0f0ec26a85f7ac46935ad1b017720cf308d785feea844"
     },
     {
       "path": "rust/embedded/data/seed/languages.lino",
-      "gitBlob": "7b3bd60808d4abafad76f96d0213376b1b891151",
-      "bytes": 3316,
-      "sha256": "8192a5af2a48fc1908656bb205d54e225b0782d261ab9afedd46e1cea9fc2f78"
+      "gitBlob": "5a0ef9921b901cd8d7940badbcabe8b1a5848c43",
+      "bytes": 3621,
+      "sha256": "7be00d0412b757cd275578ca24002d75abdafc02eda43b028759f000d3836089"
     },
     {
       "path": "rust/embedded/data/seed/meanings-statement-merge.lino",
@@ -383,9 +383,9 @@
     },
     {
       "path": "rust/embedded/data/seed/meanings-wikidata.lino",
-      "gitBlob": "1ebb1b928acded0ac92119055a44f3bfe15ce4a5",
-      "bytes": 8843,
-      "sha256": "ee6201dbf16fb2482f1c016f23710e974126b02852ee314679480ec827baf35c"
+      "gitBlob": "e2a894d12214eb49dd3ed17eff748d2fd686967c",
+      "bytes": 8942,
+      "sha256": "da4e615613f3ae8f447f0a2a1522dbef7240cabf827902ce401aed96c429e407"
     },
     {
       "path": "rust/embedded/data/seed/search-fusion-language-grammar.lino",
@@ -395,9 +395,9 @@
     },
     {
       "path": "rust/embedded/data/seed/unknown-openers.lino",
-      "gitBlob": "157586f94539bb6b0dd9c3a6196f50f213d60d87",
-      "bytes": 2024,
-      "sha256": "1eab909c38f7b4a333afc0c884b189288954a9ab06e06dfdd1d33dedc403e971"
+      "gitBlob": "ca34c5a533d9d5f6e7526eeec3cef908b18ad551",
+      "bytes": 2333,
+      "sha256": "ffdc432a19a9401db5ea1543b7118935a5ea846cc1cf0a081620f90afb0634a4"
     },
     {
       "path": "rust/src/arithmetic_word_tables.rs",
@@ -419,9 +419,9 @@
     },
     {
       "path": "rust/src/language.rs",
-      "gitBlob": "d5ee5c8e9ef556a2760d033a9077b189cffe182b",
-      "bytes": 32500,
-      "sha256": "49fa0d9917e3446814dfb068b0521b32c2e3b1bb08c16f995fbb130788abce05"
+      "gitBlob": "9d472ce775e238ef4d8b12035552987cde4a37ae",
+      "bytes": 33460,
+      "sha256": "04bef0f681c389610149c7702b07fb5b6cc4043d6f92fbd70995f1e7fda78c37"
     },
     {
       "path": "rust/src/language/prose_syntax.rs",
@@ -494,8 +494,8 @@
   "dependencyInfoSha256": "0eb00a4b83c5a629abe6a9e2b65bfe3406c7cf1a9878a362f48a3b7fae556a40",
   "output": {
     "path": "formal_ai_worker.wasm",
-    "bytes": 311973,
-    "sha256": "fad6e5c6ebb1678edfd0ae4a936c669005341c584776deec10d0b380d0b5f166"
+    "bytes": 313285,
+    "sha256": "ccff312949c02e9b118c9e60ade7a421abac0278dff0f58833fb16cf665febb8"
   },
   "nativeCompilationEvidence": true
 }

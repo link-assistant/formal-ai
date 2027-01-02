@@ -10,6 +10,8 @@ language_round_trip_matrix
     route zh_to_meta_to_zh
   same_language es
     route es_to_meta_to_es
+  same_language ja
+    route ja_to_meta_to_ja
   pair en_en
     route en_to_meta_to_en
   pair en_ru
@@ -20,6 +22,8 @@ language_round_trip_matrix
     route en_to_meta_to_zh
   pair en_es
     route en_to_meta_to_es
+  pair en_ja
+    route en_to_meta_to_ja
   pair ru_en
     route ru_to_meta_to_en
   pair ru_ru
@@ -30,6 +34,8 @@ language_round_trip_matrix
     route ru_to_meta_to_zh
   pair ru_es
     route ru_to_meta_to_es
+  pair ru_ja
+    route ru_to_meta_to_ja
   pair hi_en
     route hi_to_meta_to_en
   pair hi_ru
@@ -40,6 +46,8 @@ language_round_trip_matrix
     route hi_to_meta_to_zh
   pair hi_es
     route hi_to_meta_to_es
+  pair hi_ja
+    route hi_to_meta_to_ja
   pair zh_en
     route zh_to_meta_to_en
   pair zh_ru
@@ -50,6 +58,8 @@ language_round_trip_matrix
     route zh_to_meta_to_zh
   pair zh_es
     route zh_to_meta_to_es
+  pair zh_ja
+    route zh_to_meta_to_ja
   pair es_en
     route es_to_meta_to_en
   pair es_ru
@@ -60,3 +70,17 @@ language_round_trip_matrix
     route es_to_meta_to_zh
   pair es_es
     route es_to_meta_to_es
+  pair es_ja
+    route es_to_meta_to_ja
+  pair ja_en
+    route ja_to_meta_to_en
+  pair ja_ru
+    route ja_to_meta_to_ru
+  pair ja_hi
+    route ja_to_meta_to_hi
+  pair ja_zh
+    route ja_to_meta_to_zh
+  pair ja_es
+    route ja_to_meta_to_es
+  pair ja_ja
+    route ja_to_meta_to_ja

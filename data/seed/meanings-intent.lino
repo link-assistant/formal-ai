@@ -781,6 +781,7 @@ meanings
     defined-by self_reference
     defined-by inquiry
     role self_introduction_request
+    lexeme ja 自己紹介してください
     lexeme en
       surface
         text "tell me about yourself"

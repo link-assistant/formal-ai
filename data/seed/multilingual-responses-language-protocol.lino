@@ -27,3 +27,7 @@ multilingual_responses
     intent language_gap
     language es
     text "Este significado aún no está cubierto en español; no se sustituyó por una respuesta en inglés."
+  response response-language-gap-japanese
+    intent language_gap
+    language ja
+    text "この意味にはまだ日本語で対応していません。英語の回答への置き換えは行っていません。"

@@ -6,11 +6,12 @@ use formal_ai::FormalAiEngine;
 use formal_ai::translation::{formal_language_targets, translate_statement};
 
 const FORMAL_STATEMENT: &str = "P31(Q89, Q3314483)";
-const NATURAL_STATEMENTS: [(&str, &str); 5] = [
+const NATURAL_STATEMENTS: [(&str, &str); 6] = [
     ("en", "apple is a fruit"),
     ("ru", "яблоко это фрукт"),
     ("hi", "सेब फल है"),
     ("zh", "苹果是水果"),
+    ("ja", "りんごは果物です"),
     ("es", "manzana es una fruta"),
 ];
 

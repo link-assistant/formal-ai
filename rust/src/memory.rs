@@ -594,30 +594,21 @@ pub(crate) fn format_event_into(event: &MemoryEvent, out: &mut String) {
     ];
     for (key, value) in pairs {
         let Some(value) = value else { continue };
-        if value.is_empty() {
-            continue;
-        }
-        out.push_str("    ");
-        out.push_str(key);
-        out.push_str(" \"");
-        out.push_str(&escape_value(value));
-        out.push_str("\"\n");
+        write_field(out, key, value);
     }
-    if !event.evidence.is_empty() {
-        let joined = event.evidence.join("|");
-        out.push_str("    evidence \"");
-        out.push_str(&escape_value(&joined));
-        out.push_str("\"\n");
+    if event
+        .evidence
+        .iter()
+        .any(|item| item.is_empty() || item.contains('|'))
+    {
+        for item in &event.evidence {
+            write_field(out, "evidenceItem", item);
+        }
+    } else if !event.evidence.is_empty() {
+        write_field(out, "evidence", &event.evidence.join("|"));
     }
     for (key, value) in &event.unknown_fields {
-        if key.is_empty() || value.is_empty() {
-            continue;
-        }
-        out.push_str("    ");
-        out.push_str(key);
-        out.push_str(" \"");
-        out.push_str(&escape_value(value));
-        out.push_str("\"\n");
+        write_field(out, key, value);
     }
     if event.access_count > 0 {
         out.push_str("    accessCount \"");
@@ -626,6 +617,17 @@ pub(crate) fn format_event_into(event: &MemoryEvent, out: &mut String) {
     }
     out.push_str("    writeCount \"");
     out.push_str(&event.write_count.max(1).to_string());
+    out.push_str("\"\n");
+}
+
+fn write_field(out: &mut String, key: &str, value: &str) {
+    if key.is_empty() || key.contains(char::is_whitespace) {
+        return;
+    }
+    out.push_str("    ");
+    out.push_str(key);
+    out.push_str(" \"");
+    out.push_str(&escape_value(value));
     out.push_str("\"\n");
 }
 
@@ -692,6 +694,7 @@ pub fn parse_links_notation(text: &str) -> Vec<MemoryEvent> {
                 "conversationTitle" => current.conversation_title = Some(value),
                 "accessCount" => current.access_count = value.parse().unwrap_or(0),
                 "writeCount" => current.write_count = value.parse().unwrap_or(1).max(1),
+                "evidenceItem" => current.evidence.push(value),
                 "evidence" => {
                     current.evidence = value
                         .split('|')

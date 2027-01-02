@@ -20,10 +20,12 @@ const languageNames = {
   ru: ['russian', 'русский', 'русского'],
   hi: ['hindi', 'хинди', 'हिंदी', 'हिन्दी'],
   zh: ['chinese', 'китайский', 'китайского', '中文', '汉语', '漢語'],
+  ja: ['japanese', '日本語'],
   es: ['spanish', 'español', 'espanol'],
 };
 
 const scriptMarkers = {
+  ja: /[\p{Script=Hiragana}\p{Script=Katakana}]/u,
   ru: /\p{Script=Cyrillic}/u,
   hi: /\p{Script=Devanagari}/u,
   zh: /\p{Script=Han}/u,

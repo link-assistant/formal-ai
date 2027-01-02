@@ -65,6 +65,7 @@ meanings
   feature_capability_greeting
     defined-by concept
     role feature_capability_alias
+    lexeme ja あいさつ
     lexeme en greeting greetings "say hello" "respond to hello"
     lexeme ru приветствие приветствия здороваться привет
     lexeme hi अभिवादन नमस्ते hello
@@ -89,6 +90,7 @@ meanings
   feature_capability_arithmetic
     defined-by concept
     role feature_capability_alias
+    lexeme ja 計算
     lexeme en arithmetic calculate math "2 + 2"
     lexeme ru арифмет считать посчитать "2 + 2"
     lexeme hi अंकगणित गणना math "2 + 2"
@@ -155,6 +157,7 @@ meanings
   feature_action_arithmetic
     defined-by action
     role feature_action_arithmetic
+    lexeme ja 計算できますか
     lexeme en "can you calculate" "can you compute"
     lexeme ru "можешь вычислить" "можешь посчитать"
     lexeme hi "क्या आप गणना कर सकते"
@@ -179,4 +182,5 @@ meanings
     lexeme ru "что мне сделать чтобы дать тебе доступ в интернет" "как мне разрешить доступ к интернету" "как включить доступ к интернету" "как включить интернет" "разрешить доступ к интернету" "разрешаю доступ к интернету" "как выдать разрешения"
     lexeme hi "मैं आपको इंटरनेट का उपयोग करने की अनुमति कैसे दूँ" "इंटरनेट की अनुमति कैसे दें" "इंटरनेट कैसे सक्षम करें" "इंटरनेट की अनुमति दें"
     lexeme zh "我怎样才能允许你访问互联网" "如何启用互联网访问" "如何开启网络访问" "允许访问互联网" "如何授予权限"
+    lexeme ja インターネットへのアクセスを許可するには インターネットへのアクセスを有効にするには 権限を許可するには
     lexeme es "cómo puedo darte acceso a internet" "cómo habilitar el acceso a internet" "cómo activar internet" "permitir acceso a internet" "cómo conceder permisos"

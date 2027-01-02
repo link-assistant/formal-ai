@@ -2,6 +2,10 @@
   "schema": "fast-pr-javascript-tests/v1",
   "scope": "Essential offline coding, QA, reporting and captured CI failure regressions. Full native and product build qualification runs only on main.",
   "files": [
+    "rust/tests/web/browser-seed-byte-roundtrip.test.mjs",
+    "rust/tests/web/worker-unknown-language.test.mjs",
+    "rust/tests/web/round-trip-translation.test.mjs",
+    "rust/tests/web/browser-modules.test.mjs",
     "rust/tests/web/procedural-runtime-parity.test.mjs",
     "rust/tests/web/retrieved-concept-grounding.test.mjs",
     "rust/tests/web/ordinary-literal-addition.test.mjs",

@@ -31,10 +31,10 @@ function runFixture(destination,source){
   });
  }finally{fs.rmSync(directory,{recursive:true,force:true});}
 }
-test('registered flat web suite contributes actual five-language behavioral cases',()=>{
+test('registered flat web suite contributes actual six-language behavioral cases',()=>{
  const result=runFixture('rust/tests/web/owned.test.mjs',behavioralTest);
  assert.equal(result.status,0,result.stdout+result.stderr);
- assert.match(result.stdout,/en, ru, hi, zh, es/u);
+ assert.match(result.stdout,/en, ru, hi, zh, es, ja/u);
 });
 test('registered web suite missing Spanish still refuses',()=>{
  const source=behavioralTest.replace(/  \{language:'es',[\s\S]*?registration:[^\n]+\n/u,'');

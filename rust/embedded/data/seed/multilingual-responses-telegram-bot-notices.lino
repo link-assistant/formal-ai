@@ -1004,3 +1004,203 @@ multilingual_responses
     intent telegram-bot-inbound-binary-saved
     language es
     text "Se guardó `{name}` en el playground como `{path}`. El contenido está disponible como archivo."
+  response response-telegram-bot-guest-mode-off-ja
+    intent telegram-bot-guest-mode-off
+    language ja
+    text "telegram-bot でゲストモードが無効です（getMe supports_guest_queries=false）。ボット未参加のチャットからのメンションは届きません。BotFather で有効にしてください。参加済みのチャットでの処理に切り替えます。"
+  response response-telegram-bot-api-invalid-response-ja
+    intent telegram-bot-api-invalid-response
+    language ja
+    text "Bot API の応答が無効です。{error}"
+  response response-telegram-bot-api-curl-failed-ja
+    intent telegram-bot-api-curl-failed
+    language ja
+    text "curl が終了コード {status} で終了しました。{stderr}"
+  response response-telegram-bot-inbound-disabled-ja
+    intent telegram-bot-inbound-disabled
+    language ja
+    text "添付ファイルの受信が無効なため、`{name}` をダウンロードしませんでした（`attachments.inbound false`）。"
+  response response-telegram-bot-inbound-type-refused-ja
+    intent telegram-bot-inbound-type-refused
+    language ja
+    text "種類 `{type}` が `attachments.allowed_types` に含まれないため、`{name}` をダウンロードしませんでした。"
+  response response-telegram-bot-inbound-too-large-ja
+    intent telegram-bot-inbound-too-large
+    language ja
+    text "サイズ {size} が受信上限 {limit} を超えるため、`{name}` をダウンロードしませんでした。"
+  response response-telegram-bot-outbound-disabled-ja
+    intent telegram-bot-outbound-disabled
+    language ja
+    text "添付ファイルの送信が無効なため、`{name}` を送信しませんでした（`attachments.outbound false`）。"
+  response response-telegram-bot-outbound-too-large-ja
+    intent telegram-bot-outbound-too-large
+    language ja
+    text "サイズ {size} が Telegram ボットの文書送信上限 {limit} を超えるため、`{name}` を送信しませんでした。ファイルは作業フォルダーに残っています。"
+  response response-telegram-bot-image-not-allowed-ja
+    intent telegram-bot-image-not-allowed
+    language ja
+    text "イメージ `{image}` が `sandbox.allowed_images` にありません"
+  response response-telegram-bot-docker-unreachable-ja
+    intent telegram-bot-docker-unreachable
+    language ja
+    text "Docker デーモンに接続できません。{reason}"
+  response response-telegram-bot-image-pull-failed-ja
+    intent telegram-bot-image-pull-failed
+    language ja
+    text "イメージ `{image}` を取得できませんでした。{reason}"
+  response response-telegram-bot-snippet-write-failed-ja
+    intent telegram-bot-snippet-write-failed
+    language ja
+    text "コードを作業フォルダーに書き込めませんでした。{error}"
+  response response-telegram-bot-settings-line-malformed-ja
+    intent telegram-bot-settings-line-malformed
+    language ja
+    text "{line} 行目は `key \"value\"` の形式にしてください"
+  response response-telegram-bot-settings-line-unknown-key-ja
+    intent telegram-bot-settings-line-unknown-key
+    language ja
+    text "{line} 行目のキー `{key}` は不明です"
+  response response-telegram-bot-settings-pinned-ignored-ja
+    intent telegram-bot-settings-pinned-ignored
+    language ja
+    text "`{key}` は全体設定で固定されているため、会話の値を無視しました"
+  response response-telegram-bot-settings-restrict-only-ja
+    intent telegram-bot-settings-restrict-only
+    language ja
+    text "`{key}` は会話では制限の強化のみ可能なため、この値を無視しました"
+  response response-telegram-bot-settings-invalid-value-ja
+    intent telegram-bot-settings-invalid-value
+    language ja
+    text "`{key}` の値 `{value}` は無効です"
+  response response-telegram-bot-settings-invalid-trigger-ja
+    intent telegram-bot-settings-invalid-trigger
+    language ja
+    text "`triggers` のパターン `{pattern}` は無効です。{error}"
+  response response-telegram-bot-settings-unknown-key-ja
+    intent telegram-bot-settings-unknown-key
+    language ja
+    text "不明なキー `{key}`"
+  response response-telegram-bot-output-truncated-ja
+    intent telegram-bot-output-truncated
+    language ja
+    text "\n…（出力を省略しました。完全なログは保存されません）"
+  response response-telegram-bot-no-output-ja
+    intent telegram-bot-no-output
+    language ja
+    text "（出力なし）"
+  response response-telegram-bot-execution-refused-ja
+    intent telegram-bot-execution-refused
+    language ja
+    text "`{backend}` がコードの実行を拒否しました。{reason}\n\n何も実行していないため、出力はありません。"
+  response response-telegram-bot-timed-out-ja
+    intent telegram-bot-timed-out
+    language ja
+    text "{deadline_ms} ミリ秒でタイムアウトしました"
+  response response-telegram-bot-path-outside-playground-ja
+    intent telegram-bot-path-outside-playground
+    language ja
+    text "作業フォルダー外のパス `{path}` は使えません"
+  response response-telegram-bot-no-run-command-ja
+    intent telegram-bot-no-run-command
+    language ja
+    text "`{language}` のプログラムを実行するコマンドがありません"
+  response response-telegram-bot-private-denied-ja
+    intent telegram-bot-private-denied
+    language ja
+    text "このボットは許可されたユーザーの個人メッセージにのみ返信します。所有者に /allow {id} の実行を依頼してください。"
+  response response-telegram-bot-became-owner-ja
+    intent telegram-bot-became-owner
+    language ja
+    text "所有者が未設定の状態で最初の個人メッセージを送信したため、あなたが所有者になりました。所有者を明示的に固定するには FORMAL_AI_TELEGRAM_OWNER_ID を設定してください。"
+  response response-telegram-bot-declined-notice-ja
+    intent telegram-bot-declined-notice
+    language ja
+    text "利用規約への同意を拒否したため、メッセージを処理しません。確認して同意するには /terms を送信してください。"
+  response response-telegram-bot-conversation-unavailable-ja
+    intent telegram-bot-conversation-unavailable
+    language ja
+    text "ボットのホストに会話フォルダーを作成できず、このメッセージは処理されませんでした。"
+  response response-telegram-bot-inbound-saved-ja
+    intent telegram-bot-inbound-saved
+    language ja
+    text "`{name}` を作業フォルダーの `{path}` に保存しました。"
+  response response-telegram-bot-execution-disabled-note-ja
+    intent telegram-bot-execution-disabled-note
+    language ja
+    text "\n\nここではコードの実行が無効です（`execution.enabled false`）。実行も検証もしていません。"
+  response response-telegram-bot-files-listed-ja
+    intent telegram-bot-files-listed
+    language ja
+    text "作業フォルダーのファイルは {files} です。受け取るには `/get <path>` を送信してください。"
+  response response-telegram-bot-files-more-produced-ja
+    intent telegram-bot-files-more-produced
+    language ja
+    text "ほかに {count} 件のファイルが生成されました。`/files` と `/get <path>` を使ってください。"
+  response response-telegram-bot-not-a-playground-file-ja
+    intent telegram-bot-not-a-playground-file
+    language ja
+    text "`{path}` はこの会話の作業フォルダー内のファイルではありません。"
+  response response-telegram-bot-send-failed-ja
+    intent telegram-bot-send-failed
+    language ja
+    text "`{path}` を送信できませんでした。{error}"
+  response response-telegram-bot-fetch-failed-ja
+    intent telegram-bot-fetch-failed
+    language ja
+    text "`{name}` を取得できませんでした。{error}"
+  response response-telegram-bot-fetch-no-path-ja
+    intent telegram-bot-fetch-no-path
+    language ja
+    text "Telegram がファイルパスを返さなかったため、`{name}` を取得できませんでした。"
+  response response-telegram-bot-store-failed-ja
+    intent telegram-bot-store-failed
+    language ja
+    text "`{name}` を保存できませんでした。{error}"
+  response response-telegram-bot-download-failed-ja
+    intent telegram-bot-download-failed
+    language ja
+    text "`{name}` をダウンロードできませんでした。{error}"
+  response response-telegram-bot-terms-updated-ja
+    intent telegram-bot-terms-updated
+    language ja
+    text "利用規約が更新されました。新しい内容をご確認ください。"
+  response response-telegram-bot-accepted-toast-ja
+    intent telegram-bot-accepted-toast
+    language ja
+    text "同意しました"
+  response response-telegram-bot-accepted-notice-ja
+    intent telegram-bot-accepted-notice
+    language ja
+    text "ありがとうございます。利用規約に同意いただきましたので、これからメッセージに返信します。/terms でいつでも内容を確認し、同意を撤回できます。"
+  response response-telegram-bot-declined-toast-ja
+    intent telegram-bot-declined-toast
+    language ja
+    text "拒否しました"
+  response response-telegram-bot-declined-reply-ja
+    intent telegram-bot-declined-reply
+    language ja
+    text "同意しなかったため、メッセージは処理せず質問も記録しません。変更するには /terms を送信してください。"
+  response response-telegram-bot-handoff-button-ja
+    intent telegram-bot-handoff-button
+    language ja
+    text "個人チャットで続ける"
+  response response-telegram-bot-guest-needs-consent-ja
+    intent telegram-bot-guest-needs-consent
+    language ja
+    text "利用規約全文はゲストへの返信一通に収まりません。個人チャットのボタンを押して全文を確認し、そこで続けてください。"
+  response response-telegram-bot-guest-files-note-ja
+    intent telegram-bot-guest-files-note
+    language ja
+    text "\n\nこのゲスト用の作業環境でファイルが生成されました。受け取るには個人チャットで同じ依頼をしてください。"
+  response response-telegram-bot-guest-conversation-unavailable-ja
+    intent telegram-bot-guest-conversation-unavailable
+    language ja
+    text "ボットのホストに会話フォルダーを作成できず、この依頼は処理されませんでした。"
+  response response-telegram-bot-inline-needs-consent-ja
+    intent telegram-bot-inline-needs-consent
+    language ja
+    text "まずボットとの個人チャットを開き、利用規約に同意してください。"
+  response response-telegram-bot-inbound-binary-saved-ja
+    intent telegram-bot-inbound-binary-saved
+    language ja
+    text "`{name}` を作業フォルダーの `{path}` に保存しました。内容はファイルとして利用できます。"

@@ -18,7 +18,7 @@
 (function (global) {
   "use strict";
 
-  var SUPPORTED_LOCALES = ["en", "ru", "zh", "hi"];
+  var SUPPORTED_LOCALES = ["en", "ru", "zh", "hi", "ja"];
 
   // Chrome labels shared by every page (switchers + footer). Page-specific copy
   // (heading/eyebrow/summary/card text) overrides these via `config.copy`.
@@ -58,6 +58,18 @@
       sourceEyebrow: "开源",
       copyLabel: "复制",
       copiedLabel: "已复制",
+    },
+    ja: {
+      language: "言語",
+      theme: "テーマ",
+      themeAuto: "自動",
+      themeLight: "ライト",
+      themeDark: "ダーク",
+      footerVersion: "バージョン",
+      footerSource: "GitHub でソースを見る",
+      sourceEyebrow: "オープンソース",
+      copyLabel: "コピー",
+      copiedLabel: "コピーしました",
     },
     hi: {
       language: "भाषा",

@@ -229,6 +229,8 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "hi": {"text": "नमस्ते! मैं आपकी क्या मदद कर सकता हूँ?", "variants": ["नमस्ते! मैं आपकी क्या मदद कर सकता हूँ?","नमस्कार! मैं आपके लिए क्या कर सकता हूँ?","नमस्ते! कैसे सहायता कर सकता हूँ?"],
       "acknowledgements": [], "followUps": []},
     "zh": {"text": "你好!请问有什么可以帮您的?", "variants": ["你好!请问有什么可以帮您的?","您好!我能为您做些什么?","你好,有什么我可以协助的吗?"],
+      "acknowledgements": [], "followUps": []},
+    "ja": {"text": "こんにちは！何かお手伝いできますか？", "variants": ["こんにちは！何かお手伝いできますか？"],
       "acknowledgements": [], "followUps": []}
   },
   "wellbeing": {
@@ -239,6 +241,8 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "hi": {"text": "मैं बढ़िया हूँ, पूछने के लिए धन्यवाद! मैं मदद के लिए तैयार हूँ — आप क्या करना चाहेंगे?", "variants": ["मैं बढ़िया हूँ, पूछने के लिए धन्यवाद! मैं मदद के लिए तैयार हूँ — आप क्या करना चाहेंगे?","मैं ठीक हूँ, धन्यवाद! आज मैं आपकी क्या मदद कर सकता हूँ?","सब अच्छा है, धन्यवाद! मैं कैसे मदद कर सकता हूँ?"],
       "acknowledgements": [], "followUps": []},
     "zh": {"text": "我很好,谢谢关心!我随时可以帮忙,您想做点什么?", "variants": ["我很好,谢谢关心!我随时可以帮忙,您想做点什么?","我挺好的,谢谢!今天有什么可以帮您的?","一切都好,谢谢!我能帮您做些什么?"],
+      "acknowledgements": [], "followUps": []},
+    "ja": {"text": "元気です。お気遣いありがとうございます！何をお手伝いしましょうか？", "variants": ["元気です。お気遣いありがとうございます！何をお手伝いしましょうか？"],
       "acknowledgements": [], "followUps": []}
   },
   "farewell": {
@@ -249,6 +253,8 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "hi": {"text": "अलविदा! जब भी ज़रूरत हो, वापस आएं।", "variants": ["अलविदा! जब भी ज़रूरत हो, वापस आएं।","फिर मिलेंगे!"],
       "acknowledgements": [], "followUps": []},
     "zh": {"text": "再见!随时欢迎回来。", "variants": ["再见!随时欢迎回来。","拜拜!有需要随时回来。"],
+      "acknowledgements": [], "followUps": []},
+    "ja": {"text": "さようなら！またいつでもお声がけください。", "variants": ["さようなら！またいつでもお声がけください。"],
       "acknowledgements": [], "followUps": []}
   },
   "test_status": {
@@ -259,6 +265,8 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "hi": {"text": "परीक्षण सफल रहा। मैं यहाँ हूँ।", "variants": ["परीक्षण सफल रहा। मैं यहाँ हूँ।","मैं यहाँ हूँ। परीक्षण सफल रहा।"],
       "acknowledgements": [], "followUps": []},
     "zh": {"text": "测试通过。我在这里。", "variants": ["测试通过。我在这里。","我在这里。测试通过。"],
+      "acknowledgements": [], "followUps": []},
+    "ja": {"text": "はい、応答できます。", "variants": ["はい、応答できます。"],
       "acknowledgements": [], "followUps": []}
   },
   "courtesy_response": {
@@ -269,7 +277,9 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "hi": {"text": "यह सुनकर अच्छा लगा। अब आप क्या करना चाहेंगे?", "variants": ["यह सुनकर अच्छा लगा। अब आप क्या करना चाहेंगे?","आपका स्वागत है। अब आप क्या करना चाहेंगे?"],
       "acknowledgements": ["यह सुनकर अच्छा लगा।","आपका स्वागत है।","अच्छा है।"], "followUps": ["अब आप क्या करना चाहेंगे?","क्या आप कुछ और चर्चा करना चाहते हैं?","क्या किसी और चीज़ में मदद चाहिए?"]},
     "zh": {"text": "很高兴听到。接下来您想做什么?", "variants": ["很高兴听到。接下来您想做什么?","不客气。接下来您想做什么?"],
-      "acknowledgements": ["很高兴听到。","不客气。","好的。"], "followUps": ["接下来您想做什么?","您想讨论别的事情吗?","还有什么需要我帮忙的吗?"]}
+      "acknowledgements": ["很高兴听到。","不客气。","好的。"], "followUps": ["接下来您想做什么?","您想讨论别的事情吗?","还有什么需要我帮忙的吗?"]},
+    "ja": {"text": "どういたしまして。次は何をしましょうか？", "variants": ["どういたしまして。次は何をしましょうか？"],
+      "acknowledgements": [], "followUps": []}
   },
   "assistant_free_time": {
     "es": {"text": "No tengo tiempo libre como una persona. Entre consultas permanezco inactivo; cuando el diálogo está activo, ayudo con tareas, reglas y explicaciones.", "variants": ["No tengo tiempo libre como una persona. Entre consultas permanezco inactivo; cuando el diálogo está activo, ayudo con tareas, reglas y explicaciones.","Cuando nadie me utiliza, no hago nada en segundo plano. Cuando escribes, me concentro en ayudarte con la tarea actual.","Mi tiempo tranquilo es básicamente un estado de espera. En un diálogo activo ayudo a razonar, escribir código, revisar reglas y organizar información."],
@@ -281,6 +291,8 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "hi": {"text": "मेरे पास इंसानों जैसा खाली समय नहीं होता। संदेशों के बीच मैं निष्क्रिय रहता हूँ; संवाद सक्रिय हो तो मैं काम, नियम और व्याख्याओं में मदद करता हूँ।", "variants": ["मेरे पास इंसानों जैसा खाली समय नहीं होता। संदेशों के बीच मैं निष्क्रिय रहता हूँ; संवाद सक्रिय हो तो मैं काम, नियम और व्याख्याओं में मदद करता हूँ।","जब कोई मुझसे बात नहीं कर रहा होता, मैं पृष्ठभूमि में कुछ नहीं करता। संदेश आने पर मैं उसी काम पर ध्यान देता हूँ।","मेरा खाली समय मूलतः प्रतीक्षा की स्थिति है। बातचीत में मैं तर्क, कोड, नियम और जानकारी व्यवस्थित करने में मदद करता हूँ।"],
       "acknowledgements": [], "followUps": []},
     "zh": {"text": "我没有人类意义上的空闲时间。两次提问之间我处于空闲状态；对话开始后,我会帮助处理任务、规则和解释。", "variants": ["我没有人类意义上的空闲时间。两次提问之间我处于空闲状态；对话开始后,我会帮助处理任务、规则和解释。","没有人使用我时,我不会在后台做别的事。你发来消息后,我就专注处理当前任务。","我的空闲时间基本就是等待状态。在对话中,我可以帮助推理、写代码、检查规则和整理信息。"],
+      "acknowledgements": [], "followUps": []},
+    "ja": {"text": "私は依頼が届いたときに動作します。何かお手伝いしましょうか？", "variants": ["私は依頼が届いたときに動作します。何かお手伝いしましょうか？"],
       "acknowledgements": [], "followUps": []}
   },
   "identity": {
@@ -291,6 +303,8 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "hi": {"text": "मैं formal-ai हूँ — एक नियतात्मक प्रतीकात्मक AI प्रणाली, जो स्थानीय Links Notation नियमों और OpenAI-संगत API आकारों से उत्तर देती है। इस डेमो में मैं कोई न्यूरल इन्फेरेन्स नहीं करता।", "variants": ["मैं formal-ai हूँ — एक नियतात्मक प्रतीकात्मक AI प्रणाली, जो स्थानीय Links Notation नियमों और OpenAI-संगत API आकारों से उत्तर देती है। इस डेमो में मैं कोई न्यूरल इन्फेरेन्स नहीं करता।"],
       "acknowledgements": [], "followUps": []},
     "zh": {"text": "我是 formal-ai —— 一个确定性的符号化 AI 系统,根据本地的 Links Notation 规则和兼容 OpenAI 的 API 形式作答。本演示不进行任何神经网络推理。", "variants": ["我是 formal-ai —— 一个确定性的符号化 AI 系统,根据本地的 Links Notation 规则和兼容 OpenAI 的 API 形式作答。本演示不进行任何神经网络推理。"],
+      "acknowledgements": [], "followUps": []},
+    "ja": {"text": "私は formal-ai です。ローカルの Links Notation 規則と OpenAI 互換の API を使う決定論的な記号 AI です。このデモではニューラルネットワークによる推論を行いません。", "variants": ["私は formal-ai です。ローカルの Links Notation 規則と OpenAI 互換の API を使う決定論的な記号 AI です。このデモではニューラルネットワークによる推論を行いません。"],
       "acknowledgements": [], "followUps": []}
   },
   "assistant_name": {
@@ -301,6 +315,8 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "hi": {"text": "मैं formal AI हूँ, और अभी मेरा कोई नाम नहीं है। लेकिन आप मुझे अपनी पसंद का नाम दे सकते हैं।", "variants": ["मैं formal AI हूँ, और अभी मेरा कोई नाम नहीं है। लेकिन आप मुझे अपनी पसंद का नाम दे सकते हैं।"],
       "acknowledgements": [], "followUps": []},
     "zh": {"text": "我是 formal AI,目前还没有名字。不过您可以按自己的喜好给我起名。", "variants": ["我是 formal AI,目前还没有名字。不过您可以按自己的喜好给我起名。"],
+      "acknowledgements": [], "followUps": []},
+    "ja": {"text": "私の名前は formal-ai です。", "variants": ["私の名前は formal-ai です。"],
       "acknowledgements": [], "followUps": []}
   },
   "meta_explanation": {
@@ -341,6 +357,8 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "hi": {"text": "मैं formal-ai हूँ — एक नियतात्मक प्रतीकात्मक AI। मैं यह कर सकता हूँ:\n\n- **अभिवादन**: «नमस्ते» आदि का जवाब देना।\n- **Hello World**: Rust, Python, JavaScript, Go, C आदि में प्रोग्राम बनाना।\n- **Web search**: उपलब्ध होने पर DuckDuckGo, Wikipedia, और Wikidata से इंटरनेट में खोजना।\n- **अवधारणा खोज**: शब्दों को समझाना — जैसे «विकिपीडिया क्या है?»\n- **अंकगणित**: गणनाएँ — जैसे «2 + 2 क्या है?»\n- **अनुवाद**: भाषाओं के बीच अनुवाद।\n- **स्मृति**: सत्र में संदर्भ याद रखना।\n- **व्यवहार नियम**: `List behavior rules` भेजकर अंतर्निहित नियम देखें और `Show behavior rule unknown` से कोई नियम पढ़ें।\n- **संवाद-स्तर पर सिखाना**: «When I say `prompt`, answer `answer`» भेजकर इस संवाद के लिए स्थानीय नियम जोड़ें।\n- **स्व-तथ्य**: `List all facts you know about yourself` भेजें ताकि मैं अपने बारे में जो जानता हूँ वह सूचीबद्ध करूँ।\n- **समस्या रिपोर्ट**: ऊपर के «Report issue» बटन का उपयोग करें; unknown prompts के message link में diagnostic trace शामिल होता है।\n- **Settings और actions**: messages से diagnostics/demo/agent mode बदलना, theme/language/chat style बदलना, और memory export/import करना।\n\nमैं स्थानीय प्रतीकात्मक नियमों पर चलता हूँ, कोई न्यूरल इन्फेरेन्स नहीं।", "variants": ["मैं formal-ai हूँ — एक नियतात्मक प्रतीकात्मक AI। मैं यह कर सकता हूँ:\n\n- **अभिवादन**: «नमस्ते» आदि का जवाब देना।\n- **Hello World**: Rust, Python, JavaScript, Go, C आदि में प्रोग्राम बनाना।\n- **Web search**: उपलब्ध होने पर DuckDuckGo, Wikipedia, और Wikidata से इंटरनेट में खोजना।\n- **अवधारणा खोज**: शब्दों को समझाना — जैसे «विकिपीडिया क्या है?»\n- **अंकगणित**: गणनाएँ — जैसे «2 + 2 क्या है?»\n- **अनुवाद**: भाषाओं के बीच अनुवाद।\n- **स्मृति**: सत्र में संदर्भ याद रखना।\n- **व्यवहार नियम**: `List behavior rules` भेजकर अंतर्निहित नियम देखें और `Show behavior rule unknown` से कोई नियम पढ़ें।\n- **संवाद-स्तर पर सिखाना**: «When I say `prompt`, answer `answer`» भेजकर इस संवाद के लिए स्थानीय नियम जोड़ें।\n- **स्व-तथ्य**: `List all facts you know about yourself` भेजें ताकि मैं अपने बारे में जो जानता हूँ वह सूचीबद्ध करूँ।\n- **समस्या रिपोर्ट**: ऊपर के «Report issue» बटन का उपयोग करें; unknown prompts के message link में diagnostic trace शामिल होता है।\n- **Settings और actions**: messages से diagnostics/demo/agent mode बदलना, theme/language/chat style बदलना, और memory export/import करना।\n\nमैं स्थानीय प्रतीकात्मक नियमों पर चलता हूँ, कोई न्यूरल इन्फेरेन्स नहीं।"],
       "acknowledgements": [], "followUps": []},
     "zh": {"text": "我是 formal-ai —— 一个确定性的符号化 AI。以下是我的功能：\n\n- **问候**：回应「你好」等问候语。\n- **Hello World**：生成 Rust、Python、JavaScript、Go、C 等语言的示例程序。\n- **Web search**：在可用时通过 DuckDuckGo、Wikipedia 和 Wikidata 搜索互联网。\n- **概念查找**：解释术语，例如「什么是维基百科？」\n- **算术**：计算表达式，例如「2 + 2 等于多少？」\n- **翻译**：在语言之间翻译短语。\n- **记忆**：在会话中记住上下文。\n- **行为规则**：发送 `List behavior rules` 查看内置规则，并发送 `Show behavior rule unknown` 阅读某条规则。\n- **对话内教学**：发送「When I say `prompt`, answer `answer`」可以在本轮对话中添加一条本地规则。\n- **自我事实**：发送 `List all facts you know about yourself` 查看我知道的关于自己的事实。\n- **问题反馈**：使用顶部的 「Report issue」按钮；未知请求的消息链接会带上 diagnostic trace。\n- **设置和操作**：可通过消息开启诊断、演示、agent mode，切换主题、语言、聊天样式，并导出或导入记忆。\n\n我基于本地符号规则运行，不进行神经网络推理。", "variants": ["我是 formal-ai —— 一个确定性的符号化 AI。以下是我的功能：\n\n- **问候**：回应「你好」等问候语。\n- **Hello World**：生成 Rust、Python、JavaScript、Go、C 等语言的示例程序。\n- **Web search**：在可用时通过 DuckDuckGo、Wikipedia 和 Wikidata 搜索互联网。\n- **概念查找**：解释术语，例如「什么是维基百科？」\n- **算术**：计算表达式，例如「2 + 2 等于多少？」\n- **翻译**：在语言之间翻译短语。\n- **记忆**：在会话中记住上下文。\n- **行为规则**：发送 `List behavior rules` 查看内置规则，并发送 `Show behavior rule unknown` 阅读某条规则。\n- **对话内教学**：发送「When I say `prompt`, answer `answer`」可以在本轮对话中添加一条本地规则。\n- **自我事实**：发送 `List all facts you know about yourself` 查看我知道的关于自己的事实。\n- **问题反馈**：使用顶部的 「Report issue」按钮；未知请求的消息链接会带上 diagnostic trace。\n- **设置和操作**：可通过消息开启诊断、演示、agent mode，切换主题、语言、聊天样式，并导出或导入记忆。\n\n我基于本地符号规则运行，不进行神经网络推理。"],
+      "acknowledgements": [], "followUps": []},
+    "ja": {"text": "私は決定論的な記号 AI、formal-ai です。あいさつ、プログラム作成、ウェブ検索、用語の説明、計算、翻訳、会話の記憶を扱えます。\n\n動作規則の一覧は `List behavior rules`、個別の規則は `Show behavior rule unknown`、自己情報は `List all facts you know about yourself` で確認できます。会話内で応答を教えるには `When I say ... answer ...` を使ってください。画面では問題報告や設定変更、メモリの入出力もできます。", "variants": ["私は決定論的な記号 AI、formal-ai です。あいさつ、プログラム作成、ウェブ検索、用語の説明、計算、翻訳、会話の記憶を扱えます。\n\n動作規則の一覧は `List behavior rules`、個別の規則は `Show behavior rule unknown`、自己情報は `List all facts you know about yourself` で確認できます。会話内で応答を教えるには `When I say ... answer ...` を使ってください。画面では問題報告や設定変更、メモリの入出力もできます。"],
       "acknowledgements": [], "followUps": []}
   },
   "capabilities_more": {
@@ -361,6 +379,8 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "hi": {"text": "मुझे अभी इसका उत्तर देना नहीं आता। मैं अभी स्थानीय links rules से इसका उत्तर नहीं दे सकता। नियम देखने के लिए `List behavior rules` भेजें, फिर `Show behavior rule unknown` भेजें। इस संवाद को उत्तर सिखाने के लिए भेजें: जब `आपका प्रश्न` तब `आपका उत्तर`। अगर इन checks के बाद भी shared Links Notation seed fact या links rule चाहिए, तो reasoning trace के साथ Report issue उपयोग करें, या dialog-local rule टिकाऊ रखने के लिए memory export करें।", "variants": ["मुझे अभी इसका उत्तर देना नहीं आता। मैं अभी स्थानीय links rules से इसका उत्तर नहीं दे सकता। नियम देखने के लिए `List behavior rules` भेजें, फिर `Show behavior rule unknown` भेजें। इस संवाद को उत्तर सिखाने के लिए भेजें: जब `आपका प्रश्न` तब `आपका उत्तर`। अगर इन checks के बाद भी shared Links Notation seed fact या links rule चाहिए, तो reasoning trace के साथ Report issue उपयोग करें, या dialog-local rule टिकाऊ रखने के लिए memory export करें।"],
       "acknowledgements": [], "followUps": []},
     "zh": {"text": "我还不知道如何回答这个问题。我目前无法根据本地 links rules 回答这个问题。要查看规则,发送 `List behavior rules`,然后发送 `Show behavior rule unknown`。要在本轮对话中教我回答,发送: 当 `你的提示` 时 `你的回答`。如果这些检查后仍需要共享的 Links Notation seed 事实或 links rule,请带上 reasoning trace 使用 Report issue,或导出 memory 以保留本轮对话规则。", "variants": ["我还不知道如何回答这个问题。我目前无法根据本地 links rules 回答这个问题。要查看规则,发送 `List behavior rules`,然后发送 `Show behavior rule unknown`。要在本轮对话中教我回答,发送: 当 `你的提示` 时 `你的回答`。如果这些检查后仍需要共享的 Links Notation seed 事实或 links rule,请带上 reasoning trace 使用 Report issue,或导出 memory 以保留本轮对话规则。"],
+      "acknowledgements": [], "followUps": []},
+    "ja": {"text": "まだローカルの規則では答えられません。`List behavior rules` と `Show behavior rule unknown` で規則を確認できます。`When I say ... answer ...` で会話に応答を教え、メモリをエクスポートして保存できます。共有知識が必要な場合は、推論の記録を添えて問題を報告してください。", "variants": ["まだローカルの規則では答えられません。`List behavior rules` と `Show behavior rule unknown` で規則を確認できます。`When I say ... answer ...` で会話に応答を教え、メモリをエクスポートして保存できます。共有知識が必要な場合は、推論の記録を添えて問題を報告してください。"],
       "acknowledgements": [], "followUps": []}
   },
   "unknown_reasoning_question": {
@@ -385,6 +405,8 @@ self.FORMAL_AI_BOOTSTRAP_RESPONSES = Object.freeze({
     "zh": {"text": "我无法从本地 Links Notation 记忆、公共知识缓存或可用来源确定 `{focus}`。我已在 trace 中记录失败的 gather attempts。\n\n如果 reasoning 之后仍需要共享的 Links Notation seed 事实或 links rule,请带上 trace 使用 Report issue。要让当前对话可持久化,可以 export memory，或用 `When I say ... answer ...` 教一条规则；也可查看 `List behavior rules` 和 `Show behavior rule unknown`。", "variants": ["我无法从本地 Links Notation 记忆、公共知识缓存或可用来源确定 `{focus}`。我已在 trace 中记录失败的 gather attempts。\n\n如果 reasoning 之后仍需要共享的 Links Notation seed 事实或 links rule,请带上 trace 使用 Report issue。要让当前对话可持久化,可以 export memory，或用 `When I say ... answer ...` 教一条规则；也可查看 `List behavior rules` 和 `Show behavior rule unknown`。"],
       "acknowledgements": [], "followUps": []},
     "unknown": {"text": "I detected an unsupported language and am falling back to English. I could not determine `{focus}` from local Links Notation memory, cached public knowledge, or the source cache, and cannot infer a verified answer. I recorded the failed gather attempts in the trace.\n\nIf reasoning still cannot resolve this and a shared Links Notation seed fact or links rule is needed, use Report issue with the trace. To keep a dialog-local rule durable, export memory or teach it with `When I say ... answer ...`; inspect routes with `List behavior rules` and `Show behavior rule unknown`.", "variants": ["I detected an unsupported language and am falling back to English. I could not determine `{focus}` from local Links Notation memory, cached public knowledge, or the source cache, and cannot infer a verified answer. I recorded the failed gather attempts in the trace.\n\nIf reasoning still cannot resolve this and a shared Links Notation seed fact or links rule is needed, use Report issue with the trace. To keep a dialog-local rule durable, export memory or teach it with `When I say ... answer ...`; inspect routes with `List behavior rules` and `Show behavior rule unknown`."],
+      "acknowledgements": [], "followUps": []},
+    "ja": {"text": "ローカルの Links Notation メモリ、公開知識と情報源のキャッシュからは `{focus}` を特定できず、回答を検証できませんでした。取得に失敗した記録をトレースに残しました。\n\n共有知識が必要な場合はトレースを添えて問題を報告してください。`When I say ... answer ...` で会話に規則を教え、メモリを書き出して保存できます。`List behavior rules` と `Show behavior rule unknown` で規則を確認できます。", "variants": ["ローカルの Links Notation メモリ、公開知識と情報源のキャッシュからは `{focus}` を特定できず、回答を検証できませんでした。取得に失敗した記録をトレースに残しました。\n\n共有知識が必要な場合はトレースを添えて問題を報告してください。`When I say ... answer ...` で会話に規則を教え、メモリを書き出して保存できます。`List behavior rules` と `Show behavior rule unknown` で規則を確認できます。"],
       "acknowledgements": [], "followUps": []}
   },
   "concept_lookup_in_context": {

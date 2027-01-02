@@ -89,7 +89,10 @@ pub fn is_source_first_translation_request(
     target_detected
         && surface_detected
         && seed::lexicon()
-            .words_for_role_in_languages(seed::ROLE_TRANSLATION_ACTION, &["en", "ru", "hi", "zh"])
+            .words_for_role_in_languages(
+                seed::ROLE_TRANSLATION_ACTION,
+                &["en", "ru", "hi", "zh", "ja"],
+            )
             .iter()
             .any(|stem| normalized.contains(stem.as_str()))
 }

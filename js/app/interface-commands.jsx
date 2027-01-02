@@ -186,9 +186,10 @@ const UI_LANGUAGE_OBJECT_TERMS = [
 ];
 
 const UI_LANGUAGE_SHORT_PATTERNS = [
-  /^(?:ui language|interface language|app language|application language|language)\s*(?:=|:|to)?\s*(?:russian|english|chinese|hindi|auto|system|ru|en|zh|hi)$/u,
-  /^язык(?:\s+интерфейса|\s+приложения)?\s*(?:=|:|на)?\s*(?:русский|английский|китайский|хинди|авто|системный|ru|en|zh|hi)$/u,
-  /^(?:русский|английский|китайский|хинди|авто|системный)\s+язык(?:\s+интерфейса|\s+приложения)?$/u,
+  /^(?:表示)?言語を日本語に(?:して|変更して|設定して)(?:ください)?[。！]?$/u,
+  /^(?:ui language|interface language|app language|application language|language)\s*(?:=|:|to)?\s*(?:russian|english|chinese|hindi|japanese|auto|system|ru|en|zh|hi|ja)$/u,
+  /^язык(?:\s+интерфейса|\s+приложения)?\s*(?:=|:|на)?\s*(?:русский|английский|китайский|хинди|японский|авто|системный|ru|en|zh|hi|ja)$/u,
+  /^(?:русский|английский|китайский|хинди|японский|авто|системный)\s+язык(?:\s+интерфейса|\s+приложения)?$/u,
   /^(?:俄语|英语|中文|汉语|自动)\s*语言$/u,
   /^भाषा\s*(?:=|:)?\s*(?:हिन्दी|हिंदी|अंग्रेज़ी|अंग्रेजी|auto|system)$/u,
 ];
@@ -524,6 +525,9 @@ export function recognizeInterfaceCommand(text, capabilities = []) {
     }
     if (includesAnyText(normalized, ["chinese", "китай", "中文", "汉语"])) {
       return { kind: "set_preference", key: "uiLanguage", value: "zh", intent: "configure_language", label: "UI language" };
+    }
+    if (includesAnyText(normalized, ["japanese", "японск", "日本語"]) || /(?:^|\s)ja$/u.test(normalized)) {
+      return { kind: "set_preference", key: "uiLanguage", value: "ja", intent: "configure_language", label: "UI language" };
     }
     if (includesAnyText(normalized, ["hindi", "хинди", "हिन्दी", "हिंदी"])) {
       return { kind: "set_preference", key: "uiLanguage", value: "hi", intent: "configure_language", label: "UI language" };

@@ -69,10 +69,10 @@ notation-ratchet
     abbreviated-names 192
     duplicated-blocks 9
     repeated-fields 73
-    characters 2069091
+    characters 2096174
   scope data/seed
-    underscore-names 9177
+    underscore-names 9149
     abbreviated-names 237
-    duplicated-blocks 25
-    repeated-fields 160
-    characters 3835558
+    duplicated-blocks 22
+    repeated-fields 158
+    characters 3904719

@@ -281,7 +281,7 @@ pub fn infer_source_from_prompt(prompt: &str) -> &'static str {
         .first_role_language(
             crate::seed::ROLE_TRANSLATION_ACTION,
             &lower,
-            &["ru", "hi", "zh"],
+            &["ru", "hi", "zh", "ja"],
         )
         .unwrap_or("en")
 }

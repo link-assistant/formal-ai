@@ -889,6 +889,7 @@ const formalAiWorkerPrimordials = Object.freeze({   ownDescriptor: Object.getOwn
         // let a language be added by editing seed data alone — the worker
         // reads them instead of hardcoding the language list.
         script: findChildValue(entry, "script"),
+        companionScript: findChildValue(entry, "companion-script"),
         start: parseCodepoint(findChildValue(entry, "start")),
         end: parseCodepoint(findChildValue(entry, "end")),
         markers: parseQuotedList(findChildValue(entry, "markers")),

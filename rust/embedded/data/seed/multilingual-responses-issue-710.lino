@@ -79,3 +79,15 @@ multilingual_responses_issue_710
     intent ambiguous_modification_clarification
     language es
     text "¿Qué programa o resultado debo modificar?"
+  response response-set-assistant-name-japanese
+    intent set_assistant_name
+    language ja
+    text "よろしくお願いします。これからは {name} と名乗ります。"
+  response response-assistant-name-recall-japanese
+    intent assistant_name_recall
+    language ja
+    text "私の名前は、あなたが付けてくれた {name} です。"
+  response response-ambiguous-modification-clarification-japanese
+    intent ambiguous_modification_clarification
+    language ja
+    text "どのプログラムや結果を変更しますか？"

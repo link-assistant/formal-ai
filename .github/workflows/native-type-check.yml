@@ -408,12 +408,13 @@ jobs:
             meta_reasoner::answer::tests:: \
             program_skill_gap::tests:: \
             protocol_memory::tests:: \
+            memory::bundle::seed_byte_roundtrip_tests:: \
             seed::meanings::parse::tests:: \
             solver_dispatch::tests:: \
             solver_handler_how_synthesis::tests:: \
             solver_handlers::shell_command_compose::tests:: \
             telegram::reply_parts_tests:: || regression_status=$?
-          cargo test --manifest-path rust/Cargo.toml --locked --test any_language a_language_without_localized_openers_reports_a_gap_not_english -- --exact --test-threads=1 || regression_status=$?
+          cargo test --manifest-path rust/Cargo.toml --locked --test any_language -- --exact --test-threads=1 a_language_without_localized_openers_reports_a_gap_not_english japanese_uses_kana_with_kanji_and_keeps_han_only_chinese || regression_status=$?
           cargo test --manifest-path rust/Cargo.toml --locked --test integration issue_461_php_followup::russian_capabilities_follow_up_can_request_php_hello_world -- --exact --test-threads=1 || regression_status=$?
           exit "$regression_status"
 

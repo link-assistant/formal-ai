@@ -156,6 +156,8 @@ const multilingualSourceRequests = [
     registration:' और rust/src/lib.rs में मॉड्यूल पंजीकृत करें'},
   {language:'zh', request:'创建文件 rust/src/ratio.rs，其中包含一个名为 normalized_ratio 的公共 Rust 函数，接受 f64 并返回它除以 7.0',
     registration:'，并注册模块到 rust/src/lib.rs'},
+  {language:'ja', request:'rust/src/ratio.rs に、f64 を受け取り、7.0 で割った値を返す公開 Rust 関数 normalized_ratio を作成してください',
+    registration:'。続いて rust/src/lib.rs にモジュールを登録してください'},
   {language:'es', request:'Crea archivo rust/src/ratio.rs que contiene una función pública Rust llamada normalized_ratio que toma un f64 y lo devuelve dividido por 7.0',
     registration:' y registra el módulo en rust/src/lib.rs'},
 ];
@@ -190,3 +192,11 @@ for (const {language, request, registration} of multilingualSourceRequests) {
     assert.ok(partial === null || partial.wholeRequestConsumed === false);
   });
 }
+
+test('Japanese integer clauses bind the sign and exact function name', () => {
+  const task = 'rust/src/balance.rs に、-7 を返す公開 Rust 関数 balance を作成してください。';
+  const artifact = {path:'rust/src/balance.rs', content:'pub fn balance() -> i64 {\n    -7\n}\n'};
+  assert.equal(matchSourceDescription(task, artifact)?.language, 'ja');
+  assert.equal(matchSourceDescription(task.replace('-7', '7'), artifact), null);
+  assert.equal(matchSourceDescription(task.replace('balance を', 'value を'), artifact), null);
+});

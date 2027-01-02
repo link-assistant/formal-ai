@@ -988,3 +988,47 @@ multilingual_responses
     intent tool_result_empty_generic
     language zh
     text "命令已成功完成，但没有输出。"
+  response response-greeting-japanese
+    intent greeting
+    language ja
+    text "こんにちは！何かお手伝いできますか？"
+  response response-wellbeing-japanese
+    intent wellbeing
+    language ja
+    text "元気です。お気遣いありがとうございます！何をお手伝いしましょうか？"
+  response response-farewell-japanese
+    intent farewell
+    language ja
+    text "さようなら！またいつでもお声がけください。"
+  response response-courtesy-response-japanese
+    intent courtesy_response
+    language ja
+    text "どういたしまして。次は何をしましょうか？"
+  response response-identity-japanese
+    intent identity
+    language ja
+    text "私は formal-ai です。ローカルの Links Notation 規則と OpenAI 互換の API を使う決定論的な記号 AI です。このデモではニューラルネットワークによる推論を行いません。"
+  response response-capabilities-japanese
+    intent capabilities
+    language ja
+    text "私は決定論的な記号 AI、formal-ai です。あいさつ、プログラム作成、ウェブ検索、用語の説明、計算、翻訳、会話の記憶を扱えます。\n\n動作規則の一覧は `List behavior rules`、個別の規則は `Show behavior rule unknown`、自己情報は `List all facts you know about yourself` で確認できます。会話内で応答を教えるには `When I say ... answer ...` を使ってください。画面では問題報告や設定変更、メモリの入出力もできます。"
+  response response-unknown-japanese
+    intent unknown
+    language ja
+    text "まだローカルの規則では答えられません。`List behavior rules` と `Show behavior rule unknown` で規則を確認できます。`When I say ... answer ...` で会話に応答を教え、メモリをエクスポートして保存できます。共有知識が必要な場合は、推論の記録を添えて問題を報告してください。"
+  response response-unknown-reasoning-trace-japanese
+    intent unknown_reasoning_trace
+    language ja
+    text "ローカルの Links Notation メモリ、公開知識と情報源のキャッシュからは `{focus}` を特定できず、回答を検証できませんでした。取得に失敗した記録をトレースに残しました。\n\n共有知識が必要な場合はトレースを添えて問題を報告してください。`When I say ... answer ...` で会話に規則を教え、メモリを書き出して保存できます。`List behavior rules` と `Show behavior rule unknown` で規則を確認できます。"
+  response response-assistant-name-japanese
+    intent assistant_name
+    language ja
+    text "私の名前は formal-ai です。"
+  response response-test-status-japanese
+    intent test_status
+    language ja
+    text "はい、応答できます。"
+  response response-assistant-free-time-japanese
+    intent assistant_free_time
+    language ja
+    text "私は依頼が届いたときに動作します。何かお手伝いしましょうか？"

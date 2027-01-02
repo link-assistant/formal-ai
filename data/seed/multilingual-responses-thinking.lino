@@ -1096,3 +1096,219 @@ multilingual_responses
     intent thinking_step_request_constraint_superseded
     language es
     text "Omitir la instrucción repetida del cliente «{constraint}»."
+  response response-thinking-step-impulse-japanese
+    intent thinking_step_impulse
+    language ja
+    text "依頼「{prompt}」を読む。"
+  response response-thinking-step-impulse-plain-japanese
+    intent thinking_step_impulse_plain
+    language ja
+    text "届いた依頼を読む。"
+  response response-thinking-step-detect-language-japanese
+    intent thinking_step_detect_language
+    language ja
+    text "依頼の言語を {language} と判定する。"
+  response response-thinking-step-resolve-response-language-japanese
+    intent thinking_step_resolve_response_language
+    language ja
+    text "{language} で答える準備をする。"
+  response response-thinking-step-formalize-japanese
+    intent thinking_step_formalize
+    language ja
+    text "依頼を {task} の課題として形式化する。"
+  response response-thinking-step-formalize-plain-japanese
+    intent thinking_step_formalize_plain
+    language ja
+    text "依頼を記号の組に形式化する。"
+  response response-thinking-step-formalize-resolved-japanese
+    intent thinking_step_formalize_resolved
+    language ja
+    text "依頼の対象を {entity} と特定する。"
+  response response-thinking-step-formalize-resolved-plain-japanese
+    intent thinking_step_formalize_resolved_plain
+    language ja
+    text "依頼の具体的な対象を特定する。"
+  response response-thinking-step-clarify-formalization-japanese
+    intent thinking_step_clarify_formalization
+    language ja
+    text "{options} のどれを指すか確認する。"
+  response response-thinking-step-clarify-formalization-plain-japanese
+    intent thinking_step_clarify_formalization_plain
+    language ja
+    text "依頼が曖昧なため確認を求める。"
+  response response-thinking-step-dispatch-handler-japanese
+    intent thinking_step_dispatch_handler
+    language ja
+    text "{route} の処理に渡す。"
+  response response-thinking-step-dispatch-handler-plain-japanese
+    intent thinking_step_dispatch_handler_plain
+    language ja
+    text "依頼を処理する担当を選ぶ。"
+  response response-thinking-step-route-attempt-japanese
+    intent thinking_step_route_attempt
+    language ja
+    text "{route} の方法を試す。"
+  response response-thinking-step-route-attempt-plain-japanese
+    intent thinking_step_route_attempt_plain
+    language ja
+    text "次の候補を試す。"
+  response response-thinking-step-match-rule-japanese
+    intent thinking_step_match_rule
+    language ja
+    text "規則 {rule} と照合する。"
+  response response-thinking-step-match-rule-plain-japanese
+    intent thinking_step_match_rule_plain
+    language ja
+    text "既知の規則と照合する。"
+  response response-thinking-step-compute-japanese
+    intent thinking_step_compute
+    language ja
+    text "{expression} を計算する。"
+  response response-thinking-step-compute-plain-japanese
+    intent thinking_step_compute_plain
+    language ja
+    text "結果を計算する。"
+  response response-thinking-step-compute-engine-japanese
+    intent thinking_step_compute_engine
+    language ja
+    text "{engine} で評価する。"
+  response response-thinking-step-compute-engine-plain-japanese
+    intent thinking_step_compute_engine_plain
+    language ja
+    text "計算機で評価する。"
+  response response-thinking-step-compute-expression-japanese
+    intent thinking_step_compute_expression
+    language ja
+    text "式 {expression} を簡約する。"
+  response response-thinking-step-compute-steps-japanese
+    intent thinking_step_compute_steps
+    language ja
+    text "簡約を {count} 回行う。"
+  response response-thinking-step-lookup-fact-japanese
+    intent thinking_step_lookup_fact
+    language ja
+    text "{fact} を調べる。"
+  response response-thinking-step-lookup-fact-plain-japanese
+    intent thinking_step_lookup_fact_plain
+    language ja
+    text "関係する事実を調べる。"
+  response response-thinking-step-invoke-tool-japanese
+    intent thinking_step_invoke_tool
+    language ja
+    text "{tool} の機能を使う。"
+  response response-thinking-step-invoke-tool-plain-japanese
+    intent thinking_step_invoke_tool_plain
+    language ja
+    text "利用可能な機能を使う。"
+  response response-thinking-step-rule-verification-japanese
+    intent thinking_step_rule_verification
+    language ja
+    text "規則 {rule} に照らして結果を検証する。"
+  response response-thinking-step-rule-verification-plain-japanese
+    intent thinking_step_rule_verification_plain
+    language ja
+    text "規則に照らして結果を検証する。"
+  response response-thinking-step-policy-refusal-japanese
+    intent thinking_step_policy_refusal
+    language ja
+    text "方針 {policy} に従って依頼を断る。"
+  response response-thinking-step-policy-refusal-plain-japanese
+    intent thinking_step_policy_refusal_plain
+    language ja
+    text "安全方針に従って依頼を断る。"
+  response response-thinking-step-rule-construction-japanese
+    intent thinking_step_rule_construction
+    language ja
+    text "ローカルの動作規則を作る。"
+  response response-thinking-step-coreference-binding-japanese
+    intent thinking_step_coreference_binding
+    language ja
+    text "追加の依頼が指す対象を特定する。"
+  response response-thinking-step-modifier-detection-japanese
+    intent thinking_step_modifier_detection
+    language ja
+    text "依頼の修飾語を検出する。"
+  response response-thinking-step-program-plan-japanese
+    intent thinking_step_program_plan
+    language ja
+    text "プログラムの計画を立てる（{plan}）。"
+  response response-thinking-step-program-plan-plain-japanese
+    intent thinking_step_program_plan_plain
+    language ja
+    text "依頼されたプログラムの計画を立てる。"
+  response response-thinking-step-scan-memory-japanese
+    intent thinking_step_scan_memory
+    language ja
+    text "メモリで {term} を検索する。"
+  response response-thinking-step-scan-memory-plain-japanese
+    intent thinking_step_scan_memory_plain
+    language ja
+    text "メモリで関連する事実を検索する。"
+  response response-thinking-step-user-context-japanese
+    intent thinking_step_user_context
+    language ja
+    text "利用可能な文脈を適用する（{context}）。"
+  response response-thinking-step-user-context-plain-japanese
+    intent thinking_step_user_context_plain
+    language ja
+    text "利用可能な文脈を適用する。"
+  response response-thinking-step-deformalize-japanese
+    intent thinking_step_deformalize
+    language ja
+    text "回答「{answer}」を組み立てる。"
+  response response-thinking-step-deformalize-plain-japanese
+    intent thinking_step_deformalize_plain
+    language ja
+    text "自然言語で回答を組み立てる。"
+  response response-thinking-step-http-chat-japanese
+    intent thinking_step_http_chat
+    language ja
+    text "設定された接続先とリクエストをやり取りする。"
+  response response-thinking-step-agent-plan-japanese
+    intent thinking_step_agent_plan
+    language ja
+    text "エージェントの作業に {task} を追加する。"
+  response response-thinking-step-agent-plan-plain-japanese
+    intent thinking_step_agent_plan_plain
+    language ja
+    text "エージェントの計画を拡張する。"
+  response response-thinking-step-memory-japanese
+    intent thinking_step_memory
+    language ja
+    text "ローカルのメモリバンドルを更新する。"
+  response response-thinking-step-extract-term-japanese
+    intent thinking_step_extract_term
+    language ja
+    text "検索語を抽出する。"
+  response response-thinking-step-group-by-conversation-japanese
+    intent thinking_step_group_by_conversation
+    language ja
+    text "一致した記憶を会話ごとにまとめる。"
+  response response-thinking-step-fallback-japanese
+    intent thinking_step_fallback
+    language ja
+    text "未対応の依頼に対する一般的な方法を使う。"
+  response response-thinking-step-unnamed-japanese
+    intent thinking_step_unnamed
+    language ja
+    text "手順"
+  response response-thinking-step-generic-japanese
+    intent thinking_step_generic
+    language ja
+    text "{label}（{detail}）。"
+  response response-thinking-step-generic-plain-japanese
+    intent thinking_step_generic_plain
+    language ja
+    text "{label}。"
+  response response-thinking-step-request-constraint-applied-japanese
+    intent thinking_step_request_constraint_applied
+    language ja
+    text "クライアントの指示「{constraint}」を満たしていることを確認した。"
+  response response-thinking-step-request-constraint-unmet-japanese
+    intent thinking_step_request_constraint_unmet
+    language ja
+    text "クライアントの指示「{constraint}」を満たせないことを確認した。"
+  response response-thinking-step-request-constraint-superseded-japanese
+    intent thinking_step_request_constraint_superseded
+    language ja
+    text "重複するクライアントの指示「{constraint}」を省略する。"

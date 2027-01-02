@@ -1263,13 +1263,15 @@ export function App() {
           <span>{t(service.label)}</span></label>)}</div>}<label className="setting-row"><span>{t("settings.language")}</span>
           <select data-testid="setting-ui-language" value={uiLanguagePreference} onChange={event => setUiLanguagePreference(normalizeUiLanguagePreference(event.target.value))}>
           <option value="auto">{t("settings.language.auto")}</option><option value="en">{"English"}</option><option value="ru">{"Русский"}</option><option value="zh">{"中文"}
-          </option><option value="hi">{"हिन्दी"}</option></select></label><label className="setting-row"><span>{t("settings.responseLanguage")}</span>
+          </option><option value="hi">{"हिन्दी"}</option>
+          <option value="ja">{"日本語"}</option></select></label><label className="setting-row"><span>{t("settings.responseLanguage")}</span>
           <select data-testid="setting-response-language" value={responseLanguage} onChange={event => setResponseLanguage(normalizeResponseLanguageMode(event.target.value))}>
           <option value="last_message">{t("settings.responseLanguage.lastMessage")}</option><option value="preferred">{t("settings.responseLanguage.preferred")}</option>
           <option value="ui">{t("settings.responseLanguage.ui")}</option></select></label>{responseLanguage === "preferred" ? <label className="setting-row"><span>
           {t("settings.preferredLanguage")}</span>
           <select data-testid="setting-preferred-language" value={preferredLanguage} onChange={event => setPreferredLanguage(normalizePreferredLanguage(event.target.value))}>
-          <option value="en">{"English"}</option><option value="ru">{"Русский"}</option><option value="zh">{"中文"}</option><option value="hi">{"हिन्दी"}</option></select>
+          <option value="en">{"English"}</option><option value="ru">{"Русский"}</option><option value="zh">{"中文"}</option><option value="hi">{"हिन्दी"}</option>
+          <option value="ja">{"日本語"}</option></select>
           </label> : null}<CnlSettings {...{t, outputStandard, setOutputStandard, lexicalDensity, setLexicalDensity}} />
           <label className="setting-row"><span>{t("settings.theme")}</span>
           <select data-testid="setting-theme" value={themePreference} onChange={event => setThemePreference(normalizeThemePreference(event.target.value))}><option value="auto">

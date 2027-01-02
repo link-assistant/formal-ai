@@ -141,7 +141,7 @@ export const DESKTOP_TOOL_I18N_KEYS = Object.freeze({
 const RESPONSE_LANGUAGE_MODES = ["last_message", "preferred", "ui"];
 
 // Issue #324: languages the assistant can be pinned to via `preferredLanguage`.
-const PREFERRED_RESPONSE_LANGUAGES = ["en", "ru", "hi", "zh"];
+const PREFERRED_RESPONSE_LANGUAGES = ["en", "ru", "hi", "zh", "ja"];
 
 export const CONTEXT_PANEL_MIN_WIDTH = 220;
 

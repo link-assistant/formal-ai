@@ -29,6 +29,13 @@ unknown_openers
     opener "我不确定该如何回答。"
     opener "我还没有学会回答这个问题。"
     opener "这对我来说是新的。"
+  pool
+    language ja
+    opener "まだローカルの規則では答えられません。"
+    opener "その質問にはまだ答えられません。"
+    opener "まだ答えが分かりません。"
+    opener "その答えはまだ学習していません。"
+    opener "初めての質問です。"
   sentence_separator ". "
   sentence_separator "。"
   sentence_separator "। "

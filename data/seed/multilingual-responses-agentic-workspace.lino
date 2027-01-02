@@ -1199,3 +1199,39 @@ multilingual_responses
     intent work-item-report-requirements-verified
     language es
     text "Todos los requisitos fueron verificados ({count})."
+  response response-coding-workspace-effect-observed-japanese
+    intent coding_workspace_effect_observed
+    language ja
+    text "`{path}` を変更し、ワークスペースのツールで内容を確認しました。"
+  response response-coding-workspace-written-unverified-japanese
+    intent coding_workspace_written_unverified
+    language ja
+    text "ワークスペースに `{path}` を作成しました。読み戻しによる検証は行っていません。"
+  response response-coding-workspace-verification-failed-japanese
+    intent coding_workspace_verification_failed
+    language ja
+    text "`{path}` の検証に失敗しました。実際のバイト列が予定した変更と異なります。"
+  response response-tool-result-failed-exit-code-japanese
+    intent tool_result_failed_exit_code
+    language ja
+    text "コマンドが失敗しました。`{tool}` の終了コードは {exit_code} です。\n\n```text\n{error}\n```"
+  response response-mutating-action-completed-japanese
+    intent mutating_action_completed
+    language ja
+    text "`{action}` を完了し、{checks} で検証しました。"
+  response response-mutating-action-blocked-japanese
+    intent mutating_action_blocked
+    language ja
+    text "`{check}` の終了コードが {exit_code} だったため、`{action}` は実行していません。ワークスペースに変更はありません。"
+  response response-coding-repository-source-observation-japanese
+    intent coding_repository_source_observation
+    language ja
+    text "{result}（リポジトリのソースで確認）"
+  response response-coding-repository-result-observation-japanese
+    intent coding_repository_result_observation
+    language ja
+    text "リポジトリで確認した結果は {result} です。"
+  response response-work-item-report-unbound-write-japanese
+    intent work-item-report-unbound-write
+    language ja
+    text "`{path}` は資料の引用にのみ登場し、作業要件に書き込みの指定がありません。プログラムの作成、実行、コミットは行っていません。"

@@ -599,3 +599,119 @@ multilingual_responses
     intent summarization_cli_baseline_write_failed
     language es
     text "no se pudo escribir {path}: {error}"
+  response response-summarization-criterion-identity-names-path-japanese
+    intent summarization_criterion_identity_names_path
+    language ja
+    text "要約に対象のファイル名がある。"
+  response response-summarization-criterion-format-declared-japanese
+    intent summarization_criterion_format_declared
+    language ja
+    text "要約に検出したファイル形式がある。"
+  response response-summarization-criterion-size-reported-japanese
+    intent summarization_criterion_size_reported
+    language ja
+    text "要約にファイルの行数とバイト数がある。"
+  response response-summarization-criterion-content-retained-japanese
+    intent summarization_criterion_content_retained
+    language ja
+    text "空でないファイルの要約には内容を伝える記述がある。"
+  response response-summarization-criterion-content-grounded-japanese
+    intent summarization_criterion_content_grounded
+    language ja
+    text "要約中の識別子に見える語はすべて元のパスか本文にある。"
+  response response-summarization-criterion-compression-japanese
+    intent summarization_criterion_compression
+    language ja
+    text "要約は元のファイルより短い。"
+  response response-summarization-criterion-embedded-grammar-recursion-japanese
+    intent summarization_criterion_embedded_grammar_recursion
+    language ja
+    text "Markdown のコードブロックをすべて再帰的に形式化し、要約に各言語名を記載する。"
+  response response-summarization-criterion-meta-language-evidence-japanese
+    intent summarization_criterion_meta_language_evidence
+    language ja
+    text "有効なメタ言語の解析結果にラベルと構文リンク数がある。"
+  response response-summarization-criterion-determinism-japanese
+    intent summarization_criterion_determinism
+    language ja
+    text "同じファイルを二度要約するとバイト単位で一致する。"
+  response response-summarization-criterion-mode-ladder-japanese
+    intent summarization_criterion_mode_ladder
+    language ja
+    text "短縮、標準、全文の順に要約の長さが単調に増える。"
+  response response-summarization-ratchet-nothing-applicable-japanese
+    intent summarization_ratchet_nothing_applicable
+    language ja
+    text "適用可能な基準がなく、何も検証されていないため合格にはできません"
+  response response-summarization-ratchet-below-minimum-japanese
+    intent summarization_ratchet_below_minimum
+    language ja
+    text "測定品質 {measured}% が公開下限 {minimum}% を下回っています"
+  response response-summarization-ratchet-no-embedded-grammar-japanese
+    intent summarization_ratchet_no_embedded_grammar
+    language ja
+    text "Markdown の埋め込み文法ブロックがなく、対象の再帰処理を検証できませんでした"
+  response response-summarization-ratchet-below-committed-japanese
+    intent summarization_ratchet_below_committed
+    language ja
+    text "測定品質 {measured}% が記録済みの下限 {committed}% を下回りました"
+  response response-summarization-ratchet-violated-japanese
+    intent summarization_ratchet_violated
+    language ja
+    text "要約品質が基準を下回りました。"
+  response response-summarization-ratchet-committed-suffix-japanese
+    intent summarization_ratchet_committed_suffix
+    language ja
+    text "、記録済みの下限は {committed}%（前回の記録は {recorded}%）"
+  response response-summarization-ratchet-holds-japanese
+    intent summarization_ratchet_holds
+    language ja
+    text "要約品質は基準を満たしています。測定値は {measured}%、下限は {minimum}%{suffix}"
+  response response-summarization-report-headline-japanese
+    intent summarization_report_headline
+    language ja
+    text "シード {seed} で {iterations} 回実行し、適用可能な基準 {applicable} 件中 {passed} 件に合格しました（{percent}%）"
+  response response-summarization-report-grammar-japanese
+    intent summarization_report_grammar
+    language ja
+    text "{stability}。{files} ファイルに Markdown 埋め込み文法ブロックが {blocks} 件"
+  response response-summarization-report-iteration-japanese
+    intent summarization_report_iteration
+    language ja
+    text "  第 {index} 回は {percent}%"
+  response response-summarization-report-file-japanese
+    intent summarization_report_file
+    language ja
+    text "    {path} [{format}] {percent}%（{passed}/{applicable}）"
+  response response-summarization-report-failure-japanese
+    intent summarization_report_failure
+    language ja
+    text "      {name} が不合格。{detail}"
+  response response-summarization-cli-criteria-minimum-japanese
+    intent summarization_cli_criteria_minimum
+    language ja
+    text "品質の下限は {minimum}%"
+  response response-summarization-cli-criterion-line-japanese
+    intent summarization_cli_criterion_line
+    language ja
+    text "{name}（{description}）"
+  response response-summarization-cli-baseline-updated-japanese
+    intent summarization_cli_baseline_updated
+    language ja
+    text "基準値を更新しました（{path}）"
+  response response-summarization-report-stabilized-japanese
+    intent summarization_report_stabilized
+    language ja
+    text "反復上限に達する前に安定しました"
+  response response-summarization-report-bound-reached-japanese
+    intent summarization_report_bound_reached
+    language ja
+    text "安定する前に反復上限に達しました"
+  response response-summarization-cli-no-readable-files-japanese
+    intent summarization_cli_no_readable_files
+    language ja
+    text "{root} 以下に読み取り可能なファイルがありません"
+  response response-summarization-cli-baseline-write-failed-japanese
+    intent summarization_cli_baseline_write_failed
+    language ja
+    text "{path} に書き込めませんでした。{error}"

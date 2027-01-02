@@ -79,3 +79,19 @@ multilingual_responses
     intent client_global_config_probe_skipped
     language es
     text "se omitió la comprobación de inicio de {tool}: {command} no es un cliente de línea de comandos instalado"
+  response response-client-global-configuration-requirement-missing-japanese
+    intent client_global_config_requirement_missing
+    language ja
+    text "{path} に {tool} の設定がありますが、{requirement} が不足しているためヘッドレスで起動できません"
+  response response-client-global-configuration-authentication-refusal-japanese
+    intent client_global_config_auth_refusal
+    language ja
+    text "設定後に {tool} が起動を拒否しました。{output}"
+  response response-client-global-configuration-probe-started-japanese
+    intent client_global_config_probe_started
+    language ja
+    text "{path} の設定で {tool} が非対話モードで起動しました"
+  response response-client-global-configuration-probe-skipped-japanese
+    intent client_global_config_probe_skipped
+    language ja
+    text "{command} はインストール済みのコマンドラインクライアントではないため、{tool} の起動確認を省略しました"

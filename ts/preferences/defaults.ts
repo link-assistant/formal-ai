@@ -111,7 +111,7 @@ export const PREFERENCE_DEFAULTS = {
   lexicalDensity: "standard",
   responseLanguage: "last_message",
   // Issue #324: the explicit language used when `responseLanguage` is
-  // "preferred". One of the supported response languages (en/ru/hi/zh).
+  // "preferred". One of the supported response languages (en/ru/hi/zh/ja).
   preferredLanguage: "en",
   // Issues #108/#110: UI, chat, and input surfaces are configurable while the
   // defaults stay flat and cheap to render.

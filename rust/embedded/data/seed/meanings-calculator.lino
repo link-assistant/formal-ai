@@ -127,6 +127,7 @@ meanings
     lexeme zh 请计算 请算一下 计算一下 算一下 解方程 求解 计算
     lexeme hi "कृपया गणना करें" "समीकरण हल करें" "समीकरण हल करो" "हल करें" "हल करो" "गणना करें"
     lexeme es "resuelve la ecuación" "resolver la ecuación" "cuánto es" resuelve calcular calcula
+    lexeme ja "方程式を解いて" "計算して" "解いて"
   politeness
     grounded-in Q281287
     defined-by property

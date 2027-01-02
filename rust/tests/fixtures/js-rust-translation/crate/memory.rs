@@ -1,4 +1,4 @@
-// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=0e60a70193c2da3e0dd306f205712a16209b98c496e34c2815e8fa58ac9a7616 bytes=10305
+// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=df790cb0c719f8862ad4a28f77b643e8a4f78794a470af734c22029ab07240a7 bytes=10541
 // formal-ai:projection translated blocks verbatim; carried items keep their marker and refused construct (scripts/translate-js-rust.mjs)
 // formal-ai:workarounds import-pruning items=0 carried=1
 
@@ -132,7 +132,7 @@ pub static FIELD_KEYS: std::sync::LazyLock<Vec<Vec<String>>> = std::sync::LazyLo
 
 // meta-language:carried JavaScript function_declaration (unsupported)
 // formal-ai:refusal for with const
-// formal-ai:blockers call of a sibling function | destructuring | field access | method call .join() | null | undefined
+// formal-ai:blockers arrow callback of .some() | call of a sibling function | destructuring | field access | method call .join() | method call .some() | method call .test() | null | regular expression | undefined
 
 // meta-language:carried JavaScript export_statement (unsupported)
 // formal-ai:refusal JSDoc type {…}

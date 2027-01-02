@@ -23,6 +23,10 @@
         "es": {
           "language": "es",
           "value": "Spider-Man"
+        },
+        "ja": {
+          "language": "ja",
+          "value": "スパイダーマン"
         }
       },
       "descriptions": {

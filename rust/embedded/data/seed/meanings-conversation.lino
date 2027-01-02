@@ -218,6 +218,7 @@ meanings
     lexeme ru привет здравствуйте здравствуй приветствую шалом "шабат шалом" "доброе утро" "добрый день" "добрый вечер"
     lexeme hi नमस्ते नमस्कार सलाम हाय "राम राम" "शुभ प्रभात" "शुभ संध्या"
     lexeme zh 你好 您好 嗨 哈喽 早上好 早安 大家好 晚上好
+    lexeme ja こんにちは おはよう おはようございます こんばんは やあ
     lexeme es hola "buenos días" "buenas tardes" "buenas noches" saludos
 
   social_wellbeing
@@ -230,6 +231,7 @@ meanings
       words "здравствуйте как ваши дела" "как поживаешь" "как вы поживаете"
     lexeme hi "कैसे हो" "आप कैसे हैं" "तुम कैसे हो" "क्या हाल है" "आपका क्या हाल है" "सब कैसा चल रहा है"
     lexeme zh 你好吗 你还好吗 你怎么样 您怎么样 最近怎么样 过得怎么样
+    lexeme ja お元気ですか 元気ですか
     lexeme es "cómo estás" "cómo está usted" "qué tal" "cómo te va" "cómo andas"
 
   social_farewell
@@ -240,6 +242,7 @@ meanings
     lexeme ru пока прощай увидимся "до свидания" досвидания "до встречи" "до скорого" "всего доброго"
     lexeme hi अलविदा विदा बाय टाटा "फिर मिलेंगे"
     lexeme zh 再见 拜拜 回见 改天见 后会有期
+    lexeme ja さようなら またね
     lexeme es adiós "hasta luego" "hasta pronto" "hasta mañana" "nos vemos" chau
 
   social_courtesy_response
@@ -256,6 +259,7 @@ meanings
       words "ого чёто начал соображать" "ого чё то начал соображать" "ого что то начал соображать"
     lexeme hi धन्यवाद शुक्रिया "मैं ठीक हूँ धन्यवाद" "ठीक हूँ धन्यवाद" "मैं अच्छा हूँ धन्यवाद"
     lexeme zh 谢谢 多谢 我很好谢谢 "我很好 谢谢" 好的谢谢 "好的 谢谢" 非常感谢 谢谢你
+    lexeme ja ありがとう ありがとうございます
     lexeme es gracias "muchas gracias" "muy bien gracias" "todo bien gracias"
 
   social_test_status
@@ -266,6 +270,7 @@ meanings
     lexeme ru тест пинг "я здесь" "я тут" "тест пройден" "ты здесь" "ты тут" "вы здесь" "вы тут"
     lexeme hi टेस्ट परीक्षण "परीक्षण सफल रहा" "मैं यहाँ हूँ" "मैं यहां हूं" "क्या आप वहाँ हैं" "क्या आप वहां हैं"
     lexeme zh 测试 測試 测试通过 測試通過 我在这里 我在這裡 你在吗 您在吗 你在嗎 您在嗎
+    lexeme ja テスト いますか
     lexeme es prueba "prueba superada" "estoy aquí" "estoy aqui" "estás ahí" "estas ahi" "sigues ahí" "sigues ahi"
 
   social_assistant_name
@@ -281,6 +286,7 @@ meanings
     lexeme hi
       words "आपका नाम क्या है" "तुम्हारा नाम क्या है" "क्या तुम्हारा कोई नाम है" "मैं तुम्हें क्या कहूँ" "अपना नाम बताओ"
     lexeme zh 你叫什么名字 您叫什么名字 你的名字是什么 你有名字吗 "告诉我你的名字"
+    lexeme ja 名前は何ですか お名前は あなたの名前は何ですか
     lexeme es "cómo te llamas" "cuál es tu nombre" "cómo se llama usted" "puedo saber tu nombre"
 
   social_identity
@@ -298,6 +304,7 @@ meanings
       words "तुम कौन हो" "तू कौन है" "आप कौन हैं" "अपना परिचय दो" "अपने बारे में बताओ" "चलो परिचय करते हैं"
       words "आइए परिचय करें" "चलो एक दूसरे को जानें"
     lexeme zh 你是谁 您是谁 你是什么 介绍一下你自己 告诉我你自己 我们认识一下吧 认识一下吧 让我们认识一下
+    lexeme ja あなたは誰 あなたは誰ですか 自己紹介して
     lexeme es "quién eres" "qué eres" preséntate "cuéntame de ti"
 
   social_assistant_free_time

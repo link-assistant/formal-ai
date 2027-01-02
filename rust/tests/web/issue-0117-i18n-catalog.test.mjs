@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { REPO_ROOT } from './support/browser-runtime.mjs';
 
 const CATALOGS = ['js/i18n-catalog.lino', 'js/i18n-catalog-permissions.lino', 'js/i18n-catalog-messages.lino'];
-const LOCALES = ['en', 'ru', 'hi', 'zh'];
+const LOCALES = ['en', 'ru', 'hi', 'zh', 'ja'];
 const read = (relative) => readFileSync(join(REPO_ROOT, relative), 'utf8');
 
 /** Every key path per locale, merged across the catalog files (as js/i18n.js merges them). */

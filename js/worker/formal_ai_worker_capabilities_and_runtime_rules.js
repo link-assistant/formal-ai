@@ -425,7 +425,7 @@ function featureCapabilityContent(feature, language, availability) {
 
 // Permission guidance owns a direct request, not a phrase quoted by another task.
 function internetAccessHelpRequested(prompt, normalized) {
-  if (/^[\s]*["'`«“‘]/u.test(prompt)) return false;
+  if (/^[\s]*["'`«“‘「『]/u.test(prompt)) return false;
   return roleWordForms("internet-access-help").some((form) => {
     const surface = normalizePrompt(form.text);
     return surface && (normalized === surface || normalized.startsWith(surface + " ") ||

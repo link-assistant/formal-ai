@@ -12,12 +12,20 @@
   var STORAGE_KEY = "formal-ai.preferences.v1";
   var ROOT = "demo_preferences";
 
+  // Match the portable memory grammar. Consume each escape just once so
+  // an escaped backslash followed by "n" stays literal.
   function escapeValue(value) {
-    return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"')
+      .replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/\t/g, "\\t");
   }
 
   function unescapeValue(value) {
-    return value.replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+    return value.replace(/\\([\\\"nrt])/g, function (_, character) {
+      if (character === "n") return "\n";
+      if (character === "r") return "\r";
+      if (character === "t") return "\t";
+      return character;
+    });
   }
 
   function formatLinksNotation(record) {
@@ -25,6 +33,7 @@
     var keys = Object.keys(record);
     for (var index = 0; index < keys.length; index += 1) {
       var key = keys[index];
+      if (!/^[a-zA-Z0-9_]+$/.test(key)) continue;
       var raw = record[key];
       if (raw === undefined || raw === null) {
         continue;

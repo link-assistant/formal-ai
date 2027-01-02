@@ -19,6 +19,7 @@ meanings
     effect "the artifact-kind slot is bound to test"
     unit "not applicable"
     example "test"
+    lexeme ja テストする
     lexeme en test tests regression regressions
     lexeme ru тест теста
     lexeme hi परीक्षण
@@ -96,6 +97,7 @@ meanings
     lexeme en "register the module" "export the module" "add the module"
     lexeme ru "зарегистрируй модуль" "добавь модуль"
     lexeme hi "मॉड्यूल पंजीकृत करें" "मॉड्यूल जोड़ें"
+    lexeme ja モジュールを登録してください モジュールを追加してください
     lexeme zh 注册模块 添加模块
     lexeme es "registra el módulo" "exporta el módulo" "añade el módulo"
   coding_identifier_rename

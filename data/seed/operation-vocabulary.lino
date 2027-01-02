@@ -1,5 +1,8 @@
 operation_vocabulary
   operation uppercase
+    language ja
+      phrase 大文字に変換
+      phrase 大文字
     language en
       phrase uppercase
       phrase "upper case"
@@ -17,6 +20,9 @@ operation_vocabulary
       phrase mayúsculas
       phrase "convertir a mayúsculas"
   operation lowercase
+    language ja
+      phrase 小文字に変換
+      phrase 小文字
     language en
       phrase lowercase
       phrase "lower case"
@@ -30,6 +36,8 @@ operation_vocabulary
     language zh
       phrase 小写
   operation replace
+    language ja
+      phrase "置換して"
     language en
       phrase replace
     language ru
@@ -39,6 +47,8 @@ operation_vocabulary
     language zh
       phrase 替换
   operation remove_text
+    language ja
+      phrase "テキストを削除"
     language en
       phrase remove
       phrase delete
@@ -60,6 +70,8 @@ operation_vocabulary
       phrase 移除文本
       combo 删除+文本
   operation append_text
+    language ja
+      phrase "末尾に追加"
     language en
       phrase append
       phrase "append text"
@@ -77,6 +89,8 @@ operation_vocabulary
       phrase 末尾添加
       combo 追加+文本
   operation prepend_text
+    language ja
+      phrase "先頭に追加"
     language en
       phrase prepend
       phrase "prepend text"
@@ -94,6 +108,8 @@ operation_vocabulary
       phrase 开头添加
       combo 前面+添加
   operation reverse_words
+    language ja
+      phrase "語順を逆に"
     language en
       phrase "reverse words"
       phrase "reverse the words"
@@ -113,6 +129,8 @@ operation_vocabulary
       phrase 倒转单词
       phrase 颠倒单词
   operation extract_email
+    language ja
+      phrase "メールアドレスを抽出"
     language en
       combo extract+email
       combo extract+e-mail
@@ -128,6 +146,8 @@ operation_vocabulary
       phrase 提取电子邮件
       phrase 提取邮件
   operation extract_url
+    language ja
+      phrase "URLを抽出"
     language en
       phrase "extract urls"
       phrase "extract links"
@@ -145,6 +165,8 @@ operation_vocabulary
       phrase 提取网址
       combo 提取+url
   operation extract_number
+    language ja
+      phrase "数字を抽出"
     language en
       phrase "extract numbers"
       combo extract+number
@@ -159,6 +181,8 @@ operation_vocabulary
       phrase 提取数字
       phrase 提取数值
   counting_cue
+    language ja
+      phrase 数えて
     language en
       phrase "how many"
       phrase count
@@ -176,6 +200,8 @@ operation_vocabulary
       phrase 几
       phrase 统计
   operation count_occurrences
+    language ja
+      phrase "出現回数"
     language en
       phrase "count occurrences"
     language ru
@@ -191,6 +217,8 @@ operation_vocabulary
       phrase 统计出现
       phrase 计算出现
   operation count_unique_words
+    language ja
+      phrase "重複を除いた単語数"
     language en
       phrase "count unique words"
       phrase "count distinct words"
@@ -217,6 +245,8 @@ operation_vocabulary
       unit 唯一单词
       unit 不同的单词
   operation count_words
+    language ja
+      phrase "単語数"
     language en
       phrase "count words"
       phrase "word count"
@@ -236,6 +266,8 @@ operation_vocabulary
       phrase 多少个词
       unit 单词
   operation count_lines
+    language ja
+      phrase "行数"
     language en
       phrase "count lines"
       phrase "line count"
@@ -256,6 +288,8 @@ operation_vocabulary
       phrase 行数
       unit 行
   operation count_characters
+    language ja
+      phrase "文字数"
     language en
       phrase "count characters"
       phrase "character count"
@@ -276,6 +310,8 @@ operation_vocabulary
       phrase 字符数
       unit 字符
   operation filter_lines_by_prefix
+    language ja
+      phrase "指定の文字列で始まる行を抽出"
     language en
       phrase "lines that start with"
       phrase "lines that begin with"
@@ -300,6 +336,8 @@ operation_vocabulary
       argument before
       phrase 开头的行
   operation deduplicate_lines
+    language ja
+      phrase "重複行を削除"
     language en
       phrase "deduplicate lines"
       phrase "dedupe lines"
@@ -315,6 +353,8 @@ operation_vocabulary
       phrase 行去重
       phrase 删除重复行
   operation sort
+    language ja
+      phrase "並べ替えて"
     language en
       phrase sort
     language ru
@@ -328,6 +368,8 @@ operation_vocabulary
       phrase 排序
       phrase 排列
   operation sort_lines
+    language ja
+      phrase "行を並べ替え"
     language en
       phrase "sort lines"
       phrase "sort the lines"
@@ -342,6 +384,8 @@ operation_vocabulary
       phrase 行排序
       phrase 对行排序
   operation sort_words
+    language ja
+      phrase "単語を並べ替え"
     language en
       phrase "sort words"
       phrase "sort the words"
@@ -356,6 +400,8 @@ operation_vocabulary
       phrase 排序单词
       phrase 单词排序
   operation trim_whitespace
+    language ja
+      phrase "前後の空白を削除"
     language en
       phrase "trim whitespace"
       phrase "strip whitespace"
@@ -372,6 +418,8 @@ operation_vocabulary
       phrase 修剪空白
       combo 去除+空白
   operation normalize_whitespace
+    language ja
+      phrase "空白を正規化"
     language en
       phrase "normalize whitespace"
       phrase "collapse whitespace"
@@ -389,6 +437,8 @@ operation_vocabulary
       phrase 合并空白
       combo 合并+空白
   operation title_case
+    language ja
+      phrase "タイトルケース"
     language en
       phrase "title case"
       phrase "capitalize words"
@@ -403,6 +453,8 @@ operation_vocabulary
       phrase 标题大小写
       combo 单词+大写
   operation sentence_case
+    language ja
+      phrase "文頭を大文字に"
     language en
       phrase "sentence case"
       combo sentence+case
@@ -416,6 +468,8 @@ operation_vocabulary
       phrase 句子大小写
       combo 句子+大小写
   operation snake_case
+    language ja
+      phrase "スネークケース"
     language en
       phrase "snake case"
       phrase snake_case
@@ -430,6 +484,8 @@ operation_vocabulary
       phrase 蛇形命名
       phrase snake_case
   operation kebab_case
+    language ja
+      phrase "ケバブケース"
     language en
       phrase "kebab case"
       phrase kebab-case
@@ -444,6 +500,8 @@ operation_vocabulary
       phrase 短横线命名
       phrase kebab-case
   operation camel_case
+    language ja
+      phrase "キャメルケース"
     language en
       phrase "camel case"
       phrase camelCase
@@ -458,6 +516,8 @@ operation_vocabulary
       phrase 驼峰命名
       phrase camelCase
   operation pascal_case
+    language ja
+      phrase "パスカルケース"
     language en
       phrase "pascal case"
       phrase PascalCase
@@ -472,6 +532,8 @@ operation_vocabulary
       phrase 帕斯卡命名
       phrase PascalCase
   operation remove_punctuation
+    language ja
+      phrase "句読点を削除"
     language en
       phrase "remove punctuation"
       phrase "strip punctuation"
@@ -486,6 +548,8 @@ operation_vocabulary
       phrase 删除标点
       phrase 去除标点
   operation strip_empty_lines
+    language ja
+      phrase "空行を削除"
     language en
       phrase "strip empty lines"
       phrase "remove empty lines"
@@ -500,6 +564,8 @@ operation_vocabulary
       phrase 删除空行
       phrase 移除空行
   operation join_lines
+    language ja
+      phrase "行を結合"
     language en
       phrase "join lines"
       phrase "merge lines"
@@ -514,6 +580,8 @@ operation_vocabulary
       phrase 合并行
       phrase 连接行
   operation reverse_lines
+    language ja
+      phrase "行を逆順に"
     language en
       phrase "reverse lines"
       phrase "reverse the lines"
@@ -528,6 +596,8 @@ operation_vocabulary
       phrase 反转行
       phrase 倒转行
   operation number_lines
+    language ja
+      phrase "行番号を付ける"
     language en
       phrase "number lines"
       phrase "add line numbers"
@@ -542,6 +612,8 @@ operation_vocabulary
       phrase 给行编号
       phrase 添加行号
   operation indent_lines
+    language ja
+      phrase "インデントを増やす"
     language en
       phrase "indent lines"
       phrase "indent the lines"
@@ -556,6 +628,8 @@ operation_vocabulary
       phrase 缩进行
       phrase 添加缩进
   operation outdent_lines
+    language ja
+      phrase "インデントを減らす"
     language en
       phrase "outdent lines"
       phrase "remove indentation"
@@ -570,6 +644,8 @@ operation_vocabulary
       phrase 减少缩进
       phrase 移除缩进
   operation comment_lines
+    language ja
+      phrase "コメントアウト"
     language en
       phrase "comment lines"
       phrase "comment the lines"
@@ -584,6 +660,8 @@ operation_vocabulary
       phrase 注释行
       phrase 添加注释
   operation uncomment_lines
+    language ja
+      phrase "コメントを解除"
     language en
       phrase "uncomment lines"
       phrase "remove line comments"
@@ -598,6 +676,8 @@ operation_vocabulary
       phrase 取消注释
       phrase 删除注释
   operation path_argument
+    language ja
+      phrase "ファイルパス"
     language en
       phrase "path argument"
       phrase "path as an argument"
@@ -613,6 +693,8 @@ operation_vocabulary
       phrase 路径作为参数
       combo 路径+参数
   operation reverse_sort
+    language ja
+      phrase "降順に並べ替え"
     language en
       phrase "reverse sort"
       phrase "reverse sorted"
@@ -647,6 +729,8 @@ operation_vocabulary
     language es
       phrase "orden inverso"
   operation export_substitution_rule
+    language ja
+      phrase "置換規則を書き出す"
     language en
       phrase "export the substitution rule"
       phrase "export substitution rule"
@@ -665,6 +749,8 @@ operation_vocabulary
       phrase "exporta la regla de sustitución"
       phrase "exportar la regla de sustitución"
   operation target_rust
+    language ja
+      phrase "Rustに変換"
     language en
       combo rust+export
     language ru
@@ -676,6 +762,8 @@ operation_vocabulary
     language es
       combo rust+export
   operation target_javascript
+    language ja
+      phrase "JavaScriptに変換"
     language en
       combo javascript+export
       combo js+export
@@ -692,6 +780,8 @@ operation_vocabulary
       combo javascript+export
       combo js+export
   operation target_webassembly
+    language ja
+      phrase "WebAssemblyに変換"
     language en
       combo webassembly+export
       combo wasm+export
@@ -708,6 +798,8 @@ operation_vocabulary
       combo webassembly+export
       combo wasm+export
   operation cancel_reverse_sort
+    language ja
+      phrase "降順の並べ替えを取り消す"
     inverse reverse_sort
     language en
       phrase "cancel sort"
@@ -755,6 +847,8 @@ operation_vocabulary
       combo 取消+排序
       combo 撤销+排序
   operation algorithm_request
+    language ja
+      phrase "アルゴリズム"
     language en
       phrase algorithm
     language ru
@@ -766,6 +860,8 @@ operation_vocabulary
     language es
       phrase algoritmo
   operation function
+    language ja
+      phrase "関数"
     language en
       phrase function
     language ru
@@ -778,6 +874,8 @@ operation_vocabulary
     language zh
       phrase 函数
   operation implement
+    language ja
+      phrase "実装して"
     language en
       phrase implement
     language ru
@@ -790,6 +888,8 @@ operation_vocabulary
     language zh
       phrase 实现
   operation write
+    language ja
+      phrase "書いて"
     language en
       phrase write
     language ru
@@ -803,6 +903,8 @@ operation_vocabulary
       phrase 编写
       phrase 写
   operation return
+    language ja
+      phrase "返して"
     language en
       phrase return
     language ru
@@ -816,6 +918,8 @@ operation_vocabulary
     language zh
       phrase 返回
   operation tuple
+    language ja
+      phrase "タプル"
     language en
       phrase tuple
     language ru
@@ -825,6 +929,8 @@ operation_vocabulary
     language zh
       phrase 元组
   operation numbers
+    language ja
+      phrase "数値の列"
     language en
       phrase numbers
       phrase number
@@ -839,6 +945,8 @@ operation_vocabulary
       phrase 数字
       phrase 数值
   operation vowels
+    language ja
+      phrase "母音"
     language en
       phrase vowels
       phrase vowel
@@ -854,6 +962,8 @@ operation_vocabulary
     language zh
       phrase 元音
   operation distinct_numbers
+    language ja
+      phrase "異なる数値"
     language en
       phrase "distinct numbers"
     language ru
@@ -866,6 +976,8 @@ operation_vocabulary
       phrase 不同数字
       phrase 不同数值
   operation differ
+    language ja
+      phrase "差が"
     language en
       phrase differ
     language ru
@@ -877,6 +989,8 @@ operation_vocabulary
       phrase 相差
       phrase 差
   operation threshold
+    language ja
+      phrase "しきい値"
     language en
       phrase threshold
     language ru
@@ -887,6 +1001,8 @@ operation_vocabulary
     language zh
       phrase 阈值
   operation reverse
+    language ja
+      phrase "逆順に"
     language en
       phrase reverse
       phrase flip
@@ -904,6 +1020,8 @@ operation_vocabulary
       phrase 倒转
       phrase 颠倒
   operation sum
+    language ja
+      phrase "合計値"
     language en
       phrase "sum of"
       phrase "sum the"
@@ -924,6 +1042,8 @@ operation_vocabulary
       phrase 相加
       phrase 之和
   operation product
+    language ja
+      phrase "積を求める"
     language en
       phrase "product of"
       phrase multiply
@@ -940,6 +1060,8 @@ operation_vocabulary
       phrase 相乘
       phrase 之积
   operation minimum
+    language ja
+      phrase "最小値"
     language en
       phrase minimum
       phrase smallest
@@ -967,6 +1089,8 @@ operation_vocabulary
     language zh
       phrase 最小
   operation maximum
+    language ja
+      phrase "最大値"
     language en
       phrase maximum
       phrase largest
@@ -997,6 +1121,8 @@ operation_vocabulary
     language zh
       phrase 最大
   operation code_request
+    language ja
+      phrase "コードを書いて"
     language en
       phrase code
       phrase program

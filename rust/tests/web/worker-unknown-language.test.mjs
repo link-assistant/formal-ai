@@ -135,3 +135,52 @@ test("rehydration replaces warmed search markers with the new meaning seed", { t
   assert.equal(query("replacement inquiry a held out subject"), "a held out subject");
   assert.equal(query("earlier inquiry a held out subject"), "");
 });
+
+test("the worker recognizes Japanese alongside existing scripts", async () => {
+  for (const [language, prompt] of Object.entries({
+    en: "Hello", ru: "Привет", hi: "नमस्ते", zh: "你好", es: "¿Cómo estás?", ja: "漢字の判定",
+  })) {
+    assert.equal(await host.run("detectLanguage(__prompt)", { __prompt: prompt }), language);
+    assert.equal(await host.run("detectLanguageFromRules(__prompt)", { __prompt: prompt }), language);
+  }
+});
+
+test("Japanese answers and translations use the bundled seeds", { timeout: 15000 }, async () => {
+  const worker = createWorkerContext();
+  await evaluate(worker, "loadSeed()");
+  worker.fetch = async () => { throw new Error("Network disabled for the Japanese regression"); };
+  for (const [prompt, intent, answer] of [
+    ["こんにちは", "greeting", /こんにちは/u],
+    ["あなたは誰ですか？", "identity", /私は formal-ai/u],
+    ["方程式を解いて x + 2 = 5", "calculation", /x = 3/u],
+    ['"apple" を日本語に翻訳して', "translate_en_to_ja", /りんご/u],
+    ['Translate "りんご" to English', "translate_ja_to_en", /apple/u],
+  ]) {
+    const result = await worker.solve(prompt, [], {}, {}, [], {});
+    assert.equal(result.intent, intent, prompt);
+    assert.match(result.content, answer, prompt);
+  }
+});
+
+test("the shipped browser worker detects Japanese and projects a statement in both directions", async () => {
+  const { instance } = await WebAssembly.instantiate(fs.readFileSync("js/formal_ai_worker.wasm"));
+  const wasm = instance.exports;
+  function call(name, text) {
+    const bytes = Buffer.from(text);
+    new Uint8Array(wasm.memory.buffer, wasm.input_ptr(), bytes.length).set(bytes);
+    const length = wasm[name](bytes.length);
+    return Buffer.from(wasm.memory.buffer, wasm.output_ptr(), length).toString();
+  }
+  assert.equal(call("engine_detect_language", "漢字の判定"), "ja");
+  assert.equal(call("engine_detect_language", "你好"), "zh");
+  const seeds = ["formal-language-projections", "meanings-wikidata"].map((name) =>
+    fs.readFileSync("data/seed/" + name + ".lino", "utf8"));
+  const natural = "りんごは果物です";
+  const formal = "P31(Q89, Q3314483)";
+  for (const [surface, from, to, expected] of [[natural, "ja", "", formal], [formal, "fol", "ja", natural]]) {
+    const input = [surface, "translate fol", from, to, ...seeds].map(encodeURIComponent).join("\n");
+    const result = JSON.parse(call("engine_translate_formal_statement", input));
+    assert.equal(result.content, expected);
+    assert.ok(result.evidence.includes("meaning:statement:P31(Q89,Q3314483)"));
+  }
+});

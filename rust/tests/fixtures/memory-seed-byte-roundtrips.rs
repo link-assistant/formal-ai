@@ -13,6 +13,11 @@ fn seed_bytes_survive_empty_lines_final_newlines_and_unicode() {
         let files = [("seed/renamed.lino", contents)];
         let full = export_full_memory(&files, &[], &[], &BundleInfo::default());
         for document in [export_bundle(&files, &[]), full] {
+            let transported = document.replace('\n', "\r\n");
+            assert_eq!(
+                import_full_memory(&transported).seed_files,
+                import_full_memory(&document).seed_files,
+            );
             assert_eq!(
                 import_full_memory(&document).seed_files,
                 vec![(String::from("seed/renamed.lino"), String::from(contents))]
@@ -31,4 +36,30 @@ fn legacy_crlf_bundle_stays_readable_without_the_new_encoding_marker() {
             String::from("legacy\n  value \"ok\"")
         )]
     );
+}
+
+#[test]
+fn browser_memory_fixture_survives_native_logs_and_bundles() {
+    use crate::memory::{MemoryEvent, export_links_notation};
+    let document = include_str!("memory-multiline.lino");
+    let events = [MemoryEvent {
+        id: "test".into(),
+        role: Some("assistant".into()),
+        content: Some("一行目\n二行目\r\n\\n\r\t\"引用\"\\".into()),
+        evidence: vec!["a|b\nc".into(), String::new()],
+        write_count: 1,
+        ..MemoryEvent::default()
+    }];
+    assert_eq!(export_links_notation(&events), document);
+    for wire in [
+        document.to_owned(),
+        export_bundle(&[], &events),
+        export_full_memory(&[], &events, &[], &BundleInfo::default()),
+    ] {
+        assert_eq!(import_full_memory(&wire).events, events);
+        assert_eq!(
+            import_full_memory(&wire.replace('\n', "\r\n")).events,
+            events
+        );
+    }
 }

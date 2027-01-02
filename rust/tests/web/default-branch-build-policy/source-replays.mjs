@@ -18,6 +18,7 @@ export const nativeLibraryFilters = [
   'meta_reasoner::answer::tests::',
   'program_skill_gap::tests::',
   'protocol_memory::tests::',
+  'memory::bundle::seed_byte_roundtrip_tests::',
   'seed::meanings::parse::tests::',
   'solver_dispatch::tests::',
   'solver_handler_how_synthesis::tests::',

@@ -2,7 +2,7 @@
   "use strict";
 
   var DEFAULT_LANGUAGE = "en";
-  var SUPPORTED_LANGUAGES = ["en", "ru", "zh", "hi"];
+  var SUPPORTED_LANGUAGES = ["en", "ru", "zh", "hi", "ja"];
   var PUBLISHED_RUNTIME_SOURCE = "lino-i18n@0.3.0";
   var LOADING_RUNTIME_SOURCE = "lino-i18n-loading";
   var UNAVAILABLE_RUNTIME_SOURCE = "lino-i18n-unavailable";

@@ -1,4 +1,4 @@
-# The language-protocol records: the Spanish language code, the `full` and
+# The language-protocol records: language codes, the `full` and
 # `partial` support statuses of data/seed/languages.lino, the explicit-gap
 # policy and the per-language greeting, identity and gap responses. Each one
 # grounds a bare token the protocol files use and names itself in every
@@ -186,3 +186,46 @@ meanings
     lexeme hi "कंप्यूटर कमांड का स्पेनिश बहुवचन संज्ञा रूप"
     lexeme zh 计算机命令的西班牙语复数名词形式
     lexeme es comandos
+  ja
+    role translation_language
+    defined-by language_japanese
+    precondition "A language field contains ja."
+    effect "Select Japanese in the language registry."
+    unit "not applicable"
+    example "language ja"
+    grounding "data/seed/languages.lino"
+    lexeme en "Japanese language code"
+    lexeme ru "код японского языка"
+    lexeme hi "जापानी भाषा कोड"
+    lexeme zh 日语语言代码
+    lexeme es "código del idioma japonés"
+    lexeme ja 日本語の言語コード
+  japanese
+    role translation_language
+    defined-by language_name
+    defined-by language_japanese
+    precondition "A language record names Japanese."
+    effect "Relate the registry name to the Japanese language concept."
+    unit "not applicable"
+    example "name Japanese"
+    grounding "data/seed/languages.lino"
+    lexeme en "Japanese language"
+    lexeme ru "японский язык"
+    lexeme hi "जापानी भाषा"
+    lexeme zh 日语名称
+    lexeme es "idioma japonés"
+    lexeme ja 日本語の名称
+  thinking_language_name_ja
+    defined-by japanese
+    role output_display_request
+    precondition "A reasoning step identifies the input language as Japanese."
+    effect "Render its name in the selected display language."
+    unit "not applicable"
+    example "日本語"
+    grounding "data/seed/multilingual-responses-thinking-narrative.lino"
+    lexeme en "Japanese language label"
+    lexeme ru "название японского языка"
+    lexeme hi "जापानी भाषा का नाम"
+    lexeme zh 日语标签
+    lexeme es "nombre del idioma japonés"
+    lexeme ja 日本語の表示名

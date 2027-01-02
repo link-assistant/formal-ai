@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { createI18n, parseLinoCatalogs } from 'lino-i18n';
 
-const EXPECTED_LOCALES = ['en', 'ru', 'zh', 'hi'];
+const EXPECTED_LOCALES = ['en', 'ru', 'zh', 'hi', 'ja'];
 const REQUIRED_KEYS = [
   // Issue #825: the composer autocomplete listbox labels itself and its
   // suggestion sources in every locale.
@@ -110,6 +110,7 @@ const REQUIRED_KEYS = [
   'message.thinkingLanguage.ru',
   'message.thinkingLanguage.zh',
   'message.thinkingLanguage.hi',
+  'message.thinkingLanguage.ja',
   'message.thinkingLanguage.unknown',
   'message.thinkingRoute.reply',
   'message.thinkingRoute.greeting',
@@ -591,6 +592,7 @@ const runtimeChecks = [
   ['en', 'buttons.reportIssue', 'Report issue'],
   ['ru', 'buttons.reportIssue', 'Сообщить о проблеме'],
   ['zh', 'buttons.reportIssue', '报告问题'],
+  ['ja', 'buttons.exportMemory', 'メモリをエクスポート'],
   ['hi', 'buttons.reportIssue', 'समस्या रिपोर्ट करें'],
   ['zz', 'buttons.reportIssue', 'Report issue'],
   // Issue #825: the autocomplete labels resolve per UI language.

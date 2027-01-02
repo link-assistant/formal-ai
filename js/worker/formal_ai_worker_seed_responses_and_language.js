@@ -179,6 +179,7 @@ function assistantNameAnswer(language, preferences) {
     preferences && preferences.assistantName,
   );
   if (!name) return answerFor("assistant_name", language);
+  if (language === "ja") return answerFor("assistant_name_recall", language).replace("{name}", () => name);
   if (language === "ru") {
     return `Меня зовут ${name}. Я formal AI.`;
   }
@@ -380,6 +381,12 @@ function detectLanguageFromRules(text) {
       code <= candidate.end && (!candidate.alphabeticOnly || /\p{L}/u.test(character)));
     if (rule) counts.set(rule.script, (counts.get(rule.script) || 0) + 1);
     else if (/\p{L}/u.test(character)) other += 1;
+  }
+  for (const { script, companionScript } of LANGUAGE_RULES) {
+    if (counts.has(script) && counts.has(companionScript)) {
+      counts.set(script, counts.get(script) + counts.get(companionScript));
+      counts.delete(companionScript);
+    }
   }
   const at = (rule) => counts.get(rule && rule.script) || 0;
   const rival = LANGUAGE_RULES
