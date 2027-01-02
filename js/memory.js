@@ -860,7 +860,10 @@
   // truncated document still yields whatever events were recoverable.
   function parseBundleDocument(text) {
     var preserveSeedBytes = new RegExp("^" + SEED_BODY_ENCODING_LINE + "$", "m").test(text);
-    var lines = preserveSeedBytes ? text.split("\n") : text.split(/\r?\n/);
+    // Infer the transport delimiter from the header. An LF document can
+    // still contain a literal CR at the end of an embedded seed line.
+    var crlf = text.startsWith(BUNDLE_HEADER + "\r\n");
+    var lines = preserveSeedBytes && !crlf ? text.split("\n") : text.split(/\r?\n/);
     var info = {};
     var seedFiles = {};
     var preferences = null;

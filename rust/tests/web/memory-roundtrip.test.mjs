@@ -68,3 +68,12 @@ test('untrusted keys cannot add an event or change a parsed event identity', () 
     'demo_memory\n  event "original"\n    id "new"\n    __proto__ "x"\n    isDemo "false"\n',
   )), [{ id: 'original', isDemo: false }]);
 });
+
+test('CRLF transport preserves marked bundle sections and literal seed carriage returns', () => {
+  const raw = { 'seed/example.lino': 'one\r\ntwo\n' };
+  const wire = memory.exportFullMemory({ events: [event], seed: { raw }, preferences: { uiLanguage: 'ja' } });
+  const parsed = memory.importFullMemory(wire.replaceAll('\n', '\r\n'));
+  assert.deepEqual(plain(parsed.events), [event]);
+  assert.deepEqual(plain(parsed.seedFiles), raw);
+  assert.equal(parsed.preferences.uiLanguage, 'ja');
+});

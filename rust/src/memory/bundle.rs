@@ -281,8 +281,12 @@ fn parse_bundle_document(text: &str) -> ParsedBundle {
                     && parse_quoted(value).as_deref() == Some(SEED_LITERAL_LINE_ENCODING)
             })
     });
+    // The header distinguishes CRLF transport from literal seed bytes.
+    let crlf = text
+        .split_once('\n')
+        .is_some_and(|(header, _)| header.ends_with('\r'));
     for line in text.split('\n').map(|line| {
-        if preserve_seed_bytes {
+        if preserve_seed_bytes && !crlf {
             line
         } else {
             line.strip_suffix('\r').unwrap_or(line)

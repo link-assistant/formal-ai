@@ -13,6 +13,11 @@ fn seed_bytes_survive_empty_lines_final_newlines_and_unicode() {
         let files = [("seed/renamed.lino", contents)];
         let full = export_full_memory(&files, &[], &[], &BundleInfo::default());
         for document in [export_bundle(&files, &[]), full] {
+            let transported = document.replace('\n', "\r\n");
+            assert_eq!(
+                import_full_memory(&transported).seed_files,
+                import_full_memory(&document).seed_files,
+            );
             assert_eq!(
                 import_full_memory(&document).seed_files,
                 vec![(String::from("seed/renamed.lino"), String::from(contents))]
@@ -52,5 +57,9 @@ fn browser_memory_fixture_survives_native_logs_and_bundles() {
         export_full_memory(&[], &events, &[], &BundleInfo::default()),
     ] {
         assert_eq!(import_full_memory(&wire).events, events);
+        assert_eq!(
+            import_full_memory(&wire.replace('\n', "\r\n")).events,
+            events
+        );
     }
 }
