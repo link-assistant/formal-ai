@@ -161,3 +161,26 @@ test("Japanese answers and translations use the bundled seeds", { timeout: 15000
     assert.match(result.content, answer, prompt);
   }
 });
+
+test("the shipped browser worker detects Japanese and projects a statement in both directions", async () => {
+  const { instance } = await WebAssembly.instantiate(fs.readFileSync("js/formal_ai_worker.wasm"));
+  const wasm = instance.exports;
+  function call(name, text) {
+    const bytes = Buffer.from(text);
+    new Uint8Array(wasm.memory.buffer, wasm.input_ptr(), bytes.length).set(bytes);
+    const length = wasm[name](bytes.length);
+    return Buffer.from(wasm.memory.buffer, wasm.output_ptr(), length).toString();
+  }
+  assert.equal(call("engine_detect_language", "漢字の判定"), "ja");
+  assert.equal(call("engine_detect_language", "你好"), "zh");
+  const seeds = ["formal-language-projections", "meanings-wikidata"].map((name) =>
+    fs.readFileSync("data/seed/" + name + ".lino", "utf8"));
+  const natural = "りんごは果物です";
+  const formal = "P31(Q89, Q3314483)";
+  for (const [surface, from, to, expected] of [[natural, "ja", "", formal], [formal, "fol", "ja", natural]]) {
+    const input = [surface, "translate fol", from, to, ...seeds].map(encodeURIComponent).join("\n");
+    const result = JSON.parse(call("engine_translate_formal_statement", input));
+    assert.equal(result.content, expected);
+    assert.ok(result.evidence.includes("meaning:statement:P31(Q89,Q3314483)"));
+  }
+});

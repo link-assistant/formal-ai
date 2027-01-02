@@ -9,8 +9,8 @@
 # failure with unchanged inputs names the toolchain that moved.
 wasm-worker-inputs
   worker js/formal_ai_worker.wasm
-  bytes 311973
-  sha256 fad6e5c6ebb1678edfd0ae4a936c669005341c584776deec10d0b380d0b5f166
+  bytes 313285
+  sha256 ccff312949c02e9b118c9e60ade7a421abac0278dff0f58833fb16cf665febb8
   compiler "rustc 1.100.0 (0ef1bc386 2026-11-09)"
   compiler-commit 0ef1bc386059596dada8fb65b50425aab2ea637a
 input js/wasm-worker/src/dialogue_rendering.rs
@@ -24,17 +24,17 @@ input js/wasm-worker/src/memory_query_worker.rs
 input js/wasm-worker/src/proof_translation_worker.rs
   sha256 2f0ae4833c006a324303a8db421744b6e1c32e2cedc03e624707280617bec832
 input rust/embedded/data/seed/language-detection.lino
-  sha256 1f81d9759d8211df592da80e1ef7ffec292235dd013e72181ed1ea04357f8854
+  sha256 936b6f3a96d29ceb57d0f0ec26a85f7ac46935ad1b017720cf308d785feea844
 input rust/embedded/data/seed/languages.lino
-  sha256 8192a5af2a48fc1908656bb205d54e225b0782d261ab9afedd46e1cea9fc2f78
+  sha256 7be00d0412b757cd275578ca24002d75abdafc02eda43b028759f000d3836089
 input rust/embedded/data/seed/meanings-statement-merge.lino
   sha256 01dd9ef3dd6ffbac6faad7cb49b441f853a6cf09691181f3c186bc42ea64375f
 input rust/embedded/data/seed/meanings-wikidata.lino
-  sha256 ee6201dbf16fb2482f1c016f23710e974126b02852ee314679480ec827baf35c
+  sha256 da4e615613f3ae8f447f0a2a1522dbef7240cabf827902ce401aed96c429e407
 input rust/embedded/data/seed/search-fusion-language-grammar.lino
   sha256 d993b339f337f46861c87ac7a0403dfd1e58d83ae128706fb51fb5ee59bffe0b
 input rust/embedded/data/seed/unknown-openers.lino
-  sha256 1eab909c38f7b4a333afc0c884b189288954a9ab06e06dfdd1d33dedc403e971
+  sha256 ffdc432a19a9401db5ea1543b7118935a5ea846cc1cf0a081620f90afb0634a4
 input rust/src/arithmetic.rs
   sha256 e996910316fccd6390bcba7f2d0a7484c791c3641dff9023c2463cde8d768cfe
 input rust/src/arithmetic_word_tables.rs
@@ -42,7 +42,7 @@ input rust/src/arithmetic_word_tables.rs
 input rust/src/callback_values/nonempty.rs
   sha256 8095d641db17908d47b1a7add47e2678091d834543afc14f12deebc3ec41a532
 input rust/src/language.rs
-  sha256 49fa0d9917e3446814dfb068b0521b32c2e3b1bb08c16f995fbb130788abce05
+  sha256 04bef0f681c389610149c7702b07fb5b6cc4043d6f92fbd70995f1e7fda78c37
 input rust/src/language/prose_syntax.rs
   sha256 f08a552e4b796185a64abbcd0fc2e84da2f9e6816b018795e39371851d6047fa
 input rust/src/memory_query_language/graphql.rs
