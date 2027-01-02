@@ -804,3 +804,163 @@ multilingual_responses
     intent telegram-bot-run-unsupported-language
     language es
     text "Los bloques `{tag}` no se pueden ejecutar directamente; usa python, js o sh, o indica un comando de shell como `/run rustc main.rs && ./main`."
+  response response-telegram-bot-help-ja
+    intent telegram-bot-help
+    language ja
+    text "**formal-ai コーディングアシスタント**\n\n質問したり、コードの作成と実行を依頼したりできます。グループではメンション、返信、またはコマンドを使ってください。\n\n**作業環境**\n• 会話ごとに専用のフォルダーがあります。各コマンドは、そのフォルダーだけが見えるネットワークなしの新しいコンテナで実行します。リソースには上限があります。\n• `/run` の後にコードブロックまたはシェルコマンドを書くとすぐに実行します。\n• `/files` は一覧表示、`/get <path>` はファイル送信、`/reset` はフォルダーを空にし、`/forget` は会話の保存データをすべて削除します。\n• 送信したファイルは `inbox/` に保存されます。生成されたファイルが必要なら「ファイルを送って」と依頼してください。\n\n**設定とアクセス**\n• `/settings` でこの会話の設定を表示し、`/set <key> <value>` で変更します。所有者と管理者は `/set global <key> <value>` で全体の設定を変更できます。\n• 所有者と管理者向けのコマンドは `/admin add <id>`、`/admin remove <id>`、`/admins`、`/allow <id>`、`/disallow <id>` です。\n• `/terms` で利用規約とプライバシーに関するお知らせ、`/version` でバージョンを表示します。"
+  response response-telegram-bot-version-ja
+    intent telegram-bot-version
+    language ja
+    text "formal-ai {version}"
+  response response-telegram-bot-reset-done-ja
+    intent telegram-bot-reset-done
+    language ja
+    text "作業フォルダーを空にし、コンテナを削除しました。"
+  response response-telegram-bot-reset-failed-ja
+    intent telegram-bot-reset-failed
+    language ja
+    text "作業環境をリセットできませんでした。{error}"
+  response response-telegram-bot-forget-done-ja
+    intent telegram-bot-forget-done
+    language ja
+    text "この会話の保存データ（作業環境、設定、活動履歴）をすべて削除しました。"
+  response response-telegram-bot-forget-failed-ja
+    intent telegram-bot-forget-failed
+    language ja
+    text "会話フォルダーを削除できませんでした。{error}"
+  response response-telegram-bot-get-usage-ja
+    intent telegram-bot-get-usage
+    language ja
+    text "`/get <path>` を使ってください（`/files` を参照）。"
+  response response-telegram-bot-trace-unavailable-ja
+    intent telegram-bot-trace-unavailable
+    language ja
+    text "トレースは formal-ai ウェブアプリで確認できます。このボットには保存されません。"
+  response response-telegram-bot-unknown-command-ja
+    intent telegram-bot-unknown-command
+    language ja
+    text "`/{name}` は不明なコマンドです。/help で一覧を表示します。"
+  response response-telegram-bot-guest-handoff-welcome-ja
+    intent telegram-bot-guest-handoff-welcome
+    language ja
+    text "続けるには、依頼とファイルをこの個人チャットに送ってください。\n\n{help}"
+  response response-telegram-bot-set-usage-ja
+    intent telegram-bot-set-usage
+    language ja
+    text "`/set [global] <key> <value>` を使ってください。値を空にすると会話固有の設定を解除します。キーは /settings で確認できます。"
+  response response-telegram-bot-set-global-forbidden-ja
+    intent telegram-bot-set-global-forbidden
+    language ja
+    text "全体設定を変更できるのは所有者と管理者だけです。"
+  response response-telegram-bot-set-restart-only-ja
+    intent telegram-bot-set-restart-only
+    language ja
+    text "`{key}` は全体設定ファイルまたは環境変数でのみ変更できます。変更後は再起動してください。"
+  response response-telegram-bot-not-changed-ja
+    intent telegram-bot-not-changed
+    language ja
+    text "変更できませんでした。{problem}"
+  response response-telegram-bot-set-global-write-failed-ja
+    intent telegram-bot-set-global-write-failed
+    language ja
+    text "全体設定ファイルに書き込めないため変更できませんでした。{error}"
+  response response-telegram-bot-set-global-done-ja
+    intent telegram-bot-set-global-done
+    language ja
+    text "全体設定の `{key}` を `{value}` に変更しました。"
+  response response-telegram-bot-set-pinned-globally-ja
+    intent telegram-bot-set-pinned-globally
+    language ja
+    text "`{key}` は全体設定で固定されています。所有者または管理者が `/set global {key} <value>` で変更できます。"
+  response response-telegram-bot-set-chat-forbidden-ja
+    intent telegram-bot-set-chat-forbidden
+    language ja
+    text "会話設定を変更できるのは、チャットの管理者、ボットの所有者と管理者だけです。"
+  response response-telegram-bot-set-write-failed-ja
+    intent telegram-bot-set-write-failed
+    language ja
+    text "設定ファイルに書き込めないため変更できませんでした。{error}"
+  response response-telegram-bot-set-done-ja
+    intent telegram-bot-set-done
+    language ja
+    text "この会話の `{key}` を `{value}` に変更しました。"
+  response response-telegram-bot-admin-forbidden-ja
+    intent telegram-bot-admin-forbidden
+    language ja
+    text "管理者権限を付与または取り消せるのは所有者だけです。"
+  response response-telegram-bot-admin-usage-ja
+    intent telegram-bot-admin-usage
+    language ja
+    text "`/admin add <user id>` または `/admin remove <user id>` を使ってください。"
+  response response-telegram-bot-admin-added-ja
+    intent telegram-bot-admin-added
+    language ja
+    text "`{id}` を管理者にしました。"
+  response response-telegram-bot-admin-removed-ja
+    intent telegram-bot-admin-removed
+    language ja
+    text "`{id}` の管理者権限を取り消しました。"
+  response response-telegram-bot-admin-from-settings-ja
+    intent telegram-bot-admin-from-settings
+    language ja
+    text "`{id}` は `admin_ids` で指定された管理者です。取り消すには全体設定を変更してください。"
+  response response-telegram-bot-admin-not-admin-ja
+    intent telegram-bot-admin-not-admin
+    language ja
+    text "`{id}` は管理者ではありませんでした。"
+  response response-telegram-bot-role-save-failed-ja
+    intent telegram-bot-role-save-failed
+    language ja
+    text "ロールの変更を保存できませんでした。{error}"
+  response response-telegram-bot-admins-forbidden-ja
+    intent telegram-bot-admins-forbidden
+    language ja
+    text "ロール一覧を表示できるのは所有者と管理者だけです。"
+  response response-telegram-bot-roles-summary-ja
+    intent telegram-bot-roles-summary
+    language ja
+    text "所有者：{owner}\n管理者：{admins}\n個人チャットを許可されたユーザー：{allowed}"
+  response response-telegram-bot-allow-forbidden-ja
+    intent telegram-bot-allow-forbidden
+    language ja
+    text "個人チャットを許可できるのは所有者と管理者だけです。"
+  response response-telegram-bot-allow-usage-ja
+    intent telegram-bot-allow-usage
+    language ja
+    text "`/allow <user id>` または `/disallow <user id>` を使ってください。"
+  response response-telegram-bot-allow-done-ja
+    intent telegram-bot-allow-done
+    language ja
+    text "`{id}` が個人チャットでボットを使えるようになりました。"
+  response response-telegram-bot-disallow-done-ja
+    intent telegram-bot-disallow-done
+    language ja
+    text "`{id}` の個人チャットでのボット利用を禁止しました。"
+  response response-telegram-bot-change-save-failed-ja
+    intent telegram-bot-change-save-failed
+    language ja
+    text "変更を保存できませんでした。{error}"
+  response response-telegram-bot-files-empty-ja
+    intent telegram-bot-files-empty
+    language ja
+    text "作業フォルダーは空です。"
+  response response-telegram-bot-files-list-ja
+    intent telegram-bot-files-list
+    language ja
+    text "**作業フォルダーのファイル**\n{files}"
+  response response-telegram-bot-files-more-ja
+    intent telegram-bot-files-more
+    language ja
+    text "\n…ほか {count} 件"
+  response response-telegram-bot-run-disabled-ja
+    intent telegram-bot-run-disabled
+    language ja
+    text "`{backend}` がコードの実行を拒否しました。ここでは実行が無効です（`execution.enabled false`）。何も実行していません。"
+  response response-telegram-bot-run-usage-ja
+    intent telegram-bot-run-usage
+    language ja
+    text "`/run` の後にコードブロック（python、js、sh）またはシェルコマンドを書いてください。"
+  response response-telegram-bot-run-unsupported-language-ja
+    intent telegram-bot-run-unsupported-language
+    language ja
+    text "`{tag}` のブロックは直接実行できません。python、js、sh または `/run rustc main.rs && ./main` などのシェルコマンドを使ってください。"

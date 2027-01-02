@@ -60,6 +60,16 @@
     "guidance": true
   },
   {
+    "language": "ja",
+    "prompt": "インターネットへのアクセスを許可するには？",
+    "guidance": true
+  },
+  {
+    "language": "ja",
+    "prompt": "「インターネットへのアクセスを許可するには」を英語に訳して",
+    "guidance": false
+  },
+  {
     "language": "en",
     "prompt": "Translate \"enable internet access\" into Russian.",
     "guidance": false

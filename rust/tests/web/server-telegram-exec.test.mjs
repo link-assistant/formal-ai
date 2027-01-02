@@ -304,3 +304,23 @@ test('FORMAL_AI_TELEGRAM_BOT_USERNAME narrows mentions and commands to this bot'
     else process.env.FORMAL_AI_TELEGRAM_BOT_USERNAME = previous;
   }
 });
+
+test('Japanese Telegram replies, notices and settings retain all template parameters', () => {
+  const slots = text => text.match(/\{[a-z_]+\}/gu)?.sort() ?? [];
+  for (const suffix of ['', '-notices', '-settings']) {
+    const seed = readFileSync(new URL(
+      '../../../data/seed/multilingual-responses-telegram-bot' + suffix + '.lino', import.meta.url,
+    ), 'utf8');
+    const replies = new Map();
+    for (const [, intent, language, text] of seed.matchAll(/^    intent (\S+)\n    language (\S+)\n    text (.+)$/gmu)) {
+      replies.set(intent + '/' + language, text);
+    }
+    const english = [...replies.keys()].filter(key => key.endsWith('/en'));
+    assert.ok(english.length);
+    for (const key of english) {
+      const japanese = replies.get(key.replace(/en$/u, 'ja'));
+      assert.ok(japanese, key);
+      assert.deepEqual(slots(japanese), slots(replies.get(key)), key);
+    }
+  }
+});

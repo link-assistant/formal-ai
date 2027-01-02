@@ -139,3 +139,22 @@ The first three memory tests failed against the original writer. The fourth
 failed independently with CRLF transport before the header check. Native
 tests live in the fixture and unit suites. The hosted worker regeneration
 workflow binds the compiled worker to its actual source inputs.
+
+## Checking the shipped language paths
+
+The old browser binary returned `zh` for `漢字の判定` even after the source
+detector returned `ja`. The [hosted regeneration](https://github.com/link-assistant/formal-ai/actions/runs/53280843526)
+compiled the selected source. The worker test now calls the shipped binary
+directly, checks both Japanese and Chinese, and projects `りんごは果物です`
+through `P31(Q89, Q3314483)` and back.
+
+Three existing tests exposed gaps when the language registry grew.
+`language-test-coverage` needed a real Japanese source-writing request,
+`issue-1582-permissions` lacked a Japanese answer for the client APIs, and
+`server-telegram-exec` found no Japanese description for `state_dir`.
+Add source forms and a composition rule, seed the permission answer, and
+translate all 141 Telegram settings, replies and notices. Check exact
+operands, template slots and quoted requests. In particular, removing
+Japanese opening quotes while normalizing a translation request could
+mistake the quoted text for a request for internet access guidance. The
+worker and native handler now check the original leading character first.

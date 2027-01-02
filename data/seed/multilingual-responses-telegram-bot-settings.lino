@@ -1024,3 +1024,207 @@ multilingual_responses
     intent telegram-setting-question-log-rotation
     language es
     text "Rotar el registro de preguntas cada día o cada hora, en UTC."
+  response response-telegram-setting-state-directory-ja
+    intent telegram-setting-state-directory
+    language ja
+    text "ロール、同意記録、会話フォルダー、ログの保存先となるルートフォルダー。"
+  response response-telegram-setting-owner-identifier-ja
+    intent telegram-setting-owner-identifier
+    language ja
+    text "所有者の Telegram ユーザー ID。空欄で `owner.bootstrap` が有効な場合、最初の個人チャットのユーザーが所有者になります。"
+  response response-telegram-setting-owner-bootstrap-ja
+    intent telegram-setting-owner-bootstrap
+    language ja
+    text "所有者が未設定の場合、最初の個人チャットのユーザーが所有権を取得できるようにします。"
+  response response-telegram-setting-admin-identifiers-ja
+    intent telegram-setting-admin-identifiers
+    language ja
+    text "`/admin add` で指定した管理者に加えるユーザー ID のコンマ区切りリスト。"
+  response response-telegram-setting-access-private-ja
+    intent telegram-setting-access-private
+    language ja
+    text "`deny` では所有者、管理者、`/allow` で許可された人だけに個別に返信します。`allow` では全員に返信します。"
+  response response-telegram-setting-access-deny-notice-ja
+    intent telegram-setting-access-deny-notice
+    language ja
+    text "個人チャットで拒否した場合、`/allow` に必要な送信者 ID を一行で通知します。無効時は返信しません。"
+  response response-telegram-setting-access-public-ja
+    intent telegram-setting-access-public
+    language ja
+    text "グループ、スーパーグループ、チャンネルでの返信を許可（`allow`）または拒否（`deny`）します。"
+  response response-telegram-setting-triggers-ja
+    intent telegram-setting-triggers
+    language ja
+    text "公開チャットでボットへの呼びかけを検出する追加の正規表現。複数指定可能で、既定では空です。"
+  response response-telegram-setting-guest-enabled-ja
+    intent telegram-setting-guest-enabled
+    language ja
+    text "`guest_message` の更新に `answerGuestQuery` で返信します。"
+  response response-telegram-setting-inline-enabled-ja
+    intent telegram-setting-inline-enabled
+    language ja
+    text "`inline_query` の更新に記事を一件返します。"
+  response response-telegram-setting-agreement-enabled-ja
+    intent telegram-setting-agreement-enabled
+    language ja
+    text "処理を始める前に利用規約とプライバシーポリシーへの同意を求めます。"
+  response response-telegram-setting-agreement-version-ja
+    intent telegram-setting-agreement-version
+    language ja
+    text "同意のバージョン。変更すると全員に再度同意を求めます。"
+  response response-telegram-setting-agreement-file-ja
+    intent telegram-setting-agreement-file
+    language ja
+    text "任意の同意文ファイル。`{operator}`、`{contact}`、`{retention_days}`、`{log_retention_days}` を使えます。"
+  response response-telegram-setting-agreement-operator-ja
+    intent telegram-setting-agreement-operator
+    language ja
+    text "同意文のテンプレートに表示する中立的な運営者名。"
+  response response-telegram-setting-agreement-contact-ja
+    intent telegram-setting-agreement-contact
+    language ja
+    text "同意文のテンプレートに表示する任意の連絡先。"
+  response response-telegram-setting-execution-enabled-ja
+    intent telegram-setting-execution-enabled
+    language ja
+    text "会話ごとのサンドボックスでコードを実行します。"
+  response response-telegram-setting-execution-auto-run-ja
+    intent telegram-setting-execution-auto-run
+    language ja
+    text "生成したプログラムや実行を依頼されたコードブロックをサンドボックスで実行し、実際の出力を添付します。`/run` はこの設定にかかわらず使えます。"
+  response response-telegram-setting-sandbox-runner-ja
+    intent telegram-setting-sandbox-runner
+    language ja
+    text "`docker`（リソース制限付きの `docker run`）、`start`（link-foundation/start の `$ --isolated docker`）、または `disabled`。"
+  response response-telegram-setting-sandbox-image-ja
+    intent telegram-setting-sandbox-image
+    language ja
+    text "コマンドごとのコンテナで使うイメージ。`sandbox.allowed_images` に含めてください。"
+  response response-telegram-setting-sandbox-allowed-images-ja
+    intent telegram-setting-sandbox-allowed-images
+    language ja
+    text "許可するイメージのコンマ区切りリスト。"
+  response response-telegram-setting-sandbox-network-ja
+    intent telegram-setting-sandbox-network
+    language ja
+    text "`none`（ネットワークなし）または `bridge`。"
+  response response-telegram-setting-sandbox-memory-ja
+    intent telegram-setting-sandbox-memory
+    language ja
+    text "`docker run --memory` のメモリ上限。"
+  response response-telegram-setting-sandbox-cpus-ja
+    intent telegram-setting-sandbox-cpus
+    language ja
+    text "`docker run --cpus` の CPU 上限。"
+  response response-telegram-setting-sandbox-pids-ja
+    intent telegram-setting-sandbox-pids
+    language ja
+    text "`docker run --pids-limit` のプロセス数上限。"
+  response response-telegram-setting-sandbox-timeout-seconds-ja
+    intent telegram-setting-sandbox-timeout-seconds
+    language ja
+    text "コマンドごとの実行時間の上限。"
+  response response-telegram-setting-sandbox-pull-timeout-seconds-ja
+    intent telegram-setting-sandbox-pull-timeout-seconds
+    language ja
+    text "サンドボックスイメージの初回取得の制限時間。"
+  response response-telegram-setting-sandbox-docker-ja
+    intent telegram-setting-sandbox-docker
+    language ja
+    text "Docker CLI の実行ファイル。"
+  response response-telegram-setting-sandbox-start-ja
+    intent telegram-setting-sandbox-start
+    language ja
+    text "link-foundation/start CLI の実行ファイル。"
+  response response-telegram-setting-workspace-idle-reset-ja
+    intent telegram-setting-workspace-idle-reset
+    language ja
+    text "`workspace.idle_reset_minutes` 分間操作がないと実行コンテナを削除します。作業フォルダーは残り、次回も同じ場所から再開します。`/reset` で空にできます。"
+  response response-telegram-setting-workspace-idle-reset-minutes-ja
+    intent telegram-setting-workspace-idle-reset-minutes
+    language ja
+    text "作業環境をリセットするまでの無操作時間。"
+  response response-telegram-setting-workspace-retention-days-ja
+    intent telegram-setting-workspace-retention-days
+    language ja
+    text "指定日数使われていない会話フォルダーを削除します。0 で無期限に保存します。"
+  response response-telegram-setting-attachments-inbound-ja
+    intent telegram-setting-attachments-inbound
+    language ja
+    text "受信ファイルを作業フォルダーにダウンロードします。"
+  response response-telegram-setting-attachments-maximum-inbound-bytes-ja
+    intent telegram-setting-attachments-maximum-inbound-bytes
+    language ja
+    text "受信できるファイルの最大サイズ。Telegram の `getFile` は 20 MB までです。"
+  response response-telegram-setting-attachments-allowed-types-ja
+    intent telegram-setting-attachments-allowed-types
+    language ja
+    text "許可する MIME タイプのコンマ区切りリスト。末尾に `*` を使えます。"
+  response response-telegram-setting-attachments-outbound-ja
+    intent telegram-setting-attachments-outbound
+    language ja
+    text "`/get <path>` で作業フォルダーのファイルを `sendDocument` で送信できるようにします。"
+  response response-telegram-setting-attachments-maximum-outbound-bytes-ja
+    intent telegram-setting-attachments-maximum-outbound-bytes
+    language ja
+    text "送信できるファイルの最大サイズ。Telegram の `sendDocument` は 50 MB までです。"
+  response response-telegram-setting-attachments-auto-send-produced-ja
+    intent telegram-setting-attachments-auto-send-produced
+    language ja
+    text "実行で作成または変更したファイルを `/get` を待たずに送信します。"
+  response response-telegram-setting-question-log-enabled-ja
+    intent telegram-setting-question-log-enabled
+    language ja
+    text "質問をログに記録します。`--silent` では無効です。"
+  response response-telegram-setting-question-log-format-ja
+    intent telegram-setting-question-log-format
+    language ja
+    text "`jsonl` または `lino` 形式。"
+  response response-telegram-setting-question-log-directory-ja
+    intent telegram-setting-question-log-directory
+    language ja
+    text "質問ログの保存先フォルダー。"
+  response response-telegram-setting-question-log-retention-days-ja
+    intent telegram-setting-question-log-retention-days
+    language ja
+    text "指定日数を超えた日次ログを削除します。0 で無期限に保存します。"
+  response response-telegram-setting-question-log-redact-ja
+    intent telegram-setting-question-log-redact
+    language ja
+    text "メールアドレス、電話番号、認証情報を含む URL、トークンらしい文字列を伏せます。"
+  response response-telegram-setting-render-parse-mode-ja
+    intent telegram-setting-render-parse-mode
+    language ja
+    text "`HTML`（Markdown を変換）または `plain`。"
+  response response-telegram-setting-thinking-animation-ja
+    intent telegram-setting-thinking-animation
+    language ja
+    text "回答前に思考の進捗を随時更新します。"
+  response response-telegram-setting-thinking-maximum-edits-ja
+    intent telegram-setting-thinking-maximum-edits
+    language ja
+    text "思考中の更新回数の上限。"
+  response response-telegram-setting-agreement-terms-url-ja
+    intent telegram-setting-agreement-terms-url
+    language ja
+    text "利用規約全文の HTTPS URL。"
+  response response-telegram-setting-agreement-privacy-url-ja
+    intent telegram-setting-agreement-privacy-url
+    language ja
+    text "プライバシーポリシー全文の HTTPS URL。"
+  response response-telegram-setting-agreement-reconsent-on-text-change-ja
+    intent telegram-setting-agreement-reconsent-on-text-change
+    language ja
+    text "同意文が変わると再度同意を求めます。"
+  response response-telegram-setting-agreement-store-ja
+    intent telegram-setting-agreement-store
+    language ja
+    text "同意の記録を保存するファイル。変更後はボットの再起動が必要です。"
+  response response-telegram-setting-attachments-require-agreement-ja
+    intent telegram-setting-attachments-require-agreement
+    language ja
+    text "添付ファイルをダウンロードする前に同意を求めます。"
+  response response-telegram-setting-question-log-rotation-ja
+    intent telegram-setting-question-log-rotation
+    language ja
+    text "質問ログを UTC で毎日または毎時間切り替えます。"
