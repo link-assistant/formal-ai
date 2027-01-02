@@ -1,0 +1,7 @@
+demo_memory
+  event "test"
+    role "assistant"
+    content "一行目\n二行目\r\n\\n\r\t\"引用\"\\"
+    evidenceItem "a|b\nc"
+    evidenceItem ""
+    writeCount "1"

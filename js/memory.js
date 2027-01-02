@@ -51,6 +51,7 @@
     "attachments",
     "sentAt",
     "demoLabel",
+    "isDemo",
     "evidence",
     "accessCount",
     "writeCount",
@@ -98,12 +99,20 @@
     return dbPromise;
   }
 
+  // Match the portable memory grammar. Consume each escape just once so
+  // an escaped backslash followed by "n" stays literal.
   function escapeValue(value) {
-    return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"')
+      .replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/\t/g, "\\t");
   }
 
   function unescapeValue(value) {
-    return value.replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+    return value.replace(/\\([\\\"nrt])/g, function (_, character) {
+      if (character === "n") return "\n";
+      if (character === "r") return "\r";
+      if (character === "t") return "\t";
+      return character;
+    });
   }
 
   function serializeEvidence(evidence) {
@@ -126,6 +135,16 @@
       var key = EXPORT_FIELDS[index];
       var raw = event ? event[key] : undefined;
       if (raw === undefined || raw === null) continue;
+      // Keep the old compact list when unambiguous. Separate child
+      // records can also represent an empty entry or a literal pipe.
+      if (key === "evidence" && Array.isArray(raw) && raw.some(function (item) {
+        return typeof item === "string" && (!item || item.includes("|"));
+      })) {
+        raw.forEach(function (item) {
+          if (typeof item === "string") lines.push('    evidenceItem "' + escapeValue(item) + '"');
+        });
+        continue;
+      }
       var value = key === "evidence" ? serializeEvidence(raw) : raw;
       if (typeof value !== "string" || value.length === 0) {
         if (key !== "evidence") {
@@ -171,7 +190,15 @@
       if (fieldMatch && current) {
         var key = fieldMatch[1];
         var raw = unescapeValue(fieldMatch[2]);
-        current[key] = key === "evidence" ? parseEvidence(raw) : raw;
+        if (key === "id" || key === "__proto__") continue;
+        if (key === "evidenceItem") {
+          if (!current.evidence) current.evidence = [];
+          current.evidence.push(raw);
+        } else if (key === "isDemo") {
+          current.isDemo = raw === "true";
+        } else {
+          current[key] = key === "evidence" ? parseEvidence(raw) : raw;
+        }
       }
     }
     if (current) events.push(current);
@@ -774,6 +801,7 @@
       if (prefKeys.length > 0) {
         lines.push("  preferences");
         prefKeys.forEach(function (key) {
+          if (!/^[a-zA-Z0-9_]+$/.test(key)) return;
           var raw = preferences[key];
           if (raw === undefined || raw === null) return;
           var value =

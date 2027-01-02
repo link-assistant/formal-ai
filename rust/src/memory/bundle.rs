@@ -214,14 +214,7 @@ pub fn export_full_memory(
     if !preferences.is_empty() {
         out.push_str("  preferences\n");
         for (key, value) in preferences {
-            if key.is_empty() {
-                continue;
-            }
-            out.push_str("    ");
-            out.push_str(key);
-            out.push_str(" \"");
-            out.push_str(&escape_value(value));
-            out.push_str("\"\n");
+            super::write_field(&mut out, key, value);
         }
     }
     out.push_str("  ");

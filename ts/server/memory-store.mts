@@ -192,6 +192,7 @@ export function parseLinksNotation(text) {
     if (Object.prototype.hasOwnProperty.call(FIELD_KEYS, key)) current[FIELD_KEYS[key]] = value;
     else if (key === 'accessCount') current.access_count = parseCount(value) ?? 0;
     else if (key === 'writeCount') current.write_count = Math.max(parseCount(value) ?? 1, 1);
+    else if (key === 'evidenceItem') current.evidence.push(value);
     else if (key === 'evidence') current.evidence = value.split('|').filter((item) => item.length > 0);
     else current.unknown_fields.push([key, value]);
   }
@@ -205,12 +206,16 @@ function formatEvent(event) {
   let out = `  event "${escapeValue(event.id)}"\n`;
   for (const [key, field] of Object.entries(FIELD_KEYS)) {
     const value = event[field];
-    if (value === null || value === undefined || value === '') continue;
+    if (value === null || value === undefined) continue;
     out += `    ${key} "${escapeValue(value)}"\n`;
   }
-  if (event.evidence.length > 0) out += `    evidence "${escapeValue(event.evidence.join('|'))}"\n`;
+  if (event.evidence.some((item) => !item || item.includes('|'))) {
+    for (const item of event.evidence) out += `    evidenceItem "${escapeValue(item)}"\n`;
+  } else if (event.evidence.length > 0) {
+    out += `    evidence "${escapeValue(event.evidence.join('|'))}"\n`;
+  }
   for (const [key, value] of event.unknown_fields) {
-    if (!key || !value) continue;
+    if (!key || /\s/u.test(key)) continue;
     out += `    ${key} "${escapeValue(value)}"\n`;
   }
   if (event.access_count > 0) out += `    accessCount "${event.access_count}"\n`;
