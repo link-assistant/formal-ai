@@ -13,6 +13,7 @@ This document is a deterministic projection of committed ledgers.
 | `hi` | Hindi | `full` | `` |
 | `zh` | Chinese | `full` | `` |
 | `es` | Spanish | `partial` | `language_gap` |
+| `ja` | Japanese | `partial` | `language_gap` |
 
 ## Requirement verdicts
 
@@ -56,5 +57,5 @@ This document is a deterministic projection of committed ledgers.
 | `data/meta/handler-migration-ledger.lino` | 502 |
 | `data/meta/ladder-ratchet.lino` | 21 |
 | `data/meta/requirement-status-ledger.lino` | 175 |
-| `data/seed/languages.lino` | 113 |
+| `data/seed/languages.lino` | 121 |
 | `data/meta/worker-line-budget/*.lino` | 191 files |

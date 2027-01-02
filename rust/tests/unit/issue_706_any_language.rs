@@ -179,7 +179,7 @@ fn detection_registry_is_seed_data_not_rust_constants() {
     // the detector's own source must not enumerate them. Issue #706 requires a
     // new language to be addable with zero Rust edits.
     let registry = read("data/seed/language-detection.lino");
-    for slug in ["en", "ru", "hi", "zh", "es"] {
+    for slug in ["en", "ru", "hi", "zh", "es", "ja"] {
         assert!(
             registry.contains(&format!("    language {slug}")),
             "{slug} must be a seed record"
@@ -196,7 +196,7 @@ fn detection_registry_is_seed_data_not_rust_constants() {
         .iter()
         .map(|language| language.slug().to_owned())
         .collect();
-    for slug in ["en", "ru", "hi", "zh", "es"] {
+    for slug in ["en", "ru", "hi", "zh", "es", "ja"] {
         assert!(
             slugs.contains(&slug.to_owned()),
             "{slug} missing from registry"
@@ -461,4 +461,27 @@ fn a_language_without_localized_openers_reports_a_gap_not_english() {
          del problema con el contexto de diagnóstico? Responde `Report issue`.",
         "the localized unresolved-unknown body owns the answer"
     );
+}
+
+#[test]
+fn japanese_uses_kana_with_kanji_and_keeps_han_only_chinese() {
+    use formal_ai::language::detect;
+    assert!(formal_ai::language::surface_matches_language("果物", "ja"));
+    for (prompt, slug) in [
+        ("Hello", "en"),
+        ("Привет", "ru"),
+        ("नमस्ते", "hi"),
+        ("你好", "zh"),
+        ("¿Cómo estás?", "es"),
+        ("こんにちは", "ja"),
+        ("カタカナ", "ja"),
+        ("漢字の判定", "ja"),
+    ] {
+        assert_eq!(detect(prompt).slug(), slug, "{prompt}");
+    }
+    assert_eq!(
+        formal_ai::seed::response_for("greeting", "ja").as_deref(),
+        Some("こんにちは！何かお手伝いできますか？")
+    );
+    assert!(formal_ai::seed::operation_vocabulary().matches("uppercase", "大文字に変換"));
 }

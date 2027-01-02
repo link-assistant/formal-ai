@@ -24,6 +24,9 @@ meanings
     lexeme es
       surface
         text manzana
+    lexeme ja
+      surface
+        text りんご
   wikidata_item_fruit
     grounded-in Q3314483
     defined-by concept
@@ -53,6 +56,9 @@ meanings
     lexeme es
       surface
         text fruta
+    lexeme ja
+      surface
+        text 果物
   wikidata_item_sorting_algorithm
     grounded-in Q181593
     defined-by concept

@@ -135,3 +135,29 @@ test("rehydration replaces warmed search markers with the new meaning seed", { t
   assert.equal(query("replacement inquiry a held out subject"), "a held out subject");
   assert.equal(query("earlier inquiry a held out subject"), "");
 });
+
+test("the worker recognizes Japanese alongside existing scripts", async () => {
+  for (const [language, prompt] of Object.entries({
+    en: "Hello", ru: "Привет", hi: "नमस्ते", zh: "你好", es: "¿Cómo estás?", ja: "漢字の判定",
+  })) {
+    assert.equal(await host.run("detectLanguage(__prompt)", { __prompt: prompt }), language);
+    assert.equal(await host.run("detectLanguageFromRules(__prompt)", { __prompt: prompt }), language);
+  }
+});
+
+test("Japanese answers and translations use the bundled seeds", { timeout: 15000 }, async () => {
+  const worker = createWorkerContext();
+  await evaluate(worker, "loadSeed()");
+  worker.fetch = async () => { throw new Error("Network disabled for the Japanese regression"); };
+  for (const [prompt, intent, answer] of [
+    ["こんにちは", "greeting", /こんにちは/u],
+    ["あなたは誰ですか？", "identity", /私は formal-ai/u],
+    ["方程式を解いて x + 2 = 5", "calculation", /x = 3/u],
+    ['"apple" を日本語に翻訳して', "translate_en_to_ja", /りんご/u],
+    ['Translate "りんご" to English', "translate_ja_to_en", /apple/u],
+  ]) {
+    const result = await worker.solve(prompt, [], {}, {}, [], {});
+    assert.equal(result.intent, intent, prompt);
+    assert.match(result.content, answer, prompt);
+  }
+});

@@ -18,6 +18,10 @@ pub(super) fn textual_rendering_language_is_not_a_gui_capability_request() {
         ("hi", "rendered पाठ रिकॉर्ड जाँचें और उसका पाठ प्रारूप बताएँ।"),
         ("zh", "检查渲染后的文本记录并报告文本格式。"),
         (
+            "ja",
+            "描画されたテキストの記録を確認して書式を説明してください",
+        ),
+        (
             "es",
             "Inspecciona el texto renderizado y describe su formato textual.",
         ),

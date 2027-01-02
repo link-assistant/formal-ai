@@ -111,3 +111,11 @@ languages
     meanings_with_labels 6
     suites_passing ("greetings" "identity" "concept_lookup" "math_wrappers" "operation_vocabulary" "translation_round_trip")
     uncovered_behavior language_gap
+  language ja
+    name Japanese
+    status partial
+    adposition postposition
+    detection_mode script
+    detection_confidence_permille 1000
+    suites_passing ("greetings" "identity" "concept_lookup" "math_wrappers" "operation_vocabulary" "translation_round_trip")
+    uncovered_behavior language_gap

@@ -42,7 +42,7 @@ describe('choosing the surface that survives the round trip', () => {
   });
 
   test('a word crosses to every language and comes back as itself', () => {
-    const expected = { ru: 'яблоко', hi: 'सेब', zh: '苹果', es: 'manzana' };
+    const expected = { ru: 'яблоко', hi: 'सेब', zh: '苹果', es: 'manzana', ja: 'りんご' };
     for (const [target, surface] of Object.entries(expected)) {
       const trip = roundTrip.roundTrip('apple', 'en', target);
       assert.deepEqual([trip.forward, trip.backward, trip.survives], [surface, 'apple', true], target);
@@ -103,5 +103,22 @@ test('reporting actions and plural artifacts each retain a reversible Chinese su
     const trip = roundTrip.roundTrip(surface, language, 'zh');
     assert.deepEqual([trip.forward, trip.backward, trip.survives, trip.survivingTerms, trip.knownTerms],
       [forward, backward, true, 1, 1], surface);
+  }
+});
+
+test('adding a Japanese calculation cue preserves the Spanish meaning of find', () => {
+  assert.equal(text.resolveSurface('find', 'en'), text.resolveSurface('encuentra', 'es'));
+  assert.equal(text.resolveSurface('find', 'en'), text.resolveSurface('みつける', 'ja'));
+});
+
+test('Japanese accepts kanji surfaces and provides a matching phrase for every operation', async () => {
+  const { surfaceMatchesLanguage } = await import('../../../js/agentic/crate/language.mjs');
+  const { operationVocabulary, vocabularyMatches } = await import('../../../js/agentic/crate/seed_operation_vocabulary.mjs');
+  assert.ok(surfaceMatchesLanguage('果物', 'ja'));
+  assert.ok(operationVocabulary().length > 0);
+  for (const op of operationVocabulary()) {
+    const phrase = op.languages.get('ja')?.phrases[0];
+    assert.ok(phrase, op.canonical);
+    assert.ok(vocabularyMatches(op.canonical, phrase), op.canonical);
   }
 });

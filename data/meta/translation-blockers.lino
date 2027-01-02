@@ -21,9 +21,9 @@ translation_blockers
   blockers_per_item 5 215
   blockers_per_item 6 152
   blockers_per_item 7 120
-  blockers_per_item 8 94
+  blockers_per_item 8 93
   blockers_per_item 9 100
-  blockers_per_item 10 71
+  blockers_per_item 10 72
   blockers_per_item 11 50
   blockers_per_item 12 41
   blockers_per_item 13 25
@@ -58,13 +58,13 @@ construct "import of names its module carries" items 364 only 364
 construct "method call .map()" items 329 only 0
 construct "method call .push()" items 317 only 4
 construct "method call .slice()" items 307 only 7
-construct "method call .filter()" items 288 only 0
+construct "method call .filter()" items 289 only 0
 construct "arrow callback of .map()" items 281 only 0
 construct "regular expression" items 276 only 43
 construct "JSDoc type {…}" items 260 only 5
 construct "sibling value" items 246 only 17
 construct "nullish coalescing" items 237 only 0
-construct "arrow callback of .filter()" items 226 only 0
+construct "arrow callback of .filter()" items 227 only 0
 construct "method call .join()" items 213 only 0
 construct "import from outside the module directory" items 205 only 205
 construct "method call .some()" items 202 only 0

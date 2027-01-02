@@ -25,3 +25,7 @@ formal_language_projections
     statement "{subject} {predicate} {object}"
     relation P31
       predicate "es una"
+  natural_language ja
+    statement "{subject}は{object}{predicate}"
+    relation P31
+      predicate です

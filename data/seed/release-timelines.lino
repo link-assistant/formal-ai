@@ -43,6 +43,16 @@ release_timelines
     section-end "。"
     provenance-note "来源: {source}, 快照日期 {retrieved}。"
     stale-note "来源: {source}, 快照日期 {retrieved}; 该日期之后上映的影片可能缺失。"
+  phrasing ja
+    released-heading "{subject}の公開順"
+    released-item "{position}. {title}（{year}年）"
+    announced-heading "発表済みの未公開作品"
+    announced-item "{title}（{date}）"
+    undated-item "{title}（公開日未定）"
+    item-separator "、"
+    section-end "。"
+    provenance-note "出典は {source}（{retrieved} 取得）です。"
+    stale-note "出典は {source}（{retrieved} 取得）です。以降の公開作品が含まれていない可能性があります。"
   phrasing es
     released-heading "{subject} estrenadas, en orden de estreno:"
     released-item "{position}. {title} ({year})"
@@ -80,6 +90,10 @@ release_timelines
       frame "{subject}电影上映顺序"
       search "{subject}电影系列"
       subject "{subject}电影"
+    request ja
+      frame "{subject}の映画を公開順に並べて"
+      search "{subject} 映画シリーズ"
+      subject "{subject}の映画"
     request es
       frame "lista las películas de {subject} en orden de estreno"
       frame "películas de {subject} en orden de estreno"
@@ -98,5 +112,7 @@ release_timelines
       subject "मुख्य भूमिका वाली स्पाइडर-मैन फ़िल्में"
     localized zh
       subject "以蜘蛛人为主角的电影"
+    localized ja
+      subject "スパイダーマンが主役の映画"
     localized es
       subject "películas protagonizadas por Spider-Man"

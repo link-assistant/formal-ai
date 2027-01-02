@@ -19,6 +19,7 @@ meanings
     effect "the artifact-kind slot is bound to test"
     unit "not applicable"
     example "test"
+    lexeme ja テストする
     lexeme en test tests regression regressions
     lexeme ru тест теста
     lexeme hi परीक्षण

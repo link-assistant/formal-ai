@@ -120,6 +120,7 @@ fn every_registered_language_states_planned_not_executed() {
         ("ru", "Запланировано, но не выполнено"),
         ("hi", "योजना बनी, निष्पादित नहीं"),
         ("zh", "已规划，未执行"),
+        ("ja", "計画済み、未実行"),
         ("es", "Planificado, no ejecutado"),
     ];
 

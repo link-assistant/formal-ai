@@ -391,123 +391,247 @@ multilingual_responses
     intent thinking_narrative_generic
     language es
     text "Interpreté esto como una solicitud de tipo «{task}» y contesté."
-  response response_thinking_language_name_en_en
+  response response-thinking-language-name-en-en
     intent thinking_language_name_en
     language en
     text "English"
-  response response_thinking_language_name_en_ru
+  response response-thinking-language-name-en-ru
     intent thinking_language_name_en
     language ru
     text "английский"
-  response response_thinking_language_name_en_hi
+  response response-thinking-language-name-en-hi
     intent thinking_language_name_en
     language hi
     text "अंग्रेज़ी"
-  response response_thinking_language_name_en_zh
+  response response-thinking-language-name-en-zh
     intent thinking_language_name_en
     language zh
     text "英语"
-  response response_thinking_language_name_en_es
+  response response-thinking-language-name-en-es
     intent thinking_language_name_en
     language es
     text "inglés"
-  response response_thinking_language_name_ru_en
+  response response-thinking-language-name-ru-en
     intent thinking_language_name_ru
     language en
     text "Russian"
-  response response_thinking_language_name_ru_ru
+  response response-thinking-language-name-ru-ru
     intent thinking_language_name_ru
     language ru
     text "русский"
-  response response_thinking_language_name_ru_hi
+  response response-thinking-language-name-ru-hi
     intent thinking_language_name_ru
     language hi
     text "रूसी"
-  response response_thinking_language_name_ru_zh
+  response response-thinking-language-name-ru-zh
     intent thinking_language_name_ru
     language zh
     text "俄语"
-  response response_thinking_language_name_ru_es
+  response response-thinking-language-name-ru-es
     intent thinking_language_name_ru
     language es
     text "ruso"
-  response response_thinking_language_name_hi_en
+  response response-thinking-language-name-hi-en
     intent thinking_language_name_hi
     language en
     text "Hindi"
-  response response_thinking_language_name_hi_ru
+  response response-thinking-language-name-hi-ru
     intent thinking_language_name_hi
     language ru
     text "хинди"
-  response response_thinking_language_name_hi_hi
+  response response-thinking-language-name-hi-hi
     intent thinking_language_name_hi
     language hi
     text "हिंदी"
-  response response_thinking_language_name_hi_zh
+  response response-thinking-language-name-hi-zh
     intent thinking_language_name_hi
     language zh
     text "印地语"
-  response response_thinking_language_name_hi_es
+  response response-thinking-language-name-hi-es
     intent thinking_language_name_hi
     language es
     text "hindi"
-  response response_thinking_language_name_zh_en
+  response response-thinking-language-name-zh-en
     intent thinking_language_name_zh
     language en
     text "Chinese"
-  response response_thinking_language_name_zh_ru
+  response response-thinking-language-name-zh-ru
     intent thinking_language_name_zh
     language ru
     text "китайский"
-  response response_thinking_language_name_zh_hi
+  response response-thinking-language-name-zh-hi
     intent thinking_language_name_zh
     language hi
     text "चीनी"
-  response response_thinking_language_name_zh_zh
+  response response-thinking-language-name-zh-zh
     intent thinking_language_name_zh
     language zh
     text "中文"
-  response response_thinking_language_name_zh_es
+  response response-thinking-language-name-zh-es
     intent thinking_language_name_zh
     language es
     text "chino"
-  response response_thinking_language_name_es_en
+  response response-thinking-language-name-es-en
     intent thinking_language_name_es
     language en
     text "Spanish"
-  response response_thinking_language_name_es_ru
+  response response-thinking-language-name-es-ru
     intent thinking_language_name_es
     language ru
     text "испанский"
-  response response_thinking_language_name_es_hi
+  response response-thinking-language-name-es-hi
     intent thinking_language_name_es
     language hi
     text "स्पेनिश"
-  response response_thinking_language_name_es_zh
+  response response-thinking-language-name-es-zh
     intent thinking_language_name_es
     language zh
     text "西班牙语"
-  response response_thinking_language_name_es_es
+  response response-thinking-language-name-es-es
     intent thinking_language_name_es
     language es
     text "español"
-  response response_thinking_language_name_unknown_en
+  response response-thinking-language-name-unknown-en
     intent thinking_language_name_unknown
     language en
     text "an unrecognized language"
-  response response_thinking_language_name_unknown_ru
+  response response-thinking-language-name-unknown-ru
     intent thinking_language_name_unknown
     language ru
     text "нераспознанный язык"
-  response response_thinking_language_name_unknown_hi
+  response response-thinking-language-name-unknown-hi
     intent thinking_language_name_unknown
     language hi
     text "एक अपरिचित भाषा"
-  response response_thinking_language_name_unknown_zh
+  response response-thinking-language-name-unknown-zh
     intent thinking_language_name_unknown
     language zh
     text "无法识别的语言"
-  response response_thinking_language_name_unknown_es
+  response response-thinking-language-name-unknown-es
     intent thinking_language_name_unknown
     language es
     text "un idioma no reconocido"
+  response response-thinking-trace-heading-japanese
+    intent thinking_trace_heading
+    language ja
+    text "思考過程"
+  response response-thinking-narrative-greeting-japanese
+    intent thinking_narrative_greeting
+    language ja
+    text "あいさつを受けたので、あいさつを返しました。"
+  response response-thinking-narrative-wellbeing-japanese
+    intent thinking_narrative_wellbeing
+    language ja
+    text "調子を尋ねられたので、近況を答えて手伝いを申し出ました。"
+  response response-thinking-narrative-assistant-free-time-japanese
+    intent thinking_narrative_assistant_free_time
+    language ja
+    text "普段の過ごし方を尋ねられたので、親しみを込めて答え、手伝いを申し出ました。"
+  response response-thinking-narrative-farewell-japanese
+    intent thinking_narrative_farewell
+    language ja
+    text "別れの言葉に、またお会いできるよう願いを込めて返事をしました。"
+  response response-thinking-narrative-gratitude-japanese
+    intent thinking_narrative_gratitude
+    language ja
+    text "お礼の言葉に感謝を込めて応じました。"
+  response response-thinking-narrative-identity-japanese
+    intent thinking_narrative_identity
+    language ja
+    text "名前や自己紹介を求められたので、会話の記憶をもとに答えました。"
+  response response-thinking-narrative-calculation-japanese
+    intent thinking_narrative_calculation
+    language ja
+    text "計算の依頼だったので、順に計算して結果を確認しました。"
+  response response-thinking-narrative-fact-lookup-japanese
+    intent thinking_narrative_fact_lookup
+    language ja
+    text "事実を尋ねられたので、調べて結果を報告しました。"
+  response response-thinking-narrative-translation-japanese
+    intent thinking_narrative_translation
+    language ja
+    text "翻訳を頼まれたので、指定の言語に訳して返しました。"
+  response response-thinking-narrative-web-japanese
+    intent thinking_narrative_web
+    language ja
+    text "ウェブで必要な情報を取得し、要点をまとめました。"
+  response response-thinking-narrative-code-japanese
+    intent thinking_narrative_code
+    language ja
+    text "コードの依頼だったので、計画を立ててプログラムを書きました。"
+  response response-thinking-narrative-test-status-japanese
+    intent thinking_narrative_test_status
+    language ja
+    text "テストの状態を確認し、結果を報告しました。"
+  response response-thinking-narrative-self-healing-japanese
+    intent thinking_narrative_self_healing
+    language ja
+    text "自己修復の依頼を受け、不具合を診断して修正しました。"
+  response response-thinking-narrative-meta-explanation-japanese
+    intent thinking_narrative_meta_explanation
+    language ja
+    text "仕組みを尋ねられたので、推論の過程を説明しました。"
+  response response-thinking-narrative-learn-from-source-japanese
+    intent thinking_narrative_learn_from_source
+    language ja
+    text "指定の資料を読み、知識を更新しました。"
+  response response-thinking-narrative-clarification-japanese
+    intent thinking_narrative_clarification
+    language ja
+    text "複数の解釈があったため、確認を求めました。"
+  response response-thinking-narrative-unknown-japanese
+    intent thinking_narrative_unknown
+    language ja
+    text "対応方法が分からなかったため、できることを説明しました。"
+  response response-thinking-narrative-generic-japanese
+    intent thinking_narrative_generic
+    language ja
+    text "{task} の依頼と解釈して答えました。"
+  response response-thinking-language-name-en-japanese
+    intent thinking_language_name_en
+    language ja
+    text "英語"
+  response response-thinking-language-name-ru-japanese
+    intent thinking_language_name_ru
+    language ja
+    text "ロシア語"
+  response response-thinking-language-name-hi-japanese
+    intent thinking_language_name_hi
+    language ja
+    text "ヒンディー語"
+  response response-thinking-language-name-zh-japanese
+    intent thinking_language_name_zh
+    language ja
+    text "中国語"
+  response response-thinking-language-name-es-japanese
+    intent thinking_language_name_es
+    language ja
+    text "スペイン語"
+  response response-thinking-language-name-unknown-japanese
+    intent thinking_language_name_unknown
+    language ja
+    text "認識できない言語"
+  response response-thinking-language-name-japanese-en
+    intent thinking_language_name_ja
+    language en
+    text "Japanese"
+  response response-thinking-language-name-japanese-ru
+    intent thinking_language_name_ja
+    language ru
+    text "японский"
+  response response-thinking-language-name-japanese-hi
+    intent thinking_language_name_ja
+    language hi
+    text "जापानी"
+  response response-thinking-language-name-japanese-zh
+    intent thinking_language_name_ja
+    language zh
+    text "日语"
+  response response-thinking-language-name-japanese-es
+    intent thinking_language_name_ja
+    language es
+    text "japonés"
+  response response-thinking-language-name-japanese-japanese
+    intent thinking_language_name_ja
+    language ja
+    text "日本語"

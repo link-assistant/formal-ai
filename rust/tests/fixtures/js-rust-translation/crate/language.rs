@@ -1,4 +1,4 @@
-// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=268a883d187b6ea31766cc1e74aaa1b40810a0d00ecb0ab7688df1bf6ba8c91b bytes=18499
+// meta-language:self-translation:v1 source=JavaScript target=Rust sha256=3a71d4b409bb8e7b5b97da2a1c2050efa518d19574cc74247f59779752e4b07c bytes=19084
 // formal-ai:projection translated blocks verbatim; carried items keep their marker and refused construct (scripts/translate-js-rust.mjs)
 // formal-ai:workarounds array-push items=1; string-methods items=1
 
@@ -218,7 +218,7 @@ pub fn ml_parse_quoted_list_loop1(mut items: Vec<String>, mut rest: String, mut 
 
 // meta-language:carried JavaScript function_declaration (unsupported)
 // formal-ai:refusal null
-// formal-ai:blockers arrow callback of .find() | assignment of a field or element | call of a sibling function | field access | method call .find() | method call .push() | null | object without a $ tag
+// formal-ai:blockers arrow callback of .filter() | arrow callback of .find() | assignment of a field or element | call of a sibling function | field access | method call .filter() | method call .find() | method call .push() | null | object without a $ tag
 
 // meta-language:carried JavaScript lexical_declaration (unsupported)
 // formal-ai:refusal method call .find()

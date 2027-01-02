@@ -279,3 +279,59 @@ multilingual_responses
     intent proof_datalog_counterexample
     language es
     text "datalog_least_model no implica {query}; {certificate}"
+  response response-external-benchmark-proof-expected-event-japanese
+    intent external_benchmark_proof_expected_event
+    language ja
+    text "proof_outcome {expected}"
+  response response-external-benchmark-proof-status-detail-japanese
+    intent external_benchmark_proof_status_detail
+    language ja
+    text "構造化トレースの期待イベントは `{event}`、実際のトレースは `{trace}` です"
+  response response-external-benchmark-rust-adapter-missing-japanese
+    intent external_benchmark_rust_adapter_missing
+    language ja
+    text "スイート `{suite}` の Rust ソース用アダプターがありません"
+  response response-external-benchmark-egg-law-prompt-japanese
+    intent external_benchmark_egg_law_prompt
+    language ja
+    text "{left} = {right} を証明してください"
+  response response-external-benchmark-egg-too-few-laws-japanese
+    intent external_benchmark_egg_too_few_laws
+    language ja
+    text "egg の数学ソースにある無条件の書き換え規則は {count} 件だけです"
+  response response-external-benchmark-ascent-missing-rule-japanese
+    intent external_benchmark_ascent_missing_rule
+    language ja
+    text "Ascent のソースに規則 `{rule}` がありません"
+  response response-external-benchmark-ascent-prompt-prefix-japanese
+    intent external_benchmark_ascent_prompt_prefix
+    language ja
+    text "次を証明してください facts { {facts} } rules { {rules} } query"
+  response response-external-benchmark-proof-query-japanese
+    intent external_benchmark_proof_query
+    language ja
+    text "{prefix} { {query} }"
+  response response-external-benchmark-upstream-missing-start-japanese
+    intent external_benchmark_upstream_missing_start
+    language ja
+    text "上流のソースに `{start}` がありません"
+  response response-external-benchmark-upstream-missing-end-japanese
+    intent external_benchmark_upstream_missing_end
+    language ja
+    text "上流のソースの `{start}` の後に `{end}` がありません"
+  response response-external-benchmark-invalid-rust-string-japanese
+    intent external_benchmark_invalid_rust_string
+    language ja
+    text "Rust 文字列リテラルが無効です。{error}"
+  response response-proof-equality-conclusion-japanese
+    intent proof_equality_conclusion
+    language ja
+    text "{left} = {right} ∎"
+  response response-proof-datalog-conclusion-japanese
+    intent proof_datalog_conclusion
+    language ja
+    text "datalog_least_model から {query} が導けます ∎"
+  response response-proof-datalog-counterexample-japanese
+    intent proof_datalog_counterexample
+    language ja
+    text "datalog_least_model から {query} は導けません。{certificate}"

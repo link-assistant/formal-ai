@@ -65,6 +65,7 @@ meanings
   feature_capability_greeting
     defined-by concept
     role feature_capability_alias
+    lexeme ja あいさつ
     lexeme en greeting greetings "say hello" "respond to hello"
     lexeme ru приветствие приветствия здороваться привет
     lexeme hi अभिवादन नमस्ते hello
@@ -89,6 +90,7 @@ meanings
   feature_capability_arithmetic
     defined-by concept
     role feature_capability_alias
+    lexeme ja 計算
     lexeme en arithmetic calculate math "2 + 2"
     lexeme ru арифмет считать посчитать "2 + 2"
     lexeme hi अंकगणित गणना math "2 + 2"
@@ -155,6 +157,7 @@ meanings
   feature_action_arithmetic
     defined-by action
     role feature_action_arithmetic
+    lexeme ja 計算できますか
     lexeme en "can you calculate" "can you compute"
     lexeme ru "можешь вычислить" "можешь посчитать"
     lexeme hi "क्या आप गणना कर सकते"

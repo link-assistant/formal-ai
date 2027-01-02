@@ -1327,3 +1327,19 @@ multilingual_responses
     intent coding_source_module_registration
     language rust
     text "pub mod {module};\n"
+  response response-general-plan-repository-planned-japanese
+    intent general_plan_repository_planned
+    language ja
+    text "計画済み、未実行の対象は {target} です。\n\n依頼された作業は未検証です。計画の記録や閲覧だけでは完了を確認できません。実行予定の手順を示します。\n\n{plan}"
+  response response-agentic-step-failed-with-exit-code-japanese
+    intent agentic_step_failed_with_exit_code
+    language ja
+    text "`{path}` の手順 `{step}` が終了コード {code} で失敗しました。指定どおりに実行したコマンドの出力です。\n\n```text\n{report}\n```"
+  response response-agentic-step-failed-japanese
+    intent agentic_step_failed
+    language ja
+    text "`{path}` の手順 `{step}` が失敗しました。終了コードがないため、次のツール出力から判断しました。\n\n```text\n{report}\n```"
+  response response-detected-failure-report-invitation-japanese
+    intent detected_failure_report_invitation
+    language ja
+    text "処理中に失敗を検出しました。診断情報を含む問題報告を作成するには `Report issue` と返信してください。"

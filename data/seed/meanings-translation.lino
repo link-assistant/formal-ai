@@ -24,6 +24,7 @@ meanings
     grounded-in Q1860
     defined-by human_language
     role translation_language
+    lexeme ja 英語
     lexeme en
       surface
         text english
@@ -47,6 +48,7 @@ meanings
     grounded-in Q7737
     defined-by human_language
     role translation_language
+    lexeme ja ロシア語
     lexeme en
       surface
         text russian
@@ -66,6 +68,7 @@ meanings
     grounded-in Q1568
     defined-by human_language
     role translation_language
+    lexeme ja ヒンディー語
     lexeme en
       surface
         text hindi
@@ -89,6 +92,7 @@ meanings
     grounded-in Q7850
     defined-by human_language
     role translation_language
+    lexeme ja 中国語
     lexeme en
       surface
         text chinese
@@ -112,6 +116,7 @@ meanings
     grounded-in Q1321
     defined-by human_language
     role translation_language
+    lexeme ja スペイン語
     lexeme en
       surface
         text spanish
@@ -131,6 +136,7 @@ meanings
     grounded-in Q7553
     defined-by action
     role translation_action
+    lexeme ja 翻訳して 訳して
     lexeme en
       surface
         text translate
@@ -195,6 +201,7 @@ meanings
   response_language_english
     defined-by language_english
     role response_language_marker
+    lexeme ja 英語で
     lexeme en
       surface
         text "in english"
@@ -225,6 +232,7 @@ meanings
   response_language_russian
     defined-by language_russian
     role response_language_marker
+    lexeme ja ロシア語で
     lexeme en
       surface
         text "in russian"
@@ -253,6 +261,7 @@ meanings
   response_language_hindi
     defined-by language_hindi
     role response_language_marker
+    lexeme ja ヒンディー語で
     lexeme en
       surface
         text "in hindi"
@@ -279,6 +288,7 @@ meanings
   response_language_chinese
     defined-by language_chinese
     role response_language_marker
+    lexeme ja 中国語で
     lexeme en
       surface
         text "in chinese"
@@ -305,6 +315,7 @@ meanings
   response_language_spanish
     defined-by language_spanish
     role response_language_marker
+    lexeme ja スペイン語で
     lexeme en
       surface
         text "in spanish"
@@ -379,6 +390,7 @@ meanings
     defined-by language_english
     defined-by translation_direction_source
     role translation_source_marker
+    lexeme ja 英語から
     lexeme en
       surface
         text "from english"
@@ -402,6 +414,7 @@ meanings
     defined-by language_russian
     defined-by translation_direction_source
     role translation_source_marker
+    lexeme ja ロシア語から
     lexeme en
       surface
         text "from russian"
@@ -421,6 +434,7 @@ meanings
     defined-by language_hindi
     defined-by translation_direction_source
     role translation_source_marker
+    lexeme ja ヒンディー語から
     lexeme en
       surface
         text "from hindi"
@@ -446,6 +460,7 @@ meanings
     defined-by language_chinese
     defined-by translation_direction_source
     role translation_source_marker
+    lexeme ja 中国語から
     lexeme en
       surface
         text "from chinese"
@@ -469,6 +484,7 @@ meanings
     defined-by language_spanish
     defined-by translation_direction_source
     role translation_source_marker
+    lexeme ja スペイン語から
     lexeme en
       surface
         text "from spanish"
@@ -488,6 +504,7 @@ meanings
     defined-by language_english
     defined-by translation_direction_target
     role translation_target_marker
+    lexeme ja 英語に
     lexeme en
       surface
         text "to english"
@@ -527,6 +544,7 @@ meanings
     defined-by language_russian
     defined-by translation_direction_target
     role translation_target_marker
+    lexeme ja ロシア語に
     lexeme en
       surface
         text "to russian"
@@ -562,6 +580,7 @@ meanings
     defined-by language_hindi
     defined-by translation_direction_target
     role translation_target_marker
+    lexeme ja ヒンディー語に
     lexeme en
       surface
         text "to hindi"
@@ -601,6 +620,7 @@ meanings
     defined-by language_chinese
     defined-by translation_direction_target
     role translation_target_marker
+    lexeme ja 中国語に
     lexeme en
       surface
         text "to chinese"
@@ -644,6 +664,7 @@ meanings
     defined-by language_spanish
     defined-by translation_direction_target
     role translation_target_marker
+    lexeme ja スペイン語に
     lexeme en
       surface
         text "to spanish"
@@ -834,6 +855,7 @@ meanings
     lexeme es
       surface
         text manzana
+    lexeme ja りんご
   greeting_hello
     grounded-in Q98815142
     defined-by entity
@@ -855,10 +877,12 @@ meanings
     lexeme es
       surface
         text hola
+    lexeme ja こんにちは
   gratitude_thank_you
     grounded-in Q2728730
     defined-by entity
     role compositional_lemma
+    lexeme ja ありがとう
     lexeme en
       surface
         text "thank you"
@@ -1176,6 +1200,7 @@ meanings
   find
     defined-by action
     role compositional_lemma
+    lexeme ja 見つける みつける
     lexeme en
       surface
         text find
@@ -1300,6 +1325,7 @@ meanings
   who_are_you
     defined-by concept
     role compositional_phrase
+    lexeme ja あなたは誰ですか
     lexeme en
       surface
         text "Who are you?"
@@ -1354,6 +1380,7 @@ meanings
   how_are_you
     defined-by concept
     role compositional_phrase
+    lexeme ja お元気ですか
     lexeme en
       surface
         text "how are you"
@@ -1389,3 +1416,62 @@ meanings
     lexeme es
       surface
         text "todo sistema formal es incompleto o inconsistente"
+  language_japanese
+    precondition "A request contains a matching language marker."
+    effect "Identify Japanese as the language named by the speaker."
+    unit "not applicable"
+    example "日本語"
+    grounding "src/translation/language_markers.rs"
+    grounded-in Q5287
+    defined-by human_language
+    role translation_language
+    lexeme en japanese
+    lexeme ru японский
+    lexeme hi जापानी
+    lexeme zh 日语
+    lexeme es japonés
+    lexeme ja 日本語
+  response-language-japanese
+    precondition "A request contains a matching language marker."
+    effect "Select Japanese for the answer."
+    unit "not applicable"
+    example "日本語で"
+    grounding "src/translation/language_markers.rs"
+    defined-by language_japanese
+    role response_language_marker
+    lexeme en "in japanese"
+    lexeme ru "на японском"
+    lexeme hi "जापानी में"
+    lexeme zh 用日语
+    lexeme es "en japonés"
+    lexeme ja 日本語で
+  translate-from-japanese
+    precondition "A request contains a matching language marker."
+    effect "Bind Japanese as the translation source."
+    unit "not applicable"
+    example "日本語から"
+    grounding "src/translation/language_markers.rs"
+    defined-by language_japanese
+    defined-by translation_direction_source
+    role translation_source_marker
+    lexeme en "from japanese"
+    lexeme ru "с японского"
+    lexeme hi "जापानी से"
+    lexeme zh 从日语
+    lexeme es "del japonés"
+    lexeme ja 日本語から
+  translate-into-japanese
+    precondition "A request contains a matching language marker."
+    effect "Bind Japanese as the translation target."
+    unit "not applicable"
+    example "日本語に"
+    grounding "src/translation/language_markers.rs"
+    defined-by language_japanese
+    defined-by translation_direction_target
+    role translation_target_marker
+    lexeme en "to japanese"
+    lexeme ru "на японский"
+    lexeme hi "जापानी में"
+    lexeme zh 到日语
+    lexeme es "al japonés"
+    lexeme ja 日本語に

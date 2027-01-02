@@ -671,3 +671,170 @@ hi
     downloadFailed ".vsix डाउनलोड नहीं हो सका।"
     installFailed "code --install-extension विफल रहा।"
     error "VS Code एक्सटेंशन इंस्टॉल नहीं हो सका।"
+
+ja
+  permissions
+    tool
+      http_fetch
+        label "HTTP 取得"
+        description "ローカルプロセスから HTTP(S) の URL を取得します。"
+      url_navigate
+        label "URL を開く"
+        description "ローカルプロセスから URL を開いて確認します。"
+      eval_js
+        label "JS の評価"
+        description "サンドボックス内で JavaScript を実行します。"
+      read_local_file
+        label "ローカルファイルの読み取り"
+        description "許可されたローカル作業領域のファイルを読み取ります。"
+      write_file
+        label "ファイルの書き込み"
+        description "許可された作業領域でファイルを作成または置換します。"
+      edit_file
+        label "ファイルの編集"
+        description "作業領域のファイル内で選択したテキストを置換します。"
+      multi_edit
+        label "一括編集"
+        description "作業領域のファイルに複数の編集を適用します。"
+      code_exec
+        label "コードの実行"
+        description "Docker サンドボックス内でコードを実行します。"
+      shell
+        label "シェル"
+        description "ホストでシェルコマンドを実行します。"
+      computer_fs_read
+        label "ファイルの読み取り"
+        description "コンピューター操作用の隔離された作業領域でファイルを読み取ります。"
+      computer_fs_write
+        label "ファイルの書き込み"
+        description "隔離された作業領域に確認済みのファイルを書き込みます。"
+      computer_fs_list
+        label "ファイル一覧"
+        description "隔離された作業領域の項目を一覧表示します。"
+      computer_fs_move
+        label "ファイルの移動"
+        description "隔離された作業領域内で確認済みのファイルを移動します。"
+      computer_shell_run
+        label "構造化コマンド"
+        description "許可リストにある確認済みのデータ操作を隔離環境で実行します。"
+      computer_http_fetch
+        label "構造化 HTTP 取得"
+        description "HTTP(S) のリソースを取得し、出所とともに保存します。"
+      computer_http_post
+        label "構造化 HTTP 送信"
+        description "確認済みの HTTP POST を送信し、応答を出所とともに保存します。"
+      computer_dom_query
+        label "DOM 検索"
+        description "保存した文書からセレクターでテキストを抽出します。"
+      computer_dom_extract
+        label "構造化データの抽出"
+        description "保存した構造化データから JSON ポインターで値を抽出します。"
+      computer_archive_pack
+        label "アーカイブの作成"
+        description "隔離された作業領域で確認後に再現可能なアーカイブを作成します。"
+      computer_archive_unpack
+        label "アーカイブの展開"
+        description "隔離された作業領域で確認後にアーカイブを決まった手順で展開します。"
+      computer_process_status
+        label "プロセスの状態"
+        description "コンピューター操作用の隔離された作業領域の状態を記録します。"
+    panel
+      title "デスクトップツールの権限"
+      active "エージェントツールが有効"
+      saved "エージェントモード用に保存済み"
+      rowLabel "権限"
+    state
+      granted "許可済み"
+      declined "拒否済み"
+      undecided "未決定"
+    action
+      grant "許可"
+      decline "拒否"
+      grantAll "すべて許可してエージェントモードに切り替える"
+      grantAllAndRun "すべて許可してエージェントモードに切り替え、保留中のタスクを実行"
+    toolCount "{total} 件中 {granted} 件のツールを許可"
+    command
+      title "シェルコマンドの実行要求"
+      approve "承認"
+      deny "拒否"
+      status
+        pending "保留中"
+        running "実行中"
+        approved "承認済み"
+        denied "拒否済み"
+    onboarding
+      intro "エージェントと全自動モードではデスクトップの明示的な権限を使用します。"
+      perTool "ツールごとに許可または拒否してください。"
+      modes "エージェントはシェルコマンドごとに確認します。全自動では個別の確認を省き、許可されたツールだけを実行します。"
+    message
+      shellRan "{mode} モードでシェルコマンド `{command}` を実行しました。"
+      shellNotRun "シェルコマンド `{command}` は実行されませんでした。"
+      shellNotGranted "`shell` ツールが許可されていません。デスクトップの権限パネルで `shell` を許可し、コマンドを再送してください。"
+      approvalPrompt "次のシェルコマンドを実行するには承認が必要です。"
+      commandDeclined "コマンド `{command}` を拒否しました。シェルコマンドは実行されていません。"
+      noOutput "（出力なし）"
+      reasonNoResult "デスクトップのツールルーターから結果が返りませんでした"
+      reasonRefused "デスクトップのツールルーターが要求を拒否しました"
+  services
+    title "サービス"
+    telegram
+      label "Telegram ボット"
+    server
+      label "OpenAI 互換サーバー"
+    agent
+      label "エージェント環境"
+    dockerMissing "Docker を利用できません。用意されたコンテナを起動するには Docker Desktop をインストールしてください。"
+    installAgent "エージェント環境をインストール"
+    installing "インストール中…"
+    start "起動"
+    starting "起動中…"
+    stop "停止"
+    stopping "停止処理中…"
+    state
+      ready "準備完了"
+      running "実行中"
+      stopped "停止中"
+      needsToken "トークンが必要"
+      dockerUnavailable "Docker を利用できません"
+      error "エラー"
+      unknown "不明"
+  dataMigration
+    title "プロファイルデータを移行しました"
+    body "以前のアプリのプロファイル（{source}）からデータを引き継ぎました。"
+    bodyUnknown "以前のバージョンで残されたデータがないか確認しました。"
+    copied "移行した項目　{items}"
+    nothing "移行するデータはありません。プロファイルは最新です。"
+    replay "再確認"
+    replaying "確認中…"
+    dismiss "閉じる"
+    failed "移行を完了できませんでした（{error}）"
+  updates
+    title "アップデート"
+    currentVersion "バージョン"
+    check "確認"
+    checking "確認中…"
+    update "更新"
+    updating "更新中…"
+    progress "{percent}% ダウンロード済み"
+    state
+      idle "確認できます"
+      checking "更新を確認中"
+      available "バージョン {version} に更新できます"
+      notAvailable "最新です"
+      downloading "更新をダウンロード中"
+      downloaded "再起動できます"
+      installing "更新をインストール中"
+      disabled "利用できません"
+      error "更新エラー"
+  vscodeInstall
+    title "VS Code 拡張機能"
+    summary "ワンクリックで最新の署名済み .vsix をダウンロードし、code --install-extension を実行して formal-ai 拡張機能をインストールします。"
+    install "VS Code にインストール"
+    installing "インストール中…"
+    installed "{cli} にインストールしました。VS Code を再読み込みしてください。"
+    noCli "VS Code のコマンドラインツールが見つかりません。VS Code をインストールし、PATH で code コマンドを有効にしてください。"
+    noAsset "最新リリースにはまだ拡張機能がありません。"
+    lookupFailed "GitHub Releases API に接続できませんでした。"
+    downloadFailed ".vsix をダウンロードできませんでした。"
+    installFailed "code --install-extension に失敗しました。"
+    error "VS Code 拡張機能をインストールできませんでした。"

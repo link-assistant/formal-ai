@@ -265,7 +265,9 @@ pub fn surface_matches_language(surface: &str, slug: &str) -> bool {
         let script = rule.script;
         rules
             .iter()
-            .filter(|candidate| candidate.script == script)
+            .filter(|candidate| {
+                candidate.script == script || candidate.script == rule.companion_script
+            })
             .any(|candidate| {
                 surface.chars().any(|character| {
                     let codepoint = u32::from(character);
@@ -294,6 +296,7 @@ impl Drop for ForcedLanguageGuard {
 struct Rule {
     language: &'static str,
     script: &'static str,
+    companion_script: &'static str,
     start: u32,
     end: u32,
     /// Count only `char::is_alphabetic` code points inside the range. The
@@ -346,6 +349,7 @@ fn parse_rules() -> Vec<Rule> {
             rules.push(Rule {
                 language: "",
                 script: "",
+                companion_script: "",
                 start: 0,
                 end: 0,
                 alphabetic_only: false,
@@ -360,6 +364,7 @@ fn parse_rules() -> Vec<Rule> {
         match key {
             "language" => rule.language = unquote(value),
             "script" => rule.script = unquote(value),
+            "companion-script" => rule.companion_script = unquote(value),
             "label" if rule.script.is_empty() => rule.script = unquote(value),
             "start" => rule.start = parse_codepoint(value),
             "end" => rule.end = parse_codepoint(value),
@@ -474,6 +479,26 @@ fn count_scripts(prompt: &str, rules: &[Rule]) -> ScriptCounts {
                 counts.first.get_or_insert("");
             }
             None => {}
+        }
+    }
+    // Count a shared script with its companion only when both are present.
+    // Transfer the votes so the total and the first-script tiebreak remain valid.
+    for rule in rules {
+        let shared = rule.companion_script;
+        if shared.is_empty() || counts.of(rule.script) == 0 || counts.of(shared) == 0 {
+            continue;
+        }
+        let votes = counts.of(shared);
+        counts.counts.retain(|(name, _)| *name != shared);
+        if let Some((_, count)) = counts
+            .counts
+            .iter_mut()
+            .find(|(name, _)| *name == rule.script)
+        {
+            *count += votes;
+        }
+        if counts.first == Some(shared) {
+            counts.first = Some(rule.script);
         }
     }
     counts

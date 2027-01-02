@@ -17,6 +17,17 @@ language_detection
     end 0x097F
     markers ("क्या" "कौन" "कहाँ" "कब" "कैसे" "क्यों")
     note "Catches Hindi, Marathi, Sanskrit — Devanagari is the shared script."
+  rule rule-japanese
+    language ja
+    source-host "://ja.wikipedia.org/"
+    label "Hiragana and Katakana"
+    script Kana
+    companion-script Han
+    alphabetic-only yes
+    start 0x3041
+    end 0x30FF
+    markers ("こんにちは" "です" "ます" "ですか" "ください")
+    note "Kana identifies Japanese even when most of the sentence is written in kanji. Han alone remains ambiguous and keeps the Chinese default."
   rule rule_chinese
     language zh
     source-host "://zh.wikipedia.org/"

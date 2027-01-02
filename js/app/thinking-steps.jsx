@@ -55,7 +55,7 @@ export function humanizeThinkingIdentifier(value) {
 
 function thinkingLanguageLabel(value, t) {
   const code = String(value || "").toLowerCase().split(/[-_]/u)[0];
-  if (["en", "ru", "zh", "hi"].includes(code)) {
+  if (["en", "ru", "zh", "hi", "ja"].includes(code)) {
     return t(`message.thinkingLanguage.${code}`);
   }
   return code || t("message.thinkingLanguage.unknown");

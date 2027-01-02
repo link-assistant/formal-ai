@@ -177,6 +177,7 @@ fn the_depth_floor_is_the_same_in_every_registered_language() {
         ("ru", "привет"),
         ("hi", "नमस्ते"),
         ("zh", "你好"),
+        ("ja", "こんにちは"),
         ("es", "hola"),
     ];
 

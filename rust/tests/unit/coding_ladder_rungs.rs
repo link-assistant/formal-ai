@@ -416,7 +416,7 @@ fn r916_03_a_genuinely_failing_check_command_names_its_exit_code() {
 /// vocabulary is not seeded, so its row asks about the command instead. Closing
 /// that vocabulary gap is not this ladder's business; reporting the failure *in
 /// Spanish* is.
-const FAILED_STEP_REQUESTS: [(&str, &str, &str); 5] = [
+const FAILED_STEP_REQUESTS: [(&str, &str, &str); 6] = [
     (
         "en",
         "Show me the contents of hello.txt",
@@ -429,6 +429,11 @@ const FAILED_STEP_REQUESTS: [(&str, &str, &str); 5] = [
     ),
     ("hi", "hello.txt की सामग्री दिखाएँ", "कमांड विफल रही"),
     ("zh", "显示 hello.txt 的内容", "命令失败"),
+    (
+        "ja",
+        "コマンドを実行して結果を教えてください",
+        "コマンドが失敗しました",
+    ),
     (
         "es",
         "Ejecuta el comando y dime qué pasó, por favor",

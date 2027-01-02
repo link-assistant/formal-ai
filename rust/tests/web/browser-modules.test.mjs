@@ -92,7 +92,7 @@ test("i18n resolves every supported language and falls back to the default", () 
   const i18n = context.FormalAiI18n;
 
   assert.equal(i18n.DEFAULT_LANGUAGE, "en");
-  assert.deepEqual(plain(i18n.SUPPORTED_LANGUAGES), ["en", "ru", "zh", "hi"]);
+  assert.deepEqual(plain(i18n.SUPPORTED_LANGUAGES), ["en", "ru", "zh", "hi", "ja"]);
 
   for (const language of i18n.SUPPORTED_LANGUAGES) {
     assert.equal(
@@ -103,6 +103,7 @@ test("i18n resolves every supported language and falls back to the default", () 
   }
 
   assert.equal(i18n.normalizeLanguageTag("ru-RU"), "ru", "regional tags collapse to the base");
+  assert.equal(i18n.normalizeLanguageTag("ja-JP"), "ja");
   assert.equal(i18n.normalizeLanguageTag("zh-Hans"), "zh");
   assert.equal(i18n.normalizeLanguageTag("EN-us"), "en", "tags are case-insensitive");
   assert.equal(
@@ -261,7 +262,7 @@ test("site chrome resolves locale and theme preferences", () => {
   loadBrowserScript(context, "js/site-chrome.js");
   const chrome = context.FormalAiSiteChrome;
 
-  assert.deepEqual(plain(chrome.SUPPORTED_LOCALES), ["en", "ru", "zh", "hi"]);
+  assert.deepEqual(plain(chrome.SUPPORTED_LOCALES), ["en", "ru", "zh", "hi", "ja"]);
   assert.equal(chrome.normalizeLocale("ru-RU"), "ru");
   assert.equal(
     chrome.normalizeLocale("pt-BR"),
@@ -326,6 +327,9 @@ test("the download page resolves release assets, checksums and verification comm
   loadBrowserScript(context, "js/preferences.js");
   loadBrowserScript(context, "js/download/download.js");
   const download = context.FormalAiDownload;
+  assert.equal(download.normalizeLocale("ja-JP"), "ja");
+  assert.equal(download.text("ja", "primaryAction"), "ダウンロード");
+  assert.deepEqual(Object.keys(download.copy.ja).sort(), Object.keys(download.copy.en).sort());
 
   assert.equal(
     download.detectOperatingSystem(),

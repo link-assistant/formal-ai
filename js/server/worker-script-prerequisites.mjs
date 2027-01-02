@@ -2,7 +2,7 @@
 export const workerScriptPrerequisites = Object.freeze([
   {
     "script": "js/seed_loader.js",
-    "sourceSha256": "e7356d4c93a4546d339f8eb8f860fe1c56c4a8a3c5dbe41941525787781dd0f5",
+    "sourceSha256": "0cfa8ba76f872677f5c6767773d8b77fb4e6271c95d46a96c0d80be0d00a43e4",
     "requires": [
       {
         "script": "js/seed-record-readers.js",
@@ -20,7 +20,7 @@ export const workerScriptPrerequisites = Object.freeze([
     "requires": [
       {
         "script": "js/seed_loader.js",
-        "sourceSha256": "e7356d4c93a4546d339f8eb8f860fe1c56c4a8a3c5dbe41941525787781dd0f5"
+        "sourceSha256": "0cfa8ba76f872677f5c6767773d8b77fb4e6271c95d46a96c0d80be0d00a43e4"
       }
     ]
   },
@@ -30,7 +30,7 @@ export const workerScriptPrerequisites = Object.freeze([
     "requires": [
       {
         "script": "js/seed_loader.js",
-        "sourceSha256": "e7356d4c93a4546d339f8eb8f860fe1c56c4a8a3c5dbe41941525787781dd0f5"
+        "sourceSha256": "0cfa8ba76f872677f5c6767773d8b77fb4e6271c95d46a96c0d80be0d00a43e4"
       },
       {
         "script": "js/worker/formal_ai_worker_meta_reasoner.js",
@@ -40,7 +40,7 @@ export const workerScriptPrerequisites = Object.freeze([
   },
   {
     "script": "js/worker/formal_ai_worker_solve.js",
-    "sourceSha256": "4782c829e59f7892a896756023913c63e6b42be1ee91ba34a16e3bdd33c04407",
+    "sourceSha256": "de980f1fe0d1f5dfb64cfdebd5d13a8e10158ef9921e8d84164b88b073f2d8b5",
     "requires": [
       {
         "script": "js/worker/formal_ai_worker_web_providers_and_wasm_calls.js",

@@ -343,7 +343,7 @@ pub fn try_translation(
         .any(|stem| normalized.starts_with(stem.as_str()));
     let head_final_command = (target.is_some() || has_program_target || formal_language.is_some())
         && lexicon
-            .words_for_role_in_languages(crate::seed::ROLE_TRANSLATION_ACTION, &["hi", "zh"])
+            .words_for_role_in_languages(crate::seed::ROLE_TRANSLATION_ACTION, &["hi", "zh", "ja"])
             .iter()
             .any(|stem| normalized.contains(stem.as_str()));
     let source_first_command = crate::translation::prompt::is_source_first_translation_request(

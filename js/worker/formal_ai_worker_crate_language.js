@@ -55,12 +55,13 @@ function rules() {
       if (!trimmed) continue;
       const [key, value] = splitOnce(trimmed, ' ') ?? [trimmed, ''];
       if (key === 'rule') {
-        out.push({ language: '', script: '', start: 0, end: 0, alphabetic_only: false, fallback: false, markers: [] });
+        out.push({ language: '', script: '', companion_script: '', start: 0, end: 0, alphabetic_only: false, fallback: false, markers: [] });
         continue;
       }
       const rule = out[out.length - 1];
       if (!rule) continue;
       if (key === 'language') rule.language = unquote(value);
+      else if (key === 'companion-script') rule.companion_script = unquote(value);
       else if (key === 'script') rule.script = unquote(value);
       else if (key === 'label' && !rule.script) rule.script = unquote(value);
       else if (key === 'start') rule.start = parseCodepoint(value);
@@ -120,7 +121,7 @@ function surfaceMatchesLanguage(surface, slug) {
   const rule = all.find((candidate) => candidate.language === slug);
   if (!rule) return false;
   return all
-    .filter((candidate) => candidate.script === rule.script)
+    .filter((candidate) => candidate.script === rule.script || candidate.script === rule.companion_script)
     .some((candidate) => Array.from(surface).some((character) => ruleClaims(candidate, character)));
 }
 function fallbackOf(all) {
@@ -149,6 +150,15 @@ function countScripts(prompt, all) {
       counts.other += 1;
       if (counts.first === null) counts.first = '';
     }
+  }
+  for (const rule of all) {
+    if (!rule.companion_script) continue;
+    const own = counts.counts.find(([name]) => name === rule.script);
+    const shared = counts.counts.find(([name]) => name === rule.companion_script);
+    if (!own || !shared) continue;
+    own[1] += shared[1];
+    counts.counts = counts.counts.filter((entry) => entry !== shared);
+    if (counts.first === rule.companion_script) counts.first = rule.script;
   }
   return counts;
 }

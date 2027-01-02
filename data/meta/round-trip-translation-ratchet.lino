@@ -17,7 +17,7 @@ round-trip-translation-ratchet
   corpus "data/benchmarks/round-trip-translation/sentences.lino"
   sentences 320
   sentence-survival 0.107
-  term-survival 0.444
+  term-survival 0.445
   en-ru-sentence-survival 0.093
   en-ru-term-survival 0.512
   en-hi-sentence-survival 0.093
@@ -27,21 +27,21 @@ round-trip-translation-ratchet
   en-es-sentence-survival 0.109
   en-es-term-survival 0.516
   ru-en-sentence-survival 0.125
-  ru-en-term-survival 0.375
+  ru-en-term-survival 0.376
   ru-hi-sentence-survival 0.109
-  ru-hi-term-survival 0.344
+  ru-hi-term-survival 0.346
   ru-zh-sentence-survival 0.125
-  ru-zh-term-survival 0.359
+  ru-zh-term-survival 0.36
   ru-es-sentence-survival 0.125
-  ru-es-term-survival 0.369
+  ru-es-term-survival 0.37
   hi-en-sentence-survival 0.093
-  hi-en-term-survival 0.396
+  hi-en-term-survival 0.398
   hi-ru-sentence-survival 0.109
-  hi-ru-term-survival 0.412
+  hi-ru-term-survival 0.414
   hi-zh-sentence-survival 0.109
-  hi-zh-term-survival 0.402
+  hi-zh-term-survival 0.404
   hi-es-sentence-survival 0.093
-  hi-es-term-survival 0.404
+  hi-es-term-survival 0.406
   zh-en-sentence-survival 0.109
   zh-en-term-survival 0.508
   zh-ru-sentence-survival 0.109
@@ -49,7 +49,7 @@ round-trip-translation-ratchet
   zh-hi-sentence-survival 0.109
   zh-hi-term-survival 0.508
   zh-es-sentence-survival 0.109
-  zh-es-term-survival 0.517
+  zh-es-term-survival 0.518
   es-en-sentence-survival 0.109
   es-en-term-survival 0.432
   es-ru-sentence-survival 0.109

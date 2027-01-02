@@ -55,11 +55,12 @@ fn real_observations() -> Vec<(String, EventLog)> {
 /// must abstract the stable control-flow kinds, never language-specific event
 /// text; the registry comparison makes a newly supported language extend this
 /// test instead of silently losing coverage.
-const LOCALIZED_EVENT_PAYLOADS: [(&str, &str); 5] = [
+const LOCALIZED_EVENT_PAYLOADS: [(&str, &str); 6] = [
     ("en", "English solved request"),
     ("ru", "Русский решённый запрос"),
     ("hi", "हिंदी में हल किया गया अनुरोध"),
     ("zh", "中文已解决请求"),
+    ("ja", "日本語で解決した依頼"),
     ("es", "Solicitud resuelta en español"),
 ];
 
