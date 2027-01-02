@@ -1084,7 +1084,7 @@ dependencies = [
 
 [[package]]
 name = "formal-ai"
-version = "0.359.13"
+version = "0.359.14"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
