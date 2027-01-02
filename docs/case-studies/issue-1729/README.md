@@ -66,7 +66,7 @@ both captures to isolate the codec change.
   spelling. A pipe or empty member needs repeated `evidenceItem` children to
   preserve order and boundaries. Preserve demo flags. Check the same
   [wire bytes](../../../rust/tests/fixtures/memory-multiline.lino) in
-  [JavaScript](../../../rust/tests/web/memory-roundtrip.test.mjs) and
+  [JavaScript](../../../rust/tests/web/browser-seed-byte-roundtrip.test.mjs) and
   [Rust](../../../rust/tests/fixtures/memory-seed-byte-roundtrips.rs).
 - **Bundles and transport.** A marked literal seed can include a real CR
   before LF. Stripping all CRs corrupts it, while keeping the CR from a
@@ -124,7 +124,7 @@ line parser. No defect in those five projects was reproduced.
 Run each file separately from the repository root.
 
 ```sh
-for test in memory-roundtrip browser-seed-byte-roundtrip browser-modules \
+for test in browser-seed-byte-roundtrip browser-modules \
   server-memory-schema server-memory-upgrade worker-unknown-language \
   issue-0117-i18n-catalog round-trip-translation
 do
